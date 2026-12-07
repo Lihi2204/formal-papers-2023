@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2305.00306v1`
+# Formalization of `arXiv:2305.00306v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *On a construction of a partially non-anticipative multiselector and its
-applications to dynamic optimization problems* by Dmitrii A. Serkov (`arXiv:2305.00306v1`).
+applications to dynamic optimization problems* by Dmitrii A. Serkov (`arXiv:2305.00306v2`).
 
 ## Formalization Notes
 
 The main theorems, lemmas, corollaries, and examples of Dmitrii A. Serkov, *On a construction of a
 partially non-anticipative multiselector and its applications to dynamic optimization problems*
-(`arXiv:2305.00306v1`), hold as stated. One minor hypothesis omission was noted in an auxiliary
+(`arXiv:2305.00306v2`), hold as stated. One minor hypothesis omission was noted in an auxiliary
 display inside Section 5.3 (Example 3):
 
 ### 1. Nonempty-Domain Hypothesis in Section 5.3, Eq. (71)
 
-- **Source location**: `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v1`), Section 5.3
+- **Source location**: `SerkovDA-DGA-2023.tex` (`arXiv:2305.00306v2`), Section 5.3
   (Example 3), lines 1358–1361, Eq. (71).
 - **Source statement**: On $\mathrm{T} = [0, 2]$ with controls $\mathbf{U} = \{u_i \mid i \in \mathbb{N}\}$
   ($u_i(t) = 0$ on $[0, 1]$ and $1 - 1/i$ on $(1, 2]$), disturbances
@@ -57,15 +59,15 @@ display inside Section 5.3 (Example 3):
 
 - **Title**: *On a construction of a partially non-anticipative multiselector and its applications to dynamic optimization problems*
 - **Author**: Dmitrii A. Serkov
-- **Source**: https://arxiv.org/abs/2305.00306 (`arXiv:2305.00306v1`, 2023-04-29)
+- **Source**: https://arxiv.org/abs/2305.00306 (`arXiv:2305.00306v2`, 2023-04-29)
 - **Copyright**: Copyright © 2023 Dmitrii A. Serkov (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed "as-is" and provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications & Non-Endorsement**: These Lean 4 modules (`Papers/arxiv_2305_00306.lean` and `Papers/arxiv_2305_00306/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2305.00306v1`; no endorsement by the original author or licensor is implied.
+- **Modifications & Non-Endorsement**: These Lean 4 modules (`Papers/arxiv_2305_00306.lean` and `Papers/arxiv_2305_00306/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2305.00306v2`; no endorsement by the original author or licensor is implied.
 
 ## Mathematical Scope
 
-This formalization covers Sections 1–5 of `arXiv:2305.00306v1` unconditionally under standard Lean
+This formalization covers Sections 1–5 of `arXiv:2305.00306v2` unconditionally under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems,
 open-conjecture assumptions, or omitted sections:
 
@@ -120,7 +122,7 @@ open-conjecture assumptions, or omitted sections:
 
 All declarations live inside `namespace Papers.arxiv_2305_00306`.
 
-| Paper section (`arXiv:2305.00306v1`) | Lean module | Key declarations (`Papers.arxiv_2305_00306.*`) |
+| Paper section (`arXiv:2305.00306v2`) | Lean module | Key declarations (`Papers.arxiv_2305_00306.*`) |
 |:--- |:--- |:--- |
 | Section 1 & Section 3 (Lemma 1) | `Papers/arxiv_2305_00306/Basic.lean` | `Papers.arxiv_2305_00306.disturbanceGerm`, `Papers.arxiv_2305_00306.trajectoryGerm`, `Papers.arxiv_2305_00306.IsNonAnticipativeOn`, `Papers.arxiv_2305_00306.multiselectors`, `Papers.arxiv_2305_00306.nonemptyMultiselectors`, `Papers.arxiv_2305_00306.sSup_mem_multiselectors`, `Papers.arxiv_2305_00306.sSup_mem_nonemptyMultiselectors`, `Papers.arxiv_2305_00306.isGreatest_multiselectors_sSup`, `Papers.arxiv_2305_00306.intervalFiltration` |
 | Section 2 & Section 3 (Theorem 1) | `Papers/arxiv_2305_00306/StepByStep.lean` | `Papers.arxiv_2305_00306.TimePartition`, `Papers.arxiv_2305_00306.disturbanceTuples`, `Papers.arxiv_2305_00306.trajectorySetTuples`, `Papers.arxiv_2305_00306.IsStepByStepFeasible`, `Papers.arxiv_2305_00306.IsStepByStepFeasible.exists_compatible_trajectories`, `Papers.arxiv_2305_00306.isStepByStepFeasible_iff_nonemptyMultiselectors` |

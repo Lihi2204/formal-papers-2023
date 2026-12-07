@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. M. Nagiyev, A. M. Jafarova, E. I.
    Jafarov, "The Wigner function of a semiconfined harmonic oscillator model with a
-   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v2, DOI:
+   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v5, DOI:
    https://doi.org/10.1063/5.0160514. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ operators acting on the ground-state Wigner distribution, together with the unco
 large-semiconfinement (`a → ∞`) recovery `(\ref{wfn-lim})` of the canonical harmonic oscillator
 Wigner distribution `W_{Nn}^g(p, x)` across all `n : ℕ` and `(g, p, x) ∈ ℝ³` via the
 Laguerre-to-Hermite polynomial limit, from Section 4 of Nagiyev–Jafarova–Jafarov (*J. Math. Phys.*
-**65** (2024), `arXiv:2302.12673v2`), under standard Lean axioms.
+**65** (2024), `arXiv:2302.12673v5`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Laguerre-to-Hermite polynomial limit, from Section 4 of Nagiyev–Jafarova–Jaf
 
 ## Source correspondence
 
-* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`):
+* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`):
   - `\label{wfc-fd}` (lines 464–466): `semiconfinedDiffPolyPlus`, `semiconfinedDiffPolyMinus`,
     `semiconfinedWigner_eq_evalDiffOp`, `semiconfinedWigner_zeroField_eq_evalDiffOp`.
   - Laguerre-to-Hermite limit & `\label{wfn-lim}` (lines 468–478): `tendsto_semiconfinedWigner`,

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanshen Xiao, Jun Wan, Srinivas Devadas,
    "Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in Differential Privacy with
-   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v1),
-   https://arxiv.org/abs/2309.02672v1. Original paper copyright (c) 2023 the author(s), licensed
+   Optimal Gaussian Noise and Application to Deep Learning", arXiv:2309.02672 (v2),
+   https://arxiv.org/abs/2309.02672v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2309_02672.OptimalGaussianNoise
 This module formalizes Theorem 4.6 (`\label{thm: hybrid clipping}`, Appendix D) and the subspace
 partition API from Section 4 of *Geometry of Sensitivity: Twice Sampling and Hybrid Clipping in
 Differential Privacy with Optimal Gaussian Noise and Application to Deep Learning*
-(`arXiv:2309.02672v1`) under standard Lean axioms.
+(`arXiv:2309.02672v2`) under standard Lean axioms.
 
 Given an orthonormal basis $U = (\bm{u}_1, \dots, \bm{u}_d)$ of $\mathbb{R}^d$ partitioned into
 $m$ orthogonal subspace blocks $R_1, \dots, R_m$ of ranks $r_j = |R_j|$ with per-subspace

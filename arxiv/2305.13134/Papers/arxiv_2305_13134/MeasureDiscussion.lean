@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Shreyas
-   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v1),
+   Sundaram, "The Minimizer of the Sum of Two Strongly Convex Functions", arXiv:2305.13134 (v2),
    https://arxiv.org/abs/2305.13134, DOI: https://doi.org/10.1080/02331934.2024.2402923.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ the discussion results on alternative assumptions (smooth compact-domain gradien
 quadratic condition-number angle bounds, including the affine shift $+ b$ centered at the true
 minimizer), the RSI / RSC function-class hierarchy and its outer-approximation extension, the
 introductory non-convex-hull example, and compiled-source discrepancy counterexamples for
-`arXiv:2305.13134v1` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
+`arXiv:2305.13134v2` (Kuwaranancharoen and Sundaram, *The Minimizer of the Sum of Two Strongly
 Convex Functions*).
 
 ## Main declarations
@@ -60,7 +60,7 @@ Convex Functions*).
   outside the convex hull of the individual minimizers.
 * `erratum_sec31_unbounded_L_counterexample`, `erratum_sec72_quad_affine_shift_counterexample`,
   `erratum_lemmaA1_sphere_fiber_counterexample`: witnesses for compiled-source discrepancies in
-  `arXiv:2305.13134v1`.
+  `arXiv:2305.13134v2`.
 
 ## Source correspondence
 
@@ -72,18 +72,18 @@ Convex Functions*).
 
 ## Formalization Notes
 
-* `erratum_sec31_unbounded_L_counterexample`: in `sec-problem.tex` (`arXiv:2305.13134v1`), the
+* `erratum_sec31_unbounded_L_counterexample`: in `sec-problem.tex` (`arXiv:2305.13134v2`), the
   excluded line $\mathcal{L}$ uses $k \in \mathbb{R} \setminus (-1, 1)$ rather than
   $k \in \mathbb{R} \setminus (0, 1)$, so $x = (-1, 0)$ (corresponding to $k = -1/2$) lies
   outside $\mathcal{L}$ yet belongs to $\mathcal{M}$ for no $L > 0$.
-* `erratum_sec72_quad_affine_shift_counterexample`: in `sec-discussion.tex` (`arXiv:2305.13134v1`),
+* `erratum_sec72_quad_affine_shift_counterexample`: in `sec-discussion.tex` (`arXiv:2305.13134v2`),
   Section 7.2 states that replacing $\sup_{x \neq 0} \angle(g(x), x)$ with
   $\sup_{x \neq x_*} \angle(g(x), x - x_*)$ extends the condition-number angle bound to
   $f(x) = \frac{1}{2} \|A (x - x_*) + b\|^2$ for arbitrary $x_*, b \in \mathbb{R}^d$. When
   $b \neq 0$, the minimizer is $x_{\min}^* = x_* - A^{-1} b \neq x_*$, and centering the angle
   at $x_*$ fails even for $A = I_2, x_* = 0, b = (1, 0)$, whereas centering at $x_{\min}^*$
   recovers the bound (`cos_iSup_angle_quad_affine_shift_ge_inv_cond_sq`).
-* `erratum_lemmaA1_sphere_fiber_counterexample`: in `supp-discussion.tex` (`arXiv:2305.13134v1`),
+* `erratum_lemmaA1_sphere_fiber_counterexample`: in `supp-discussion.tex` (`arXiv:2305.13134v2`),
   the intermediate claim $|\{x_1 \in \mathbb{R} : x \in \mathcal{T}, \|x\|^2 = c\}| \le 3$ fails
   for $r = \sigma_1 = \sigma_2 = 1$, $L = 2$, $c = 1$, where the entire open interval $(-1, 1)$
   arises as first coordinates on $\mathcal{T} \cap S^1$. `volume_algBoundarySet_eq_zero` proves

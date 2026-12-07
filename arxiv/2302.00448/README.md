@@ -1,5 +1,7 @@
 # A Formalisation of Gallagher's Ergodic Theorem (`arXiv:2302.00448v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Oliver Nash, *"A formalisation of Gallagher's ergodic theorem"* (`arXiv:2302.00448v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib` and `TauCeti` carriers (`UnitAddCircle`, `AddCircle`, `ℝ`, `ℚ`, `approxAddOrderOf`, `addWellApproximable`, `IsUnifLocDoublingMeasure`, `Ergodic`, `MeasurePreserving`, `Filter.blimsup`, `Metric.thickening`, `Nat.totient`, `TauCeti.exists_pow_card_primeFactors_le_mul_rpow`).
 
 ## Source & Attribution

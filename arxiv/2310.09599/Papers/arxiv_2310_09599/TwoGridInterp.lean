@@ -23,8 +23,8 @@ import Mathlib.Tactic
 First half of Section 4 of Zhang and Fu (`arXiv:2310.09599`, DOI `10.1051/m2an/2024008`) for the
 Dirichlet semilinear parabolic problem:
 
-- `dirichletNewtonF`, `IsDirichletFineSol`: coarse-to-fine Newton linearization (`\eqref{def:F}`)
-  and linearized fine-grid compact difference scheme (`\eqref{sch:fine_equ1}`).
+- `dirichletNewtonF`, `IsDirichletFineSol`: coarse-to-fine Newton linearization (Eq. (4.3))
+  and linearized fine-grid compact difference scheme (Eq. (4.2)).
 - `twoGridConstC9Of`, `twoGridConstC9`, `twoGridConstC10Of`, `twoGridConstC10`,
   `twoGridConstC11Of`, `twoGridConstC11`: explicit constants `C_9, C_{10}, C_{11}`.
 - `thm_conver_coarse`: coarse-grid convergence (`thm:Conver_Coarse`).
@@ -50,7 +50,7 @@ section TwoGridDefs
 variable {Nx Ny : ℕ}
 
 /-- Newton linearization `F^n_{i,j} = f([\Pi_H u_H^n]_{i,j}) + f'([\Pi_H u_H^n]_{i,j})
-(u^n_{h,i,j} - [\Pi_H u_H^n]_{i,j})` (`\eqref{def:F}`). -/
+(u^n_{h,i,j} - [\Pi_H u_H^n]_{i,j})` (Eq. (4.3)). -/
 noncomputable def dirichletNewtonF (f : ℝ → ℝ) (uHInt uFine : GridFun Nx Ny) : GridFun Nx Ny :=
   fun p ↦ f (uHInt p) + deriv f (uHInt p) * (uFine p - uHInt p)
 
@@ -66,7 +66,7 @@ theorem dirichletNewtonF_def (f : ℝ → ℝ) (uHInt uFine : GridFun Nx Ny) :
   rw [dirichletNewtonF_def]
 
 /-- Linearized variable-step BDF2 compact difference scheme on the fine grid
-(`\eqref{sch:fine_equ1}`) driven by coarse-grid solution `uH`. -/
+(Eq. (4.2)) driven by coarse-grid solution `uH`. -/
 def IsDirichletFineSol (Lx Ly c : ℝ) (Nx Ny Mx My N : ℕ) (f : ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ)
     (t τ : ℕ → ℝ) (u0 : GridFun (Mx * Nx) (My * Ny)) (bdry : ℕ → GridFun (Mx * Nx) (My * Ny))
     (uH : ℕ → GridFun Nx Ny) (uFine : ℕ → GridFun (Mx * Nx) (My * Ny)) : Prop :=
@@ -177,7 +177,7 @@ section CoarseAndInterp
 
 /-- Theorem `thm:Conver_Coarse`: existence, `O(\tau^2 + H^4)` convergence, and uniqueness inside
 `B_\delta` and inside the error ball for the coarse-grid nonlinear compact scheme
-`\eqref{sch:coar_equ1}`. -/
+Eq. (4.1). -/
 theorem thm_conver_coarse {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 ρ : ℝ} {Nx Ny N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ}
     (hLx : 0 < Lx) (hLy : 0 < Ly) (hc : 0 ≤ c) (hNx : 2 ≤ Nx) (hNy : 2 ≤ Ny) (hN : 1 ≤ N)
@@ -227,7 +227,7 @@ private lemma reg_spatial_c4_slice {c Lx Ly T m M Mt2 Mt3 Ms6 M4 : ℝ}
   have h4 := hM4 x hx y hy s hs
   exact ⟨h6.1.of_le (by norm_num), h6.2.1.of_le (by norm_num), h4.1, h4.2⟩
 
-/-- Discrete `L^2` interpolation error estimate (`\eqref{cubic:err_L2}` in Corollary
+/-- Discrete `L^2` interpolation error estimate (Eq. (4.4) in Corollary
 `cor:Inter_err`): `\|U^n - \Pi_H u_H^n\|_h \le C_9 (\tau^2 + H^4)`. -/
 theorem cor_inter_err_L2 {Lx Ly T c m M Kf Mt2 Mt3 Ms6 M4 : ℝ} {Nx Ny Mx My N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ} {uH : ℕ → GridFun Nx Ny}
@@ -357,8 +357,8 @@ theorem cor_inter_err_inf_sharp {Lx Ly T c m M Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx N
   exact (normInf_add_le _ _).trans (add_le_add h1 h2)
 
 /-- Corollary `cor:Inter_err`: discrete `L^2` and `L^\infty` interpolation error estimates
-(`\eqref{cubic:err_L2}`–`\eqref{cubic:err_Linfty}`) and fine-grid `B_\delta` membership
-(`\eqref{cubic:bound}`) for `\Pi_H u_H^n`. -/
+(Eqs. (4.4)–(4.5)) and fine-grid `B_\delta` membership
+(Eq. (4.6)) for `\Pi_H u_H^n`. -/
 theorem cor_inter_err {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx My N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ} {uH : ℕ → GridFun Nx Ny}
     (hLx : 0 < Lx) (hLy : 0 < Ly) (hNx : 3 ≤ Nx) (hNy : 3 ≤ Ny) (hMx : 1 ≤ Mx) (hMy : 1 ≤ My)

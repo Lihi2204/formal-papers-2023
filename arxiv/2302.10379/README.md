@@ -1,15 +1,17 @@
-# Formalization of *An exponentially shrinking problem* (`arXiv:2302.10379v1`)
+# Formalization of *An exponentially shrinking problem* (`arXiv:2302.10379v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
-> Mumtaz Hussain and Junjie Shi, *An exponentially shrinking problem*, `arXiv:2302.10379v1`
+> Mumtaz Hussain and Junjie Shi, *An exponentially shrinking problem*, `arXiv:2302.10379v2`
 > (published in Journal of Mathematical Analysis and Applications **531** (2024), 127771).
 
 ## Formalization Notes
 
 This document records the formalization notes identified in
 `main.tex` (*An exponentially shrinking problem*, Mumtaz Hussain and
-Junjie Shi, `arXiv:2302.10379v1`): exact source location, mathematical explanation of the
+Junjie Shi, `arXiv:2302.10379v2`): exact source location, mathematical explanation of the
 counterexample, compiling Lean disproof under standard Lean axioms satisfying all remaining
 original hypotheses, and the sharp amended theorem.
 
@@ -20,7 +22,7 @@ original hypotheses, and the sharp amended theorem.
 - **Title**: *An exponentially shrinking problem*
 - **Author(s)**: Mumtaz Hussain, Junjie Shi
 - **Copyright**: Copyright © 2023 Mumtaz Hussain, Junjie Shi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.10379 (`arXiv:2302.10379v1`)
+- **Source**: https://arxiv.org/abs/2302.10379 (`arXiv:2302.10379v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ Exported via `Papers/arxiv_2302_10379.lean` (all declarations live in `namespace
 ## Formalization note A — Cumulative Logarithmic Ratio Limit (`\liminf` vs. `\limsup`) in Theorems 1.1 and 3.1
 
 1. **Source location**:
-   - `main.tex` (`arXiv:2302.10379v1`), Theorem 1.1 (,
+   - `main.tex` (`arXiv:2302.10379v2`), Theorem 1.1 (,
      equation , lines 514–519), Section 2.1 (lines 679–681), Section 2.2
      (lines 733–736 and 766), and Section 3 / Theorem 3.1 (, lines 785–800).
 
@@ -109,7 +111,7 @@ Exported via `Papers/arxiv_2302_10379.lean` (all declarations live in `namespace
 ## Formalization note B — Inhomogeneous Early-Stage Emptiness in Theorems 1.1 and 3.1
 
 1. **Source location**:
-   - `main.tex` (`arXiv:2302.10379v1`), Theorem 1.1 (,
+   - `main.tex` (`arXiv:2302.10379v2`), Theorem 1.1 (,
      lines 514–519) and Theorem 3.1 (, lines 798–800).
 
 2. **Mathematical explanation**:
@@ -176,7 +178,7 @@ Exported via `Papers/arxiv_2302_10379.lean` (all declarations live in `namespace
 ## Formalization note C — Omitted Sharp Initial Threshold $8 < q_1^\tau$ in Remark 1.2(1)
 
 1. **Source location**:
-   - `main.tex` (`arXiv:2302.10379v1`), Remark 1.2(1) (,
+   - `main.tex` (`arXiv:2302.10379v2`), Remark 1.2(1) (,
      lines 554–565).
 
 2. **Mathematical explanation**:

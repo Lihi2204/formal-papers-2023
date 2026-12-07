@@ -22,7 +22,7 @@ Formalization of the value-to-weight processing algorithm on valued $A$-distingu
 chain forests, the induced map $\phi$ and its explicit reverse iteration $\phi^{-1}$, worked
 examples, and the step-by-step invariants (Lemmas 3.4, 3.5, and 3.6) from Section 3 of Danai
 Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and
-Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v2`), proved under
+Paving Matroids through Enumeration of Chain Forests"* (`arXiv:2311.01640v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`):
+Anchored to `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`):
 
 - Lines 908–938 (`\label{alg}`, map $\phi$; step (3) moves $a$ to the end of $L$ as
   `L.erase a ++ [a]`, matching Examples 3.2 and 3.3): `ltL`, `cyclicShiftFwd`, `isActiveBlock`,

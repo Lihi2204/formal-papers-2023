@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_03765.BilevelFormulation
 Formalization of Section 3.3 (`\label{sec:examples}`, lines 499–523) of
 Seth Brown, Saumya Sinha, and Andrew Schaefer,
 *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*
-(`arXiv:2304.03765v1`), embedding multi-type integer server procurement under per-type and aggregate
+(`arXiv:2304.03765v4`), embedding multi-type integer server procurement under per-type and aggregate
 capacity limits into `MdpDesignProgram`, modeling finite-capacity multiclass queue states
 (`QueueState`) and operational admissions control (`MulticlassQueueModel`), decomposing the
 operational server-operating, service-reward, and overflow-penalty cost structure into affine form

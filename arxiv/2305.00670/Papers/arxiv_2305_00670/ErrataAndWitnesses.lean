@@ -22,7 +22,7 @@ public import Papers.arxiv_2305_00670.PowersRegularity
 # Statement Discrepancies, Hypothesis Sharpness, and Boundary Witnesses
 
 For Jiawen Shan and Dancheng Lu, *Regularity of powers of path ideals of line graphs*
-(`arXiv:2305.00670v1`, `main.tex`; published version DOI
+(`arXiv:2305.00670v3`, `main.tex`; published version DOI
 `10.1080/00927872.2024.2367170`), this module establishes under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), strictly inside `namespace Papers.«arxiv-2305.00670»`:
 

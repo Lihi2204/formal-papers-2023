@@ -25,18 +25,18 @@ with the semi-discrete DG-SEM conservation, stability, and SSP-RK3 theorems (`Se
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.16237».outwardConormal_dot_elemUnitNormal`,
-  `Papers.«arxiv-2310.16237».outwardConormal_dot_self`,
-  `Papers.«arxiv-2310.16237».cubedSphereMeshSeam_elem_ne`: unit tangentiality of element boundary
+* `Papers.arxiv_2310_16237.outwardConormal_dot_elemUnitNormal`,
+  `Papers.arxiv_2310_16237.outwardConormal_dot_self`,
+  `Papers.arxiv_2310_16237.cubedSphereMeshSeam_elem_ne`: unit tangentiality of element boundary
   conormals and element-distinctness of every cubed-sphere seam pairing.
-* `Papers.«arxiv-2310.16237».cubedSphere_conservative_trajectory_conservation`,
-  `Papers.«arxiv-2310.16237».cubedSphere_dissipative_trajectory_stability`,
-  `Papers.«arxiv-2310.16237».cubedSphere_sspRK3_entropy_stability`: end-to-end conservative and
-  dissipative (`rusanovAlpha` + state-dependent `upwindBeta`) trajectory existence, conservation,
+* `Papers.arxiv_2310_16237.cubedSphere_conservative_trajectory_conservation`,
+  `Papers.arxiv_2310_16237.cubedSphere_dissipative_trajectory_stability`,
+  `Papers.arxiv_2310_16237.cubedSphere_sspRK3_entropy_stability`: end-to-end conservative and
+  dissipative (state-dependent `rusanovAlpha` + `upwindBeta`) trajectory existence, conservation,
   dissipation, uniform-buoyancy preservation, and SSP-RK3 stability on `equiangularCubedSphereMesh`.
-* `Papers.«arxiv-2310.16237».exists_tangential_nonzero_ifaceAvg`,
-  `Papers.«arxiv-2310.16237».cubedSphere_strict_dissipation_witness`,
-  `Papers.«arxiv-2310.16237».earthCubedSphere_benchmarks_summary`: joint non-vacuity, strict
+* `Papers.arxiv_2310_16237.exists_tangential_nonzero_ifaceAvg`,
+  `Papers.arxiv_2310_16237.cubedSphere_strict_dissipation_witness`,
+  `Papers.arxiv_2310_16237.earthCubedSphere_benchmarks_summary`: joint non-vacuity, strict
   entropy/energy dissipation, local forward-Euler entropy decrease, and instantiation on the
   Section 5 $p = 3$ meshes (`6×5×5`, `6×16×16`, `6×64×64`).
 
@@ -46,7 +46,7 @@ with the semi-discrete DG-SEM conservation, stability, and SSP-RK3 theorems (`Se
   equi-angular cubed-sphere benchmark meshes of Section 5 (`6×5×5`, `6×16×16`, `6×64×64`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_16237
 
@@ -248,11 +248,11 @@ theorem cubedSphere_conservative_trajectory_conservation {a : ℝ} (ha : 0 < a) 
 /-- **Dissipative cubed-sphere trajectory existence and stability**: for any initial state on
 `equiangularCubedSphereMesh ha K p` with positive nodal depth and nonvanishing interface normal
 mass flux `ifaceAvg M FN₀ e j ⬝ᵥ minusConormal M e j ≠ 0`, there exists an open interval $J \ni 0$
-on which the state-dependent dissipative DG-SEM system (`rusanovAlpha M g c`, `upwindBeta`) admits
+on which the state-dependent dissipative DG-SEM system (`rusanovAlpha`, `upwindBeta`) admits
 a local $C^1$ trajectory conserving mass, buoyancy, and vorticity while dissipating both energy and
 entropy and preserving uniform buoyancy. -/
 theorem cubedSphere_dissipative_trajectory_stability {a : ℝ} (ha : 0 < a) (K p : ℕ) [NeZero K]
-    [NeZero p] {g c : ℝ} (hg : 0 ≤ g) (hc : 0 < c)
+    [NeZero p] {g : ℝ} (hg : 0 ≤ g)
     (f₀ : NodalScalarArray (equiangularCubedSphereMesh ha K p))
     (u₀ : dgVectorSpace (equiangularCubedSphereMesh ha K p))
     (h₀ hb₀ : dgScalarSpace (equiangularCubedSphereMesh ha K p))
@@ -264,7 +264,8 @@ theorem cubedSphere_dissipative_trajectory_stability {a : ℝ} (ha : 0 < a) (K p
     let M := equiangularCubedSphereMesh ha K p
     ∃ (J : Set ℝ) (u : ℝ → dgVectorSpace M) (h hb : ℝ → dgScalarSpace M),
       IsOpen J ∧ J.OrdConnected ∧ (0 : ℝ) ∈ J ∧ u 0 = u₀ ∧ h 0 = h₀ ∧ hb 0 = hb₀ ∧
-      IsSemiDiscreteTRSWSolution M (fun _ ↦ rusanovAlpha M g c)
+      IsSemiDiscreteTRSWSolution M
+        (fun s ↦ rusanovAlpha M g (nodalVec M (u s)) (nodalScalar M (h s)))
         (fun s ↦ upwindBeta M (nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s))))
         (fun _ ↦ f₀) J u h hb ∧
       (∀ t ∈ J,
@@ -279,104 +280,104 @@ theorem cubedSphere_dissipative_trajectory_stability {a : ℝ} (ha : 0 < a) (K p
       (∀ b₀ : ℝ, hb₀ = b₀ • h₀ → ∀ t ∈ J, 0 ≤ t → hb t = b₀ • h t) := by
   intro M
   have hp : 1 ≤ p := Nat.one_le_iff_ne_zero.mpr (NeZero.ne p)
-  let FN₀ := nodalMassFlux (nodalVec M u₀) (nodalScalar M h₀)
-  let β₀ := upwindBeta M FN₀
-  obtain ⟨J₀, u, h, hb, hJ₀_open, _, h0J₀, hu0, hh0_eq, hhb0, hsol₀⟩ :=
-    exists_local_semiDiscreteTRSWSolution M hp (rusanovAlpha M g c) β₀ f₀ u₀ h₀ hb₀ hh₀
-  let φ : M.Elem × Fin 4 → Fin (p + 1) → ℝ → ℝ := fun e j s ↦
-    ifaceAvg M (nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s))) e j ⬝ᵥ minusConormal M e j
-  have hcont_u : ∀ m i j, ContinuousOn (fun s ↦ nodalVec M (u s) m i j) J₀ := fun m i j s hs ↦
-    let ⟨_, _, _, _, hu_d, _, _, _⟩ := hsol₀ s hs
-    (hu_d m i j).continuousAt.continuousWithinAt
-  have hcont_h : ∀ m i j, ContinuousOn (fun s ↦ nodalScalar M (h s) m i j) J₀ := fun m i j s hs ↦
-    let ⟨_, _, _, _, _, hh_d, _, _⟩ := hsol₀ s hs
-    (hh_d m i j).continuousAt.continuousWithinAt
-  have hcont_F : ∀ m i j,
-      ContinuousOn (fun s ↦ nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s)) m i j) J₀ :=
-    fun m i j ↦ (hcont_h m i j).smul (hcont_u m i j)
-  have hcont_tr : ∀ e j, ContinuousOn (fun s ↦ plusTrace M (fun m i j' ↦
-        nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s)) m i j') e j) J₀ ∧
-      ContinuousOn (fun s ↦ minusTrace M (fun m i j' ↦
-        nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s)) m i j') e j) J₀ := fun e j ↦ by
-    simp only [plusTrace_def, minusTrace_def]
-    cases M.isPlusSide e <;> exact ⟨hcont_F _ _ _, hcont_F _ _ _⟩
-  have havg : ∀ e j (k : Fin 3), ContinuousOn (fun s ↦ ifaceAvg M (fun m i j' ↦
-      nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s)) m i j') e j k) J₀ := fun e j k ↦ by
-    have htr1 := continuousOn_pi.mp (hcont_tr e j).1 k
-    have htr2 := continuousOn_pi.mp (hcont_tr e j).2 k
-    simp only [ifaceAvg_def, avg_def, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-    exact continuousOn_const.mul (htr1.add htr2)
-  have hcont_φ : ∀ e j, ContinuousOn (φ e j) J₀ := fun e j ↦ by
+  let x₀ : NodalVecArray M × NodalScalarArray M × NodalScalarArray M :=
+    (nodalVec M u₀, nodalScalar M h₀, nodalScalar M hb₀)
+  let φ : (NodalVecArray M × NodalScalarArray M × NodalScalarArray M) →
+      M.Elem × Fin 4 → Fin (p + 1) → ℝ := fun q e j ↦
+    ifaceAvg M (nodalMassFlux q.1 q.2.1) e j ⬝ᵥ minusConormal M e j
+  have hcont_h : ∀ m i j, Continuous
+      (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦ q.2.1 m i j) :=
+    fun m i j ↦ (continuous_apply j).comp ((continuous_apply i).comp
+      ((continuous_apply m).comp (continuous_fst.comp continuous_snd)))
+  have hcont_u : ∀ m i j k, Continuous
+      (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦ q.1 m i j k) :=
+    fun m i j k ↦ (continuous_apply k).comp ((continuous_apply j).comp ((continuous_apply i).comp
+      ((continuous_apply m).comp continuous_fst)))
+  have hcont_F : ∀ m i j k, Continuous
+      (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦
+        nodalMassFlux q.1 q.2.1 m i j k) :=
+    fun m i j k ↦ (hcont_h m i j).mul (hcont_u m i j k)
+  have hcont_φ : ∀ e j, Continuous (fun q ↦ φ q e j) := fun e j ↦ by
+    have havg : ∀ k, Continuous
+        (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦
+          ifaceAvg M (nodalMassFlux q.1 q.2.1) e j k) := fun k ↦ by
+      simp only [ifaceAvg_def, avg_def, plusTrace_def, minusTrace_def, bdryTrace_eq''',
+        Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+      cases M.isPlusSide e <;> exact continuous_const.mul ((hcont_F _ _ _ k).add (hcont_F _ _ _ k))
     simp only [φ, dotProduct, Fin.sum_univ_three]
-    exact (((havg e j 0).mul continuousOn_const).add
-      ((havg e j 1).mul continuousOn_const)).add
-      ((havg e j 2).mul continuousOn_const)
-  have hU_open : IsOpen {s ∈ J₀ | ∀ e j,
-      (0 ≤ φ e j 0 → 0 < φ e j s) ∧ (φ e j 0 < 0 → φ e j s < 0)} := by
-    let S : M.Elem × Fin 4 → Fin (p + 1) → Set ℝ := fun e j ↦
-      if 0 ≤ φ e j 0 then {s ∈ J₀ | 0 < φ e j s} else {s ∈ J₀ | φ e j s < 0}
+    exact (((havg 0).mul continuous_const).add ((havg 1).mul continuous_const)).add
+      ((havg 2).mul continuous_const)
+  let UPos : Set (NodalVecArray M × NodalScalarArray M × NodalScalarArray M) :=
+    {q | ∀ m i j, 0 < q.2.1 m i j}
+  have hUPos_open : IsOpen UPos := by
+    have heq : UPos = ⋂ m, ⋂ i, ⋂ j,
+        {q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M | 0 < q.2.1 m i j} := by
+      ext q; simp [UPos]
+    rw [heq]; exact isOpen_iInter_of_finite fun m ↦ isOpen_iInter_of_finite fun i ↦
+      isOpen_iInter_of_finite fun j ↦ isOpen_lt continuous_const (hcont_h m i j)
+  let U : Set (NodalVecArray M × NodalScalarArray M × NodalScalarArray M) :=
+    {q | (∀ m i j, 0 < q.2.1 m i j) ∧
+      ∀ e j, (0 ≤ φ x₀ e j → 0 < φ q e j) ∧ (φ x₀ e j < 0 → φ q e j < 0)}
+  have hU_open : IsOpen U := by
+    let S : M.Elem × Fin 4 → Fin (p + 1) →
+        Set (NodalVecArray M × NodalScalarArray M × NodalScalarArray M) := fun e j ↦
+      if 0 ≤ φ x₀ e j then {q | 0 < φ q e j} else {q | φ q e j < 0}
     have hS_open : ∀ e j, IsOpen (S e j) := fun e j ↦ by
       dsimp only [S]; split_ifs
-      · exact (hcont_φ e j).isOpen_inter_preimage hJ₀_open isOpen_Ioi
-      · exact (hcont_φ e j).isOpen_inter_preimage hJ₀_open isOpen_Iio
-    have heq : {s ∈ J₀ | ∀ e j, (0 ≤ φ e j 0 → 0 < φ e j s) ∧ (φ e j 0 < 0 → φ e j s < 0)} =
-        J₀ ∩ ⋂ p' : (M.Elem × Fin 4) × Fin (p + 1), S p'.1 p'.2 := by
-      ext s; constructor
-      · rintro ⟨hsJ, hcond⟩; refine ⟨hsJ, Set.mem_iInter.mpr fun ⟨e, j⟩ ↦ ?_⟩
+      · exact isOpen_lt continuous_const (hcont_φ e j)
+      · exact isOpen_lt (hcont_φ e j) continuous_const
+    have heq : U = UPos ∩ ⋂ p' : (M.Elem × Fin 4) × Fin (p + 1), S p'.1 p'.2 := by
+      ext q; constructor
+      · rintro ⟨hq_pos, hcond⟩; refine ⟨hq_pos, Set.mem_iInter.mpr fun ⟨e, j⟩ ↦ ?_⟩
         dsimp only [S]; split_ifs with h0
-        · exact ⟨hsJ, (hcond e j).1 h0⟩
-        · exact ⟨hsJ, (hcond e j).2 (not_le.mp h0)⟩
-      · rintro ⟨hsJ, hI⟩; refine ⟨hsJ, fun e j ↦ ?_⟩
+        · exact (hcond e j).1 h0
+        · exact (hcond e j).2 (not_le.mp h0)
+      · rintro ⟨hq_pos, hI⟩; refine ⟨hq_pos, fun e j ↦ ?_⟩
         have hp' := Set.mem_iInter.mp hI (e, j); dsimp only [S] at hp'
         split_ifs at hp' with h0
-        · exact ⟨fun _ ↦ hp'.2, fun hn ↦ absurd h0 hn.not_ge⟩
-        · exact ⟨fun hp_pos ↦ absurd hp_pos h0, fun _ ↦ hp'.2⟩
-    rw [heq]; exact hJ₀_open.inter (isOpen_iInter_of_finite fun p' ↦ hS_open p'.1 p'.2)
-  have h0U : (0 : ℝ) ∈ {s ∈ J₀ | ∀ e j,
-      (0 ≤ φ e j 0 → 0 < φ e j s) ∧ (φ e j 0 < 0 → φ e j s < 0)} := by
-    refine ⟨h0J₀, fun e j ↦ ?_⟩
-    have hne0 : φ e j 0 ≠ 0 := by simpa [φ, hu0, hh0_eq] using hflux e j
+        · exact ⟨fun _ ↦ hp', fun hn ↦ absurd h0 hn.not_ge⟩
+        · exact ⟨fun hp_pos ↦ absurd hp_pos h0, fun _ ↦ hp'⟩
+    rw [heq]; exact hUPos_open.inter (isOpen_iInter_of_finite fun p' ↦ hS_open p'.1 p'.2)
+  have hU_pos : U ⊆ UPos := fun _ hq ↦ hq.1
+  have hx₀_mem : x₀ ∈ U := by
+    refine ⟨hh₀, fun e j ↦ ?_⟩
+    have hne0 : φ x₀ e j ≠ 0 := hflux e j
     exact ⟨fun hp_nn ↦ lt_of_le_of_ne hp_nn hne0.symm, id⟩
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU_open 0 h0U
-  let J : Set ℝ := Set.Ioo (-ε) ε
-  have hJ_sub : J ⊆ J₀ := fun s hs ↦ (hball (Metric.mem_ball.mpr (by
-    rw [Real.dist_eq, sub_zero, abs_lt]; exact hs))).1
-  have hβ_eq : ∀ s ∈ J,
-      upwindBeta M (nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s))) = β₀ := fun s hs ↦ by
-    have hsU := (hball (Metric.mem_ball.mpr (by
-      rw [Real.dist_eq, sub_zero, abs_lt]; exact hs))).2
-    ext e j; rw [upwindBeta_def]; dsimp only [β₀, FN₀]; rw [upwindBeta_def]
-    by_cases h0 : 0 ≤ φ e j 0
-    · have hs_pos : 0 < φ e j s := (hsU e j).1 h0
-      have h0' : 0 ≤ ifaceAvg M FN₀ e j ⬝ᵥ minusConormal M e j := by
-        simpa [φ, hu0, hh0_eq] using h0
-      rw [ite_eq_left_iff.mpr fun h_neg ↦ absurd hs_pos.le h_neg,
-        ite_eq_left_iff.mpr fun h_neg ↦ absurd h0' h_neg]
-    · have hs_neg : φ e j s < 0 := (hsU e j).2 (not_le.mp h0)
-      have h0' : ¬ 0 ≤ ifaceAvg M FN₀ e j ⬝ᵥ minusConormal M e j := by
-        simpa [φ, hu0, hh0_eq] using h0
-      rw [ite_eq_right_iff.mpr fun h_pos ↦ absurd h_pos hs_neg.not_ge,
-        ite_eq_right_iff.mpr fun h_pos ↦ absurd h_pos h0']
-  have hsol : IsSemiDiscreteTRSWSolution M (fun _ ↦ rusanovAlpha M g c)
-      (fun s ↦ upwindBeta M (nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s))))
-      (fun _ ↦ f₀) J u h hb := fun t ht ↦ by
-    obtain ⟨hh_p, uDot, hDot, hbDot, hu_d, hh_d, hhb_d, hsd⟩ := hsol₀ t (hJ_sub ht)
-    refine ⟨hh_p, uDot, hDot, hbDot, hu_d, hh_d, hhb_d, ?_⟩
-    dsimp only; rw [hβ_eq t ht]; exact hsd
-  refine ⟨J, u, h, hb, isOpen_Ioo, Set.ordConnected_Ioo, ⟨neg_lt_zero.mpr hε, hε⟩, hu0, hh0_eq,
-    hhb0, hsol, fun t ht ↦ ?_, fun b₀ hbc t ht ht0 ↦ ?_⟩
+  have hα_cont : ∀ e j, ContinuousOn
+      (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦
+        rusanovAlpha M g q.1 q.2.1 e j) U :=
+    fun e j ↦ (continuousOn_rusanovAlpha M g e j).mono hU_pos
+  have hβ_eq : ∀ q ∈ U, upwindBeta M (nodalMassFlux q.1 q.2.1) =
+      upwindBeta M (nodalMassFlux x₀.1 x₀.2.1) := fun q hq ↦ by
+    ext e j; rw [upwindBeta_def, upwindBeta_def]
+    by_cases h0 : 0 ≤ φ x₀ e j
+    · have hq_pos : 0 < φ q e j := (hq.2 e j).1 h0
+      rw [ite_eq_left_iff.mpr fun h_neg ↦ absurd hq_pos.le h_neg,
+        ite_eq_left_iff.mpr fun h_neg ↦ absurd h0 h_neg]
+    · have hq_neg : φ q e j < 0 := (hq.2 e j).2 (not_le.mp h0)
+      rw [ite_eq_right_iff.mpr fun h_pos ↦ absurd h_pos hq_neg.not_ge,
+        ite_eq_right_iff.mpr fun h_pos ↦ absurd h_pos h0]
+  have hβ_cont : ∀ e j, ContinuousOn
+      (fun q : NodalVecArray M × NodalScalarArray M × NodalScalarArray M ↦
+        upwindBeta M (nodalMassFlux q.1 q.2.1) e j) U := fun e j ↦
+    continuousOn_const.congr fun q hq ↦ congr_fun (congr_fun (hβ_eq q hq) e) j
+  obtain ⟨J, u, h, hb, hJ_open, hJ_ord, h0J, hu0, hh0_eq, hhb0, _, hsol⟩ :=
+    exists_local_semiDiscreteTRSWSolution_of_continuous M hp
+      (fun u h _ ↦ rusanovAlpha M g u h) (fun u h _ ↦ upwindBeta M (nodalMassFlux u h))
+      U hU_open hU_pos hα_cont hβ_cont f₀ u₀ h₀ hb₀ hx₀_mem
+  refine ⟨J, u, h, hb, hJ_open, hJ_ord, h0J, hu0, hh0_eq, hhb0, hsol, fun t ht ↦ ?_,
+    fun b₀ hbc t ht ht0 ↦ ?_⟩
   · obtain ⟨hm, hb_c⟩ := semiDiscrete_mass_and_buoyancy_conservation M hp
       (fun s _ e j ↦ upwindBeta_seam M _ e j) hsol ht
-    have hW := semiDiscrete_vorticity_conservation M isOpen_Ioo
+    have hW := semiDiscrete_vorticity_conservation M hJ_open
       (fun s _ ↦ isDiscreteVorticity_discreteVorticity M hp f₀ (u s)) ht
     have hZ := semiDiscrete_trajectory_upwind_entropy_stable M hp hsol ht
-    have hE := semiDiscrete_trajectory_rusanov_energy_stable M hp hg hc
+    have hE := semiDiscrete_trajectory_rusanov_energy_stable M hp hg
       (fun s _ e j ↦ upwindBeta_seam M _ e j) hsol ht
     exact ⟨hm, hb_c, hW, hZ, hE⟩
   · rw [← hh0_eq, ← hhb0] at hbc
-    refine semiDiscrete_const_buoyancy_preserved M hp Set.ordConnected_Ioo
-      ⟨neg_lt_zero.mpr hε, hε⟩ (fun s _ e j ↦ upwindBeta_seam M _ e j) hbc hsol
-      (fun s _ e j ↦ ?_) ht ht0
+    refine semiDiscrete_const_buoyancy_preserved M hp hJ_ord h0J
+      (fun s _ e j ↦ upwindBeta_seam M _ e j) hbc hsol (fun s _ e j ↦ ?_) ht ht0
     have hup := upwindBeta_mul_plusConormal M
       (nodalMassFlux (nodalVec M (u s)) (nodalScalar M (h s))) e j
     linarith [abs_nonneg (ifaceAvg M (nodalMassFlux (nodalVec M (u s))
@@ -550,20 +551,20 @@ theorem exists_tangential_nonzero_ifaceAvg {a : ℝ} (ha : 0 < a) (K p : ℕ) [N
   exact hu₀ (lin (e, j)) (List.mem_map.mpr ⟨(e, j), Finset.mem_toList.mpr (Finset.mem_univ _), rfl⟩)
 
 /-- **Strict cubed-sphere entropy/energy dissipation and local forward-Euler entropy decrease**:
-on `equiangularCubedSphereMesh ha K p` ($a > 0$, $K \ge 1$, $p \ge 1$, $g > 0$, $c > 0$), an
+on `equiangularCubedSphereMesh ha K p` ($a > 0$, $K \ge 1$, $p \ge 1$, $g > 0$), an
 explicit tangential state `(u₀, h₀, hb₀)` with $h_0 \equiv 1$, piecewise-constant buoyancy jump,
 and boundary-conormal velocity achieves strict semi-discrete entropy dissipation
 (`discreteEntropyRate < 0`) under `upwindBeta`, strict semi-discrete energy dissipation
-(`discreteEnergyRate < 0`) under `rusanovAlpha M g c`, and strictly decreasing forward-Euler
+(`discreteEnergyRate < 0`) under `rusanovAlpha`, and strictly decreasing forward-Euler
 entropy for sufficiently small $\Delta t > 0$. -/
 theorem cubedSphere_strict_dissipation_witness {a : ℝ} (ha : 0 < a) (K p : ℕ) [NeZero K]
-    [NeZero p] {g c : ℝ} (hg : 0 < g) (hc : 0 < c)
+    [NeZero p] {g : ℝ} (hg : 0 < g)
     (f₀ : NodalScalarArray (equiangularCubedSphereMesh ha K p)) :
     let M := equiangularCubedSphereMesh ha K p
     ∃ (u₀ : dgVectorSpace M) (h₀ hb₀ : dgScalarSpace M)
       (uDot : dgVectorSpace M) (hDot hbDot : dgScalarSpace M),
       (∀ m i j, 0 < nodalScalar M h₀ m i j) ∧
-      IsSemiDiscreteTimeDeriv M (rusanovAlpha M g c)
+      IsSemiDiscreteTimeDeriv M (rusanovAlpha M g (nodalVec M u₀) (nodalScalar M h₀))
         (upwindBeta M (nodalMassFlux (nodalVec M u₀) (nodalScalar M h₀))) f₀ u₀ h₀ hb₀ uDot hDot
         hbDot ∧
       discreteEntropyRate M (nodalScalar M h₀) (nodalScalar M hb₀)
@@ -595,14 +596,15 @@ theorem cubedSphere_strict_dissipation_witness {a : ℝ} (ha : 0 < a) (K p : ℕ
   let hb₀ : dgScalarSpace M := ⟨fun m _ ↦ if m = m₀ then 2 else 1, fun m ↦
     ⟨fun _ ↦ if m = m₀ then 2 else 1, const_mem_refPolySpace p _, fun _ ↦ rfl⟩⟩
   have huN : nodalVec M u₀ = uArr := nodalVec_dgVectorNodalEquiv_symm M _
-  have hhN : nodalScalar M h₀ = fun _ _ _ ↦ 1 := rfl
+  have hhN : nodalScalar M h₀ = fun _ _ _ ↦ 1  := by rfl
   have hhbN : nodalScalar M hb₀ = hbArr := by ext m i j; rfl
   have hh₀ : ∀ m i j, 0 < nodalScalar M h₀ m i j := fun _ _ _ ↦ zero_lt_one
+  let α₀ := rusanovAlpha M g (nodalVec M u₀) (nodalScalar M h₀)
   let β₀ := upwindBeta M (nodalMassFlux (nodalVec M u₀) (nodalScalar M h₀))
-  let uDot := dgVelocityRHS M (rusanovAlpha M g c) β₀ f₀ u₀ h₀ hb₀
+  let uDot := dgVelocityRHS M α₀ β₀ f₀ u₀ h₀ hb₀
   let hDot := dgDepthRHS M u₀ h₀
   let hbDot := dgBuoyancyRHS M β₀ u₀ h₀ hb₀
-  have hsd := isSemiDiscreteTimeDeriv_dgRHS M hp (rusanovAlpha M g c) β₀ f₀ u₀ h₀ hb₀
+  have hsd := isSemiDiscreteTimeDeriv_dgRHS M hp α₀ β₀ f₀ u₀ h₀ hb₀
   have hF : nodalMassFlux (nodalVec M u₀) (nodalScalar M h₀) = uArr := by
     ext m i j k; simp [nodalMassFlux_def, huN, hhN]
   have hb_eq : nodalBuoyancy (nodalScalar M h₀) (nodalScalar M hb₀) = hbArr := by
@@ -653,27 +655,28 @@ theorem cubedSphere_strict_dissipation_witness {a : ℝ} (ha : 0 < a) (K p : ℕ
       (Finset.mem_univ 0))) (Finset.single_le_sum hnonneg he_mem)
   have hE_lt : discreteEnergyRate M (nodalVec M u₀) (nodalScalar M h₀) (nodalScalar M hb₀)
       (nodalVec M uDot) (nodalScalar M hDot) (nodalScalar M hbDot) < 0 := by
-    have hrate := (semiDiscrete_energy_rate_eq M hp (fun _ _ ↦ rfl) (upwindBeta_seam M _) hh₀
-      hsd).2.2.2.2
+    have hrate := (semiDiscrete_energy_rate_eq M hp (rusanovAlpha_seam M g _ _)
+      (upwindBeta_seam M _) hh₀ hsd).2.2.2.2
     rw [hrate, neg_lt_zero]
     have hnonneg : ∀ e ∈ Finset.univ.filter (fun e : M.Elem × Fin 4 ↦ M.isPlusSide e = true),
         0 ≤ ∑ j : Fin (p + 1), gllRefWeights p j * bdryMetricFactor M e j *
-          (rusanovAlpha M g c e j * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
+          (α₀ e j * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
             (nodalScalar M h₀)) e j ⬝ᵥ plusConormal M e j) ^ 2) := fun e _ ↦
       Finset.sum_nonneg fun j _ ↦ mul_nonneg (mul_nonneg (gllRefWeights_pos hp j).le
-        (bdryMetricFactor_pos M e j).le) (mul_nonneg (by rw [rusanovAlpha_apply]; positivity)
+        (bdryMetricFactor_pos M e j).le) (mul_nonneg (rusanovAlpha_nonneg M g _ hh₀ e j)
         (sq_nonneg _))
     have hterm_nonneg : ∀ j ∈ Finset.univ, 0 ≤ gllRefWeights p j * bdryMetricFactor M e₀ j *
-        (rusanovAlpha M g c e₀ j * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
+        (α₀ e₀ j * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
           (nodalScalar M h₀)) e₀ j ⬝ᵥ plusConormal M e₀ j) ^ 2) := fun j _ ↦
       mul_nonneg (mul_nonneg (gllRefWeights_pos hp j).le (bdryMetricFactor_pos M e₀ j).le)
-        (mul_nonneg (by rw [rusanovAlpha_apply]; positivity) (sq_nonneg _))
+        (mul_nonneg (rusanovAlpha_nonneg M g _ hh₀ e₀ j) (sq_nonneg _))
     have hj_pos : 0 < gllRefWeights p 0 * bdryMetricFactor M e₀ 0 *
-        (rusanovAlpha M g c e₀ 0 * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
+        (α₀ e₀ 0 * (ifaceJump M (nodalMassFlux (nodalVec M u₀)
           (nodalScalar M h₀)) e₀ 0 ⬝ᵥ plusConormal M e₀ 0) ^ 2) := by
       have hm_pos := bdryMetricFactor_pos M e₀ 0
+      have hα_pos := rusanovAlpha_pos M hg (nodalVec M u₀) hh₀ e₀ 0
       rw [hF, ifaceJump_def, jump_def, htr_plus_u, htr_minus_u, hn_plus, sub_zero,
-        bdryConormal_dot_self M e₀ 0, rusanovAlpha_apply]
+        bdryConormal_dot_self M e₀ 0]
       have hw0 := gllRefWeights_pos hp 0
       positivity
     exact lt_of_lt_of_le (lt_of_lt_of_le hj_pos (Finset.single_le_sum hterm_nonneg
@@ -741,7 +744,6 @@ theorem earthCubedSphere_benchmarks_summary :
     let a : ℝ := 6371220
     let ha : 0 < a := by norm_num
     let g : ℝ := 9.80616
-    let c : ℝ := 300
     let M5 := equiangularCubedSphereMesh5x5 ha
     let M16 := equiangularCubedSphereMesh16x16 ha
     let M64 := equiangularCubedSphereMesh64x64 ha
@@ -761,7 +763,8 @@ theorem earthCubedSphere_benchmarks_summary :
         (∀ m i j, 0 < nodalScalar M5 h₀ m i j) ∧
         ∃ (J : Set ℝ) (u : ℝ → dgVectorSpace M5) (h hb : ℝ → dgScalarSpace M5),
           IsOpen J ∧ (0 : ℝ) ∈ J ∧ u 0 = u₀ ∧ h 0 = h₀ ∧ hb 0 = hb₀ ∧
-          IsSemiDiscreteTRSWSolution M5 (fun _ ↦ rusanovAlpha M5 g c)
+          IsSemiDiscreteTRSWSolution M5
+            (fun s ↦ rusanovAlpha M5 g (nodalVec M5 (u s)) (nodalScalar M5 (h s)))
             (fun s ↦ upwindBeta M5 (nodalMassFlux (nodalVec M5 (u s)) (nodalScalar M5 (h s))))
             (fun _ _ _ _ ↦ 0) J u h hb ∧
           ∀ t ∈ J, deriv (fun s ↦ globalDiscreteEntropy M5 (nodalScalar M5 (h s))
@@ -771,22 +774,21 @@ theorem earthCubedSphere_benchmarks_summary :
       (∃ (u₀ : dgVectorSpace M64) (h₀ hb₀ : dgScalarSpace M64)
         (uDot : dgVectorSpace M64) (hDot hbDot : dgScalarSpace M64),
         (∀ m i j, 0 < nodalScalar M64 h₀ m i j) ∧
-        IsSemiDiscreteTimeDeriv M64 (rusanovAlpha M64 g c)
+        IsSemiDiscreteTimeDeriv M64 (rusanovAlpha M64 g (nodalVec M64 u₀) (nodalScalar M64 h₀))
           (upwindBeta M64 (nodalMassFlux (nodalVec M64 u₀) (nodalScalar M64 h₀)))
           (fun _ _ _ ↦ 0) u₀ h₀ hb₀ uDot hDot hbDot ∧
         discreteEntropyRate M64 (nodalScalar M64 h₀) (nodalScalar M64 hb₀)
           (nodalScalar M64 hDot) (nodalScalar M64 hbDot) < 0 ∧
         discreteEnergyRate M64 (nodalVec M64 u₀) (nodalScalar M64 h₀) (nodalScalar M64 hb₀)
           (nodalVec M64 uDot) (nodalScalar M64 hDot) (nodalScalar M64 hbDot) < 0) := by
-  intro a ha g c M5 M16 M64
+  intro a ha g M5 M16 M64
   have hg : (0 : ℝ) < g := by norm_num [g]
-  have hc : (0 : ℝ) < c := by norm_num [c]
   obtain ⟨u5, h5, hh5, hflux5⟩ := exists_tangential_nonzero_ifaceAvg ha 5 3
   obtain ⟨J5, u5_sol, h5_sol, hb5_sol, hJ5_open, _, h0J5, hu0_5, hh0_5, hhb0_5, hsol5, hstab5, _⟩ :=
-    cubedSphere_dissipative_trajectory_stability ha 5 3 hg.le hc (fun _ _ _ ↦ 0) u5 h5 h5
+    cubedSphere_dissipative_trajectory_stability ha 5 3 hg.le (fun _ _ _ ↦ 0) u5 h5 h5
       hh5 hflux5
   obtain ⟨u64, h64, hb64, uDot64, hDot64, hbDot64, hh64, hsd64, hZ64, hE64, -⟩ :=
-    cubedSphere_strict_dissipation_witness ha 64 3 hg hc (fun _ _ _ ↦ 0)
+    cubedSphere_strict_dissipation_witness ha 64 3 hg (fun _ _ _ ↦ 0)
   refine ⟨card_elem_equiangularCubedSphereMesh5x5 ha,
     card_elem_equiangularCubedSphereMesh16x16 ha,
     card_elem_equiangularCubedSphereMesh64x64 ha,

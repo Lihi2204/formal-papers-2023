@@ -1,14 +1,16 @@
 # Quantized Phase-Shift Design of Active IRS for Integrated Sensing and Communications
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zahra Esmaeilbeig, Arian Eamaz, Kumar Vijay Mishra, and Mojtaba
 Soltanalian, *Quantized Phase-Shift Design of Active IRS for Integrated Sensing and
-Communications* (`arXiv:2303.05701v1`), built from the compiled source
+Communications* (`arXiv:2303.05701v2`), built from the compiled source
 `ICASSP_2023.tex`.
 
 ## Formalization Notes
 
 All observations below are grounded strictly in the compiled text of
-`ICASSP_2023.tex` (`arXiv:2303.05701v1`), excluding commented-out
+`ICASSP_2023.tex` (`arXiv:2303.05701v2`), excluding commented-out
 draft fragments and `\begin{comment}` blocks. Every discrepancy listed below is paired with a
 machine-checked counterexample or comparison theorem in `Papers/arxiv-2303.05701/Errata.lean`
 under standard Lean axioms.
@@ -164,7 +166,7 @@ under standard Lean axioms.
 - **Title**: *Quantized Phase-Shift Design of Active IRS for Integrated Sensing and Communications*
 - **Author(s)**: Zahra Esmaeilbeig, Arian Eamaz, Kumar Vijay Mishra, Mojtaba Soltanalian
 - **Copyright**: Copyright © 2023 Zahra Esmaeilbeig, Arian Eamaz, Kumar Vijay Mishra, Mojtaba Soltanalian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.05701 (`arXiv:2303.05701v1`); DOI: https://doi.org/10.1109/ICASSPW59220.2023.10193039; 2023 IEEE International Conference on Acoustics, Speech, and   Signal Processing Workshops (ICASSPW)
+- **Source**: https://arxiv.org/abs/2303.05701 (`arXiv:2303.05701v2`); DOI: https://doi.org/10.1109/ICASSPW59220.2023.10193039; 2023 IEEE International Conference on Acoustics, Speech, and   Signal Processing Workshops (ICASSPW)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -227,4 +229,4 @@ All declarations in `Papers.arxiv_2303_05701` are proved **under standard Lean a
 | Joint witness & compiled formalization notes | `ICASSP_2023.tex:105-472` | `Errata.lean` | `activeIrsIsac_joint_nonvacuity`, `erratum_*` |
 
 See `## Formalization Notes` for a detailed record of all statement discrepancies observed
-in `arXiv:2303.05701v1` and their verified counterexamples.
+in `arXiv:2303.05701v2` and their verified counterexamples.

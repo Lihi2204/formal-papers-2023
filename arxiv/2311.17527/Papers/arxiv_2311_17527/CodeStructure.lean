@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Mustapha Najmeddine, Nuh
    Aydin, "On $(n,\sigma)-$equivalence relation between skew constacyclic codes",
-   arXiv:2311.17527 (v1), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
+   arXiv:2311.17527 (v2), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -43,7 +43,7 @@ generator polynomials, standard basis and dimension `k = n - deg(g)`, generator 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.17527v1`, Section 2, `\label{S2}`,
+* `main.tex` (`arXiv:2311.17527v2`, Section 2, `\label{S2}`,
   lines 207–230):
   * Theorem 1 (`\label{T2.3}`, Almendras–Tironi 2018):
     * Left-ideal / left-submodule characterization:

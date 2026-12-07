@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ali Jadbabaie, Suvrit Sra,
-   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v1),
-   https://arxiv.org/abs/2305.15659v1. Original paper copyright (c) 2023 the author(s), licensed
+   "How to escape sharp minima with random perturbations", arXiv:2305.15659 (v3),
+   https://arxiv.org/abs/2305.15659v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,14 +48,23 @@ returns an `(ε, √ε)`-flat local minimum in `T = Θ(ε⁻³ δ⁻⁴)` iterat
 
 - One-step expected trace descent:
   `main_ICML.tex` (Section 3.2, lines 487--538, Appendix B,
-  lines 961--971, and Appendix D.6, lines 1286--1324, `arXiv:2305.15659v1`).
+  lines 961--971, and Appendix D.6, lines 1286--1324, `arXiv:2305.15659v3`).
 - Main escape theorem for Randomly Smoothed Perturbation:
   `main_ICML.tex` (Section 3.1, lines 425--430, and Appendix B, lines 917--1002,
-  `arXiv:2305.15659v1`).
+  `arXiv:2305.15659v3`).
 
 ## Formalization Notes
 
-None.
+- Both `rs_escape_sharp_minima` and `Theorem 1` (`main_ICML.tex:427`) require the initial point
+  `x₀` to stay inside `Metric.thickening ζ XStar` during the Polyak--Łojasiewicz gradient-descent
+  warm-up (`η' = 1 / β`). Because `LocalMinimaNeighborhood` and `SmoothnessBounds` are assumed
+  only on `Metric.thickening ζ XStar`, starting arbitrarily close to the boundary of
+  `Metric.thickening ζ XStar` can exit the neighborhood on the very first step
+  (`x₀ - (1 / β) ∇f(x₀)`), as certified by `fullThickening_warmup_exit_counterexample`
+  (`WarmupExitCounterexample.lean`).
+  Accordingly, `rs_escape_sharp_minima` refines the initialization radius to `ζ₀ ∈ (0, ζ)` while
+  `rs_escape_sharp_minima_from_basin` handles all `x₀ ∈ Metric.thickening ζ XStar` whose
+  sublevel set lies inside the invariant basin.
 -/
 
 open Filter MeasureTheory Metric Set Topology
@@ -84,21 +93,21 @@ private lemma rs_step_pointwise_trace_upper
     (h4ρ_lt : 4 * ρ < ζ)
     (heps0_βρ : eps0 ≤ sb.beta * ρ)
     (hdist_ρ3 : ‖x - Φ x‖ ≤ (1 / 3) * ρ)
-    (hηρ_dPhi : sb.bound_d2Phi * sb.beta * η * ρ ≤ sb.bound_dPhi)
-    (hηeps0_dPhi : sb.bound_d2Phi * η * eps0 ≤ (1 / 2) * sb.bound_dPhi)
-    (hPhi_step_lt : 3 * sb.bound_dPhi * sb.beta * η * ρ < ζ)
+    (hηρ_dPhi : sb.boundD2Phi * sb.beta * η * ρ ≤ sb.boundDPhi)
+    (hηeps0_dPhi : sb.boundD2Phi * η * eps0 ≤ (1 / 2) * sb.boundDPhi)
+    (hPhi_step_lt : 3 * sb.boundDPhi * sb.beta * η * ρ < ζ)
     (g : Metric.sphere (0 : E) 1) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
     let partr := gradient (normalizedHessianTrace f ∘ Φ) (Φ x)
     let xPlus := rsStep f η η' ρ eps0 x g
     xPlus ∈ Metric.thickening ζ XStar ∧
     normalizedHessianTrace f (Φ xPlus) - normalizedHessianTrace f (Φ x) ≤
       -η * ⟪partr, fderiv ℝ Φ x (rsPerturbDir f ρ x g)⟫ +
-        4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+        4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
   intro L0 partr xPlus
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
-  have hd2Phi_pos : 0 < sb.bound_d2Phi := sb.bound_d2Phi_pos
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
+  have hd2Phi_pos : 0 < sb.boundD2Phi := sb.bound_d2Phi_pos
   have hL0_pos : 0 < L0 := add_pos (mul_pos hd2Phi_pos sb.bound_d3f_pos)
     (mul_pos hdPhi_pos sb.bound_d4f_pos)
   have hxPlus_eq : xPlus = x - η • (gradient f x + rsPerturbDir f ρ x g) := by
@@ -132,59 +141,59 @@ private lemma rs_step_pointwise_trace_upper
   have hxPlus_mem : xPlus ∈ Metric.thickening ζ XStar := by
     rw [hxPlus_eq]; exact hseg_step (right_mem_segment ℝ _ _)
   have hη_small :
-      3 * sb.bound_d2Phi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 ≤ 4 * sb.bound_dPhi ^ 2 := by
-    have h1 : sb.bound_d2Phi * η * ‖rsPerturbDir f ρ x g‖ ≤ sb.bound_dPhi := by
+      3 * sb.boundD2Phi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 ≤ 4 * sb.boundDPhi ^ 2 := by
+    have h1 : sb.boundD2Phi * η * ‖rsPerturbDir f ρ x g‖ ≤ sb.boundDPhi := by
       linarith [mul_le_mul_of_nonneg_left hv_norm (mul_nonneg hd2Phi_pos.le hη_pos.le)]
     have hsq := pow_le_pow_left₀
       (mul_nonneg (mul_nonneg hd2Phi_pos.le hη_pos.le) (norm_nonneg _)) h1 2
-    linarith [sq_nonneg sb.bound_dPhi,
-      (by ring : 3 * sb.bound_d2Phi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 =
-        3 * (sb.bound_d2Phi * η * ‖rsPerturbDir f ρ x g‖) ^ 2)]
+    linarith [sq_nonneg sb.boundDPhi,
+      (by ring : 3 * sb.boundD2Phi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 =
+        3 * (sb.boundD2Phi * η * ‖rsPerturbDir f ρ x g‖) ^ 2)]
   have hest := Phi_sub_Phi_estimates hnb sb hη_pos
     (inner_rsPerturbDir_gradient_eq_zero f ρ x g) hη_small hseg_step
   have hPhi_diff_sq :
-      ‖Φ xPlus - Φ x‖ ^ 2 ≤ 6 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+      ‖Φ xPlus - Φ x‖ ^ 2 ≤ 6 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
     have hstep2 : ‖Φ xPlus - Φ x‖ ^ 2 ≤
-        4 * sb.bound_dPhi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 +
-          3 * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 := by
+        4 * sb.boundDPhi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 +
+          3 * sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 := by
       simpa only [hxPlus_eq] using hest.2.1
     have hv_sq : ‖rsPerturbDir f ρ x g‖ ^ 2 ≤ (sb.beta * ρ) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) hv_norm 2
     have hg_pow4 : ‖gradient f x‖ ^ 4 ≤ eps0 ^ 4 := pow_le_pow_left₀ (norm_nonneg _) hgrad 4
-    have h1 : 4 * sb.bound_dPhi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 ≤
-        4 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+    have h1 : 4 * sb.boundDPhi ^ 2 * η ^ 2 * ‖rsPerturbDir f ρ x g‖ ^ 2 ≤
+        4 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
       have hm := mul_le_mul_of_nonneg_left hv_sq
-        (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (sq_nonneg sb.bound_dPhi))
+        (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 4) (sq_nonneg sb.boundDPhi))
           (sq_nonneg η))
       linarith
-    have hsq_d : (sb.bound_d2Phi * η * eps0) ^ 2 ≤ ((1 / 2) * sb.bound_dPhi) ^ 2 :=
+    have hsq_d : (sb.boundD2Phi * η * eps0) ^ 2 ≤ ((1 / 2) * sb.boundDPhi) ^ 2 :=
       pow_le_pow_left₀ (mul_nonneg (mul_nonneg hd2Phi_pos.le hη_pos.le) heps0_pos.le)
         hηeps0_dPhi 2
     have hsq_e : eps0 ^ 2 ≤ (sb.beta * ρ) ^ 2 := pow_le_pow_left₀ heps0_pos.le heps0_βρ 2
     have hmul := mul_le_mul hsq_d hsq_e (sq_nonneg _) (sq_nonneg _)
-    have h2 : 3 * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 ≤
-        2 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+    have h2 : 3 * sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4 ≤
+        2 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
       calc
-        3 * sb.bound_d2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4
-            ≤ 3 * sb.bound_d2Phi ^ 2 * η ^ 4 * eps0 ^ 4 :=
+        3 * sb.boundD2Phi ^ 2 * η ^ 4 * ‖gradient f x‖ ^ 4
+            ≤ 3 * sb.boundD2Phi ^ 2 * η ^ 4 * eps0 ^ 4 :=
               mul_le_mul_of_nonneg_left hg_pow4 (by positivity)
-        _ = 3 * ((sb.bound_d2Phi * η * eps0) ^ 2 * eps0 ^ 2) * η ^ 2 := by ring
-        _ ≤ 3 * (((1 / 2) * sb.bound_dPhi) ^ 2 * (sb.beta * ρ) ^ 2) * η ^ 2 :=
+        _ = 3 * ((sb.boundD2Phi * η * eps0) ^ 2 * eps0 ^ 2) * η ^ 2 := by ring
+        _ ≤ 3 * (((1 / 2) * sb.boundDPhi) ^ 2 * (sb.beta * ρ) ^ 2) * η ^ 2 :=
               mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hmul zero_le_three)
                 (sq_nonneg η)
-        _ ≤ 2 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
-              have : 0 ≤ sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by positivity
+        _ ≤ 2 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+              have : 0 ≤ sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by positivity
               linarith
     linarith
   have hPhi_seg : segment ℝ (Φ x) (Φ xPlus) ⊆ Metric.thickening ζ XStar := by
-    have h6_le_9 : 6 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 ≤
-        (3 * sb.bound_dPhi * sb.beta * η * ρ) ^ 2 := by
-      have : 0 ≤ sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by positivity
-      linarith [(by ring : (3 * sb.bound_dPhi * sb.beta * η * ρ) ^ 2 =
-        9 * (sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2))]
-    have hle_3 : ‖Φ xPlus - Φ x‖ ≤ 3 * sb.bound_dPhi * sb.beta * η * ρ := by
+    have h6_le_9 : 6 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 ≤
+        (3 * sb.boundDPhi * sb.beta * η * ρ) ^ 2 := by
+      have : 0 ≤ sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by positivity
+      linarith [(by ring : (3 * sb.boundDPhi * sb.beta * η * ρ) ^ 2 =
+        9 * (sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2))]
+    have hle_3 : ‖Φ xPlus - Φ x‖ ≤ 3 * sb.boundDPhi * sb.beta * η * ρ := by
       rw [← Real.sqrt_sq (norm_nonneg (Φ xPlus - Φ x)),
-        ← Real.sqrt_sq (by positivity : 0 ≤ 3 * sb.bound_dPhi * sb.beta * η * ρ)]
+        ← Real.sqrt_sq (by positivity : 0 ≤ 3 * sb.boundDPhi * sb.beta * η * ρ)]
       exact Real.sqrt_le_sqrt (hPhi_diff_sq.trans h6_le_9)
     exact ((convex_ball (Φ x) ζ).segment_subset (mem_ball_self hnb.zeta_pos)
       (by simpa only [mem_ball, dist_eq_norm] using hle_3.trans_lt hPhi_step_lt)).trans
@@ -199,60 +208,60 @@ private lemma rs_step_pointwise_trace_upper
     (hnb.Phi_mem_xStar x hx) (hnb.Phi_mem_xStar xPlus hxPlus_mem) hPhi_seg
   let r_Phi := Φ xPlus - Φ x - (-η • fderiv ℝ Φ x (rsPerturbDir f ρ x g))
   have hest1 : ‖r_Phi‖ ≤
-      (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖rsPerturbDir f ρ x g‖ ^ 2) := by
+      (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖rsPerturbDir f ρ x g‖ ^ 2) := by
     simpa only [r_Phi, hxPlus_eq] using hest.1
-  have hr_norm : ‖r_Phi‖ ≤ sb.bound_d2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+  have hr_norm : ‖r_Phi‖ ≤ sb.boundD2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
     have hg_sq := pow_le_pow_left₀ (norm_nonneg _) (hgrad.trans heps0_βρ) 2
     have hv_sq := pow_le_pow_left₀ (norm_nonneg _) hv_norm 2
     calc
       ‖r_Phi‖ ≤
-          (sb.bound_d2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖rsPerturbDir f ρ x g‖ ^ 2) :=
+          (sb.boundD2Phi / 2) * η ^ 2 * (‖gradient f x‖ ^ 2 + ‖rsPerturbDir f ρ x g‖ ^ 2) :=
           hest1
-      _ ≤ (sb.bound_d2Phi / 2) * η ^ 2 * ((sb.beta * ρ) ^ 2 + (sb.beta * ρ) ^ 2) :=
+      _ ≤ (sb.boundD2Phi / 2) * η ^ 2 * ((sb.beta * ρ) ^ 2 + (sb.beta * ρ) ^ 2) :=
           mul_le_mul_of_nonneg_left (add_le_add hg_sq hv_sq) (by positivity)
-      _ = sb.bound_d2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by ring
+      _ = sb.boundD2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by ring
   have hinner_split :
       ⟪partr, Φ xPlus - Φ x⟫ =
         -η * ⟪partr, fderiv ℝ Φ x (rsPerturbDir f ρ x g)⟫ + ⟪partr, r_Phi⟫ := by
     have hsplit : Φ xPlus - Φ x = (-η • fderiv ℝ Φ x (rsPerturbDir f ρ x g)) + r_Phi :=
       (add_sub_cancel _ _).symm
     rw [hsplit, inner_add_right, neg_smul, inner_neg_right, inner_smul_right]; ring
-  have hrem_inner : ⟪partr, r_Phi⟫ ≤ L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+  have hrem_inner : ⟪partr, r_Phi⟫ ≤ L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
     by_cases hf0 : fderiv ℝ Φ (Φ x) = 0
     · have hp0 : partr = 0 := by rw [hpartr_eq_fderiv, hf0, zero_apply]
       rw [hp0, inner_zero_left]; positivity
     · have hdPhi_ge1 :=
         one_le_bound_dPhi_of_fderiv_Phi_ne_zero hnb sb (hnb.Phi_mem_xStar x hx) hf0
-      have hpartr_norm : ‖partr‖ ≤ sb.bound_d3f := by
+      have hpartr_norm : ‖partr‖ ≤ sb.boundD3f := by
         rw [hpartr_eq_fderiv]
         calc
           ‖fderiv ℝ Φ (Φ x) (gradient (normalizedHessianTrace f) (Φ x))‖
               ≤ ‖fderiv ℝ Φ (Φ x)‖ * ‖gradient (normalizedHessianTrace f) (Φ x)‖ :=
                 (fderiv ℝ Φ (Φ x)).le_opNorm _
-          _ ≤ 1 * sb.bound_d3f :=
+          _ ≤ 1 * sb.boundD3f :=
               mul_le_mul (norm_fderiv_Phi_le_one_of_mem_xStar hnb sb (hnb.Phi_mem_xStar x hx))
                 (norm_gradient_normalizedHessianTrace_le hnb.contDiffOn_f sb hPhi_mem)
                 (norm_nonneg _) zero_le_one
-          _ = sb.bound_d3f := one_mul _
-      have hd3_d2 : ‖partr‖ * sb.bound_d2Phi ≤ L0 := by
+          _ = sb.boundD3f := one_mul _
+      have hd3_d2 : ‖partr‖ * sb.boundD2Phi ≤ L0 := by
         dsimp [L0]
         linarith [mul_le_mul_of_nonneg_right hpartr_norm hd2Phi_pos.le,
           mul_nonneg hdPhi_pos.le sb.bound_d4f_pos.le]
-      have h1_dPhi_sq : 1 ≤ sb.bound_dPhi ^ 2 := by
+      have h1_dPhi_sq : 1 ≤ sb.boundDPhi ^ 2 := by
         simpa using pow_le_pow_left₀ zero_le_one hdPhi_ge1 2
       calc
         ⟪partr, r_Phi⟫ ≤ ‖partr‖ * ‖r_Phi‖ := real_inner_le_norm _ _
-        _ ≤ ‖partr‖ * (sb.bound_d2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) :=
+        _ ≤ ‖partr‖ * (sb.boundD2Phi * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) :=
             mul_le_mul_of_nonneg_left hr_norm (norm_nonneg _)
-        _ = (‖partr‖ * sb.bound_d2Phi) * (sb.beta ^ 2 * η ^ 2 * ρ ^ 2) := by ring
+        _ = (‖partr‖ * sb.boundD2Phi) * (sb.beta ^ 2 * η ^ 2 * ρ ^ 2) := by ring
         _ ≤ L0 * (sb.beta ^ 2 * η ^ 2 * ρ ^ 2) :=
             mul_le_mul_of_nonneg_right hd3_d2 (by positivity)
-        _ ≤ (L0 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) * sb.bound_dPhi ^ 2 := by
+        _ ≤ (L0 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) * sb.boundDPhi ^ 2 := by
             linarith [mul_le_mul_of_nonneg_left h1_dPhi_sq
               (by positivity : 0 ≤ L0 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2)]
-        _ = L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by ring
+        _ = L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by ring
   have hquad_err : (1 / 2) * L0 * ‖Φ xPlus - Φ x‖ ^ 2 ≤
-      3 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+      3 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
     linarith [mul_le_mul_of_nonneg_left hPhi_diff_sq (by positivity : 0 ≤ (1 / 2) * L0)]
   refine ⟨hxPlus_mem, ?_⟩
   dsimp only [L0, partr, xPlus] at hquad ⊢
@@ -269,17 +278,17 @@ private lemma rs_step_expected_trace_quadratic
     (h4ρ_lt : 4 * ρ < ζ)
     (heps0_βρ : eps0 ≤ sb.beta * ρ)
     (hdist_ρ3 : ‖x - Φ x‖ ≤ (1 / 3) * ρ)
-    (hηρ_dPhi : sb.bound_d2Phi * sb.beta * η * ρ ≤ sb.bound_dPhi)
-    (hηeps0_dPhi : sb.bound_d2Phi * η * eps0 ≤ (1 / 2) * sb.bound_dPhi)
-    (hPhi_step_lt : 3 * sb.bound_dPhi * sb.beta * η * ρ < ζ) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+    (hηρ_dPhi : sb.boundD2Phi * sb.beta * η * ρ ≤ sb.boundDPhi)
+    (hηeps0_dPhi : sb.boundD2Phi * η * eps0 ≤ (1 / 2) * sb.boundDPhi)
+    (hPhi_step_lt : 3 * sb.boundDPhi * sb.beta * η * ρ < ζ) :
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
     let partr := gradient (normalizedHessianTrace f ∘ Φ) (Φ x)
     ∫ g : Metric.sphere (0 : E) 1,
         normalizedHessianTrace f (Φ (rsStep f η η' ρ eps0 x g))
         ∂TauCeti.Probability.uniformSphereMeasure E -
       normalizedHessianTrace f (Φ x) ≤
       -(1 / 2) * η * ρ ^ 2 * ‖partr‖ ^ 2 + (1 / 3) * L0 * η * ρ ^ 3 * ‖partr‖ +
-        4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+        4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
   intro L0 partr
   have hL0_pos : 0 < L0 :=
     add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
@@ -337,7 +346,7 @@ private lemma rs_step_expected_trace_quadratic
           normalizedHessianTrace f (Φ (rsStep f η η' ρ eps0 x g)) ∂μ -
         normalizedHessianTrace f (Φ x) ≤
       -η * ⟪partr, ∫ g : Metric.sphere (0 : E) 1, fderiv ℝ Φ x (rsPerturbDir f ρ x g) ∂μ⟫ +
-        4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+        4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
     have hconst_int : ∫ _g : Metric.sphere (0 : E) 1, normalizedHessianTrace f (Φ x) ∂μ =
         normalizedHessianTrace f (Φ x) := by simp
     rw [← hconst_int, ← integral_sub hint_next (integrable_const (normalizedHessianTrace f (Φ x)))]
@@ -347,11 +356,11 @@ private lemma rs_step_expected_trace_quadratic
             normalizedHessianTrace f (Φ x)) ∂μ
           ≤ ∫ g : Metric.sphere (0 : E) 1,
               (-η * ⟪partr, fderiv ℝ Φ x (rsPerturbDir f ρ x g)⟫ +
-                4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) ∂μ :=
+                4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2) ∂μ :=
             integral_mono (hint_next.sub (integrable_const _))
               (hint1.add (integrable_const _)) fun g ↦ (hp g).2
       _ = -η * ⟪partr, ∫ g : Metric.sphere (0 : E) 1, fderiv ℝ Φ x (rsPerturbDir f ρ x g) ∂μ⟫ +
-            4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
+            4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 := by
             rw [integral_add hint1 (integrable_const _), integral_const, smul_eq_mul,
               probReal_univ, one_mul, integral_const_mul, integral_inner hint_v partr]
   have hpartr_eq_fderiv :
@@ -390,9 +399,9 @@ private lemma rs_trace_descent_of_c_ge
     (hε_pos : 0 < ε) (hε_le : ε ≤ (rsSmallSqrtBound α sb c_η) ^ 2)
     (hδ_pos : 0 < δ) (hδ_lt : δ < 1)
     {x : E} (hx : x ∈ Metric.thickening ζ XStar) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
-    let D := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
-    let η := (1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ * ε
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
+    let D := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
+    let η := (1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ * ε
     let ρ := (1 / (32 * L0)) * δ * Real.sqrt ε
     let eps0 := (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ
     let partr := gradient (normalizedHessianTrace f ∘ Φ) (Φ x)
@@ -415,7 +424,7 @@ private lemma rs_trace_descent_of_c_ge
     rs_params_regimes_of_le_sqrtBound hnb sb hc_η hε_pos hε_le hδ_pos hδ_lt
   have hα_pos : 0 < α := hnb.alpha_pos
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
   have hc_pos : 0 < c_η := by linarith
   have hL0_pos : 0 < L0 := add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
     (mul_pos hdPhi_pos sb.bound_d4f_pos)
@@ -454,16 +463,16 @@ private lemma rs_trace_descent_of_c_ge
     exact (mul_le_mul_of_nonneg_right hcoeff (by positivity)).trans_eq
       (by field_simp [hc_pos.ne', hD_pos.ne']; ring)
   have hterm3 :
-      4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 ≤
+      4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 ≤
         ((1 / (2 * 32 ^ 2 * c_η * D)) * δ ^ 3 * ε ^ 2) * ((1 / 4) * δ * ε) := by
-    have hD_sub : sb.bound_dPhi ^ 2 * sb.beta ^ 2 = D / L0 ^ 3 := by
+    have hD_sub : sb.boundDPhi ^ 2 * sb.beta ^ 2 = D / L0 ^ 3 := by
       dsimp [D]; field_simp [hL0_pos.ne']
     have heq_lhs :
-        4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 =
+        4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2 =
           (4 / (32 ^ 2 * c_η ^ 2 * D)) * (δ ^ 4 * ε ^ 3) := by
       calc
-        4 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2
-            = 4 * L0 * (sb.bound_dPhi ^ 2 * sb.beta ^ 2) * η ^ 2 * ρ ^ 2 := by ring
+        4 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2 * η ^ 2 * ρ ^ 2
+            = 4 * L0 * (sb.boundDPhi ^ 2 * sb.beta ^ 2) * η ^ 2 * ρ ^ 2 := by ring
         _ = 4 * L0 * (D / L0 ^ 3) * η ^ 2 * ρ ^ 2 := by rw [hD_sub]
         _ = (4 / (32 ^ 2 * c_η ^ 2 * D)) * (δ ^ 4 * ε ^ 3) := by
             rw [hη_alt, hρ_sq]; field_simp [hc_pos.ne', hL0_pos.ne', hD_pos.ne']
@@ -516,10 +525,10 @@ descent bound when `‖∇(tr̄ ∘ Φ)(Φ(x))‖ ≥ √ε` and the `O(δ⁴ ε
 theorem rs_trace_descent_formal
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ α : ℝ}
     (hnb : LocalMinimaNeighborhood f Φ XStar ζ α) (sb : SmoothnessBounds f Φ XStar ζ) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
-    let D := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
+    let D := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
     ∃ c > (0 : ℝ), ∃ ε_max > (0 : ℝ), ∀ ⦃ε δ η' : ℝ⦄, 0 < ε → ε ≤ ε_max → 0 < δ → δ < 1 →
-      let η := (1 / (32 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ * ε
+      let η := (1 / (32 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ * ε
       let ρ := (1 / (32 * L0)) * δ * Real.sqrt ε
       let eps0 := (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ
       ∀ ⦃x : E⦄, x ∈ Metric.thickening ζ XStar → ‖gradient f x‖ ≤ eps0 →
@@ -551,10 +560,10 @@ Smoothed Perturbation decreases `tr̄(Φ(x))` in expectation by at least `(c / D
 theorem rs_trace_descent
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ α : ℝ}
     (hnb : LocalMinimaNeighborhood f Φ XStar ζ α) (sb : SmoothnessBounds f Φ XStar ζ) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
     ∃ c > (0 : ℝ), ∃ ε_max > (0 : ℝ),
       ∀ ⦃ε δ η' : ℝ⦄, 0 < ε → ε ≤ ε_max → 0 < δ → δ < 1 →
-        let η := (1 / (32 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ * ε
+        let η := (1 / (32 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ * ε
         let ρ := (1 / (32 * L0)) * δ * Real.sqrt ε
         ∀ ⦃x : E⦄, x ∈ Metric.thickening ζ XStar →
           ‖gradient f x‖ ≤ (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ →
@@ -564,7 +573,7 @@ theorem rs_trace_descent
                 ((2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ) x g))
               ∂TauCeti.Probability.uniformSphereMeasure E -
             normalizedHessianTrace f (Φ x) ≤
-            -(c / (L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ ^ 3 * ε ^ 3 := by
+            -(c / (L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ ^ 3 * ε ^ 3 := by
   obtain ⟨c, hc, ε_max, hε_max, hformal⟩ := rs_trace_descent_formal hnb sb
   exact ⟨c, hc, ε_max, hε_max, fun ε δ η' hε hεm hδ0 hδ1 x hx hgrad hlarge ↦
     (hformal hε hεm hδ0 hδ1 hx hgrad).1 hlarge⟩
@@ -574,11 +583,11 @@ Smoothed Perturbation increases `tr̄(Φ(x))` in expectation by at most `(c / D)
 theorem rs_trace_descent_small
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ α : ℝ}
     (hnb : LocalMinimaNeighborhood f Φ XStar ζ α) (sb : SmoothnessBounds f Φ XStar ζ) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
-    let D := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
+    let D := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
     ∃ c > (0 : ℝ), ∃ ε_max > (0 : ℝ), ∀ ⦃ε δ η' : ℝ⦄, 0 < ε → ε ≤ ε_max → 0 < δ → δ < 1 →
       ∀ ⦃x : E⦄, x ∈ Metric.thickening ζ XStar →
-        let η := (1 / (32 * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ * ε
+        let η := (1 / (32 * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ * ε
         let ρ := (1 / (32 * L0)) * δ * Real.sqrt ε
         let eps0 := (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ
         ‖gradient f x‖ ≤ eps0 →
@@ -644,7 +653,7 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
   have hg_lip : ∀ u ∈ Metric.thickening ζ XStar, ∀ v ∈ Metric.thickening ζ XStar,
       ‖fderiv ℝ Φ u (gradient (normalizedHessianTrace f) u) -
           fderiv ℝ Φ v (gradient (normalizedHessianTrace f) v)‖ ≤
-        (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u - v‖ := by
+        (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u - v‖ := by
     intro u hu v hv
     let u₁ := gradient (normalizedHessianTrace f) u
     let u₂ := gradient (normalizedHessianTrace f) v
@@ -656,7 +665,7 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
           ≤ ‖fderiv ℝ Φ u - fderiv ℝ Φ v‖ * ‖u₁‖ + ‖fderiv ℝ Φ v‖ * ‖u₁ - u₂‖ :=
             (norm_add_le _ _).trans (add_le_add (ContinuousLinearMap.le_opNorm _ _)
               (ContinuousLinearMap.le_opNorm _ _))
-      _ ≤ (sb.bound_d2Phi * ‖u - v‖) * sb.bound_d3f + sb.bound_dPhi * (sb.bound_d4f * ‖u - v‖) :=
+      _ ≤ (sb.boundD2Phi * ‖u - v‖) * sb.boundD3f + sb.boundDPhi * (sb.boundD4f * ‖u - v‖) :=
           add_le_add
             (mul_le_mul (sb.lipschitz_fderiv_Phi u hu v hv)
               (norm_gradient_normalizedHessianTrace_le hnb.contDiffOn_f sb hu) (norm_nonneg _)
@@ -664,11 +673,11 @@ private lemma continuousOn_grad_trace_comp_Phi_thickening
             (mul_le_mul (sb.norm_fderiv_Phi_le v hv)
               (lipschitz_gradient_normalizedHessianTrace hnb.contDiffOn_f sb hu hv)
               (norm_nonneg _) sb.bound_dPhi_pos.le)
-      _ = (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) * ‖u - v‖ := by ring
+      _ = (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) * ‖u - v‖ := by ring
   have hg_cont : ContinuousOn (fun u ↦ fderiv ℝ Φ u (gradient (normalizedHessianTrace f) u))
       (Metric.thickening ζ XStar) := by
     refine Metric.continuousOn_iff.mpr fun u hu ε hε ↦ ?_
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
     have hL0_pos : 0 < L0 := add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
       (mul_pos sb.bound_dPhi_pos sb.bound_d4f_pos)
     refine ⟨ε / L0, div_pos hε hL0_pos, fun v hv huv ↦ ?_⟩
@@ -839,14 +848,14 @@ theorem rs_escape_sharp_minima_from_basin
     {f : E → ℝ} {Φ : E → E} {XStar : Set E} {ζ α : ℝ}
     (hnb : LocalMinimaNeighborhood f Φ XStar ζ α)
     (sb : SmoothnessBounds f Φ XStar ζ) :
-    let L0 := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
-    let D := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+    let L0 := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
+    let D := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
     ∃ c > (0 : ℝ), ∃ ε_max > (0 : ℝ),
       ∀ ⦃ε δ η' : ℝ⦄, 0 < ε → ε ≤ ε_max → 0 < δ → δ < 1 →
         let c_η := max (32 : ℝ)
           ((2 * sb.beta ^ (5 / 2 : ℝ) / (32 * L0 * α ^ 2)) ^ 2 /
-            (L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2))
-        let η := (1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) * δ * ε
+            (L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2))
+        let η := (1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) * δ * ε
         let ρ := (1 / (32 * L0)) * δ * Real.sqrt ε
         let eps0 := (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt η * ρ
         ∀ ⦃x0 : E⦄, x0 ∈ Metric.thickening ζ XStar →
@@ -859,7 +868,7 @@ theorem rs_escape_sharp_minima_from_basin
   intro L0 D
   have hα_pos : 0 < α := hnb.alpha_pos
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
   have hL0_pos : 0 < L0 := add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
     (mul_pos hdPhi_pos sb.bound_d4f_pos)
   have hD_pos : 0 < D := mul_pos (mul_pos (pow_pos hL0_pos 3) (pow_pos hdPhi_pos 2))
@@ -867,7 +876,7 @@ theorem rs_escape_sharp_minima_from_basin
   have hβ52_pos : 0 < sb.beta ^ (5 / 2 : ℝ) := Real.rpow_pos_of_pos hβ_pos _
   let c_η : ℝ := max (32 : ℝ)
     ((2 * sb.beta ^ (5 / 2 : ℝ) / (32 * L0 * α ^ 2)) ^ 2 /
-      (L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2))
+      (L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2))
   have hc_η_ge : 32 ≤ c_η := le_max_left _ _
   have hc_η_pos : 0 < c_η := by linarith
   let c : ℝ := 1 / (4 * 32 ^ 2 * c_η)
@@ -879,11 +888,11 @@ theorem rs_escape_sharp_minima_from_basin
   obtain ⟨hη_pos, hη_beta, hη_alpha, hρ_pos, heps0_pos, hrad, h4ρ_lt, _, heps0_ρ3, _, _, _⟩ :=
     rs_params_regimes_of_le_sqrtBound hnb sb hc_η_ge hε_pos hε_le hδ_pos hδ_lt
   have hdist_le_ε : (1 / α) * eps0 ≤ ε := by
-    let C_η := 1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)
+    let C_η := 1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)
     have hCη_le : C_η ≤ (32 * L0 * α ^ 2 / (2 * sb.beta ^ (5 / 2 : ℝ))) ^ 2 := by
       have hc2 : (2 * sb.beta ^ (5 / 2 : ℝ) / (32 * L0 * α ^ 2)) ^ 2 /
-          (L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2) ≤ c_η := le_max_right _ _
-      have hmul := (div_le_iff₀ (by positivity : 0 < L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)).mp hc2
+          (L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2) ≤ c_η := le_max_right _ _
+      have hmul := (div_le_iff₀ (by positivity : 0 < L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)).mp hc2
       dsimp only [C_η]
       rw [div_le_iff₀ (by positivity)]
       calc
@@ -891,10 +900,10 @@ theorem rs_escape_sharp_minima_from_basin
             ((2 * sb.beta ^ (5 / 2 : ℝ) / (32 * L0 * α ^ 2)) ^ 2) := by
               field_simp [hL0_pos.ne', hα_pos.ne', hβ52_pos.ne']
         _ ≤ ((32 * L0 * α ^ 2 / (2 * sb.beta ^ (5 / 2 : ℝ))) ^ 2) *
-            (c_η * (L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)) :=
+            (c_η * (L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)) :=
               mul_le_mul_of_nonneg_left hmul (sq_nonneg _)
         _ = (32 * L0 * α ^ 2 / (2 * sb.beta ^ (5 / 2 : ℝ))) ^ 2 *
-            (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2) := by ring
+            (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2) := by ring
     have hsqrt_Cη : Real.sqrt C_η ≤ 32 * L0 * α ^ 2 / (2 * sb.beta ^ (5 / 2 : ℝ)) :=
       (Real.sqrt_le_sqrt hCη_le).trans_eq (Real.sqrt_sq (by positivity))
     have hsqrt_δ : Real.sqrt δ ≤ 1 := by
@@ -1054,14 +1063,14 @@ private lemma rs_escape_apply_markov
     (hT0_ceil_le : (T0 : ℝ) ≤ (δ / 2) * (T : ℝ))
     (hK_le : sb.beta + (sb.beta + Δ) * ((K + 2 : ℕ) : ℝ) ≤ (δ / 2) * (T : ℝ) * Δ)
     (hη_raw :
-      1 / (c_η * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) *
-        sb.bound_dPhi ^ 2 * sb.beta ^ 2) * δ * ε = η)
+      1 / (c_η * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) *
+        sb.boundDPhi ^ 2 * sb.beta ^ 2) * δ * ε = η)
     (hρ_raw :
-      1 / (32 * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f)) *
+      1 / (32 * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f)) *
         δ * Real.sqrt ε = ρ)
     (hD_raw :
-      (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) ^ 3 *
-        sb.bound_dPhi ^ 2 * sb.beta ^ 2 = D)
+      (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) ^ 3 *
+        sb.boundDPhi ^ 2 * sb.beta ^ 2 = D)
     (hΔ_eq : 1 / (4 * 32 ^ 2 * c_η * D) * δ ^ 3 * ε ^ 3 = Δ)
     (hdist_le_ε : (1 / α) * eps0 ≤ ε) :
     1 - 2 * δ ≤
@@ -1160,20 +1169,20 @@ theorem rs_escape_sharp_minima
   have hα_pos : 0 < α := hnb.alpha_pos
   have hζ_pos : 0 < ζ := hnb.zeta_pos
   have hβ_pos : 0 < sb.beta := sb.beta_pos
-  have hdPhi_pos : 0 < sb.bound_dPhi := sb.bound_dPhi_pos
-  let L0 : ℝ := sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f
+  have hdPhi_pos : 0 < sb.boundDPhi := sb.bound_dPhi_pos
+  let L0 : ℝ := sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f
   have hL0_pos : 0 < L0 := add_pos (mul_pos sb.bound_d2Phi_pos sb.bound_d3f_pos)
     (mul_pos hdPhi_pos sb.bound_d4f_pos)
-  let D : ℝ := L0 ^ 3 * sb.bound_dPhi ^ 2 * sb.beta ^ 2
+  let D : ℝ := L0 ^ 3 * sb.boundDPhi ^ 2 * sb.beta ^ 2
   have hD_pos : 0 < D := mul_pos (mul_pos (pow_pos hL0_pos 3) (pow_pos hdPhi_pos 2))
     (pow_pos hβ_pos 2)
   have hβ52_pos : 0 < sb.beta ^ (5 / 2 : ℝ) := Real.rpow_pos_of_pos hβ_pos _
   let c_η : ℝ := max (32 : ℝ)
     ((2 * sb.beta ^ (5 / 2 : ℝ) / (32 * L0 * α ^ 2)) ^ 2 /
-      (L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2))
+      (L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2))
   have hc_η_ge : 32 ≤ c_η := le_max_left _ _
   have hc_η_pos : 0 < c_η := by linarith
-  let C_η : ℝ := 1 / (c_η * L0 * sb.bound_dPhi ^ 2 * sb.beta ^ 2)
+  let C_η : ℝ := 1 / (c_η * L0 * sb.boundDPhi ^ 2 * sb.beta ^ 2)
   let C_ρ : ℝ := 1 / (32 * L0)
   let C_eps0 : ℝ := (2 * sb.beta ^ (5 / 2 : ℝ) / α) * Real.sqrt C_η * C_ρ
   have hCη_pos : 0 < C_η := one_div_pos.mpr (by positivity)
@@ -1237,9 +1246,9 @@ theorem rs_escape_sharp_minima
             (C_ρ * δ * Real.sqrt ε) := by ring
   have heps0_raw :
       2 * sb.beta ^ (5 / 2 : ℝ) / α *
-          Real.sqrt (1 / (c_η * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) *
-            sb.bound_dPhi ^ 2 * sb.beta ^ 2) * δ * ε) *
-          (1 / (32 * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f)) * δ *
+          Real.sqrt (1 / (c_η * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) *
+            sb.boundDPhi ^ 2 * sb.beta ^ 2) * δ * ε) *
+          (1 / (32 * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f)) * δ *
             Real.sqrt ε) =
         eps0 := by
     dsimp only [η, C_η, ρ, C_ρ, L0] at heps0_eq
@@ -1447,14 +1456,14 @@ theorem rs_escape_sharp_minima
     have h2pos : 0 ≤ sb.beta + (sb.beta + c_desc / D) * ((K + 2 : ℕ) : ℝ) := by positivity
     linarith
   have hη_raw :
-      1 / (c_η * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) *
-        sb.bound_dPhi ^ 2 * sb.beta ^ 2) * δ * ε = η := rfl
+      1 / (c_η * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) *
+        sb.boundDPhi ^ 2 * sb.beta ^ 2) * δ * ε = η := rfl
   have hρ_raw :
-      1 / (32 * (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f)) *
+      1 / (32 * (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f)) *
         δ * Real.sqrt ε = ρ := rfl
   have hD_raw :
-      (sb.bound_d2Phi * sb.bound_d3f + sb.bound_dPhi * sb.bound_d4f) ^ 3 *
-        sb.bound_dPhi ^ 2 * sb.beta ^ 2 = D := rfl
+      (sb.boundD2Phi * sb.boundD3f + sb.boundDPhi * sb.boundD4f) ^ 3 *
+        sb.boundDPhi ^ 2 * sb.beta ^ 2 = D := rfl
   have hΔ_eq : 1 / (4 * 32 ^ 2 * c_η * D) * δ ^ 3 * ε ^ 3 = Δ := by
     dsimp only [Δ, c_desc]; field_simp [hc_η_pos.ne', hD_pos.ne']
   exact rs_escape_apply_markov hnb sb hc_η_ge hε_pos hε_le_sb hδ_pos hδ_lt hη_pos hη_beta

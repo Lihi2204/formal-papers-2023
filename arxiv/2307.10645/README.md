@@ -1,5 +1,7 @@
 # Cantor's List of Real Algebraic Numbers of Heights 1 to 7
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wolfdieter Lang, *"Cantor's List of Real Algebraic Numbers of Heights 1 to 7"* (`arXiv:2307.10645v1`).
 
 ## Formalization Notes

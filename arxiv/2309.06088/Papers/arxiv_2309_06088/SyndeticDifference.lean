@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups",
-arXiv:2309.06088 (v1), https://arxiv.org/abs/2309.06088v1. Original paper copyright (c) 2023
+arXiv:2309.06088 (v2), https://arxiv.org/abs/2309.06088v2. Original paper copyright (c) 2023
 the author, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -18,9 +18,9 @@ import Papers.arxiv_2309_06088.Rudin
 # Syndetic Difference Sets and Generalized Upper Densities on LCA Groups
 
 This module formalizes the syndetic difference-set theorems, packing and fattening inequalities,
-bounded-degree difference-avoiding partitions, and witness-size bounds from Sections 1, 7, and 8
+bounded-degree difference-avoiding partitions, and witness-size bounds from Sections 1, 8, and 9
 of Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups"
-(`arXiv:2309.06088v1`).
+(`arXiv:2309.06088v2`).
 
 ## Main declarations
 
@@ -66,40 +66,40 @@ of Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA group
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.06088v1`):
-- `\label{thm:intorgenth}` (Section 1): `isCompactAddSyndetic_sub_of_auudSet_pos`.
-- `\label{th:general-hegyvari}` and its Euclidean corollary (Section 7):
+Corresponds to `main.tex` (`arXiv:2309.06088v2`):
+- `Theorem 1` (`thm:intorgenth`, Section 1): `isCompactAddSyndetic_sub_of_auudSet_pos`.
+- `Theorem 4` (`th:general-hegyvari`) and `Corollary 1` (Section 8):
   `exists_finset_sub_add_eq_univ_of_finAuudSet_pos`,
   `exists_finset_sub_add_eq_univ_natFloor_of_finAuudSet_pos`,
   `exists_finset_iUnion_sub_add_eq_univ_euclidean`.
-- `\label{cor:genFurst}` (Section 7): `exists_finset_sub_add_eq_univ_of_auudSet_pos`.
-- `\label{thm:strongFurst}` and the subsequent finiteness remark (Section 8):
+- `Corollary 2` (`cor:genFurst`, Section 8): `exists_finset_sub_add_eq_univ_of_auudSet_pos`.
+- `Theorem 5` (`thm:strongFurst`) and the subsequent finiteness remark (Section 9):
   `isCompactAddSyndetic_sub_of_auudCount_pos_lt_top`,
   `auudCount_inv_nat_eq_top_and_not_syndetic`.
-- `\label{l:packdensity}` (Section 8):
+- `Lemma 2` (`l:packdensity`, Section 9):
   `measure_le_inv_auudCount_of_packing_subset`,
   `measure_le_inv_auudCount_of_packing`,
   `measure_toReal_le_one_div_auudCount_of_packing`.
-- `\label{l:fattening}` (Section 8): `auudCount_mul_measure_le_auudSet_add`.
-- `\label{l:ifclearthengood}` (Section 8):
+- `Lemma 3` (`l:fattening`, Section 9): `auudCount_mul_measure_le_auudSet_add`.
+- `Lemma 4` (`l:ifclearthengood`, Section 9):
   `exists_finset_add_sub_add_sub_eq_univ_of_packing_subset`,
   `exists_finset_add_sub_add_sub_eq_univ_of_packing`.
-- `\label{l:partition}` (Section 8):
+- `Lemma 5` (`l:partition`, Section 9):
   `exists_partition_sub_inter_sub_eq_singleton_zero`,
   `exists_isPrecompactOpen_partition_card_le`.
-- `\label{rem:Ksize}` (Section 8):
+- `Remark 6` (`rem:Ksize`, Section 9):
   `exists_syndetic_witness_measure_le_of_auudCount`.
 
 ## Formalization Notes
 
-1. In `\label{cor:genFurst}` (`main.tex`, line 678, `arXiv:2309.06088v1`), the second clause writes
-   $G = S + K$ rather than $G = (S - S) + K$. The repaired statement is proved in
+1. In `Corollary 2` (`cor:genFurst`, `main.tex`, line 678, `arXiv:2309.06088v2`), the second clause
+   writes $G = S + K$ rather than $G = (S - S) + K$. The repaired statement is proved in
    `exists_finset_sub_add_eq_univ_of_auudSet_pos`, and
    `cor_genFurst_literal_add_counterexample` shows that $S = [0, \infty) \subseteq
    \mathbb{R}$ has $\overline{D}(S) = 1$ while $S + K \neq \mathbb{R}$ for every compact
    $K \subseteq \mathbb{R}$.
-2. In `\label{rem:Ksize}` (`main.tex`, line 857, `arXiv:2309.06088v1`), the printed measure bound
-   reads $(1 + \varepsilon) \mu(H - H) / \mu(H)$, omitting one factor of $\mu(H - H)$ when
+2. In `Remark 6` (`rem:Ksize`, `main.tex`, line 857, `arXiv:2309.06088v2`), the printed measure
+   bound reads $(1 + \varepsilon) \mu(H - H) / \mu(H)$, omitting one factor of $\mu(H - H)$ when
    multiplying $\# B \le (n / \rho) / \mu(H)$ by $\mu(H - H)$. The repaired bound
    $(1 + \varepsilon) \mu(H - H)^2 / \mu(H)$ is proved in
    `exists_syndetic_witness_measure_le_of_auudCount`, and
@@ -107,7 +107,7 @@ Corresponds to `main.tex` (`arXiv:2309.06088v1`):
    expression on $(\mathbb{R}, \lambda)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06088
 

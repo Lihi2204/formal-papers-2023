@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 # Definitions for Total Hamiltonian Dynamics and Constrained Systems
 
 Core definitions for the constrained Lagrangian-to-Hamiltonian formalism of Mauricio Valenzuela,
-*Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`, Section 2), using
+*Quantization of counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`, Section 2), using
 canonical `TauCeti` symplectic carriers under standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ canonical `TauCeti` symplectic carriers under standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (Section 2, `arXiv:2306.03080v1`):
+`main.tex` (Section 2, `arXiv:2306.03080v2`):
 * Lines 148–168: `canonicalEnergy`, `primaryConstraintSurface`, `PrimaryConstrained`,
   `totalHamiltonian`, `totalHamiltonianAction`.
 * Lines 170–204: `IsTotalHamiltonianTraj`, `diracSecondaryConstraint`, `timeDerivConstraint`,

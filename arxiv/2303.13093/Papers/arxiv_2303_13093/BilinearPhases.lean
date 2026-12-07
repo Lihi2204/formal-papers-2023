@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liu Ziyin, Botao Li, Tomer Galanti,
    Masahito Ueda, "Type-II Saddles and Probabilistic Stability of Stochastic Gradient Descent",
-   arXiv:2303.13093 (v1), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
+   arXiv:2303.13093 (v4), https://arxiv.org/abs/2303.13093. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,9 +20,10 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes Section 5.3 (lines 379–395) and
 Appendix B.5 (`lines 830–859`) of Ziyin, Li, Galanti, and Ueda, *Type-II Saddles and Probabilistic
-Stability of Stochastic Gradient Descent* (`arXiv:2303.13093v1`):
+Stability of Stochastic Gradient Descent* (`arXiv:2303.13093v4`):
 
-- **Coupled bilinear dynamics and mode decoupling (Eqs. (836)–(846))**: around $(w, u) = (0, 0)$,
+- **Coupled bilinear dynamics and mode decoupling (Eqs. (54)–(55), lines 836–846)**: around
+  $(w, u) = (0, 0)$,
   $w_{t+1} = w_t + \lambda \chi_t u_t$, $u_{t+1} = u_t + \lambda \chi_t w_t$ decouples into
   $m_{t+1} = (1 - \lambda \chi_t) m_t$ ($m_t = w_t - u_t$) and
   $h_{t+1} = (1 + \lambda \chi_t) h_t$ ($h_t = w_t + u_t$).
@@ -32,7 +33,7 @@ Stability of Stochastic Gradient Descent* (`arXiv:2303.13093v1`):
   $w_t \mp u_t \to_p 0 \iff \mathbb{E}[\log|1 \mp \lambda \chi_0|] < 0$, and simultaneous
   convergence implies $(w_t, u_t) \to_p (0, 0)$.
 - **Two-point model, closed-form exponents, and five learning phases (`IsPhaseIa`–`IsPhaseIV`,
-  lines 379–389, Eqs. (852)–(856))**: closed-form Lyapunov expectations, exact second moment
+  lines 379–389, Eqs. (56)–(57))**: closed-form Lyapunov expectations, exact second moment
   $\mathbb{E}[(w_t - u_t)^2] = (w_0 - u_0)^2 (\tfrac{1}{2}((1-\lambda)^2 + (1-\lambda a)^2))^t$,
   mutual exclusivity, rational witnesses, and `.dynamical_behavior` bridges.
 
@@ -54,8 +55,8 @@ Stability of Stochastic Gradient Descent* (`arXiv:2303.13093v1`):
 
 ## Source correspondence
 
-Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v1`):
-- Eqs. (836)–(846) (`lines 830–847`): `bilinearPairIterate`, `bilinearWIterate`,
+Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v4`):
+- Eqs. (54)–(55) (`lines 830–847`): `bilinearPairIterate`, `bilinearWIterate`,
   `bilinearUIterate`, `_zero`/`_succ`, `bilinear_sub_eq_scalarSGDIterate`,
   `bilinear_add_eq_scalarSGDIterate`.
 - Proposition 1 (Section 5.3, `lines 391–393` & Appendix B.5, `lines 848–850`):
@@ -63,10 +64,11 @@ Corresponds to `version5_arxiv.tex` (`arXiv:2303.13093v1`):
   `bilinear_phaseDiagram_iff`, `bilinear_minibatch_phaseDiagram_iff`,
   `bilinear_probabilisticStability_of_sub_and_add`,
   `errata_phaseDiagram_diagonal_init_counterexample`.
-- Two-point model & five phases (`lines 379–389` & `851–858`): `twoPointBoolMeasure`,
-  `twoPointSignal`, `integral_twoPoint_log_abs_add`, `integral_twoPoint_log_abs_sub`,
-  `integral_sq_bilinear_sub_twoPoint`, `isLpStable_two_bilinear_sub_twoPoint_iff`,
-  `IsPhaseIa`–`IsPhaseIV`, mutual exclusivity lemmas, `isPhaseIa_witness`–`isPhaseIV_witness`,
+- Two-point model & five phases (`lines 379–389` & `851–858`, Eqs. (56)–(57)):
+  `twoPointBoolMeasure`, `twoPointSignal`, `integral_twoPoint_log_abs_add`,
+  `integral_twoPoint_log_abs_sub`, `integral_sq_bilinear_sub_twoPoint`,
+  `isLpStable_two_bilinear_sub_twoPoint_iff`, `IsPhaseIa`–`IsPhaseIV`, mutual exclusivity lemmas,
+  `isPhaseIa_witness`–`isPhaseIV_witness`,
   `IsPhaseIa.dynamical_behavior`–`IsPhaseIV.dynamical_behavior`.
 -/
 
@@ -77,14 +79,14 @@ namespace Papers.arxiv_2303_13093
 open Filter Function MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Topology RealInnerProductSpace
 
-/-! ### 1. Coupled Bilinear Saddle Dynamics and Exact Mode Decoupling (Eqs. (836)–(846)) -/
+/-! ### 1. Coupled Bilinear Saddle Dynamics and Exact Mode Decoupling (Eqs. (54)–(55)) -/
 
 section BilinearDynamics
 
 variable {Ω : Type*}
 
 /-- Coupled bilinear saddle state `(w_t, u_t)` evolving under
-`w_{t+1} = w_t + λ χ_t u_t`, `u_{t+1} = u_t + λ χ_t w_t` (Eqs. (836)–(839)). -/
+`w_{t+1} = w_t + λ χ_t u_t`, `u_{t+1} = u_t + λ χ_t w_t` (Eq. (54), lines 836–839). -/
 @[expose] def bilinearPairIterate (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ) : ℕ → Ω → ℝ × ℝ
   | 0, _ => (w₀, u₀)
   | t + 1, ω =>
@@ -115,17 +117,17 @@ lemma bilinearUIterate_def (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : �
 @[simp, grind =] lemma bilinearUIterate_zero (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ) (ω : Ω) :
     bilinearUIterate lam χ w₀ u₀ 0 ω = u₀ := rfl
 
-/-- One-step recursion for `bilinearWIterate` (Eq. (837)). -/
+/-- One-step recursion for `bilinearWIterate` (Eq. (54), line 837). -/
 @[simp, grind =] lemma bilinearWIterate_succ (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ) (t : ℕ) (ω : Ω) :
     bilinearWIterate lam χ w₀ u₀ (t + 1) ω =
       bilinearWIterate lam χ w₀ u₀ t ω + lam * χ t ω * bilinearUIterate lam χ w₀ u₀ t ω := rfl
 
-/-- One-step recursion for `bilinearUIterate` (Eq. (838)). -/
+/-- One-step recursion for `bilinearUIterate` (Eq. (54), line 838). -/
 @[simp, grind =] lemma bilinearUIterate_succ (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ) (t : ℕ) (ω : Ω) :
     bilinearUIterate lam χ w₀ u₀ (t + 1) ω =
       bilinearUIterate lam χ w₀ u₀ t ω + lam * χ t ω * bilinearWIterate lam χ w₀ u₀ t ω := rfl
 
-/-- **Exact decoupling of the anti-diagonal mode `m_t = w_t - u_t` (Eq. (845))**:
+/-- **Exact decoupling of the anti-diagonal mode `m_t = w_t - u_t` (Eq. (55), line 845)**:
 `w_t(ω) - u_t(ω)` equals `scalarSGDIterate lam χ (w₀ - u₀) t ω`. -/
 theorem bilinear_sub_eq_scalarSGDIterate (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ)
     (t : ℕ) (ω : Ω) :
@@ -137,7 +139,7 @@ theorem bilinear_sub_eq_scalarSGDIterate (lam : ℝ) (χ : ℕ → Ω → ℝ) (
       simp only [bilinearWIterate_succ, bilinearUIterate_succ, scalarSGDIterate_succ]
       rw [← ih]; ring
 
-/-- **Exact decoupling of the diagonal mode `h_t = w_t + u_t` (Eq. (844))**:
+/-- **Exact decoupling of the diagonal mode `h_t = w_t + u_t` (Eq. (55), line 844)**:
 `w_t(ω) + u_t(ω)` equals `scalarSGDIterate lam (fun k ω' ↦ -χ k ω') (w₀ + u₀) t ω`. -/
 theorem bilinear_add_eq_scalarSGDIterate (lam : ℝ) (χ : ℕ → Ω → ℝ) (w₀ u₀ : ℝ)
     (t : ℕ) (ω : Ω) :
@@ -285,6 +287,118 @@ theorem bilinear_minibatch_phaseDiagram_iff [MeasurableSpace Ω]
   bilinear_phaseDiagram_iff hindep hident hnonzero_sub hnonzero_add hint_sub hint_add
     hwu_sub hwu_add hmean_sub hmean_add
 
+private lemma rankOneLogExpectation_neg [MeasurableSpace Ω]
+    (P : Measure Ω) (lam : ℝ) (h : Ω → ℝ) :
+    rankOneLogExpectation P lam (fun ω ↦ -h ω) = rankOneLogExpectation P (-lam) h :=
+  rankOneLogExpectation_congr fun ω ↦ by ring
+
+private lemma scalarSGDIterate_probabilisticStability_iff_extended [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ} {h : ℕ → Ω → ℝ}
+    (hindep : iIndepFun h P) (hident : ∀ t, IdentDistrib (h t) (h 0) P P)
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 - lam * h 0 ω|) P)
+    {z₀ : ℝ} (hz₀ : z₀ ≠ 0)
+    (hmean_ne : rankOneLogExpectation P lam (h 0) ≠ 0) :
+    IsProbabilisticallyStable P (scalarSGDIterate lam h z₀) 0 ↔
+      rankOneLogExpectation P lam (h 0) < 0 := by
+  rw [scalarSGDIterate_eq_inner_rankOne]
+  exact rankOne_probabilisticStability_iff_extended hindep hident hint_pos norm_one
+    (fun _ _ ↦ rfl) (by simpa using hz₀) hmean_ne
+
+/-- **Proposition 1 (anti-diagonal mode, extended)**: absorbing zero-step factors and $-\infty$
+log-integrals via `rankOneLogExpectation`, assuming only `log_+ |1 - λ χ_0| ∈ L¹(P)`,
+`w₀ ≠ u₀`, and `rankOneLogExpectation P lam (χ 0) ≠ 0`. -/
+theorem bilinear_sub_probabilisticStability_iff_extended [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ} {χ : ℕ → Ω → ℝ}
+    (hindep : iIndepFun χ P) (hident : ∀ t, IdentDistrib (χ t) (χ 0) P P)
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 - lam * χ 0 ω|) P)
+    {w₀ u₀ : ℝ} (hwu : w₀ ≠ u₀)
+    (hmean_ne : rankOneLogExpectation P lam (χ 0) ≠ 0) :
+    IsProbabilisticallyStable P
+      (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω - bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P lam (χ 0) < 0 := by
+  have hfun :
+      (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω - bilinearUIterate lam χ w₀ u₀ t ω) =
+        scalarSGDIterate lam χ (w₀ - u₀) := by
+    ext t ω; exact bilinear_sub_eq_scalarSGDIterate lam χ w₀ u₀ t ω
+  rw [hfun]
+  exact scalarSGDIterate_probabilisticStability_iff_extended hindep hident hint_pos
+    (sub_ne_zero.mpr hwu) hmean_ne
+
+/-- **Proposition 1 (diagonal mode, extended)**: absorbing zero-step factors and $-\infty$
+log-integrals via `rankOneLogExpectation (-lam)`, assuming only `log_+ |1 + λ χ_0| ∈ L¹(P)`,
+`w₀ ≠ -u₀`, and `rankOneLogExpectation P (-lam) (χ 0) ≠ 0`. -/
+theorem bilinear_add_probabilisticStability_iff_extended [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ} {χ : ℕ → Ω → ℝ}
+    (hindep : iIndepFun χ P) (hident : ∀ t, IdentDistrib (χ t) (χ 0) P P)
+    (hint_pos : Integrable (fun ω ↦ Real.posLog |1 + lam * χ 0 ω|) P)
+    {w₀ u₀ : ℝ} (hwu : w₀ ≠ -u₀)
+    (hmean_ne : rankOneLogExpectation P (-lam) (χ 0) ≠ 0) :
+    IsProbabilisticallyStable P
+      (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω + bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P (-lam) (χ 0) < 0 := by
+  have hfun :
+      (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω + bilinearUIterate lam χ w₀ u₀ t ω) =
+        scalarSGDIterate lam (fun k ω' ↦ -χ k ω') (w₀ + u₀) := by
+    ext t ω; exact bilinear_add_eq_scalarSGDIterate lam χ w₀ u₀ t ω
+  have halg : ∀ x : ℝ, 1 - lam * (-x) = 1 + lam * x := fun x ↦ by ring
+  rw [hfun, ← rankOneLogExpectation_neg]
+  exact scalarSGDIterate_probabilisticStability_iff_extended
+    (hindep.comp (fun _ ↦ (-·)) (fun _ ↦ measurable_neg))
+    (fun t ↦ (hident t).comp measurable_neg)
+    (by simpa only [Function.comp_apply, halg] using hint_pos)
+    (fun hsum ↦ hwu (eq_neg_of_add_eq_zero_left hsum))
+    (by change rankOneLogExpectation P lam (fun ω ↦ -χ 0 ω) ≠ 0
+        rw [rankOneLogExpectation_neg]; exact hmean_ne)
+
+/-- **Proposition 1 (combined extended characterization)**: simultaneous extended Lyapunov
+threshold criteria for both decoupled modes `w_t - u_t` and `w_t + u_t`. -/
+theorem bilinear_phaseDiagram_iff_extended [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ} {χ : ℕ → Ω → ℝ}
+    (hindep : iIndepFun χ P) (hident : ∀ t, IdentDistrib (χ t) (χ 0) P P)
+    (hint_pos_sub : Integrable (fun ω ↦ Real.posLog |1 - lam * χ 0 ω|) P)
+    (hint_pos_add : Integrable (fun ω ↦ Real.posLog |1 + lam * χ 0 ω|) P)
+    {w₀ u₀ : ℝ} (hwu_sub : w₀ ≠ u₀) (hwu_add : w₀ ≠ -u₀)
+    (hmean_sub : rankOneLogExpectation P lam (χ 0) ≠ 0)
+    (hmean_add : rankOneLogExpectation P (-lam) (χ 0) ≠ 0) :
+    (IsProbabilisticallyStable P
+        (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω - bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P lam (χ 0) < 0) ∧
+    (IsProbabilisticallyStable P
+        (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω + bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P (-lam) (χ 0) < 0) :=
+  ⟨bilinear_sub_probabilisticStability_iff_extended hindep hident hint_pos_sub hwu_sub hmean_sub,
+   bilinear_add_probabilisticStability_iff_extended hindep hident hint_pos_add hwu_add hmean_add⟩
+
+/-- **Proposition 1 (mini-batch average extended instantiation, lines 391–393)**: for mini-batch
+average signal $\chi_t = \frac{1}{S}\sum_{j=0}^{S-1} x_{t,j} y_{t,j}$, `w_t - u_t` and
+`w_t + u_t` satisfy the extended Lyapunov equivalences absorbing zero-step factors and $-\infty$
+log-integrals. -/
+theorem bilinear_minibatch_phaseDiagram_iff_extended [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {S : ℕ} {x y : ℕ → Fin S → Ω → ℝ} {lam : ℝ}
+    (hindep : iIndepFun (fun t ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x t j ω * y t j ω) P)
+    (hident : ∀ t, IdentDistrib
+      (fun ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x t j ω * y t j ω)
+      (fun ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x 0 j ω * y 0 j ω) P P)
+    (hint_pos_sub : Integrable
+      (fun ω ↦ Real.posLog |1 - lam * ((1 / (S : ℝ)) * ∑ j : Fin S, x 0 j ω * y 0 j ω)|) P)
+    (hint_pos_add : Integrable
+      (fun ω ↦ Real.posLog |1 + lam * ((1 / (S : ℝ)) * ∑ j : Fin S, x 0 j ω * y 0 j ω)|) P)
+    {w₀ u₀ : ℝ} (hwu_sub : w₀ ≠ u₀) (hwu_add : w₀ ≠ -u₀)
+    (hmean_sub : rankOneLogExpectation P lam
+      (fun ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x 0 j ω * y 0 j ω) ≠ 0)
+    (hmean_add : rankOneLogExpectation P (-lam)
+      (fun ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x 0 j ω * y 0 j ω) ≠ 0) :
+    let χ : ℕ → Ω → ℝ := fun t ω ↦ (1 / (S : ℝ)) * ∑ j : Fin S, x t j ω * y t j ω
+    (IsProbabilisticallyStable P
+        (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω - bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P lam (χ 0) < 0) ∧
+    (IsProbabilisticallyStable P
+        (fun t ω ↦ bilinearWIterate lam χ w₀ u₀ t ω + bilinearUIterate lam χ w₀ u₀ t ω) 0 ↔
+      rankOneLogExpectation P (-lam) (χ 0) < 0) :=
+  bilinear_phaseDiagram_iff_extended hindep hident hint_pos_sub hint_pos_add
+    hwu_sub hwu_add hmean_sub hmean_add
+
 private lemma tendstoInMeasure_of_sub_and_add [MeasurableSpace Ω]
     {P : Measure Ω} (f g : ℕ → Ω → ℝ)
     (hsub : IsProbabilisticallyStable P (fun t ω ↦ f t ω - g t ω) 0)
@@ -312,7 +426,7 @@ private lemma tendstoInMeasure_of_sub_and_add [MeasurableSpace Ω]
     linarith [hneither.1, hneither.2]
   exact (measure_mono hsub_set).trans (measure_union_le _ _)
 
-/-- **Convergence to the low-rank saddle `(0, 0)` (Phase III, Eq. (850))**: when both `w_t - u_t`
+/-- **Convergence to the low-rank saddle `(0, 0)` (Phase III, `line 850`)**: when both `w_t - u_t`
 and `w_t + u_t` are probabilistically stable at `0`, both `w_t` and `u_t` converge to `0` in
 probability. -/
 theorem bilinear_probabilisticStability_of_sub_and_add [MeasurableSpace Ω]
@@ -415,7 +529,7 @@ lemma twoPointSignal_def (a : ℝ) (b : Bool) : twoPointSignal a b = if b then 1
 /-- Evaluation of `twoPointSignal` on `false`. -/
 @[simp, grind =] lemma twoPointSignal_false (a : ℝ) : twoPointSignal a false = a := rfl
 
-/-- **Closed-form diagonal Lyapunov integral on the two-point model (Eq. (852))**:
+/-- **Closed-form diagonal Lyapunov integral on the two-point model (Eq. (56))**:
 when `(1 + lam) * (1 + lam * a) ≠ 0`,
 `∫ b, Real.log |1 + lam * twoPointSignal a b| ∂twoPointBoolMeasure =
   (1 / 2) * Real.log |(1 + lam) * (1 + lam * a)|`. -/
@@ -428,7 +542,7 @@ theorem integral_twoPoint_log_abs_add {lam a : ℝ}
   rw [integral_twoPointBoolMeasure, twoPointSignal_true, twoPointSignal_false, mul_one,
     ← Real.log_mul (abs_ne_zero.mpr h1) (abs_ne_zero.mpr h2), abs_mul]
 
-/-- **Closed-form anti-diagonal Lyapunov integral on the two-point model (Eq. (856))**:
+/-- **Closed-form anti-diagonal Lyapunov integral on the two-point model (Eq. (57))**:
 when `(1 - lam) * (1 - lam * a) ≠ 0`,
 `∫ b, Real.log |1 - lam * twoPointSignal a b| ∂twoPointBoolMeasure =
   (1 / 2) * Real.log |(1 - lam) * (1 - lam * a)|`. -/

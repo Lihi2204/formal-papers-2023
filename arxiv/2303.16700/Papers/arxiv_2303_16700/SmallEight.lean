@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    "Disjointness graphs of segments in R^2 are almost all hamiltonian",
-   arXiv:2303.16700 (v1), https://arxiv.org/abs/2303.16700v1.
+   arXiv:2303.16700 (v2), https://arxiv.org/abs/2303.16700v2.
    Copyright (c) 2023 J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ Completes the orientation-sign certificate proof that for every planar point set
 $P \subset \mathbb{R}^2$ in general position with $|P| = 8$, the edge disjointness graph $D(P)$
 (`segmentDisjointnessGraph P`) contains a spanning cycle and is Hamiltonian, adapted from
 Section 2.3 of J. Leaños, Christophe Ndjatchi, and L. M. Ríos-Castro, *Disjointness graphs of
-segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v1`).
+segments in $\mathbb{R}^2$ are almost all hamiltonian* (`arXiv:2303.16700v2`).
 
 Combining the clockwise outer-turn regimes from `SmallEightPartA` with the inner-turn regimes
 (`tree8B` covering clockwise `(2, 3, 4)` and reflected `(4, 5, 6)`, and `tree8C` covering clockwise

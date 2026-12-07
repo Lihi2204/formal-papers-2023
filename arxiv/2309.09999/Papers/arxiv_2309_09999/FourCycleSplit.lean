@@ -12,6 +12,7 @@ See README.md. -/
 public import Papers.arxiv_2309_09999.ExtremumMPG
 
 import PaperLib.Combinatorics.StructuralDecomposition.PlanarMapSurgery
+import Papers.arxiv_2309_09999.Exactness
 import Papers.arxiv_2309_09999.CycleSeparation
 import Papers.arxiv_2309_09999.FourCyclePre
 
@@ -112,16 +113,16 @@ private lemma single_edge_sum {G : SimpleGraph V}
 private lemma preSide_dartEulerChar_le_two [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     {R : Quotient (SameCycle.setoid M.facePerm) → ZMod 2} {a b c d : V}
     (S : FourCyclePreSide M R a b c d)
-    [Fintype (G.induce S.V_side).Dart] :
-    TauCeti.dartEulerChar S.rot (G.induce S.V_side).dartSymmPerm ≤ 2 := by
-  let G₁ := G.induce S.V_side
+    [Fintype (G.induce S.vSide).Dart] :
+    TauCeti.dartEulerChar S.rot (G.induce S.vSide).dartSymmPerm ≤ 2 := by
+  let G₁ := G.induce S.vSide
   let H := Subgroup.closure ({S.rot, G₁.dartSymmPerm} : Set (Perm G₁.Dart))
   have hrot_mem : S.rot ∈ H := Subgroup.subset_closure (by simp)
   have hsymm_mem : G₁.dartSymmPerm ∈ H := Subgroup.subset_closure (by simp)
-  let _ : Nontrivial S.V_side := ⟨⟨S.d_ab.fst, S.d_ab.snd, S.d_ab.fst_ne_snd⟩⟩
+  let _ : Nontrivial S.vSide := ⟨⟨S.dAb.fst, S.dAb.snd, S.dAb.fst_ne_snd⟩⟩
   have hconn : G₁.Connected := S.conn2.connected (by decide)
   have hpre : MulAction.IsPretransitive H G₁.Dart := by
-    have hreach_fst : ∀ {u v : S.V_side} (q : G₁.Walk u v) (dx dy : G₁.Dart),
+    have hreach_fst : ∀ {u v : S.vSide} (q : G₁.Walk u v) (dx dy : G₁.Dart),
         dx.fst = u → dy.fst = v → ∃ g : H, g • dx = dy := by
       intro u v q
       induction q with
@@ -145,7 +146,7 @@ private lemma preSide_dartEulerChar_le_two [Finite V] {G : SimpleGraph V} {M : P
     exact hreach_fst wlk x y rfl rfl
   have hle := TauCeti.dartEulerChar_le_two_mul_orbits S.rot G₁.dartSymmPerm
   have h1 : Nat.card (MulAction.orbitRel.Quotient H G₁.Dart) = 1 := by
-    let _ : Nonempty (MulAction.orbitRel.Quotient H G₁.Dart) := ⟨Quotient.mk _ S.d_ab⟩
+    let _ : Nonempty (MulAction.orbitRel.Quotient H G₁.Dart) := ⟨Quotient.mk _ S.dAb⟩
     let _ : Subsingleton (MulAction.orbitRel.Quotient H G₁.Dart) :=
       ⟨fun q₁ q₂ ↦ by
         induction q₁ using Quotient.inductionOn with | _ x =>
@@ -199,36 +200,36 @@ structure FourCycleSplitMaps [Finite V] (G : SimpleGraph V) (a b c d : V) where
 private lemma preSide_isSemiMPG [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     {R : Quotient (SameCycle.setoid M.facePerm) → ZMod 2} {a b c d : V}
     (had_ne : a ≠ d) (S : FourCyclePreSide M R a b c d)
-    [Fintype (G.induce S.V_side).Dart]
-    (heul : TauCeti.dartEulerChar S.rot (G.induce S.V_side).dartSymmPerm = 2) :
-    ∃ (M_S : PlanarMap (G.induce S.V_side)),
-      M_S.facePerm = S.facePerm ∧ IsSemiMPG M_S S.d_ab 4 := by
-  let G₁ := G.induce S.V_side
+    [Fintype (G.induce S.vSide).Dart]
+    (heul : TauCeti.dartEulerChar S.rot (G.induce S.vSide).dartSymmPerm = 2) :
+    ∃ (M_S : PlanarMap (G.induce S.vSide)),
+      M_S.facePerm = S.facePerm ∧ IsSemiMPG M_S S.dAb 4 := by
+  let G₁ := G.induce S.vSide
   let M_S : PlanarMap G₁ := PlanarMap.ofDartEulerChar S.rot S.rot_fst S.sameCycle_of_fst_eq heul
   have hfp_eq : M_S.facePerm = S.facePerm := S.facePerm_eq.symm
-  have hcard3 : 3 ≤ Nat.card S.V_side := by
+  have hcard3 : 3 ≤ Nat.card S.vSide := by
     let _ := Fintype.ofFinite V
-    let _ := Fintype.ofFinite S.V_side
+    let _ := Fintype.ofFinite S.vSide
     rw [Nat.card_eq_fintype_card]; exact ((isVertexConnected_two_iff_card G₁).mp S.conn2).1
-  have hmin4 : Function.minimalPeriod M_S.facePerm S.d_ab = 4 := by
+  have hmin4 : Function.minimalPeriod M_S.facePerm S.dAb = 4 := by
     rw [hfp_eq]
-    have hpow4 : (S.facePerm ^ 4) S.d_ab = S.d_ab := by
+    have hpow4 : (S.facePerm ^ 4) S.dAb = S.dAb := by
       rw [show (4 : ℕ) = 3 + 1 by rfl, pow_succ', Perm.mul_apply,
         show (3 : ℕ) = 2 + 1 by rfl, pow_succ', Perm.mul_apply, pow_two, Perm.mul_apply,
         S.fp1, S.fp2, S.fp3, S.fp4]
-    have hper4 : Function.IsPeriodicPt S.facePerm 4 S.d_ab := by
+    have hper4 : Function.IsPeriodicPt S.facePerm 4 S.dAb := by
       rw [Function.IsPeriodicPt, Function.IsFixedPt, ← Perm.coe_pow]; exact hpow4
     have hle4 := hper4.minimalPeriod_le (by decide)
-    have hge3 : 3 ≤ Function.minimalPeriod S.facePerm S.d_ab := by
-      rw [← hfp_eq]; exact three_le_minimalPeriod_facePerm S.conn2 M_S S.d_ab
-    have hne3 : Function.minimalPeriod S.facePerm S.d_ab ≠ 3 := fun h3 ↦ by
-      have hfix := Function.iterate_minimalPeriod (f := S.facePerm) (x := S.d_ab)
+    have hge3 : 3 ≤ Function.minimalPeriod S.facePerm S.dAb := by
+      rw [← hfp_eq]; exact three_le_minimalPeriod_facePerm S.conn2 M_S S.dAb
+    have hne3 : Function.minimalPeriod S.facePerm S.dAb ≠ 3 := fun h3 ↦ by
+      have hfix := Function.iterate_minimalPeriod (f := S.facePerm) (x := S.dAb)
       rw [h3, ← Perm.coe_pow, show (3 : ℕ) = 2 + 1 by rfl, pow_succ', Perm.mul_apply, pow_two,
         Perm.mul_apply, S.fp1, S.fp2, S.fp3] at hfix
       exact (had_ne (S.d_ab_fst.symm.trans ((congrArg (fun x : G₁.Dart ↦ x.fst.1) hfix.symm).trans
         S.d_da_fst))).elim
     omega
-  have hinner3 : ∀ u : G₁.Dart, ¬ M_S.SameFace u S.d_ab →
+  have hinner3 : ∀ u : G₁.Dart, ¬ M_S.SameFace u S.dAb →
       Function.minimalPeriod M_S.facePerm u = 3 := by
     intro u hnot; rw [hfp_eq]
     have hpow3 : (S.facePerm ^ 3) u = u := S.inner_pow3 u (by rwa [← hfp_eq])
@@ -523,12 +524,12 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     hcd_ne.symm hbd_ne.symm hbc_ne.symm
     hda.symm hcd.symm hbc.symm hab.symm hnac (fun h ↦ hnbd h.symm)
     R₂ hR₂_diff hR₂_ad hR₂_dc hR₂_cb hR₂_ba hR₂_da hR₂_cd hR₂_bc hR₂_ab
-  let _ : Finite (G.induce S₁.V_side).Dart :=
-    Finite.of_injective (dartIncl G S₁.V_side) (dartIncl_injective G S₁.V_side)
-  let _ := Fintype.ofFinite (G.induce S₁.V_side).Dart
-  let _ : Finite (G.induce S₂.V_side).Dart :=
-    Finite.of_injective (dartIncl G S₂.V_side) (dartIncl_injective G S₂.V_side)
-  let _ := Fintype.ofFinite (G.induce S₂.V_side).Dart
+  let _ : Finite (G.induce S₁.vSide).Dart :=
+    Finite.of_injective (dartIncl G S₁.vSide) (dartIncl_injective G S₁.vSide)
+  let _ := Fintype.ofFinite (G.induce S₁.vSide).Dart
+  let _ : Finite (G.induce S₂.vSide).Dart :=
+    Finite.of_injective (dartIncl G S₂.vSide) (dartIncl_injective G S₂.vSide)
+  let _ := Fintype.ofFinite (G.induce S₂.vSide).Dart
   have hle1 := preSide_dartEulerChar_le_two S₁
   have hle2 := preSide_dartEulerChar_le_two S₂
   have hT_eq : ({a, d, c, b} : Set V) = {a, b, c, d} := by
@@ -540,7 +541,7 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     · rw [hq1]; decide
   have hR2_dart_iff : ∀ z : G.Dart, R₂ (Quotient.mk _ z) = 0 ↔ R₁ (Quotient.mk _ z) = 1 :=
     fun z ↦ hR2_iff _
-  have hunion : S₁.V_side ∪ S₂.V_side = Set.univ := by
+  have hunion : S₁.vSide ∪ S₂.vSide = Set.univ := by
     ext x; simp only [Set.mem_union, Set.mem_univ, iff_true]
     rw [S₁.V_side_eq, S₂.V_side_eq, hT_eq]
     by_cases hxT : x ∈ ({a, b, c, d} : Set V)
@@ -551,7 +552,7 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       rcases zmod2_or_split (R₁ (Quotient.mk _ dx)) with h0 | h1
       · exact Or.inl (Or.inr ⟨hxT, dx, rfl, h0⟩)
       · exact Or.inr (Or.inr ⟨hxT, dx, rfl, (hR2_dart_iff dx).mpr h1⟩)
-  have hinter : S₁.V_side ∩ S₂.V_side = {a, b, c, d} := by
+  have hinter : S₁.vSide ∩ S₂.vSide = {a, b, c, d} := by
     ext x; simp only [Set.mem_inter_iff]; rw [S₁.V_side_eq, S₂.V_side_eq, hT_eq]
     constructor
     · rintro ⟨hx1 | ⟨hxnot, d₁, hd₁, hR1⟩, hx2 | ⟨_, d₂, hd₂, hR2⟩⟩
@@ -586,8 +587,8 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
           exact (hpow_eq n).symm.trans (congrArg (fun z ↦ R₁ (Quotient.mk _ z)) hn)
         rw [hR1, (hR2_dart_iff d₂).mp hR2] at heq; exact absurd heq (by decide)
     · intro hx; exact ⟨Or.inl hx, Or.inl hx⟩
-  have hV_sum : Nat.card S₁.V_side + Nat.card S₂.V_side = Nat.card V + 4 := by
-    let F₁ := Finset.univ.filter (· ∈ S₁.V_side); let F₂ := Finset.univ.filter (· ∈ S₂.V_side)
+  have hV_sum : Nat.card S₁.vSide + Nat.card S₂.vSide = Nat.card V + 4 := by
+    let F₁ := Finset.univ.filter (· ∈ S₁.vSide); let F₂ := Finset.univ.filter (· ∈ S₂.vSide)
     have hfun : F₁ ∪ F₂ = Finset.univ := by
       ext x; have hx := Set.ext_iff.mp hunion x; simpa [F₁, F₂] using hx
     have hfint : F₁ ∩ F₂ = {a, b, c, d} := by
@@ -600,9 +601,9 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       · simp [hab_ne, hac_ne, had_ne]
     have hsum := Finset.card_union_add_card_inter F₁ F₂
     rw [hfun, hfint, Finset.card_univ, hcard4] at hsum
-    have h1 : F₁.card = Nat.card S₁.V_side := by
+    have h1 : F₁.card = Nat.card S₁.vSide := by
       rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    have h2' : F₂.card = Nat.card S₂.V_side := by
+    have h2' : F₂.card = Nat.card S₂.vSide := by
       rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     rw [← h1, ← h2', Nat.card_eq_fintype_card]; exact hsum.symm
   have hF_sum : TauCeti.orbitCount S₁.facePerm + TauCeti.orbitCount S₂.facePerm =
@@ -625,7 +626,7 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       · simp [hq1]
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card, h0, h1, ← TauCeti.orbitCount_def] at hpart
     omega
-  have hD_sum : Nat.card (G.induce S₁.V_side).Dart + Nat.card (G.induce S₂.V_side).Dart =
+  have hD_sum : Nat.card (G.induce S₁.vSide).Dart + Nat.card (G.induce S₂.vSide).Dart =
       Nat.card G.Dart + 8 := by
     rw [S₁.dart_eq_add, S₂.dart_eq_add]
     have hpart := Finset.card_filter_add_card_filter_not
@@ -644,13 +645,13 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       · simp [hz1]
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card, h0, h1] at hpart; omega
   have heul_sum :
-      TauCeti.dartEulerChar S₁.rot (G.induce S₁.V_side).dartSymmPerm +
-      TauCeti.dartEulerChar S₂.rot (G.induce S₂.V_side).dartSymmPerm = 4 := by
+      TauCeti.dartEulerChar S₁.rot (G.induce S₁.vSide).dartSymmPerm +
+      TauCeti.dartEulerChar S₂.rot (G.induce S₂.vSide).dartSymmPerm = 4 := by
     rw [TauCeti.dartEulerChar_eq_sum_sub_card, TauCeti.dartEulerChar_eq_sum_sub_card,
       TauCeti.orbitCount_mul_comm _ S₁.rot, TauCeti.orbitCount_mul_comm _ S₂.rot,
       ← S₁.facePerm_eq, ← S₂.facePerm_eq, S₁.card_rot, S₂.card_rot]
-    have hpm1 := (G.induce S₁.V_side).isPerfectMatching_dartSymmPerm.two_mul_orbitCount
-    have hpm2 := (G.induce S₂.V_side).isPerfectMatching_dartSymmPerm.two_mul_orbitCount
+    have hpm1 := (G.induce S₁.vSide).isPerfectMatching_dartSymmPerm.two_mul_orbitCount
+    have hpm2 := (G.induce S₂.vSide).isPerfectMatching_dartSymmPerm.two_mul_orbitCount
     have heulM := M.dartEulerChar_eq_two
     rw [TauCeti.dartEulerChar_eq_sum_sub_card, TauCeti.orbitCount_mul_comm _ M.rot,
       ← M.facePerm_def] at heulM
@@ -660,22 +661,22 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       rw [M.orbitCount_rot_eq_card (no_isolated_of_connected (h2.connected (by decide))),
         Nat.card_eq_fintype_card]
     simp only [← Nat.card_eq_fintype_card] at *; omega
-  have heul1 : TauCeti.dartEulerChar S₁.rot (G.induce S₁.V_side).dartSymmPerm = 2 := by omega
-  have heul2 : TauCeti.dartEulerChar S₂.rot (G.induce S₂.V_side).dartSymmPerm = 2 := by omega
+  have heul1 : TauCeti.dartEulerChar S₁.rot (G.induce S₁.vSide).dartSymmPerm = 2 := by omega
+  have heul2 : TauCeti.dartEulerChar S₂.rot (G.induce S₂.vSide).dartSymmPerm = 2 := by omega
   obtain ⟨M₁, hfp₁_eq, hsemi₁⟩ := preSide_isSemiMPG had_ne S₁ heul1
   obtain ⟨M₂, hfp₂_eq, hsemi₂⟩ := preSide_isSemiMPG hab_ne S₂ heul2
-  have ha₁ : a ∈ S₁.V_side := by rw [S₁.V_side_eq]; exact Or.inl (Or.inl rfl)
-  have hb₁ : b ∈ S₁.V_side := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inl rfl))
-  have hc₁ : c ∈ S₁.V_side := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inl rfl)))
-  have hd₁ : d ∈ S₁.V_side := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inr rfl)))
-  have ha₂ : a ∈ S₂.V_side := by rw [S₂.V_side_eq]; exact Or.inl (Or.inl rfl)
-  have hb₂ : b ∈ S₂.V_side := by
+  have ha₁ : a ∈ S₁.vSide := by rw [S₁.V_side_eq]; exact Or.inl (Or.inl rfl)
+  have hb₁ : b ∈ S₁.vSide := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inl rfl))
+  have hc₁ : c ∈ S₁.vSide := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inl rfl)))
+  have hd₁ : d ∈ S₁.vSide := by rw [S₁.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inr rfl)))
+  have ha₂ : a ∈ S₂.vSide := by rw [S₂.V_side_eq]; exact Or.inl (Or.inl rfl)
+  have hb₂ : b ∈ S₂.vSide := by
     rw [S₂.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inr rfl)))
-  have hc₂ : c ∈ S₂.V_side := by
+  have hc₂ : c ∈ S₂.vSide := by
     rw [S₂.V_side_eq]; exact Or.inl (Or.inr (Or.inr (Or.inl rfl)))
-  have hd₂ : d ∈ S₂.V_side := by rw [S₂.V_side_eq]; exact Or.inl (Or.inr (Or.inl rfl))
+  have hd₂ : d ∈ S₂.vSide := by rw [S₂.V_side_eq]; exact Or.inl (Or.inr (Or.inl rfl))
   have hadj_sub : ∀ ⦃x y : V⦄, G.Adj x y →
-      (x ∈ S₁.V_side ∧ y ∈ S₁.V_side) ∨ (x ∈ S₂.V_side ∧ y ∈ S₂.V_side) := by
+      (x ∈ S₁.vSide ∧ y ∈ S₁.vSide) ∨ (x ∈ S₂.vSide ∧ y ∈ S₂.vSide) := by
     intro x y hxy; rw [S₁.V_side_eq, S₂.V_side_eq, hT_eq]
     by_cases hxT : x ∈ ({a, b, c, d} : Set V) <;> by_cases hyT : y ∈ ({a, b, c, d} : Set V)
     · exact Or.inl ⟨Or.inl hxT, Or.inl hyT⟩
@@ -701,10 +702,10 @@ lemma build_four_cycle_sides [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
       · exact Or.inr ⟨Or.inr ⟨hxT, dx, rfl, (hR2_dart_iff dx).mpr h1⟩,
           Or.inr ⟨hyT, dx.symm, rfl, (hR2_dart_iff dx.symm).mpr (hsame.trans h1)⟩⟩
   exact ⟨{
-    V₁ := S₁.V_side, V₂ := S₂.V_side, M₁ := M₁, M₂ := M₂, conn₁ := S₁.conn2, conn₂ := S₂.conn2,
+    V₁ := S₁.vSide, V₂ := S₂.vSide, M₁ := M₁, M₂ := M₂, conn₁ := S₁.conn2, conn₂ := S₂.conn2,
     ha₁ := ha₁, hb₁ := hb₁, hc₁ := hc₁, hd₁ := hd₁,
     ha₂ := ha₂, hb₂ := hb₂, hc₂ := hc₂, hd₂ := hd₂,
-    d₁ := S₁.d_ab, d₂ := S₂.d_ab,
+    d₁ := S₁.dAb, d₂ := S₂.dAb,
     d₁_fst := Subtype.ext S₁.d_ab_fst, d₁_snd := Subtype.ext S₁.d_ab_snd,
     fp₁_1 := Subtype.ext (by rw [hfp₁_eq, S₁.fp1, S₁.d_bc_fst]),
     fp₁_2 := Subtype.ext (by rw [pow_two, Perm.mul_apply, hfp₁_eq, S₁.fp1, S₁.fp2, S₁.d_cd_fst]),

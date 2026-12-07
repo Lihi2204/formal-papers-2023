@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2301_12405.Lifting
 
 Chapter 6, Sections 6.1–6.2 and 6.3.1 (`mainmatter/predicativity-in-order-theory.tex`, lines 1–993)
 of Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 Source discrepancies: None.
 -/
 
@@ -266,7 +266,8 @@ theorem strictlyBelow_omega_iff.{v} (Q P : Omega.{v}) :
   exacts [(hnQ hi).elim, r.down.down]
 @[simp] theorem strictlyBelow_bot_omega_iff.{v} (P : Omega.{v}) :
     StrictlyBelow.{v} (⊥ : Omega.{v}) P ↔ P.Hold := by simp [strictlyBelow_omega_iff]
-/-- Constructive characterization of `A ⊏ B` in `Powerset.{v, u} Y` when `A` is decidable. -/
+/-- Characterization of `A ⊏ B` in `Powerset.{v, u} Y` when `A` is decidable (generalizing
+§6.2.2's `Y : Type v` to `Y : Type u` via `Omega.{v}` wrapping `Prop`). -/
 theorem strictlyBelow_powerset_iff.{v, u} {Y : Type u} {A B : Powerset.{v, u} Y}
     (hdec : ∀ y : Y, DecidableType (A y).El) :
     StrictlyBelow.{v} A B ↔ A ≤ B ∧ ∃ x : Y, (B x).Hold ∧ ¬ (A x).Hold := by
@@ -351,7 +352,11 @@ theorem strictlyBelow_bot_powerset_iff.{v, u} {Y : Type u} (A : Powerset.{v, u} 
 /-- Canonical positivity witness `(⊥, ⊤)` on `Powerset.{v, u} Y` when `Y` is inhabited. -/
 def positivePosetData_powerset.{v, u} {Y : Type u} (y₀ : Y) :
     PositivePosetData.{v} (Powerset.{v, u} Y) :=
-  ⟨⊥, ⊤, (strictlyBelow_bot_powerset_iff.{v, u} ⊤).mpr ⟨⟨y₀, ULift.up ⟨Omega.hold_top.{v}⟩⟩⟩⟩
+  ⟨⊥, ⊤, ⟨bot_le, fun C hC P hle ↦ by
+    obtain ⟨_ | p, hi⟩ : (powersetSup (deltaFamily (⊥ : Powerset.{v, u} Y) C P.El) y₀).Hold :=
+      ((isSupFamily_deltaSup (bot_le : (⊥ : Powerset.{v, u} Y) ≤ C) P.El).unique
+        (isSupFamily_powersetSup _)) ▸ hle y₀ (hC y₀ Omega.hold_top)
+    exacts [False.elim (not_hold_emptyPowerset y₀ hi), p.down.down]⟩⟩
 /-- If `x ≤ y`, `x ≠ y`, and `y` is `v`-compact in a `v`-dcpo `D`, then `x ⊏ y` constructively. -/
 theorem strictlyBelow_of_le_ne_compact.{v, u} {D : Type u} [PartialOrder D] [IsVdcpo.{v} D]
     {x y : D} (hxy : x ≤ y) (hne : x ≠ y) (hy : ∀ {I : Type v} (α : I → D)
@@ -521,6 +526,14 @@ def weakExcludedMiddleType_of_nontrivial_decEq.{v, u} {X : Type u} [PartialOrder
     (nt : NontrivialPosetData X) (hdec : HasDecidableEqType X) : WeakExcludedMiddleType.{v} :=
   weakExcludedMiddleTypeEquivDecEq.symm
     (hasDecidableEqType_of_retract (nontrivialRetractData d ls nt) hdec)
+/-- Universe-general forward direction: any nontrivial locally `v`-small `δ_v`-complete poset in
+`Type u` with decidable equality yields weak excluded middle in `v`. -/
+theorem weakExcludedMiddle_of_nontrivial_decEq.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hloc : IsLocallySmallOrder.{v} X) (nt : NontrivialPosetData X)
+    (hdec : HasDecidableEqType X) : Nonempty WeakExcludedMiddleType.{v} :=
+  let ⟨d⟩ := nonempty_deltaCompleteData_iff.mpr ‹IsDeltaComplete.{v} X›
+  let ⟨ls⟩ := (nonempty_locallySmallOrderData_iff X).mpr hloc
+  ⟨weakExcludedMiddleType_of_nontrivial_decEq d ls nt hdec⟩
 /-- Constructive equivalence between decidable equality on `OmegaNotNot.{v}` and `WEM`. -/
 def nontrivialDecEqEquivWeakExcludedMiddleType.{v} :
     HasDecidableEqType OmegaNotNot.{v} ≃ WeakExcludedMiddleType.{v} :=
@@ -530,10 +543,7 @@ theorem nontrivial_decEq_iff_weakExcludedMiddle.{v} :
     (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsLocallySmallOrder.{v} X ∧ Nonempty (NontrivialPosetData X) ∧
       Nonempty (HasDecidableEqType X)) ↔ Nonempty WeakExcludedMiddleType.{v} :=
-  ⟨fun ⟨X, _, _, hloc, ⟨nt⟩, ⟨hdec⟩⟩ ↦
-     let ⟨d⟩ := nonempty_deltaCompleteData_iff.mpr ‹IsDeltaComplete.{v} X›
-     let ⟨ls⟩ := (nonempty_locallySmallOrderData_iff X).mpr hloc
-     ⟨weakExcludedMiddleType_of_nontrivial_decEq d ls nt hdec⟩,
+  ⟨fun ⟨_, _, _, hloc, ⟨nt⟩, ⟨hdec⟩⟩ ↦ weakExcludedMiddle_of_nontrivial_decEq hloc nt hdec,
    fun ⟨wem⟩ ↦ ⟨OmegaNotNot.{v}, inferInstance, inferInstance, isLocallySmallOrder_omegaNotNot,
      ⟨nontrivialPosetData_omegaNotNot⟩, ⟨weakExcludedMiddleTypeEquivDecEq wem⟩⟩⟩
 /-- Constructive `ExcludedMiddleType.{v}` from positive locally `v`-small decidable `X`. -/
@@ -550,6 +560,24 @@ def dneOmega_of_positive_notNotStableEq.{v, u} {X : Type u} [PartialOrder X]
   let ⟨heq⟩ := hasNotNotStableEqType_of_retract (positiveRetractData d ls pos le_rfl) hstab P ⊤
     fun neq ↦ nnP fun p ↦ neq ⟨Omega.ext ⟨fun _ ↦ Omega.hold_top, fun _ ↦ p.down.down⟩⟩
   ULift.up ⟨heq.symm ▸ Omega.hold_top.{v}⟩
+/-- Universe-general forward direction: any positive locally `v`-small `δ_v`-complete poset in
+`Type u` with `¬¬`-stable equality implies `ExcludedMiddlePropIn.{v}`. -/
+theorem excludedMiddlePropIn_of_positive_notNotStableEq.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hl : IsLocallySmallOrder.{v} X) (p : PositivePosetData.{v} X)
+    (s : HasNotNotStableEqType X) : ExcludedMiddlePropIn.{v} :=
+  let ⟨d⟩ := nonempty_deltaCompleteData_iff.mpr ‹IsDeltaComplete.{v} X›
+  let ⟨ls⟩ := (nonempty_locallySmallOrderData_iff X).mpr hl
+  let ⟨sb⟩ := (nonempty_strictlyBelowData_iff d).mpr p.sbelow
+  excludedMiddle_tfae_1_to_6.{v, 0}.2.2.2.2.2.2 fun Y ⟨nnY⟩ ↦
+    (dneOmega_of_positive_notNotStableEq d ls sb s (Omega.ofSubsingleton (Trunc Y))
+      fun nQ ↦ nnY fun y ↦ nQ (ULift.up ⟨⟨Trunc.mk y⟩⟩)).down.down
+/-- Universe-general forward direction: any positive locally `v`-small `δ_v`-complete poset in
+`Type u` with decidable equality implies `ExcludedMiddlePropIn.{v}`. -/
+theorem excludedMiddlePropIn_of_positive_decEq.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hl : IsLocallySmallOrder.{v} X) (p : PositivePosetData.{v} X)
+    (hd : HasDecidableEqType X) : ExcludedMiddlePropIn.{v} :=
+  excludedMiddlePropIn_of_positive_notNotStableEq hl p
+    (hasNotNotStableEqType_of_hasDecidableEqType hd)
 /-- Equivalence of positive locally `v`-small `δ_v`-complete posets with `¬¬`-stable or decidable
 equality and `ExcludedMiddlePropIn.{v}`. -/
 theorem positive_notNotStable_decEq_tfae.{v} :
@@ -565,13 +593,7 @@ theorem positive_notNotStable_decEq_tfae.{v} :
   have h13 : (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsLocallySmallOrder.{v} X ∧ Nonempty (PositivePosetData.{v} X) ∧
       Nonempty (HasNotNotStableEqType X)) → ExcludedMiddlePropIn.{v} :=
-    fun ⟨X, _, _, hl, ⟨p⟩, ⟨s⟩⟩ ↦
-      let ⟨d⟩ := nonempty_deltaCompleteData_iff.mpr ‹IsDeltaComplete.{v} X›
-      let ⟨ls⟩ := (nonempty_locallySmallOrderData_iff X).mpr hl
-      let ⟨sb⟩ := (nonempty_strictlyBelowData_iff d).mpr p.sbelow
-      excludedMiddle_tfae_1_to_6.{v, 0}.2.2.2.2.2.2 fun Y ⟨nnY⟩ ↦
-        (dneOmega_of_positive_notNotStableEq d ls sb s (Omega.ofSubsingleton (Trunc Y))
-          fun nQ ↦ nnY fun y ↦ nQ (ULift.up ⟨⟨Trunc.mk y⟩⟩)).down.down
+    fun ⟨_, _, _, hl, ⟨p⟩, ⟨s⟩⟩ ↦ excludedMiddlePropIn_of_positive_notNotStableEq hl p s
   have mk (hem : ExcludedMiddlePropIn.{v}) : HasDecidableEqType Omega.{v} :=
     excludedMiddleTypeEquivDecEqOmega fun P ↦ Classical.choice (hem P.El inferInstance)
   exact ⟨⟨fun h1 ↦ ⟨Omega.{v}, inferInstance, inferInstance, isLocallySmallOrder_omega,
@@ -654,51 +676,59 @@ def UnspecifiedNontrivial.{u} (X : Type u) [PartialOrder X] : Type u :=
 /-- Propositionally truncated positivity `‖PositivePosetData.{v} X‖` of a `δ_v`-complete poset. -/
 def UnspecifiedPositive.{v, u} (X : Type u) [PartialOrder X] [IsDeltaComplete.{v} X] : Type u :=
   Trunc (PositivePosetData.{v} X)
-/-- Constructive univalent Tarski-universe elimination of `UnspecifiedNontrivial X`. -/
-def tarskiSmall_omegaNotNot_of_unspecifiedNontrivial.{v', v, u} {V : Type v'} {τV : V → Type v}
-    (hV : IsUnivalentTarski τV) (cls : ∀ Y : Type v, TarskiSmallData τV Y) {X : Type u}
-    [PartialOrder X] (d : DeltaCompleteData.{v, u} X) (ls : LocallySmallOrderData.{v, u} X)
-    (sX : SmallTypeData.{v, u} X) (unt : UnspecifiedNontrivial X) :
-    TarskiSmallData τV OmegaNotNot.{v} :=
-  let _ := subsingleton_tarskiSmall_of_univalent hV OmegaNotNot.{v}
-  truncRecSubsingleton (fun nt ↦ let s := (omegaNotNotResizingData_of_nontrivial_small d ls sX
-    nt).smallData; ⟨(cls s.1).1, (cls s.1).2.trans s.2⟩) unt
-/-- Constructive univalent Tarski-universe elimination of truncated `StrictlyBelowData`. -/
-def tarskiSmall_omega_of_unspecifiedPositive.{v', v, u} {V : Type v'} {τV : V → Type v}
-    (hV : IsUnivalentTarski τV) (cls : ∀ Y : Type v, TarskiSmallData τV Y) {X : Type u}
-    [PartialOrder X] (d : DeltaCompleteData.{v, u} X) (ls : LocallySmallOrderData.{v, u} X)
-    (sX : SmallTypeData.{v, u} X) (upos : Trunc (Σ x y : X, StrictlyBelowData d x y)) :
-    TarskiSmallData τV Omega.{v} :=
-  let _ := subsingleton_tarskiSmall_of_univalent hV Omega.{v}
-  truncRecSubsingleton (fun ⟨_, _, pos⟩ ↦ let s := (omegaResizingData_of_positive_small d ls sX
-    pos).smallData; ⟨(cls s.1).1, (cls s.1).2.trans s.2⟩) upos
+/-- Universe-general forward direction: any `UnspecifiedNontrivial` `v`-small `δ_v`-complete poset
+in `Type u` implies `OmegaNotNotResizing.{v, v}`. -/
+theorem omegaNotNotResizing_of_unspecifiedNontrivial_small.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hX : IsVSmallPoset.{v, u} X) (unt : UnspecifiedNontrivial X) :
+    OmegaNotNotResizing.{v, v} :=
+  Trunc.ind (β := fun _ ↦ OmegaNotNotResizing.{v, v}) (omegaNotNotResizing_of_nontrivial_small hX)
+    unt
+/-- Universe-general forward direction: any `UnspecifiedPositive` `v`-small `δ_v`-complete poset
+in `Type u` implies `OmegaResizing.{v, v}`. -/
+theorem omegaResizing_of_unspecifiedPositive_small.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hX : IsVSmallPoset.{v, u} X) (upos : UnspecifiedPositive.{v} X) :
+    OmegaResizing.{v, v} :=
+  Trunc.ind (β := fun _ ↦ OmegaResizing.{v, v}) (omegaResizing_of_positive_small hX) upos
 /-- Unconditional `Small.{v}` equivalence for `UnspecifiedNontrivial` `δ_v`-complete posets. -/
 theorem unspecified_nontrivial_small_iff_omegaNotNotResizing.{v} :
     (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsVSmallPoset.{v} X ∧ Nonempty (UnspecifiedNontrivial X)) ↔ OmegaNotNotResizing.{v, v} :=
-  ⟨fun ⟨_, _, _, hS, ⟨unt⟩⟩ ↦ Trunc.ind (β := fun _ ↦ OmegaNotNotResizing.{v, v})
-     (omegaNotNotResizing_of_nontrivial_small hS) unt, fun hR ↦ ⟨OmegaNotNot.{v}, inferInstance,
-     inferInstance, ⟨isLocallySmallOrder_omegaNotNot, hR⟩,
+  ⟨fun ⟨_, _, _, hS, ⟨unt⟩⟩ ↦ omegaNotNotResizing_of_unspecifiedNontrivial_small hS unt,
+   fun hR ↦ ⟨OmegaNotNot.{v}, inferInstance, inferInstance, ⟨isLocallySmallOrder_omegaNotNot, hR⟩,
      ⟨Trunc.mk nontrivialPosetData_omegaNotNot⟩⟩⟩
 /-- Unconditional `Small.{v}` equivalence for `UnspecifiedPositive` `δ_v`-complete posets. -/
 theorem unspecified_positive_small_iff_omegaResizing.{v} :
     (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsVSmallPoset.{v} X ∧ Nonempty (UnspecifiedPositive.{v} X)) ↔ OmegaResizing.{v, v} :=
-  ⟨fun ⟨_, _, _, hS, ⟨upos⟩⟩ ↦ Trunc.ind (β := fun _ ↦ OmegaResizing.{v, v})
-     (omegaResizing_of_positive_small hS) upos, fun hR ↦ ⟨Omega.{v}, inferInstance, inferInstance,
-     ⟨isLocallySmallOrder_omega, hR⟩, ⟨Trunc.mk positivePosetData_omega⟩⟩⟩
+  ⟨fun ⟨_, _, _, hS, ⟨upos⟩⟩ ↦ omegaResizing_of_unspecifiedPositive_small hS upos,
+   fun hR ↦ ⟨Omega.{v}, inferInstance, inferInstance, ⟨isLocallySmallOrder_omega, hR⟩,
+     ⟨Trunc.mk positivePosetData_omega⟩⟩⟩
 /-- Constructive elimination of `UnspecifiedNontrivial` with decidable equality into `WEM`. -/
 def weakExcludedMiddleType_of_unspecifiedNontrivial_decEq.{v, u} {X : Type u} [PartialOrder X]
     (d : DeltaCompleteData.{v, u} X) (ls : LocallySmallOrderData.{v, u} X)
     (hdec : HasDecidableEqType X) (unt : UnspecifiedNontrivial X) : WeakExcludedMiddleType.{v} :=
   truncRecSubsingleton (fun nt ↦ weakExcludedMiddleType_of_nontrivial_decEq d ls nt hdec) unt
+/-- Universe-general forward direction: any `UnspecifiedNontrivial` locally `v`-small
+`δ_v`-complete poset in `Type u` with decidable equality implies weak excluded middle in `v`. -/
+theorem weakExcludedMiddle_of_unspecifiedNontrivial_decEq.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hloc : IsLocallySmallOrder.{v} X) (hd : HasDecidableEqType X)
+    (unt : UnspecifiedNontrivial X) : Nonempty WeakExcludedMiddleType.{v} :=
+  Trunc.ind (β := fun _ ↦ Nonempty WeakExcludedMiddleType.{v})
+    (fun nt ↦ weakExcludedMiddle_of_nontrivial_decEq hloc nt hd) unt
+/-- Universe-general forward direction: any `UnspecifiedPositive` locally `v`-small `δ_v`-complete
+poset in `Type u` with decidable equality implies `ExcludedMiddlePropIn.{v}`. -/
+theorem excludedMiddlePropIn_of_unspecifiedPositive_decEq.{v, u} {X : Type u} [PartialOrder X]
+    [IsDeltaComplete.{v} X] (hloc : IsLocallySmallOrder.{v} X) (hd : HasDecidableEqType X)
+    (upos : UnspecifiedPositive.{v} X) : ExcludedMiddlePropIn.{v} :=
+  Trunc.ind (β := fun _ ↦ ExcludedMiddlePropIn.{v})
+    (fun pos ↦ excludedMiddlePropIn_of_positive_decEq hloc pos hd) upos
 /-- Equivalence of `UnspecifiedNontrivial` decidable `δ_v`-complete posets with `WEM`. -/
 theorem unspecified_nontrivial_decEq_iff_weakEM.{v} :
     (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsLocallySmallOrder.{v} X ∧ Nonempty (HasDecidableEqType X) ∧
       Nonempty (UnspecifiedNontrivial X)) ↔ Nonempty WeakExcludedMiddleType.{v} :=
-  ⟨fun ⟨X, _, _, hloc, hd, ⟨unt⟩⟩ ↦ Trunc.ind (β := fun _ ↦ Nonempty WeakExcludedMiddleType.{v})
-     (fun nt ↦ nontrivial_decEq_iff_weakExcludedMiddle.mp ⟨X, ‹_›, ‹_›, hloc, ⟨nt⟩, hd⟩) unt,
+  ⟨fun ⟨_, _, _, hloc, ⟨hd⟩, ⟨unt⟩⟩ ↦
+     weakExcludedMiddle_of_unspecifiedNontrivial_decEq hloc hd unt,
    fun ⟨wem⟩ ↦ ⟨OmegaNotNot.{v}, inferInstance, inferInstance, isLocallySmallOrder_omegaNotNot,
      ⟨weakExcludedMiddleTypeEquivDecEq wem⟩, ⟨Trunc.mk nontrivialPosetData_omegaNotNot⟩⟩⟩
 /-- Equivalence of `UnspecifiedPositive` decidable `δ_v`-complete posets with `EM`. -/
@@ -706,8 +736,8 @@ theorem unspecified_positive_decEq_iff_em.{v} :
     (∃ (X : Type (v + 1)) (_ : PartialOrder X) (_ : IsDeltaComplete.{v} X),
       IsLocallySmallOrder.{v} X ∧ Nonempty (HasDecidableEqType X) ∧
       Nonempty (UnspecifiedPositive.{v} X)) ↔ ExcludedMiddlePropIn.{v} :=
-  ⟨fun ⟨X, _, _, hloc, hd, ⟨upos⟩⟩ ↦ Trunc.ind (β := fun _ ↦ ExcludedMiddlePropIn.{v})
-     (fun pos ↦ positive_notNotStable_decEq_tfae.2.mp ⟨X, ‹_›, ‹_›, hloc, ⟨pos⟩, hd⟩) upos,
+  ⟨fun ⟨_, _, _, hloc, ⟨hd⟩, ⟨upos⟩⟩ ↦
+     excludedMiddlePropIn_of_unspecifiedPositive_decEq hloc hd upos,
    fun hem ↦ ⟨Omega.{v}, inferInstance, inferInstance, isLocallySmallOrder_omega,
      ⟨excludedMiddleTypeEquivDecEqOmega fun P ↦ Classical.choice (hem P.El inferInstance)⟩,
      ⟨Trunc.mk positivePosetData_omega⟩⟩⟩

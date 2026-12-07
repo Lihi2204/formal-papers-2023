@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achim Ilchmann, Jonas Kirchhoff, Manuel
    Schaller, "Port-Hamiltonian descriptor systems are relative generically controllable and
-   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v1, DOI:
+   stabilizable", arXiv:2302.05156, https://arxiv.org/abs/2302.05156v2, DOI:
    https://doi.org/10.1007/s00498-024-00392-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_05156.PencilGenericity
 /-!
 # Relative Genericity of Port-Hamiltonian and Unconstrained Block Matrices
 
-Proposition 3.11 (`lem:main_result_1`, parts (a)–(j)) of `arXiv:2302.05156v1` (Ilchmann,
+Proposition 3.11 (`lem:main_result_1`, parts (a)–(j)) of `arXiv:2302.05156v2` (Ilchmann,
 Kirchhoff, and Schaller, *Port-Hamiltonian descriptor systems are relative generically controllable
 and stabilizable*), establishing relative genericity of full-rank block matrices and pencils in
 `sigmaH`, `sigmaSDH`, and `sigmaDH`, together with the counterexample to the literal bound in
@@ -40,7 +40,7 @@ and stabilizable*), establishing relative genericity of full-rank block matrices
 
 ## Formalization Notes
 
-* In Proposition 3.11(g) (`lem:main_result_1` (g) of `arXiv:2302.05156v1`), the display writes
+* In Proposition 3.11(g) (`lem:main_result_1` (g) of `arXiv:2302.05156v2`), the display writes
   `min {ℓ, 2 n + m}` for the `ℓ × (n + m)` pencil `[x E - (J - R) Q, B]`. Whenever `0 < n` and
   `n + m < ℓ` (e.g. `(ℓ, n, m) = (3, 1, 1)`), every `ℓ × (n + m)` matrix has rank `≤ n + m <
   min ℓ (2 n + m)`, so `prop311SetGLiteral` is empty (`prop311SetG_literal_empty`) and not relative

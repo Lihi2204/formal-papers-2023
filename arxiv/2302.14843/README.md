@@ -1,5 +1,7 @@
 # High Probability Convergence of Stochastic Gradient Methods (`arXiv:2302.14843`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *High Probability Convergence of Stochastic Gradient Methods* (`arXiv:2302.14843v1`, submitted 2023-02-28) by Zijian Liu, Ta Duy Nguyen, Thien H. Nguyen, Alina Ene, and Huy L. Nguyen.
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_00274.TwoValueOptimality
 # Three-Valued Optimality, Complete Local Maximizer Classification, and Conjecture Bridge
 
 This module completes Section 5.3 (`Even3.tex:116-124`) and Section 6 (`local.tex:595-598`) of
-Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v1`),
+Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v2`),
 synthesizing the stationary-point classification and spectral analyses into complete
 necessary-and-sufficient characterizations of all local maximizers of the regular simplex tensor
 homogeneous form on the unit sphere:

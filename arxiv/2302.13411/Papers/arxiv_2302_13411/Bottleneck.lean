@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kristóf Bérczi, Lydia Mirabel Mendoza-Cadena,
    and Kitti Varga, "Newton-type algorithms for inverse optimization I: weighted bottleneck Hamming
-   distance and $\ell_\infty$-norm objectives", arXiv:2302.13411 (v1),
-   https://arxiv.org/abs/2302.13411v1. Original paper copyright (c) 2023 the author(s), licensed
+   distance and $\ell_\infty$-norm objectives", arXiv:2302.13411 (v2),
+   https://arxiv.org/abs/2302.13411v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Weighted Bottleneck Hamming Distance Structural Theory
 
-Formalization of Sections 2.1–2.2 of Bérczi, Mendoza-Cadena, and Varga (`arXiv:2302.13411v1`),
+Formalization of Sections 2.1–2.2 of Bérczi, Mendoza-Cadena, and Varga (`arXiv:2302.13411v2`),
 covering optimal special-form deviation vectors `p_{[δ|ℓ,u|w]}`, monotonicity and support of
 feasible thresholds, and the feasibility characterization at `w_max` (see `BottleneckAlgo` for
 Algorithm 1, Corollary 5, Section 4 integrality, and counterexamples).

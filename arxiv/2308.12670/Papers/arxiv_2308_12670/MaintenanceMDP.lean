@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Collin Drent, Melvin Drent, Geert-Jan van
    Houtum, "Optimal data pooling for shared learning in maintenance operations",
-   arXiv:2308.12670 (v1), https://arxiv.org/abs/2308.12670v1. Original paper copyright (c) 2023
+   arXiv:2308.12670 (v2), https://arxiv.org/abs/2308.12670v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,11 +15,11 @@ public import Papers.arxiv_2308_12670.BayesianModel
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Bayesian Markov Decision Process Formulation and Decomposition (`arXiv:2308.12670v1`)
+# Bayesian Markov Decision Process Formulation and Decomposition (`arXiv:2308.12670v2`)
 
 Formalizes Section 3 (`\label{poolingMDP}`, Theorem 1 `\label{decomposition}`, Remark 1) and
 Equation `\label{eq:decomposedAlt}` of Collin Drent, Melvin Drent, and Geert-Jan van Houtum,
-*Optimal data pooling for shared learning in maintenance operations* (`arXiv:2308.12670v1`,
+*Optimal data pooling for shared learning in maintenance operations* (`arXiv:2308.12670v2`,
 `paper.tex`):
 
 * `cbmActionSet`, `cbmJointActionSet`, `cbmFailureInd`, `cbmUnitDirectCost`, `cbmDirectCost`,

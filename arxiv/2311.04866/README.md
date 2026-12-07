@@ -1,5 +1,7 @@
 # Centralizers of Jacobian Derivations (`arXiv:2311.04866`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of D. I. Efimov, A. P. Petravchuk, and M. S. Sydorov, *Centralizers of Jacobian derivations* (`arXiv:2311.04866`, `main.tex`).
 
 ## Formalization Notes

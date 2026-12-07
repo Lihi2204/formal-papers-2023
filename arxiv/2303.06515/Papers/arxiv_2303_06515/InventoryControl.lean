@@ -18,7 +18,7 @@ import Mathlib.Tactic.Positivity
 # Multistage Inventory Control and Dimensional Invariance
 
 Formalizes the stochastic inventory control problem and its data- and control-dimension scaling
-invariance properties from Section 6.1 of Dimitris Bertsimas and Kimberly Villalobos Carballo,
+invariance properties from Section 7.1 of Dimitris Bertsimas and Kimberly Villalobos Carballo,
 *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations
@@ -39,13 +39,13 @@ invariance properties from Section 6.1 of Dimitris Bertsimas and Kimberly Villal
 
 ## Source correspondence
 
-* Section 6.1 (lines 469–628): `inventoryState`, `inventoryStageCost`, `inventoryTotalCost`,
+* Section 7.1 (lines 469–628): `inventoryState`, `inventoryStageCost`, `inventoryTotalCost`,
   `IsInventoryFeasible`, `inventoryTotalCost_eq_of_totalDemand_eq`,
   `inventoryOptVal_scaled_eq_oneDim`.
 
 ## Formalization Notes
 
-None in Section 6.1.
+None in Section 7.1.
 -/
 
 public section

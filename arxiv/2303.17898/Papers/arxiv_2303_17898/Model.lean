@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Sections 1 and 2 (`Section/Introduction.tex` and
 `Section/Power_consumption_model.tex`) of François Rottenberg, *Information-Theoretic Study of
-Time-Domain Energy-Saving Techniques in Radio Access* (`arXiv:2303.17898v1`).
+Time-Domain Energy-Saving Techniques in Radio Access* (`arXiv:2303.17898v2`).
 
 ## Main declarations
 

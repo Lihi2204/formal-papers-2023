@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Papers.arxiv_2312_03261.ContourAndGamma
 # Example 4: Rational Cosecant Double-Series Representation
 
 This module formalizes the general rational `r = p / q` double-series representation in Example 4
-of Alexey Kuznetsov, *Series expansions for the Riemann zeta function* (`arXiv:2312.03261v1`),
+of Alexey Kuznetsov, *Series expansions for the Riemann zeta function* (`arXiv:2312.03261v2`),
 working under standard Lean axioms.
 
 ## Main declarations
@@ -40,11 +40,11 @@ working under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2, Example 4 (lines 494–531) of `arXiv:2312.03261v1`.
+* Section 2, Example 4 (lines 494–531) of `arXiv:2312.03261v2`.
 
 ## Formalization notes
 
-* In `arXiv:2312.03261v1`, Section 2, Example 4 (lines 497–501), the kernel
+* In `arXiv:2312.03261v2`, Section 2, Example 4 (lines 497–501), the kernel
   `g(z) = π r / sin(π r z)` satisfies Theorem 1's condition `a = 1 / r > 1 / 2` only for
   `0 < r < 2` (see `not_isKuznetsovKernel_ratCosec_two` in `Example3`).
 -/
@@ -1182,7 +1182,7 @@ private lemma example4_shifted_integral_tendsto_zero {p q : ℕ} (hp : 1 ≤ p) 
 
 /-! ### Section 3: Example 4 Double-Series Theorems -/
 
-/-- **Example 4** double-series representation (equation (17) of `arXiv:2312.03261v1`) for any
+/-- **Example 4** double-series representation (equation (17) of `arXiv:2312.03261v2`) for any
 positive rational `r = p / q` (`1 ≤ p`, `1 ≤ q`), `-1 / (2p) < Re s < 0`, `0 < γ < 1 / (4p)`,
 and `|Im u| < π / 2 + 2πr`. -/
 theorem example_4_seriesLog_eq {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) {s u : ℂ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Tactic
 
 Formalization of the Lie-series realizations of the Yang-Poisson model from Section 3 of
 Meljanac and Mignemi, *Realizations of the Yang-Poisson model on canonical phase space*
-(`arXiv:2307.09828v1`), including the unperturbed generators, the exact Lie-flow differential
+(`arXiv:2307.09828v2`), including the unperturbed generators, the exact Lie-flow differential
 equations, the convergent exponential Lie-series expansions `exp(c₁ L_G)(xHat^(0))` and
 `exp(-c₂ L_G)(pHat^(0))`, the `AppendixA` combinatorial binomial identity and convergent
 double-series summation, and the universal square-root Casimir identity on `lieDomain`.

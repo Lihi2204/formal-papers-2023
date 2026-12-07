@@ -365,11 +365,13 @@ theorem newtonMaskPsi_le_one (w₁ : Fin p → ℝ) (V : Matrix (Fin p) (Fin p) 
     newtonMaskPsi w₁ V i j ≤ 1 := by
   rw [newtonMaskPsi_apply]; split_ifs <;> norm_num
 
-/-- Column block `Σ^φ_j` of the explicit `ℓ₂`-ball projection Jacobian at `z_j = P_j(proxPsi V)`. -/
+/-- Column block `Σ^φ_j` of the explicit `ℓ₂`-ball projection Jacobian at `z_j = P_j(proxPsi V)`
+(returning `0` when `w₂ j ≤ 0`, matching the exact Clarke Jacobian of `Π_{B_2^0} ≡ 0`). -/
 def newtonBlockPhiCol (w₁ w₂ : Fin p → ℝ) (V : Matrix (Fin p) (Fin p) ℝ) (j : Fin p) :
     EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p) :=
   let z := offDiagColCLM j (proxPsi w₁ V)
-  if w₂ j < ‖z‖ then
+  if w₂ j ≤ 0 then 0
+  else if w₂ j < ‖z‖ then
     (w₂ j / ‖z‖) •
       (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin p)) - (1 / ‖z‖ ^ 2) • rankOneCLM z z)
   else ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin p))
@@ -377,7 +379,8 @@ def newtonBlockPhiCol (w₁ w₂ : Fin p → ℝ) (V : Matrix (Fin p) (Fin p) �
 theorem newtonBlockPhiCol_def (w₁ w₂ : Fin p → ℝ) (V : Matrix (Fin p) (Fin p) ℝ) (j : Fin p) :
     newtonBlockPhiCol w₁ w₂ V j =
       let z := offDiagColCLM j (proxPsi w₁ V)
-      if w₂ j < ‖z‖ then
+      if w₂ j ≤ 0 then 0
+      else if w₂ j < ‖z‖ then
         (w₂ j / ‖z‖) •
           (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin p)) - (1 / ‖z‖ ^ 2) • rankOneCLM z z)
       else ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin p)) := by rfl
@@ -433,21 +436,24 @@ theorem newtonWR_mem_surrogateJacProxR (w₁ w₂ : Fin p → ℝ) (V : Matrix (
   refine ⟨newtonBlockPhi w₁ w₂ V, mem_blockDiagSet_iff.mpr ⟨newtonBlockPhiCol w₁ w₂ V, fun j ↦ ?_,
       rfl⟩, Ξ, mem_blockDiagSet_iff.mpr ⟨fun j ↦ diagCLM (q j), fun j ↦
       mem_projLinfBallJacobian_iff.mpr ⟨q j, fun i ↦ ?_, rfl⟩, rfl⟩, ?_⟩
-  · rw [offDiagStackCLM_apply, projClosedBallJacobian_eq, newtonBlockPhiCol_def]
+  · rw [offDiagStackCLM_apply, newtonBlockPhiCol_def]
     dsimp only
-    set z := offDiagColCLM j (proxPsi w₁ V)
-    rcases lt_trichotomy ‖z‖ (w₂ j) with hlt | heq | hgt
-    · rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hlt),
-        ite_eq_left_iff.mpr fun h ↦ absurd hlt h]
-      exact mem_singleton _
-    · rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_ge heq.le),
-        ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_ge heq.ge),
-        ite_eq_left_iff.mpr fun h ↦ absurd heq h]
-      exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩
-    · rw [ite_eq_left_iff.mpr fun h ↦ absurd hgt h,
-        ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hgt),
-        ite_eq_right_iff.mpr fun h ↦ absurd h (ne_of_gt hgt)]
-      exact mem_singleton _
+    by_cases hwj : w₂ j ≤ 0
+    · simp [hwj]
+    · rw [ite_eq_right hwj, ite_eq_right hwj, projClosedBallJacobian_eq]
+      set z := offDiagColCLM j (proxPsi w₁ V)
+      rcases lt_trichotomy ‖z‖ (w₂ j) with hlt | heq | hgt
+      · rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hlt),
+          ite_eq_left_iff.mpr fun h ↦ absurd hlt h]
+        exact mem_singleton _
+      · rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_ge heq.le),
+          ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_ge heq.ge),
+          ite_eq_left_iff.mpr fun h ↦ absurd heq h]
+        exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩
+      · rw [ite_eq_left_iff.mpr fun h ↦ absurd hgt h,
+          ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hgt),
+          ite_eq_right_iff.mpr fun h ↦ absurd h (ne_of_gt hgt)]
+        exact mem_singleton _
   · rw [offDiagStackCLM_apply]; dsimp [q]; split_ifs <;> simp
   · ext H i j
     have hinner : (ContinuousLinearMap.id ℝ (SqMat p) -
@@ -881,7 +887,7 @@ theorem newtonLinearOp_apply (σ : ℝ) (S ΘBar ZBar : SymMatrix p) (VBar : Mat
 
 theorem newtonLinearOp_symm_posDef {σ : ℝ} (hσ : 0 < σ) (S ΘBar ZBar : SymMatrix p)
     (VBar : Matrix (Fin p) (Fin p) ℝ) (D : Finset (Fin p)) {lam₁ lam₂ lam₃ lam₄ lam₅ : ℝ}
-    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 < lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 < lam₅)
+    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅)
     (Y : SymMatrix p) :
     let V := newtonLinearOp σ S ΘBar ZBar VBar D lam₁ lam₂ lam₃ lam₄ lam₅ Y
     (∀ H₁ H₂ : SymMatrix p, ⟪V H₁, H₂⟫_ℝ = ⟪H₁, V H₂⟫_ℝ) ∧
@@ -890,7 +896,7 @@ theorem newtonLinearOp_symm_posDef {σ : ℝ} (hσ : 0 < σ) (S ΘBar ZBar : Sym
   have hw₁ : ∀ j : Fin p, 0 ≤ (σ • hubWeight1 D lam₂ lam₄) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight1_apply]
     split_ifs <;> positivity
-  have hw₂ : ∀ j : Fin p, 0 < (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
+  have hw₂ : ∀ j : Fin p, 0 ≤ (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight2_apply]
     split_ifs <;> positivity
   have hQ := symSurrogateJacProxQ_symm_psd (mul_nonneg hσ.le h₁)

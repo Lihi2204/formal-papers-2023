@@ -50,10 +50,10 @@ contraction, global uniqueness, and sign counterexample.
   `denseStieltjesOp_contractingWith`, `existsUnique_denseStieltjes_highIm`,
   `denseStieltjes_unique`, `dense_stieltjes_literal_sign_counterexample`.
 
-## Source correspondence & errata
+## Source correspondence
 
-From `main.tex` (`arXiv:2312.02805v1`): Eqs. (2.6), (2.12),
-(2.14)–(2.15), (4.4), (4.20), and (4.27)–(4.29), plus the sign counterexample
+From `main.tex` (`arXiv:2312.02805v1`): Eqs. (2.5), (2.12),
+(2.14)–(2.15), (4.2), and (4.32), plus the sign counterexample
 `dense_stieltjes_literal_sign_counterexample` under `resolventTransform μ z = ∫ (x - z)⁻¹ dμ(x)`.
 -/
 
@@ -893,8 +893,7 @@ theorem khorunzhyOp_mapsTo_closedBall {f : ℝ → ℝ → ℝ} {μ_w : Probabil
     (hf_cont : ContinuousOn (Function.uncurry f) (Set.Ici 0 ×ˢ Set.Ici 0))
     (hf_bdd : ∀ ⦃x y : ℝ⦄, 0 ≤ x → 0 ≤ y → 0 ≤ f x y ∧ f x y ≤ C_f)
     (hz : khorunzhyImThreshold lam C_f R ≤ z.im) :
-    MapsTo (khorunzhyOp f μ_w lam z) (Metric.closedBall (0 : WeightedContSpace) R)
-      (Metric.closedBall (0 : WeightedContSpace) R) :=
+    MapsTo (khorunzhyOp f μ_w lam z) (Metric.closedBall 0 R) (Metric.closedBall 0 R) :=
   (khorunzhyOp_mapsTo_closedBall_two_mul hlam hCf (by linarith) hμ hf_cont hf_bdd hz).mono_right
     (Metric.closedBall_subset_closedBall hR)
 
@@ -1104,17 +1103,16 @@ private lemma denseStieltjesSpace_isClosed :
 
 private lemma dense_denom_im_ge {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasure ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (hf_nn : ∀ ⦃x y : ℝ⦄, 0 ≤ x → 0 ≤ y → 0 ≤ f x y)
-    {H : ℝ → ℂ} (hH_im : ∀ y : ℝ, 0 ≤ y → 0 ≤ (H y).im) (z : ℂ) {x : ℝ} (hx : 0 ≤ x) :
+    {H : ℝ → ℂ} (hH_im : ∀ y : ℝ, 0 ≤ y → 0 ≤ (H y).im) (z : ℂ) {x : ℝ} (hx : 0 ≤ x)
+    (hint : Integrable (fun y ↦ (f x y : ℂ) * H y) (μ_w : Measure ℝ)) :
     z.im ≤ (z + ∫ y, (f x y : ℂ) * H y ∂(μ_w : Measure ℝ)).im := by
-  rw [Complex.add_im, le_add_iff_nonneg_right]
-  by_cases hint : Integrable (fun y ↦ (f x y : ℂ) * H y) (μ_w : Measure ℝ)
-  · rw [← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hint]
-    refine integral_nonneg_of_ae ?_
-    filter_upwards [ae_nonneg_of_measure_Iio_zero hμ] with y hy
-    simp only [Complex.imCLM_apply, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-      add_zero]
-    exact mul_nonneg (hf_nn hx hy) (hH_im y hy)
-  · rw [integral_undef hint, Complex.zero_im]
+  rw [Complex.add_im, le_add_iff_nonneg_right, ← Complex.imCLM_apply,
+    ← Complex.imCLM.integral_comp_comm hint]
+  refine integral_nonneg_of_ae ?_
+  filter_upwards [ae_nonneg_of_measure_Iio_zero hμ] with y hy
+  simp only [Complex.imCLM_apply, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+    add_zero]
+  exact mul_nonneg (hf_nn hx hy) (hH_im y hy)
 
 private lemma dense_inv_sub_le {η : ℝ} (hη : 0 < η) {d₁ d₂ : ℂ}
     (hd₁ : η ≤ d₁.im) (hd₂ : η ≤ d₂.im) : ‖-d₁⁻¹ - (-d₂⁻¹)‖ ≤ ‖d₁ - d₂‖ / η ^ 2 := by
@@ -1171,18 +1169,21 @@ def denseStieltjesOp (f : ℝ → ℝ → ℝ) (μ_w : ProbabilityMeasure ℝ) (
         exact (hd_cont.inv₀ fun x h0 ↦ by
           have him := dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1)
             (fun y _ ↦ h.2 (Real.toNNReal y)) z x.coe_nonneg
+            (integrable_dense_kernel_mul hμ hf_cont hf_bdd h.1 x)
           rw [h0, Complex.zero_im] at him; linarith).neg)
       z.im⁻¹ (fun x ↦ by
-        obtain ⟨hz, hμ, _, _, _, hf_bdd⟩ := hv; rw [norm_neg, norm_inv]
+        obtain ⟨hz, hμ, hf_cont, _, _, hf_bdd⟩ := hv; rw [norm_neg, norm_inv]
         exact inv_anti₀ hz ((dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1)
-          (fun y _ ↦ h.2 (Real.toNNReal y)) z x.coe_nonneg).trans
+          (fun y _ ↦ h.2 (Real.toNNReal y)) z x.coe_nonneg
+          (integrable_dense_kernel_mul hμ hf_cont hf_bdd h.1 x)).trans
           ((le_abs_self _).trans (Complex.abs_im_le_norm _)))),
       fun x ↦ by
-        obtain ⟨hz, hμ, _, _, _, hf_bdd⟩ := hv
+        obtain ⟨hz, hμ, hf_cont, _, _, hf_bdd⟩ := hv
         change 0 ≤ (-(z + ∫ y, (f (x : ℝ) y : ℂ) * h.1 (Real.toNNReal y) ∂(μ_w : Measure ℝ))⁻¹).im
         rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
         exact div_nonneg (hz.le.trans (dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1)
-          (fun y _ ↦ h.2 (Real.toNNReal y)) z x.coe_nonneg)) (Complex.normSq_nonneg _)⟩
+          (fun y _ ↦ h.2 (Real.toNNReal y)) z x.coe_nonneg
+          (integrable_dense_kernel_mul hμ hf_cont hf_bdd h.1 x))) (Complex.normSq_nonneg _)⟩
   else ⟨0, fun _ ↦ by simp⟩
 
 /-- Pointwise evaluation formula for `denseStieltjesOp`. -/
@@ -1219,9 +1220,9 @@ theorem denseStieltjesOp_contractingWith {f : ℝ → ℝ → ℝ} {μ_w : Proba
     denseStieltjesOp_apply hz_pos hμ hf_cont hCf hf_bdd h₂ x]
   refine (dense_inv_sub_le hz_pos
     (dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ h₁.2 (Real.toNNReal y))
-      z x.coe_nonneg)
+      z x.coe_nonneg (integrable_dense_kernel_mul hμ hf_cont hf_bdd h₁.1 x))
     (dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ h₂.2 (Real.toNNReal y))
-      z x.coe_nonneg)).trans ?_
+      z x.coe_nonneg (integrable_dense_kernel_mul hμ hf_cont hf_bdd h₂.1 x))).trans ?_
   have hdiff_d : ‖(z + ∫ y, (f (x : ℝ) y : ℂ) * h₁.1 (Real.toNNReal y) ∂(μ_w : Measure ℝ)) -
       (z + ∫ y, (f (x : ℝ) y : ℂ) * h₂.1 (Real.toNNReal y) ∂(μ_w : Measure ℝ))‖ ≤
       C_f * ‖h₁.1 - h₂.1‖ := by
@@ -1262,12 +1263,14 @@ theorem existsUnique_denseStieltjes_highIm {f : ℝ → ℝ → ℝ} {μ_w : Pro
     have hpos :
         0 < (z + ∫ y, (f (x : ℝ) y : ℂ) * hstar.1 (Real.toNNReal y) ∂(μ_w : Measure ℝ)).im :=
       hz_pos.trans_le (dense_denom_im_ge hμ (fun _ _ hx hy ↦ (hf_bdd hx hy).1)
-        (fun y _ ↦ hstar.2 (Real.toNNReal y)) z x.coe_nonneg)
+        (fun y _ ↦ hstar.2 (Real.toNNReal y)) z x.coe_nonneg
+        (integrable_dense_kernel_mul hμ hf_cont hf_bdd hstar.1 x))
     exact div_pos hpos
       (Complex.normSq_pos.mpr fun h0 ↦ by rw [h0, Complex.zero_im] at hpos; linarith)
   · set d : ℂ := z + ∫ y, (f (x : ℝ) y : ℂ) * hstar.1 (Real.toNNReal y) ∂(μ_w : Measure ℝ)
     have hd_im : 0 < d.im := hz_pos.trans_le (dense_denom_im_ge hμ
-      (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ hstar.2 (Real.toNNReal y)) z x.coe_nonneg)
+      (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ hstar.2 (Real.toNNReal y)) z x.coe_nonneg
+      (integrable_dense_kernel_mul hμ hf_cont hf_bdd hstar.1 x))
     have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd_im; linarith
     have hmul : d * hstar.1 x = -1 := by rw [hstar_eq x, mul_neg, mul_inv_cancel₀ hd_ne]
     dsimp [d] at hmul; linear_combination hmul
@@ -1277,7 +1280,8 @@ theorem existsUnique_denseStieltjes_highIm {f : ℝ → ℝ → ℝ} {μ_w : Pro
       ext x; rw [denseStieltjesOp_apply hz_pos hμ hf_cont hCf hf_bdd gs x]
       set d : ℂ := z + ∫ y, (f (x : ℝ) y : ℂ) * g (Real.toNNReal y) ∂(μ_w : Measure ℝ)
       have hd_im : 0 < d.im := hz_pos.trans_le (dense_denom_im_ge hμ
-        (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ (hg_im (Real.toNNReal y)).le) z x.coe_nonneg)
+        (fun _ _ hx hy ↦ (hf_bdd hx hy).1) (fun y _ ↦ (hg_im (Real.toNNReal y)).le) z x.coe_nonneg
+        (integrable_dense_kernel_mul hμ hf_cont hf_bdd g x))
       have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, Complex.zero_im] at hd_im; linarith
       have hmul : d * g x = -1 := by linear_combination hg_eq x
       rw [← inv_mul_cancel_left₀ hd_ne (g x), hmul, mul_neg_one]
@@ -1295,19 +1299,25 @@ theorem denseStieltjes_unique {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasu
     (hH₂_hol : ∀ x : ℝ, 0 ≤ x → DifferentiableOn ℂ (fun z ↦ H₂ z x) {z : ℂ | 0 < z.im})
     (hH₁_meas : ∀ z : ℂ, 0 < z.im → AEStronglyMeasurable (H₁ z) (μ_w : Measure ℝ))
     (hH₂_meas : ∀ z : ℂ, 0 < z.im → AEStronglyMeasurable (H₂ z) (μ_w : Measure ℝ))
+    (hH₁_int : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+      Integrable (fun y ↦ (f x y : ℂ) * H₁ z y) (μ_w : Measure ℝ))
+    (hH₂_int : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+      Integrable (fun y ↦ (f x y : ℂ) * H₂ z y) (μ_w : Measure ℝ))
     (hH₁_eq : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
       z * H₁ z x = -1 - H₁ z x * ∫ y, (f x y : ℂ) * H₁ z y ∂(μ_w : Measure ℝ))
     (hH₂_eq : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
       z * H₂ z x = -1 - H₂ z x * ∫ y, (f x y : ℂ) * H₂ z y ∂(μ_w : Measure ℝ)) :
     ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x → H₁ z x = H₂ z x := by
   have hsol_inv (H : ℂ → ℝ → ℂ) (hHim : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x → 0 < (H z x).im)
+      (hHint : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
+        Integrable (fun y ↦ (f x y : ℂ) * H z y) (μ_w : Measure ℝ))
       (hHeq : ∀ z : ℂ, 0 < z.im → ∀ x : ℝ, 0 ≤ x →
         z * H z x = -1 - H z x * ∫ y, (f x y : ℂ) * H z y ∂(μ_w : Measure ℝ))
       (z : ℂ) (hz : 0 < z.im) (x : ℝ) (hx : 0 ≤ x) :
       H z x = -(z + ∫ y, (f x y : ℂ) * H z y ∂(μ_w : Measure ℝ))⁻¹ ∧ ‖H z x‖ ≤ z.im⁻¹ := by
     set d : ℂ := z + ∫ y, (f x y : ℂ) * H z y ∂(μ_w : Measure ℝ)
     have hd_norm : z.im ≤ ‖d‖ := (dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ (hf_bdd hx' hy').1)
-      (fun y hy ↦ (hHim z hz y hy).le) z hx).trans
+      (fun y hy ↦ (hHim z hz y hy).le) z hx (hHint z hz x hx)).trans
       ((le_abs_self _).trans (Complex.abs_im_le_norm _))
     have hd_ne : d ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hd_norm; linarith
     have hmul : d * H z x = -1 := by linear_combination hHeq z hz x hx
@@ -1322,8 +1332,8 @@ theorem denseStieltjes_unique {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasu
     set M : ℝ := ⨆ u : ℝ≥0, ‖H₁ w (u : ℝ) - H₂ w (u : ℝ)‖
     have hbdd_M : BddAbove (Set.range fun u : ℝ≥0 ↦ ‖H₁ w (u : ℝ) - H₂ w (u : ℝ)‖) :=
       ⟨2 * w.im⁻¹, by rintro _ ⟨u, rfl⟩; exact ((norm_sub_le _ _).trans (add_le_add
-        (hsol_inv H₁ hH₁_im hH₁_eq w hw_pos u u.coe_nonneg).2
-        (hsol_inv H₂ hH₂_im hH₂_eq w hw_pos u u.coe_nonneg).2)).trans_eq (by ring)⟩
+        (hsol_inv H₁ hH₁_im hH₁_int hH₁_eq w hw_pos u u.coe_nonneg).2
+        (hsol_inv H₂ hH₂_im hH₂_int hH₂_eq w hw_pos u u.coe_nonneg).2)).trans_eq (by ring)⟩
     have hM_nn : 0 ≤ M := le_ciSup_of_le hbdd_M (0 : ℝ≥0) (norm_nonneg _)
     have hint_H (H : ℂ → ℝ → ℂ) (hHm : AEStronglyMeasurable (H w) (μ_w : Measure ℝ))
         (hHb : ∀ y : ℝ, 0 ≤ y → ‖H w y‖ ≤ w.im⁻¹) (x : ℝ) (hx : 0 ≤ x) :
@@ -1336,20 +1346,20 @@ theorem denseStieltjes_unique {f : ℝ → ℝ → ℝ} {μ_w : ProbabilityMeasu
             exact mul_le_mul (hf_bdd hx hy).2 (hHb y hy) (norm_nonneg _) hCf)
     have hM_le : M ≤ (1 / 2) * M := ciSup_le fun u ↦ by
       have hx : 0 ≤ (u : ℝ) := u.coe_nonneg
-      rw [(hsol_inv H₁ hH₁_im hH₁_eq w hw_pos (u : ℝ) hx).1,
-        (hsol_inv H₂ hH₂_im hH₂_eq w hw_pos (u : ℝ) hx).1]
+      rw [(hsol_inv H₁ hH₁_im hH₁_int hH₁_eq w hw_pos (u : ℝ) hx).1,
+        (hsol_inv H₂ hH₂_im hH₂_int hH₂_eq w hw_pos (u : ℝ) hx).1]
       refine (dense_inv_sub_le hw_pos
         (dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ (hf_bdd hx' hy').1)
-          (fun y hy ↦ (hH₁_im w hw_pos y hy).le) w hx)
+          (fun y hy ↦ (hH₁_im w hw_pos y hy).le) w hx (hH₁_int w hw_pos (u : ℝ) hx))
         (dense_denom_im_ge hμ (fun _ _ hx' hy' ↦ (hf_bdd hx' hy').1)
-          (fun y hy ↦ (hH₂_im w hw_pos y hy).le) w hx)).trans ?_
+          (fun y hy ↦ (hH₂_im w hw_pos y hy).le) w hx (hH₂_int w hw_pos (u : ℝ) hx))).trans ?_
       have hdiff_d : ‖(w + ∫ y, (f (u : ℝ) y : ℂ) * H₁ w y ∂(μ_w : Measure ℝ)) -
           (w + ∫ y, (f (u : ℝ) y : ℂ) * H₂ w y ∂(μ_w : Measure ℝ))‖ ≤ C_f * M := by
         rw [add_sub_add_left_eq_sub, ← integral_sub
           (hint_H H₁ (hH₁_meas w hw_pos)
-            (fun y hy ↦ (hsol_inv H₁ hH₁_im hH₁_eq w hw_pos y hy).2) (u : ℝ) hx)
+            (fun y hy ↦ (hsol_inv H₁ hH₁_im hH₁_int hH₁_eq w hw_pos y hy).2) (u : ℝ) hx)
           (hint_H H₂ (hH₂_meas w hw_pos)
-            (fun y hy ↦ (hsol_inv H₂ hH₂_im hH₂_eq w hw_pos y hy).2) (u : ℝ) hx),
+            (fun y hy ↦ (hsol_inv H₂ hH₂_im hH₂_int hH₂_eq w hw_pos y hy).2) (u : ℝ) hx),
           integral_congr_ae (ae_of_all _ fun y ↦ (mul_sub _ _ _).symm)]
         refine (norm_integral_le_of_norm_le (integrable_const (C_f * M)) ?_).trans_eq (by simp)
         filter_upwards [ae_nonneg_of_measure_Iio_zero hμ] with y hy

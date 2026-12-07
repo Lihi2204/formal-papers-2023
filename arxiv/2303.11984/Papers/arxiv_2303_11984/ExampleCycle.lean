@@ -1273,7 +1273,7 @@ theorem kozlov_cycle_indepComplex_3k {k : ℕ} (hk : 1 ≤ k) :
         AbstractSimplicialComplex.Realization (SimpleGraph.cycleGraph 3).indepComplex ≃ₜ
         AbstractSimplicialComplex.Realization K) (Homeomorph.refl _) htop).trans
         AbstractSimplicialComplex.realizationBotHomeomorph).trans
-        (nSphereWedge_sphereZero_homeomorph 2).symm
+        (nSphereWedgeSphereZeroHomeomorph 2).symm
     exact ⟨e3.toHomotopyEquiv⟩
   · have hn : 4 ≤ 3 * k := by omega
     have : NeZero (3 * k) := ⟨by omega⟩

@@ -24,7 +24,7 @@ This module formalizes the extended block Krylov projection method, Galerkin equ
 block residual Frobenius norm identity, and Einstein-product tensor SVD truncation analysis for
 large-scale discrete-time Lyapunov tensor equations (Section 5.2, lines 962–1043) of Hamadi,
 Jbilou, and Ratnani, *A model reduction method for large-scale linear multidimensional dynamical
-systems* (`arXiv:2305.09361v1`), inside `namespace Papers.arxiv_2305_09361` under standard Lean
+systems* (`arXiv:2305.09361v2`), inside `namespace Papers.arxiv_2305_09361` under standard Lean
 axioms:
 
 1. **Extended Block Krylov Discrete Lyapunov Projection**:
@@ -34,14 +34,14 @@ axioms:
      basis reconstruction `etbaaBasis_mul_extBlockLyapRHS` (`𝒱̃_{2m} * ℬ_m = ℬ`), and Galerkin
      orthogonality equivalences `extBlockLyap_galerkin_iff` and `extBlockLyap_galerkin_iff_etbaaE1`
      valid for all input dimensions `K₁, K₂`.
-2. **Exact Block Residual Expansion and Frobenius Norm Identity** (Theorem 2 `\label{extbresinorm}`,
+2. **Exact Block Residual Expansion and Frobenius Norm Identity** (Theorem 2,
    lines 1000–1022):
    - Block-tensor assembler `extBlockTensor` and residual core `extBlockResidualCore` (repairing
      the `(2, 2)` block sign in line 1017).
    - Exact residual representation `extBlockLyap_res_eq`, general asymmetric residual norm identity
      `extBlockLyap_res_norm_eq_general`, symmetric Theorem 2 identity `extBlockLyap_res_norm_eq`,
      and spectral non-resonance corollary `extBlockLyap_res_norm_eq_of_eig`.
-3. **Einstein-Product Tensor SVD and Exact Truncation Error** (Algorithm 5 `\label{TLBETAA}`,
+3. **Einstein-Product Tensor SVD and Exact Truncation Error** (Algorithm 5,
    lines 1025–1043):
    - Brazell 4th-order tensor SVD `exists_tensor4_svd` (`𝒴 = 𝒫 * Σ * 𝒬ᵀ` with orthonormal `𝒫, 𝒬`
      and diagonal nonincreasing singular-value tensor `Σ`).
@@ -64,10 +64,10 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 5.2 (lines 962–1043):
   `extBlockLyapApprox`, `extBlockLyapRes`, `extBlockLyapRHS`, `extBlockLyapRHS_eq`,
   `etbaaBasis_mul_extBlockLyapRHS`, `extBlockLyap_galerkin_iff`,
   `extBlockLyap_galerkin_iff_etbaaE1`.
-* Theorem 2 (`\label{extbresinorm}`, lines 1000–1022): `extBlockTensor`, `extBlockResidualCore`,
+* Theorem 2 (lines 1000–1022): `extBlockTensor`, `extBlockResidualCore`,
   `extBlockLyap_res_eq`, `extBlockLyap_res_norm_eq_general`, `extBlockLyap_res_norm_eq`,
   `extBlockLyap_res_norm_eq_of_eig`, `extBlockLyap_res_printed_sign_counterexample`.
-* Algorithm 5 (`\label{TLBETAA}`, lines 1025–1043): `exists_tensor4_svd`, `tensor4TruncCols`,
+* Algorithm 5 (lines 1025–1043): `exists_tensor4_svd`, `tensor4TruncCols`,
   `tensor4Diag1`, `extBlockLyapLeftFactor`, `extBlockLyapRightFactor`,
   `extBlockLyapLeftFactor_mul_transpose`, `tensor4_svd_trunc_norm_eq`,
   `exists_extBlockLyap_svd_factors`, `extBlockLyap_svd_trunc_norm_eq`, `extBlockLyap_witness`.
@@ -1273,7 +1273,7 @@ theorem extBlockLyap_res_printed_sign_counterexample :
   have hM_eq : M₁₁ = witnessY := hM₁₁
   have hentry := congr_fun (congr_fun hblk (0, 0)) (0, 0)
   rw [show blockTensorEntry (-M₁₁) ⟨0, by omega⟩ ⟨0, by omega⟩ (0, 0) (0, 0) =
-      -blockTensorEntry M₁₁ ⟨0, by omega⟩ ⟨0, by omega⟩ (0, 0) (0, 0) from rfl,
+      -blockTensorEntry M₁₁ ⟨0, by omega⟩ ⟨0, by omega⟩ (0, 0) (0, 0) by simp,
     hM_eq, witnessY, blockTensorEntry_blockTensorMatrix] at hentry
   simp at hentry
   norm_num at hentry

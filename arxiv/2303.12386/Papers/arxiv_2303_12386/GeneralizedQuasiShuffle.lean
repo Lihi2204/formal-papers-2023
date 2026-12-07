@@ -18,14 +18,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Generalized Quasi-Shuffle Products: Core Carriers, Classical Theory, and Duality
 
-Formalization of Section 2.1 (abstract classical quasi-shuffle products, `def:classicalqsh`,
-`def:revclassicalqsh`, `dualeq`, `thm:quasishufflealgebra`) and the core definitions, duality
-(`dualst`), and commutativity of Section 3.1 (generalized quasi-shuffle products) of Masataka
-Satoh, *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Section 2.1 (abstract classical quasi-shuffle products, Definitions 2.1–2.2,
+Theorems 2.3–2.4) and the core definitions, duality (Lemma 3.4), and commutativity of
+Section 3.1 (generalized quasi-shuffle products) of Masataka Satoh, *Generalized quasi-shuffle
+products* (`arXiv:2303.12386v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`).
 
-Structure theory (`l1`, `p1`, `p2`, `l2`) and associativity (`main`, `thm:main2`) live in
-`Papers/arxiv_2303_12386/GeneralizedQuasiShuffleAssoc.lean`.
+Structure theory (Lemmas 3.5 and 3.8, Propositions 3.6 and 3.7) and associativity
+(Theorems 3.10 and 3.11) live in `Papers/arxiv_2303_12386/GeneralizedQuasiShuffleAssoc.lean`.
 
 ## Main declarations
 
@@ -34,22 +34,22 @@ Structure theory (`l1`, `p1`, `p2`, `l2`) and associativity (`main`, `thm:main2`
   \overline{R}, R^k$.
 - `genQuasiShuffle`, `revGenQuasiShuffle`: generalized quasi-shuffle $\hat{\shuffle}$ and dual
   $\overline{\shuffle}$.
-- `genQuasiShuffle_eq_revGenQuasiShuffle`, `genQuasiShuffle_comm`: Lemma `dualst` and symmetry.
+- `genQuasiShuffle_eq_revGenQuasiShuffle`, `genQuasiShuffle_comm`: Lemma 3.4 and symmetry.
 - `liftClassicalDia`, `quasiShuffle`, `revQuasiShuffle`, `quasiShuffle_eq_revQuasiShuffle`,
   `quasiShuffle_assoc`, `quasiShuffle_comm`, `quasiShuffleCommRing`, `quasiShuffleAlgebra`:
   Section 2.1 classical quasi-shuffle theory without monomiality restriction.
 
 ## Source correspondence
 
-- Section 2.1 (`def:classicalqsh`, `def:revclassicalqsh`, `dualeq`, `thm:quasishufflealgebra`):
+- Section 2.1 (Definitions 2.1–2.2, Theorems 2.3–2.4, `main.tex:243-268`):
   `liftClassicalDia`, `quasiShuffle`, `revQuasiShuffle`, `quasiShuffle_eq_revQuasiShuffle`,
   `quasiShuffle_assoc`, `quasiShuffle_comm`, `quasiShuffleCommRing`, `quasiShuffleAlgebra`.
-- Section 3.1 (`def:generalizedqsh`, `def:rgeneralizedqsh`, `dualst`):
+- Section 3.1 (Definitions 3.2–3.3, Lemma 3.4, `main.tex:600-626`):
   `headOp`, `lastOp`, `tailOp`, `initOp`, `iterTailOp`, `genQuasiShuffle`, `revGenQuasiShuffle`,
   `genQuasiShuffle_eq_revGenQuasiShuffle`, `genQuasiShuffle_comm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -63,7 +63,8 @@ def lastWord {L : Type*} (w : FreeMonoid L) : FreeMonoid L :=
   match w.toList.getLast? with | none => 1 | some a => FreeMonoid.of a
 /-- Non-commutative word algebra $\mathcal{R}\langle L \rangle =
 $\mathcal{R}[\mathrm{FreeMonoid}\,L]$. -/
-abbrev WordAlgebra (R : Type*) [CommRing R] (L : Type*) := MonoidAlgebra R (FreeMonoid L)
+abbrev WordAlgebra (R : Type*) [CommRing R] (L : Type*) :=
+  MonoidAlgebra R (FreeMonoid L)
 /-- Canonical isomorphism $\mathrm{FreeAlgebra}\,R\,L \simeq_R \mathcal{R}\langle L \rangle$. -/
 noncomputable def wordAlgebraEquivFreeAlgebra (R : Type*) [CommRing R] (L : Type*) :
     FreeAlgebra R L ≃ₐ[R] WordAlgebra R L := FreeAlgebra.equivMonoidAlgebraFreeMonoid
@@ -96,7 +97,8 @@ noncomputable def lastOp (R : Type*) [CommRing R] (L : Type*) :
 variable {R : Type*} [CommRing R] {L : Type*}
 
 /-- Basis word element $1 \cdot w \in \mathcal{R}\langle L \rangle$. -/
-noncomputable abbrev wordSingle (w : FreeMonoid L) : WordAlgebra R L := MonoidAlgebra.single w 1
+noncomputable abbrev wordSingle (w : FreeMonoid L) : WordAlgebra R L :=
+  MonoidAlgebra.single w 1
 /-- Single-letter element $1 \cdot a \in \mathcal{R}\langle L \rangle$. -/
 noncomputable abbrev letterSingle (a : L) : WordAlgebra R L :=
   MonoidAlgebra.single (FreeMonoid.of a) 1
@@ -158,22 +160,22 @@ def tailWord (w : FreeMonoid L) : FreeMonoid L :=
 /-- Initial word map removing the last letter ($\mathbf{1} \mapsto \mathbf{1}$, $u a \mapsto u$). -/
 def initWord (w : FreeMonoid L) : FreeMonoid L := FreeMonoid.ofList w.toList.dropLast
 
-@[simp] theorem headWord_one : headWord (1 : FreeMonoid L) = 1 := rfl
+@[simp] theorem headWord_one : headWord (1 : FreeMonoid L) = 1 := by rfl
 @[simp] theorem headWord_of_mul (a : L) (u : FreeMonoid L) :
-    headWord (FreeMonoid.of a * u) = FreeMonoid.of a := rfl
-@[simp] theorem headWord_of (a : L) : headWord (FreeMonoid.of a) = FreeMonoid.of a := rfl
-@[simp] theorem lastWord_one : lastWord (1 : FreeMonoid L) = 1 := rfl
+    headWord (FreeMonoid.of a * u) = FreeMonoid.of a := by rfl
+@[simp] theorem headWord_of (a : L) : headWord (FreeMonoid.of a) = FreeMonoid.of a := by rfl
+@[simp] theorem lastWord_one : lastWord (1 : FreeMonoid L) = 1 := by rfl
 @[simp] theorem lastWord_mul_of (u : FreeMonoid L) (a : L) :
     lastWord (u * FreeMonoid.of a) = FreeMonoid.of a := by simp [lastWord]
-@[simp] theorem lastWord_of (a : L) : lastWord (FreeMonoid.of a) = FreeMonoid.of a := rfl
-@[simp] theorem tailWord_one : tailWord (1 : FreeMonoid L) = 1 := rfl
+@[simp] theorem lastWord_of (a : L) : lastWord (FreeMonoid.of a) = FreeMonoid.of a := by rfl
+@[simp] theorem tailWord_one : tailWord (1 : FreeMonoid L) = 1 := by rfl
 @[simp] theorem tailWord_of_mul (a : L) (u : FreeMonoid L) :
-    tailWord (FreeMonoid.of a * u) = u := rfl
-@[simp] theorem tailWord_of (a : L) : tailWord (FreeMonoid.of a) = 1 := rfl
-@[simp] theorem initWord_one : initWord (1 : FreeMonoid L) = 1 := rfl
+    tailWord (FreeMonoid.of a * u) = u := by rfl
+@[simp] theorem tailWord_of (a : L) : tailWord (FreeMonoid.of a) = 1 := by rfl
+@[simp] theorem initWord_one : initWord (1 : FreeMonoid L) = 1 := by rfl
 @[simp] theorem initWord_mul_of (u : FreeMonoid L) (a : L) :
     initWord (u * FreeMonoid.of a) = u := by simp [initWord]
-@[simp] theorem initWord_of (a : L) : initWord (FreeMonoid.of a) = 1 := rfl
+@[simp] theorem initWord_of (a : L) : initWord (FreeMonoid.of a) = 1 := by rfl
 
 theorem headWord_mul_tailWord (w : FreeMonoid L) : headWord w * tailWord w = w := by
   cases h : w.toList <;> ext <;> simp [headWord, tailWord, h]
@@ -202,12 +204,12 @@ noncomputable def headLetter [Nonempty L] (x : WordAlgebra R L) : L := by
     Classical.choose h else Classical.arbitrary L
 
 lemma diaSingle_def (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) (a b : L) :
-    diaSingle dia a b = dia (Finsupp.single a 1) (Finsupp.single b 1) := rfl
+    diaSingle dia a b = dia (Finsupp.single a 1) (Finsupp.single b 1) := by rfl
 lemma diaSingle_flip (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) (a b : L) :
-    diaSingle dia.flip a b = diaSingle dia b a := rfl
+    diaSingle dia.flip a b = diaSingle dia b a := by rfl
 lemma diaLetter_def (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
     (x y : WordAlgebra R L) :
-    diaLetter dia x y = dia (wordToLetterVec R L x) (wordToLetterVec R L y) := rfl
+    diaLetter dia x y = dia (wordToLetterVec R L x) (wordToLetterVec R L y) := by rfl
 @[simp] theorem diaLetter_neg_left {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
     (x y : WordAlgebra R L) : diaLetter dia (-x) y = -diaLetter dia x y := by simp [diaLetter]
 @[simp] theorem diaLetter_neg_right {dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L}
@@ -251,7 +253,7 @@ theorem headOp_mul_tailOp_single (w : FreeMonoid L) (c : R) :
   simp [lettersToWordAlgebra]
 
 /-- Zero-step evaluation of the iterated tail operator $R^0 = \mathrm{id}$. -/
-@[simp] theorem iterTailOp_zero_steps (x : WordAlgebra R L) : iterTailOp 0 x = x := rfl
+@[simp] theorem iterTailOp_zero_steps (x : WordAlgebra R L) : iterTailOp 0 x = x := by rfl
 
 /-- Step recurrence $R^{k+1}(x) = R(R^k(x))$ for the iterated tail operator. -/
 theorem iterTailOp_succ_steps (k : ℕ) (x : WordAlgebra R L) :
@@ -331,7 +333,7 @@ noncomputable def genQuasiShuffleWord (dia : (L →₀ R) →ₗ[R] (L →₀ R)
     (u v : FreeMonoid L) : WordAlgebra R L := genQuasiShuffleList dia u.toList v.toList
 theorem genQuasiShuffleWord_def (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L)
     (u v : FreeMonoid L) :
-    genQuasiShuffleWord dia u v = genQuasiShuffleList dia u.toList v.toList := rfl
+    genQuasiShuffleWord dia u v = genQuasiShuffleList dia u.toList v.toList := by rfl
 /-- Generalized quasi-shuffle product $\hat{\shuffle}$ on $\mathcal{R}\langle L \rangle$. -/
 noncomputable def genQuasiShuffle (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) :
     WordAlgebra R L →ₗ[R] WordAlgebra R L →ₗ[R] WordAlgebra R L :=
@@ -666,7 +668,7 @@ theorem genQuasiShuffle_eq_revGenQuasiShuffle
     (fun u v => by simpa using genQuasiShuffleWord_eq_revGenQuasiShuffleWord dia _ u v le_rfl) x y
 
 /-- Commutativity of $\diamond$ on basis letters. -/
-def IsCommDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
+@[expose] def IsCommDia (dia : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] WordAlgebra R L) : Prop :=
   ∀ a b : L, diaSingle dia a b = diaSingle dia b a
 
 theorem genQuasiShuffle_flip
@@ -735,7 +737,7 @@ theorem quasiShuffle_eq_revQuasiShuffle (dia₀ : (L →₀ R) →ₗ[R] (L →�
 @[simp] theorem diaSingle_liftClassicalDia (dia₀ : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] (L →₀ R))
     (a b : L) :
     diaSingle (liftClassicalDia dia₀) a b =
-      lettersToWordAlgebra R L (dia₀ (Finsupp.single a 1) (Finsupp.single b 1)) := rfl
+      lettersToWordAlgebra R L (dia₀ (Finsupp.single a 1) (Finsupp.single b 1)) := by rfl
 
 private lemma quasiShuffle_letters_mul_left (dia₀ : (L →₀ R) →ₗ[R] (L →₀ R) →ₗ[R] (L →₀ R))
     (v : L →₀ R) (c : L) (X W : WordAlgebra R L) :

@@ -36,7 +36,7 @@ axioms:
   $\mathbb{Z}_{p^\infty}$ (`Rat.PruferGroup p`), $G_t = \langle \frac{1}{p^t} + \mathbb{Z}
   \rangle$ is not $\phi_0$-$\delta_{\mathrm{rad}}$-$S$-primary for $t \ge 1$ and $S = \{q^n\}$
   (proved for every $q \in \mathbb{N}$).
-- **Example 2.10** (, `main.tex:228-229`): $\{0\} \le \mathbb{Z}_2 \times
+- **Example 2.10** (`main.tex:228-229`): $\{0\} \le \mathbb{Z}_2 \times
   \mathbb{Z}_3 \times \mathbb{Z}$ is $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$(\mathbb{Z} \setminus
   \{0\})$-primary associated to $6$ but not $\phi_\emptyset$-$\delta_{\mathrm{id}}$-primary.
 - **Example 2.13** (`main.tex:247-252`): in $3\mathbb{Z}$ over $\mathbb{Z}$, $6\mathbb{Z}$ and
@@ -46,13 +46,13 @@ axioms:
   \mathbb{Q}$ over $\mathbb{Z} \times \mathbb{Z}$, $(N : M) = \{(0, 0)\}$ is a
   $\phi_0$-$\delta_{\mathrm{rad}}$-$\{(1, 1)\}$-primary ideal while $N$ is not a
   $\phi_0$-$\delta_{\mathrm{rad}}$-$\{(1, 1)\}$-primary submodule.
-- **Example 2.24** (, `main.tex:334-337`): $\langle 4 \rangle \le \mathbb{Z}_{12}$
+- **Example 2.24** (`main.tex:334-337`): $\langle 4 \rangle \le \mathbb{Z}_{12}$
   is $\phi_{4\mathbb{Z}}$-$\delta_{\mathrm{id}}$-$\{1\}$-primary but not
   $\delta_{\mathrm{id}}$-$\{1\}$-primary.
 - **Example 2.30** (`main.tex:386-390`): $(4 X)\mathbb{Z} \le \mathbb{Z}[X]$ is
   $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$S_2$-primary for $S_2 = \{2^n\}$ associated to $4$
   but not $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$\{1\}$-primary.
-- **Example 4.5** (, `main.tex:565-567`): $p\mathbb{Z}$ and $q\mathbb{Z}$ are
+- **Example 4.5** (`main.tex:565-567`): $p\mathbb{Z}$ and $q\mathbb{Z}$ are
   $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$S_i$-primary over $\mathbb{Z}$ for distinct primes
   $p, q$ ($S_1 = \{q^n\}$, $S_2 = \{p^n\}$), yet $p\mathbb{Z} \times q\mathbb{Z}$ is not
   $\phi_\times$-$\delta_\times$-$(S_1 \times S_2)$-primary.
@@ -60,13 +60,13 @@ axioms:
 ## Main declarations
 
 - `idealSmulReduction`, `evalSet_idealSmulReduction`.
-- `ex2_7_N`, `ex2_7_isPhiDeltaSPrimary`, `ex2_8_N`, `ex2_8_not_isPhiDeltaSPrimary`,
+- `ex27N`, `ex2_7_isPhiDeltaSPrimary`, `ex28N`, `ex2_8_not_isPhiDeltaSPrimary`,
   `pruferSubmodule`, `pruferSubmodule_zero_eq_bot`, `pruferSubmodule_colon_eq_bot`,
   `ex2_9_not_isPhiDeltaSPrimary`, `ex2_10_isPhiDeltaSPrimary`, `ex2_10_not_isPhiDeltaPrimary`,
-  `ex2_13_sub`, `ex2_13_left_isPhiDeltaSPrimary`, `ex2_13_right_isPhiDeltaSPrimary`,
-  `ex2_13_inf_not_isPhiDeltaSPrimary`, `ex2_22_N`, `ex2_22_colon_univ_isPhiDeltaSPrimaryIdeal`,
-  `ex2_22_not_isPhiDeltaSPrimary`, `ex2_24_N`, `ex2_24_isPhiDeltaSPrimary`,
-  `ex2_24_not_isDeltaSPrimary`, `ex2_30_N`, `ex2_30_isPhiDeltaSPrimary`,
+  `ex213Sub`, `ex2_13_left_isPhiDeltaSPrimary`, `ex2_13_right_isPhiDeltaSPrimary`,
+  `ex2_13_inf_not_isPhiDeltaSPrimary`, `ex222N`, `ex2_22_colon_univ_isPhiDeltaSPrimaryIdeal`,
+  `ex2_22_not_isPhiDeltaSPrimary`, `ex224N`, `ex2_24_isPhiDeltaSPrimary`,
+  `ex2_24_not_isDeltaSPrimary`, `ex230N`, `ex2_30_isPhiDeltaSPrimary`,
   `ex2_30_not_isPhiDeltaSPrimary`, `ex4_5_left_isPhiDeltaSPrimary`,
   `ex4_5_right_isPhiDeltaSPrimary`, `ex4_5_prod_not_isPhiDeltaSPrimary`.
 
@@ -169,24 +169,24 @@ end Helpers
 section Example2_7
 
 /-- The proper submodule $3\mathbb{Z}_{18} = \langle 3 \rangle \le \mathbb{Z}_{18}$. -/
-def ex2_7_N : Submodule ℤ (ZMod 18) :=
+def ex27N : Submodule ℤ (ZMod 18) :=
   Submodule.span ℤ {(3 : ZMod 18)}
 
-private lemma ex2_7_mem_iff (m : ZMod 18) : m ∈ ex2_7_N ↔ 3 ∣ m.val := by
-  simpa [ex2_7_N] using mem_span_zmod_iff (n := 18) (d := 3) (by decide) m
+private lemma ex2_7_mem_iff (m : ZMod 18) : m ∈ ex27N ↔ 3 ∣ m.val := by
+  simpa [ex27N] using mem_span_zmod_iff (n := 18) (d := 3) (by decide) m
 
-private lemma ex2_7_colon : ex2_7_N.colon Set.univ = Ideal.span {(3 : ℤ)} := by
-  simpa [ex2_7_N] using colon_span_zmod (n := 18) (d := 3) (by decide)
+private lemma ex2_7_colon : ex27N.colon Set.univ = Ideal.span {(3 : ℤ)} := by
+  simpa [ex27N] using colon_span_zmod (n := 18) (d := 3) (by decide)
 
 /-- **Example 2.7 (`main.tex:211-213`)**: Over $\mathbb{Z}$, $N = 3\mathbb{Z}_{18} \le
 \mathbb{Z}_{18}$ is $\phi_{2\mathbb{Z}}$-$\delta_{\mathrm{rad}}$-$\{1\}$-primary. -/
 theorem ex2_7_isPhiDeltaSPrimary :
     IsPhiDeltaSPrimary (idealSmulReduction ℤ (ZMod 18) (Ideal.span {(2 : ℤ)}))
-      (IdealExpansion.radical ℤ) ⊥ ex2_7_N 1 := by
-  have hcol : (IdealExpansion.radical ℤ) (ex2_7_N.colon Set.univ) = Ideal.span {(3 : ℤ)} := by
+      (IdealExpansion.radical ℤ) ⊥ ex27N 1 := by
+  have hcol : (IdealExpansion.radical ℤ) (ex27N.colon Set.univ) = Ideal.span {(3 : ℤ)} := by
     rw [IdealExpansion.radical_apply, ex2_7_colon]
     simpa using ideal_span_int_radical (p := 3) (by decide)
-  have hne : ex2_7_N ≠ ⊤ := fun htop ↦ by
+  have hne : ex27N ≠ ⊤ := fun htop ↦ by
     have h1 := (ex2_7_mem_iff 1).mp (htop ▸ mem_top)
     revert h1; decide
   refine ⟨hne, hcol ▸ disjoint_span_bot_of_pos (by decide), fun {a m} ham _ ↦ ?_⟩
@@ -216,19 +216,19 @@ end Example2_7
 section Example2_8
 
 /-- The submodule $2\mathbb{Z} \times \{0\} \le \mathbb{Q} \times \mathbb{Q}$ over $\mathbb{Z}$. -/
-def ex2_8_N : Submodule ℤ (ℚ × ℚ) :=
+def ex28N : Submodule ℤ (ℚ × ℚ) :=
   Submodule.span ℤ {((2 : ℚ), (0 : ℚ))}
 
 private lemma ex2_8_mem_N_iff (x : ℚ × ℚ) :
-    x ∈ ex2_8_N ↔ (∃ k : ℤ, x.1 = (2 * k : ℤ)) ∧ x.2 = 0 := by
-  rw [ex2_8_N, Submodule.mem_span_singleton]
+    x ∈ ex28N ↔ (∃ k : ℤ, x.1 = (2 * k : ℤ)) ∧ x.2 = 0 := by
+  rw [ex28N, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨k, rfl⟩
     exact ⟨⟨k, by simp [zsmul_eq_mul, mul_comm]⟩, by simp⟩
   · rintro ⟨⟨k, hk1⟩, hk2⟩
     exact ⟨k, Prod.ext (by simp [zsmul_eq_mul, mul_comm, hk1]) (by simp [hk2])⟩
 
-private lemma ex2_8_colon_eq : ex2_8_N.colon Set.univ = ⊥ := by
+private lemma ex2_8_colon_eq : ex28N.colon Set.univ = ⊥ := by
   ext a
   rw [mem_colon_univ_iff, Ideal.mem_bot]
   refine ⟨fun ha ↦ ?_, fun h m ↦ by simp [h]⟩
@@ -257,7 +257,7 @@ private lemma ex2_8_colon_eq : ex2_8_N.colon Set.univ = ⊥ := by
 \mathbb{Q}$ is not $\phi_0$-$\delta_{\mathrm{rad}}$-$(\mathbb{Z} \setminus \{0\})$-primary. -/
 theorem ex2_8_not_isPhiDeltaSPrimary (s : nonZeroDivisors ℤ) :
     ¬ IsPhiDeltaSPrimary (SubmoduleReduction.zero ℤ (ℚ × ℚ)) (IdealExpansion.radical ℤ)
-      (nonZeroDivisors ℤ) ex2_8_N s := by
+      (nonZeroDivisors ℤ) ex28N s := by
   intro hN
   obtain ⟨p, hp_ge, hp_prime⟩ := Nat.exists_infinite_primes (s.1.natAbs + 3)
   have hps : ¬ (p : ℤ) ∣ s.1 := by
@@ -266,13 +266,13 @@ theorem ex2_8_not_isPhiDeltaSPrimary (s : nonZeroDivisors ℤ) :
     have hle : p ≤ s.1.natAbs := Nat.le_of_dvd (Int.natAbs_pos.mpr hs0) (Int.natCast_dvd.mp hdvd)
     omega
   have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp_prime.ne_zero
-  have ham : (p : ℤ) • ((2 / (p : ℚ), (0 : ℚ))) ∈ ex2_8_N := by
+  have ham : (p : ℤ) • ((2 / (p : ℚ), (0 : ℚ))) ∈ ex28N := by
     rw [ex2_8_mem_N_iff]
     refine ⟨⟨1, ?_⟩, by simp⟩
     simp [zsmul_eq_mul]
     field_simp
   have hnotφ : (p : ℤ) • ((2 / (p : ℚ), (0 : ℚ))) ∉
-      (SubmoduleReduction.zero ℤ (ℚ × ℚ)).evalSet ex2_8_N := by
+      (SubmoduleReduction.zero ℤ (ℚ × ℚ)).evalSet ex28N := by
     rw [SubmoduleReduction.evalSet_zero, Set.mem_singleton_iff]
     intro heq
     have h1 : (p : ℚ) * (2 / (p : ℚ)) = 0 := by
@@ -396,27 +396,27 @@ theorem ex2_9_not_isPhiDeltaSPrimary {p q t : ℕ} (hp : p.Prime) (ht : 1 ≤ t)
 
 end Example2_9
 
-/-! ### Example 2.10 (, `main.tex:228-229`) -/
+/-! ### Example 2.10 (`main.tex:228-229`) -/
 
 section Example2_10
 
 /-- The ambient $\mathbb{Z}$-module $\mathbb{Z}_2 \times \mathbb{Z}_3 \times \mathbb{Z}$. -/
-abbrev Ex2_10_M : Type := ZMod 2 × ZMod 3 × ℤ
+abbrev Ex210M : Type := ZMod 2 × ZMod 3 × ℤ
 
-/-- **Example 2.10 (, `main.tex:228-229`)**: Over $\mathbb{Z}$, $\{0\} \le
+/-- **Example 2.10 (`main.tex:228-229`)**: Over $\mathbb{Z}$, $\{0\} \le
 \mathbb{Z}_2 \times \mathbb{Z}_3 \times \mathbb{Z}$ is
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$(\mathbb{Z} \setminus \{0\})$-primary associated to
 $s = 6$. -/
 theorem ex2_10_isPhiDeltaSPrimary :
-    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex2_10_M) (IdealExpansion.id ℤ)
-      (nonZeroDivisors ℤ) (⊥ : Submodule ℤ Ex2_10_M)
+    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex210M) (IdealExpansion.id ℤ)
+      (nonZeroDivisors ℤ) (⊥ : Submodule ℤ Ex210M)
       ⟨(6 : ℤ), mem_nonZeroDivisors_iff_ne_zero.mpr (by decide)⟩ := by
-  have hcol : (⊥ : Submodule ℤ Ex2_10_M).colon Set.univ = ⊥ := by
+  have hcol : (⊥ : Submodule ℤ Ex210M).colon Set.univ = ⊥ := by
     ext a
     rw [mem_colon_univ_iff, Ideal.mem_bot]
     refine ⟨fun ha ↦ ?_, fun h m ↦ by simp [h]⟩
-    simpa [zsmul_eq_mul] using congrArg (fun x : Ex2_10_M ↦ x.2.2) (ha (0, 0, 1))
-  have hdisj : Disjoint ((IdealExpansion.id ℤ) ((⊥ : Submodule ℤ Ex2_10_M).colon Set.univ) : Set ℤ)
+    simpa [zsmul_eq_mul] using congrArg (fun x : Ex210M ↦ x.2.2) (ha (0, 0, 1))
+  have hdisj : Disjoint ((IdealExpansion.id ℤ) ((⊥ : Submodule ℤ Ex210M).colon Set.univ) : Set ℤ)
       ((nonZeroDivisors ℤ : Submonoid ℤ) : Set ℤ) := by
     rw [IdealExpansion.id_apply, hcol, Set.disjoint_left]
     intro r hr hS
@@ -425,34 +425,34 @@ theorem ex2_10_isPhiDeltaSPrimary :
   refine ⟨bot_ne_top, hdisj, fun {a m} ham _ ↦ ?_⟩
   rcases m with ⟨m₁, m₂, r⟩
   have har : a * r = 0 := by
-    simpa [zsmul_eq_mul] using congrArg (fun x : Ex2_10_M ↦ x.2.2) ham
+    simpa [zsmul_eq_mul] using congrArg (fun x : Ex210M ↦ x.2.2) ham
   rcases mul_eq_zero.mp har with rfl | rfl
   · exact Or.inl (by simp [hcol])
   · refine Or.inr ?_
-    change ((6 : ℤ) • (m₁, m₂, (0 : ℤ)) : Ex2_10_M) = 0
+    change ((6 : ℤ) • (m₁, m₂, (0 : ℤ)) : Ex210M) = 0
     have h62 : ((6 : ℤ) : ZMod 2) = 0 := by decide
     have h63 : ((6 : ℤ) : ZMod 3) = 0 := by decide
     rw [Prod.smul_mk, Prod.smul_mk, zsmul_eq_mul, zsmul_eq_mul, smul_zero, h62, h63, zero_mul,
       zero_mul]
     rfl
 
-/-- **Example 2.10 (, `main.tex:228-229`)**: $\{0\} \le
+/-- **Example 2.10 (`main.tex:228-229`)**: $\{0\} \le
 \mathbb{Z}_2 \times \mathbb{Z}_3 \times \mathbb{Z}$ is not
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-primary. -/
 theorem ex2_10_not_isPhiDeltaPrimary :
-    ¬ IsPhiDeltaPrimary (SubmoduleReduction.empty ℤ Ex2_10_M) (IdealExpansion.id ℤ)
-      (⊥ : Submodule ℤ Ex2_10_M) := by
+    ¬ IsPhiDeltaPrimary (SubmoduleReduction.empty ℤ Ex210M) (IdealExpansion.id ℤ)
+      (⊥ : Submodule ℤ Ex210M) := by
   intro hN
   have ham : (6 : ℤ) • ((1 : ZMod 2), (1 : ZMod 3), (0 : ℤ)) ∈
-      (⊥ : Submodule ℤ Ex2_10_M) := by
-    change ((6 : ℤ) • ((1 : ZMod 2), (1 : ZMod 3), (0 : ℤ)) : Ex2_10_M) = 0
+      (⊥ : Submodule ℤ Ex210M) := by
+    change ((6 : ℤ) • ((1 : ZMod 2), (1 : ZMod 3), (0 : ℤ)) : Ex210M) = 0
     rw [Prod.smul_mk, Prod.smul_mk]
     refine Prod.ext (by decide) (Prod.ext (by decide) (by norm_num))
   rcases hN.2 ham (SubmoduleReduction.mem_optToSet_none _) with hm | ha
   · have := congrArg Prod.fst hm
     revert this; decide
   · rw [IdealExpansion.id_apply, mem_colon_univ_iff] at ha
-    have hz := congrArg (fun x : Ex2_10_M ↦ x.2.2) (ha (0, 0, 1))
+    have hz := congrArg (fun x : Ex210M ↦ x.2.2) (ha (0, 0, 1))
     simp at hz
 
 end Example2_10
@@ -462,18 +462,18 @@ end Example2_10
 section Example2_13
 
 /-- The $\mathbb{Z}$-module $3\mathbb{Z}$. -/
-abbrev Ex2_13_M : Type := ↥(Ideal.span {(3 : ℤ)})
+abbrev Ex213M : Type := ↥(Ideal.span {(3 : ℤ)})
 
 /-- The submodule $k\mathbb{Z}$ inside $3\mathbb{Z}$ (when $3 \mid k$). -/
-def ex2_13_sub (k : ℤ) : Submodule ℤ Ex2_13_M :=
+def ex213Sub (k : ℤ) : Submodule ℤ Ex213M :=
   Submodule.comap ((Ideal.span {(3 : ℤ)} : Ideal ℤ) : Submodule ℤ ℤ).subtype
     (Ideal.span {k} : Submodule ℤ ℤ)
 
-private lemma ex2_13_mem_sub (k : ℤ) (m : Ex2_13_M) : m ∈ ex2_13_sub k ↔ k ∣ m.1 := by
-  rw [ex2_13_sub, Submodule.mem_comap, Submodule.coe_subtype, Ideal.mem_span_singleton]
+private lemma ex2_13_mem_sub (k : ℤ) (m : Ex213M) : m ∈ ex213Sub k ↔ k ∣ m.1 := by
+  rw [ex213Sub, Submodule.mem_comap, Submodule.coe_subtype, Ideal.mem_span_singleton]
 
 private lemma ex2_13_colon_eq {k : ℤ} (hk : 3 ∣ k) :
-    (ex2_13_sub k).colon Set.univ = Ideal.span {k / 3} := by
+    (ex213Sub k).colon Set.univ = Ideal.span {k / 3} := by
   ext a
   rw [mem_colon_univ_iff, Ideal.mem_span_singleton]
   constructor
@@ -496,13 +496,13 @@ private lemma ex2_13_colon_eq {k : ℤ} (hk : 3 ∣ k) :
     ring
 
 private lemma ex2_13_prime_isPhiDeltaSPrimary {p : ℕ} (hp : p.Prime) :
-    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex2_13_M) (IdealExpansion.radical ℤ) ⊥
-      (ex2_13_sub (3 * p)) 1 := by
-  have hcol : (IdealExpansion.radical ℤ) ((ex2_13_sub (3 * p)).colon Set.univ) =
+    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex213M) (IdealExpansion.radical ℤ) ⊥
+      (ex213Sub (3 * p)) 1 := by
+  have hcol : (IdealExpansion.radical ℤ) ((ex213Sub (3 * p)).colon Set.univ) =
       Ideal.span {(p : ℤ)} := by
     rw [IdealExpansion.radical_apply, ex2_13_colon_eq ⟨p, rfl⟩,
       Int.mul_ediv_cancel_left _ (by decide : (3 : ℤ) ≠ 0), ideal_span_int_radical hp]
-  have hne : ex2_13_sub (3 * p) ≠ ⊤ := fun htop ↦ by
+  have hne : ex213Sub (3 * p) ≠ ⊤ := fun htop ↦ by
     have hmem := (ex2_13_mem_sub (3 * p) ⟨3, Ideal.subset_span rfl⟩).mp (htop ▸ mem_top)
     rcases hmem with ⟨d, hd⟩
     have hp1 : (p : ℤ) * d = 1 :=
@@ -527,29 +527,29 @@ private lemma ex2_13_prime_isPhiDeltaSPrimary {p : ℕ} (hp : p.Prime) :
 /-- **Example 2.13 (`main.tex:247-252`)**: $6\mathbb{Z}$ is
 $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$\{1\}$-primary in $3\mathbb{Z}$. -/
 theorem ex2_13_left_isPhiDeltaSPrimary :
-    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex2_13_M) (IdealExpansion.radical ℤ) ⊥
-      (ex2_13_sub 6) 1 :=
+    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex213M) (IdealExpansion.radical ℤ) ⊥
+      (ex213Sub 6) 1 :=
   ex2_13_prime_isPhiDeltaSPrimary (p := 2) (by decide)
 
 /-- **Example 2.13 (`main.tex:247-252`)**: $15\mathbb{Z}$ is
 $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$\{1\}$-primary in $3\mathbb{Z}$. -/
 theorem ex2_13_right_isPhiDeltaSPrimary :
-    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex2_13_M) (IdealExpansion.radical ℤ) ⊥
-      (ex2_13_sub 15) 1 :=
+    IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex213M) (IdealExpansion.radical ℤ) ⊥
+      (ex213Sub 15) 1 :=
   ex2_13_prime_isPhiDeltaSPrimary (p := 5) (by decide)
 
 /-- **Example 2.13 (`main.tex:247-252`)**: $6\mathbb{Z} \cap 15\mathbb{Z} = 30\mathbb{Z}$ is not
 $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$\{1\}$-primary in $3\mathbb{Z}$. -/
 theorem ex2_13_inf_not_isPhiDeltaSPrimary :
-    ¬ IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex2_13_M) (IdealExpansion.radical ℤ) ⊥
-      (ex2_13_sub 6 ⊓ ex2_13_sub 15) 1 := by
+    ¬ IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ Ex213M) (IdealExpansion.radical ℤ) ⊥
+      (ex213Sub 6 ⊓ ex213Sub 15) 1 := by
   intro hN
-  have hinf : ex2_13_sub 6 ⊓ ex2_13_sub 15 = ex2_13_sub 30 := by
+  have hinf : ex213Sub 6 ⊓ ex213Sub 15 = ex213Sub 30 := by
     ext m
     simp only [Submodule.mem_inf, ex2_13_mem_sub]
     omega
   have ham : (6 : ℤ) • ⟨15, Ideal.mem_span_singleton.mpr (by decide)⟩ ∈
-      ex2_13_sub 6 ⊓ ex2_13_sub 15 := by
+      ex213Sub 6 ⊓ ex213Sub 15 := by
     rw [hinf, ex2_13_mem_sub]
     decide
   rcases hN.2.2 ham (SubmoduleReduction.mem_optToSet_none _) with ha | hm
@@ -574,12 +574,12 @@ open scoped ProdModule
 
 /-- The $(\mathbb{Z} \times \mathbb{Z})$-submodule $p\mathbb{Z} \times \{0\} \le \mathbb{Q} \times
 \mathbb{Q}$. -/
-def ex2_22_N (p : ℕ) : Submodule (ℤ × ℤ) (ℚ × ℚ) :=
+def ex222N (p : ℕ) : Submodule (ℤ × ℤ) (ℚ × ℚ) :=
   prodSubmodule (Submodule.span ℤ {((p : ℚ))}) (⊥ : Submodule ℤ ℚ)
 
 private lemma ex2_22_colon_eq {p : ℕ} (hp : p ≠ 0) :
-    (ex2_22_N p).colon Set.univ = ⊥ := by
-  rw [ex2_22_N, colon_univ_prodSubmodule]
+    (ex222N p).colon Set.univ = ⊥ := by
+  rw [ex222N, colon_univ_prodSubmodule]
   ext ⟨r₁, r₂⟩
   rw [Ideal.mem_prod, Ideal.mem_bot, Prod.ext_iff]
   simp only [mem_colon_univ_iff, Submodule.mem_bot, Submodule.mem_span_singleton,
@@ -619,7 +619,7 @@ private lemma ex2_22_colon_eq {p : ℕ} (hp : p ≠ 0) :
 $\phi_0$-$\delta_{\mathrm{rad}}$-$\{(1, 1)\}$-primary ideal. -/
 theorem ex2_22_colon_univ_isPhiDeltaSPrimaryIdeal {p : ℕ} (hp : p.Prime) :
     IsPhiDeltaSPrimaryIdeal (SubmoduleReduction.zero (ℤ × ℤ) (ℤ × ℤ))
-      (IdealExpansion.radical (ℤ × ℤ)) ⊥ ((ex2_22_N p).colon Set.univ) 1 := by
+      (IdealExpansion.radical (ℤ × ℤ)) ⊥ ((ex222N p).colon Set.univ) 1 := by
   rw [ex2_22_colon_eq hp.ne_zero]
   refine ⟨bot_ne_top, ?_, fun {a b} hab hnot ↦ ?_⟩
   · rw [Set.disjoint_left]
@@ -637,13 +637,13 @@ theorem ex2_22_colon_univ_isPhiDeltaSPrimaryIdeal {p : ℕ} (hp : p.Prime) :
 $(\mathbb{Z} \times \mathbb{Z})$-submodule. -/
 theorem ex2_22_not_isPhiDeltaSPrimary {p : ℕ} (hp : p.Prime) :
     ¬ IsPhiDeltaSPrimary (SubmoduleReduction.zero (ℤ × ℤ) (ℚ × ℚ))
-      (IdealExpansion.radical (ℤ × ℤ)) ⊥ (ex2_22_N p) 1 := by
+      (IdealExpansion.radical (ℤ × ℤ)) ⊥ (ex222N p) 1 := by
   intro hN
-  have ham : ((p : ℤ), (1 : ℤ)) • ((1 : ℚ), (0 : ℚ)) ∈ ex2_22_N p := by
-    rw [ex2_22_N, mem_prodSubmodule, ProdModule.prod_smul_def, Submodule.mem_span_singleton]
+  have ham : ((p : ℤ), (1 : ℤ)) • ((1 : ℚ), (0 : ℚ)) ∈ ex222N p := by
+    rw [ex222N, mem_prodSubmodule, ProdModule.prod_smul_def, Submodule.mem_span_singleton]
     exact ⟨⟨1, by simp [zsmul_eq_mul]⟩, by simp⟩
   have hnotφ : ((p : ℤ), (1 : ℤ)) • ((1 : ℚ), (0 : ℚ)) ∉
-      (SubmoduleReduction.zero (ℤ × ℤ) (ℚ × ℚ)).evalSet (ex2_22_N p) := by
+      (SubmoduleReduction.zero (ℤ × ℤ) (ℚ × ℚ)).evalSet (ex222N p) := by
     rw [SubmoduleReduction.evalSet_zero, Set.mem_singleton_iff]
     intro h0
     have h1 := congrArg Prod.fst h0
@@ -654,7 +654,7 @@ theorem ex2_22_not_isPhiDeltaSPrimary {p : ℕ} (hp : p.Prime) :
     obtain ⟨n, hn⟩ := ha
     rw [Ideal.mem_bot, OneMemClass.coe_one, one_mul, Prod.pow_def, Prod.ext_iff] at hn
     simp at hn
-  · rw [OneMemClass.coe_one, one_smul, ex2_22_N, mem_prodSubmodule,
+  · rw [OneMemClass.coe_one, one_smul, ex222N, mem_prodSubmodule,
       Submodule.mem_span_singleton] at hm
     obtain ⟨k, hk⟩ := hm.1
     have hi : k * (p : ℤ) = 1 := by
@@ -663,28 +663,28 @@ theorem ex2_22_not_isPhiDeltaSPrimary {p : ℕ} (hp : p.Prime) :
 
 end Example2_22
 
-/-! ### Example 2.24 (, `main.tex:334-337`): $\langle 4 \rangle \le \mathbb{Z}_{12}$
+/-! ### Example 2.24 (`main.tex:334-337`): $\langle 4 \rangle \le \mathbb{Z}_{12}$
 -/
 
 section Example2_24
 
 /-- The submodule $\langle 4 \rangle \le \mathbb{Z}_{12}$. -/
-def ex2_24_N : Submodule ℤ (ZMod 12) :=
+def ex224N : Submodule ℤ (ZMod 12) :=
   Submodule.span ℤ {(4 : ZMod 12)}
 
-private lemma ex2_24_mem_iff (m : ZMod 12) : m ∈ ex2_24_N ↔ 4 ∣ m.val := by
-  simpa [ex2_24_N] using mem_span_zmod_iff (n := 12) (d := 4) (by decide) m
+private lemma ex2_24_mem_iff (m : ZMod 12) : m ∈ ex224N ↔ 4 ∣ m.val := by
+  simpa [ex224N] using mem_span_zmod_iff (n := 12) (d := 4) (by decide) m
 
-private lemma ex2_24_colon : ex2_24_N.colon Set.univ = Ideal.span {(4 : ℤ)} := by
-  simpa [ex2_24_N] using colon_span_zmod (n := 12) (d := 4) (by decide)
+private lemma ex2_24_colon : ex224N.colon Set.univ = Ideal.span {(4 : ℤ)} := by
+  simpa [ex224N] using colon_span_zmod (n := 12) (d := 4) (by decide)
 
-/-- **Example 2.24 (, `main.tex:334-337`)**: $N = \langle 4 \rangle \le
+/-- **Example 2.24 (`main.tex:334-337`)**: $N = \langle 4 \rangle \le
 \mathbb{Z}_{12}$ is $\phi_{4\mathbb{Z}}$-$\delta_{\mathrm{id}}$-$\{1\}$-primary. -/
 theorem ex2_24_isPhiDeltaSPrimary :
-    IsPhiDeltaSPrimary (idealSmulReduction ℤ (ZMod 12) (ex2_24_N.colon Set.univ))
-      (IdealExpansion.id ℤ) ⊥ ex2_24_N 1 := by
-  have hcol : ex2_24_N.colon Set.univ = Ideal.span {(4 : ℤ)} := ex2_24_colon
-  have hne : ex2_24_N ≠ ⊤ := fun htop ↦ by
+    IsPhiDeltaSPrimary (idealSmulReduction ℤ (ZMod 12) (ex224N.colon Set.univ))
+      (IdealExpansion.id ℤ) ⊥ ex224N 1 := by
+  have hcol : ex224N.colon Set.univ = Ideal.span {(4 : ℤ)} := ex2_24_colon
+  have hne : ex224N ≠ ⊤ := fun htop ↦ by
     have h1 := (ex2_24_mem_iff 1).mp (htop ▸ mem_top)
     revert h1; decide
   refine ⟨hne, ?_, fun {a m} ham hnot ↦ ?_⟩
@@ -693,7 +693,7 @@ theorem ex2_24_isPhiDeltaSPrimary :
   · exfalso
     apply hnot
     rw [evalSet_idealSmulReduction, SetLike.mem_coe]
-    have heq : (ex2_24_N.colon Set.univ) • ex2_24_N = ex2_24_N := by
+    have heq : (ex224N.colon Set.univ) • ex224N = ex224N := by
       refine le_antisymm Submodule.smul_le_right (Submodule.span_le.mpr ?_)
       rintro _ rfl
       have h4 : (4 : ZMod 12) = (4 : ℤ) • (4 : ZMod 12) := by decide
@@ -702,12 +702,12 @@ theorem ex2_24_isPhiDeltaSPrimary :
         (Submodule.subset_span (Set.mem_singleton _))
     rwa [heq]
 
-/-- **Example 2.24 (, `main.tex:334-337`)**: $N = \langle 4 \rangle \le
+/-- **Example 2.24 (`main.tex:334-337`)**: $N = \langle 4 \rangle \le
 \mathbb{Z}_{12}$ is not $\delta_{\mathrm{id}}$-$\{1\}$-primary. -/
 theorem ex2_24_not_isDeltaSPrimary :
-    ¬ IsDeltaSPrimary (IdealExpansion.id ℤ) ⊥ ex2_24_N 1 := by
+    ¬ IsDeltaSPrimary (IdealExpansion.id ℤ) ⊥ ex224N 1 := by
   intro hN
-  have ham : (2 : ℤ) • (2 : ZMod 12) ∈ ex2_24_N := by
+  have ham : (2 : ℤ) • (2 : ZMod 12) ∈ ex224N := by
     rw [ex2_24_mem_iff]
     decide
   rcases hN.2.2 ham with ha | hm
@@ -724,12 +724,12 @@ end Example2_24
 section Example2_30
 
 /-- The $\mathbb{Z}$-submodule $(4 X)\mathbb{Z} \le \mathbb{Z}[X]$. -/
-noncomputable def ex2_30_N : Submodule ℤ (Polynomial ℤ) :=
+noncomputable def ex230N : Submodule ℤ (Polynomial ℤ) :=
   Submodule.span ℤ {4 * Polynomial.X}
 
 private lemma ex2_30_mem_N_iff (f : Polynomial ℤ) :
-    f ∈ ex2_30_N ↔ (∀ i ≠ 1, f.coeff i = 0) ∧ 4 ∣ f.coeff 1 := by
-  rw [ex2_30_N, Submodule.mem_span_singleton]
+    f ∈ ex230N ↔ (∀ i ≠ 1, f.coeff i = 0) ∧ 4 ∣ f.coeff 1 := by
+  rw [ex230N, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨m, rfl⟩
     refine ⟨fun i hi ↦ ?_, ⟨m, ?_⟩⟩
@@ -742,7 +742,7 @@ private lemma ex2_30_mem_N_iff (f : Polynomial ℤ) :
     · simp [zsmul_eq_mul, hm, mul_comm]
     · simp [zsmul_eq_mul, Polynomial.coeff_X, hi.symm, hcoeff i hi]
 
-private lemma ex2_30_colon_eq : ex2_30_N.colon Set.univ = ⊥ := by
+private lemma ex2_30_colon_eq : ex230N.colon Set.univ = ⊥ := by
   ext a
   rw [mem_colon_univ_iff, Ideal.mem_bot]
   refine ⟨fun ha ↦ ?_, fun h f ↦ by simp [h]⟩
@@ -753,11 +753,11 @@ private lemma ex2_30_colon_eq : ex2_30_N.colon Set.univ = ⊥ := by
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$S_2$-primary for $S_2 = \{2^n\}$ associated to $4$. -/
 theorem ex2_30_isPhiDeltaSPrimary :
     IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ (Polynomial ℤ)) (IdealExpansion.id ℤ)
-      (Submonoid.powers (2 : ℤ)) ex2_30_N ⟨(4 : ℤ), 2, by norm_num⟩ := by
-  have hne : ex2_30_N ≠ ⊤ := fun htop ↦ by
+      (Submonoid.powers (2 : ℤ)) ex230N ⟨(4 : ℤ), 2, by norm_num⟩ := by
+  have hne : ex230N ≠ ⊤ := fun htop ↦ by
     have h0 := ((ex2_30_mem_N_iff 1).mp (htop ▸ mem_top)).1 0 (by decide)
     simp at h0
-  have hdisj : Disjoint ((IdealExpansion.id ℤ) (ex2_30_N.colon Set.univ) : Set ℤ)
+  have hdisj : Disjoint ((IdealExpansion.id ℤ) (ex230N.colon Set.univ) : Set ℤ)
       ((Submonoid.powers (2 : ℤ) : Submonoid ℤ) : Set ℤ) := by
     rw [IdealExpansion.id_apply, ex2_30_colon_eq, Set.disjoint_left]
     rintro r hr ⟨n, hn⟩
@@ -781,9 +781,9 @@ theorem ex2_30_isPhiDeltaSPrimary :
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$\{1\}$-primary. -/
 theorem ex2_30_not_isPhiDeltaSPrimary :
     ¬ IsPhiDeltaSPrimary (SubmoduleReduction.empty ℤ (Polynomial ℤ)) (IdealExpansion.id ℤ)
-      ⊥ ex2_30_N 1 := by
+      ⊥ ex230N 1 := by
   intro hN
-  have ham : (2 : ℤ) • (2 • Polynomial.X) ∈ ex2_30_N := by
+  have ham : (2 : ℤ) • (2 • Polynomial.X) ∈ ex230N := by
     rw [ex2_30_mem_N_iff]
     refine ⟨fun i hi ↦ ?_, ⟨1, ?_⟩⟩
     · simp [zsmul_eq_mul, Polynomial.coeff_X, hi.symm]
@@ -797,7 +797,7 @@ theorem ex2_30_not_isPhiDeltaSPrimary :
 
 end Example2_30
 
-/-! ### Example 4.5 (, `main.tex:565-567`): $p\mathbb{Z} \times q\mathbb{Z}$ -/
+/-! ### Example 4.5 (`main.tex:565-567`): $p\mathbb{Z} \times q\mathbb{Z}$ -/
 
 section Example4_5
 
@@ -833,7 +833,7 @@ private lemma isPhiDeltaSPrimary_prime_span_powers {p q : ℕ} (hp : p.Prime) (h
     exact ha
   · exact Or.inr (by simpa [Ideal.mem_span_singleton] using hm)
 
-/-- **Example  (`main.tex:565-567`)**: For distinct primes $p \ne q$, $p\mathbb{Z}$
+/-- **Example 4.5 (`main.tex:565-567`)**: For distinct primes $p \ne q$, $p\mathbb{Z}$
 is $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$S_1$-primary over $\mathbb{Z}$ for
 $S_1 = \{q^n\}$. -/
 theorem ex4_5_left_isPhiDeltaSPrimary {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
@@ -841,7 +841,7 @@ theorem ex4_5_left_isPhiDeltaSPrimary {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
       (Submonoid.powers (q : ℤ)) (Ideal.span {(p : ℤ)} : Submodule ℤ ℤ) 1 :=
   isPhiDeltaSPrimary_prime_span_powers hp hq hpq
 
-/-- **Example  (`main.tex:565-567`)**: For distinct primes $p \ne q$, $q\mathbb{Z}$
+/-- **Example 4.5 (`main.tex:565-567`)**: For distinct primes $p \ne q$, $q\mathbb{Z}$
 is $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$S_2$-primary over $\mathbb{Z}$ for
 $S_2 = \{p^n\}$. -/
 theorem ex4_5_right_isPhiDeltaSPrimary {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
@@ -849,7 +849,7 @@ theorem ex4_5_right_isPhiDeltaSPrimary {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
       (Submonoid.powers (p : ℤ)) (Ideal.span {(q : ℤ)} : Submodule ℤ ℤ) 1 :=
   isPhiDeltaSPrimary_prime_span_powers hq hp hpq.symm
 
-/-- **Example  (`main.tex:565-567`)**: For distinct primes $p \ne q$,
+/-- **Example 4.5 (`main.tex:565-567`)**: For distinct primes $p \ne q$,
 $p\mathbb{Z} \times q\mathbb{Z}$ is not
 $\phi_\times$-$\delta_\times$-$(S_1 \times S_2)$-primary for $S_1 = \{q^n\}$ and
 $S_2 = \{p^n\}$. -/

@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 # Classical Multiple Zeta Value Duality Theorem
 
 Formalization of Zagier's duality theorem for classical multiple zeta values
-(Theorem `\label{dual}`, lines 344–350 of `main.tex`), proved under
+(Theorem 2.6, lines 344–350 of `main.tex`), proved under
 standard Lean axioms:
 
 $$\zeta(w) = \zeta(\tau(w)) \qquad \text{for all } w \in \mathfrak{H}^0,$$
@@ -41,7 +41,7 @@ exchanging $x \leftrightarrow y$. Statements are formulated directly on the cano
 - `multipleZeta_mzvDual`: index-level duality $\zeta(k^\vee) = \zeta(k)$ for every admissible
   composition $k$, established via `MultipleZeta.iteratedIntegral_reverse` and dominated
   convergence on `MultipleZeta.orderPolytope`.
-- `satohZeta_tau`: Theorem `\label{dual}`
+- `satohZeta_tau`: Theorem 2.6
   ($\zeta(\tau(w)) = \zeta(w)$ for all $w \in \mathfrak{H}^0$).
 - `mzvDual_two_one`, `mzvDual_three_two`, `satohTau_satohZ_two_mul_one`,
   `satohZeta_tau_z2_z1`, `satohTau_satohZ_three_mul_two`, `satohZeta_tau_z3_z2`:
@@ -49,17 +49,17 @@ exchanging $x \leftrightarrow y$. Statements are formulated directly on the cano
 
 ## Source correspondence
 
-Section 2.1 (`\label{sec:qsh}`, lines 332–350) of `main.tex`:
-- Theorem `\label{dual}` (lines 344–350): `satohZeta_tau`, `multipleZeta_mzvDual`,
+Section 2.1 (lines 332–350) of `main.tex`:
+- Theorem 2.6 (lines 344–350): `satohZeta_tau`, `multipleZeta_mzvDual`,
   `tauWord_satohWordOfIndex`, `satohTau_single_satohWordOfIndex`, `satohZeta_tau_z2_z1`,
   `satohZeta_tau_z3_z2`.
 
 ## Formalization notes
 
-None in Theorem `\label{dual}` (lines 344–350).
+None in Theorem 2.6 (lines 344–350).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
@@ -105,10 +105,32 @@ private lemma localIsAdmissible_reverse_cons_cons {b a : ℕ} {rest : List ℕ}
       refine ⟨Or.inr ⟨u, us, rfl, hk₁, fun x hx ↦ htl x (List.mem_append_left _ hx)⟩,
         htl b (List.mem_append_right _ (List.mem_singleton_self b))⟩
 
+private lemma tauWord_of_x : tauWord (FreeMonoid.of HoffmanLetter.x) = FreeMonoid.of .y := by
+  have h := satohTau_satohX
+  rw [satohX_def, satohY_def, hoffmanX_def, hoffmanY_def, satohTau_single] at h
+  have hc := congrArg (fun f : HoffmanAlgebra ↦ f.coeff (FreeMonoid.of HoffmanLetter.y)) h
+  change (Finsupp.single (tauWord (FreeMonoid.of HoffmanLetter.x)) (1 : ℚ))
+      (FreeMonoid.of HoffmanLetter.y) =
+    (Finsupp.single (FreeMonoid.of HoffmanLetter.y) (1 : ℚ)) (FreeMonoid.of HoffmanLetter.y) at hc
+  by_contra hne
+  rw [Finsupp.single_eq_of_ne (Ne.symm hne), Finsupp.single_eq_same] at hc
+  norm_num at hc
+
+private lemma tauWord_of_y : tauWord (FreeMonoid.of HoffmanLetter.y) = FreeMonoid.of .x := by
+  have h := satohTau_satohY
+  rw [satohX_def, satohY_def, hoffmanX_def, hoffmanY_def, satohTau_single] at h
+  have hc := congrArg (fun f : HoffmanAlgebra ↦ f.coeff (FreeMonoid.of HoffmanLetter.x)) h
+  change (Finsupp.single (tauWord (FreeMonoid.of HoffmanLetter.y)) (1 : ℚ))
+      (FreeMonoid.of HoffmanLetter.x) =
+    (Finsupp.single (FreeMonoid.of HoffmanLetter.x) (1 : ℚ)) (FreeMonoid.of HoffmanLetter.x) at hc
+  by_contra hne
+  rw [Finsupp.single_eq_of_ne (Ne.symm hne), Finsupp.single_eq_same] at hc
+  norm_num at hc
+
 private lemma satohWordOfIndex_replicate_one (n : ℕ) :
     satohWordOfIndex (List.replicate n 1) = FreeMonoid.of HoffmanLetter.y ^ n := by
   induction n with
-  | zero => rfl
+  | zero => simp [satohWordOfIndex_nil]
   | succ n ih =>
     rw [List.replicate_succ, satohWordOfIndex_cons, ih]
     simp [pow_succ']
@@ -116,17 +138,16 @@ private lemma satohWordOfIndex_replicate_one (n : ℕ) :
 private lemma tauWord_of_x_pow (n : ℕ) :
     tauWord (FreeMonoid.of HoffmanLetter.x ^ n) = FreeMonoid.of HoffmanLetter.y ^ n := by
   induction n with
-  | zero => rfl
+  | zero => rw [pow_zero, tauWord_one, pow_zero]
   | succ n ih =>
     conv_lhs => rw [pow_succ, tauWord_mul, ih]
-    change FreeMonoid.of HoffmanLetter.y * FreeMonoid.of HoffmanLetter.y ^ n = _
-    rw [← pow_succ']
+    rw [tauWord_of_x, ← pow_succ']
 
 /-- Every admissible composition produces a word in Satoh's $\mathfrak{H}^0$. -/
 lemma isSatohZeroWord_satohWordOfIndex {k : List ℕ} (hk : MultipleZeta.IsAdmissible k) :
     IsSatohZeroWord (satohWordOfIndex k) := by
   rcases (isAdmissible_iff_local k).mp hk with rfl | ⟨k₁, rest, rfl, hk₁, _⟩
-  · exact isSatohZeroWord_one
+  · rw [satohWordOfIndex_nil]; exact isSatohZeroWord_one
   · obtain ⟨d, rfl⟩ : ∃ d, k₁ = d + 2 := ⟨k₁ - 2, by omega⟩
     have hw : satohWordOfIndex ((d + 2) :: rest) =
         FreeMonoid.of HoffmanLetter.x *
@@ -144,10 +165,11 @@ lemma isSatohZeroWord_satohWordOfIndex {k : List ℕ} (hk : MultipleZeta.IsAdmis
 lemma exists_isAdmissibleIndex_of_isSatohZeroWord {w : HoffmanWord} (hw : IsSatohZeroWord w) :
     ∃ k : List ℕ, MultipleZeta.IsAdmissible k ∧ w = satohWordOfIndex k := by
   rcases hw with rfl | ⟨hx, hy⟩
-  · exact ⟨[], MultipleZeta.isAdmissible_nil, rfl⟩
+  · exact ⟨[], MultipleZeta.isAdmissible_nil, satohWordOfIndex_nil.symm⟩
   · let ks : List ℕ+ := satohPosIndexEquiv.symm ⟨w, Or.inr hy⟩
-    have hw_eq : satohWordOfIndex (ks.map PNat.val) = w :=
-      congrArg Subtype.val (satohPosIndexEquiv.apply_symm_apply ⟨w, Or.inr hy⟩)
+    have hw_eq : satohWordOfIndex (ks.map PNat.val) = w := by
+      rw [← satohPosIndexEquiv_apply]
+      exact congrArg Subtype.val (satohPosIndexEquiv.apply_symm_apply ⟨w, Or.inr hy⟩)
     cases hks : ks with
     | nil =>
       rw [hks, List.map_nil, satohWordOfIndex_nil] at hw_eq
@@ -307,17 +329,13 @@ private lemma tauWord_satohWordOfIndex_singleton {b : ℕ} (hb : 2 ≤ b) :
     tauWord (satohWordOfIndex [b]) = satohWordOfIndex (2 :: List.replicate (b - 2) 1) := by
   have hb1 : b - 1 = (b - 2) + 1 := by omega
   rw [satohWordOfIndex_cons, satohWordOfIndex_nil, mul_one, tauWord_mul, tauWord_of_x_pow,
-    satohWordOfIndex_cons, satohWordOfIndex_replicate_one, hb1, pow_succ']
-  change FreeMonoid.of HoffmanLetter.x *
-      (FreeMonoid.of HoffmanLetter.y * FreeMonoid.of HoffmanLetter.y ^ (b - 2)) =
-    FreeMonoid.of HoffmanLetter.x ^ 1 * FreeMonoid.of HoffmanLetter.y *
-      FreeMonoid.of HoffmanLetter.y ^ (b - 2)
-  rw [pow_one, mul_assoc]
+    tauWord_of_y, satohWordOfIndex_cons, satohWordOfIndex_replicate_one, hb1, pow_succ',
+    show (2 : ℕ) - 1 = 1 from rfl, pow_one, mul_assoc]
 
 private lemma tauWord_satohWordOfIndex_rev : ∀ (r : List ℕ),
     localIsAdmissible r.reverse →
     tauWord (satohWordOfIndex r.reverse) = satohWordOfIndex (mzvDualRev r)
-  | [], _ => rfl
+  | [], _ => by simp [satohWordOfIndex_nil, tauWord_one, mzvDualRev]
   | [k], hr => tauWord_satohWordOfIndex_singleton (localIsAdmissible_reverse_singleton hr)
   | b :: a :: rest, hr => by
     obtain ⟨hr1, hb1⟩ := localIsAdmissible_reverse_cons_cons hr
@@ -328,7 +346,9 @@ private lemma tauWord_satohWordOfIndex_rev : ∀ (r : List ℕ),
     split_ifs with hb
     · have hb_eq : b = 1 := by omega
       subst hb_eq
-      have h1 : tauWord (satohWordOfIndex [1]) = FreeMonoid.of HoffmanLetter.x := rfl
+      have h1 : tauWord (satohWordOfIndex [1]) = FreeMonoid.of HoffmanLetter.x := by
+        rw [satohWordOfIndex_cons, satohWordOfIndex_nil, Nat.sub_self, pow_zero, one_mul,
+          mul_one, tauWord_of_y]
       rw [h1, satohWordOfIndex_cons, satohWordOfIndex_cons, ← mul_assoc, ← mul_assoc,
         ← pow_succ', show c - 1 + 1 = c + 1 - 1 by omega]
     · rw [tauWord_satohWordOfIndex_singleton (by omega), satohWordOfIndex_append]

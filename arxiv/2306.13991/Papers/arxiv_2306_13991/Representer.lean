@@ -22,6 +22,7 @@ import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.MetricSpace.ProperSpace
 import PaperLib.Analysis.PositiveDefinite.Aronszajn
+import PaperLib.Analysis.PositiveDefinite.GaussianKernel
 
 /-!
 # Representer Theorem and Matrix Reformulations for $\ell_0$-Norm Hinge Loss KSVM
@@ -50,27 +51,38 @@ Formalization of Sections 1 and 2 of Rongrong Lin, Yingjia Yao, and Yulan Liu,
   `Papers.arxiv_2306_13991.isMin_l0KsvmMatrixObj_iff_isMinOn_l0KsvmSplitObj`, and
   `Papers.arxiv_2306_13991.isLocalMin_l0KsvmMatrixObj_iff_isLocalMinOn_l0KsvmSplitObj`:
   global and local minimizer equivalences across the three formulations.
-* `Papers.arxiv_2306_13991.posDef_kernelMatrix_of_isStrictlyPosDef` and
-  `Papers.arxiv_2306_13991.exists_isMinOn_and_isCompact_l0KsvmMatrixObj`: existence and
+* `Papers.arxiv_2306_13991.posDef_kernelMatrix_of_isStrictlyPosDef`,
+  `Papers.arxiv_2306_13991.exists_isMinOn_and_isCompact_l0KsvmMatrixObj`, and
+  `Papers.arxiv_2306_13991.not_isCompact_l0KsvmMatrixObj_of_not_injective`: existence and
   compactness of the global solution set on $\mathbb{R}^m \times [-M, M]$ for strictly positive
-  definite kernels `Matrix.IsStrictlyPosDef`.
+  definite kernels `Matrix.IsStrictlyPosDef` on distinct sample points, together with the
+  non-compactness counterexample for repeated sample points.
 
 ## Source correspondence
 
 * `L01KSVM_IEEE.tex`:
-  - Section 1: `l01HingeLoss`, `l0KsvmRisk`.
-  - Section 2: `representer_theorem_l0Ksvm`.
-  - Section 2: `vecL01HingeLoss`,
+  - Section 1 (Eq. (1.3)): `l01HingeLoss`, `l0KsvmRisk`.
+  - Section 2 (Theorem 2.1): `representer_theorem_l0Ksvm`.
+  - Section 2 (Eqs. (2.2)–(2.4)): `vecL01HingeLoss`,
     `kernelMatrix`, `featureGramMatrix`, `l0KsvmMatrixObj`, `L0KsvmSplitFeasible`,
     `l0KsvmSplitObj`, `isMin_l0KsvmRisk_iff_isMin_l0KsvmMatrixObj`,
     `isMin_l0KsvmMatrixObj_iff_isMinOn_l0KsvmSplitObj`,
     `isLocalMin_l0KsvmMatrixObj_iff_isLocalMinOn_l0KsvmSplitObj`.
-  - Section 2 (existence and compactness theorem): `posDef_kernelMatrix_of_isStrictlyPosDef`,
-    `exists_isMinOn_and_isCompact_l0KsvmMatrixObj`.
+  - Section 2 (Theorem 2.2): `posDef_kernelMatrix_of_isStrictlyPosDef`,
+    `exists_isMinOn_and_isCompact_l0KsvmMatrixObj`,
+    `not_isCompact_l0KsvmMatrixObj_of_not_injective`.
 
 ## Formalization Notes
 
-None.
+* In `arXiv:2306.13991v1`, Section 2 (lines 733–762, Theorem 2.2) defines a strictly positive
+  definite kernel without explicitly requiring the evaluation points $\boldsymbol{z}_1, \dots,
+  \boldsymbol{z}_n$ to be distinct, and invokes $\lambda_{\min}(\boldsymbol{K}) > 0$ for the
+  sample Gram matrix $\boldsymbol{K}$. When sample points coincide (`¬ Function.Injective x`),
+  $\boldsymbol{K}$ is singular even for the Gaussian kernel `RKHS.expSqDistKernel 1`, and the
+  solution set on $\mathbb{R}^m \times [-M, M]$ can contain an affine line and fail to be
+  compact (`not_isCompact_l0KsvmMatrixObj_of_not_injective`). Accordingly,
+  `exists_isMinOn_and_isCompact_l0KsvmMatrixObj` states the standard distinct-sample-points
+  hypothesis `Function.Injective x` explicitly.
 -/
 
 public section
@@ -975,6 +987,84 @@ theorem representer_and_equivalences_witness_finThree :
   have hsplit := (isMin_l0KsvmMatrixObj_iff_isMinOn_l0KsvmSplitObj
     (featureGramMatrix φ id) y (1 / 4) hfeas).mp hmat
   exact ⟨hmin, hrep, hmat, hsplit⟩
+
+/-- Counterexample showing that `Function.Injective x` is genuinely required in Theorem 2.2:
+for the strictly positive definite Gaussian kernel `RKHS.expSqDistKernel 1` on
+`EuclideanSpace ℝ (Fin 1)`, repeated sample points `x := fun _ : Fin 2 ↦ 0` produce a singular
+Gram matrix and an unbounded (hence non-compact) global minimizer set on
+`Set.univ ×ˢ Set.Icc (-1 : ℝ) 1`. -/
+theorem not_isCompact_l0KsvmMatrixObj_of_not_injective :
+    ∃ (K : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ)
+      (x : Fin 2 → EuclideanSpace ℝ (Fin 1)) (y : Fin 2 → ℝ) (C M : ℝ),
+      Matrix.IsStrictlyPosDef K ∧ ¬ Function.Injective x ∧ 0 < C ∧ 0 < M ∧
+      ({p : EuclideanSpace ℝ (Fin 2) × ℝ |
+        p ∈ Set.univ ×ˢ Set.Icc (-M) M ∧
+          IsMinOn (fun q ↦ l0KsvmMatrixObj (kernelMatrix K x) y C q.1 q.2)
+            (Set.univ ×ˢ Set.Icc (-M) M) p}).Nonempty ∧
+      ¬ IsCompact {p : EuclideanSpace ℝ (Fin 2) × ℝ |
+        p ∈ Set.univ ×ˢ Set.Icc (-M) M ∧
+          IsMinOn (fun q ↦ l0KsvmMatrixObj (kernelMatrix K x) y C q.1 q.2)
+            (Set.univ ×ˢ Set.Icc (-M) M) p} := by
+  let K : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ := RKHS.expSqDistKernel 1
+  let x : Fin 2 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
+  let y : Fin 2 → ℝ := ![1, -1]
+  let Sol : Set (EuclideanSpace ℝ (Fin 2) × ℝ) :=
+    {p | p ∈ Set.univ ×ˢ Set.Icc (-1 : ℝ) 1 ∧
+      IsMinOn (fun q ↦ l0KsvmMatrixObj (kernelMatrix K x) y 1 q.1 q.2)
+        (Set.univ ×ˢ Set.Icc (-1 : ℝ) 1) p}
+  have hK : Matrix.IsStrictlyPosDef K := RKHS.isStrictlyPosDef_expSqDistKernel zero_lt_one
+  have hninj : ¬ Function.Injective x := fun h ↦ by
+    have h01 : (0 : Fin 2) = 1 := h (rfl : x 0 = x 1)
+    exact absurd h01 (by decide)
+  have hKmat_entry : ∀ i j : Fin 2, kernelMatrix K x i j = 1 := fun i j ↦ by
+    simp [kernelMatrix, K, x, RKHS.expSqDistKernel_self]
+  have hmulVec : ∀ (c : EuclideanSpace ℝ (Fin 2)) (i : Fin 2),
+      (kernelMatrix K x *ᵥ c.ofLp) i = c 0 + c 1 := fun c i ↦ by
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    rw [hKmat_entry i 0, hKmat_entry i 1, one_mul, one_mul]
+  have hquad : ∀ c : EuclideanSpace ℝ (Fin 2),
+      c.ofLp ⬝ᵥ (kernelMatrix K x *ᵥ c.ofLp) = (c 0 + c 1) ^ 2 := fun c ↦ by
+    simp only [dotProduct, Fin.sum_univ_two, hmulVec]
+    ring
+  have hobj_ge : ∀ q : EuclideanSpace ℝ (Fin 2) × ℝ,
+      1 ≤ l0KsvmMatrixObj (kernelMatrix K x) y 1 q.1 q.2 := by
+    intro q
+    rw [l0KsvmMatrixObj_apply, hquad, Fin.sum_univ_two]
+    simp only [hmulVec, y, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, neg_mul,
+      mul_one, mul_neg, sub_neg_eq_add]
+    have hsq_nonneg : 0 ≤ (1 / 2 : ℝ) * (q.1 0 + q.1 1) ^ 2 := by positivity
+    have hloss_ge : 1 ≤ l01HingeLoss (1 - (q.1 0 + q.1 1) - q.2) +
+        l01HingeLoss (1 + (q.1 0 + q.1 1) + q.2) := by
+      by_cases hpos : 0 < 1 - (q.1 0 + q.1 1) - q.2
+      · rw [l01HingeLoss_of_pos hpos]
+        linarith [l01HingeLoss_nonneg (1 + (q.1 0 + q.1 1) + q.2)]
+      · have hpos2 : 0 < 1 + (q.1 0 + q.1 1) + q.2 := by linarith
+        rw [l01HingeLoss_of_pos hpos2]
+        linarith [l01HingeLoss_nonneg (1 - (q.1 0 + q.1 1) - q.2)]
+    linarith
+  let p : ℝ → EuclideanSpace ℝ (Fin 2) × ℝ := fun t ↦ (WithLp.toLp 2 ![t, -t], 1)
+  have hp_mem : ∀ t : ℝ, p t ∈ Sol := by
+    intro t
+    refine ⟨⟨Set.mem_univ _, by norm_num, le_rfl⟩, fun q _ ↦ ?_⟩
+    have hpt_val : l0KsvmMatrixObj (kernelMatrix K x) y 1 (p t).1 (p t).2 = 1 := by
+      rw [l0KsvmMatrixObj_apply, hquad, Fin.sum_univ_two]
+      simp only [hmulVec, y, Matrix.cons_val_zero, Matrix.cons_val_one, p]
+      rw [add_neg_cancel]
+      norm_num [l01HingeLoss]
+    exact le_trans hpt_val.le (hobj_ge q)
+  refine ⟨K, x, y, 1, 1, hK, hninj, zero_lt_one, zero_lt_one, ⟨p 0, hp_mem 0⟩, fun hcomp ↦ ?_⟩
+  obtain ⟨R, hsub⟩ := hcomp.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin 2) × ℝ)
+  let t : ℝ := max R 0 + 1
+  have hmem_ball := hsub (hp_mem t)
+  rw [Metric.mem_closedBall, dist_zero_right] at hmem_ball
+  have ht_le : t ≤ ‖p t‖ := by
+    have h0 : t ≤ ‖(p t).1‖ := by
+      have hcoord : |(p t).1 0| ≤ ‖(p t).1‖ := PiLp.norm_apply_le (p t).1 0
+      have ht_pos : 0 ≤ t := by positivity
+      have h0eq : (p t).1 0 = t := by simp [p]
+      rwa [h0eq, abs_of_nonneg ht_pos] at hcoord
+    exact h0.trans (le_max_left _ _)
+  linarith [le_max_left R 0]
 
 end Witnesses
 

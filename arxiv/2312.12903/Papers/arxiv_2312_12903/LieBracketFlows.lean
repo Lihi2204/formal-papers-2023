@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of Section 4.1 (`\label{sec:bracket-generating}`, Definition 4
 `\label{def:Lie_family}` and commutator flow approximation for Corollary 1
 `\label{th:UAP_Lie_F_to_HF}`) from Yifei Duan and Yongqiang Cai,
 *A Minimal Control Family of Dynamical Systems for Universal Approximation*
-(`arXiv:2312.12903v1`, `root.tex`, lines 859–894):
+(`arXiv:2312.12903v2`, `root.tex`, lines 859–894):
 
 * `ControlFamily.IsSmooth`, `vecLieBracket`, `LieBracketClosure`, `lieGeneratedSubmodule`,
   and `ControlFamily.IsLieBracketGenerating` (Definition 4), using the
@@ -55,7 +55,7 @@ Formalization of Section 4.1 (`\label{sec:bracket-generating}`, Definition 4
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Definition 4 (`root.tex:864-877`): `ControlFamily.IsSmooth`,
     `vecLieBracket`, `LieBracketClosure`, `lieGeneratedSubmodule`,
     `ControlFamily.IsLieBracketGenerating`.

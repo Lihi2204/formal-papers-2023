@@ -16,17 +16,16 @@ public import Papers.arxiv_2302_02102.ZoneTSP
 import Mathlib.Tactic.Linarith
 
 /-!
-# Intra-Zone Path-TSP, Algorithm 1 Complete Sequence Generation, and Errata
+# Intra-Zone Path-TSP and Algorithm 1 Complete Sequence Generation
 
-Formalization of the intra-zonal Path-TSP formulation (`\label{eq:Path_TSP}`, Eqs. 3a–3i,
-`lines 190–210`) and Algorithm 1 (`\label{alg1}`, `CompletePathGeneration`, `lines 211–234`) from
-Section 3.2 of Xiaotong Guo, Baichuan Mo, and Qingyi Wang, *Amazon Last-Mile Delivery Trajectory
-Prediction Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.02102`,
-`main.tex`).
+Formalization of the intra-zonal Path-TSP formulation (Eqs. 3a–3i, `lines 190–210`) and
+Algorithm 1 (`CompletePathGeneration`, `lines 211–234`) from Section 3.2 of Xiaotong Guo,
+Baichuan Mo, and Qingyi Wang, *Amazon Last-Mile Delivery Trajectory Prediction Using Hierarchical
+TSP with Customized Cost Matrix* (`arXiv:2302.02102`, `main.tex`).
 
 ## Main declarations
 
-* **Literal Eq. (3) feasibility and Erratum 1 disproof (`lines 193–208`)**:
+* **Literal Eq. (3) feasibility and infeasibility proof (`lines 193–208`)**:
   - `Papers.arxiv_2302_02102.IsLiteralEq3PathTSPFeasible`,
     `Papers.arxiv_2302_02102.isLiteralEq3PathTSPFeasible_def`,
     `Papers.arxiv_2302_02102.isLiteralEq3PathTSPFeasible_iff`,
@@ -41,7 +40,7 @@ Prediction Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.0210
     `Papers.arxiv_2302_02102.optimalIntraZonePath`,
     `Papers.arxiv_2302_02102.optimalIntraZonePath_spec`,
     `Papers.arxiv_2302_02102.mem_optimalIntraZonePath`.
-* **Algorithm 1 neighbor locations, `k`-nearest candidate endpoint sets, and Erratum 2**:
+* **Algorithm 1 neighbor locations, `k`-nearest candidate endpoint sets, and distinct-pair repair**:
   - `Papers.arxiv_2302_02102.paperDefaultK`, `Papers.arxiv_2302_02102.prevLocation`,
     `Papers.arxiv_2302_02102.nextLocation`,
     `Papers.arxiv_2302_02102.DeliveryInstance.avgTravelTimeFromLoc`,
@@ -58,6 +57,7 @@ Prediction Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.0210
     `Papers.arxiv_2302_02102.mem_alg1ZoneStopSequence_iff`,
     `Papers.arxiv_2302_02102.alg1ZoneStopSequence_length`,
     `Papers.arxiv_2302_02102.alg1ZoneStopSequence_singleton`,
+    `Papers.arxiv_2302_02102.alg1ZoneStopSequence_optimal_of_nonempty`,
     `Papers.arxiv_2302_02102.alg1ZoneStopSequence_optimal`.
   - `Papers.arxiv_2302_02102.completeStopSequence`,
     `Papers.arxiv_2302_02102.completeStopSequence_head?`,
@@ -70,16 +70,17 @@ Prediction Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.0210
     `Papers.arxiv_2302_02102.hierarchicalRouteStops`.
 * **Non-vacuity and Algorithm 1 overlap witnesses on `sampleDeliveryInstance`**:
   - `Papers.arxiv_2302_02102.sampleDeliveryInstance_alg1_overlap_witness`,
+    `Papers.arxiv_2302_02102.sampleDeliveryInstance_alg1_k1_distinct_witness`,
     `Papers.arxiv_2302_02102.sampleDeliveryInstance_completeStopSequence_witness`.
 
 ## Source correspondence
 
 * `main.tex` (Section 3.2, `lines 190–234`):
-  - Path-TSP cutset ILP formulation (`\label{eq:Path_TSP}`, `lines 193–208`):
+  - Path-TSP cutset ILP formulation (Eqs. 3a–3i, `lines 193–208`):
     `Papers.arxiv_2302_02102.IsLiteralEq3PathTSPFeasible`,
     `Papers.arxiv_2302_02102.not_exists_literal_eq3_feasible`,
     `Papers.arxiv_2302_02102.IsIntraZonePathFeasible`.
-  - Algorithm 1 (`\label{alg1}`, `CompletePathGeneration`, `lines 213–231`, `k = 3` at `line 211`):
+  - Algorithm 1 (`CompletePathGeneration`, `lines 213–231`, `k = 3` at `line 211`):
     `Papers.arxiv_2302_02102.paperDefaultK`,
     `Papers.arxiv_2302_02102.DeliveryInstance.entryCandidateSet`,
     `Papers.arxiv_2302_02102.DeliveryInstance.exitCandidateSet`,
@@ -88,21 +89,22 @@ Prediction Using Hierarchical TSP with Customized Cost Matrix* (`arXiv:2302.0210
 
 ## Formalization Notes
 
-* **Erratum 1 (`\label{eq:Path_TSP}`, Eqs. 3f–3g, `lines 203–204`)**: The compiled LaTeX applies
-  subtour-elimination cutsets to all proper nonempty subsets `S ⊂ V`, including `{v_d}` and `{v₀}`.
-  Taking `S = {v_d}` (`|V| ≥ 2`) or using `v₀ = v_d` (`|V| = 1`) renders the literal system
-  unsatisfiable for every vertex set (`not_exists_literal_eq3_feasible`). Restricting Eq. (3f) to
-  `v_d ∉ S` and Eq. (3g) to `v₀ ∉ S` (`IsIntraZonePathFeasible`) restores feasibility and exact
-  correspondence with Hamiltonian directed paths (`literal_eq3_fin3_counterexample`).
-* **Erratum 2 (Algorithm 1 `\label{alg1}`, `lines 222–224`)**: Solving `k²` Path-TSPs over all
-  pairs in `M × N` fails on singleton zones (`|s_i| = 1`, where `|M × N| = 1 < k²` and `v₀ = v_d`)
-  and whenever `M ∩ N ≠ ∅` (forced by Pigeonhole whenever `2 ≤ |s_i| < 2 min k |s_i|`, e.g.
-  `2 ≤ |s_i| ≤ 5` for `k = 3`), because diagonal pairs `(v, v)` are Path-TSP infeasible. Filtering
-  to `distinctEndpointPairs M N` (`v₀ ≠ v_d`) is nonempty whenever `2 ≤ |s_i|` and `2 ≤ k`, while
-  singleton zones yield `[v]` directly.
+* **Unconstrained subtour cutsets in Eqs. (3f)–(3g) (`lines 203–204`)**: The compiled LaTeX
+  applies subtour-elimination cutsets to all proper nonempty subsets `S ⊂ V`, including `{v_d}`
+  and `{v₀}`. Taking `S = {v_d}` (`|V| ≥ 2`) or using `v₀ = v_d` (`|V| = 1`) renders the literal
+  system unsatisfiable for every vertex set (`not_exists_literal_eq3_feasible`). Restricting Eq.
+  (3f) to `v_d ∉ S` and Eq. (3g) to `v₀ ∉ S` (`IsIntraZonePathFeasible`) restores feasibility and
+  exact correspondence with Hamiltonian directed paths (`literal_eq3_fin3_counterexample`).
+* **Unfiltered candidate pairs in Algorithm 1 (`lines 222–224`)**: Solving `k²` Path-TSPs over
+  all pairs in `M × N` fails on singleton zones (`|s_i| = 1`, where `|M × N| = 1 < k²` and
+  `v₀ = v_d`) and whenever `M ∩ N ≠ ∅` (forced by Pigeonhole whenever `2 ≤ |s_i| < 2 min k |s_i|`,
+  e.g. `2 ≤ |s_i| ≤ 5` for `k = 3`), because diagonal pairs `(v, v)` are Path-TSP infeasible.
+  Filtering to `distinctEndpointPairs M N` (`v₀ ≠ v_d`) is nonempty whenever `2 ≤ |s_i|` and
+  `2 ≤ k` (and also whenever `k = 1` with `M ≠ N`), while empty-pair/singleton zones fall back to
+  `(I.zoneStopSet z).toList` (`[v]` for singletons).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_02102
 
@@ -112,9 +114,10 @@ open PaperLib
 
 section IntraZonePathTSP
 
-/-- Literal Path-TSP feasibility predicate from Eq. (3) (`\label{eq:Path_TSP}`, `lines 196–207`),
-using the unrestricted Tour-TSP cutset inequalities `SatisfiesOutCutset` and `SatisfiesInCutset`
-for all proper nonempty subsets `S ⊂ V`. -/
+/-- Literal Path-TSP feasibility predicate from Eq. (3) (`lines 196–207`), using the unrestricted
+Tour-TSP cutset inequalities `SatisfiesOutCutset` and `SatisfiesInCutset` for all proper nonempty
+subsets `S ⊂ V`. -/
+@[expose]
 def IsLiteralEq3PathTSPFeasible {V R : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid R]
     [One R] [LE R] (v₀ v_d : V) (x : Matrix V V R) : Prop :=
   Optimization.TravelingSalesman.SatisfiesPathDegree v₀ v_d x ∧
@@ -146,9 +149,9 @@ lemma isLiteralEq3PathTSPFeasible_iff {V R : Type*} [Fintype V] [DecidableEq V] 
         UnitCommitment.IsBinaryMatrix x :=
   Iff.rfl
 
-/-- **Erratum 1 (Universal Infeasibility of Literal Eqs. 3f–3g)**: for every finite vertex type
-`V`, every pair of endpoints `v₀, v_d : V`, and every linearly ordered commutative ring `R`, the
-literal Eq. (3) Path-TSP constraints have no feasible solution. -/
+/-- **Universal Infeasibility of Literal Eqs. (3f)–(3g)**: for every finite vertex type `V`, every
+pair of endpoints `v₀, v_d : V`, and every linearly ordered commutative ring `R`, the literal Eq.
+(3) Path-TSP constraints have no feasible solution. -/
 theorem not_exists_literal_eq3_feasible {V R : Type*} [Fintype V] [DecidableEq V]
     [CommRing R] [LinearOrder R] [IsStrictOrderedRing R] (v₀ v_d : V) :
     ¬ ∃ x : Matrix V V R, IsLiteralEq3PathTSPFeasible v₀ v_d x := by
@@ -202,6 +205,7 @@ namespace DeliveryInstance
 
 /-- Intra-zone stop travel-time matrix restricted to the subtype `↥(I.zoneStopSet z)` of stops
 belonging to zone `z`. -/
+@[expose]
 def zoneTravelTimeMatrix (I : DeliveryInstance) (z : Fin I.numZones) :
     Matrix ↥(I.zoneStopSet z) ↥(I.zoneStopSet z) ℝ :=
   Matrix.of fun u v ↦ I.stopTravelTime u.1 v.1
@@ -222,6 +226,7 @@ end DeliveryInstance
 
 /-- Repaired intra-zone Path-TSP ILP feasibility on `↥(I.zoneStopSet z)` from `v₀` to `v_d`
 (`IsPathILPFeasible v₀ v_d x`, restricting Eq. (3f) to `v_d ∉ S` and Eq. (3g) to `v₀ ∉ S`). -/
+@[expose]
 def IsIntraZonePathFeasible (I : DeliveryInstance) (z : Fin I.numZones)
     (v₀ v_d : ↥(I.zoneStopSet z))
     (x : Matrix ↥(I.zoneStopSet z) ↥(I.zoneStopSet z) ℝ) : Prop :=
@@ -242,7 +247,7 @@ lemma isIntraZonePathFeasible_iff (I : DeliveryInstance) (z : Fin I.numZones)
     {x : Matrix ↥(I.zoneStopSet z) ↥(I.zoneStopSet z) ℝ} :
     IsIntraZonePathFeasible I z v₀ v_d x ↔
       Optimization.TravelingSalesman.IsPathILPFeasible v₀ v_d x :=
-  Iff.rfl
+  Iff.of_eq (isIntraZonePathFeasible_def I z v₀ v_d x)
 
 /-- Existence of an optimal intra-zone Hamiltonian directed path from `v₀` to `v_d` whenever
 `v₀ ≠ v_d` in `↥(I.zoneStopSet z)`. -/
@@ -298,20 +303,23 @@ lemma mem_optimalIntraZonePath (I : DeliveryInstance) (z : Fin I.numZones)
 
 end IntraZonePathTSP
 
-/-! ### Algorithm 1 Candidate Sets and Erratum 2 Analysis -/
+/-! ### Algorithm 1 Candidate Sets and Endpoint-Overlap Analysis -/
 
 section Algorithm1Candidates
 
 /-- Paper default candidate-endpoint count `k = 3` from Section 3.2 (`line 211`). -/
+@[expose]
 def paperDefaultK : ℕ := 3
 
 /-- Previous zone-level vertex `s_{i-1}` in the anchored zone cycle `(0, s_1, ..., s_n)` (`0` when
 `i = 0`, otherwise `zoneSeq[i - 1].succ`). -/
+@[expose]
 def prevLocation {n : ℕ} (zoneSeq : List (Fin n)) (i : Fin zoneSeq.length) : Fin (n + 1) :=
   if h : i.1 = 0 then 0 else (zoneSeq[i.1 - 1]'(by omega)).succ
 
 /-- Next zone-level vertex `s_{i+1}` in the anchored zone cycle `(0, s_1, ..., s_n)` (`0` when
 `i` is the last zone, closing back to `INIT`, otherwise `zoneSeq[i + 1].succ`). -/
+@[expose]
 def nextLocation {n : ℕ} (zoneSeq : List (Fin n)) (i : Fin zoneSeq.length) : Fin (n + 1) :=
   if h : i.1 + 1 < zoneSeq.length then (zoneSeq[i.1 + 1]'h).succ else 0
 
@@ -338,6 +346,7 @@ lemma nextLocation_last {n : ℕ} (zoneSeq : List (Fin n)) (h : 0 < zoneSeq.leng
 namespace DeliveryInstance
 
 /-- Average travel time from all stops in `I.locationStopSet u` to candidate stop `v`. -/
+@[expose]
 noncomputable def avgTravelTimeFromLoc (I : DeliveryInstance) (u : Fin (I.numZones + 1))
     (v : Fin (I.numStops + 1)) : ℝ :=
   I.avgPairTravelTime (I.locationStopSet u) {v}
@@ -352,9 +361,10 @@ lemma avgTravelTimeFromLoc_eq (I : DeliveryInstance) (u : Fin (I.numZones + 1))
     (v : Fin (I.numStops + 1)) :
     I.avgTravelTimeFromLoc u v =
       (∑ a ∈ I.locationStopSet u, I.stopTravelTime a v) / ((I.locationStopSet u).card : ℝ) := by
-  simp [avgTravelTimeFromLoc_def, avgPairTravelTime_def]
+  simp [avgTravelTimeFromLoc_def I, avgPairTravelTime_def I]
 
 /-- Average travel time from candidate stop `v` to all stops in `I.locationStopSet u`. -/
+@[expose]
 noncomputable def avgTravelTimeToLoc (I : DeliveryInstance) (v : Fin (I.numStops + 1))
     (u : Fin (I.numZones + 1)) : ℝ :=
   I.avgPairTravelTime {v} (I.locationStopSet u)
@@ -369,18 +379,19 @@ lemma avgTravelTimeToLoc_eq (I : DeliveryInstance) (v : Fin (I.numStops + 1))
     (u : Fin (I.numZones + 1)) :
     I.avgTravelTimeToLoc v u =
       (∑ b ∈ I.locationStopSet u, I.stopTravelTime v b) / ((I.locationStopSet u).card : ℝ) := by
-  simp [avgTravelTimeToLoc_def, avgPairTravelTime_def]
+  simp [avgTravelTimeToLoc_def I, avgPairTravelTime_def I]
 
 /-- Under symmetric stop travel times, `avgTravelTimeFromLoc` and `avgTravelTimeToLoc` agree. -/
 lemma avgTravelTimeFromLoc_eq_toLoc_of_symm (I : DeliveryInstance)
     (hsymm : ∀ a b, I.stopTravelTime a b = I.stopTravelTime b a)
     (u : Fin (I.numZones + 1)) (v : Fin (I.numStops + 1)) :
     I.avgTravelTimeFromLoc u v = I.avgTravelTimeToLoc v u := by
-  rw [avgTravelTimeFromLoc_eq, avgTravelTimeToLoc_eq]
+  rw [avgTravelTimeFromLoc_eq I, avgTravelTimeToLoc_eq I]
   simp only [hsymm]
 
 /-- Candidate entry-stop finset `M ⊆ I.zoneStopSet z` of size `min k (I.zoneStopSet z).card`,
 selecting the `k` stops in zone `z` nearest to previous location `prevLoc` (`line 222`). -/
+@[expose]
 noncomputable def entryCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc : Fin (I.numZones + 1)) (k : ℕ) : Finset (Fin (I.numStops + 1)) :=
   kSmallestFinset (I.zoneStopSet z) (I.avgTravelTimeFromLoc prevLoc) k
@@ -394,21 +405,22 @@ lemma entryCandidateSet_def (I : DeliveryInstance) (z : Fin I.numZones)
 lemma entryCandidateSet_subset (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc : Fin (I.numZones + 1)) (k : ℕ) :
     I.entryCandidateSet z prevLoc k ⊆ I.zoneStopSet z :=
-  kSmallestFinset_subset _ _ _
+  kSmallestFinset_subset (I.zoneStopSet z) _ _
 
 lemma card_entryCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc : Fin (I.numZones + 1)) (k : ℕ) :
     (I.entryCandidateSet z prevLoc k).card = min k (I.zoneStopSet z).card :=
-  card_kSmallestFinset _ _ _
+  card_kSmallestFinset (I.zoneStopSet z) _ _
 
 lemma isKSmallestSubset_entryCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc : Fin (I.numZones + 1)) (k : ℕ) :
     IsKSmallestSubset (I.zoneStopSet z) (I.avgTravelTimeFromLoc prevLoc) k
       (I.entryCandidateSet z prevLoc k) :=
-  isKSmallestSubset_kSmallestFinset _ _ _
+  isKSmallestSubset_kSmallestFinset (I.zoneStopSet z) _ _
 
 /-- Candidate exit-stop finset `N ⊆ I.zoneStopSet z` of size `min k (I.zoneStopSet z).card`,
 selecting the `k` stops in zone `z` nearest to next location `nextLoc` (`line 223`). -/
+@[expose]
 noncomputable def exitCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (nextLoc : Fin (I.numZones + 1)) (k : ℕ) : Finset (Fin (I.numStops + 1)) :=
   kSmallestFinset (I.zoneStopSet z) (fun v ↦ I.avgTravelTimeToLoc v nextLoc) k
@@ -422,22 +434,23 @@ lemma exitCandidateSet_def (I : DeliveryInstance) (z : Fin I.numZones)
 lemma exitCandidateSet_subset (I : DeliveryInstance) (z : Fin I.numZones)
     (nextLoc : Fin (I.numZones + 1)) (k : ℕ) :
     I.exitCandidateSet z nextLoc k ⊆ I.zoneStopSet z :=
-  kSmallestFinset_subset _ _ _
+  kSmallestFinset_subset (I.zoneStopSet z) _ _
 
 lemma card_exitCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (nextLoc : Fin (I.numZones + 1)) (k : ℕ) :
     (I.exitCandidateSet z nextLoc k).card = min k (I.zoneStopSet z).card :=
-  card_kSmallestFinset _ _ _
+  card_kSmallestFinset (I.zoneStopSet z) _ _
 
 lemma isKSmallestSubset_exitCandidateSet (I : DeliveryInstance) (z : Fin I.numZones)
     (nextLoc : Fin (I.numZones + 1)) (k : ℕ) :
     IsKSmallestSubset (I.zoneStopSet z) (fun v ↦ I.avgTravelTimeToLoc v nextLoc) k
       (I.exitCandidateSet z nextLoc k) :=
-  isKSmallestSubset_kSmallestFinset _ _ _
+  isKSmallestSubset_kSmallestFinset (I.zoneStopSet z) _ _
 
 end DeliveryInstance
 
 /-- Off-diagonal candidate endpoint pairs `(v₀, v_d) ∈ M × N` with `v₀ ≠ v_d`. -/
+@[expose]
 def distinctEndpointPairs {α : Type*} [DecidableEq α] (M N : Finset α) : Finset (α × α) :=
   (M ×ˢ N).filter fun p ↦ p.1 ≠ p.2
 
@@ -450,8 +463,8 @@ lemma mem_distinctEndpointPairs_iff {α : Type*} [DecidableEq α] (M N : Finset 
     p ∈ distinctEndpointPairs M N ↔ p.1 ∈ M ∧ p.2 ∈ N ∧ p.1 ≠ p.2 := by
   simp [distinctEndpointPairs_def, and_assoc]
 
-/-- **Erratum 2a (Singleton-Zone Failure of Algorithm 1)**: whenever zone `z` contains a single
-stop (`I.zoneStopSet z = {v}`) and `1 ≤ k`, both candidate sets collapse to `{v}`, `M ×ˢ N` has
+/-- **Singleton-Zone Failure of Unfiltered Algorithm 1**: whenever zone `z` contains a single stop
+(`I.zoneStopSet z = {v}`) and `1 ≤ k`, both candidate sets collapse to `{v}`, `M ×ˢ N` has
 cardinality `1` (`< k^2` whenever `2 ≤ k`), and every pair `(v₀, v_d) ∈ M ×ˢ N` has `v₀ = v_d`
 so intra-zone Path-TSP is infeasible. -/
 theorem alg1_singleton_failure (I : DeliveryInstance) (z : Fin I.numZones)
@@ -487,7 +500,7 @@ theorem alg1_singleton_failure (I : DeliveryInstance) (z : Fin I.numZones)
       Subtype.ext (hp.1.trans hp.2.symm)
     exact Optimization.TravelingSalesman.not_isPathILPFeasible_of_eq heq x hfeas
 
-/-- **Erratum 2b (Pigeonhole Candidate Overlap in Algorithm 1)**: whenever
+/-- **Pigeonhole Candidate Overlap in Unfiltered Algorithm 1**: whenever
 `(I.zoneStopSet z).card < 2 * min k (I.zoneStopSet z).card` (in particular, for `k = 3`, whenever
 `2 ≤ (I.zoneStopSet z).card ≤ 5`), `M` and `N` overlap and contain a diagonal pair `(v, v) ∈ M ×ˢ N`
 for which Path-TSP is infeasible. -/
@@ -553,17 +566,16 @@ noncomputable def alg1CandidatePathCost (I : DeliveryInstance) (z : Fin I.numZon
   else 0
 
 /-- Optimal intra-zone stop sequence (`line 225` of Algorithm 1) for zone `z` given adjacent
-locations `prevLoc`, `nextLoc`, and candidate parameter `k`: returns `(I.zoneStopSet z).toList` when
-`(I.zoneStopSet z).card = 1` (or on degenerate `k ≤ 1` / empty cases) and minimizes optimal
-Path-TSP travel time over all off-diagonal pairs in `distinctEndpointPairs M N` when
-`2 ≤ (I.zoneStopSet z).card` and `2 ≤ k`. -/
+locations `prevLoc`, `nextLoc`, and candidate parameter `k`: minimizes optimal Path-TSP travel time
+over all off-diagonal pairs in `distinctEndpointPairs M N` whenever `distinctEndpointPairs M N` is
+nonempty (in particular whenever `2 ≤ (I.zoneStopSet z).card` and `2 ≤ k`, as well as `k = 1`
+when `M ≠ N`), and otherwise falls back to `(I.zoneStopSet z).toList` (`[v]` for singletons). -/
 noncomputable def alg1ZoneStopSequence (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc nextLoc : Fin (I.numZones + 1)) (k : ℕ) : List (Fin (I.numStops + 1)) :=
-  if h : 2 ≤ (I.zoneStopSet z).card ∧ 2 ≤ k then
-    let M := I.entryCandidateSet z prevLoc k
-    let N := I.exitCandidateSet z nextLoc k
-    let pairs := distinctEndpointPairs M N
-    let hne : pairs.Nonempty := alg1_distinctEndpointPairs_nonempty I z prevLoc nextLoc h.2 h.1
+  let M := I.entryCandidateSet z prevLoc k
+  let N := I.exitCandidateSet z nextLoc k
+  let pairs := distinctEndpointPairs M N
+  if hne : pairs.Nonempty then
     let pStar := (pairs.exists_min_image (I.alg1CandidatePathCost z) hne).choose
     have hpStar : pStar ∈ pairs :=
       (pairs.exists_min_image (I.alg1CandidatePathCost z) hne).choose_spec.1
@@ -582,7 +594,16 @@ lemma alg1ZoneStopSequence_singleton (I : DeliveryInstance) (z : Fin I.numZones)
     (prevLoc nextLoc : Fin (I.numZones + 1)) (k : ℕ) {v : Fin (I.numStops + 1)}
     (hsing : I.zoneStopSet z = {v}) :
     I.alg1ZoneStopSequence z prevLoc nextLoc k = [v] := by
-  simp [alg1ZoneStopSequence, hsing]
+  have hnot : ¬ (distinctEndpointPairs (I.entryCandidateSet z prevLoc k)
+      (I.exitCandidateSet z nextLoc k)).Nonempty := by
+    rintro ⟨p, hp⟩
+    rw [mem_distinctEndpointPairs_iff] at hp
+    have hp1 : p.1 = v := Finset.mem_singleton.mp
+      (hsing ▸ I.entryCandidateSet_subset z prevLoc k hp.1)
+    have hp2 : p.2 = v := Finset.mem_singleton.mp
+      (hsing ▸ I.exitCandidateSet_subset z nextLoc k hp.2.1)
+    exact hp.2.2 (hp1.trans hp2.symm)
+  simp [alg1ZoneStopSequence, hnot, hsing]
 
 /-- `alg1ZoneStopSequence` always has no duplicate stops. -/
 lemma alg1ZoneStopSequence_nodup (I : DeliveryInstance) (z : Fin I.numZones)
@@ -618,6 +639,65 @@ lemma alg1ZoneStopSequence_length (I : DeliveryInstance) (z : Fin I.numZones)
   · rw [List.length_map, (optimalIntraZonePath_spec I z _).2.1]
   · exact Finset.length_toList _
 
+/-- **Optimality of Algorithm 1 intra-zone selection** whenever `distinctEndpointPairs M N` is
+nonempty (covering both `2 ≤ k, 2 ≤ |s_i|` and `k = 1` with distinct endpoints `M ≠ N`):
+`I.alg1ZoneStopSequence z prevLoc nextLoc k` is the `Subtype.val`-projection of a spanning
+intra-zone directed path `PStar` from `v₀Star ∈ entryCandidateSet` to `v_dStar ∈ exitCandidateSet`
+(`v₀Star ≠ v_dStar`) whose path travel time is at most the `tourCost` of every `(v₀, v_d)`
+Path-ILP feasible matrix across all distinct endpoint pairs `(v₀, v_d) ∈ M × N`. -/
+theorem alg1ZoneStopSequence_optimal_of_nonempty (I : DeliveryInstance) (z : Fin I.numZones)
+    (prevLoc nextLoc : Fin (I.numZones + 1)) (k : ℕ)
+    (hne_pairs : (distinctEndpointPairs (I.entryCandidateSet z prevLoc k)
+      (I.exitCandidateSet z nextLoc k)).Nonempty) :
+    ∃ (v₀Star v_dStar : ↥(I.zoneStopSet z)) (hne : v₀Star ≠ v_dStar),
+      v₀Star.1 ∈ I.entryCandidateSet z prevLoc k ∧
+      v_dStar.1 ∈ I.exitCandidateSet z nextLoc k ∧
+      I.alg1ZoneStopSequence z prevLoc nextLoc k = (optimalIntraZonePath I z hne).map Subtype.val ∧
+      ∀ (v₀ v_d : ↥(I.zoneStopSet z)),
+        v₀.1 ∈ I.entryCandidateSet z prevLoc k →
+        v_d.1 ∈ I.exitCandidateSet z nextLoc k →
+        v₀ ≠ v_d →
+        ∀ x : Matrix ↥(I.zoneStopSet z) ↥(I.zoneStopSet z) ℝ,
+          IsIntraZonePathFeasible I z v₀ v_d x →
+          Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
+              (optimalIntraZonePath I z hne) ≤
+            Optimization.TravelingSalesman.tourCost (I.zoneTravelTimeMatrix z) x := by
+  let M := I.entryCandidateSet z prevLoc k
+  let N := I.exitCandidateSet z nextLoc k
+  let pairs := distinctEndpointPairs M N
+  let pStar := (pairs.exists_min_image (I.alg1CandidatePathCost z) hne_pairs).choose
+  have hpStar_spec := (pairs.exists_min_image (I.alg1CandidatePathCost z) hne_pairs).choose_spec
+  have hpStar_mem : pStar ∈ pairs := hpStar_spec.1
+  have hpM : pStar.1 ∈ M := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).1
+  have hpN : pStar.2 ∈ N := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).2.1
+  have hpNe : pStar.1 ≠ pStar.2 := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).2.2
+  have hv₀ : pStar.1 ∈ I.zoneStopSet z := I.entryCandidateSet_subset z prevLoc k hpM
+  have hv_d : pStar.2 ∈ I.zoneStopSet z := I.exitCandidateSet_subset z nextLoc k hpN
+  let v₀Star : ↥(I.zoneStopSet z) := ⟨pStar.1, hv₀⟩
+  let v_dStar : ↥(I.zoneStopSet z) := ⟨pStar.2, hv_d⟩
+  have hneStar : v₀Star ≠ v_dStar := Subtype.coe_ne_coe.mp hpNe
+  have hseq : I.alg1ZoneStopSequence z prevLoc nextLoc k =
+      (optimalIntraZonePath I z hneStar).map Subtype.val := by
+    simp only [alg1ZoneStopSequence, hne_pairs, ↓reduceDIte]
+  refine ⟨v₀Star, v_dStar, hneStar, hpM, hpN, hseq, ?_⟩
+  intro v₀ v_d hv₀M hv_dN hne_sub x hx
+  have hmem_pair : (v₀.1, v_d.1) ∈ pairs :=
+    (mem_distinctEndpointPairs_iff M N (v₀.1, v_d.1)).mpr
+      ⟨hv₀M, hv_dN, fun hEq ↦ hne_sub (Subtype.ext hEq)⟩
+  have hmin := hpStar_spec.2 (v₀.1, v_d.1) hmem_pair
+  have hc_star : I.alg1CandidatePathCost z pStar =
+      Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
+        (optimalIntraZonePath I z hneStar) := by
+    simp [alg1CandidatePathCost, hv₀, hv_d, hpNe, v₀Star, v_dStar]
+  have hc_other : I.alg1CandidatePathCost z (v₀.1, v_d.1) =
+      Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
+        (optimalIntraZonePath I z hne_sub) := by
+    have hcoe_ne : v₀.1 ≠ v_d.1 := fun hEq ↦ hne_sub (Subtype.ext hEq)
+    simp [alg1CandidatePathCost, v₀.2, v_d.2, hcoe_ne]
+  have hopt_other := (optimalIntraZonePath_spec I z hne_sub).2.2.2.2 x hx
+  rw [hc_star, hc_other] at hmin
+  exact hmin.trans hopt_other
+
 /-- **Optimality of Algorithm 1 intra-zone selection**: when `2 ≤ (I.zoneStopSet z).card` and
 `2 ≤ k`, `I.alg1ZoneStopSequence z prevLoc nextLoc k` is the `Subtype.val`-projection of a spanning
 intra-zone directed path `PStar` from `v₀Star ∈ entryCandidateSet` to `v_dStar ∈ exitCandidateSet`
@@ -638,51 +718,16 @@ theorem alg1ZoneStopSequence_optimal (I : DeliveryInstance) (z : Fin I.numZones)
           IsIntraZonePathFeasible I z v₀ v_d x →
           Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
               (optimalIntraZonePath I z hne) ≤
-            Optimization.TravelingSalesman.tourCost (I.zoneTravelTimeMatrix z) x := by
-  have hcond : 2 ≤ (I.zoneStopSet z).card ∧ 2 ≤ k := ⟨hcard, hk⟩
-  let M := I.entryCandidateSet z prevLoc k
-  let N := I.exitCandidateSet z nextLoc k
-  let pairs := distinctEndpointPairs M N
-  let hne_pairs : pairs.Nonempty := alg1_distinctEndpointPairs_nonempty I z prevLoc nextLoc hk hcard
-  let pStar := (pairs.exists_min_image (I.alg1CandidatePathCost z) hne_pairs).choose
-  have hpStar_spec := (pairs.exists_min_image (I.alg1CandidatePathCost z) hne_pairs).choose_spec
-  have hpStar_mem : pStar ∈ pairs := hpStar_spec.1
-  have hpM : pStar.1 ∈ M := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).1
-  have hpN : pStar.2 ∈ N := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).2.1
-  have hpNe : pStar.1 ≠ pStar.2 := ((mem_distinctEndpointPairs_iff M N pStar).mp hpStar_mem).2.2
-  have hv₀ : pStar.1 ∈ I.zoneStopSet z := I.entryCandidateSet_subset z prevLoc k hpM
-  have hv_d : pStar.2 ∈ I.zoneStopSet z := I.exitCandidateSet_subset z nextLoc k hpN
-  let v₀Star : ↥(I.zoneStopSet z) := ⟨pStar.1, hv₀⟩
-  let v_dStar : ↥(I.zoneStopSet z) := ⟨pStar.2, hv_d⟩
-  have hneStar : v₀Star ≠ v_dStar := Subtype.coe_ne_coe.mp hpNe
-  have hseq : I.alg1ZoneStopSequence z prevLoc nextLoc k =
-      (optimalIntraZonePath I z hneStar).map Subtype.val := by
-    simp only [alg1ZoneStopSequence, hcond]
-    rfl
-  refine ⟨v₀Star, v_dStar, hneStar, hpM, hpN, hseq, ?_⟩
-  intro v₀ v_d hv₀M hv_dN hne_sub x hx
-  have hmem_pair : (v₀.1, v_d.1) ∈ pairs :=
-    (mem_distinctEndpointPairs_iff M N (v₀.1, v_d.1)).mpr
-      ⟨hv₀M, hv_dN, fun hEq ↦ hne_sub (Subtype.ext hEq)⟩
-  have hmin := hpStar_spec.2 (v₀.1, v_d.1) hmem_pair
-  have hc_star : I.alg1CandidatePathCost z pStar =
-      Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
-        (optimalIntraZonePath I z hneStar) := by
-    simp [alg1CandidatePathCost, hv₀, hv_d, hpNe, v₀Star, v_dStar]
-  have hc_other : I.alg1CandidatePathCost z (v₀.1, v_d.1) =
-      Optimization.TravelingSalesman.pathListCost (I.zoneTravelTimeMatrix z)
-        (optimalIntraZonePath I z hne_sub) := by
-    have hcoe_ne : v₀.1 ≠ v_d.1 := fun hEq ↦ hne_sub (Subtype.ext hEq)
-    simp [alg1CandidatePathCost, v₀.2, v_d.2, hcoe_ne]
-  have hopt_other := (optimalIntraZonePath_spec I z hne_sub).2.2.2.2 x hx
-  rw [hc_star, hc_other] at hmin
-  exact hmin.trans hopt_other
+            Optimization.TravelingSalesman.tourCost (I.zoneTravelTimeMatrix z) x :=
+  I.alg1ZoneStopSequence_optimal_of_nonempty z prevLoc nextLoc k
+    (alg1_distinctEndpointPairs_nonempty I z prevLoc nextLoc hk hcard)
 
 end DeliveryInstance
 
 /-- **Algorithm 1 (`CompletePathGeneration`, lines 217–229)**: given a zone sequence `zoneSeq` and
 parameter `k`, starts from depot `0` and concatenates the optimal intra-zone stop sequence for
 each consecutive zone `s_i` relative to its neighbors `s_{i-1}` and `s_{i+1}`. -/
+@[expose]
 noncomputable def completeStopSequence (I : DeliveryInstance) (zoneSeq : List (Fin I.numZones))
     (k : ℕ) : List (Fin (I.numStops + 1)) :=
   0 :: (List.finRange zoneSeq.length).flatMap fun i ↦
@@ -703,8 +748,9 @@ lemma completeStopSequence_head? (I : DeliveryInstance) (zoneSeq : List (Fin I.n
 
 lemma completeStopSequence_ne_nil (I : DeliveryInstance) (zoneSeq : List (Fin I.numZones))
     (k : ℕ) :
-    completeStopSequence I zoneSeq k ≠ [] :=
-  List.cons_ne_nil _ _
+    completeStopSequence I zoneSeq k ≠ [] := by
+  rw [completeStopSequence_def I]
+  exact List.cons_ne_nil _ _
 
 lemma zero_notMem_completeStopSequence_tail (I : DeliveryInstance)
     (zoneSeq : List (Fin I.numZones)) (k : ℕ) :
@@ -771,6 +817,7 @@ theorem completeStopSequence_length (I : DeliveryInstance) {zoneSeq : List (Fin 
   (completeStopSequence_perm I hval k).length_eq.trans List.length_finRange
 
 /-- Extracts the sequence of delivery zone indices visited by a stop list (skipping depot `0`). -/
+@[expose]
 def stopZoneSeq (I : DeliveryInstance) (L : List (Fin (I.numStops + 1))) :
     List (Fin I.numZones) :=
   L.filterMap (Fin.cases none fun s ↦ some (I.stopZone s))
@@ -797,8 +844,9 @@ lemma stopZoneSeq_cons_succ (I : DeliveryInstance) (s : Fin I.numStops)
   simp [stopZoneSeq_def]
 
 lemma stopZoneSeq_append (I : DeliveryInstance) (L₁ L₂ : List (Fin (I.numStops + 1))) :
-    stopZoneSeq I (L₁ ++ L₂) = stopZoneSeq I L₁ ++ stopZoneSeq I L₂ :=
-  List.filterMap_append
+    stopZoneSeq I (L₁ ++ L₂) = stopZoneSeq I L₁ ++ stopZoneSeq I L₂ := by
+  rw [stopZoneSeq_def I, stopZoneSeq_def I, stopZoneSeq_def I]
+  exact List.filterMap_append
 
 private lemma filterMap_flatMap_eq {α β γ : Type*} (f : α → List β) (g : β → Option γ)
     (l : List α) :
@@ -938,6 +986,112 @@ theorem sampleDeliveryInstance_alg1_overlap_witness (z : Fin sampleDeliveryInsta
   have hne := alg1_distinctEndpointPairs_nonempty sampleDeliveryInstance z prevLoc nextLoc
     (by decide : 2 ≤ paperDefaultK) (by omega)
   exact ⟨hov.1, hne, by simp [hcard]⟩
+
+/-- Witness for `k = 1` with disjoint entry/exit candidates on `sampleDeliveryInstance`: for zone
+`0` (`{1, 2}`) between depot `0` and zone `1` (`{3, 4}`), `entryCandidateSet` selects `{1}` and
+`exitCandidateSet` selects `{2}`, so `distinctEndpointPairs M N` is nonempty even at `k = 1` and
+`alg1ZoneStopSequence` selects the optimal `(1, 2)` path. -/
+theorem sampleDeliveryInstance_alg1_k1_distinct_witness :
+    let z0 : Fin sampleDeliveryInstance.numZones := ⟨0, by decide⟩
+    let M := sampleDeliveryInstance.entryCandidateSet z0 0 1
+    let N := sampleDeliveryInstance.exitCandidateSet z0 2 1
+    (distinctEndpointPairs M N).Nonempty ∧
+      ∃ (v₀ v_d : ↥(sampleDeliveryInstance.zoneStopSet z0)) (hne : v₀ ≠ v_d),
+        v₀.1 ∈ M ∧ v_d.1 ∈ N ∧
+        sampleDeliveryInstance.alg1ZoneStopSequence z0 0 2 1 =
+          (optimalIntraZonePath sampleDeliveryInstance z0 hne).map Subtype.val := by
+  intro z0 M N
+  have h1mem : (1 : Fin (sampleDeliveryInstance.numStops + 1)) ∈
+      sampleDeliveryInstance.zoneStopSet z0 := by
+    exact (DeliveryInstance.succ_mem_zoneStopSet_iff sampleDeliveryInstance z0 ⟨0, by decide⟩).mpr
+      rfl
+  have h2mem : (2 : Fin (sampleDeliveryInstance.numStops + 1)) ∈
+      sampleDeliveryInstance.zoneStopSet z0 := by
+    exact (DeliveryInstance.succ_mem_zoneStopSet_iff sampleDeliveryInstance z0 ⟨1, by decide⟩).mpr
+      rfl
+  have hMsub := sampleDeliveryInstance.entryCandidateSet_subset z0 0 1
+  have hNsub := sampleDeliveryInstance.exitCandidateSet_subset z0 2 1
+  have hMcard : M.card = 1 := by
+    rw [DeliveryInstance.card_entryCandidateSet, sampleDeliveryInstance_card_zoneStopSet]
+    decide
+  have hNcard : N.card = 1 := by
+    rw [DeliveryInstance.card_exitCandidateSet, sampleDeliveryInstance_card_zoneStopSet]
+    decide
+  obtain ⟨u, huM⟩ := Finset.card_pos.mp (by omega : 0 < M.card)
+  obtain ⟨w, hwN⟩ := Finset.card_pos.mp (by omega : 0 < N.card)
+  have huZ : u ∈ sampleDeliveryInstance.zoneStopSet z0 := hMsub huM
+  have hwZ : w ∈ sampleDeliveryInstance.zoneStopSet z0 := hNsub hwN
+  have hst : ∀ i j : Fin 7,
+      sampleDeliveryInstance.stopTravelTime i j = (Int.natAbs ((i : ℤ) - (j : ℤ)) : ℝ) :=
+    fun _ _ ↦ rfl
+  have hfrom1 : sampleDeliveryInstance.avgTravelTimeFromLoc 0 1 = 1 := by
+    rw [DeliveryInstance.avgTravelTimeFromLoc_eq, DeliveryInstance.locationStopSet_zero,
+      Finset.sum_singleton, Finset.card_singleton, Nat.cast_one, div_one]
+    exact (hst 0 1).trans (by norm_num)
+  have hfrom2 : sampleDeliveryInstance.avgTravelTimeFromLoc 0 2 = 2 := by
+    rw [DeliveryInstance.avgTravelTimeFromLoc_eq, DeliveryInstance.locationStopSet_zero,
+      Finset.sum_singleton, Finset.card_singleton, Nat.cast_one, div_one]
+    exact (hst 0 2).trans (by norm_num)
+  have h2notM : (2 : Fin (sampleDeliveryInstance.numStops + 1)) ∉ M := by
+    intro h2M
+    have hle := (sampleDeliveryInstance.isKSmallestSubset_entryCandidateSet z0 0 1).2.2
+      2 h2M 1 h1mem ?_
+    · rw [hfrom1, hfrom2] at hle; norm_num at hle
+    · intro h1M
+      have hsub : {1, 2} ⊆ M :=
+        Finset.insert_subset_iff.mpr ⟨h1M, Finset.singleton_subset_iff.mpr h2M⟩
+      have hc := Finset.card_le_card hsub
+      rw [Finset.card_pair (by decide), hMcard] at hc
+      omega
+  have hz1_set : sampleDeliveryInstance.zoneStopSet ⟨1, by decide⟩ = {3, 4} := by
+    ext v
+    rw [DeliveryInstance.mem_zoneStopSet_iff]
+    fin_cases v <;> decide
+  have hto1 : sampleDeliveryInstance.avgTravelTimeToLoc 1 2 = 5 / 2 := by
+    rw [DeliveryInstance.avgTravelTimeToLoc_eq]
+    have hloc2 : sampleDeliveryInstance.locationStopSet 2 = {3, 4} := hz1_set
+    rw [hloc2, Finset.sum_pair (by decide), Finset.card_pair (by decide)]
+    have ha : sampleDeliveryInstance.stopTravelTime 1 3 = 2 := (hst 1 3).trans (by norm_num)
+    have hb : sampleDeliveryInstance.stopTravelTime 1 4 = 3 := (hst 1 4).trans (by norm_num)
+    rw [ha, hb]; norm_num
+  have hto2 : sampleDeliveryInstance.avgTravelTimeToLoc 2 2 = 3 / 2 := by
+    rw [DeliveryInstance.avgTravelTimeToLoc_eq]
+    have hloc2 : sampleDeliveryInstance.locationStopSet 2 = {3, 4} := hz1_set
+    rw [hloc2, Finset.sum_pair (by decide), Finset.card_pair (by decide)]
+    have ha : sampleDeliveryInstance.stopTravelTime 2 3 = 1 := (hst 2 3).trans (by norm_num)
+    have hb : sampleDeliveryInstance.stopTravelTime 2 4 = 2 := (hst 2 4).trans (by norm_num)
+    rw [ha, hb]; norm_num
+  have h1notN : (1 : Fin (sampleDeliveryInstance.numStops + 1)) ∉ N := by
+    intro h1N
+    have hle := (sampleDeliveryInstance.isKSmallestSubset_exitCandidateSet z0 2 1).2.2
+      1 h1N 2 h2mem ?_
+    · dsimp only at hle
+      rw [hto1, hto2] at hle; norm_num at hle
+    · intro h2N
+      have hsub : {1, 2} ⊆ N :=
+        Finset.insert_subset_iff.mpr ⟨h1N, Finset.singleton_subset_iff.mpr h2N⟩
+      have hc := Finset.card_le_card hsub
+      rw [Finset.card_pair (by decide), hNcard] at hc
+      omega
+  have hz0_set : sampleDeliveryInstance.zoneStopSet z0 = {1, 2} := by
+    ext v
+    rw [DeliveryInstance.mem_zoneStopSet_iff]
+    fin_cases v <;> decide
+  have hu1 : u = 1 := by
+    rw [hz0_set, Finset.mem_insert, Finset.mem_singleton] at huZ
+    rcases huZ with rfl | rfl
+    · rfl
+    · exact False.elim (h2notM huM)
+  have hw2 : w = 2 := by
+    rw [hz0_set, Finset.mem_insert, Finset.mem_singleton] at hwZ
+    rcases hwZ with rfl | rfl
+    · exact False.elim (h1notN hwN)
+    · rfl
+  have hne_pairs : (distinctEndpointPairs M N).Nonempty :=
+    ⟨(u, w), (mem_distinctEndpointPairs_iff M N (u, w)).mpr ⟨huM, hwN, by subst hu1 hw2; decide⟩⟩
+  obtain ⟨v₀, v_d, hne, hv₀M, hv_dN, hseq, _⟩ :=
+    sampleDeliveryInstance.alg1ZoneStopSequence_optimal_of_nonempty z0 0 2 1 hne_pairs
+  exact ⟨hne_pairs, v₀, v_d, hne, hv₀M, hv_dN, hseq⟩
 
 /-- End-to-end Section 3.2 witness on `sampleDeliveryInstance`: `hierarchicalRouteStops` with
 `paperDefaultZoneParams` and `paperDefaultK = 3` produces a 7-stop route starting at depot `0`,

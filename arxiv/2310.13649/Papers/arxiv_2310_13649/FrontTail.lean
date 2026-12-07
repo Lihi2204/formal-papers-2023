@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miklos Bona, "Long increasing subsequences
-   and non-algebraicity", arXiv:2310.13649v2, https://arxiv.org/abs/2310.13649v2, DOI:
+   and non-algebraicity", arXiv:2310.13649v6, https://arxiv.org/abs/2310.13649v6, DOI:
    https://doi.org/10.46298/dmtcs.12539. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

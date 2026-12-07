@@ -51,25 +51,25 @@ of Natasha Rozhkovskaya, *"Lattice aggregations of boxes and symmetric functions
 ## Source correspondence
 
 * Section 4.2, Definition 4.1 and equation (line 515): `elemSymm`, `prod_sub_eq_sum_elemSymm`.
-* Section 4.2, Lemma 4.2 (`\label{MC-1}`, lines 518–563): `boxPieceVol`, `boxSliceSum`,
+* Section 4.2, Lemma 4.1 (lines 518–563): `boxPieceVol`, `boxSliceSum`,
   `boxGenPoly`, `boxGenPolyPos`, `boxGenPoly_eq_prod`, `boxGenPolyPos_eq_prod_sub`,
   `boxSliceSum_eq_prod_right_mul_elemSymm`, `boxSliceSum_eq_prod_left_mul_elemSymm`.
-* Section 4.3, proof of Proposition 4.4 (`\label{moments}`, lines 618–628): `eulerDerivOp`,
+* Section 4.3, proof of Proposition 4.3 (lines 618–628): `eulerDerivOp`,
   `eulerDerivOp_iter_boxGenPolyPos`, `eulerDerivOp_iter_boxGenPolyPos_eq_stirlingSecond`.
-* Section 5.1, proof of Proposition 5.1 (`\label{MC-2}`, lines 699–702):
+* Section 5.1, proof of Proposition 5.1 (lines 699–702):
   `eulerDerivOp_prod_one_add_div`.
 
 ## Formalization Notes
 
-In Lemma 4.2 of `arXiv:2312.03168v1`:
+In Lemma 4.1 of `arXiv:2312.03168v1`:
 1. Line 525 defines `\mathcal{R}(a, b)[u] = ∑_{k=1}^l u^k R_k(a, b)` starting at `k = 1`, whereas
-   Lemma 4.2(1) (line 533) states `\mathcal{R}(a, b)[u] = ∏_{i=1}^l (a_i + u b_i)` and its proof
+   Lemma 4.1(1) (line 533) states `\mathcal{R}(a, b)[u] = ∏_{i=1}^l (a_i + u b_i)` and its proof
    (line 548) sums from `k = 0` to `l`. The `k = 0` term equals `R_0(a, b) = ∏_{i=1}^l a_i`, which
    is nonzero whenever all `a_i ≠ 0` (`boxGenPolyPos_ne_prod_counterexample`); both the `k ≥ 0`
    polynomial `boxGenPoly` and the `k ≥ 1` polynomial `boxGenPolyPos` are formalized, and
    `boxGenPolyPos_sub_eq_boxGenPoly_sub` shows that the `k = 0` term cancels in the differences
    used in Section 4.3.
-2. Lemma 4.2(2) (line 537) writes `R_k(a, b) = b_1 ⋯ b_l E_{l-k}(a_1/b_1, …, a_l/b_l) =
+2. Lemma 4.1(2) (line 537) writes `R_k(a, b) = b_1 ⋯ b_l E_{l-k}(a_1/b_1, …, a_l/b_l) =
    a_1 ⋯ a_l E_k(b_1/a_1, …, b_l/a_l)` for `a, b ∈ ℝ^l` without requiring `b_i ≠ 0` or `a_i ≠ 0`.
    When a coordinate of `b` (respectively `a`) vanishes, the prefactor `∏_i b_i` (respectively
    `∏_i a_i`) vanishes for every choice of quotient tuple whereas `R_k(a, b)` can be nonzero

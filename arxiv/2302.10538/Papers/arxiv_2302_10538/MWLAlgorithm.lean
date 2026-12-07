@@ -26,16 +26,16 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # The $t$-Dimensional $\mathsf{mwl}$ Color Refinement Algorithm
 
-Formalizes Definition `def:alg-mwl` and stabilization (`mwlColor_stabilize`,
-`mwlEquiv_iff_mwlEquivAt_bound`, `mwlEquiv_iff_mwlColorInf_multiset`) from Section 8
-(`sec:polytime`) of `lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Formalizes Definition 5.1 (`def:alg-mwl`) and stabilization (`mwlColor_stabilize`,
+`mwlEquiv_iff_mwlEquivAt_bound`, `mwlEquiv_iff_mwlColorInf_multiset`) from Section 5
+(`sec:polytime`) of `final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -50,7 +50,7 @@ lemma count_map_univ {α β : Type*} [Fintype α] [DecidableEq β] (f : α → �
   exact congrArg Multiset.card (Multiset.filter_congr fun _ _ ↦ eq_comm)
 
 /-- Atomic equality and adjacency matrix of an `m`-tuple in a graph `G`. -/
-def relMatMWL {m : ℕ} {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+@[expose] def relMatMWL {m : ℕ} {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (v : Fin m → V) : Matrix (Fin m) (Fin m) (Bool × Bool) :=
   Matrix.of fun i j ↦ (decide (v i = v j), decide (G.Adj (v i) (v j)))
 
@@ -63,7 +63,7 @@ lemma relMatMWL_eq_iff {m : ℕ} {V W : Type*} [DecidableEq V] [DecidableEq W]
   · ext i j <;> simp [relMatMWL, (hs i j).1, (hs i j).2]
 
 /-- Stratified `(t, t)`-pair color space after `r` iterations of $t$-dimensional $\mathsf{mwl}$. -/
-def MWLColor (t : ℕ) : ℕ → Type
+@[expose] def MWLColor (t : ℕ) : ℕ → Type
   | 0 => Matrix (Fin (2 * t)) (Fin (2 * t)) (Bool × Bool)
   | r + 1 =>
     (Equiv.Perm (Fin (2 * t)) → MWLColor t r) ×
@@ -85,12 +85,12 @@ instance instDecidableEqMWLColor (t : ℕ) : (r : ℕ) → DecidableEq (MWLColor
       Multiset (MWLHalfColor t r × MWLHalfColor t r)))
 
 /-- Left `t`-tuple obtained by permuting `concatTuple u v` by `σ`. -/
-def permLeft {α : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
+@[expose] def permLeft {α : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
     (u v : Fin t → α) : Fin t → α :=
   splitLeft (fun k ↦ concatTuple u v (σ k))
 
 /-- Right `t`-tuple obtained by permuting `concatTuple u v` by `σ`. -/
-def permRight {α : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
+@[expose] def permRight {α : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
     (u v : Fin t → α) : Fin t → α :=
   splitRight (fun k ↦ concatTuple u v (σ k))
 
@@ -121,12 +121,12 @@ lemma concatTuple_permLeft_permRight {α : Type*} {t : ℕ}
   rw [concatTuple_split]
 
 /-- Lift a pair-coloring `f` to its $\mathfrak{S}_{2t}$-half-color map. -/
-def mwlHalfOf {V : Type*} {t : ℕ} {C : Type} (f : (Fin t → V) → (Fin t → V) → C)
+@[expose] def mwlHalfOf {V : Type*} {t : ℕ} {C : Type} (f : (Fin t → V) → (Fin t → V) → C)
     (u v : Fin t → V) : Equiv.Perm (Fin (2 * t)) → C :=
   fun σ ↦ f (permLeft σ u v) (permRight σ u v)
 
 /-- Color assigned to `(u, v) ∈ V^t × V^t` after `r` rounds of $t$-dimensional $\mathsf{mwl}$. -/
-def mwlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def mwlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (t : ℕ) : (r : ℕ) → (Fin t → V) → (Fin t → V) → MWLColor t r
   | 0, u, v => relMatMWL G (concatTuple u v)
   | r + 1, u, v =>
@@ -136,7 +136,7 @@ def mwlColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
 /-- Half-round color
 $\mathsf{mwl}_G^{r + 1/2}(u, v) = (\sigma \mapsto \mathsf{mwl}_G^r(\sigma(u v)))$. -/
-def mwlHalfColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def mwlHalfColor {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (t r : ℕ) (u v : Fin t → V) : MWLHalfColor t r :=
   mwlHalfOf (mwlColor G t r) u v
 
@@ -159,7 +159,7 @@ lemma mwlHalfColor_apply {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGrap
     mwlHalfColor G t r u v σ = mwlColor G t r (permLeft σ u v) (permRight σ u v) := rfl
 
 /-- Project a round-`(r + s)` $\mathsf{mwl}$ color back to round `r`. -/
-def mwlColorProj {t r : ℕ} : (s : ℕ) → MWLColor t (r + s) → MWLColor t r
+@[expose] def mwlColorProj {t r : ℕ} : (s : ℕ) → MWLColor t (r + s) → MWLColor t r
   | 0, c => c
   | s + 1, c => mwlColorProj s (c.1 1)
 
@@ -364,7 +364,7 @@ theorem mwlColor_stabilize {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGr
 
 /-- Stabilized $\mathsf{mwl}$ color sequence `r ↦ mwlColor G t r u v` representing
 $\mathsf{mwl}_G^\infty(u, v)$. -/
-def mwlColorInf {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def mwlColorInf {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (t : ℕ) (u v : Fin t → V) : (r : ℕ) → MWLColor t r :=
   fun r ↦ mwlColor G t r u v
 
@@ -398,7 +398,7 @@ theorem mwlColorInf_eq_iff_bound {V W : Type*} [Fintype V] [Fintype W]
     exact mwlColor_congr_round (Nat.add_sub_cancel' hle) hres
 
 /-- Round-`r` $t$-dimensional $\mathsf{mwl}$ equivalence between finite graphs `G` and `H`. -/
-def MWLEquivAt (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def MWLEquivAt (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ : Fintype V := Fintype.ofFinite V
   let _ : Fintype W := Fintype.ofFinite W
@@ -423,7 +423,7 @@ lemma mwlEquivAt_def (t r : ℕ) {V W : Type*} [Finite V] [Finite W]
            mwlColor H t r q.1 q.2) := rfl
 
 /-- Indistinguishability by the $t$-dimensional $\mathsf{mwl}$ algorithm (`def:alg-mwl`). -/
-def MWLEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def MWLEquiv (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∀ r : ℕ, MWLEquivAt t r G H
 

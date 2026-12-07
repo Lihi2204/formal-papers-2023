@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups",
-arXiv:2309.06088 (v1), https://arxiv.org/abs/2309.06088v1. Original paper copyright (c) 2023
+arXiv:2309.06088 (v2), https://arxiv.org/abs/2309.06088v2. Original paper copyright (c) 2023
 the author, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -15,7 +15,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.Data.Nat.Nth
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.MeasureTheory.Measure.Count
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
@@ -32,8 +31,8 @@ import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 This module formalizes the classical asymptotic uniform upper densities (Kahane's upper density)
 on $\mathbb{R}$, $\mathbb{R}^d$, $\mathbb{Z}$, and $\mathbb{Z}^d$, together with the three
-classical difference-set propositions discussed in Sections 1, 2, and 6 of Révész
-(arXiv:2309.06088v1): the Erdős–Sárközy bounded-gaps proposition on $\mathbb{N}$, Hegyvári's
+classical difference-set propositions discussed in Sections 1, 2, and 7 of Révész
+(arXiv:2309.06088v2): the Erdős–Sárközy bounded-gaps proposition on $\mathbb{N}$, Hegyvári's
 proposition on $\sigma$-finite Abelian groups, and Fürstenberg's syndeticity proposition on
 $\mathbb{Z}$, along with concrete non-vacuity witnesses on infinite domains.
 
@@ -63,18 +62,18 @@ $\mathbb{Z}$, along with concrete non-vacuity witnesses on infinite domains.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (arXiv:2309.06088v1):
-- `\label{def:K2}`, `\label{RUNdensity}`: `kahaneUpperDensityReal`,
+Corresponds to `main.tex` (arXiv:2309.06088v2):
+- `Definition 1` (`def:K2`), `Eq. (1)` (`RUNdensity`): `kahaneUpperDensityReal`,
   `setOf_abs_sub_le_eq_inter_closedBall`.
-- `\label{RUNdensity2}`, `\label{def:Rnu-density}`:
+- `Eq. (2)` (`RUNdensity2`), `Eq. (4)` (`def:Rnu-density`):
   `kahaneUpperDensity`, `kahaneUpperDensitySet`,
   `kahaneUpperDensityCount`, `intLatticeEmb`,
   `kahaneUpperDensityInt`.
-- `\label{prop:Furst}` (Sections 1 & 6): `kahaneUpperDensityIntOne`,
+- `Proposition 1` / `Proposition 6` (`prop:Furst`, Sections 1 & 7): `kahaneUpperDensityIntOne`,
   `furstenberg_int_finset`, `furstenberg_int`.
-- `\label{prop:ErdSar}` (Section 6): `posDiffSet`, `erdos_sarkozy_infinite`,
+- `Proposition 4` (`prop:ErdSar`, Section 7): `posDiffSet`, `erdos_sarkozy_infinite`,
   `erdos_sarkozy_isSyndetic`, `erdos_sarkozy_bounded_gaps`.
-- `\label{GHdensity}`, `\label{thm:hegyvari}` (Section 6):
+- `Eq. (14)` (`GHdensity`), `Proposition 5` (`thm:hegyvari`, Section 7):
   `IsSigmaFiniteExhaustion`, `subgroupUpperDensity`,
   `hegyvari_sigmaFinite`, `hegyvari_sigmaFinite_natFloor`.
 
@@ -83,7 +82,7 @@ Corresponds to `main.tex` (arXiv:2309.06088v1):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06088
 
@@ -97,7 +96,7 @@ section EuclideanDensity
 /-- Classical Kahane asymptotic uniform upper density of a measure `ν` on `ℝᵈ` with respect to a
 base set `K ⊆ ℝᵈ`, defined as
 $\limsup_{r \to \infty} \bigl(\sup_{x \in \mathbb{R}^d} \nu(x + rK)\bigr) / |rK|$. -/
-noncomputable def kahaneUpperDensity {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def kahaneUpperDensity {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (ν : Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   limsup (fun r : ℝ ↦
     (⨆ x : EuclideanSpace ℝ (Fin d), ν (x +ᵥ (r • K))) / volume (r • K)) atTop
@@ -112,7 +111,8 @@ lemma kahaneUpperDensity_def {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- Classical Kahane upper density of a subset `A ⊆ ℝᵈ` with respect to Lebesgue measure restricted
 to `A`. -/
-noncomputable def kahaneUpperDensitySet {d : ℕ} (K A : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
+@[expose] noncomputable def kahaneUpperDensitySet {d : ℕ}
+    (K A : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   kahaneUpperDensity K (volume.restrict A)
 
 /-- Unfolding equation for `kahaneUpperDensitySet`. -/
@@ -122,7 +122,8 @@ lemma kahaneUpperDensitySet_def {d : ℕ} (K A : Set (EuclideanSpace ℝ (Fin d)
 
 /-- Classical Kahane counting upper density of a subset `S ⊆ ℝᵈ` with respect to counting measure
 restricted to `S`. -/
-noncomputable def kahaneUpperDensityCount {d : ℕ} (K S : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
+@[expose] noncomputable def kahaneUpperDensityCount {d : ℕ}
+    (K S : Set (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   kahaneUpperDensity K (Measure.count.restrict S)
 
 /-- Unfolding equation for `kahaneUpperDensityCount`. -/
@@ -192,7 +193,7 @@ section RealDensity
 
 /-- One-dimensional Kahane counting upper density of a subset `S ⊆ ℝ`, defined as
 $\limsup_{r \to \infty} \bigl(\sup_{x \in \mathbb{R}} \#(S \cap [x - r, x + r])\bigr) / (2r)$. -/
-noncomputable def kahaneUpperDensityReal (S : Set ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def kahaneUpperDensityReal (S : Set ℝ) : ℝ≥0∞ :=
   limsup (fun r : ℝ ↦
     (⨆ x : ℝ, Measure.count (S ∩ Metric.closedBall x r)) / ENNReal.ofReal (2 * r)) atTop
 
@@ -227,7 +228,7 @@ end RealDensity
 section IntLatticeDensity
 
 /-- Canonical additive lattice embedding of `ℤᵈ` (`Fin d → ℤ`) into `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def intLatticeEmb (d : ℕ) : (Fin d → ℤ) →+ EuclideanSpace ℝ (Fin d) where
+@[expose] noncomputable def intLatticeEmb (d : ℕ) : (Fin d → ℤ) →+ EuclideanSpace ℝ (Fin d) where
   toFun z := WithLp.toLp 2 (fun i ↦ (z i : ℝ))
   map_zero' := by
     ext i
@@ -266,7 +267,7 @@ theorem preimage_intLatticeEmb_vadd (d : ℕ) (x : Fin d → ℤ) (s : Set (Eucl
 
 /-- Classical Kahane asymptotic uniform upper density of a measure `ν` on `ℤᵈ` with respect to a
 base set `K ⊆ ℝᵈ`, pulled back along the canonical lattice embedding `intLatticeEmb d`. -/
-noncomputable def kahaneUpperDensityInt {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def kahaneUpperDensityInt {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d)))
     (ν : Measure (Fin d → ℤ)) : ℝ≥0∞ :=
   limsup (fun r : ℝ ↦
     (⨆ x : Fin d → ℤ, ν (x +ᵥ (intLatticeEmb d ⁻¹' (r • K)))) /
@@ -303,7 +304,7 @@ section IntOneDensity
 /-- One-dimensional Kahane asymptotic uniform upper density of a subset `S ⊆ ℤ`, defined as
 $\limsup_{r \to \infty} \bigl(\sup_{x \in \mathbb{Z}} \#(S \cap [x - \lfloor r \rfloor,
 x + \lfloor r \rfloor])\bigr) / (2r)$. -/
-noncomputable def kahaneUpperDensityIntOne (S : Set ℤ) : ℝ≥0∞ :=
+@[expose] noncomputable def kahaneUpperDensityIntOne (S : Set ℤ) : ℝ≥0∞ :=
   limsup (fun r : ℝ ↦
     (⨆ x : ℤ, ((S ∩ Icc (x - ⌊r⌋) (x + ⌊r⌋)).encard : ℝ≥0∞)) / ENNReal.ofReal (2 * r)) atTop
 
@@ -462,7 +463,7 @@ end PackingLemma
 
 /-- The set of positive differences of a subset `A ⊆ ℕ`:
 `d ∈ posDiffSet A` iff `0 < d` and there exist `a, b ∈ A` with `b + d = a`. -/
-def posDiffSet (A : Set ℕ) : Set ℕ :=
+@[expose] def posDiffSet (A : Set ℕ) : Set ℕ :=
   {d : ℕ | 0 < d ∧ ∃ a ∈ A, ∃ b ∈ A, b + d = a}
 
 /-- Unfolding equation for `posDiffSet`. -/
@@ -641,7 +642,7 @@ section Hegyvari
 /-- An exhaustion of an Abelian group `G` by an increasing sequence of finite subgroups `H : ℕ →
 AddSubgroup G` whose union is `Set.univ`, making `G` a $\sigma$-finite Abelian group with respect
 to `H`. -/
-def IsSigmaFiniteExhaustion {G : Type*} [AddCommGroup G] (H : ℕ → AddSubgroup G) : Prop :=
+@[expose] def IsSigmaFiniteExhaustion {G : Type*} [AddCommGroup G] (H : ℕ → AddSubgroup G) : Prop :=
   Monotone H ∧ (∀ n : ℕ, Finite (H n)) ∧ (⋃ n : ℕ, (H n : Set G)) = Set.univ
 
 /-- Unfolding equation for `IsSigmaFiniteExhaustion`. -/
@@ -659,7 +660,7 @@ lemma isSigmaFiniteExhaustion_iff {G : Type*} [AddCommGroup G] {H : ℕ → AddS
 
 /-- Asymptotic upper density of a subset `A ⊆ G` relative to a sequence of subgroups `H : ℕ →
 AddSubgroup G`, defined as $\limsup_{n \to \infty} \#(A \cap H_n) / \# H_n$ in `ℝ≥0∞`. -/
-noncomputable def subgroupUpperDensity {G : Type*} [AddCommGroup G]
+@[expose] noncomputable def subgroupUpperDensity {G : Type*} [AddCommGroup G]
     (H : ℕ → AddSubgroup G) (A : Set G) : ℝ≥0∞ :=
   limsup (fun n : ℕ ↦ ((A ∩ (H n : Set G)).encard : ℝ≥0∞) / ((H n : Set G).encard : ℝ≥0∞)) atTop
 

@@ -19,17 +19,17 @@ import Mathlib.Topology.Inseparable
 /-!
 # Structure Spaces of Submodule Classes and Quotient Correspondences (Section 2 Opening)
 
-This module formalizes the opening of Section 2 (`\label{ssms}`,
-`main.tex:110-140`) of Amartya Goswami, *Topological properties of some classes of submodules*
-(`arXiv:2304.07692v1`), together with quotient-pullback and pushforward membership equivalences
-for the distinguished submodule classes along `Submodule.mkQ`.
+This module formalizes the opening of Section 2 (Section 2, `main.tex:110-140`) of Amartya Goswami,
+*Topological properties of some classes of submodules* (`arXiv:2304.07692v1`), together with
+quotient-pullback and pushforward membership equivalences for the distinguished submodule classes
+along `Submodule.mkQ`.
 
 For a class $D \subseteq \mathcal{S}(M)$ of submodules of an $R$-module $M$, we reuse the canonical
 `PaperLib` carrier `Submodule.StructureSpace`
 (`PaperLib.RingTheory.Spectrum.SubmoduleStructureSpace`) and expose:
 1. The structure space carrier alias `StructureSpace` (`@Submodule.StructureSpace`) and subbasis
    closed sets $\mathcal{C}(N) = \{L \in D \mid N \le L\}$ (`StructureSpace.subbasisClosed`).
-2. All five properties of Lemma 2.1 (`\label{bpvs}`, `main.tex:120-134`): antitonicity
+2. All five properties of Lemma 2.1 (`main.tex:120-134`): antitonicity
    (`subbasisClosed_anti`), boundary values $\mathcal{C}(\bot) = \top$ and
    $\mathcal{C}(\top) = \emptyset$ (`subbasisClosed_bot`, `IsProperClass.subbasisClosed_top`),
    arbitrary and finite intersections (`iInter_subbasisClosed`, `biInter_subbasisClosed`,
@@ -70,8 +70,8 @@ For a class $D \subseteq \mathcal{S}(M)$ of submodules of an $R$-module $M$, we 
 
 ## Source correspondence
 
-- Equation (2.1) (`\label{vsl}`, `main.tex:113-115`): `StructureSpace.subbasisClosed`.
-- Lemma 2.1 (`\label{bpvs}`, `main.tex:120-134`):
+- Equation (2.1) (`main.tex:113-115`): `StructureSpace.subbasisClosed`.
+- Lemma 2.1 (`main.tex:120-134`):
   - (1): `StructureSpace.subbasisClosed_anti`.
   - (2): `StructureSpace.subbasisClosed_bot`, `IsProperClass.subbasisClosed_top`,
     `IsProperClass.iInter_all_subbasisClosed_eq_empty`.
@@ -79,21 +79,21 @@ For a class $D \subseteq \mathcal{S}(M)$ of submodules of an $R$-module $M$, we 
     `StructureSpace.biInter_subbasisClosed`, `StructureSpace.subbasisClosed_sup`.
   - (4): `StructureSpace.subbasisClosed_union_subset_inf`.
   - (5): `StructureSpace.subbasisClosed_primeRadical_subset`.
-- Top modules and structure space topology (`\label{ssms}`, `main.tex:136-140`):
+- Top modules and structure space topology (Section 2, `main.tex:136-140`):
   `IsTopModuleFor`, `IsTopModule`, `IsTopModuleFor.eq_sInter_subbasisClosed`, `StructureSpace`,
   `StructureSpace.specializes_iff_le`, `StructureSpace.closure_singleton_eq_subbasisClosed`.
 
 ## Formalization notes
 
-- In `arXiv:2304.07692v1`, Equation (2.1) (`\label{vsl}`, `main.tex:114`) contains a minor
+- In `arXiv:2304.07692v1`, Equation (2.1) (`main.tex:114`) contains a minor
   typographical `S \subseteq L` for `N \subseteq L`.
-- In Lemma 2.1(2) (`\label{a}`, `main.tex:126`), $\mathcal{C}(M) = \emptyset$ uses the standing
+- In Lemma 2.1(2) (`main.tex:126`), $\mathcal{C}(M) = \emptyset$ uses the standing
   properness convention $M \notin \mathcal{D}(M)$ (`main.tex:107`), formalized explicitly via
   `IsProperClass`.
 - In `main.tex:136`, the top-module condition $\forall N, N',\, \exists N'',\,
   \mathcal{C}(N) \cup \mathcal{C}(N') = \mathcal{C}(N'')$ guarantees that $\{\mathcal{C}(N)\}$
   forms a closed basis (`IsTopModuleFor.eq_sInter_subbasisClosed`); equality with
-  $\mathcal{C}(N \cap N')$ additionally holds when $N, N', N'' \in \mathcal{D}(M)$
+  $\mathcal{C}(N \cap N')$ additionally holds when $N, N' \in \mathcal{D}(M)$
   (`IsTopModuleFor.subbasisClosed_union_eq_inf_of_mem`), though not for arbitrary $N, N' \le M$
   in general (`Errata.lean`).
 -/
@@ -402,7 +402,7 @@ theorem isTopModuleFor_def {D : Set (Submodule R M)} :
         StructureSpace.subbasisClosed D N ∪ StructureSpace.subbasisClosed D N' =
           StructureSpace.subbasisClosed D N'') := rfl
 
-@[simp, grind =] theorem isTopModuleFor_iff {D : Set (Submodule R M)} :
+@[grind =] theorem isTopModuleFor_iff {D : Set (Submodule R M)} :
     IsTopModuleFor D ↔
       ∀ N N' : Submodule R M, ∃ N'' : Submodule R M,
         StructureSpace.subbasisClosed D N ∪ StructureSpace.subbasisClosed D N' =
@@ -482,7 +482,7 @@ def IsTopModule : Prop :=
 /-- Definitional unfolding of `IsTopModule`. -/
 theorem isTopModule_def : IsTopModule R M = IsTopModuleFor (primeClass R M) := rfl
 
-@[simp, grind =] theorem isTopModule_iff :
+@[grind =] theorem isTopModule_iff :
     IsTopModule R M ↔
       ∀ N N' : Submodule R M, ∃ N'' : Submodule R M,
         StructureSpace.subbasisClosed (primeClass R M) N ∪

@@ -25,32 +25,32 @@ import Papers.arxiv_2302_10538.LasserreMinors
 # Outerplanar Graphs and Closure of $\mathcal{OP}$ (`def:op`, `lem:closure`)
 
 This module formalizes outerplanar graphs via forbidden minors ($K_4$ and $K_{2,3}$), the
-expansion of a $(1, 1)$-bilabelled graph (`def:op`), closure of $\mathcal{OP}$ under swap,
-permutation, parallel composition with $\boldsymbol{I}^{1,2}$ and $\boldsymbol{A}^{1,2}$,
-and series composition (`lem:closure`), and the forward inclusion $\mathcal{L}_1 \subseteq
-\mathcal{OP}$.
+expansion of a $(1, 1)$-bilabelled graph (Definition 4.23 / `def:op`), closure of $\mathcal{OP}$
+under swap, permutation, parallel composition with $\boldsymbol{I}^{1,2}$ and
+$\boldsymbol{A}^{1,2}$, and series composition (Lemma 4.24 / `lem:closure`), and the forward
+inclusion $\mathcal{L}_1 \subseteq \mathcal{OP}$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».IsOuterplanar`: minor exclusion of $K_4$ and $K_{2,3}$.
-* `Papers.«arxiv-2302.10538».expansion`, `Papers.«arxiv-2302.10538».InOP`: expansion and the
-  class $\mathcal{OP}$ (`def:op`).
-* `Papers.«arxiv-2302.10538».InOP.swap`, `Papers.«arxiv-2302.10538».InOP.parallel_atomicI`,
-  `Papers.«arxiv-2302.10538».InOP.parallel_atomicA`, `Papers.«arxiv-2302.10538».InOP.series`:
-  closure properties of $\mathcal{OP}$ (`lem:closure`).
-* `Papers.«arxiv-2302.10538».inOP_of_inLasserre_one`: $\mathcal{L}_1 \subseteq \mathcal{OP}$.
+* `Papers.arxiv_2302_10538.IsOuterplanar`: minor exclusion of $K_4$ and $K_{2,3}$.
+* `Papers.arxiv_2302_10538.expansion`, `Papers.arxiv_2302_10538.InOP`: expansion and the
+  class $\mathcal{OP}$ (Definition 4.23 / `def:op`).
+* `Papers.arxiv_2302_10538.InOP.swap`, `Papers.arxiv_2302_10538.InOP.parallel_atomicI`,
+  `Papers.arxiv_2302_10538.InOP.parallel_atomicA`, `Papers.arxiv_2302_10538.InOP.series`:
+  closure properties of $\mathcal{OP}$ (Lemma 4.24 / `lem:closure`).
+* `Papers.arxiv_2302_10538.inOP_of_inLasserre_one`: $\mathcal{L}_1 \subseteq \mathcal{OP}$.
 
 ## Source correspondence
 
-Corresponds to Appendix `app:t-equals-one` (`def:op`, `lem:closure`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.4 (`sec:t-equals-one`, Definition 4.23 / `def:op`, Lemma 4.24 /
+`lem:closure`) of `final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -61,7 +61,7 @@ section Outerplanar
 
 /-- A simple graph `G` is *outerplanar* (`IsOuterplanar G`) if neither $K_4$ (`completeGraph
 (Fin 4)`) nor $K_{2,3}$ (`completeBipartiteGraph (Fin 2) (Fin 3)`) is a minor of `G`. -/
-def IsOuterplanar {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsOuterplanar {V : Type*} (G : SimpleGraph V) : Prop :=
   ¬ SimpleGraph.IsMinor (completeGraph (Fin 4)) G ∧
     ¬ SimpleGraph.IsMinor (completeBipartiteGraph (Fin 2) (Fin 3)) G
 
@@ -333,7 +333,7 @@ section ExpansionAndOP
 /-- The *expansion* of a `(1, 1)`-bilabelled graph `F` is the simple graph on `Option F.Vertex`
 obtained from `F.toSimpleGraph` by adding a fresh vertex `none` adjacent to `some (F.inLabel 0)`
 and `some (F.outLabel 0)`. -/
-def expansion (F : BilabelledGraph 1 1) : SimpleGraph (Option F.Vertex) where
+@[expose] def expansion (F : BilabelledGraph 1 1) : SimpleGraph (Option F.Vertex) where
   Adj | some a, some b => F.toSimpleGraph.Adj a b
       | none, some a => a = F.inLabel 0 ∨ a = F.outLabel 0
       | some a, none => a = F.inLabel 0 ∨ a = F.outLabel 0 | none, none => False
@@ -351,7 +351,7 @@ lemma expansion_adj_none_none {F : BilabelledGraph 1 1} :
 
 /-- The class $\mathcal{OP}$ (`InOP F`) of `(1, 1)`-bilabelled graphs whose expansion is
 outerplanar (`def:op`). -/
-def InOP (F : BilabelledGraph 1 1) : Prop := IsOuterplanar (expansion F)
+@[expose] def InOP (F : BilabelledGraph 1 1) : Prop := IsOuterplanar (expansion F)
 /-- Definitional expansion of `InOP`. -/
 lemma inOP_def (F : BilabelledGraph 1 1) : InOP F = IsOuterplanar (expansion F) := rfl
 @[simp, grind =]
@@ -485,7 +485,7 @@ private lemma atomicA_in_ne_out : (atomicA 1 0 1).inLabel 0 ≠ (atomicA 1 0 1).
 
 /-- Vertex equivalence collapsing `A.parallel F` onto `F` for atomic `A` with distinct
 labels. -/
-noncomputable def parallel_atomicA_equiv (A F : BilabelledGraph 1 1) (hA : IsAtomic A)
+@[expose] noncomputable def parallel_atomicA_equiv (A F : BilabelledGraph 1 1) (hA : IsAtomic A)
     (hne : A.inLabel 0 ≠ A.outLabel 0) : (A.parallel F).Vertex ≃ F.Vertex := by
   classical
   let φ : A.Vertex ⊕ F.Vertex → F.Vertex

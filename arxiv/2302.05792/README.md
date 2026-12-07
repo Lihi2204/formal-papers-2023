@@ -1,5 +1,7 @@
 # An Evaluation Algorithm for Datalog with Equality (`arXiv:2302.05792`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Martin E. Bidlingmaier, *An Evaluation Algorithm for Datalog
 with Equality* (`arXiv:2302.05792`), proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
@@ -9,7 +11,7 @@ with Equality* (`arXiv:2302.05792`), proved unconditionally under standard Lean 
 - **Title**: *An Evaluation Algorithm for Datalog with Equality*
 - **Author(s)**: Martin E. Bidlingmaier
 - **Copyright**: Copyright © 2023 Martin E. Bidlingmaier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.05792 (`arXiv:2302.05792`)
+- **Source**: https://arxiv.org/abs/2302.05792 (`arXiv:2302.05792v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,8 +33,8 @@ with Equality* (`arXiv:2302.05792`), proved unconditionally under standard Lean 
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2302_05792` and are re-exported by
-`Papers/arxiv_2302_05792.lean`.
+All declarations live in `namespace Papers.arxiv_2302_05792` across the twelve standalone modules
+under `Papers/arxiv_2302_05792/`:
 
 | Module | Paper Section | Contents |
 | :--- | :--- | :--- |
@@ -45,7 +47,7 @@ All declarations live in `namespace Papers.arxiv_2302_05792` and are re-exported
 | `Stratified.lean` | §2.3 | Non-existence of finite weakly free models (`succ` counterexample), stratified evaluation (`surjClosure`, `stratifiedRHLRun`) soundness & freeness, retract theory setup |
 | `RetractNonterm.lean` | §2.3 | Proof that `naiveRHLRun` diverges on the retract theory (`f`, `g`, `g(f(x)) = x`) while an equivalent rewritten theory terminates in 1 step |
 | `Termination.lean` | §2.3 | Proof that `stratifiedRHLRun` terminates in `≤ 2` outer iterations on every finite retract state and that finite strongly free retract models always exist |
-| `Optimizations.lean` | §3.1–§3.4 | Semi-naive evaluation, normalization-delta necessity, online incremental closure, premise symmetries (binary functionality, antisymmetry), indexing, occurrence-list normalization, split conclusion phases, functional projections |
+| `Optimizations.lean` | §3.1–§3.4 | Semi-naive evaluation, normalization-delta necessity, online incremental closure, premise symmetries (binary functionality, antisymmetry), materialized hash-map indexing, occurrence-list normalization, split conclusion phases, functional projections |
 | `PointsTo.lean` | §4.1 | Andersen vs. Steensgaard points-to analyses in Datalog/RHL, strongly free model characterizations, direct union-find equivalence, strict precision comparison |
 | `TypeInference.lean` | §4.2 | STLC type inference in PHL/RHL bridged to `Cslib` `Stlc.{Ty,Typing}`: `main.tex:665` collapse counterexample, repaired theory soundness & principality, `x y` example, `x x` occurs-check theorem |
 
@@ -66,9 +68,9 @@ All declarations live in `namespace Papers.arxiv_2302_05792` and are re-exported
 | Stratified evaluation: soundness, freeness, retract termination (§2.3, `main.tex:421-425`) | `stratifiedRHLRun`, `stratifiedRHL_terminating_weaklyFree`, `stratifiedRHL_terminating_stronglyFree`, `stratifiedRHL_retract_terminates` |
 | Semi-naive evaluation, normalization deltas & online closure (§3.1, `main.tex:435-481`) | `semiNaive_matches_complete`, `semiNaive_fixpoint_satisfies`, `semiNaive_normalization_delta_necessary`, `online_incremental_closure_sound` |
 | Premise symmetries: binary functionality & antisymmetry (§3.2, `main.tex:483-505`) | `symmetry_reduced_semiNaive_complete`, `binaryFunctionality_single_loop_complete`, `antisymmetry_single_loop_complete` |
-| Indexing, occurrence-list normalization & split phases (§3.3, `main.tex:507-553`) | `transitivity_indexedJoin_eq_nestedLoop`, `occurrenceList_normalize_eq_full_normalize`, `occurrenceList_longer_kept_minimizes_work`, `splitConclusion_phase_equiv` |
+| Indexing, occurrence-list normalization & split phases (§3.3, `main.tex:507-553`) | `SingleProjIndex`, `mem_singleProjIndex_iff`, `transitivity_indexedJoin_eq_nestedLoop`, `occurrenceList_normalize_eq_full_normalize`, `occurrenceList_longer_kept_minimizes_work`, `splitConclusion_phase_equiv` |
 | Functional projections & signature tables (§3.4, `main.tex:555-570`) | `functionality_isFunctionalProjection`, `injectivity_isFunctionalProjection`, `functionalIndex_equiv_fullRelation` |
-| Andersen vs. Steensgaard points-to analysis (§4.1, `main.tex:577-622`) | `andersen_free_pointsTo_iff`, `steensgaard_free_pointsTo_iff`, `andersen_subset_steensgaard`, `steensgaard_strictly_less_precise`, `steensgaardDirect_iff_rhl` |
+| Andersen vs. Steensgaard points-to analysis (§4.1, `main.tex:577-622`) | `andersen_free_pointsTo_iff`, `steensgaard_free_pointsTo_iff`, `andersen_subset_steensgaard`, `steensgaard_strictly_less_precise`, `PointsToStmt`, `steensgaardDirect`, `steensgaardDirect_iff_rhl` |
 | STLC type inference, `Cslib` soundness/principality, `x y` & `x x` (§4.2, `main.tex:624-711`) | `literal_line665_collapses_fun_types`, `dom_cod_defined_iff_fun`, `fun_injective`, `bot_inhabited_of_fun_eq_list`, `typeInfer_unique_ctor_of_not_bot`, `app_axioms_imply_fun_typing`, `extractTy_typing_sound`, `extractTy_principal`, `xyModel_stronglyFree`, `xy_example_typing`, `self_app_cycle_no_finite_stlc_type` |
 
 ## Formalization Notes

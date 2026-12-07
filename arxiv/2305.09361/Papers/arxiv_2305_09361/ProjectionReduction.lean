@@ -25,12 +25,12 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 # Order Reduction via Projection and Transfer-Function $h_\infty$-Norm
 
 This module formalizes Section 3 and the Section 6 $h_\infty$-norm
-(`\label{hintennorm}`, line 1053) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
-large-scale linear multidimensional dynamical systems* (`arXiv:2305.09361v1`), under standard Lean
+(Eq. (67), line 1053) of Hamadi, Jbilou, and Ratnani, *A model reduction method for
+large-scale linear multidimensional dynamical systems* (`arXiv:2305.09361v2`), under standard Lean
 axioms inside `namespace Papers.arxiv_2305_09361`:
 
-1. **General Petrov–Galerkin Projection Reduction** (`\label{reduMLTI}`,
-   Remark lines 724–744): `projReducedSystem` with `projReducedSystem_A`,
+1. **General Petrov–Galerkin Projection Reduction** (Eq. (31),
+   Remark 2, lines 724–744): `projReducedSystem` with `projReducedSystem_A`,
    `projReducedSystem_B`, `projReducedSystem_C`; canonical bridge `mltiSystem4ToMLTISystem` with
    transfer-function compatibility; discrete-time Petrov–Galerkin residual orthogonality
    (`projReducedSystem_petrovGalerkin`), continuous-time ODE satisfaction and residual
@@ -44,11 +44,11 @@ axioms inside `namespace Papers.arxiv_2305_09361`:
    bound (`classicKrylov_transfer_error_norm_le`), and a counterexample disproving the spurious
    `𝒱̃_m` factor in the paper's printed bound (`prop3_1_spurious_basis_counterexample`).
 3. **Extended Global Krylov Reduced Model & Error Bound**: `extKrylovReducedSystem`, simplified
-input-block reduction
+   input-block reduction
    (`extKrylovReducedSystem_B_eq`), reduced transfer formula (`extKrylovReduced_transfer_eq`),
    exact transfer error identity (`extKrylov_transfer_error_eq`), and Frobenius error bounds
    (`extKrylov_transfer_error_norm_le`, `extKrylov_transfer_error_norm_le_sharp`).
-4. **Transfer-Function $h_\infty$-Norm** (`\label{hintennorm}`, line 1053):
+4. **Transfer-Function $h_\infty$-Norm** (Eq. (67), line 1053):
    `tensorTransferHInfNorm`, nonnegativity (`tensorTransferHInfNorm_nonneg`), operator-norm
    identification (`sigmaMax_psiUnfold4_eq_opNorm`), unfolded supremum identity
    (`tensorTransferHInfNorm_eq_unfold`), unit-circle invertibility from spectral assumptions
@@ -61,7 +61,7 @@ input-block reduction
 ## Source correspondence
 
 Corresponds to `ML_MOR_arxiv_ver.tex`, Section 3
-(`\label{secreduproj}`, lines 600–744) and Section 6 (`\label{hintennorm}`, lines 1051–1054):
+(lines 600–744) and Section 6 (Eq. (67), lines 1051–1054):
 * Equations (`reduMLTI`, `structtensredu`) & Remark (lines 724–744): `projReducedSystem`,
   `mltiSystem4ToMLTISystem`, `projReducedSystem_petrovGalerkin`,
   `projReducedSystem_continuousState_hasDerivAt`, `projReducedSystem_moment_match_infty`.
@@ -86,7 +86,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 3
   `prop3_1_spurious_basis_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -105,17 +105,17 @@ def projReducedSystem {J₁ J₂ K₁ K₂ I₁ I₂ M₁ M₂ : ℕ}
 @[simp]
 theorem projReducedSystem_A {J₁ J₂ K₁ K₂ I₁ I₂ M₁ M₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (V : Tensor4 J₁ J₂ M₁ M₂ ℝ) :
-    (projReducedSystem sys V).A = Vᵀ * (sys.A * V) := rfl
+    (projReducedSystem sys V).A = Vᵀ * (sys.A * V) := by rfl
 
 @[simp]
 theorem projReducedSystem_B {J₁ J₂ K₁ K₂ I₁ I₂ M₁ M₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (V : Tensor4 J₁ J₂ M₁ M₂ ℝ) :
-    (projReducedSystem sys V).B = Vᵀ * sys.B := rfl
+    (projReducedSystem sys V).B = Vᵀ * sys.B := by rfl
 
 @[simp]
 theorem projReducedSystem_C {J₁ J₂ K₁ K₂ I₁ I₂ M₁ M₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (V : Tensor4 J₁ J₂ M₁ M₂ ℝ) :
-    (projReducedSystem sys V).C = sys.C * V := rfl
+    (projReducedSystem sys V).C = sys.C * V := by rfl
 
 section Tensor4ToTensorBridge
 
@@ -133,23 +133,33 @@ theorem tensor4ToTensor_one {J₁ J₂ : ℕ} (R : Type*) [Semiring R] :
 
 theorem tensor4ToTensor_transpose {J₁ J₂ K₁ K₂ : ℕ} {R : Type*} [Semiring R]
     (A : Tensor4 J₁ J₂ K₁ K₂ R) :
-    tensor4ToTensor K₁ K₂ J₁ J₂ R Aᵀ = (tensor4ToTensor J₁ J₂ K₁ K₂ R A)ᵀ := rfl
+    tensor4ToTensor K₁ K₂ J₁ J₂ R Aᵀ = (tensor4ToTensor J₁ J₂ K₁ K₂ R A)ᵀ := by
+  ext p q; simp
 
 theorem tensor4ToTensor_inv {J₁ J₂ : ℕ} {R : Type*} [CommRing R]
     (A : Tensor4 J₁ J₂ J₁ J₂ R) :
     tensor4ToTensor J₁ J₂ J₁ J₂ R A⁻¹ = (tensor4ToTensor J₁ J₂ J₁ J₂ R A)⁻¹ := by
   classical
-  exact (Matrix.inv_submatrix_equiv A (finTwoProdEquiv J₁ J₂) (finTwoProdEquiv J₁ J₂)).symm
+  have hdef : ∀ M : Tensor4 J₁ J₂ J₁ J₂ R,
+      tensor4ToTensor J₁ J₂ J₁ J₂ R M =
+        M.submatrix (finTwoProdEquiv J₁ J₂) (finTwoProdEquiv J₁ J₂) := fun M ↦ by
+    ext p q; simp [tensor4ToTensor_apply]
+  rw [hdef A⁻¹, hdef A, Matrix.inv_submatrix_equiv]
 
 theorem tensor4ToTensor_isUnit_iff {J₁ J₂ : ℕ} {R : Type*} [CommRing R]
     (A : Tensor4 J₁ J₂ J₁ J₂ R) :
     IsUnit A ↔ IsUnit (tensor4ToTensor J₁ J₂ J₁ J₂ R A) := by
   classical
+  have hdef : tensor4ToTensor J₁ J₂ J₁ J₂ R A =
+      A.submatrix (finTwoProdEquiv J₁ J₂) (finTwoProdEquiv J₁ J₂) := by
+    ext p q; simp [tensor4ToTensor_apply]
+  rw [hdef]
   exact (Matrix.isUnit_submatrix_equiv (finTwoProdEquiv J₁ J₂) (finTwoProdEquiv J₁ J₂)).symm
 
 theorem tensor4ToTensor_map {J₁ J₂ K₁ K₂ : ℕ} {R S : Type*} [Semiring R] [Semiring S]
     (f : R →+* S) (A : Tensor4 J₁ J₂ K₁ K₂ R) :
-    tensor4ToTensor J₁ J₂ K₁ K₂ S (A.map f) = (tensor4ToTensor J₁ J₂ K₁ K₂ R A).map f := rfl
+    tensor4ToTensor J₁ J₂ K₁ K₂ S (A.map f) = (tensor4ToTensor J₁ J₂ K₁ K₂ R A).map f := by
+  ext p q; simp
 
 end Tensor4ToTensorBridge
 
@@ -271,7 +281,7 @@ def leftMulLinearMap {J₁ J₂ K₁ K₂ M₁ M₂ : ℕ} (V : Tensor4 J₁ J�
 @[simp]
 theorem leftMulLinearMap_apply {J₁ J₂ K₁ K₂ M₁ M₂ : ℕ} (V : Tensor4 J₁ J₂ M₁ M₂ ℝ)
     (Z : Tensor4 M₁ M₂ K₁ K₂ ℝ) :
-    leftMulLinearMap V Z = V * Z := rfl
+    leftMulLinearMap V Z = V * Z := by rfl
 
 private lemma psiUnfold4_projReducedSystem_A {J₁ J₂ K₁ K₂ I₁ I₂ M₁ M₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (V : Tensor4 J₁ J₂ M₁ M₂ ℝ) :
@@ -496,19 +506,19 @@ noncomputable def classicKrylovReducedSystem {J₁ J₂ K₁ K₂ I₁ I₂ : �
 theorem classicKrylovReducedSystem_A {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
     (classicKrylovReducedSystem sys m).A =
-      circledast (globalArnoldiH sys.A sys.B m) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+      circledast (globalArnoldiH sys.A sys.B m) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 @[simp]
 theorem classicKrylovReducedSystem_B {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
     (classicKrylovReducedSystem sys m).B =
       circledast (Matrix.of fun (r : Fin m) (_ : Fin 1) ↦ if (r : ℕ) = 0 then ‖sys.B‖ else 0)
-        (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+        (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 @[simp]
 theorem classicKrylovReducedSystem_C {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
-    (classicKrylovReducedSystem sys m).C = sys.C * globalArnoldiBasis sys.A sys.B m := rfl
+    (classicKrylovReducedSystem sys m).C = sys.C * globalArnoldiBasis sys.A sys.B m := by rfl
 
 private lemma globalArnoldiBasis_mul_B_vec {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) {m : ℕ} (hm : 0 < m) :
@@ -820,19 +830,19 @@ noncomputable def extKrylovReducedSystem {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
 theorem extKrylovReducedSystem_A {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
     (extKrylovReducedSystem sys m).A =
-      circledast (tegaT sys.A sys.B m) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+      circledast (tegaT sys.A sys.B m) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 @[simp]
 theorem extKrylovReducedSystem_B {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
     (extKrylovReducedSystem sys m).B =
       circledast (diamondProd (tegaBasis sys.A sys.B m) (rowBlockSeq ![sys.B]))
-        (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+        (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 @[simp]
 theorem extKrylovReducedSystem_C {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
     (sys : MLTISystem4 J₁ J₂ K₁ K₂ I₁ I₂) (m : ℕ) :
-    (extKrylovReducedSystem sys m).C = sys.C * tegaBasis sys.A sys.B m := rfl
+    (extKrylovReducedSystem sys m).C = sys.C * tegaBasis sys.A sys.B m := by rfl
 
 private lemma tegaBasis_diamond_self_pos {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) {m : ℕ} (hm : 0 < m)
@@ -856,10 +866,9 @@ theorem extKrylovReducedSystem_B_eq {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
   let Bₑ : Matrix (Fin (2 * m)) (Fin 1) ℝ := Matrix.of fun (r : Fin (2 * m)) (_ : Fin 1) ↦
     if (r : ℕ) = 0 then tegaOmega sys.A sys.B 0 0 else 0
   have hB0 : sys.B = tegaOmega sys.A sys.B 0 0 • rowBlockSlice (tegaPair sys.A sys.B 0) 0 := by
-    have hqr := globalQR2_mul (W := rowBlock2 sys.B (sys.A⁻¹ * sys.B)) hω.1 hω.2
-    change rowBlock2 sys.B (sys.A⁻¹ * sys.B) =
-      globalQR2Q (rowBlock2 sys.B (sys.A⁻¹ * sys.B)) *
-        circledast (tegaOmega sys.A sys.B) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) at hqr
+    have hqr := globalQR2_mul (W := rowBlock2 sys.B (sys.A⁻¹ * sys.B))
+      (by rw [← tegaOmega_def]; exact hω.1) (by rw [← tegaOmega_def]; exact hω.2)
+    rw [← tegaOmega_def] at hqr
     rw [← tegaPair_zero_eq] at hqr
     have hs0 := congrArg (rowBlockSlice · 0) hqr
     have hlhs : rowBlockSlice (rowBlock2 sys.B (sys.A⁻¹ * sys.B)) 0 = sys.B := by ext j k; simp
@@ -869,16 +878,14 @@ theorem extKrylovReducedSystem_B_eq {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
       conv_lhs => rw [← rowBlockSeq_rowBlockSlice (tegaPair sys.A sys.B 0),
         rowBlockSeq_mul_circledast_one, rowBlockSlice_rowBlockSeq]
       rw [Fin.sum_univ_two]
-      have h10 : tegaOmega sys.A sys.B 1 0 = 0 := rfl
+      have h10 : tegaOmega sys.A sys.B 1 0 = 0 := by
+        rw [tegaOmega_def]; exact globalQR2R_one_zero _
       rw [h10, zero_smul, add_zero]
     rw [hlhs, hrhs] at hs0
     exact hs0
   have hmul : tegaBasis sys.A sys.B m * circledast Bₑ (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) =
       rowBlockSeq ![sys.B] := by
-    change rowBlockSeq (fun idx : Fin (2 * m) ↦
-        rowBlockSlice (tegaPair sys.A sys.B (idx.1 / 2)) ⟨idx.1 % 2, Nat.mod_lt _ two_pos⟩) *
-      circledast Bₑ (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) = rowBlockSeq ![sys.B]
-    rw [rowBlockSeq_mul_circledast_one]
+    rw [tegaBasis_def, rowBlockSeq_mul_circledast_one]
     congr 1
     ext s j k
     fin_cases s
@@ -1077,7 +1084,10 @@ theorem isTensorEigenvalue_tensor4ToTensor_iff_mem_spectrum {J₁ J₂ : ℕ}
     Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
     ← tensor4ToTensor_map, ← tensor4ToTensor_one ℂ, ← map_smul, ← map_sub,
     ← tensor4ToTensor_isUnit_iff, psiUnfold4_isUnit_iff, map_sub, map_smul, psiUnfold4_one]
-  rfl
+  have hmap : psiUnfold4 J₁ J₂ J₁ J₂ ℂ (A.map Complex.ofRealHom) =
+      (psiUnfold4 J₁ J₂ J₁ J₂ ℝ A).map Complex.ofRealHom := by
+    ext p q; simp [psiUnfold4_apply]
+  rw [hmap]
 
 /-- If `sys.A` (lifted to `Tensor ![J₁, J₂] ![J₁, J₂] ℝ`) has no eigenvalues on the unit circle,
 then `e^{iθ} I - A` is invertible for every `θ ∈ [0, 2π]`. -/
@@ -1199,7 +1209,8 @@ theorem exists_max_tensorTransferHInfNorm {J₁ J₂ K₁ K₂ I₁ I₂ : ℕ}
 
 private lemma psiUnfold4_map_ofReal {J₁ J₂ K₁ K₂ : ℕ} (X : Tensor4 J₁ J₂ K₁ K₂ ℝ) :
     psiUnfold4 J₁ J₂ K₁ K₂ ℂ (X.map Complex.ofRealHom) =
-      (psiUnfold4 J₁ J₂ K₁ K₂ ℝ X).map Complex.ofRealHom := rfl
+      (psiUnfold4 J₁ J₂ K₁ K₂ ℝ X).map Complex.ofRealHom := by
+  ext p q; simp
 
 private lemma norm_exp_I_mul (θ : ℝ) : ‖Complex.exp (Complex.I * θ)‖ = 1 := by
   rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I θ

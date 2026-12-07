@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vishnu Murali, Ashutosh Trivedi, Majid
    Zamani, "Co-Buchi Barrier Certificates for Discrete-time Dynamical Systems",
-   arXiv:2311.07695, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
+   arXiv:2311.07695v1, https://arxiv.org/abs/2311.07695. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 # Sum-of-Squares Formulation for Co-Büchi Barrier Certificates
 
 This module formalizes Section 5.2 of Murali, Trivedi, and Zamani,
-*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695`,
+*Co-Büchi Barrier Certificates for Discrete-time Dynamical Systems* (`arXiv:2311.07695v1`,
 `main.tex:495-541`), using Mathlib's `IsSumSq` and `MvPolynomial` together with
 `TauCeti.IsSemialgebraic`.
 
@@ -42,11 +42,11 @@ This module formalizes Section 5.2 of Murali, Trivedi, and Zamani,
 
 - `Papers.arxiv_2311_07695.basicSemialgebraic_isSemialgebraic`: every basic closed semi-algebraic
   set is `TauCeti.IsSemialgebraic`.
-- `Papers.arxiv_2311_07695.isCoBuchiBarrier_of_sos`: Lemma 5.1 (`main.tex:513-516`).
-- `Papers.arxiv_2311_07695.isProductCoBuchiBarrier_of_sos`: repaired Lemma 5.2
+- `Papers.arxiv_2311_07695.isCoBuchiBarrier_of_sos`: Lemma 1 (`main.tex:513-516`).
+- `Papers.arxiv_2311_07695.isProductCoBuchiBarrier_of_sos`: repaired Lemma 2
   (`main.tex:536-539`), with corrected signs in `eq:sos_4`–`eq:sos_5`.
 - `Papers.arxiv_2311_07695.literalProductSOS_not_implies_isProductCoBuchiBarrier`: public
-  counterexample to literal Lemma 5.2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`).
+  counterexample to literal Lemma 2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`).
 
 ## Formalization Notes
 
@@ -132,7 +132,10 @@ theorem eval_compPoly {n : ℕ} (fPoly : Fin n → MvPolynomial (Fin n) ℝ)
       MvPolynomial.eval (fun j ↦ MvPolynomial.eval x (fPoly j)) p :=
   eval_aeval_eq fPoly x p
 
-/-! ### Lemma 5.1: SOS formulation for single-system CBBCs (`main.tex:499-516`) -/
+/-! ### Lemma 1: SOS formulation for single-system CBBCs (`main.tex:499-516`) -/
+
+/-- Variable index type `Fin n ⊕ Unit` for single-system CBBC polynomials (state + counter). -/
+abbrev CoBuchiVar (n : ℕ) : Type := Fin n ⊕ Unit
 
 /-- Lift a state-space polynomial in `Fin n` to a polynomial in `(Fin n ⊕ Unit)` (state + counter).
 -/
@@ -277,43 +280,43 @@ structure CoBuchiSOSCertificate {n m0N m0V mV mN : ℕ} (S : DiscreteSystem (Fin
   eps : ℝ
   /-- Positivity of `ε`. -/
   eps_pos : 0 < eps
-  /-- SOS multipliers for condition (21). -/
+  /-- SOS multipliers for condition (26). -/
   lam0N : Fin m0N → MvPolynomial (Fin n ⊕ Unit) ℝ
   /-- Each multiplier in `lam0N` is SOS. -/
   lam0N_sos : ∀ r, IsSumSq (lam0N r)
-  /-- SOS multipliers for condition (22). -/
+  /-- SOS multipliers for condition (27). -/
   lam0V : Fin m0V → MvPolynomial (Fin n ⊕ Unit) ℝ
   /-- Each multiplier in `lam0V` is SOS. -/
   lam0V_sos : ∀ r, IsSumSq (lam0V r)
-  /-- SOS multipliers for condition (23). -/
+  /-- SOS multipliers for condition (28). -/
   lamVEnd : Fin mV → MvPolynomial (Fin n ⊕ Unit) ℝ
   /-- Each multiplier in `lamVEnd` is SOS. -/
   lamVEnd_sos : ∀ r, IsSumSq (lamVEnd r)
-  /-- SOS multipliers for condition (24), indexed by `ℓ ≤ k`. -/
+  /-- SOS multipliers for condition (29), indexed by `ℓ ≤ k`. -/
   lamN : Fin (k + 1) → Fin mN → MvPolynomial (Fin n ⊕ Unit) ℝ
   /-- Each multiplier in `lamN` is SOS. -/
   lamN_sos : ∀ ℓ r, IsSumSq (lamN ℓ r)
-  /-- SOS multipliers for condition (25), indexed by `ℓ ≤ k`. -/
+  /-- SOS multipliers for condition (30), indexed by `ℓ ≤ k`. -/
   lamV : Fin (k + 1) → Fin mV → MvPolynomial (Fin n ⊕ Unit) ℝ
   /-- Each multiplier in `lamV` is SOS. -/
   lamV_sos : ∀ ℓ r, IsSumSq (lamV ℓ r)
-  /-- Condition (21) (`eq:sos_cbar_1`). -/
+  /-- Condition (26) (`eq:sos_cbar_1`). -/
   cond1 : IsSumSq (-substCounter 0 B - ∑ r : Fin m0N, lam0N r * liftState1 (g0N r))
-  /-- Condition (22) (`eq:sos_cbar_2`). -/
+  /-- Condition (27) (`eq:sos_cbar_2`). -/
   cond2 : IsSumSq (-substCounter 1 B - ∑ r : Fin m0V, lam0V r * liftState1 (g0V r))
-  /-- Condition (23) (`eq:sos_cbar_3`). -/
+  /-- Condition (28) (`eq:sos_cbar_3`). -/
   cond3 : IsSumSq (substCounter ((k + 1 : ℕ) : ℝ) B -
     ∑ r : Fin mV, lamVEnd r * liftState1 (gV r) - MvPolynomial.C eps)
-  /-- Condition (24) (`eq:sos_cbar_4`). -/
+  /-- Condition (29) (`eq:sos_cbar_4`). -/
   cond4 : ∀ ℓ : Fin (k + 1),
     IsSumSq (-substStepCounter fPoly (ℓ : ℕ) B + substCounter (ℓ : ℕ) B -
       ∑ r : Fin mN, lamN ℓ r * liftState1 (compPoly fPoly (gN r)))
-  /-- Condition (25) (`eq:sos_cbar_5`). -/
+  /-- Condition (30) (`eq:sos_cbar_5`). -/
   cond5 : ∀ ℓ : Fin (k + 1),
     IsSumSq (-substStepCounter fPoly ((ℓ : ℕ) + 1 : ℕ) B + substCounter (ℓ : ℕ) B -
       ∑ r : Fin mV, lamV ℓ r * liftState1 (compPoly fPoly (gV r)))
 
-/-- Lemma 5.1 (`main.tex:513-516`): if a polynomial `B` admits a `CoBuchiSOSCertificate`, then
+/-- Lemma 1 (`main.tex:513-516`): if a polynomial `B` admits a `CoBuchiSOSCertificate`, then
 `evalCoBuchiPoly B` is a CBBC satisfying Definition 3.1 (`eq:cbar_cond_1`–`eq:cbar_cond_5`). -/
 theorem isCoBuchiBarrier_of_sos {n m0N m0V mV mN : ℕ} {S : DiscreteSystem (Fin n → ℝ)}
     {visitSet : Set (Fin n → ℝ)} {k : ℕ} {fPoly : Fin n → MvPolynomial (Fin n) ℝ}
@@ -381,7 +384,7 @@ theorem isCoBuchiBarrier_of_sos {n m0N m0V mV mN : ℕ} {S : DiscreteSystem (Fin
     rw [cert.step_eq x hx]
     linarith
 
-/-! ### Lemma 5.2: SOS formulation for synchronous-product CBBCs (`main.tex:518-539`) -/
+/-! ### Lemma 2: SOS formulation for synchronous-product CBBCs (`main.tex:518-539`) -/
 
 /-- Lift a state-space polynomial in `Fin n` to a polynomial in `(Fin n ⊕ Fin 2)` (state `x`,
 automaton state index `ξ`, counter `ℓ`). -/
@@ -540,42 +543,42 @@ structure ProductSOSCertificate {n mQ mX m0 : ℕ} {Symbol : Type*}
   eps : ℝ
   /-- Positivity of `ε`. -/
   eps_pos : 0 < eps
-  /-- SOS multipliers for conditions (26)–(27). -/
+  /-- SOS multipliers for conditions (31)–(32). -/
   lam0 : Fin mQ → Fin m0 → MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lam0` is SOS. -/
   lam0_sos : ∀ q r, IsSumSq (lam0 q r)
-  /-- SOS multipliers for condition (28). -/
+  /-- SOS multipliers for condition (33). -/
   lamX : Fin mQ → Fin mX → MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lamX` is SOS. -/
   lamX_sos : ∀ q r, IsSumSq (lamX q r)
-  /-- SOS multipliers for conditions (29)–(30). -/
+  /-- SOS multipliers for conditions (34)–(35). -/
   lamLabel : ∀ σ : Symbol, Fin (k + 1) → Fin mQ → Fin mQ → Fin (mLabel σ) →
     MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lamLabel` is SOS. -/
   lamLabel_sos : ∀ σ ℓ q q' r, IsSumSq (lamLabel σ ℓ q q' r)
-  /-- Condition (26) (`eq:sos_1`). -/
+  /-- Condition (31) (`eq:sos_1`). -/
   cond1 : ∀ q ∈ A.start \ A.accept,
     IsSumSq (-substAutCounter (q : ℕ) 0 B - ∑ r : Fin m0, lam0 q r * liftState2 (g0 r))
-  /-- Condition (27) (`eq:sos_2`). -/
+  /-- Condition (32) (`eq:sos_2`). -/
   cond2 : ∀ q ∈ A.start ∩ A.accept,
     IsSumSq (-substAutCounter (q : ℕ) 1 B - ∑ r : Fin m0, lam0 q r * liftState2 (g0 r))
-  /-- Condition (28) (`eq:sos_3`). -/
+  /-- Condition (33) (`eq:sos_3`). -/
   cond3 : ∀ q ∈ A.accept,
     IsSumSq (substAutCounter (q : ℕ) ((k + 1 : ℕ) : ℝ) B -
       ∑ r : Fin mX, lamX q r * liftState2 (g r) - MvPolynomial.C eps)
-  /-- Repaired condition (29) (`eq:sos_4` with corrected sign):
+  /-- Repaired condition (34) (`eq:sos_4` with corrected sign):
   `B(x, q, ℓ) - B(f(x), q', ℓ) - λ_σ^T g_σ(x)` is SOS. -/
   cond4 : ∀ (σ : Symbol) (ℓ : Fin (k + 1)) (q q' : Fin mQ), A.Tr q σ q' → q' ∉ A.accept →
     IsSumSq (substAutCounter (q : ℕ) (ℓ : ℕ) B - substStepAutCounter fPoly (q' : ℕ) (ℓ : ℕ) B -
       ∑ r : Fin (mLabel σ), lamLabel σ ℓ q q' r * liftState2 (gLabel σ r))
-  /-- Repaired condition (30) (`eq:sos_5` with corrected sign):
+  /-- Repaired condition (35) (`eq:sos_5` with corrected sign):
   `B(x, q, ℓ) - B(f(x), q', ℓ + 1) - λ_σ^T g_σ(x)` is SOS. -/
   cond5 : ∀ (σ : Symbol) (ℓ : Fin (k + 1)) (q q' : Fin mQ), A.Tr q σ q' → q' ∈ A.accept →
     IsSumSq (substAutCounter (q : ℕ) (ℓ : ℕ) B -
       substStepAutCounter fPoly (q' : ℕ) ((ℓ : ℕ) + 1 : ℕ) B -
       ∑ r : Fin (mLabel σ), lamLabel σ ℓ q q' r * liftState2 (gLabel σ r))
 
-/-- Repaired Lemma 5.2 (`main.tex:536-539`): if `B` admits a sign-repaired `ProductSOSCertificate`,
+/-- Repaired Lemma 2 (`main.tex:536-539`): if `B` admits a sign-repaired `ProductSOSCertificate`,
 then `evalProductPoly B` is a product CBBC satisfying Definition 4.1 (`eq:prod_cond_1`–
 `eq:prod_cond_5`). -/
 theorem isProductCoBuchiBarrier_of_sos {n mQ mX m0 : ℕ} {Symbol : Type*}
@@ -651,9 +654,9 @@ theorem isProductCoBuchiBarrier_of_sos {n mQ mX m0 : ℕ} {Symbol : Type*}
     rw [cert.step_eq x hx]
     linarith
 
-/-! ### Counterexample to literal Lemma 5.2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`) -/
+/-! ### Counterexample to literal Lemma 2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`) -/
 
-/-- Literal printed sign convention of Lemma 5.2 (`eq:sos_1`–`eq:sos_5`, `main.tex:521-539`),
+/-- Literal printed sign convention of Lemma 2 (`eq:sos_1`–`eq:sos_5`, `main.tex:521-539`),
 where `eq:sos_4` and `eq:sos_5` require `-\Bb(x, q, \ell) + \Bb(f(x), q', \ell) - λ^T g_σ(x)`
 (resp. `+\Bb(f(x), q', \ell + 1)`) to be SOS, and `B` itself is also SOS (`main.tex:537`). -/
 structure LiteralProductSOSCertificate {n mQ mX m0 : ℕ} {Symbol : Type*}
@@ -677,40 +680,40 @@ structure LiteralProductSOSCertificate {n mQ mX m0 : ℕ} {Symbol : Type*}
   eps : ℝ
   /-- Positivity of `ε`. -/
   eps_pos : 0 < eps
-  /-- SOS multipliers for conditions (26)–(27). -/
+  /-- SOS multipliers for conditions (31)–(32). -/
   lam0 : Fin mQ → Fin m0 → MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lam0` is SOS. -/
   lam0_sos : ∀ q r, IsSumSq (lam0 q r)
-  /-- SOS multipliers for condition (28). -/
+  /-- SOS multipliers for condition (33). -/
   lamX : Fin mQ → Fin mX → MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lamX` is SOS. -/
   lamX_sos : ∀ q r, IsSumSq (lamX q r)
-  /-- SOS multipliers for conditions (29)–(30). -/
+  /-- SOS multipliers for conditions (34)–(35). -/
   lamLabel : ∀ σ : Symbol, Fin (k + 1) → Fin mQ → Fin mQ → Fin (mLabel σ) →
     MvPolynomial (Fin n ⊕ Fin 2) ℝ
   /-- Each multiplier in `lamLabel` is SOS. -/
   lamLabel_sos : ∀ σ ℓ q q' r, IsSumSq (lamLabel σ ℓ q q' r)
-  /-- Condition (26) (`eq:sos_1`). -/
+  /-- Condition (31) (`eq:sos_1`). -/
   cond1 : ∀ q ∈ A.start \ A.accept,
     IsSumSq (-substAutCounter (q : ℕ) 0 B - ∑ r : Fin m0, lam0 q r * liftState2 (g0 r))
-  /-- Condition (27) (`eq:sos_2`). -/
+  /-- Condition (32) (`eq:sos_2`). -/
   cond2 : ∀ q ∈ A.start ∩ A.accept,
     IsSumSq (-substAutCounter (q : ℕ) 1 B - ∑ r : Fin m0, lam0 q r * liftState2 (g0 r))
-  /-- Condition (28) (`eq:sos_3`). -/
+  /-- Condition (33) (`eq:sos_3`). -/
   cond3 : ∀ q ∈ A.accept,
     IsSumSq (substAutCounter (q : ℕ) ((k + 1 : ℕ) : ℝ) B -
       ∑ r : Fin mX, lamX q r * liftState2 (g r) - MvPolynomial.C eps)
-  /-- Literal printed condition (29) (`eq:sos_4`, `main.tex:529`). -/
+  /-- Literal printed condition (34) (`eq:sos_4`, `main.tex:529`). -/
   cond4_literal : ∀ (σ : Symbol) (ℓ : Fin (k + 1)) (q q' : Fin mQ), A.Tr q σ q' → q' ∉ A.accept →
     IsSumSq (-substAutCounter (q : ℕ) (ℓ : ℕ) B + substStepAutCounter fPoly (q' : ℕ) (ℓ : ℕ) B -
       ∑ r : Fin (mLabel σ), lamLabel σ ℓ q q' r * liftState2 (gLabel σ r))
-  /-- Literal printed condition (30) (`eq:sos_5`, `main.tex:530`). -/
+  /-- Literal printed condition (35) (`eq:sos_5`, `main.tex:530`). -/
   cond5_literal : ∀ (σ : Symbol) (ℓ : Fin (k + 1)) (q q' : Fin mQ), A.Tr q σ q' → q' ∈ A.accept →
     IsSumSq (-substAutCounter (q : ℕ) (ℓ : ℕ) B +
       substStepAutCounter fPoly (q' : ℕ) ((ℓ : ℕ) + 1 : ℕ) B -
       ∑ r : Fin (mLabel σ), lamLabel σ ℓ q q' r * liftState2 (gLabel σ r))
 
-/-- Public counterexample to literal Lemma 5.2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`):
+/-- Public counterexample to literal Lemma 2 (`eq:sos_4`–`eq:sos_5`, `main.tex:529-539`):
 there exist a 1D polynomial discrete-time system `S` with basic closed semi-algebraic state,
 initial, and label sets, a 2-state automaton `A`, bound `k = 1`, and an SOS polynomial
 `B(x, ξ, ℓ) = x^2 + ℓ^2` satisfying every hypothesis of `LiteralProductSOSCertificate`, yet

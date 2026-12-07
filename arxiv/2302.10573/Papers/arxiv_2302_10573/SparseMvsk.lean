@@ -21,11 +21,10 @@ import Mathlib.Tactic.Positivity
 /-!
 # Sparse MVSK Domains, Support Decomposition, and Sparse Convexity
 
-Formalization of sparse MVSK (`\label{SMVSK}`, `MVSK.tex:442-468`) and Section 3.2
-(`\label{sub_sec_spar_scal}`, `MVSK.tex:666-732`) as well as cardinality-constrained
-decomposition (`\label{def_U_prob}`, `MVSK.tex:819-830`) of Andries Steenkamp, *Convex
-scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selection*,
-`arXiv:2302.10573v1`.
+Formalization of sparse MVSK (Eq. (17), `MVSK.tex:442-468`) and Section 3.2
+(`MVSK.tex:666-732`) as well as cardinality-constrained decomposition
+(Eq. (28), `MVSK.tex:819-830`) of Andries Steenkamp, *Convex scalarizations of the
+mean-variance-skewness-kurtosis problem in portfolio selection*, `arXiv:2302.10573v1`.
 
 ## Main declarations
 
@@ -34,7 +33,7 @@ scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selec
   `cardGtSets`, `mem_sparseSet_cardEqSets_iff`, `mem_sparseSet_cardGtSets_iff`,
   `corrThresholdSets`, `mem_sparseSet_corrThresholdSets_iff`,
   `sparsePareto_not_densePareto_counterexample`, `sparseSimplexSet_not_convex_witness`.
-- **Maximal `C`-free decomposition (Lemma 10)**:
+- **Maximal `C`-free decomposition (Lemma 11)**:
   `liftSub`, `restrictSub`, `subSimplex`, `subCube`, `scalarizedMvskSub`, `IsCFreeMaximal`,
   `exists_isCFreeMaximal_superset`, `sInf_sparseSimplexSet_eq_sInf_subSimplex`,
   `exists_isMinOn_sparseSimplexSet_iff`, `isCFreeMaximal_cardGtSets_iff`,
@@ -62,7 +61,7 @@ open scoped BigOperators RealInnerProductSpace
 
 section SparseDomains
 
-/-- Sparse domain `{w ∈ S | ∀ C ∈ Cset, ∏ i ∈ C, w i = 0}` (`\label{SMVSK}`, `MVSK.tex:449`). -/
+/-- Sparse domain `{w ∈ S | ∀ C ∈ Cset, ∏ i ∈ C, w i = 0}` (Eq. (17), `MVSK.tex:449`). -/
 @[expose] def sparseSet {n : ℕ} (S : Set (EuclideanSpace ℝ (Fin n)))
     (Cset : Set (Finset (Fin n))) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w ∈ S | ∀ C ∈ Cset, ∏ i ∈ C, w i = 0}
@@ -78,7 +77,7 @@ theorem mem_sparseSet_iff {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))}
     {Cset : Set (Finset (Fin n))} {w : EuclideanSpace ℝ (Fin n)} :
     w ∈ sparseSet S Cset ↔ w ∈ S ∧ ∀ C ∈ Cset, ∏ i ∈ C, w i = 0 := Iff.rfl
 
-/-- Sparse portfolio simplex `Δ^n_C` (`\label{def_spar_delta}`, `MVSK.tex:717`). -/
+/-- Sparse portfolio simplex `Δ^n_C` (Eq. (26), `MVSK.tex:717`). -/
 @[expose] def sparseSimplexSet (n : ℕ) (Cset : Set (Finset (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   sparseSet (portfolioSimplex n) Cset
@@ -688,7 +687,7 @@ theorem exists_isCFreeMaximal_liftSub_eq {n : ℕ} {Cset : Set (Finset (Fin n))}
   obtain ⟨U, hU, hlift⟩ := exists_isCFreeMaximal_liftSub_of_mem hw
   exact ⟨U, hU, restrictSub U w, liftSub_mem_portfolioSimplex_iff.mp (hlift.symm ▸ hw.1), hlift⟩
 
-/-- Image identity for **Lemma 10 (`\label{spar_poly_lem}`, `MVSK.tex:689-705`)**. -/
+/-- Image identity for **Lemma 11 (`MVSK.tex:689-705`)**. -/
 theorem image_scalarizedMvsk_sparseSimplexSet {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (lam : Fin 4 → ℝ) (Cset : Set (Finset (Fin n))) :
@@ -697,7 +696,7 @@ theorem image_scalarizedMvsk_sparseSimplexSet {Ω : Type*} [MeasurableSpace Ω] 
         scalarizedMvskSub U M R μ lam x = val} :=
   image_scalarizedMvsk_sparseSet M R μ lam (fun _ _ ↦ liftSub_mem_portfolioSimplex_iff) Cset
 
-/-- **Lemma 10 (`\label{spar_poly_lem}`, `MVSK.tex:689-705`)**: optimal value
+/-- **Lemma 11 (`MVSK.tex:689-705`)**: optimal value
 equality between `sparseSimplexSet n Cset` and maximal `C`-free sub-simplices. -/
 theorem sInf_sparseSimplexSet_eq_sInf_subSimplex {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
@@ -707,8 +706,7 @@ theorem sInf_sparseSimplexSet_eq_sInf_subSimplex {Ω : Type*} [MeasurableSpace �
         scalarizedMvskSub U M R μ lam x = val} :=
   congr_arg sInf (image_scalarizedMvsk_sparseSimplexSet M R μ lam Cset)
 
-/-- Global minimizer equivalence for **Lemma 10 (`\label{spar_poly_lem}`, `MVSK.tex:689-705`)**.
--/
+/-- Global minimizer equivalence for **Lemma 11 (`MVSK.tex:689-705`)**. -/
 theorem exists_isMinOn_sparseSimplexSet_iff {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (lam : Fin 4 → ℝ) (Cset : Set (Finset (Fin n))) :
@@ -788,7 +786,7 @@ theorem card_powersetCard_portfolioSupport_le {n : ℕ} (w : EuclideanSpace ℝ 
   rw [Finset.card_powersetCard]
   exact Nat.choose_le_choose k (by simpa using Finset.card_le_univ (portfolioSupport w))
 
-/-- Cardinality-constrained decomposition (`\label{def_U_prob}`, `MVSK.tex:827-828`). -/
+/-- Cardinality-constrained decomposition (Eq. (28), `MVSK.tex:827-828`). -/
 theorem sInf_sparseSimplexSet_cardLe_eq {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ} (hk : k ≤ n)
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (lam : Fin 4 → ℝ) :
@@ -815,7 +813,7 @@ theorem exists_isCFreeMaximal_liftSub_cube_eq {n : ℕ} {Cset : Set (Finset (Fin
   obtain ⟨U, hU, hlift⟩ := exists_isCFreeMaximal_liftSub_of_mem hw
   exact ⟨U, hU, restrictSub U w, liftSub_mem_portfolioCube_iff.mp (hlift.symm ▸ hw.1), hlift⟩
 
-/-- Cube analog of Lemma 10: optimal value equality on `sparseCubeSet n Cset`. -/
+/-- Cube analog of Lemma 11: optimal value equality on `sparseCubeSet n Cset`. -/
 theorem sInf_sparseCubeSet_eq_sInf_subCube {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (M : EuclideanSpace ℝ (Fin n)) (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω)
     (lam : Fin 4 → ℝ) (Cset : Set (Finset (Fin n))) :

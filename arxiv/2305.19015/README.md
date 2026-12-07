@@ -1,5 +1,7 @@
 # Optimal Energetic Paths for Electric Cars (`arXiv:2305.19015`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dani Dorfman, Haim Kaplan, Robert E. Tarjan, and Uri Zwick,
 *Optimal energetic paths for electric cars* (`arXiv:2305.19015`). Every compiled definition,
 lemma, theorem, corollary, figure counterexample, and algorithmic complexity bound in

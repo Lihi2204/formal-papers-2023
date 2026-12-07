@@ -1,10 +1,12 @@
 # Average Partial Effect Estimation Using Double Machine Learning (`arXiv:2308.09207`)
 
-Lean 4 formalization of the mathematical definitions, propositions, theorems, and appendix proofs of Harvey Klyne and Rajen D. Shah, *Average partial effect estimation using double machine learning* (`arXiv:2308.09207v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, propositions, theorems, and appendix proofs of Harvey Klyne and Rajen D. Shah, *Average partial effect estimation using double machine learning* (`arXiv:2308.09207v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The items below record mathematical discrepancies in `main_aos.tex` (`arXiv:2308.09207v1`, published as *The Annals of Statistics*, 2026, DOI: https://doi.org/10.1214/25-aos2563), each witnessed by a compiling Lean counterexample on genuine objects satisfying the source's own hypotheses and paired with a sharp amended statement.
+The items below record mathematical discrepancies in `main_aos.tex` (`arXiv:2308.09207v3`, published as *The Annals of Statistics*, 2026, DOI: https://doi.org/10.1214/25-aos2563), each witnessed by a compiling Lean counterexample on genuine objects satisfying the source's own hypotheses and paired with a sharp amended statement.
 
 1. **Omitted Jacobian factor `1 + u_σ(z)` in the estimated-residual density (`main_aos.tex` Appendix C, lines 1721–1726, 1731, 1969–1981, 2086–2106)**:
    - **Note**: For `\hat\varepsilon^{(n)} = (\varepsilon_P - u_m^{(n)}(Z)) / (1 + u_\sigma^{(n)}(Z))`, the inverse change of variables `\varepsilon_P = (1 + u_\sigma^{(n)}(Z))\hat\varepsilon^{(n)} + u_m^{(n)}(Z)` has Jacobian `|1 + u_\sigma^{(n)}(z)|`. Lines 1721–1726 write `p_{\hat\varepsilon, Z}(\epsilon, z) = p_e((1 + u_\sigma^{(n)}(z))\epsilon + u_m^{(n)}(z)) p_Z(z)` and `p_{\hat\varepsilon}(\epsilon) = E[p_e((1 + u_\sigma^{(n)}(Z))\epsilon + u_m^{(n)}(Z)) | D^{(n)}]` without the factor `1 + u_\sigma^{(n)}(z)`. Without that Jacobian factor, `t ↦ E[p_e((1 + u_\sigma^{(n)}(Z)) t + u_m^{(n)}(Z))]` does not integrate to `1` whenever `u_\sigma^{(n)} \not\equiv 0`. (Differentiating under the integral sign in line 1731 and lines 1969–1970 subsequently yields `1 + u_\sigma^{(n)}(Z)` in the numerator only, missing the factor inside both numerator and denominator, and missing a `1 + u_\sigma^{(n)}(Z)` factor in the second-derivative term on lines 2093–2096.)

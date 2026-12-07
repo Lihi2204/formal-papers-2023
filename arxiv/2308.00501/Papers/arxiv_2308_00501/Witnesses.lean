@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -268,9 +268,9 @@ theorem witness_case1_disproofs :
     IsValidPathWeight 2 7 (capsToWeight 2 [0, 1, 0, 1, 0]) ∧
     (let G : SimpleGraph (Fin 3) := ⊤;
       (∀ v : Fin 3, 2 ≤ G.degree v) ∧
-      feedbackEdgeNum G = 1 ∧
+      SimpleGraph.fesNum G = 1 ∧
       Nat.card (MaximalChain G) = 1 ∧
-      3 * feedbackEdgeNum G - 3 < Nat.card (MaximalChain G)) ∧
+      3 * SimpleGraph.fesNum G - 3 < Nat.card (MaximalChain G)) ∧
     (∃ w : Fin 7 → ℕ,
       IsValidPathWeight 2 7 w ∧
       ∀ w' : Fin 6 → ℕ, IsValidPathWeight 2 6 w' →

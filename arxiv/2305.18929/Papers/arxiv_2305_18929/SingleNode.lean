@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2305_18929.SingleNodeLyapunov
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
@@ -43,11 +44,11 @@ bound at the maximal stepsize, and 2-dimensional non-vacuity witness for `Clip21
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5.1 (`lem:singlenode-clippedEF21`) and Appendix F.2: `singleNodeLyapunov_descent`,
+* Section 5.1 (Lemma 5.1, lines 423–439) and Appendix F.2: `singleNodeLyapunov_descent`,
   `singleNodeLyapunov_descent_of_le_maxStepsize`, `singleNodeLyapunov_descent_of_abs_sub`.
-* Section 5.1 (`prop:singlenode-clippedEF21`) and Appendix G:
+* Section 5.1 (Proposition 5.2, lines 448–457) and Appendix G:
   `norm_grad_sub_singleNodePrevVel_le_of_le`, `norm_grad_sub_singleNodePrevVel_le_of_lt`.
-* Section 5.1 (`thm:singlenode-clippedEF21`) and Appendix H: `singleNode_expectation_grad_sq_le`,
+* Section 5.1 (Theorem 5.3, lines 469–478) and Appendix H: `singleNode_expectation_grad_sq_le`,
   `singleNode_complexity_bound`, `singleNode_complexity_div_K_le`.
 
 ## Formalization Notes
@@ -57,7 +58,7 @@ All main statements in Section 5.1 hold under the paper's standing assumptions (
 also covered by `singleNodeLyapunov_descent` and `singleNode_complexity_bound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -141,8 +142,8 @@ private lemma singleNode_inactive_step {L fInf γ τ : ℝ} {f : E → ℝ}
   have hf_next : f xNext - fInf ≤
       singleNodeLyapunov f fInf γ τ x₀ 0 k - γ / 2 * ‖gradient f xk‖ ^ 2 := by
     have hdesc := descent_inexact_step hγ_pos hf xk vk
-    change f xNext ≤ f xk - γ / 2 * ‖gradient f xk‖ ^ 2 -
-      (1 / (2 * γ) - L / 2) * ‖xNext - xk‖ ^ 2 + γ / 2 * ‖gradient f xk - vk‖ ^ 2 at hdesc
+    dsimp only at hdesc
+    rw [show xk - γ • vk = xNext from (singleNodeIter_succ f γ τ x₀ 0 k).symm] at hdesc
     rw [hvk_eq, sub_self, norm_zero, zero_pow two_ne_zero, mul_zero, add_zero] at hdesc
     have hcoef_nn : 0 ≤ 1 / (2 * γ) - L / 2 := by
       have h1 : L / 2 ≤ 1 / (2 * γ) := by
@@ -324,7 +325,8 @@ private lemma singleNode_induction {L fInf γ τ : ℝ} {f : E → ℝ}
             have hv_nn : 0 ≤ γ / 4 * ‖singleNodeVel f γ τ x₀ 0 0‖ ^ 2 := by positivity
             simp only [singleNodeIter_zero] at hdesc
             linarith
-          exact ⟨hdesc0, fun hle' ↦ absurd hlt (not_lt.2 hle'), fun _ ↦ ⟨herr1, hdesc⟩⟩
+          exact ⟨by simpa [singleNodeIter_zero] using hdesc0,
+            fun hle' ↦ absurd hlt (not_lt.2 hle'), fun _ ↦ ⟨herr1, hdesc⟩⟩
     | succ m ih =>
         obtain ⟨ih_φ, _, _, ih_desc, ih_inact, ih_act⟩ := ih
         have hφ_next : singleNodeLyapunov f fInf γ τ x₀ 0 (m + 1) ≤

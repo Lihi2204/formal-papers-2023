@@ -25,7 +25,7 @@ import Papers.arxiv_2303_08431.VectorConcentration
 # Zeroth-Order Policy Gradient Estimation Guarantee (Lemma 6.12)
 
 This module proves the high-probability zeroth-order policy gradient estimation guarantee
-(Lemma 6.12) from Section 6.7 of `arXiv:2303.08431v1`, combining the localized spherical Stokes
+(Lemma 6.12) from Section 6.7 of `arXiv:2303.08431v5`, combining the localized spherical Stokes
 bias bound `e₁`, the empirical sphere-average concentration `e₂`, the conditional rollout
 concentration `e₄`, and the finite-horizon truncation bias `e₅`.
 
@@ -37,7 +37,7 @@ concentration `e₄`, and the finite-horizon truncation bias `e₅`.
 ## Source correspondence
 
 * `arxiv.tex`, Section 6.7, Lemma 6.12
-  (`\label{lemma: estimation C(K)}`, lines 1241--1314), `arXiv:2303.08431v1`.
+  (`\label{lemma: estimation C(K)}`, lines 1241--1314), `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

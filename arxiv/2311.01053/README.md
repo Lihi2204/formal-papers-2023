@@ -1,12 +1,14 @@
-# Formalization of Bennedsen, Hillebrand, and Koopman (`arXiv:2311.01053v1`)
+# Formalization of Bennedsen, Hillebrand, and Koopman (`arXiv:2311.01053v4`)
 
-Lean 4 formalization of *A Regression-Based Approach to the CO2 Airborne Fraction: Enhancing Statistical Precision and Tackling Zero Emissions* (`arXiv:2311.01053v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), inside `namespace Papers.arxiv_2311_01053`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *A Regression-Based Approach to the CO2 Airborne Fraction: Enhancing Statistical Precision and Tackling Zero Emissions* (`arXiv:2311.01053v4`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), inside `namespace Papers.arxiv_2311_01053`.
 
 ## Formalization Notes
 
 The notes below record verified mathematical discrepancies found in the compiled LaTeX source
 `AF_analysis_NCC_v50_joint_R2_arxiv.tex`
-(`arXiv:2311.01053v1`, strictly before `\end{document}`), together with formal Lean 4
+(`arXiv:2311.01053v4`, strictly before `\end{document}`), together with formal Lean 4
 counterexamples and repairs in `Papers.arxiv_2311_01053`.
 
 ---
@@ -14,7 +16,7 @@ counterexamples and repairs in `Papers.arxiv_2311_01053`.
 ### 1. Summation Index Typo in Random-Walk Definition (Section S1, line 641)
 
 - **Compiled location**: Supplementary Information Section S1, line 641
-  of `arXiv:2311.01053v1`.
+  of `arXiv:2311.01053v4`.
 - **Printed statement**: The stochastic trend component is printed as $x_t = \sum_{\tau=1}^t \xi_t$
   (repeated index $t$ inside the summand).
 - **Note**: With $\xi_t$ fixed inside the sum, $x_t = t \xi_t$, so the first difference
@@ -35,7 +37,7 @@ counterexamples and repairs in `Papers.arxiv_2311_01053`.
 
 ### 2. Unjustified Nonvanishing of $c_3 = \sum_{t=1}^\infty (z_0 + b t)^{-3}$ (Section S1, Proof of Proposition S4(i), line 808)
 
-- **Compiled location**: Supplementary Information Section S1, proof of Proposition S4(i), line 808 of `arXiv:2311.01053v1`.
+- **Compiled location**: Supplementary Information Section S1, proof of Proposition S4(i), line 808 of `arXiv:2311.01053v4`.
 - **Printed claim**: The proof asserts that whenever $b \neq 0$, the cubic series
   $c_3 = \sum_{t=1}^\infty (z_0 + b t)^{-3}$ satisfies $c_3 < \infty$ and $c_3 \neq 0$, and uses
   $\mathbb{E}[C_T^3] \to s c_3 \neq 0$ to conclude that $C_T$ cannot have a Gaussian limit.
@@ -62,7 +64,7 @@ counterexamples and repairs in `Papers.arxiv_2311_01053`.
 ### 3. Window Lower-Index Typo in Moving-Window CAF (Section S3, Eq. `\eqref{eq:CAFapp2}`, line 973)
 
 - **Compiled location**: Supplementary Information Section S3,
-  Eq. `\eqref{eq:CAFapp2}`, line 973 of `arXiv:2311.01053v1`.
+  Eq. `\eqref{eq:CAFapp2}`, line 973 of `arXiv:2311.01053v4`.
 - **Printed formula**: The moving-window cumulative airborne fraction is printed as
   $\mathrm{CAF}_{t_0, t}(w) = \mathrm{CAF}_{\max\{t_0 - w + 1,\, t_0\}, t} =
   \sum_{j = \max\{t_0 - w + 1,\, t_0\}}^t G_j / \sum_{j = \max\{t_0 - w + 1,\, t_0\}}^t E_j$
@@ -85,14 +87,14 @@ counterexamples and repairs in `Papers.arxiv_2311_01053`.
 - **Title**: *A Regression-Based Approach to the CO2 Airborne Fraction: Enhancing Statistical Precision and Tackling Zero Emissions*
 - **Author(s)**: Mikkel Bennedsen, Eric Hillebrand, Siem Jan Koopman
 - **Copyright**: Copyright © 2023 Mikkel Bennedsen, Eric Hillebrand, Siem Jan Koopman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.01053 (`arXiv:2311.01053v1`); arXiv stat.AP (2023)
+- **Source**: https://arxiv.org/abs/2311.01053 (`arXiv:2311.01053v4`); arXiv stat.AP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, algebraic identities, finite-sample comparisons, limit theorems, moment non-existence results, and state-space filter properties in the compiled preprint `AF_analysis_NCC_v50_joint_R2_arxiv.tex` (`arXiv:2311.01053v1`, strictly before `\end{document}`) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Empirical data analyses, historical climate time-series estimates, and Monte Carlo simulation experiments in the preprint contain no mathematical theorems and are not part of the formalization.
+All mathematical definitions, algebraic identities, finite-sample comparisons, limit theorems, moment non-existence results, and state-space filter properties in the compiled preprint `AF_analysis_NCC_v50_joint_R2_arxiv.tex` (`arXiv:2311.01053v4`, strictly before `\end{document}`) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Empirical data analyses, historical climate time-series estimates, and Monte Carlo simulation experiments in the preprint contain no mathematical theorems and are not part of the formalization.
 
 Verified mathematical discrepancies in the compiled source text, together with formal Lean 4 counterexamples and amended statements, are documented in `## Formalization Notes`.
 

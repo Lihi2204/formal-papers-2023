@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of the concrete W-cycle circuit diagram expansions (Figures 7–10), the subcircuit
 non-commutativity witness, and the empty-queue `f(x) ≡ 0` padding counterexample from Section 3.2
-of `arXiv:2310.05013v1` under standard Lean axioms.
+of `arXiv:2310.05013v3` under standard Lean axioms.
 
 ## Main declarations
 

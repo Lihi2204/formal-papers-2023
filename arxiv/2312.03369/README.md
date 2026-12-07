@@ -1,5 +1,7 @@
 # Formalization of *Analysis of Linux-PRNG (Pseudo Random Number Generator)* (`arXiv:2312.03369`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the Linux PRNG mixing function (`mix_pool_bytes`), its
 Ethernet CRC-32 finite-field twist table, the symbolic `Entropy-Mixer` Tseitin CNF encodings for
 Formula-1 and Formula-2, unconditional kernel-verified proofs of Formula-1 UNSAT up to 88 bytes
@@ -12,7 +14,7 @@ preservation, and fixed-point / return-chain analysis.
 - **Title**: *Analysis of Linux-PRNG (Pseudo Random Number Generator)*
 - **Author(s)**: Ayush Bansal, Pramod Subramanyan, Satyadev Nandakumar
 - **Copyright**: Copyright © 2023 Ayush Bansal, Pramod Subramanyan, Satyadev Nandakumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.03369 (`arXiv:2312.03369`)
+- **Source**: https://arxiv.org/abs/2312.03369 (`arXiv:2312.03369v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

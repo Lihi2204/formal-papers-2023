@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Chopin, Francesca R. Crucinio, Anna
-   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v1),
+   Korba, "A connection between Tempering and Entropic Mirror Descent", arXiv:2310.11914 (v3),
    https://arxiv.org/abs/2310.11914. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 # Mirror Descent on Measures and Convergence Rate Analysis
 
 Formalization of Section 2, Appendix A, and Appendix C of *A connection between Tempering and
-Entropic Mirror Descent* (`arXiv:2310.11914v1`) under standard Lean axioms: first-variation
+Entropic Mirror Descent* (`arXiv:2310.11914v3`) under standard Lean axioms: first-variation
 uniqueness (`def:first_var`), negative-entropy Bregman divergence and `l = L = 1` relative
 smoothness/strong convexity (`eq:entropy`), dual updates and Fisher-Rao discretization
 (`eq:dual_iter`, `eq:md`, `eq:md_temp`, `sec:fisher_rao`), Lemma 1 (`lem:three-point`), one-step

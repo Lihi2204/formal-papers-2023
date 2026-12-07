@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Jia, Angela Capel, "A generic quantum
-   Wielandt's inequality", arXiv:2301.08241 (v1), https://arxiv.org/abs/2301.08241, DOI:
+   Wielandt's inequality", arXiv:2301.08241 (v3), https://arxiv.org/abs/2301.08241, DOI:
    https://doi.org/10.22331/q-2024-05-02-1331. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ This module proves deterministic ground-state uniqueness on the periodic 2D toru
 scale `L₀ + 1` whenever `1 ≤ n`, `1 ≤ L₀`, `L₀ + 1 ≤ M₁`, `L₀ + 1 ≤ M₂`, `d ^ 2 ≤ g`, and
 `wordSpan B L₀ = ⊤` (the base-point uniqueness step used in the proof of **Theorem 2**,
 `cor:generic_L_PEPS`, in Yifan Jia and Ángela Capel, *A generic quantum Wielandt's inequality*,
-`arXiv:2301.08241v1`):
+`arXiv:2301.08241v3`):
 
 - `ringContraction_eq_trace_wordProd`, `pepsZModTorusVec2D_stringBond_active`,
   `pepsZModTorusVec2D_stringBond_of_not_lt`: torus contraction factorization and vanishing on

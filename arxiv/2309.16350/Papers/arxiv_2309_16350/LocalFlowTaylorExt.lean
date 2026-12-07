@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ $\mathbb{R}^d$ (`hasFDerivAt_vecSpace_open`), linearity of $Z_{B, w}$ in $w$
 (`ZBDeriv_eq_sum_ZBiDeriv`), iterated local velocity regularity (`localIterZBiDeriv_*`,
 `localIterZBDeriv_*`), and local directional velocity Taylor remainder bounds
 (`abs_sub_taylorZBi_le`, `abs_expZB_vec_sub_sum_le`, `abs_sub_taylorZBDir_le`) from Section 5 of
-`arXiv:2309.16350v1` under standard Lean axioms.
+`arXiv:2309.16350v2` under standard Lean axioms.
 -/
 
 public section

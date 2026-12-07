@@ -16,6 +16,8 @@ See README.md. -/
 
 public import Papers.arxiv_2302_07847.Defs
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
+import PaperLib.Analysis.HilbertCStarModule.OperatorRange
 
 /-!
 # Range Inclusion and Invertibility for Controlled `⋆-K`-Operator Frames (`arXiv:2302.07847`)
@@ -50,7 +52,7 @@ See `README.md#formalization-notes` for Section 3, Theorem 4 (`A_k ≠ 0` withou
 positive-conjugation-cancellation assumption on `A` allows non-invertible closed-range `U`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 

@@ -1,5 +1,7 @@
 # Formalization of *Josephus Nim* (`arXiv:2312.02477`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled definition, lemma, and theorem in *Josephus Nim* (`main.tex`, `arXiv:2312.02477v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared impartial-game digraph and circular Josephus elimination carriers from `PaperLib`.
 
 Two minor typographical discrepancies in the source preprint are logged in `## Formalization Notes` with machine-checked counterexamples and repairs (notably including $n = 0$ in Definition 1.5 of $\mathcal{G}_s$, without which Theorem 1.1 fails at $(2s, 0)$).

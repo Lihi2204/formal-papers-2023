@@ -50,24 +50,22 @@ genuine-carrier counterexample on unexpanded feasible input sets for `arXiv:2303
 
 ## Source correspondence
 
-* `\label{sec:apx:mollApx}` and `\label{sec:apx:moll}` (`mollified.tex:50–152`): `mollifiedCoeff`
-  (`\label{eq:apx:gLam}`), `mollifiedApprox` (`\label{eq:apx:mollApx}`),
-  `mollifiedApprox_eq_integralRep` (`\label{eq:apx:intRep}`), `baseApprox_eq_sum_setIntegral`
-  (`\label{eq:apx:baseIntRep}`, `\label{eq:apx:baseIntRepLam}`, `appendix.tex:440–448`).
-* `\label{eq:apx:Cgl}` (`random.tex:70–73`) and `\label{eq:apx:EB}` (`mollified.tex:154–161`):
+* Section IV and Section IV.B (`mollified.tex:50–152`): `mollifiedCoeff` (Eq. (16)),
+  `mollifiedApprox` (Eq. (15)), `mollifiedApprox_eq_integralRep` (Eq. (9)),
+  `baseApprox_eq_sum_setIntegral` (Eq. (10), Eq. (14), `appendix.tex:440–448`).
+* Eq. (21) (`random.tex:70–73`) and Eq. (17) (`mollified.tex:154–161`):
   `mollifiedCoeffMax`, `abs_mollifiedCoeff_le_mollifiedCoeffMax`, `augInputNorm`, `augInputL2Norm`.
-* `\label{thm:apx:moll}` (`mollified.tex:166–192`, `\label{eq:apx:epslSupBound}`,
-  `\label{eq:apx:epslL2Bound}`) and `\label{app:apx:mollProof}` (`appendix.tex:438–518`,
-  `\label{eq:appApx:absDifffNflN}`): pointwise and $L^2(\mathcal{B}, \bar\mu_{\mathcal{B}})$ error
+* Theorem 1 (`mollified.tex:166–192`, Eq. (18), Eq. (19)) and Appendix B
+  (`appendix.tex:438–518`, Eq. (34)): pointwise and $L^2(\mathcal{B}, \bar\mu_{\mathcal{B}})$ error
   bounds, `lambdaExpandedSet_anti`, and `tendsto_l2UnifNorm_baseApprox_sub_mollifiedApprox_atTop`.
 
 ## Formalization notes
 
-* In `\label{thm:apx:moll}` (`mollified.tex:166–178`) and `\label{app:apx:mollProof}`
-  (`appendix.tex:488–510`), bounding $|\sigma(\gamma_i^\top X) - \sigma(\phi^\top X)|$ for
-  $\phi \in \Upsilon_{i,\lambda} \subseteq \Upsilon_\lambda$ requires bounded oscillation or
-  Lipschitz growth on `feasibleInputSet Υlam B` rather than the unexpanded `feasibleInputSet Υ B`
-  from `\label{sigAsmpt}`. The error bounds are proved on `feasibleInputSet Υlam B`, and
+* In Theorem 1 (`mollified.tex:166–178`) and Appendix B (`appendix.tex:488–510`), bounding
+  $|\sigma(\gamma_i^\top X) - \sigma(\phi^\top X)|$ for $\phi \in \Upsilon_{i,\lambda} \subseteq
+  \Upsilon_\lambda$ requires bounded oscillation or Lipschitz growth on
+  `feasibleInputSet Υlam B` rather than the unexpanded `feasibleInputSet Υ B` from Assumption 1.
+  The error bounds are proved on `feasibleInputSet Υlam B`, and
   `exists_counterexample_mollifiedApprox_unexpanded_feasibleInputSet` shows on genuine Euclidean
   carriers that both conclusions fail strictly when growth holds only on `feasibleInputSet Υ B`.
 -/
@@ -384,8 +382,8 @@ theorem one_le_augInputL2Norm {n : ℕ} {B : Set (EuclideanSpace ℝ (Fin n))}
     1 ≤ augInputL2Norm B := by
   rw [augInputL2Norm_def, show (1 : ℝ) = |(1 : ℝ)| by norm_num,
     ← l2UnifNorm_const h0 hB_bd.measure_lt_top.ne 1, ← one_mul (l2UnifNorm B augInputNorm)]
-  refine l2UnifNorm_le_mul_of_abs_le hB zero_le_one (memLp_augInputNorm_uniformProb hB hB_bd)
-    fun x _ ↦ ?_
+  refine l2UnifNorm_le_mul_of_abs_le hB zero_le_one aestronglyMeasurable_const
+    (memLp_augInputNorm_uniformProb hB hB_bd) fun x _ ↦ ?_
   rw [abs_one, one_mul, augInputNorm_apply, abs_of_nonneg (norm_nonneg (augInput x))]
   exact one_le_norm_augInput x
 
@@ -571,6 +569,8 @@ theorem l2UnifNorm_baseApprox_sub_mollifiedApprox_le_of_isBoundedOscOn {n N : �
   l2UnifNorm_le_of_abs_le hB
     (mul_nonneg ((Finset.sum_nonneg fun i _ ↦ abs_nonneg (θ i)).trans hθ)
       (isBoundedOscOn_iff.mp hOsc).1.le)
+    ((measurable_baseApprox hσ θ γ).sub
+      (measurable_mollifiedApprox Υlam lam hσ θ γ)).aestronglyMeasurable
     fun _ hx ↦ abs_baseApprox_sub_mollifiedApprox_le_of_isBoundedOscOn hlam hσ hExp hγ hθ hOsc hx
 
 /-- `L²(B, μ̄_B)` mollification error bound
@@ -588,7 +588,10 @@ theorem l2UnifNorm_baseApprox_sub_mollifiedApprox_le_of_isLipschitzActOn {n N : 
     mul_nonneg ((Finset.sum_nonneg fun i _ ↦ abs_nonneg (θ i)).trans hθ)
       (div_nonneg (mul_nonneg (isLipschitzActOn_iff.mp hLip).1.le (Real.sqrt_nonneg _)) hlam.le)
   rw [augInputL2Norm_def]
-  refine l2UnifNorm_le_mul_of_abs_le hB hC0 (memLp_augInputNorm_uniformProb hB hB_bd) fun x hx ↦ ?_
+  refine l2UnifNorm_le_mul_of_abs_le hB hC0
+    ((measurable_baseApprox hσ θ γ).sub
+      (measurable_mollifiedApprox Υlam lam hσ θ γ)).aestronglyMeasurable
+    (memLp_augInputNorm_uniformProb hB hB_bd) fun x hx ↦ ?_
   rw [augInputNorm_apply, abs_of_nonneg (norm_nonneg (augInput x)), ← augInputNorm_apply]
   exact abs_baseApprox_sub_mollifiedApprox_le_of_isLipschitzActOn hlam hσ hExp hγ hθ hLip hx
 

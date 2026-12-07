@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import TauCeti.Probability.Distributions.Gaussian.IntegrationByParts
 import TauCeti.Probability.Distributions.Gaussian.Pi
 
 /-!
-# Infinitesimal Generator and Semigroup of Itô Diffusion (`arXiv:2306.08353v1`, Section III-A)
+# Infinitesimal Generator and Semigroup of Itô Diffusion (`arXiv:2306.08353v3`, Section III-A)
 
 This module formalizes Section III-A (`section3.tex`, lines 55–185) of Lee, Lo, Wu, and Hsieh
-(`arXiv:2306.08353v1`) under standard Lean axioms:
+(`arXiv:2306.08353v3`) under standard Lean axioms:
 
 - General matrix-volatility Itô differential operator `itoDiffusionOp` and its gradient-plus-Hessian
   trace representation `itoDiffusionOp_eq_inner_gradient_add_trace_hessian`,

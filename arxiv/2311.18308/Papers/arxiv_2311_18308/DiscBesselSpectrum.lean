@@ -35,7 +35,7 @@ $W|_{r = R_0} = 0$, together with global $H^2(D_0) \cap H^\infty(D_0)$ Sobolev r
 $O(2)$ orthogonal equivariance, simplicity-to-radiality transfer, canonical `Real.besselJ 0` and
 `Real.besselJZero 1` ground-state eigenmodes, and the Picone identity proof that the ground-state
 eigenvalue is $(j_{0,1} / R_0)^2$ and its eigenspace is simple and radial, in Section 3 of
-Yongqian Han (`arXiv:2311.18308v1`).
+Yongqian Han (`arXiv:2311.18308v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Yongqian Han (`arXiv:2311.18308v1`).
 
 ## Source correspondence
 
-* Section 3 of `main.tex` (`arXiv:2311.18308v1`, lines 395–420):
+* Section 3 of `main.tex` (`arXiv:2311.18308v2`, lines 395–420):
   2D disc Dirichlet problem, countable spectrum, $O(2)$ equivariance,
   $H^2(D_0) \cap H^\infty(D_0)$ regularity and smoothness of eigenfunctions, and
   simplicity/radiality of the first eigenfunction.

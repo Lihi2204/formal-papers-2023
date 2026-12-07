@@ -1,5 +1,7 @@
 # On the Degree of Extension of Some Models Defining Non-Regular Languages (`arXiv:2309.02749`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Victor Mitrana** and **Mihaela Păun**, *"On the Degree of Extension of Some Models Defining Non-Regular Languages"* (`arXiv:2309.02749`, DOI `10.4204/EPTCS.386.3`).
 
 All **27 compiled results** (1 Proposition, 4 Lemmas, 21 Theorems, and 1 Corollary) from `main.tex` are formalized and proved unconditionally inside `namespace Papers.arxiv_2309_02749` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero megatheorems.
@@ -9,7 +11,7 @@ All **27 compiled results** (1 Proposition, 4 Lemmas, 21 Theorems, and 1 Corolla
 - **Title**: *On the Degree of Extension of Some Models Defining Non-Regular Languages*
 - **Author(s)**: Victor Mitrana, Mihaela Păun
 - **Copyright**: Copyright © 2023 Victor Mitrana, Mihaela Păun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.02749 (`arXiv:2309.02749`); DOI: https://doi.org/10.4204/EPTCS.386.3
+- **Source**: https://arxiv.org/abs/2309.02749 (`arXiv:2309.02749v1`); DOI: https://doi.org/10.4204/EPTCS.386.3
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

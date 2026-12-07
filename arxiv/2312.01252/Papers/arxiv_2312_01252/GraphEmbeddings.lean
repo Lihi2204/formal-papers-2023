@@ -9,25 +9,26 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_01252.CoordinateBounds
+public import Papers.arxiv_2312_01252.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Diam
 
+import PaperLib.Geometry.Euclidean.SteinerTree.Interiority
+import Papers.arxiv_2312_01252.CoordinateBounds
 import Mathlib.Analysis.Convex.Combination
-import Mathlib.Combinatorics.SimpleGraph.Diam
 
 /-!
 # Section 6: Progress Towards Conjecture 1.3 (Characteristic-Vector Graph Embeddings)
 
-This module formalizes Section 6 (`\label{sec: simplex is the best graph embed}`,
-`arxiv.tex:751-812`) of Fleischmann, Gamboa, Karthik C. S., Matějka, and Petr,
-*On Steiner Trees of the Regular Simplex* (`arXiv:2312.01252`), proved under standard Lean axioms:
+This module formalizes Section 6 (`arxiv.tex:751-812`) of Fleischmann, Gamboa, Karthik C. S.,
+Matějka, and Petr, *On Steiner Trees of the Regular Simplex* (`arXiv:2312.01252`), proved under
+standard Lean axioms:
 
 1. **Fullness of optimal Steiner trees of `graphEdgeTerminals G`**:
    for every finite simple graph `G` with `2 ≤ G.edgeFinset.card`, every terminal in
    `graphEdgeTerminals G` satisfies `0 ≤ ⟪u - x, w - x⟫` against all points `u, w` in
    `convexHull ℝ (graphEdgeTerminals G)`, so every optimal Steiner tree of `graphEdgeTerminals G`
    is full (`isFull_of_isOptimal_graphEdgeTerminals`).
-2. **Lemma 6.2 (`\label{lem: disjoint neighborhoods}`, `arxiv.tex:761-811`) and Lemma 6.1
-   (`\label{lem: diam 2}`, `arxiv.tex:756-758`)**:
+2. **Lemma 6.2 (`arxiv.tex:761-811`) and Lemma 6.1 (`arxiv.tex:756-758`)**:
    * **Isolated-vertex counterexample (`lem_6_1_and_6_2_counterexample_isolated_vertices`)**:
      adding an isolated vertex to `starGraph 2` (`m = 2` edges) produces a disconnected graph with
      disjoint closed neighborhoods whose embedding achieves the global minimum Steiner cost `√2`
@@ -216,9 +217,21 @@ theorem isFull_of_isOptimal_graphEdgeTerminals {V : Type*} [Fintype V] [Decidabl
 /-! ### 2. Isolated-Vertex Counterexample to Unconditional Lemmas 6.1 and 6.2 -/
 
 /-- Closed neighborhood `{v} ∪ G.neighborFinset v` of a vertex `v` in a finite simple graph `G`. -/
+@[expose]
 def closedNeighborhood {V : Type*} [Fintype V] [DecidableEq V]
     (G : _root_.SimpleGraph V) (v : V) : Finset V :=
   insert v (by classical exact G.neighborFinset v)
+
+theorem closedNeighborhood_eq_insert {V : Type*} [Fintype V] [DecidableEq V]
+    (G : _root_.SimpleGraph V) (v : V) :
+    closedNeighborhood G v = insert v (by classical exact G.neighborFinset v) :=
+  rfl
+
+theorem mem_closedNeighborhood {V : Type*} [Fintype V] [DecidableEq V]
+    {G : _root_.SimpleGraph V} {v u : V} :
+    u ∈ closedNeighborhood G v ↔ u = v ∨ G.Adj v u := by
+  classical
+  simp [closedNeighborhood, _root_.SimpleGraph.mem_neighborFinset]
 
 /-- **Counterexample to Literal Unconditional Lemmas 6.1 and 6.2 (`arxiv.tex:756-763`)**:
 when isolated vertices are permitted, adding an isolated vertex `3` to `K_{1, 2}` on `Fin 4` yields
@@ -928,8 +941,7 @@ private lemma comap_graphEdgeTerminals_props {V W : Type*}
         (graphEdgeTerminals G') (graphEdgeTerminals G) U.symm
         (fun p ↦ by rw [hP_rev, Finset.mem_image]))⟩
 
-/-- **Lemma 6.2 (Repaired Under No Isolated Vertices; `\label{lem: disjoint neighborhoods}`,
-`arxiv.tex:761-763`)**:
+/-- **Lemma 6.2 (Repaired Under No Isolated Vertices; `arxiv.tex:761-763`)**:
 let `G` be a finite simple graph without isolated vertices containing two vertices with disjoint
 closed neighborhoods. Then there exists a finite simple graph `G'` on `Fin n'` without isolated
 vertices having the same number of edges (`Nat.card G'.edgeSet = Nat.card G.edgeSet`), all closed
@@ -982,8 +994,7 @@ theorem lem_6_2_disjoint_closed_neighborhoods {V : Type*} [Fintype V] [Decidable
     hfin (Fintype.card V) (G.comap e₀.symm) (he₀_iso hno_iso) (he₀_disj.mpr hdisj)
   exact ⟨n', G', hG'_iso, hG'_card.trans he₀_card, hG'_nd, hG'_lt.trans_le he₀_cost.le⟩
 
-/-- **Lemma 6.1 (Repaired Under No Isolated Vertices; `\label{lem: diam 2}`,
-`arxiv.tex:756-758`)**:
+/-- **Lemma 6.1 (Repaired Under No Isolated Vertices; `arxiv.tex:756-758`)**:
 for any finite simple graph `G` without isolated vertices having `1 ≤ G.edgeFinset.card`, if `G`
 minimizes `infSteinerCost (graphEdgeTerminals G)` among all finite simple graphs without isolated
 vertices with the same number of edges, then `G` is connected, every pair of vertices lies at

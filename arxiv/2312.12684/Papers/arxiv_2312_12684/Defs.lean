@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. W. Nijhoff, D. J. Zhang, "On the
    Lagrangian multiform structure of the extended lattice Boussinesq system", arXiv:2312.12684
-   (v1), https://arxiv.org/abs/2312.12684v1, DOI: https://doi.org/10.46298/ocnmp.12759. Original
+   (v3), https://arxiv.org/abs/2312.12684v3, DOI: https://doi.org/10.46298/ocnmp.12759. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for the Extended Lattice Boussinesq Multiform System
 
 This module defines the algebraic and variational objects of Nijhoff and Zhang
-(`arXiv:2312.12684v1`) on canonical `PaperLib.Dynamics.DifferenceForm` carriers in Lean with
+(`arXiv:2312.12684v3`) on canonical `PaperLib.Dynamics.DifferenceForm` carriers in Lean with
 standard axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ standard axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12684v1`):
+Corresponds to `main.tex` (`arXiv:2312.12684v3`):
 - Section 1 (`\label{eq:extBSQ}`, `\label{eq:extBSQa}`--`\label{eq:extBSQc}`).
 - Section 2 (`\label{eq:LBSQLagr}`--`\label{eq:fullBSQ}`).
 - Section 3 (`\label{eq:LBSQmulti}`--`\label{eq:boxL}`, and the non-potential

@@ -1,5 +1,7 @@
 # Formalization of *The lifespan of classical solutions of one dimensional wave equations with semilinear terms of the spatial derivative* (`arXiv:2306.07070v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following minor typographical discrepancies appear in the compiled LaTeX source `main.tex` (`arXiv:2306.07070v1`); all main theorems (Theorem 2.1, Theorem 2.2, Proposition 2.1, Proposition 3.1, and equation (1.2)) hold as stated.

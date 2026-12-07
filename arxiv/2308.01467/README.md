@@ -1,5 +1,7 @@
 # EDMD for Expanding Circle Maps and Their Complex Perturbations (`arXiv:2308.01467`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following four statement discrepancies in the compiled TeX source (`mistwon_final.tex`, `arXiv:2308.01467`) are documented with compiling counterexamples in [`Errata.lean`](Papers/arxiv_2308_01467/Errata.lean) and sharp amended statements in the corresponding modules. (In addition, in Theorem 2.11, the printed eigenvalue rate $(r_1/r_2)^{n/(2p)}$ at line 875 and eigenvector rate $(r_1/r_2)^{n/2}$ at line 881 are typographical inversions of the decaying bases $(r_2/r_1)^{n/(2p)}$ and $(r_2/r_1)^{n/2}$; since $0 < r_2/r_1 < 1 < r_1/r_2$, the sharp bounds $(r_2/r_1)^{n/(2p)}$ and $(r_2/r_1)^{n/2}$ proved in [`SpectralConvergence.lean`](Papers/arxiv_2308_01467/SpectralConvergence.lean) are stronger than and imply the printed bounds.)
@@ -40,7 +42,7 @@ The following four statement discrepancies in the compiled TeX source (`mistwon_
 - **Title**: *EDMD for expanding circle maps and their complex perturbations*
 - **Author(s)**: Oscar F. Bandtlow, Wolfram Just, Julia Slipantschuk
 - **Copyright**: Copyright © 2024 Oscar F. Bandtlow, Wolfram Just, Julia Slipantschuk (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.01467 (`arXiv:2308.01467`); DOI: https://doi.org/10.1016/j.acha.2024.101690; Applied and Computational Harmonic Analysis
+- **Source**: https://arxiv.org/abs/2308.01467 (`arXiv:2308.01467v1`); DOI: https://doi.org/10.1016/j.acha.2024.101690; Applied and Computational Harmonic Analysis
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

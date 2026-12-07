@@ -1,9 +1,11 @@
 # New Revival Phenomena for Bidirectional Dispersive Hyperbolic Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 **George Farmakis, Jing Kang, Peter J. Olver, Changzheng Qu, and Zihan Yin**,
 *New Revival Phenomena for Bidirectional Dispersive Hyperbolic Equations*,
-`arXiv:2309.14890` ([https://arxiv.org/abs/2309.14890](https://arxiv.org/abs/2309.14890)),
+`arXiv:2309.14890v2` ([https://arxiv.org/abs/2309.14890](https://arxiv.org/abs/2309.14890)),
 *Journal of Nonlinear Science* **35**, 43 (2025),
 DOI: [`10.1007/s00332-025-10136-9`](https://doi.org/10.1007/s00332-025-10136-9).
 

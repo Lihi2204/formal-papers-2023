@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giacomo Albi, Federica Ferrarese, Claudia
-   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v1),
-   https://arxiv.org/abs/2306.09199v1. Original paper copyright (c) 2023 the author(s), licensed
+   Totzeck, "Kinetic based optimization enhanced by genetic dynamics", arXiv:2306.09199 (v2),
+   https://arxiv.org/abs/2306.09199v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Gaussian Boltzmann Limit, Weak-to-Strong PDE Bridge, and KBO-to-CBO Limit
 Section 3 (`\ref{eq:boltz_lin}`–`\ref{eq:boltz_strong_lead_foll}`) and Figure 1 Arrow 2
-(`KBO → Mean field CBO` as `ε → 0⁺`) of Albi–Ferrarese–Totzeck (`arXiv:2306.09199v1`).
+(`KBO → Mean field CBO` as `ε → 0⁺`) of Albi–Ferrarese–Totzeck (`arXiv:2306.09199v2`).
 -/
 
 @[expose] public section

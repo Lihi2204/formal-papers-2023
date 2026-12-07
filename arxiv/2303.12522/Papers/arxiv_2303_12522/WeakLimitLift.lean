@@ -32,7 +32,7 @@ norm bounds, initial traces, `u(t) ∈ H¹₀(a, b)`, and a.e. equality with the
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.4 (`\label{weakex}`), Gelfand-triple continuity and initial
+  * Section 4.2, proof of Theorem 4.4 (Eq. (26)), Gelfand-triple continuity and initial
     trace verification.
 
 -/

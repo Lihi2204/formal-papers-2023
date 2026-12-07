@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Kronqvist, Boda Li, Jan Rolfes, "A
    mixed-integer approximation of robust optimization problems with mixed-integer adjustments",
-   arXiv:2302.13962, https://arxiv.org/abs/2302.13962v1, DOI:
+   arXiv:2302.13962, https://arxiv.org/abs/2302.13962v2, DOI:
    https://doi.org/10.1007/s11081-023-09843-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2302_13962.PowerSystemsWitnesses
 Umbrella module for Section 3 (`powersystems_theory.tex`) and Section 4.1
 (`computational_results.tex`) of Jan Kronqvist, Boda Li, and Jan Rolfes, *"A mixed-integer
 approximation of robust optimization problems with mixed-integer adjustments"*
-(`arXiv:2302.13962v1`), re-exporting the power-system model, third-level LP duality, Lemma 1
+(`arXiv:2302.13962v2`), re-exporting the power-system model, third-level LP duality, Lemma 1
 (`lemma_betabounds_powerflow`), concrete matrix representations, Section 2 bridges, and
 exactness/counterexample/5-bus witnesses, and establishing Corollary 1
 (`Cor: linear_single_level_approximation`), Corollary 2 (`Cor: single_level_MIP`), and the joint

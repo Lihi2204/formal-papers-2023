@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Section 2 Preliminaries for Inexact Proximal Methods on Weakly Convex Functions
 
-Formalization of Section 2 (`main.tex:194-446`) of `arXiv:2307.15596v1` ("Inexact Proximal
+Formalization of Section 2 (`main.tex:194-446`) of `arXiv:2307.15596v2` ("Inexact Proximal
 Methods for Weakly Convex Functions" by Pham Duy Khanh, Boris S. Mordukhovich, Vo Thanh Phat,
 and Dat Ba Tran):
 

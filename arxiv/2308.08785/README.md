@@ -1,5 +1,7 @@
 # A Feasibility-Preserved Quantum Approximate Solver for the Capacitated Vehicle Routing Problem (`arXiv:2308.08785`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical theory, algorithms, reversible quantum circuits, mixers, and resource bounds in:
 
 * Ningyi Xie, Xinwei Lee, Dongsheng Cai, Yoshiyuki Saito, Nobuyoshi Asai, and Hoong Chuin Lau, *A Feasibility-Preserved Quantum Approximate Solver for the Capacitated Vehicle Routing Problem*, `arXiv:2308.08785` (2023).
@@ -11,7 +13,7 @@ All definitions and theorems live in `namespace Papers.arxiv_2308_08785`, are re
 - **Title**: *A Feasibility-Preserved Quantum Approximate Solver for the Capacitated Vehicle Routing Problem*
 - **Author(s)**: Ningyi Xie, Xinwei Lee, Dongsheng Cai, Yoshiyuki Saito, Nobuyoshi Asai, Hoong Chuin Lau
 - **Copyright**: Copyright © 2023 Ningyi Xie, Xinwei Lee, Dongsheng Cai, Yoshiyuki Saito, Nobuyoshi Asai, Hoong Chuin Lau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.08785 (`arXiv:2308.08785`)
+- **Source**: https://arxiv.org/abs/2308.08785 (`arXiv:2308.08785v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -16,33 +16,33 @@ public import Papers.arxiv_2311_05248.CutPosterior
 # Random Walk States, Null State, Mutual Connectivity, and Step 1 Moves
 
 This module formalizes the state carrier `CutWalkPoint` (`(G_M, S, \mathcal{D})`), the null
-Bayesian state (`main.tex:427-429`), Lemma `\label{decisionmutuallyconnected}` (`main.tex:394-396`),
-and Definition 6 Step 1 parameter-decision perturbations (`\label{randomwalk}`, `main.tex:354-366`)
+Bayesian state (`main.tex:427-429`), Lemma 2 (`main.tex:394-396`),
+and Definition 6 Step 1 parameter-decision perturbations (`main.tex:354-366`)
 of Tianjin Li, *A General Space of Belief Updates for Model Misspecification in Bayesian Networks*
-(`arXiv:2311.05248v1`). Step 2 (module merging and splitting) and Proposition
-`\label{decisionwelldefined}` are formalized in `Papers.«arxiv-2311.05248».RandomWalk`.
+(`arXiv:2311.05248v1`). Step 2 (module merging and splitting) and Proposition 5
+are formalized in `Papers.arxiv_2311_05248.RandomWalk`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».CutWalkPoint`, `Papers.«arxiv-2311.05248».nullWalkPoint`:
+- `Papers.arxiv_2311_05248.CutWalkPoint`, `Papers.arxiv_2311_05248.nullWalkPoint`:
   state representation for the Appendix A walk and the 1-module Bayesian reference state.
-- `Papers.«arxiv-2311.05248».undirectedModuleGraph_isClique_moduleSetOfParam`,
-  `Papers.«arxiv-2311.05248».decisionmutuallyconnected`:
-  Lemma `\label{decisionmutuallyconnected}` (`main.tex:394-396`).
-- `Papers.«arxiv-2311.05248».step1a1MoveToT`, `Papers.«arxiv-2311.05248».step1a1Rewire`,
-  `Papers.«arxiv-2311.05248».step1a2MoveToC`, `Papers.«arxiv-2311.05248».step1bChangeKeepIdx`:
+- `Papers.arxiv_2311_05248.undirectedModuleGraph_isClique_moduleSetOfParam`,
+  `Papers.arxiv_2311_05248.decisionmutuallyconnected`:
+  Lemma 2 (`main.tex:394-396`).
+- `Papers.arxiv_2311_05248.step1a1MoveToT`, `Papers.arxiv_2311_05248.step1a1Rewire`,
+  `Papers.arxiv_2311_05248.step1a2MoveToC`, `Papers.arxiv_2311_05248.step1bChangeKeepIdx`:
   Step 1 moves on `ParamDecision` and `CutWalkPoint`.
-- `Papers.«arxiv-2311.05248».step1a2_literal_counterexample_zero`,
-  `Papers.«arxiv-2311.05248».step1a2_literal_counterexample_keepIdx`:
+- `Papers.arxiv_2311_05248.step1a2_literal_counterexample_zero`,
+  `Papers.arxiv_2311_05248.step1a2_literal_counterexample_keepIdx`:
   counterexamples showing why Step 1(a)(ii) (`main.tex:363`) requires `i ≠ 0` and
   `i ≠ d.keepIdx`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Definition 6 Step 1 (`\label{randomwalk}`, `main.tex:354-366`):
+  - Definition 6 Step 1 (`main.tex:354-366`):
     `step1a1MoveToT`, `step1a1Rewire`, `step1a2MoveToC`, `step1bChangeKeepIdx`
-  - Lemma (`\label{decisionmutuallyconnected}`, `main.tex:394-396`):
+  - Lemma 2 (`main.tex:394-396`):
     `undirectedModuleGraph_isClique_moduleSetOfParam`, `decisionmutuallyconnected`
   - Appendix B null state (`main.tex:427-429`): `nullWalkPoint`, `tildeCutPosterior_nullWalkPoint`
 
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2311_05248
 
 section WalkPointAndNullState
 
-/-- A point `(P, G_M, S, \mathcal{D})` in the Appendix A random walk (`\label{randomwalk}`,
+/-- A point `(P, G_M, S, \mathcal{D})` in the Appendix A random walk (Definition 6,
 `main.tex:340-352`), bundling a partition `P` of `X`, a directed module graph `G_M`, a compatible
 topological ordering `S`, and a decision set `\mathcal{D}`. -/
 structure CutWalkPoint {V : Type*} [Fintype V] [DecidableEq V]
@@ -161,9 +161,25 @@ noncomputable def nullWalkPoint {V : Type*} [Fintype V] [DecidableEq V]
     (nullWalkPoint D hX).partition = Finpartition.indiscrete hX.ne_empty := by rfl
 
 /-- On `nullWalkPoint D hX`, if `isolatedParams = ∅`, then `tildeCutPosteriorDensity` recovers
-the exact normalized Bayesian posterior (`main.tex:427`). -/
+the exact normalized Bayesian posterior density (`main.tex:427`). -/
 theorem tildeCutPosterior_nullWalkPoint {V : Type*} [Fintype V] [DecidableEq V]
-    {α : V → Type*} [∀ v, Fintype (α v)]
+    {α : V → Type*} [∀ v, MeasurableSpace (α v)] (μ : ∀ v, MeasureTheory.Measure (α v))
+    {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
+    {X : Finset V} (hX : X.Nonempty)
+    (hisol : isolatedParams D X (Finpartition.indiscrete hX.ne_empty) = ∅)
+    (tildePrior : ∀ v : V, α v → ℝ) (xData θMain : ∀ v, α v)
+    (hmarg : bayesianDataMarginalDensity D μ K X xData ≠ 0) :
+    let s := nullWalkPoint D hX
+    let z : ∀ v, α v := fun v ↦ if v ∈ X then xData v else θMain v
+    tildeCutPosteriorDensity D μ K X s.partition s.ordering s.decisionSet tildePrior xData
+        θMain =
+      bayesianJointDensity D K z / bayesianDataMarginalDensity D μ K X xData :=
+  tildeCutPosterior_indiscrete_eq_bayesian μ hX.ne_empty hisol _ _ tildePrior xData θMain hmarg
+
+/-- Discrete counting-measure specialization of `tildeCutPosterior_nullWalkPoint`. -/
+theorem tildeCutPosterior_nullWalkPoint_discrete {V : Type*} [Fintype V] [DecidableEq V]
+    {α : V → Type*} [∀ v, Fintype (α v)] [∀ v, MeasurableSpace (α v)]
+    [∀ v, MeasurableSingletonClass (α v)]
     {D : Digraph V} {K : ∀ v : V, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ}
     {X : Finset V} (hX : X.Nonempty)
     (hisol : isolatedParams D X (Finpartition.indiscrete hX.ne_empty) = ∅)
@@ -172,11 +188,13 @@ theorem tildeCutPosterior_nullWalkPoint {V : Type*} [Fintype V] [DecidableEq V]
       (X : Set V) (fun v ↦ if v ∈ X then xData v else θMain v) ≠ 0) :
     let s := nullWalkPoint D hX
     let z : ∀ v, α v := fun v ↦ if v ∈ X then xData v else θMain v
-    tildeCutPosteriorDensity D K X s.partition s.ordering s.decisionSet tildePrior xData θMain =
+    tildeCutPosteriorDensity D (fun _ ↦ MeasureTheory.Measure.count) K X s.partition
+        s.ordering s.decisionSet tildePrior xData θMain =
       ProbabilityTheory.bayesianJointDist D K z /
         ProbabilityTheory.cylinderMarginal (ProbabilityTheory.bayesianJointDist D K)
           (X : Set V) z :=
-  tildeCutPosterior_indiscrete_eq_bayesian hX.ne_empty hisol _ _ tildePrior xData θMain hmarg
+  tildeCutPosterior_indiscrete_eq_bayesian_discrete hX.ne_empty hisol _ _ tildePrior xData θMain
+    hmarg
 
 end WalkPointAndNullState
 
@@ -195,7 +213,7 @@ theorem undirectedModuleGraph_isClique_moduleSetOfParam (D : Digraph V) (X : Fin
     ⟨θ, mem_moduleSetOfParam_iff.mp (Finset.mem_coe.mp hA),
       mem_moduleSetOfParam_iff.mp (Finset.mem_coe.mp hB)⟩⟩
 
-/-- **Lemma (`\label{decisionmutuallyconnected}`, `main.tex:394-396`)**: for any directed module
+/-- **Lemma 2 (`main.tex:394-396`)**: for any directed module
 graph `G_M` with topological ordering `S` and any parameter `θ`, distinct modules `A, B` containing
 `θ` are adjacent in `G_M`, directed from smaller to larger position under `S`. -/
 theorem decisionmutuallyconnected {D : Digraph V} {X : Finset V} {P : Finpartition X}

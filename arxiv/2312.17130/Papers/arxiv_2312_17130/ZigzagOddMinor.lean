@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Raphael Steiner, "Hadwiger’s conjecture and
-   topological bounds", arXiv:2312.17130 (v1), https://arxiv.org/abs/2312.17130, DOI:
+   topological bounds", arXiv:2312.17130 (v2), https://arxiv.org/abs/2312.17130, DOI:
    https://doi.org/10.1016/j.ejc.2024.104033. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the main zig-zag odd-minor theorem and the affirmative solution to the
 Simonyi–Zsbán problem from Sections 1 and 2 of Raphael Steiner, *"Hadwiger's conjecture and
-topological bounds"* (`arXiv:2312.17130v1`):
+topological bounds"* (`arXiv:2312.17130v2`):
 
 1. **Odd clique minors from the zig-zag number (`hasOddCliqueMinor_of_le_zigZagNumber`)**: for
    every positive integer `1 ≤ t`, every finite simple graph `G` with `(t : ℕ∞) ≤ zigZagNumber G`

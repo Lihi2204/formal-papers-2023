@@ -1,11 +1,13 @@
 # Formalization of *Representation and Simulation of Multivariate Dickman Distributions and Vervaat Perpetuities* (`arXiv:2305.18634`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Representation and Simulation of Multivariate Dickman Distributions and Vervaat Perpetuities*
 - **Author(s)**: Michael Grabchak, Xingnan Zhang
 - **Copyright**: Copyright © 2023 Michael Grabchak, Xingnan Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.18634 (`arXiv:2305.18634`); arXiv math.PR
+- **Source**: https://arxiv.org/abs/2305.18634 (`arXiv:2305.18634v1`); arXiv math.PR
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -33,7 +33,7 @@ homogeneous power-trace functional (Corollary 3.1) together with counterexamples
 $A^p$ typo, the reflection symmetry $(p, L) \mapsto (2 - p, -L)$ (Lemma 3.2), and the operator
 concavity of $A \mapsto (K + H^* A^p H)^s$ for $-1 \le p, s \le 0$ (Proposition 3.3) in Section 3
 (`lines 350–466` and `578–580`) of Frank Hansen, *Geometric properties for a class of deformed
-trace functions* (`arXiv:2307.13097v1`, `main.tex`), proved under
+trace functions* (`arXiv:2307.13097v5`, `main.tex`), proved under
 standard Lean axioms over an `RCLike` field `𝕜`.
 
 ## Main declarations
@@ -77,7 +77,7 @@ standard Lean axioms over an `RCLike` field `𝕜`.
 
 ## Formalization Notes
 
-- In Corollary 3.1 (`lines 351–354` of `main.tex`, `arXiv:2307.13097v1`), the exponent in
+- In Corollary 3.1 (`lines 351–354` of `main.tex`, `arXiv:2307.13097v5`), the exponent in
   $A \mapsto \mathrm{tr}(H^* A^p H)^{q/(p-1)}$ is a typographical slip for $A^{p-1}$ (as shown in
   Eq. (3) on `line 345` and `line 410`). `not_concaveOn_psiTraceFun_two_one_fin_two` (at $p = 2$,
   $q = 1$) and `not_convexOn_psiTraceFun_half_neg_half_fin_two` (at $p = 1/2$, $q = -1/2$) exhibit

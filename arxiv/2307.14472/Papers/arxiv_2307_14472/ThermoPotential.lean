@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Thermodynamic Potential `φ(β, r)`, Continuity of `r_c`, and Radial Regularity
 
 Formalizes the thermodynamic potential `thermoPotential β r` (`φ(β, r)`) of *R\'enyi Entropy of
-Zeta-Urns* (`arXiv:2307.14472v1`), its variational representation, monotonicity, and
+Zeta-Urns* (`arXiv:2307.14472v3`), its variational representation, monotonicity, and
 convexity/concavity, continuity of the critical inverse-density curve `critR` on `ℝ`, and radial
 regularity across both the condensed and fluid phases:
 
@@ -56,7 +56,7 @@ regularity across both the condensed and fluid phases:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eq. `(\ref{h0})` (`L247`), Eqs. `(\ref{pr1})`--`(\ref{phi_cond})` (`L284-L308`):
     `thermoPotential`, `thermoPotential_zero_beta`, `thermoPotential_eq_sub_div_deriv`.
   - Appendix (`L564-L600`, `L703-L706`): `hasDerivAt_thermoPotential_r`,

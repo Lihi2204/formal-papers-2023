@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,11 +17,11 @@ public import Papers.arxiv_2301_07467.SpectralAndConcluding
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Proof of the Main Crux Lower Bound on Hamiltonian Subsets (`arXiv:2301.07467v2`)
+# Proof of the Main Crux Lower Bound on Hamiltonian Subsets (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the main theorem (`\label{main:1}`, Section 1 and
 Section 4) of Stijn Cambie, Jun Gao, and Hong Liu, *Many Hamiltonian subsets in large graphs with
-given density* (`arXiv:2301.07467v2`), together with intended-domain joint non-vacuity benchmarks:
+given density* (`arXiv:2301.07467v1`), together with intended-domain joint non-vacuity benchmarks:
 
 1. **Strategy 1 — Greedy heavy-vertex extraction in induced complements (`strategy1_dichotomy`)**:
    iteratively extracts heavy vertices from `G.induce Sᶜ` while `#E(G - S) ≥ (1 / 4) * #E(G)`,
@@ -55,7 +55,7 @@ given density* (`arXiv:2301.07467v2`), together with intended-domain joint non-v
 
 ## Source correspondence
 
-- Section 1 & Section 4 (`main.tex`, `arXiv:2301.07467v2`, lines 107–110, 646–753, `\label{main:1}`,
+- Section 1 & Section 4 (`main.tex`, `arXiv:2301.07467v1`, lines 107–110, 646–753, `\label{main:1}`,
   `\label{sec:mainthr}`): `exists_constants_hamiltonianSubsetCount_crux_bound`.
 -/
 

@@ -38,7 +38,7 @@ and the sharp repair and counterexample (under standard Lean axioms) for Theorem
   $\mathcal{I}_{Fin}$-convergent $(t_n)$ and $\mathcal{I}$-supported $(s_n)$ (Theorem 1).
 - `IStarTendsto.tendsto_toFilter`, `exists_tendsto_partitionIdeal_not_iStarTendsto`:
   $\mathcal{I}^*$-convergence implies $\mathcal{I}$-convergence, with counterexample to the
-  converse (Theorem 2 and Example 2).
+  converse (Theorem 2 and Example 3).
 - `IStarTendsto.mono`, `exists_iStarTendsto_evenExtensionIdeal_not_cofinal`: monotonicity in the
   ideal $\mathcal{I} \subseteq \mathcal{J}$ and failure of the converse (Theorem 3 and Remark).
 - `iStarTendsto_cofinal_iff_tendsto_toFilter`, `IsIOpen.isIStarOpen`,
@@ -77,9 +77,9 @@ and the sharp repair and counterexample (under standard Lean axioms) for Theorem
 
 - `main.tex`:
   - `main.tex:179-200` (Theorem 1): `iStarTendsto_iff_exists_add_cofinite_support`.
-  - `main.tex:205-226` (Theorem 2 / `\label{theorem 1}` & Example 2):
+  - `main.tex:205-226` (Theorem 2 & Example 3):
     `IStarTendsto.tendsto_toFilter`, `exists_tendsto_partitionIdeal_not_iStarTendsto`.
-  - `main.tex:227-237` (Theorem 3 / `\label{theorem 2}` & Remark):
+  - `main.tex:227-237` (Theorem 3 & Remark):
     `IStarTendsto.mono`, `exists_iStarTendsto_evenExtensionIdeal_not_cofinal`.
   - `main.tex:250-281` (Remark, Theorems 4–5, Corollary 1):
     `iStarClosure_empty`, `subset_iStarClosure`, `iStarTendsto_cofinal_iff_tendsto_toFilter`,
@@ -118,7 +118,7 @@ and the sharp repair and counterexample (under standard Lean axioms) for Theorem
   `iStarTendsto_iff_forall_isIStarOpen_iStarEventually_of_finite`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -296,7 +296,7 @@ theorem IStarTendsto.tendsto_toFilter {X : Type*} [TopologicalSpace X] {I : Orde
   exact I.lower hsub (I.sup_mem ((Order.Ideal.mem_toFilter_iff).mp hM)
     (finite_mem_of_isDAdmissible hI (Set.finite_Iic N)))
 
-/-- **Example 2** (`main.tex:214-226`): For the partition ideal `partitionIdeal Δ` associated to
+/-- **Example 3** (`main.tex:214-226`): For the partition ideal `partitionIdeal Δ` associated to
 $\Delta_i = \{n \in \mathbb{N} : n.\mathrm{unpair}.1 = i\}$, the sequence
 $y_n = \frac{1}{n.\mathrm{unpair}.1 + 1}$ in $\mathbb{R}$ is $\mathcal{I}$-convergent to $0$
 but not $\mathcal{I}^*$-convergent to $0$. -/

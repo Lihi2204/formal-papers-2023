@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethungshan Shitiri, Ho-Shin Cho, "An
    $M$-ary Concentration Shift Keying with Common Detection Thresholds For Multitransmitter
-   Molecular Communication", arXiv:2310.13991 (v1), https://arxiv.org/abs/2310.13991v1, DOI:
+   Molecular Communication", arXiv:2310.13991 (v2), https://arxiv.org/abs/2310.13991v2, DOI:
    https://doi.org/10.1109/JIOT.2024.3359999. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Probability.Moments.Variance
 
 This module formalizes the received signal model, inter-symbol interference (ISI), Binomial
 molecule-counting moments, and Binomial-to-Gaussian noise approximation of Shitiri and Cho
-(`arXiv:2310.13991v1`, Sections III-B, III-C, and III-D) under standard Lean axioms.
+(`arXiv:2310.13991v2`, Sections III-B, III-C, and III-D) under standard Lean axioms.
 
 Given equiprobable $M$-ary release concentrations $Q_0, \ldots, Q_{M-1}$ modeled by the uniform
 discrete law `ProbabilityTheory.uniformOn (Finset.range M : Set ℕ)` and an independent

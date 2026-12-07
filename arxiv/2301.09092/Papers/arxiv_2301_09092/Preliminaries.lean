@@ -50,10 +50,10 @@ proximity-cluster, and topological-coarse foundations are imported from
 
 ## Source correspondence
 
-- `main.tex`, `\label{s1}` (§2.1, lines 58–88):
+- `main.tex`, Section 2.1 (§2.1, lines 58–88):
   - Join $\mathcal{A} \vee \mathcal{B}$ and corefinement $\mathcal{B} \ll \mathcal{A}$ (59–61):
     `familyJoin`, `Corefines`.
-  - `\label{near}` (62–70) and Herrlich nearness (307): `IsNearness`, `Nearness`,
+  - Definition 2.1 (62–70) and Herrlich nearness (307): `IsNearness`, `Nearness`,
     `nearnessClosure`, `isCechClosureOp_nearnessClosure`, `nearnessTopology`,
     `IsHerrlichNearness`, `r0Space_nearnessTopology_of_isHerrlichNearness`,
     `exists_isNearness_not_r0Space_nearnessTopology`.
@@ -61,14 +61,14 @@ proximity-cluster, and topological-coarse foundations are imported from
     `emptyRel_satisfies_literal_proximity_axioms_and_closure_univ_eq_empty`,
     `IsProximityCluster`, `IsSeparatedProximity`, `pointCluster`,
     `ultrafilterProximityCluster`.
-- `main.tex`, `\label{s1}` (§2.2, lines 89–117):
-  - `\label{defcoarse}` (89–102): `CoarseSpace`.
-  - `\label{tt}` (103–107): `IsTopologicallyControlled`,
+- `main.tex`, Section 2.2 (§2.2, lines 89–117):
+  - Definition 2.4 (89–102): `CoarseSpace`.
+  - Example 2.6 (103–107): `IsTopologicallyControlled`,
     `isTopologicallyControlled_iff_closure_subset`, `topologicalCoarseSpace`.
   - Compatible and proper coarse structures (108): `IsCompatibleCoarse`,
     `locallyCompactSpace_of_isProperCoarseSpace`,
     `isProperCoarseSpace_iff_compatible_and_relCompact`.
-  - `\label{hig}` (111–117, Roe Proposition 2.39): `higsonUnit_isHausdorffCompactification`,
+  - Proposition 2.7 (111–117, Roe Proposition 2.39): `higsonUnit_isHausdorffCompactification`,
     `le_topologicalCoarseSpace_higsonUnit`,
     `existsUnique_continuous_higsonCompactification_lift`.
 -/

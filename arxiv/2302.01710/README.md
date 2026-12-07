@@ -1,5 +1,7 @@
 # Geometric Programming Problems with Triangular and Trapezoidal Two-Fold Uncertainty Distributions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Tapas Mondal, Akshay Kumar Ojha, and Sabyasachi Pani**, *Geometric Programming Problems with Triangular and Trapezoidal Two-fold Uncertainty Distributions* (`arXiv:2302.01710v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

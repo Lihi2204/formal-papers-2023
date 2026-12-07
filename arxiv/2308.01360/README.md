@@ -1,5 +1,7 @@
 # On Second-Order Cone Functions (`arXiv:2308.01360`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Shafiu Jibrin and James W. Swift,
 *On Second-Order Cone Functions* (`arXiv:2308.01360`, source in
 `socf.tex`).
@@ -86,7 +88,7 @@ All references below are to the compiled LaTeX source
 - **Title**: *On Second-Order Cone Functions*
 - **Authors**: Shafiu Jibrin, James W. Swift
 - **Copyright**: Copyright © 2023 Shafiu Jibrin and James W. Swift (retained by the authors under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2308.01360](https://arxiv.org/abs/2308.01360) (`arXiv:2308.01360`)
+- **Source**: [https://arxiv.org/abs/2308.01360](https://arxiv.org/abs/2308.01360) (`arXiv:2308.01360v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))

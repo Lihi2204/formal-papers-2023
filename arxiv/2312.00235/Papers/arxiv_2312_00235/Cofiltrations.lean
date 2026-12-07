@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,8 +22,8 @@ import Mathlib.Topology.Compactness.Compact
 
 This module formalizes Sections 4.1–4.2 (`\label{sect:cofil-st}`, lines 582–815) and Theorem 1.2
 (lines 128–131) of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in
-multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>). (Section 4.3 is formalized in
+multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>). (Section 4.3 is formalized in
 `Papers.arxiv_2312_00235.SpanningTreeFunctoriality`.)
 
 ## Main declarations
@@ -68,7 +68,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`,
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Sections 1.5 & 4.1–4.2):
+* `arXiv:2312.00235v2` (`stp.tex`, Sections 1.5 & 4.1–4.2):
   - Theorem 1.2 (`\label{thm:intro-main}`, lines 128–131):
     `not_exists_filtration_and_cofiltration_counterexample3x3` (refutes literal filtration claim),
     `exists_cofiltrationOfSpanningTrees_general` (arbitrary complexes),
@@ -89,7 +89,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`,
 ## Formalization Notes
 
 * **Filtration vs. cofiltration and omitted finiteness hypothesis in Theorem 1.2
-  (`\label{thm:intro-main}`, lines 128–131 of `stp.tex`, `arXiv:2312.00235v1`)**: Theorem 1.2
+  (`\label{thm:intro-main}`, lines 128–131 of `stp.tex`, `arXiv:2312.00235v2`)**: Theorem 1.2
   literally asserts a `Q`-indexed *filtration* `T = (T^q)_q` of spanning trees satisfying
   `X^q \ T^q ⊆ X^{q'} \ T^{q'}` and states no finiteness assumption on `X^q`. Requiring `T` to be
   a filtration fails on `counterexampleFiltration3x3`

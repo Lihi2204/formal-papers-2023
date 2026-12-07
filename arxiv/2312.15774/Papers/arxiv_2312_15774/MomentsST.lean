@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ This module establishes the coupled cavity recursions for the disorder-only basi
 `(T, S)`, derives their asymptotic variances and covariance (`A_0^2`, `B_0^2`, repaired `C_0`),
 proves positive semidefiniteness of the limiting `2 × 2` covariance matrix `sigma0Matrix`, and
 establishes Gaussian moment matching for all joint monomials `T^a S^b` in Section 4.3 of
-Sheng–Wu (`arXiv:2312.15774v1`).
+Sheng–Wu (`arXiv:2312.15774v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Sheng–Wu (`arXiv:2312.15774v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2312.15774v1`): Section 4.3
+- `main.tex` (`arXiv:2312.15774v2`): Section 4.3
   (`\label{lem: relation ST}`, `\label{thm: var ST}`, `\label{thm: ST moments}`).
 -/
 

@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Three-Dimensional Symmetric Leibniz Critical Points (Table I)
 
 Formalization of Section 5.2 (Table I, `main.tex`, lines 778--855) of Zhiqi Chen, Saiyu Wang, and
-Hui Zhang, *The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved in
+Hui Zhang, *The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved in
 Lean with standard Lean axioms.
 
 ## Main declarations

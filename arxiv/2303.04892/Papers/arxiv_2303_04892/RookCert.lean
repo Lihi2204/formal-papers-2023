@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alan Edelman, John Urschel, "Some New
-   Results on the Maximum Growth Factor in Gaussian Elimination", arXiv:2303.04892 (v1),
+   Results on the Maximum Growth Factor in Gaussian Elimination", arXiv:2303.04892 (v4),
    https://arxiv.org/abs/2303.04892, DOI: https://doi.org/10.1137/23m1571903. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

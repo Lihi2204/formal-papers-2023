@@ -27,12 +27,11 @@ import Mathlib.Probability.Independence.Basic
 Foundational random-matrix resolvent bridges and analytic estimates for Section 4 of
 `arXiv:2312.02805v1`, proved under standard Lean axioms:
 
-1. **Weak convergence in probability via resolvent transforms** (`Lemma 4.3`,
-   `\label{stieltjesconvergencefact}`):
+1. **Weak convergence in probability via resolvent transforms** (`Section 4.1 Lemma 1.3`):
    `tendstoInProb_probabilityMeasure_iff_tendstoInProb_resolventTransform` and
    `tendstoSpectralDistributionInProb_iff_resolventTransform_inProb`.
 2. **Empirical resolvent functionals and canonical Bernoulli law transfer**
-   (`Eqs. (2.12), (4.6)–(4.8)`): `empiricalDegree`, `resolventFunctionalG`,
+   (`Eqs. (2.11)–(2.12), (4.4)–(4.6)`): `empiricalDegree`, `resolventFunctionalG`,
    `weightedResolventFunctional`, `weightedResolventElem`, `constResolventElem`, and canonical
    Bernoulli expectation transfer `integral_eq_canonicalBernoulli`.
 3. **Exponential, quadratic-form, and Bessel–Khorunzhy integral bounds**: left-half-plane
@@ -53,9 +52,8 @@ Foundational random-matrix resolvent bridges and analytic estimates for Section 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.2 (`\label{pap1-eq:G_Ndefn}`) and Section 4.1 (`\label{stieltjesconvergencefact}`,
-  `\label{eq:derivativeST}`, `\label{eq:defd_j}`, `\label{def:g_N}`): Lemma 1.3, empirical degree
-  and resolvent functionals, and derivative identity at `u = 0`.
+* Section 2.2 (Eq. `(2.11)`) and Section 4.1 (Lemma 1.3, Eqs. `(4.4)`–`(4.6)`):
+  Lemma 1.3, empirical degree and resolvent functionals, and derivative identity at `u = 0`.
 -/
 
 public section
@@ -67,7 +65,7 @@ open scoped BoundedContinuousFunction ComplexConjugate ENNReal NNReal Real
 
 namespace Papers.arxiv_2312_02805
 
-/-! ### Section 1: Weak convergence in probability via resolvent transforms (Lemma 4.3) -/
+/-! ### Section 1: Weak convergence via resolvent transforms (Section 4.1 Lemma 1.3) -/
 
 private lemma exists_finset_resolventTransform_lt_imp_mem_nhds
     {μ : ProbabilityMeasure ℝ} {U : Set (ProbabilityMeasure ℝ)} (hU : U ∈ 𝓝 μ) :

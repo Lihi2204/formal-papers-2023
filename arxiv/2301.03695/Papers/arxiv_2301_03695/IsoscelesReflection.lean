@@ -22,7 +22,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 /-!
 # Isosceles Triangle Reflection and Orthogonal Projection Symmetry
 
-Formalizes the foundational geometric lemmas of Raizada (`arXiv:2301.03695v1`):
+Formalizes the foundational geometric lemmas of Raizada (`arXiv:2301.03695v2`):
 1. **Isosceles-triangle mirror reflection**: in a triangle `A B C` with equal legs
    `dist A C = dist B C`, reflecting a ray traveling along `A C` off the line through the apex `C`
    parallel to the base `A B` yields four equal angles (`θ_in = α = β = θ_reflect`) and sends the

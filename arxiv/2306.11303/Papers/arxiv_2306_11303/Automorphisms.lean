@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Ilia Ilmer, Alexey
    Ovchinnikov, Vladimir Shpilrain, "BASS: Boolean Automorphisms Signature Scheme",
-   arXiv:2306.11303 (v1), https://arxiv.org/abs/2306.11303v1. Original paper copyright (c) 2023
+   arXiv:2306.11303 (v2), https://arxiv.org/abs/2306.11303v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.GroupTheory.Perm.Support
 /-!
 # Boolean Automorphisms of $B(K)$, Permutation Representation, and Triangular Generation
 
-Formalization of Section 4 and the Appendix of `arXiv:2306.11303v1` on the canonical shared
+Formalization of Section 4 and the Appendix of `arXiv:2306.11303v2` on the canonical shared
 carriers `Fin n → Bool`, `MvPolynomial.BooleanPolynomialRing ℤ n`, `BooleanFunction.flipCoord`,
 and `MvPolynomial.BooleanPolynomialRing.ringAutIntEquivPerm`.
 

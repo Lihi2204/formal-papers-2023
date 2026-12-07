@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fan Tian, Misha E. Kilmer, Eric Miller,
    Abani Patra, "Tensor BM-Decomposition for Compression and Analysis of Video Data",
-   arXiv:2306.09201 (v1), https://arxiv.org/abs/2306.09201v1. Original paper copyright (c) 2023 the
+   arXiv:2306.09201 (v3), https://arxiv.org/abs/2306.09201v3. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ This module formalizes the fourth-order Bhattacharya–Mesner product (`bmp4`), 
 (`bm4Rank`), decoupled fourth-order linear least-squares subproblems, fourth-order cyclic tensor
 transposes, alternating least-squares (ALS) updates, and cross-channel regularized color video
 decomposition from Section 9 of Fan Tian, Misha E. Kilmer, Eric Miller, and Abani Patra,
-*Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v1`).
+*Tensor BM-Decomposition for Compression and Analysis of Video Data* (`arXiv:2306.09201v3`).
 All results are proved under standard Lean axioms.
 
 ## Main declarations

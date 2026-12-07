@@ -1,5 +1,7 @@
 # Combinatorial Summation of Feynman Diagrams: Equation of State of the 2D $SU(N)$ Hubbard Model
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Evgeny Kozik, *"Combinatorial summation of Feynman diagrams: Equation of state of the 2D SU(N) Hubbard model"* (`arXiv:2309.13774v4`, *Nature Communications* **15**, 7916 (2024), DOI `10.1038/s41467-024-52000-6`).
 
 ## Source & Attribution

@@ -42,10 +42,8 @@ estimates (`arXiv:2312.02805v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 3.1
-(`\label{pap1-traceRMTeqn}`, Remark `\label{pap1-oneedgeremark}`,
-Lemma `\label{pap1-integrability}`)
-and Section 3.2 (`\label{pap1-traceconcentrate}`).
+`main.tex` (`arXiv:2312.02805v1`), Section 3.1 (Eq. `(3.3)`, Remark 1.3, Lemma 1.7)
+and Section 3.2 (Lemma 2.1).
 -/
 
 public section

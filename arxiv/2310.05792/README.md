@@ -1,7 +1,9 @@
 # Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors:** Haitong Liu, Qiang Li, Hoi-To Wai
-- **Source:** `arXiv:2310.05792v1` (https://arxiv.org/abs/2310.05792)
+- **Source:** `arXiv:2310.05792v4` (https://arxiv.org/abs/2310.05792)
 - **Lean namespace:** `Papers.arxiv_2310_05792`
 
 ## Source & Attribution
@@ -9,7 +11,7 @@
 - **Title:** Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data
 - **Authors:** Haitong Liu, Qiang Li, Hoi-To Wai
 - **Copyright:** Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
-- **Source:** https://arxiv.org/abs/2310.05792 (`arXiv:2310.05792v1`)
+- **Source:** https://arxiv.org/abs/2310.05792 (`arXiv:2310.05792v4`)
 - **License:** Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
 - **Adaptation:** AI-generated Lean 4 formalization translating and formalizing the mathematical definitions, lemmas, theorems, corollaries, and numerical-section analytical models into Lean 4. No endorsement by the original authors is implied.
 
@@ -39,7 +41,7 @@ The `Papers.arxiv_2310_05792` package comprises the 17 Lean 4 modules in `Papers
 
 ## Formalization Notes
 
-Several statements in `arXiv:2310.05792v1` omit technical side conditions or contain display typos affecting literal truth across all parameter values; we formalized both the sharp repaired theorems (proved under all stated hypotheses plus explicit sharp conditions, with unconditional non-vacuity witnesses on intended non-convex domains for all `d ≥ 1`) and machine-checked counterexamples showing why each condition or correction is necessary:
+Several statements in `arXiv:2310.05792v4` omit technical side conditions or contain display typos affecting literal truth across all parameter values; we formalized both the sharp repaired theorems (proved under all stated hypotheses plus explicit sharp conditions, with unconditional non-vacuity witnesses on intended non-convex domains for all `d ≥ 1`) and machine-checked counterexamples showing why each condition or correction is necessary:
 
 1. **Sum indexing in Lemma 4.1 (Section 4, `proof_outline.tex`, line 20):** The displayed inequality sums `k = 1` to `t`, which omits the `k = 0` term when the `k = 0` gradient norm is nonzero (as fixed in Appendix B, `appendix.tex`, lines 60–68); `counterexample_decomposition_k_from_one` gives an explicit counterexample, and `gradNormSqSum_le_sum_four_terms` proves the sharp bound summing `k = 0` to `t`.
 2. **Smoothness hypothesis and exponent/threshold typos in Lemma 4.2 (`proof_outline.tex`, lines 89–115) and Lemma 4.3 (`proof_outline.tex`, lines 129–136):** Lemma 4.2 omits Assumption 3.1 (`IsSmoothPerfRisk`); `counterexample_lemma42_missing_smoothness` gives an explicit counterexample without performative-risk smoothness. In addition, `proof_outline.tex` line 99 writes `d ^ (5 / 2)` instead of `d ^ 2` in the `I₂(t)` bound (as in `appendix.tex:110`, Lemma C.2), lines 92 and 131 invert `log (d / δ₀)` (`appendix.tex:237`) as `max (log (δ₀ / d)) 0`, and line 131 omits `0 < 2 * α - 4 * β` (present in Lemma 4.2 line 90 and `appendix.tex` line 325); `bound_four_terms_*` and `lem_major_bound_*` formalize the corrected bounds.

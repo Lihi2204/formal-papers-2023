@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,34 +18,33 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Unscaled Moment Convergence and Asymptotic Normality of the Bayes Estimator
 
-Formalizes Remark 2, Theorem 2 (`\label{thm:BayesEstimator}`), and Remark 3 of Ruchira Ray,
+Formalizes Remark 2, Theorem 2 (lines 186–190), and Remark 3 of Ruchira Ray,
 Marco Avella Medina, and Cynthia Rush, *Asymptotics for power posterior mean estimation*
-(`arXiv:2310.07900v1`, Sections II-C, II-D, and IV-B).
+(`arXiv:2310.07900v2`, Sections II-C, II-D, and IV-B).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».tendstoInProbability_unscaled_firstMomentDiff`,
-  `Papers.«arxiv-2310.07900».tendstoInProbability_unscaled_secondMomentDiff`: **Remark 2**,
+* `Papers.arxiv_2310_07900.tendstoInProbability_unscaled_firstMomentDiff`,
+  `Papers.arxiv_2310_07900.tendstoInProbability_unscaled_secondMomentDiff`: **Remark 2**,
   convergence in $P_{0,n}$-probability of the unscaled first and second moment discrepancies
   when $k_0 \ge 2$.
-* `Papers.«arxiv-2310.07900».tendstoInProbability_sqrt_mul_bayesEstimator_sub_mle`: asymptotic
+* `Papers.arxiv_2310_07900.tendstoInProbability_sqrt_mul_bayesEstimator_sub_mle`: asymptotic
   equivalence $\sqrt{n}(\hat{\theta}^B - \hat{\theta}^{ML}_n) = o_{P_{0,n}}(1)$
   (Eq. 23).
-* `Papers.«arxiv-2310.07900».tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true`: **Theorem 2**
-  (`\label{thm:BayesEstimator}`), asymptotic normality
+* `Papers.arxiv_2310_07900.tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true`: **Theorem 2**
+  (lines 186–190), asymptotic normality
   $\sqrt{n}(\hat{\theta}^B - \theta^*) \xrightarrow{d} \mathcal{N}(0, \tilde{V}_{\theta^*})$.
-* `Papers.«arxiv-2310.07900».tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true_sandwich`:
+* `Papers.arxiv_2310_07900.tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true_sandwich`:
   **Remark 3**, specialization of Theorem 2 to the misspecified sandwich covariance
-  $\tilde{V}_{\theta^*} = V_{\theta^*}^{-1} M_{\theta^*}^{-1}$ (written
-  $\tilde{V}_{\theta^*} = V_{\theta^*}^{-1} M_{\theta^*} V_{\theta^*}^{-1}$).
+  $\tilde{V}_{\theta^*} = V_{\theta^*}^{-1} M_{\theta^*} V_{\theta^*}^{-1}$.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`):
+From `conference_101719.tex` (`arXiv:2310.07900v2`):
 
 * Section II-C, Remark 2: `tendstoInProbability_unscaled_firstMomentDiff`,
   `tendstoInProbability_unscaled_secondMomentDiff`.
-* Section II-D, Theorem 2 (`\label{thm:BayesEstimator}`) & Section V-B (Eq. 23):
+* Section II-D, Theorem 2 (lines 186–190) & Section V-B (Eq. (23)):
   `tendstoInProbability_sqrt_mul_bayesEstimator_sub_mle`,
   `tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true`.
 * Section II-D, Remark 3: `tendstoInDistribution_sqrt_mul_bayesEstimator_sub_true_sandwich`.
@@ -508,7 +507,7 @@ theorem tendstoInProbability_sqrt_mul_bayesEstimator_sub_mle
       dsimp only; rw [norm_smul, Real.norm_eq_abs, mul_comm]
       exact mul_le_mul_of_nonneg_right (norm_le_tensorOneNorm_one h) (abs_nonneg _))))
 
-/-- **Theorem 2** (`\label{thm:BayesEstimator}`, lines 186–190): under
+/-- **Theorem 2** (lines 186–190): under
 `IsRegularStatisticalModel` and Assumptions `(A0)`–`(A3)` with $1 \le k_0$, the
 $\alpha$-posterior mean estimator
 $\hat{\theta}^B = \int_{\mathbb{R}^p} \theta\,\pi_{n,\alpha}(\theta \mid X^n)\,d\theta$

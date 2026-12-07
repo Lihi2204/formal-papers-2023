@@ -28,22 +28,22 @@ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.16237».ambientCurl`,
-  `Papers.«arxiv-2310.16237».vecSurfaceDiv_cross_normal_eq_dot_ambientCurl`,
-  `Papers.«arxiv-2310.16237».integral_vecSurfaceDiv_eq_zero_of_tangential`,
-  `Papers.«arxiv-2310.16237».integral_dot_ambientCurl_eq_zero`,
-  `Papers.«arxiv-2310.16237».hasDerivAt_surfaceIntegral`: ambient curl, curved-surface curl
+* `Papers.arxiv_2310_16237.ambientCurl`,
+  `Papers.arxiv_2310_16237.vecSurfaceDiv_cross_normal_eq_dot_ambientCurl`,
+  `Papers.arxiv_2310_16237.integral_vecSurfaceDiv_eq_zero_of_tangential`,
+  `Papers.arxiv_2310_16237.integral_dot_ambientCurl_eq_zero`,
+  `Papers.arxiv_2310_16237.hasDerivAt_surfaceIntegral`: ambient curl, curved-surface curl
   identity, closed-surface tangential divergence and Stokes curl theorems, and Leibniz rule.
-* `Papers.«arxiv-2310.16237».massFlux`, `Papers.«arxiv-2310.16237».buoyancyFlux`,
-  `Papers.«arxiv-2310.16237».absVorticity`, `Papers.«arxiv-2310.16237».potential`,
-  `Papers.«arxiv-2310.16237».rawPotential`, `Papers.«arxiv-2310.16237».elementalEnergy`,
-  `Papers.«arxiv-2310.16237».elementalEntropy`, `Papers.«arxiv-2310.16237».totalMass`,
-  `Papers.«arxiv-2310.16237».totalMassWeightedBuoyancy`,
-  `Papers.«arxiv-2310.16237».totalVorticity`, `Papers.«arxiv-2310.16237».totalEnergy`,
-  `Papers.«arxiv-2310.16237».totalEntropy`.
-* `Papers.«arxiv-2310.16237».IsContinuousTRSWSolution`,
-  `Papers.«arxiv-2310.16237».tangential_preserved_of_momentum`,
-  `Papers.«arxiv-2310.16237».momentum_reduces_to_rsw_of_const_buoyancy`.
+* `Papers.arxiv_2310_16237.massFlux`, `Papers.arxiv_2310_16237.buoyancyFlux`,
+  `Papers.arxiv_2310_16237.absVorticity`, `Papers.arxiv_2310_16237.potential`,
+  `Papers.arxiv_2310_16237.rawPotential`, `Papers.arxiv_2310_16237.elementalEnergy`,
+  `Papers.arxiv_2310_16237.elementalEntropy`, `Papers.arxiv_2310_16237.totalMass`,
+  `Papers.arxiv_2310_16237.totalMassWeightedBuoyancy`,
+  `Papers.arxiv_2310_16237.totalVorticity`, `Papers.arxiv_2310_16237.totalEnergy`,
+  `Papers.arxiv_2310_16237.totalEntropy`.
+* `Papers.arxiv_2310_16237.IsContinuousTRSWSolution`,
+  `Papers.arxiv_2310_16237.tangential_preserved_of_momentum`,
+  `Papers.arxiv_2310_16237.momentum_reduces_to_rsw_of_const_buoyancy`.
 
 ## Source correspondence
 
@@ -56,7 +56,7 @@ under standard Lean axioms.
   `README.md`, `## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix MeasureTheory Measure Set TangentialCalculus WithLp
 open scoped ENNReal Matrix Matrix.Norms.Frobenius NNReal Topology
@@ -71,7 +71,7 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-! ### 1. Ambient Curl, Curved-Surface Curl Identity, Closed-Surface Theorems, and Leibniz Rule -/
 
 /-- Ambient Fréchet curl `∇ × v` of a vector field `v : (Fin 3 → ℝ) → (Fin 3 → ℝ)` at `x`. -/
-def ambientCurl (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] def ambientCurl (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![ambientJacobian v x 2 1 - ambientJacobian v x 1 2,
     ambientJacobian v x 0 2 - ambientJacobian v x 2 0,
     ambientJacobian v x 1 0 - ambientJacobian v x 0 1]
@@ -80,19 +80,19 @@ def ambientCurl (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) : 
 theorem ambientCurl_def (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
     ambientCurl v x = ![ambientJacobian v x 2 1 - ambientJacobian v x 1 2,
       ambientJacobian v x 0 2 - ambientJacobian v x 2 0,
-      ambientJacobian v x 1 0 - ambientJacobian v x 0 1] := rfl
+      ambientJacobian v x 1 0 - ambientJacobian v x 0 1]  := by rfl
 
 /-- First coordinate of `ambientCurl`. -/
 @[simp, grind =] theorem ambientCurl_apply_zero (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
-    ambientCurl v x 0 = ambientJacobian v x 2 1 - ambientJacobian v x 1 2 := rfl
+    ambientCurl v x 0 = ambientJacobian v x 2 1 - ambientJacobian v x 1 2  := by rfl
 
 /-- Second coordinate of `ambientCurl`. -/
 @[simp, grind =] theorem ambientCurl_apply_one (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
-    ambientCurl v x 1 = ambientJacobian v x 0 2 - ambientJacobian v x 2 0 := rfl
+    ambientCurl v x 1 = ambientJacobian v x 0 2 - ambientJacobian v x 2 0  := by rfl
 
 /-- Third coordinate of `ambientCurl`. -/
 @[simp, grind =] theorem ambientCurl_apply_two (v : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
-    ambientCurl v x 2 = ambientJacobian v x 1 0 - ambientJacobian v x 0 1 := rfl
+    ambientCurl v x 2 = ambientJacobian v x 1 0 - ambientJacobian v x 0 1  := by rfl
 
 /-- The ambient curl of a constant vector field vanishes. -/
 @[simp] theorem ambientCurl_const (c : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
@@ -525,25 +525,25 @@ variable (Ω : Set (Fin 3 → ℝ)) (kField : (Fin 3 → ℝ) → (Fin 3 → ℝ
   (f : ℝ → (Fin 3 → ℝ) → ℝ) (u : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ)) (h b : ℝ → (Fin 3 → ℝ) → ℝ)
 
 /-- Mass flux `F = h • u`. -/
-def massFlux (t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ := h t x • u t x
+@[expose] def massFlux (t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ := h t x • u t x
 
 /-- Definitional unfolding of `massFlux`. -/
-theorem massFlux_def (t : ℝ) (x : Fin 3 → ℝ) : massFlux u h t x = h t x • u t x := rfl
+theorem massFlux_def (t : ℝ) (x : Fin 3 → ℝ) : massFlux u h t x = h t x • u t x  := by rfl
 
 /-- Coordinate evaluation of `massFlux`. -/
 @[simp, grind =] theorem massFlux_apply (t : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
-    massFlux u h t x i = h t x * u t x i := rfl
+    massFlux u h t x i = h t x * u t x i  := by rfl
 
 /-- Mass-weighted buoyancy flux `B = (h * b) • u`. -/
-def buoyancyFlux (t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ := (h t x * b t x) • u t x
+@[expose] def buoyancyFlux (t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ := (h t x * b t x) • u t x
 
 /-- Definitional unfolding of `buoyancyFlux`. -/
 theorem buoyancyFlux_def (t : ℝ) (x : Fin 3 → ℝ) :
-    buoyancyFlux u h b t x = (h t x * b t x) • u t x := rfl
+    buoyancyFlux u h b t x = (h t x * b t x) • u t x  := by rfl
 
 /-- Coordinate evaluation of `buoyancyFlux`. -/
 @[simp, grind =] theorem buoyancyFlux_apply (t : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
-    buoyancyFlux u h b t x i = (h t x * b t x) * u t x i := rfl
+    buoyancyFlux u h b t x i = (h t x * b t x) * u t x i  := by rfl
 
 /-- Factorization `B = b • F` relating `buoyancyFlux` to `massFlux`. -/
 theorem buoyancyFlux_eq_smul_massFlux (t : ℝ) (x : Fin 3 → ℝ) :
@@ -551,90 +551,97 @@ theorem buoyancyFlux_eq_smul_massFlux (t : ℝ) (x : Fin 3 → ℝ) :
   ext i; simp [buoyancyFlux_apply, massFlux_apply]; ring
 
 /-- Absolute vorticity `ω = k · (∇ × u) + f`. -/
-def absVorticity (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose] def absVorticity (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   dotProduct (kField x) (ambientCurl (u t) x) + f t x
 
 /-- Definitional unfolding of `absVorticity`. -/
 theorem absVorticity_def (t : ℝ) (x : Fin 3 → ℝ) :
-    absVorticity kField f u t x = dotProduct (kField x) (ambientCurl (u t) x) + f t x := rfl
+    absVorticity kField f u t x = dotProduct (kField x) (ambientCurl (u t) x) + f t x  := by rfl
 
 /-- TRSW potential `G = (1/2) (u · u) + (1/2) (h * b)`. -/
-def potential (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose] def potential (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * (h t x * b t x)
 
 /-- Definitional unfolding of `potential`. -/
 theorem potential_def (t : ℝ) (x : Fin 3 → ℝ) :
     potential u h b t x =
-      (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * (h t x * b t x) := rfl
+      (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * (h t x * b t x)  := by rfl
 
 /-- Uncorrected displayed potential `G_raw = (1/2) (u · u) + (1/2) g (h * b)` retaining `g`. -/
-def rawPotential (g : ℝ) (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose] def rawPotential (g : ℝ) (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * g * (h t x * b t x)
 
 /-- Definitional unfolding of `rawPotential`. -/
 theorem rawPotential_def (g : ℝ) (t : ℝ) (x : Fin 3 → ℝ) :
     rawPotential u h b g t x =
-      (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * g * (h t x * b t x) := rfl
+      (1 / 2 : ℝ) * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * g * (h t x * b t x)  := by rfl
 
 /-- Specialization of `rawPotential` at `g = 1` recovers `potential`. -/
 @[simp] theorem rawPotential_one (t : ℝ) (x : Fin 3 → ℝ) :
     rawPotential u h b 1 t x = potential u h b t x := by simp [rawPotential_def, potential_def]
 
 /-- Elemental energy density `e = (1/2) h (u · u) + (1/2) h (h * b)`. -/
-def elementalEnergy (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose] def elementalEnergy (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   (1 / 2 : ℝ) * h t x * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * h t x * (h t x * b t x)
 
 /-- Definitional unfolding of `elementalEnergy`. -/
 theorem elementalEnergy_def (t : ℝ) (x : Fin 3 → ℝ) :
     elementalEnergy u h b t x =
-      (1 / 2 : ℝ) * h t x * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * h t x * (h t x * b t x) :=
+      (1 / 2 : ℝ) * h t x * dotProduct (u t x) (u t x) + (1 / 2 : ℝ) * h t x * (h t x * b t x) := by
   rfl
 
 /-- Elemental buoyancy-variance entropy density `ζ = (1/2) (h * b)² / h`. -/
-def elementalEntropy (t : ℝ) (x : Fin 3 → ℝ) : ℝ := (1 / 2 : ℝ) * (h t x * b t x) ^ 2 / h t x
+@[expose] def elementalEntropy (t : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * (h t x * b t x) ^ 2 / h t x
 
 /-- Definitional unfolding of `elementalEntropy`. -/
 theorem elementalEntropy_def (t : ℝ) (x : Fin 3 → ℝ) :
-    elementalEntropy h b t x = (1 / 2 : ℝ) * (h t x * b t x) ^ 2 / h t x := rfl
+    elementalEntropy h b t x = (1 / 2 : ℝ) * (h t x * b t x) ^ 2 / h t x  := by rfl
 
 /-- Total fluid mass `M(t) = ∫_Ω h(t, x) dΩ`. -/
-def totalMass (t : ℝ) : ℝ := ∫ x in Ω, h t x ∂euclideanSurfaceMeasure
+@[expose] def totalMass (t : ℝ) : ℝ := ∫ x in Ω, h t x ∂euclideanSurfaceMeasure
 
 /-- Definitional unfolding of `totalMass`. -/
-theorem totalMass_def (t : ℝ) : totalMass Ω h t = ∫ x in Ω, h t x ∂euclideanSurfaceMeasure := rfl
+theorem totalMass_def (t : ℝ) : totalMass Ω h t = ∫ x in Ω, h t x ∂euclideanSurfaceMeasure  := by
+  rfl
 
 /-- Total mass-weighted buoyancy `S(t) = ∫_Ω h(t, x) b(t, x) dΩ`. -/
-def totalMassWeightedBuoyancy (t : ℝ) : ℝ := ∫ x in Ω, (h t x * b t x) ∂euclideanSurfaceMeasure
+@[expose] def totalMassWeightedBuoyancy (t : ℝ) : ℝ :=
+  ∫ x in Ω, (h t x * b t x) ∂euclideanSurfaceMeasure
 
 /-- Definitional unfolding of `totalMassWeightedBuoyancy`. -/
 theorem totalMassWeightedBuoyancy_def (t : ℝ) :
-    totalMassWeightedBuoyancy Ω h b t = ∫ x in Ω, (h t x * b t x) ∂euclideanSurfaceMeasure := rfl
+    totalMassWeightedBuoyancy Ω h b t = ∫ x in Ω, (h t x * b t x) ∂euclideanSurfaceMeasure  := by
+  rfl
 
 /-- Total absolute vorticity `W(t) = ∫_Ω ω(t, x) dΩ`. -/
-def totalVorticity (t : ℝ) : ℝ := ∫ x in Ω, absVorticity kField f u t x ∂euclideanSurfaceMeasure
+@[expose] def totalVorticity (t : ℝ) : ℝ :=
+  ∫ x in Ω, absVorticity kField f u t x ∂euclideanSurfaceMeasure
 
 /-- Definitional unfolding of `totalVorticity`. -/
 theorem totalVorticity_def (t : ℝ) :
     totalVorticity Ω kField f u t =
-      ∫ x in Ω, absVorticity kField f u t x ∂euclideanSurfaceMeasure := rfl
+      ∫ x in Ω, absVorticity kField f u t x ∂euclideanSurfaceMeasure  := by rfl
 
 /-- Total mechanical and thermal energy `E(t) = ∫_Ω e(t, x) dΩ`. -/
-def totalEnergy (t : ℝ) : ℝ := ∫ x in Ω, elementalEnergy u h b t x ∂euclideanSurfaceMeasure
+@[expose] def totalEnergy (t : ℝ) : ℝ :=
+  ∫ x in Ω, elementalEnergy u h b t x ∂euclideanSurfaceMeasure
 
 /-- Definitional unfolding of `totalEnergy`. -/
 theorem totalEnergy_def (t : ℝ) :
-    totalEnergy Ω u h b t = ∫ x in Ω, elementalEnergy u h b t x ∂euclideanSurfaceMeasure := rfl
+    totalEnergy Ω u h b t = ∫ x in Ω, elementalEnergy u h b t x ∂euclideanSurfaceMeasure  := by rfl
 
 /-- Total buoyancy-variance entropy `Z(t) = ∫_Ω ζ(t, x) dΩ`. -/
-def totalEntropy (t : ℝ) : ℝ := ∫ x in Ω, elementalEntropy h b t x ∂euclideanSurfaceMeasure
+@[expose] def totalEntropy (t : ℝ) : ℝ :=
+  ∫ x in Ω, elementalEntropy h b t x ∂euclideanSurfaceMeasure
 
 /-- Definitional unfolding of `totalEntropy`. -/
 theorem totalEntropy_def (t : ℝ) :
-    totalEntropy Ω h b t = ∫ x in Ω, elementalEntropy h b t x ∂euclideanSurfaceMeasure := rfl
+    totalEntropy Ω h b t = ∫ x in Ω, elementalEntropy h b t x ∂euclideanSurfaceMeasure  := by rfl
 
 /-- Classical `C¹` solution predicate for the continuous vector-invariant rotating thermal shallow
 water (TRSW) system on `Ω ⊆ ℝ³` over `t ≥ 0`. -/
-def IsContinuousTRSWSolution : Prop :=
+@[expose] def IsContinuousTRSWSolution : Prop :=
   ∃ V : Set ℝ, ∃ U : Set (Fin 3 → ℝ),
     IsOpen V ∧ Set.Ici (0 : ℝ) ⊆ V ∧ IsOpen U ∧ Ω ⊆ U ∧
     ContDiffOn ℝ 1 (Function.uncurry u) (V ×ˢ U) ∧
@@ -671,7 +678,7 @@ theorem isContinuousTRSWSolution_def :
           deriv (fun s ↦ h s x) t + vecSurfaceDiv (kField x) (massFlux u h t) x = 0) ∧
         (∀ t : ℝ, 0 ≤ t → ∀ x ∈ Ω,
           deriv (fun s ↦ h s x * b s x) t +
-            vecSurfaceDiv (kField x) (buoyancyFlux u h b t) x = 0) := Iff.rfl
+            vecSurfaceDiv (kField x) (buoyancyFlux u h b t) x = 0)  := by rfl
 
 end DiagnosticsAndSolution
 

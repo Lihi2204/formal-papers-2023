@@ -24,8 +24,9 @@ import Mathlib.Tactic.Ring
 # Concrete Physical Witnesses and Non-Autonomous Counterexample
 
 Concrete intended-domain witnesses on `ℝ × ℝ` and the verified counterexample to the autonomous
-form of `(\ref{mindiss})` (`main.tex:454`) for Marius Buliga, *Dissipation and the information
-content of the deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Version: 27.04.2023):
+form of Eq. (16) (Theorem 3.4(b), `main.tex:454`) for Marius Buliga, *Dissipation and the
+information content of the deviation from hamiltonian dynamics* (`arXiv:2304.14158v2`, Version:
+27.04.2023):
 
 * `isTopDualPair_realMul`: scalar multiplication `(q, p) ↦ q * p` forms a topological dual pair.
 * `dryFriction_rateIndependent_witness`, `dryFriction_dynamic_solution_witness`: Coulomb dry
@@ -48,18 +49,18 @@ content of the deviation from hamiltonian dynamics* (`arXiv:2304.14158v1`, Versi
 
 ## Source correspondence
 
-* Section 4 (`\label{supportset}`, `main.tex:581-611`):
+* Section 4 (Eq. (20), `main.tex:581-611`):
   `dryFriction_rateIndependent_witness`, `dryFriction_dynamic_solution_witness`.
 * Section 4 (`main.tex:569-576`): `dampedHarmonicOscillator_witness`.
-* Section 3 (`\label{mindiss}`, `main.tex:454, 479, 488`): `mindiss_nonautonomous_counterexample`,
-  `mindiss_nonautonomous_refuted`.
+* Section 3 (Theorem 3.4(b), Eq. (16), `main.tex:454, 479, 488`):
+  `mindiss_nonautonomous_counterexample`, `mindiss_nonautonomous_refuted`.
 
 ## Formalization notes
 
-* In `\label{theorembalance}` (`main.tex:454`, `\ref{mindiss}`) and its proof
-  (`main.tex:479, 488`), the term `-∫_0^t ∂H/∂t(c(τ), τ) dτ` from (`main.tex:448`) is omitted.
-  When `∂H/∂t ≠ 0`, this integral depends on the curve and need not cancel between `c` and `c'`,
-  as verified by `mindiss_nonautonomous_counterexample` and `mindiss_nonautonomous_refuted`.
+* In Theorem 3.4(b) (Eq. (16), `main.tex:454`) and its proof (`main.tex:479, 488`), the term
+  `-∫_0^t ∂H/∂t(c(τ), τ) dτ` from Eq. (15) (`main.tex:448`) is omitted. When `∂H/∂t ≠ 0`, this
+  integral depends on the curve and need not cancel between `c` and `c'`, as verified by
+  `mindiss_nonautonomous_counterexample` and `mindiss_nonautonomous_refuted`.
 -/
 
 public section
@@ -359,12 +360,12 @@ end PhysicalWitnesses
 
 section NonAutonomousCounterexample
 
-/-- **Counterexample to the autonomous form of `(\ref{mindiss})` (`main.tex:454`) for
+/-- **Counterexample to the autonomous form of Eq. (16) (Theorem 3.4(b), `main.tex:454`) for
 non-autonomous Hamiltonians**: under all standing topological dual pair, global Bastiani smooth,
 tempered likelihood, and global `C¹` curve hypotheses on `ℝ × ℝ` with `B(q, p) = q * p`,
 `H((q, p), t) = t * q`, and `π = π_max`, the Hamiltonian solution `c(τ) = (1, -τ² / 2)` from
 `z₀ = (1, 0)` on `[0, 1]` and comparison curve `c'(τ) = (1 - τ, -τ² / 2)` with `c'(0) = c(0)`
-strictly violate `(\ref{mindiss})` in both `EReal` and `ℝ`. -/
+strictly violate Eq. (16) in both `EReal` and `ℝ`. -/
 theorem mindiss_nonautonomous_counterexample :
     let H : (ℝ × ℝ) → ℝ → ℝ := fun z t ↦ t * z.1
     let π := fun _ : ℝ × ℝ ↦ maxLikelihood isTopDualPair_realMul.nondegenerate
@@ -457,7 +458,7 @@ theorem mindiss_nonautonomous_counterexample :
     hsol, hdc, by dsimp [dc]; fun_prop, hdc', by dsimp [dc']; fun_prop, by simp [c', c],
     hereal_lt, hreal_lt⟩
 
-/-- **Refutation of the autonomous minimal dissipation inequality (`\ref{mindiss}`,
+/-- **Refutation of the autonomous minimal dissipation inequality (Theorem 3.4(b), Eq. (16),
 `main.tex:454`) for non-autonomous Hamiltonians**: `Diss^π(c, 0, t) + H(c(t), t) ≤
 Diss^π(c', 0, t) + H(c'(t), t)` fails when `∂H/∂t ≠ 0`, even under all standing topological dual
 pair, Bastiani `C¹`, tempered likelihood, and `C¹` curve hypotheses. -/

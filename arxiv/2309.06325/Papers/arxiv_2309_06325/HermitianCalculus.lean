@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,13 +25,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Hermitian Quadratic-Form and Rayleigh-Quotient Fréchet Calculus (`arXiv:2309.06325v1`)
+# Hermitian Quadratic-Form and Rayleigh-Quotient Fréchet Calculus (`arXiv:2309.06325v4`)
 
 Real-valued Hermitian quadratic forms `x ↦ Re (xᴴ M x)`, Euclidean squared norm `normSqVec`,
 Wirtinger real-linear Riesz pairing `wirtingerFDeriv`, Fréchet derivatives of base-2 logarithmic
 Rayleigh quotients, Euler's radial derivative identity for degree-0 homogeneous functionals, and
 radial unit-sphere normalization `rayNormalize` used throughout Sections III and IV of
-`arXiv:2309.06325v1` under standard Lean axioms.
+`arXiv:2309.06325v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,11 +55,11 @@ radial unit-sphere normalization `rayNormalize` used throughout Sections III and
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section III-A, Eqs. (31)–(45) (lines 466–511): Rayleigh-quotient quadratic forms and unit-sphere
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section III-A, Eqs. (27)–(31) (lines 593–623): Rayleigh-quotient quadratic forms and unit-sphere
   normalization `‖f̄‖² = 1`, `‖v̄‖² = 1`.
-- Section IV-B, Lemma 1 (lines 666–735): Wirtinger / Fréchet derivatives of `log₂(xᴴ M x / xᴴ N x)`
-  and `log₂(xᴴ L x)`.
+- Section IV-B, Lemma 1 (lines 920–968) and Appendix A (lines 1284–1335): Wirtinger / Fréchet
+  derivatives of `log₂(xᴴ M x / xᴴ N x)` and `log₂(xᴴ L x)`.
 
 ## Formalization Notes
 

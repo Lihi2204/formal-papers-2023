@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. L. Freitas,
-   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v1),
+   "Solution of the Basel problem using the Feynman integral trick", arXiv:2312.04608 (v2),
    https://arxiv.org/abs/2312.04608. Original paper copyright (c) 2023 F. L. Freitas,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Parametric Feynman Integral for the Basel Problem
 
 This file formalizes the parametric integral core of F. L. Freitas,
-*"Solution of the Basel problem using the Feynman integral trick"* (`arXiv:2312.04608v1`,
+*"Solution of the Basel problem using the Feynman integral trick"* (`arXiv:2312.04608v2`,
 Section 2, lines 41–136). Introducing the parameter $\alpha \in [-2, 2]$ into
 $$I(\alpha) = \int_0^\infty \ln(1 + \alpha e^{-x} + e^{-2x}) \, \mathrm{d}x,$$
 we establish integrability across $[-2, 2]$ and continuity on $[-2, 2]$, differentiate under the

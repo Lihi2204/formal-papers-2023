@@ -12,7 +12,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import CslibFrontier.Foundations.Quantum.Clifford
 public import CslibFrontier.Foundations.Quantum.Pauli
+public import PaperLib.LinearAlgebra.QuantumInformation.QubitGates
 public import Papers.arxiv_2302_08679.SU2Identity
 
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.UnitaryGroup
@@ -29,27 +31,28 @@ of Luogen Xu and James K. Freericks,
 variational quantum eigensolver algorithm by using linear combination of unitaries*
 (`arXiv:2302.08679`, `main.tex`, lines 160–168).
 
+It builds directly on upstream `Cslib.Quantum.{pauliX, pauliY, pauliZ}`,
+`PaperLib.QuantumInformation.piKronecker` (`Cslib.Tensor.piKronecker`), and
+`PaperLib.QuantumInformation.qubitEmbedMat`.
+
 ## Main definitions
 
-* `Papers.arxiv_2302_08679.pauliY`: single-qubit Pauli-`Y` matrix on `Bool`, complementing
-  `Cslib.Quantum.pauliX` and `Cslib.Quantum.pauliZ`.
 * `Papers.arxiv_2302_08679.pauliLower`, `pauliRaise`: single-qubit fermionic lowering and
   raising matrices `(1/2)(X ± i Y)`.
-* `Papers.arxiv_2302_08679.PauliLetter`, `pauliLetterMat`, `tensorMat`, `pauliStringMat`,
-  `singleSiteOp`, `pauliXOp`, `pauliYOp`, `pauliZOp`: multi-qubit tensor products and Pauli strings
-  on `Fin N → Bool`.
+* `Papers.arxiv_2302_08679.PauliLetter`, `pauliLetterMat`, `pauliStringMat`,
+  `pauliXOp`, `pauliYOp`, `pauliZOp`: multi-qubit Pauli strings and site operators.
 * `Papers.arxiv_2302_08679.jwAnnihilate`, `jwCreate`, `jwCAR`: the Jordan–Wigner fermionic
-  realization (`\label{eq:jw1}`, `main.tex:163–165`).
+  realization (Eqs. (18)–(20), `main.tex:163–165`).
 
 ## Main results
 
 * `Papers.arxiv_2302_08679.pauliStringMat_mem_unitaryGroup`: every Pauli string is Hermitian,
   involutive, and unitary (`main.tex:179`).
 * `Papers.arxiv_2302_08679.jwCAR`: proves the Jordan–Wigner operators obey the canonical
-  anticommutation relations (`\label{ccr}`, `main.tex:131`).
+  anticommutation relations (Eq. (13), `main.tex:131`).
 * `Papers.arxiv_2302_08679.jwNumber_eq`: `n_k = a_k† a_k = (1/2)(1 - Z_k)`.
 * `Papers.arxiv_2302_08679.uccGenerator_cube_literal_ne`: concrete counterexample disproving the
-  literal sign in Eq. (11) (`\label{eq:cube_identity}`, `main.tex:142`) on `jwCAR 2`.
+  literal sign in Eq. (15) (`main.tex:142`) on `jwCAR 2`.
 -/
 
 public section
@@ -60,9 +63,9 @@ open Matrix
 
 /-! ### 1. Single-qubit Pauli matrices and multi-qubit tensor products -/
 
-/-- Single-qubit Pauli-`Y` matrix `[[0, -i], [i, 0]]` on `Bool`. -/
-def pauliY : Matrix Bool Bool ℂ :=
-  Matrix.of fun b c ↦ if b = !c then (if b then Complex.I else -Complex.I) else 0
+/-- Single-qubit Pauli-`Y` matrix `[[0, -i], [i, 0]]` on `Bool`, reusing `Cslib.Quantum.pauliY`. -/
+noncomputable abbrev pauliY : Matrix Bool Bool ℂ :=
+  Cslib.Quantum.pauliY
 
 /-- Single-qubit fermionic lowering matrix `|0⟩⟨1| = (1/2)(X + i Y)`. -/
 noncomputable def pauliLower : Matrix Bool Bool ℂ :=
@@ -91,27 +94,29 @@ noncomputable def pauliLetterMat : PauliLetter → Matrix Bool Bool ℂ
   | .Y => pauliY
   | .Z => Cslib.Quantum.pauliZ
 
-/-- Tensor product `⨂_{k : Fin N} M k` as a matrix on `Fin N → Bool`. -/
-def tensorMat {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) :
+/-- Tensor product `⨂_{k : Fin N} M k` as a matrix on `Fin N → Bool`, reusing
+`PaperLib.QuantumInformation.piKronecker`. -/
+abbrev tensorMat {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) :
     Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
-  Matrix.of fun y x ↦ ∏ k : Fin N, M k (y k) (x k)
+  PaperLib.QuantumInformation.piKronecker M
 
 /-- Multi-qubit Pauli string matrix `⨂_{k : Fin N} σ_{p k}` on `Fin N → Bool`. -/
 noncomputable def pauliStringMat {N : ℕ} (p : Fin N → PauliLetter) :
     Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
   tensorMat fun k ↦ pauliLetterMat (p k)
 
-/-- Single-site operator `M` acting on qubit `k` and identity on all other qubits. -/
-def singleSiteOp {N : ℕ} (k : Fin N) (M : Matrix Bool Bool ℂ) :
+/-- Single-site operator `M` acting on qubit `k` and identity on all other qubits, reusing
+`PaperLib.QuantumInformation.qubitEmbedMat`. -/
+abbrev singleSiteOp {N : ℕ} (k : Fin N) (M : Matrix Bool Bool ℂ) :
     Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
-  tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k M)
+  PaperLib.QuantumInformation.qubitEmbedMat k M
 
 /-- Single-qubit Pauli `X` acting on qubit `k` of an `N`-qubit register. -/
 noncomputable def pauliXOp {N : ℕ} (k : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
   singleSiteOp k Cslib.Quantum.pauliX
 
 /-- Single-qubit Pauli `Y` acting on qubit `k` of an `N`-qubit register. -/
-def pauliYOp {N : ℕ} (k : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
+noncomputable def pauliYOp {N : ℕ} (k : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
   singleSiteOp k pauliY
 
 /-- Single-qubit Pauli `Z` acting on qubit `k` of an `N`-qubit register. -/
@@ -120,16 +125,42 @@ noncomputable def pauliZOp {N : ℕ} (k : Fin N) : Matrix (Fin N → Bool) (Fin 
 
 /-- Entry formula for `pauliY`. -/
 theorem pauliY_apply (b c : Bool) :
-    pauliY b c = if b = !c then (if b then Complex.I else -Complex.I) else 0 := by rfl
+    pauliY b c = if b = !c then (if b then Complex.I else -Complex.I) else 0 := by
+  cases b <;> cases c <;> simp
 
 /-- Entry formula for `tensorMat`. -/
 theorem tensorMat_apply {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) (y x : Fin N → Bool) :
-    tensorMat M y x = ∏ k : Fin N, M k (y k) (x k) := by rfl
+    tensorMat M y x = ∏ k : Fin N, M k (y k) (x k) :=
+  PaperLib.QuantumInformation.piKronecker_apply M y x
+
+/-- Expansion of `PaperLib.QuantumInformation.qubitEmbedMat` as a `piKronecker` product. -/
+theorem qubitEmbedMat_eq_piKronecker {N : ℕ} (k : Fin N) (M : Matrix Bool Bool ℂ) :
+    PaperLib.QuantumInformation.qubitEmbedMat k M =
+      PaperLib.QuantumInformation.piKronecker
+        (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k M) := by
+  ext y x
+  simp only [PaperLib.QuantumInformation.qubitEmbedMat_apply,
+    PaperLib.QuantumInformation.piKronecker_apply]
+  by_cases h : ∀ j, j ≠ k → y j = x j
+  · rw [ite_eq_left h, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
+      Function.update_self]
+    have hrest : ∏ j ∈ Finset.univ.erase k,
+        Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k M j (y j) (x j) = 1 :=
+      Finset.prod_eq_one fun j hj => by
+        have hjk : j ≠ k := Finset.ne_of_mem_erase hj
+        simp [hjk, h j hjk]
+    rw [hrest, mul_one]
+  · rw [ite_eq_right h]
+    push Not at h
+    obtain ⟨j, hjk, hyx⟩ := h
+    symm
+    refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
+    rw [Function.update_of_ne hjk, Matrix.one_apply_ne hyx]
 
 /-- Expansion of `singleSiteOp` as a `tensorMat`. -/
 theorem singleSiteOp_eq {N : ℕ} (k : Fin N) (M : Matrix Bool Bool ℂ) :
-    singleSiteOp k M = tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k M) := by
-  rfl
+    singleSiteOp k M = tensorMat (Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k M) :=
+  qubitEmbedMat_eq_piKronecker k M
 
 /-- Expansion of `pauliXOp` as a `singleSiteOp`. -/
 theorem pauliXOp_eq {N : ℕ} (k : Fin N) :
@@ -143,7 +174,7 @@ theorem pauliYOp_eq {N : ℕ} (k : Fin N) :
 theorem pauliZOp_eq {N : ℕ} (k : Fin N) :
     pauliZOp k = singleSiteOp k Cslib.Quantum.pauliZ := by rfl
 
-/-- `pauliLetterMat` equations on the four constructors. -/
+/-- `pauliLetterMat .I = 1`. -/
 @[simp]
 theorem pauliLetterMat_I : pauliLetterMat .I = 1 := by rfl
 
@@ -163,6 +194,11 @@ theorem pauliLetterMat_Z : pauliLetterMat .Z = Cslib.Quantum.pauliZ := by rfl
 theorem pauliStringMat_eq_tensorMat {N : ℕ} (p : Fin N → PauliLetter) :
     pauliStringMat p = tensorMat fun k ↦ pauliLetterMat (p k) := by rfl
 
+/-- Expansion of `pauliStringMat` as a `piKronecker` product. -/
+theorem pauliStringMat_eq_piKronecker {N : ℕ} (p : Fin N → PauliLetter) :
+    pauliStringMat p = PaperLib.QuantumInformation.piKronecker fun k ↦ pauliLetterMat (p k) := by
+  rfl
+
 /-- Expansion of `pauliLower` as `(1/2)(X + i Y)`. -/
 theorem pauliLower_eq :
     pauliLower = ((1 / 2 : ℂ)) • (Cslib.Quantum.pauliX + Complex.I • pauliY) := by rfl
@@ -172,19 +208,16 @@ theorem pauliRaise_eq :
     pauliRaise = ((1 / 2 : ℂ)) • (Cslib.Quantum.pauliX - Complex.I • pauliY) := by rfl
 
 /-- `pauliY` is Hermitian. -/
-theorem pauliY_isHermitian : Matrix.IsHermitian pauliY := by
-  ext b c
-  cases b <;> cases c <;> simp [pauliY_apply, conjTranspose_apply]
+theorem pauliY_isHermitian : Matrix.IsHermitian pauliY :=
+  Cslib.Quantum.pauliY_isHermitian
 
 /-- `pauliY` squares to `1`. -/
-theorem pauliY_mul_self : pauliY * pauliY = 1 := by
-  ext b c
-  rw [Matrix.mul_apply, Fintype.sum_bool]
-  cases b <;> cases c <;> simp [pauliY_apply]
+theorem pauliY_mul_self : pauliY * pauliY = 1 :=
+  Cslib.Quantum.pauliY_mul_self
 
 /-- `pauliY` is unitary. -/
 theorem pauliY_mem_unitaryGroup : pauliY ∈ Matrix.unitaryGroup Bool ℂ :=
-  pauliY_isHermitian.mem_unitaryGroup_of_mul_self pauliY_mul_self
+  Cslib.Quantum.pauliY_mem_unitaryGroup
 
 /-- Every `pauliLetterMat` is Hermitian. -/
 theorem pauliLetterMat_isHermitian (L : PauliLetter) : (pauliLetterMat L).IsHermitian := by
@@ -214,7 +247,12 @@ theorem pauliX_mul_pauliY :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
+
+/-- `X * Y = i • Z` (alias for `pauliX_mul_pauliY`). -/
+theorem pauliX_mul_pauliY_eq :
+    Cslib.Quantum.pauliX * Cslib.Quantum.pauliY = Complex.I • Cslib.Quantum.pauliZ :=
+  pauliX_mul_pauliY
 
 /-- `Y * X = -i • Z`. -/
 theorem pauliY_mul_pauliX :
@@ -222,7 +260,12 @@ theorem pauliY_mul_pauliX :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
+
+/-- `Y * X = -i • Z` (alias for `pauliY_mul_pauliX`). -/
+theorem pauliY_mul_pauliX_eq :
+    Cslib.Quantum.pauliY * Cslib.Quantum.pauliX = (-Complex.I) • Cslib.Quantum.pauliZ :=
+  pauliY_mul_pauliX
 
 /-- `Z * X = i • Y`. -/
 theorem pauliZ_mul_pauliX_eq :
@@ -230,7 +273,7 @@ theorem pauliZ_mul_pauliX_eq :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
 
 /-- `Z * Y = -i • X`. -/
 theorem pauliZ_mul_pauliY :
@@ -238,7 +281,12 @@ theorem pauliZ_mul_pauliY :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
+
+/-- `Z * Y = -i • X` (alias for `pauliZ_mul_pauliY`). -/
+theorem pauliZ_mul_pauliY_eq :
+    Cslib.Quantum.pauliZ * Cslib.Quantum.pauliY = (-Complex.I) • Cslib.Quantum.pauliX :=
+  pauliZ_mul_pauliY
 
 /-- `Y * Z = i • X`. -/
 theorem pauliY_mul_pauliZ :
@@ -246,7 +294,12 @@ theorem pauliY_mul_pauliZ :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
+
+/-- `Y * Z = i • X` (alias for `pauliY_mul_pauliZ`). -/
+theorem pauliY_mul_pauliZ_eq :
+    Cslib.Quantum.pauliY * Cslib.Quantum.pauliZ = Complex.I • Cslib.Quantum.pauliX :=
+  pauliY_mul_pauliZ
 
 /-- `X * Z = -i • Y`. -/
 theorem pauliX_mul_pauliZ_eq :
@@ -254,20 +307,20 @@ theorem pauliX_mul_pauliZ_eq :
   ext b c
   rw [Matrix.mul_apply, Fintype.sum_bool]
   cases b <;> cases c <;>
-    simp [Cslib.Quantum.pauliX_apply, pauliY_apply, Cslib.Quantum.pauliZ_apply]
+    simp [Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply, Cslib.Quantum.pauliZ_apply]
 
 /-- Entry formula for `pauliLower`. -/
 theorem pauliLower_apply (b c : Bool) :
     pauliLower b c = if b = false ∧ c = true then 1 else 0 := by
   cases b <;> cases c <;>
-    simp [pauliLower, Cslib.Quantum.pauliX_apply, pauliY_apply]
+    simp [pauliLower, Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply]
   ring
 
 /-- Entry formula for `pauliRaise`. -/
 theorem pauliRaise_apply (b c : Bool) :
     pauliRaise b c = if b = true ∧ c = false then 1 else 0 := by
   cases b <;> cases c <;>
-    simp [pauliRaise, Cslib.Quantum.pauliX_apply, pauliY_apply]
+    simp [pauliRaise, Cslib.Quantum.pauliX_apply, Cslib.Quantum.pauliY_apply]
   ring
 
 /-- Adjoint of `pauliLower` is `pauliRaise`. -/
@@ -324,38 +377,26 @@ theorem pauliZ_mul_raise : Cslib.Quantum.pauliZ * pauliRaise = -pauliRaise := by
 
 /-- Tensor product of identities is the identity matrix. -/
 theorem tensorMat_one {N : ℕ} :
-    tensorMat (fun _ : Fin N ↦ (1 : Matrix Bool Bool ℂ)) = 1 := by
-  ext y x
-  rw [tensorMat_apply, Matrix.one_apply]
-  by_cases h : y = x
-  · subst h; simp
-  · rw [ite_eq_right h]
-    have hex : ∃ k : Fin N, y k ≠ x k := by
-      by_contra hall; push Not at hall; exact h (funext hall)
-    obtain ⟨k, hk⟩ := hex
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp [hk])
+    tensorMat (fun _ : Fin N ↦ (1 : Matrix Bool Bool ℂ)) = 1 :=
+  PaperLib.QuantumInformation.piKronecker_one
 
 /-- Tensor products multiply factorwise: `(⨂ M) * (⨂ M') = ⨂ (M * M')`. -/
 theorem tensorMat_mul {N : ℕ} (M M' : Fin N → Matrix Bool Bool ℂ) :
-    tensorMat M * tensorMat M' = tensorMat (fun k ↦ M k * M' k) := by
-  ext y x
-  simp only [Matrix.mul_apply, tensorMat_apply]
-  rw [Fintype.prod_sum]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  rw [← Finset.prod_mul_distrib]
+    tensorMat M * tensorMat M' = tensorMat (fun k ↦ M k * M' k) :=
+  PaperLib.QuantumInformation.piKronecker_mul M M'
 
 /-- Adjoint distributes factorwise across `tensorMat`. -/
 theorem tensorMat_conjTranspose {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) :
-    (tensorMat M)ᴴ = tensorMat (fun k ↦ (M k)ᴴ) := by
-  ext y x
-  simp [conjTranspose_apply, tensorMat_apply]
+    (tensorMat M)ᴴ = tensorMat (fun k ↦ (M k)ᴴ) :=
+  PaperLib.QuantumInformation.piKronecker_conjTranspose M
 
-/-- Scalar multiplication at a single site pulls out of `tensorMat`. -/
-theorem tensorMat_update_smul {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) (k : Fin N)
+/-- Scalar multiplication at a single site pulls out of `piKronecker`. -/
+theorem piKronecker_update_smul {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) (k : Fin N)
     (c : ℂ) (A : Matrix Bool Bool ℂ) :
-    tensorMat (Function.update M k (c • A)) = c • tensorMat (Function.update M k A) := by
+    PaperLib.QuantumInformation.piKronecker (Function.update M k (c • A)) =
+      c • PaperLib.QuantumInformation.piKronecker (Function.update M k A) := by
   ext y x
-  simp only [tensorMat_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [PaperLib.QuantumInformation.piKronecker_apply, Matrix.smul_apply, smul_eq_mul]
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
     ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k)]
   simp only [Function.update_self, Matrix.smul_apply, smul_eq_mul, mul_assoc]
@@ -364,14 +405,28 @@ theorem tensorMat_update_smul {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) (k 
   rw [Function.update_of_ne (Finset.ne_of_mem_erase hj),
     Function.update_of_ne (Finset.ne_of_mem_erase hj)]
 
+/-- Scalar multiplication at a single site pulls out of `tensorMat`. -/
+theorem tensorMat_update_smul {N : ℕ} (M : Fin N → Matrix Bool Bool ℂ) (k : Fin N)
+    (c : ℂ) (A : Matrix Bool Bool ℂ) :
+    tensorMat (Function.update M k (c • A)) = c • tensorMat (Function.update M k A) :=
+  piKronecker_update_smul M k c A
+
+/-- Tensor product of unitary single-qubit matrices is unitary. -/
+theorem piKronecker_mem_unitaryGroup {N : ℕ} {M : Fin N → Matrix Bool Bool ℂ}
+    (hM : ∀ k, M k ∈ Matrix.unitaryGroup Bool ℂ) :
+    PaperLib.QuantumInformation.piKronecker M ∈ Matrix.unitaryGroup (Fin N → Bool) ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose,
+    PaperLib.QuantumInformation.piKronecker_conjTranspose,
+    PaperLib.QuantumInformation.piKronecker_mul]
+  have h1 : (fun k ↦ M k * (M k)ᴴ) = fun _ ↦ (1 : Matrix Bool Bool ℂ) :=
+    funext fun k => Matrix.mem_unitaryGroup_iff.mp (hM k)
+  rw [h1, PaperLib.QuantumInformation.piKronecker_one]
+
 /-- Tensor product of unitary single-qubit matrices is unitary. -/
 theorem tensorMat_mem_unitaryGroup {N : ℕ} {M : Fin N → Matrix Bool Bool ℂ}
     (hM : ∀ k, M k ∈ Matrix.unitaryGroup Bool ℂ) :
-    tensorMat M ∈ Matrix.unitaryGroup (Fin N → Bool) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, tensorMat_conjTranspose, tensorMat_mul]
-  have h1 : (fun k ↦ M k * (M k)ᴴ) = fun _ ↦ (1 : Matrix Bool Bool ℂ) :=
-    funext fun k => Matrix.mem_unitaryGroup_iff.mp (hM k)
-  rw [h1, tensorMat_one]
+    tensorMat M ∈ Matrix.unitaryGroup (Fin N → Bool) ℂ :=
+  piKronecker_mem_unitaryGroup hM
 
 /-- Every multi-qubit Pauli string is Hermitian. -/
 theorem pauliStringMat_isHermitian {N : ℕ} (p : Fin N → PauliLetter) :
@@ -394,26 +449,32 @@ theorem pauliStringMat_mem_unitaryGroup {N : ℕ} (p : Fin N → PauliLetter) :
     pauliStringMat p ∈ Matrix.unitaryGroup (Fin N → Bool) ℂ :=
   (pauliStringMat_isHermitian p).mem_unitaryGroup_of_mul_self (pauliStringMat_mul_self p)
 
+/-- List product of `piKronecker`s is the `piKronecker` of sitewise list products. -/
+theorem list_prod_piKronecker {N : ℕ} (L : List (Fin N → Matrix Bool Bool ℂ)) :
+    (L.map PaperLib.QuantumInformation.piKronecker).prod =
+      PaperLib.QuantumInformation.piKronecker (fun k ↦ (L.map fun M ↦ M k).prod) := by
+  induction L with
+  | nil => simp [PaperLib.QuantumInformation.piKronecker_one]
+  | cons M Ms ih =>
+    simp only [List.map_cons, List.prod_cons, ih, PaperLib.QuantumInformation.piKronecker_mul]
+
 /-- List product of `tensorMat`s is the `tensorMat` of sitewise list products. -/
 theorem list_prod_tensorMat {N : ℕ} (L : List (Fin N → Matrix Bool Bool ℂ)) :
-    (L.map tensorMat).prod = tensorMat (fun k ↦ (L.map fun M ↦ M k).prod) := by
-  induction L with
-  | nil => simp [tensorMat_one]
-  | cons M Ms ih =>
-    simp only [List.map_cons, List.prod_cons, ih, tensorMat_mul]
+    (L.map tensorMat).prod = tensorMat (fun k ↦ (L.map fun M ↦ M k).prod) :=
+  list_prod_piKronecker L
 
 /-- Expanding a tensor product that splits on an active subset `S` and stays fixed off `S`. -/
-theorem tensorMat_split_active {N n : ℕ} (active : Fin n → Fin N)
+theorem piKronecker_split_active {N n : ℕ} (active : Fin n → Fin N)
     (hact : Function.Injective active)
     (A B : Fin n → Matrix Bool Bool ℂ) (bg : Fin N → Matrix Bool Bool ℂ) :
-    tensorMat (fun m ↦
+    PaperLib.QuantumInformation.piKronecker (fun m ↦
       if h : ∃ t : Fin n, active t = m then A h.choose + B h.choose else bg m) =
-      ∑ b : Fin n → Bool, tensorMat (fun m ↦
+      ∑ b : Fin n → Bool, PaperLib.QuantumInformation.piKronecker (fun m ↦
         if h : ∃ t : Fin n, active t = m then
           (if b h.choose then B h.choose else A h.choose)
         else bg m) := by
   ext y x
-  simp only [tensorMat_apply, Matrix.sum_apply]
+  simp only [PaperLib.QuantumInformation.piKronecker_apply, Matrix.sum_apply]
   let S : Finset (Fin N) := Finset.univ.image active
   have hsplit (f : Fin N → ℂ) :
       ∏ m : Fin N, f m = (∏ m ∈ S, f m) * ∏ m ∈ Sᶜ, f m :=
@@ -460,17 +521,31 @@ theorem tensorMat_split_active {N n : ℕ} (active : Fin n → Fin N)
       exact Finset.mem_compl.mp hm (Finset.mem_image_of_mem active (Finset.mem_univ t))
     rw [dite_eq_right hnot]
 
-/-! ### 2. Jordan–Wigner fermionic encoding (Eqs. 14–16) -/
+/-- Expanding a tensor product that splits on an active subset `S` and stays fixed off `S`. -/
+theorem tensorMat_split_active {N n : ℕ} (active : Fin n → Fin N)
+    (hact : Function.Injective active)
+    (A B : Fin n → Matrix Bool Bool ℂ) (bg : Fin N → Matrix Bool Bool ℂ) :
+    tensorMat (fun m ↦
+      if h : ∃ t : Fin n, active t = m then A h.choose + B h.choose else bg m) =
+      ∑ b : Fin n → Bool, tensorMat (fun m ↦
+        if h : ∃ t : Fin n, active t = m then
+          (if b h.choose then B h.choose else A h.choose)
+        else bg m) :=
+  piKronecker_split_active active hact A B bg
+
+/-! ### 2. Jordan–Wigner fermionic encoding (Eqs. 18–20) -/
 
 /-- Jordan–Wigner annihilation operator
-`a_k = (1/2)(X_k + i Y_k) ⊗ Z_{k+1} ⊗ ⋯ ⊗ Z_{N-1}` (`\label{eq:jw1}`, `main.tex:163`). -/
+`a_k = (1/2)(X_k + i Y_k) ⊗ Z_{k+1} ⊗ ⋯ ⊗ Z_{N-1}` (Eq. (18), `main.tex:163`). -/
 noncomputable def jwAnnihilate (N : ℕ) (k : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
-  tensorMat fun m ↦ if m = k then pauliLower else if k < m then Cslib.Quantum.pauliZ else 1
+  tensorMat fun m ↦
+    if m = k then pauliLower else if k < m then Cslib.Quantum.pauliZ else 1
 
 /-- Jordan–Wigner creation operator
-`a_k† = (1/2)(X_k - i Y_k) ⊗ Z_{k+1} ⊗ ⋯ ⊗ Z_{N-1}` (`\label{eq:jw2}`, `main.tex:164`). -/
+`a_k† = (1/2)(X_k - i Y_k) ⊗ Z_{k+1} ⊗ ⋯ ⊗ Z_{N-1}` (Eq. (19), `main.tex:164`). -/
 noncomputable def jwCreate (N : ℕ) (k : Fin N) : Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
-  tensorMat fun m ↦ if m = k then pauliRaise else if k < m then Cslib.Quantum.pauliZ else 1
+  tensorMat fun m ↦
+    if m = k then pauliRaise else if k < m then Cslib.Quantum.pauliZ else 1
 
 /-- Expansion of `jwAnnihilate` as a `tensorMat`. -/
 theorem jwAnnihilate_eq_tensorMat (N : ℕ) (k : Fin N) :
@@ -484,10 +559,22 @@ theorem jwCreate_eq_tensorMat (N : ℕ) (k : Fin N) :
       tensorMat fun m ↦ if m = k then pauliRaise else if k < m then Cslib.Quantum.pauliZ else 1 :=
   by rfl
 
+/-- Expansion of `jwAnnihilate` as a `piKronecker` product. -/
+theorem jwAnnihilate_eq_piKronecker (N : ℕ) (k : Fin N) :
+    jwAnnihilate N k =
+      PaperLib.QuantumInformation.piKronecker fun m ↦
+        if m = k then pauliLower else if k < m then Cslib.Quantum.pauliZ else 1 := by rfl
+
+/-- Expansion of `jwCreate` as a `piKronecker` product. -/
+theorem jwCreate_eq_piKronecker (N : ℕ) (k : Fin N) :
+    jwCreate N k =
+      PaperLib.QuantumInformation.piKronecker fun m ↦
+        if m = k then pauliRaise else if k < m then Cslib.Quantum.pauliZ else 1 := by rfl
+
 /-- Adjoint of `jwAnnihilate N k` is `jwCreate N k`. -/
 theorem jwAnnihilate_conjTranspose (N : ℕ) (k : Fin N) :
     (jwAnnihilate N k)ᴴ = jwCreate N k := by
-  rw [jwAnnihilate, tensorMat_conjTranspose, jwCreate]
+  rw [jwAnnihilate, PaperLib.QuantumInformation.piKronecker_conjTranspose, jwCreate]
   congr 1
   funext m
   split_ifs
@@ -497,7 +584,8 @@ theorem jwAnnihilate_conjTranspose (N : ℕ) (k : Fin N) :
 
 private theorem jwAnnihilate_anticomm_lt {N : ℕ} {i j : Fin N} (hij : i < j) :
     jwAnnihilate N i * jwAnnihilate N j = -(jwAnnihilate N j * jwAnnihilate N i) := by
-  rw [jwAnnihilate, jwAnnihilate, tensorMat_mul, tensorMat_mul]
+  rw [jwAnnihilate, jwAnnihilate, PaperLib.QuantumInformation.piKronecker_mul,
+    PaperLib.QuantumInformation.piKronecker_mul]
   have h1 : (fun m ↦ (if m = i then pauliLower else if i < m then Cslib.Quantum.pauliZ else 1) *
       (if m = j then pauliLower else if j < m then Cslib.Quantum.pauliZ else 1)) =
       Function.update
@@ -522,11 +610,12 @@ private theorem jwAnnihilate_anticomm_lt {N : ℕ} {i j : Fin N} (hij : i < j) :
     by_cases hmj : m = j
     · subst hmj; simp [ne_of_gt hij, hij]
     · simp [hmj]
-  rw [h1, tensorMat_update_smul, h2, neg_one_smul]
+  rw [h1, piKronecker_update_smul, h2, neg_one_smul]
 
 private theorem jwAnnihilate_create_anticomm_lt {N : ℕ} {i j : Fin N} (hij : i < j) :
     jwAnnihilate N i * jwCreate N j = -(jwCreate N j * jwAnnihilate N i) := by
-  rw [jwAnnihilate, jwCreate, tensorMat_mul, tensorMat_mul]
+  rw [jwAnnihilate, jwCreate, PaperLib.QuantumInformation.piKronecker_mul,
+    PaperLib.QuantumInformation.piKronecker_mul]
   have h1 : (fun m ↦ (if m = i then pauliLower else if i < m then Cslib.Quantum.pauliZ else 1) *
       (if m = j then pauliRaise else if j < m then Cslib.Quantum.pauliZ else 1)) =
       Function.update
@@ -551,9 +640,9 @@ private theorem jwAnnihilate_create_anticomm_lt {N : ℕ} {i j : Fin N} (hij : i
     by_cases hmj : m = j
     · subst hmj; simp [ne_of_gt hij, hij]
     · simp [hmj]
-  rw [h1, tensorMat_update_smul, h2, neg_one_smul]
+  rw [h1, piKronecker_update_smul, h2, neg_one_smul]
 
-/-- **Jordan–Wigner CAR realization** (`\label{ccr}`, `\label{eq:jw1}`–`\label{eq:jw3}`,
+/-- **Jordan–Wigner CAR realization** (Eq. (13), Eqs. (18)–(20),
 `main.tex:131, 163–165`): the `N`-qubit Jordan–Wigner operators satisfy the canonical
 anticommutation relations. -/
 noncomputable def jwCAR (N : ℕ) : FermionicCAR (Matrix (Fin N → Bool) (Fin N → Bool) ℂ) N where
@@ -562,9 +651,9 @@ noncomputable def jwCAR (N : ℕ) : FermionicCAR (Matrix (Fin N → Bool) (Fin N
     rcases lt_trichotomy i j with hij | rfl | hji
     · rw [jwAnnihilate_anticomm_lt hij, neg_add_cancel]
     · have h0 : jwAnnihilate N i * jwAnnihilate N i = 0 := by
-        rw [jwAnnihilate, tensorMat_mul]
+        rw [jwAnnihilate, PaperLib.QuantumInformation.piKronecker_mul]
         ext y x
-        rw [tensorMat_apply, Matrix.zero_apply]
+        rw [PaperLib.QuantumInformation.piKronecker_apply, Matrix.zero_apply]
         exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [pauliLower_mul_self])
       rw [h0, add_zero]
     · rw [jwAnnihilate_anticomm_lt hji, add_neg_cancel]
@@ -572,9 +661,10 @@ noncomputable def jwCAR (N : ℕ) : FermionicCAR (Matrix (Fin N → Bool) (Fin N
     rw [star_eq_conjTranspose, jwAnnihilate_conjTranspose]
     rcases lt_trichotomy i j with hij | rfl | hji
     · rw [ite_eq_right (ne_of_lt hij), jwAnnihilate_create_anticomm_lt hij, neg_add_cancel]
-    · rw [ite_eq_left rfl, jwAnnihilate, jwCreate, tensorMat_mul, tensorMat_mul]
+    · rw [ite_eq_left rfl, jwAnnihilate, jwCreate, PaperLib.QuantumInformation.piKronecker_mul,
+        PaperLib.QuantumInformation.piKronecker_mul]
       ext y x
-      simp only [Matrix.add_apply, tensorMat_apply, Matrix.one_apply]
+      simp only [Matrix.add_apply, PaperLib.QuantumInformation.piKronecker_apply, Matrix.one_apply]
       rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
         ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
       have htail : ∀ m ∈ Finset.univ.erase i,
@@ -610,7 +700,8 @@ noncomputable def jwCAR (N : ℕ) : FermionicCAR (Matrix (Fin N → Bool) (Fin N
           ∏ m : Fin N, (1 : Matrix Bool Bool ℂ) (y m) (x m) :=
         Finset.mul_prod_erase Finset.univ (fun m => (1 : Matrix Bool Bool ℂ) (y m) (x m))
           (Finset.mem_univ i)
-      rw [hprod, ← tensorMat_apply, tensorMat_one, Matrix.one_apply]
+      rw [hprod, ← PaperLib.QuantumInformation.piKronecker_apply,
+        PaperLib.QuantumInformation.piKronecker_one, Matrix.one_apply]
     · rw [ite_eq_right (ne_of_gt hji)]
       have h := congrArg Matrix.conjTranspose (jwAnnihilate_create_anticomm_lt hji)
       simp only [conjTranspose_mul, conjTranspose_neg, jwAnnihilate_conjTranspose] at h
@@ -627,11 +718,12 @@ theorem jwCAR_create (N : ℕ) (k : Fin N) : (jwCAR N).create k = jwCreate N k :
   rw [← (jwCAR N).star_annihilate, jwCAR_annihilate, star_eq_conjTranspose,
     jwAnnihilate_conjTranspose]
 
-/-- **Jordan–Wigner number operator identity** (`\label{eq:jw3}`, `main.tex:165`):
+/-- **Jordan–Wigner number operator identity** (Eq. (20), `main.tex:165`):
 `n_k = a_k† a_k = (1/2)(1 - Z_k)`. -/
 theorem jwNumber_eq (N : ℕ) (k : Fin N) :
     (jwCAR N).numberOp k = ((1 / 2 : ℂ)) • (1 - pauliZOp k) := by
-  rw [(jwCAR N).numberOp_eq, jwCAR_create, jwCAR_annihilate, jwCreate, jwAnnihilate, tensorMat_mul]
+  rw [(jwCAR N).numberOp_eq, jwCAR_create, jwCAR_annihilate, jwCreate, jwAnnihilate,
+    PaperLib.QuantumInformation.piKronecker_mul]
   have hfac : (fun m ↦
       (if m = k then pauliRaise else if k < m then Cslib.Quantum.pauliZ else 1) *
       (if m = k then pauliLower else if k < m then Cslib.Quantum.pauliZ else 1)) =
@@ -642,10 +734,11 @@ theorem jwNumber_eq (N : ℕ) (k : Fin N) :
     · subst hmk; simp [pauliRaise_mul_lower]
     · simp only [Function.update_of_ne hmk]
       split_ifs <;> simp [Cslib.Quantum.pauliZ_mul_self]
-  rw [hfac, tensorMat_update_smul]
+  rw [hfac, piKronecker_update_smul]
   congr 1
   ext y x
-  simp only [Matrix.sub_apply, Matrix.one_apply, pauliZOp, singleSiteOp, tensorMat_apply]
+  simp only [Matrix.sub_apply, Matrix.one_apply, pauliZOp, qubitEmbedMat_eq_piKronecker,
+    PaperLib.QuantumInformation.piKronecker_apply]
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
     ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k)]
   simp only [Function.update_self, Matrix.sub_apply]
@@ -653,7 +746,8 @@ theorem jwNumber_eq (N : ℕ) (k : Fin N) :
       (1 : Matrix Bool Bool ℂ) (y k) (x k) *
         ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) := by
     rw [Finset.mul_prod_erase Finset.univ (fun m => (1 : Matrix Bool Bool ℂ) (y m) (x m))
-      (Finset.mem_univ k), ← tensorMat_apply, tensorMat_one]
+      (Finset.mem_univ k), ← PaperLib.QuantumInformation.piKronecker_apply,
+      PaperLib.QuantumInformation.piKronecker_one]
   have h2 : (∏ m ∈ Finset.univ.erase k,
       Function.update (fun _ ↦ (1 : Matrix Bool Bool ℂ)) k Cslib.Quantum.pauliZ m (y m) (x m)) =
       ∏ m ∈ Finset.univ.erase k, (1 : Matrix Bool Bool ℂ) (y m) (x m) :=
@@ -667,8 +761,8 @@ theorem jwNumber_eq (N : ℕ) (k : Fin N) :
       rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
   rw [h2, h3, ← Matrix.one_apply (i := y) (j := x), h1, sub_mul]
 
-/-- **Counterexample to the literal sign of Eq. (11)** (`\label{eq:cube_identity}`,
-`main.tex:142`): on the 2-qubit Jordan–Wigner CAR system with `occ = ![0]`, `vir = ![1]`,
+/-- **Counterexample to the literal sign of Eq. (15)**
+(`main.tex:142`): on the 2-qubit Jordan–Wigner CAR system with `occ = ![0]`, `vir = ![1]`,
 `(A - A†)^3 ≠ A - A†` (since `(A - A†)^3 = -(A - A†)` and `A - A† ≠ 0`). -/
 theorem uccGenerator_cube_literal_ne :
     let occ : Fin 1 → Fin 2 := ![0]
@@ -693,8 +787,8 @@ theorem uccGenerator_cube_literal_ne :
   have hval : (jwCAR 2).uccGenerator occ vir
       (fun i => if i = 1 then true else false) (fun i => if i = 0 then true else false) = 1 := by
     rw [hgen]
-    simp only [jwCreate, jwAnnihilate, tensorMat_mul, Matrix.sub_apply, tensorMat_apply,
-      Fin.prod_univ_two]
+    simp only [jwCreate, jwAnnihilate, PaperLib.QuantumInformation.piKronecker_mul,
+      Matrix.sub_apply, PaperLib.QuantumInformation.piKronecker_apply, Fin.prod_univ_two]
     simp [pauliRaise_mul_Z, pauliRaise_apply, pauliLower_apply]
   rw [Matrix.neg_apply, hval] at hentry
   norm_num at hentry

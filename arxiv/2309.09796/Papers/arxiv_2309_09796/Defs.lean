@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -24,12 +24,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# Frobenius Prime Counting, Sylvester Symmetry, and Circle-Method Dissection (`arXiv:2309.09796v1`)
+# Frobenius Prime Counting, Sylvester Symmetry, and Circle-Method Dissection (`arXiv:2309.09796v2`)
 
 Core mathematical definitions, Sylvester reflection symmetry, arithmetic-progression bridges, and
 the Farey major/minor circle-method orthogonality dissection from Sections 1 and 2 of Yuchen Ding,
 Wenguang Zhai, and Lilu Zhao, *On a conjecture of Ramírez Alfonsín and Skałba II*
-(`arXiv:2309.09796v1`, `main.tex`).
+(`arXiv:2309.09796v2`, `main.tex`).
 
 ## Main declarations
 

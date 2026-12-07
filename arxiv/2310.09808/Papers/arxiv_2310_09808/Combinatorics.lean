@@ -28,7 +28,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 
 This module formalizes the extended binomial coefficients, falling factorials, alternating
 ball-in-box sums, and Appendix A polynomial-interpolation identities from
-Vaez--Hosseini--Jamshidi (`arXiv:2310.09808v1`), under standard Lean axioms.
+Vaez--Hosseini--Jamshidi (`arXiv:2310.09808v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Vaez--Hosseini--Jamshidi (`arXiv:2310.09808v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2310.09808v1`):
+Source: `main.tex` (`arXiv:2310.09808v3`):
 
 - Eq. (2.9) (L168--170): `fallingFact`, `fallingFact_def`,
   `fallingFact_zero`, `fallingFact_one`, `fallingFact_succ`, `fallingFact_natCast`,

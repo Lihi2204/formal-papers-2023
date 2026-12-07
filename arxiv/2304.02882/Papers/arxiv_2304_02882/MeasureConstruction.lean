@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,7 +14,6 @@ module
 public import PaperLib.Analysis.Fourier.SpectralMeasure.Basic
 public import PaperLib.MeasureTheory.Geometric.RieszEnergy
 public import Papers.arxiv_2304_02882.AnisotropicBoxes
-public import Papers.arxiv_2304_02882.AnisotropicFrostman
 public import Papers.arxiv_2304_02882.SpectralGap
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -24,11 +23,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Papers.arxiv_2304_02882.AnisotropicFrostman
 
 /-!
 # Construction of a Measure with Finite Riesz Energy and a Spectral Gap
 
-Formalizes Section 2.2.3 and Section 8.2 of Bruce–Pramanik (`arXiv:2304.02882`, `2025-08-20`):
+Formalizes Section 2.2.3 and Section 8.2 of Bruce–Pramanik (`arXiv:2304.02882v1`, `2025-08-20`):
 a smooth product bump function on `[0, 1)^d` with rapid Fourier decay, the sharp anisotropic
 Frostman corollary for `anisoSum n - 1 < s`, the high-density anisotropic box selection lemma,
 moderate density on all `T`-th generation descendants, and the main measure construction
@@ -63,16 +63,15 @@ a spectral gap on `[A, B]`.
 
 All anchors refer to `main.tex` (`2025-08-20`, Section 2.2.3,
 lines 480–515; Section 8.2, lines 1062–1274):
-- `\label{choice of C}`, `\label{choice of epsilon}`
+- Eqs. (8.2) and (8.5)
   (Section 8.2.1, lines 1065–1085): `unitCubeBump`, `unitCubeBumpMeasure`,
   `exists_unitCubeBumpMeasure_fourier_tail_le`, and constant selection in
   `exists_measure_spectral_gap_and_energy`.
-- `\label{choice of s}`, `\label{high density bound D^*}`
+- Eqs. (8.6) and (8.8)
   (Section 8.2.2, lines 1088–1121): `exists_anisoBox_high_density`.
-- `\label{moderate density bound}`,
-  `\label{zero on boundary}` (Section 8.2.2, lines 1124–1189):
+- Eq. (8.9) and Eq. (8.12) (Section 8.2.2, lines 1124–1189):
   `anisoContent_inter_descendant_ge_half`, `exists_aniso_frostman_measure_exact_of_isCompact`.
-- `\label{dyadic Frostman condition}`, `\label{existence of measure}` (Section 2.2.3, lines 507–514;
+- Eq. (8.15) and Proposition 2.4 (Section 2.2.3, lines 507–514;
   Section 8.2.3–8.2.4, lines 1192–1274): `exists_measure_spectral_gap_and_energy`.
 
 ## Formalization Notes
@@ -84,7 +83,7 @@ while boxes with `Q'.level < 0` satisfy `1 ≤ Q'.length ^ s` and hence
 `μ (Q'.toSet n) ≤ 1 ≤ 4 * Q'.length ^ s` directly.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal ContDiff InnerProductSpace RealInnerProductSpace
@@ -318,7 +317,7 @@ private lemma exists_bump1DFourier_decay (d m : ℕ) :
 
 /-- Smooth nonnegative product bump function `φ(x) = ∏ i, unitCubeBump1D d (x i)` supported
 inside `[0, 1)^d` with `∫ φ = 1` and `‖φ‖_∞ ≤ 2`. -/
-noncomputable def unitCubeBump (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def unitCubeBump (d : ℕ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ i : Fin d, unitCubeBump1D d (x i)
 
 /-- Definitional expansion of `unitCubeBump`. -/
@@ -390,7 +389,7 @@ theorem integral_unitCubeBump (d : ℕ) : ∫ x : EuclideanSpace ℝ (Fin d), un
   rw [integral_euclidean_prod, integral_bump1D, one_pow]
 
 /-- The smooth probability measure `unitCubeBumpMeasure d` with density `unitCubeBump d`. -/
-noncomputable def unitCubeBumpMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def unitCubeBumpMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   volume.withDensity fun x ↦ ENNReal.ofReal (unitCubeBump d x)
 
 /-- Definitional expansion of `unitCubeBumpMeasure`. -/
@@ -584,21 +583,13 @@ theorem exists_aniso_frostman_measure_exact_of_isCompact {d : ℕ} (hd : 1 ≤ d
       (∀ q : AnisoBox d, ϑ (frontier (q.toSet n)) = 0) ∧
       (∀ Q : AnisoBox d, ϑ (Q.toSet n) ≤ ENNReal.ofReal (Q.length ^ s)) := by
   have hS1 : (1 : ℝ) ≤ (anisoSum n : ℝ) := by exact_mod_cast hd.trans (dim_le_anisoSum hn)
-  obtain ⟨ϑ, hfin, hcompl, hsupp, hmass, hint, hbox3⟩ :=
+  obtain ⟨ϑ, hfin, hcompl, hsupp, hmass, hbox⟩ :=
     exists_aniso_frostman_measure_of_isCompact hd hn (by linarith) hE
   have hboxL : ∀ Q : AnisoBox d,
-      ϑ (Q.toSet n) ≤ ENNReal.ofReal (((3 : ℝ) ^ d) * Q.length ^ s) := fun Q ↦
-    (hbox3 Q).trans_eq (by
-      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by norm_num),
-        ENNReal.ofReal_ofNat 3])
-  have hfront := anisoBox_frontier_null_of_frostman hd hn hs (by positivity) ϑ hboxL
-  refine ⟨ϑ, hfin, hcompl, hsupp, hmass, hfront, fun Q ↦ ?_⟩
-  have hsub : Q.toSet n ⊆ interior (Q.toSet n) ∪ frontier (Q.toSet n) := fun x hx ↦ by
-    by_cases h : x ∈ interior (Q.toSet n)
-    · exact Or.inl h
-    · exact Or.inr ⟨subset_closure hx, h⟩
-  exact ((measure_mono hsub).trans ((measure_union_le _ _).trans_eq
-    (by rw [hfront Q, add_zero]))).trans (hint Q)
+      ϑ (Q.toSet n) ≤ ENNReal.ofReal ((1 : ℝ) * Q.length ^ s) := fun Q ↦ by
+    simpa [one_mul] using hbox Q
+  have hfront := anisoBox_frontier_null_of_frostman hd hn hs zero_le_one ϑ hboxL
+  exact ⟨ϑ, hfin, hcompl, hsupp, hmass, hfront, hbox⟩
 
 end ExactFrostman
 

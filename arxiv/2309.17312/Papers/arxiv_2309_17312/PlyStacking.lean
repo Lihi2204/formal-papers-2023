@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Connects `IdenticalLayerLaminate` directly to Classical Laminate Theory (CLT) `N`-ply composite
 stacking sequences of identical anisotropic layers in P. Vannucci, *Elastic bounds of the coupling
-tensor of anisotropic composite laminates: a polar approach* (`arXiv:2309.17312v1`), proving
+tensor of anisotropic composite laminates: a polar approach* (`arXiv:2309.17312v3`), proving
 through-thickness antiderivative and weight-normalization identities, identical-layer
 isotropic-invariant preservation (`T₀^A = T₀^D = T₀`, `T₁^A = T₁^D = T₁`, `T₀^B = T₁^B = 0`),
 elastic symmetry inheritance for square-symmetric (`R₁ = 0`) and `R₀`-orthotropic (`R₀ = 0`) plies,
@@ -55,7 +55,7 @@ E-glass/epoxy instantiation satisfying `condGeneral` under standard Lean axioms.
 
 ## Source correspondence
 
-- `article_bounds.tex` (`arXiv:2309.17312v1`):
+- `article_bounds.tex` (`arXiv:2309.17312v3`):
   Section 2 (Fig. 1 `L193`, identical-layer invariants Eq. (3) `L211–214`),
   Section 5.3 (`L664–669`), Section 5.4 (`L695–700`), and Section 5.5 (`L739–743`).
 

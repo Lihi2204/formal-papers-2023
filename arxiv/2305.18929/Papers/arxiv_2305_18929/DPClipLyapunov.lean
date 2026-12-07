@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2305_18929.DPClipClaims
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # DP-Clip21-GD Pathwise Lyapunov Contraction and Residual Invariance
 
@@ -34,32 +36,31 @@ Lyapunov boundedness and contraction for `DP-Clip21-GD` under Polyak–Łojasiew
   condition `B ≤ τ ∨ γ * (B - τ / 2)^2 ≤ F₀` and under the unconditionally feasible explicit
   stepsize condition `2 * LMax * γ * max 0 (B - τ / 2) ≤ τ / 8`.
 * `Papers.arxiv_2305_18929.dpClip21_case2_off_counterexample`: counterexample to the literal
-  Case-2 (`|I_k| = 0`) inequality `\eqref{eq:DP_DescentIneq_DP_Off}`.
+  Case (2) (`|I_k| = 0`) inequality (Equation (83), lines 2141–2143).
 
 ## Source correspondence
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Appendix N.2 (proof of `thm:DP-clippedEF21`, `\eqref{eqn:TrickFromEF21_DP}`,
-  `\eqref{eq:detailed_descent_inequality_DP}`, `\eqref{eq:DP_DescentIneq_DP_Case1}`,
-  `\eqref{eq:DP_DescentIneq_DP_Off}`, and Case-2 invariance lines 2149–2176):
+* Appendix N.2 (proof of Theorem M.1, Equation (77), Equation (80), Equation (81),
+  Equation (83), and Case (2) invariance lines 2149–2176):
   `dpClip21_worker_residual_sq_succ_le`, `dpClip21_step_contraction_of_residual_le`,
   `dpClip21_inactive_invariance`, `dpClip21_pathwise_descent`,
   `dpClip21_pathwise_descent_explicit`, `dpClip21_case2_off_counterexample`.
 
 ## Formalization Notes
 
-* On lines 2135–2142 of `Clip21-neurIPS.tex` (Case 2, `|I_k| = 0`,
-  `\eqref{eq:DP_DescentIneq_DP_Off}`), the proof writes `φ_{k+1} = f(x_{k+1}) - f_⋆`, omitting the
-  Lyapunov shift-error term `(2 * γ / η) * (1 / n) * ∑ i, ‖∇ f_i(x_{k+1}) - v_{k+1}^i‖^2` (which
-  equals `(2 * γ / η) * (1 / n) * ∑ i, ‖z_k^i‖^2` even when clipping is inactive, refuting
+* On lines 2135–2142 of `Clip21-neurIPS.tex` (Case (2), `|I_k| = 0`, Equation (83)), the proof
+  writes `φ_{k+1} = f(x_{k+1}) - f_⋆`, omitting the Lyapunov shift-error term
+  `(2 * γ / η) * (1 / n) * ∑ i, ‖∇ f_i(x_{k+1}) - v_{k+1}^i‖^2` (which equals
+  `(2 * γ / η) * (1 / n) * ∑ i, ‖z_k^i‖^2` even when clipping is inactive, refuting
   `φ_{k+1} ≤ (1 - γ * μ) * φ_k + (γ / 2) * ν^2` in `dpClip21_case2_off_counterexample`). Evaluating
   the unified contraction argument (`dpClip21_step_contraction_of_residual_le`) across both active
   and inactive clipping regimes recovers the `(2 * γ / η) * (1 + 2 / η) * (1 / n) * ∑ i, ‖z_k^i‖^2`
-  bound stated in `thm:DP-clippedEF21`.
+  bound stated in Theorem M.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -214,8 +215,8 @@ theorem dpClip21_step_contraction_of_residual_le {n : ℕ} (hn : 0 < n) {f : Fin
   have hη_le : η ≤ 1 := dpClip21Eta_le_one hn f hτ.le x₀
   have hμ_pos : 0 < μ := hPL.pos
   have hdesc := descent_inexact_step hγ_pos hf xk vAvg
-  change fAvg xNext ≤ fAvg xk - γ / 2 * ‖gradient fAvg xk‖ ^ 2 -
-    (1 / (2 * γ) - L / 2) * ‖xNext - xk‖ ^ 2 + γ / 2 * ‖gradient fAvg xk - vAvg‖ ^ 2 at hdesc
+  dsimp only at hdesc
+  rw [show xk - γ • vAvg = xNext from (dpClip21Iter_succ f γ τ ν x₀ vInit ζ k).symm] at hdesc
   have hpl_step : (fAvg xk - fStar) - γ / 2 * ‖gradient fAvg xk‖ ^ 2 ≤
       (1 - γ * μ) * (fAvg xk - fStar) := by
     have hpl_x := hPL.two_mul_sub_le_norm_sq xk
@@ -635,7 +636,7 @@ private lemma dpClip21_pathwise_core {n : ℕ} (hn : 0 < n) {f : Fin n → E →
           have hv_sq_nn : 0 ≤ (γ / 4) * ‖dpClip21AvgVel f γ τ ν x₀ 0 ζ k‖ ^ 2 := by positivity
           linarith
         refine ⟨⟨dpClip21Lyapunov_nonneg hlow hγ_pos.le hη_pos x₀ 0 ζ (k + 1), hφ_succ_ub⟩,
-          hres_succ, fun hB_gt ↦ ?_⟩
+          fun i ↦ by simpa [dpClip21PrevVel_succ] using hres_succ i, fun hB_gt ↦ ?_⟩
         have hres_B : ∀ i : Fin n,
             ‖gradient (f i) (dpClip21Iter f γ τ ν x₀ 0 ζ (k + 1)) -
               dpClip21PrevVel f γ τ ν x₀ 0 ζ (k + 1) i‖ ≤ B := by
@@ -866,16 +867,16 @@ theorem dpClip21_pathwise_descent_explicit {n : ℕ} (hn : 0 < n) {f : Fin n →
 
 end DPClipPathwiseContraction
 
-/-! ### Counterexample to literal Case-2 inequality `\eqref{eq:DP_DescentIneq_DP_Off}` -/
+/-! ### Counterexample to literal Case (2) inequality Eq. (83) -/
 
 section DPClipCase2Counterexample
 
-/-- Counterexample to the literal Case-2 (`|I_k| = 0`) intermediate inequality
-`\eqref{eq:DP_DescentIneq_DP_Off}` (`φ_{k+1} ≤ (1 - γ * μ) * φ_k + (γ / 2) * ν ^ 2`, lines
-2135–2142 of `Clip21-neurIPS.tex`): on `ℝ` (`n = 1`) with `f_0(x) = ‖x‖ ^ 2 / 2`
-(`L = LMax = μ = 1`, `f_⋆ = 0`), `x_0 = 0`, `v_{-1} = 0`, `τ = 10`, `ν = 1 / 100`, `γ = 1 / 1000`,
-and noise `ζ 0 = 0`, `ζ 1 = ν`, clipping is inactive (`‖∇ f_0(x_0) - v_{-1}‖ = 0 ≤ τ`, `η = 1`) and
-all stepsize and noise bounds of `thm:DP-clippedEF21` hold, yet `φ_0 = 0` and
+/-- Counterexample to the literal Case (2) (`|I_k| = 0`) intermediate inequality
+Eq. (83) (`φ_{k+1} ≤ (1 - γ * μ) * φ_k + (γ / 2) * ν ^ 2`, `Clip21-neurIPS.tex` lines
+2135–2142): on `ℝ` (`n = 1`) with `f_0(x) = ‖x‖ ^ 2 / 2` (`L = LMax = μ = 1`, `f_⋆ = 0`),
+`x_0 = 0`, `v_{-1} = 0`, `τ = 10`, `ν = 1 / 100`, `γ = 1 / 1000`, and noise `ζ 0 = 0`, `ζ 1 = ν`,
+clipping is inactive (`‖∇ f_0(x_0) - v_{-1}‖ = 0 ≤ τ`, `η = 1`) and all stepsize and noise bounds
+of Theorem M.1 hold, yet `φ_0 = 0` and
 `φ_1 = 2 * γ * ν ^ 2 > (1 - γ * 1) * φ_0 + (γ / 2) * ν ^ 2` because `φ_1` includes the shift-error
 term `(2 * γ / η) * ‖∇ f_0(x_1) - v_1‖ ^ 2 = 2 * γ * ν ^ 2`. -/
 theorem dpClip21_case2_off_counterexample :

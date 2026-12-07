@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ramona Anton, Nicolae Mihalache, and François
-Vigneron, "A short ODE proof of the Fundamental Theorem of Algebra", arXiv:2304.03776 (v1),
-https://arxiv.org/abs/2304.03776v1. Original paper copyright (c) 2023 the author(s), licensed under
+Vigneron, "A short ODE proof of the Fundamental Theorem of Algebra", arXiv:2304.03776 (v2),
+https://arxiv.org/abs/2304.03776v2. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # ODE Proof of the Fundamental Theorem of Algebra via the Continuous Newton Flow
 
 This module completes the continuous Newton-flow ordinary differential equation proof of the
-Fundamental Theorem of Algebra from `FTA.tex` (`arXiv:2304.03776v1`),
+Fundamental Theorem of Algebra from `FTA.tex` (`arXiv:2304.03776v2`),
 working under standard Lean axioms and without assuming algebraic closedness of $\mathbb{C}$:
 
 1. **Sublevel trapping**: for every non-critical starting point $z \notin \mathrm{Crit}(P)$ and
@@ -77,7 +77,7 @@ working under standard Lean axioms and without assuming algebraic closedness of 
 
 ## Source correspondence
 
-- Specification file: `FTA.tex` (`arXiv:2304.03776v1`).
+- Specification file: `FTA.tex` (`arXiv:2304.03776v2`).
 - Sublevel trapping of Newton trajectories (`\label{eq:Lyapunov}` discussion, lines 188–190):
   `Papers.arxiv_2304_03776.newtonFlow_mem_newtonSublevel`.
 - Finite-time blow-up to $\mathrm{Crit}(P)$ and $\arg P(z) \in \arg(\mathcal{V}(P))$ (lines

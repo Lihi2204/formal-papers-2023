@@ -25,7 +25,7 @@ import TauCeti.Topology.MetricSpace.Holder
 
 This module constructs compiling genuine-carrier counterexamples under standard Lean axioms that
 refute the erroneous `∧ (d + 1)` ambient cap in Section 7 of Kern–Pleschberger
-(`arXiv:2312.13800v1`), and exports the explicit global `C^{2/9}` drift `errataHolderDrift`
+(`arXiv:2312.13800v2`), and exports the explicit global `C^{2/9}` drift `errataHolderDrift`
 used downstream for the Brownian-with-drift upper-bound counterexample.
 
 ## Main declarations
@@ -61,7 +61,7 @@ used downstream for the Brownian-with-drift upper-bound counterexample.
 ## Formalization Notes
 
 Documents and proves explicit counterexamples to the `∧ (d + 1)` cap in
-`\label{eq:estimates_1}`, and `\label{thm:ph_Upper_bounds}` of `arXiv:2312.13800v1`:
+`\label{eq:estimates_1}`, and `\label{thm:ph_Upper_bounds}` of `arXiv:2312.13800v2`:
 1. For `d = 1`, `T = [0, 1]`, `f = 0` (`1`-Hölder with constant `0`), and `α = 3`, the exact
    constant-function formula gives `φ_3 = 3 > 2 = d + 1`.
 2. For `d = 1`, `T = [0, 1]`, and `f = errataHolderDrift ∈ C^{2/9}(ℝ, ℝ^1)`, a uniform product

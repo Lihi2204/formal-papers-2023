@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_13677.IndividualRationality
 This module formalizes Appendix C Lemma 2 and Section IV-C
 Theorem 1 (`\label{thm:Equilibrium}`, and its proof in
 `AppProofs/Equilibrium_proof.tex`) of Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for
-Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
+Energy Communities* (`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Appendix C Lemma 2 (`AppProofs/MktEff_Proof.tex`)**: the three-zone maximum centralized
    community welfare `centralizedMaxWelfare` (`W^\sharp(g_{\mathcal{N}})`), agreement of the D-NEM
@@ -76,7 +76,7 @@ Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
 
 ## Formalization Notes
 
-* `AppProofs/MktEff_Proof.tex` line 25 (`arXiv:2306.13677v1`): writes
+* `AppProofs/MktEff_Proof.tex` line 25 (`arXiv:2306.13677v3`): writes
   `\sum_{i \in \mathcal{N}} \pi^*(d_i^* - g_{\mathcal{N}})` instead of `\sum_{i \in \mathcal{N}}
   \pi^*(d_i^* - g_i)`; refuted in `exists_sum_sub_coalitionGen_ne_coalitionNetConsumption` and
   proved in repaired `- g_i` form (`isProfitNeutral_dnemPayment` / `Equilibrium`).

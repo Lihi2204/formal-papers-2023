@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcus Stålhammar, Cristiane Morais Smith,
-   "Fractal Nodal Band Structures", arXiv:2304.09188 (v1), https://arxiv.org/abs/2304.09188v1,
+   "Fractal Nodal Band Structures", arXiv:2304.09188 (v4), https://arxiv.org/abs/2304.09188v4,
    DOI: https://doi.org/10.1103/PhysRevResearch.5.043043. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # 3D Fractal Nodal Contours, Higher-Order Exceptional Points, and Exceptional Surfaces
 
-This module formalizes Sections 3 and 4 of Stålhammar and Morais Smith (`arXiv:2304.09188v1`),
+This module formalizes Sections 3 and 4 of Stålhammar and Morais Smith (`arXiv:2304.09188v4`),
 covering:
 
 * **Generic 3D non-Hermitian two-band models** (`genericTwoBandHam`, `genericFractalHam3D`,
@@ -53,7 +53,7 @@ covering:
 
 ## Source correspondence
 
-* `Main_Resub.tex` (`arXiv:2304.09188v1`):
+* `Main_Resub.tex` (`arXiv:2304.09188v4`):
   - Section 3, Eq. (6) -> `genericTwoBandHam`, `genericTwoBandHam_sq`,
     `genericTwoBandHam_sq_eq_zero_iff`, `isExceptionalPoint2_genericTwoBandHam_iff`
   - Section 3, Eq. (7) -> `genericFractalHam3D`, `isExceptionalPoint2_genericFractalHam3D_iff`,

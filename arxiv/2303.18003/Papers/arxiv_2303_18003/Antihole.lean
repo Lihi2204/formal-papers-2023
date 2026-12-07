@@ -20,17 +20,17 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 # Holes, Antiholes, `P₄ ∨ Kₙ`, and the Large-Antihole Clique Bound (`arXiv:2303.18003`)
 
 This module formalizes under standard Lean axioms the hole, antihole, and `P₄ ∨ Kₙ` foundations
-and the complete proof of the large-antihole clique-number bound (`\label{thm:big_antihole}`) from
+and the complete proof of the large-antihole clique-number bound (Lemma 3) from
 Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph Families*
 (`arXiv:2303.18003`):
 
-1. **Holes and antiholes (`\label{sec:intro}`)**:
+1. **Holes and antiholes (Section 1)**:
    - `HasHole`, `HasHoleFrom`, `HasAntihole`, and `HasAntiholeGe` on canonical `SimpleGraph V`
      carriers over arbitrary vertex types, with `_def` and `_iff` characterizations, threshold
      simplifications for `4 ≤ k`, complement dualities (`hasAntihole_iff_compl_hasHole`,
      `hasAntiholeGe_iff_compl_hasHoleFrom`), induced embedding pushforwards and pullbacks,
      isomorphism invariance, and `⊥`/`⊤` base exclusions.
-2. **The forbidden join graph `P₄ ∨ Kₙ` (`\label{sec:intro}`, `\label{sec:2k2p4kp}`)**:
+2. **The forbidden join graph `P₄ ∨ Kₙ` (Sections 1 and 4)**:
    - `p4JoinClique n` defined as `(pathGraph 4).join (⊤ : SimpleGraph (Fin n))` on `Fin 4 ⊕ Fin n`,
      together with decidability, `@[simp]` adjacency characterizations, the `n = 0` isomorphism
      `p4JoinCliqueZeroIso : p4JoinClique 0 ≃g pathGraph 4`, parameter monotonicity
@@ -38,7 +38,7 @@ Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph Famil
      `p4JoinCliqueComplIso : (p4JoinClique n)ᶜ ≃g (pathGraph 4) ⊕g (⊥ : SimpleGraph (Fin n))`,
      exact clique number `(p4JoinClique n).cliqueNum = n + 2`, and induced-embedding constructors
      from an induced `P₄` complete to an `n`-clique.
-3. **Antihole embeddings, antihole clique numbers, and `\label{thm:big_antihole}`**:
+3. **Antihole embeddings, antihole clique numbers, and Lemma 3**:
    - `p4JoinCliqueEmbeddingComplCycleGraph` and `p4JoinClique_isIndContained_compl_cycleGraph`:
      `p4JoinClique n ⊴ (cycleGraph r)ᶜ` whenever `2 * n + 5 ≤ r`, forcing `r ≤ 2 * n + 4` in
      any `(p4JoinClique n)`-free graph.
@@ -77,9 +77,9 @@ Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph Famil
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- `\label{sec:intro}` (lines 86–90): `HasHole`, `HasHoleFrom`, `HasAntihole`, `HasAntiholeGe`,
+- Section 1 (lines 86–90): `HasHole`, `HasHoleFrom`, `HasAntihole`, `HasAntiholeGe`,
   `p4JoinClique`, and their complement/embedding/isomorphism APIs.
-- Lemma 3 (`\label{thm:big_antihole}`, `\label{sec:2k2p4kp}`, lines 336–350):
+- Section 4, Lemma 3 (lines 336–350):
   `p4JoinClique_isIndContained_compl_cycleGraph`,
   `le_two_mul_add_four_of_compl_cycleGraph_embedding`,
   `cliqueNum_compl_cycleGraph_eq_div_two`, `bigAntiholeCliqueBound`,
@@ -94,7 +94,7 @@ All references are to `main.tex` (`arXiv:2303.18003v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
@@ -108,7 +108,7 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- Equivalence between induced embeddings `Hᶜ ↪g G` and induced embeddings `H ↪g Gᶜ`, sharing the
 same underlying vertex injection. -/
-def complLeftEmbeddingEquiv (G : SimpleGraph V) (H : SimpleGraph W) :
+@[expose] def complLeftEmbeddingEquiv (G : SimpleGraph V) (H : SimpleGraph W) :
     (Hᶜ ↪g G) ≃ (H ↪g Gᶜ) where
   toFun f :=
     { toEmbedding := f.toEmbedding
@@ -144,14 +144,15 @@ theorem compl_cycleGraph_isIndContained_iff (G : SimpleGraph V) (r : ℕ) :
 
 /-- A simple graph `G` has a **hole** if it contains an induced cycle `cycleGraph r` on `r ≥ 4`
 vertices. -/
-def HasHole (G : SimpleGraph V) : Prop := ∃ r : ℕ, 4 ≤ r ∧ cycleGraph r ⊴ G
+@[expose] def HasHole (G : SimpleGraph V) : Prop := ∃ r : ℕ, 4 ≤ r ∧ cycleGraph r ⊴ G
 
 lemma hasHole_def (G : SimpleGraph V) : HasHole G = (∃ r : ℕ, 4 ≤ r ∧ cycleGraph r ⊴ G) := rfl
 @[grind =] theorem hasHole_iff : HasHole G ↔ ∃ r : ℕ, 4 ≤ r ∧ cycleGraph r ⊴ G := Iff.rfl
 
 /-- A simple graph `G` has a **hole on at least `k` vertices** if it contains an induced cycle
 `cycleGraph r` with `4 ≤ r` and `k ≤ r`. -/
-def HasHoleFrom (G : SimpleGraph V) (k : ℕ) : Prop := ∃ r : ℕ, 4 ≤ r ∧ k ≤ r ∧ cycleGraph r ⊴ G
+@[expose] def HasHoleFrom (G : SimpleGraph V) (k : ℕ) : Prop :=
+  ∃ r : ℕ, 4 ≤ r ∧ k ≤ r ∧ cycleGraph r ⊴ G
 
 lemma hasHoleFrom_def (G : SimpleGraph V) (k : ℕ) :
     HasHoleFrom G k = (∃ r : ℕ, 4 ≤ r ∧ k ≤ r ∧ cycleGraph r ⊴ G) := rfl
@@ -172,7 +173,7 @@ theorem hasHoleFrom_four_iff : HasHoleFrom G 4 ↔ HasHole G := by
 
 /-- A simple graph `G` has an **antihole** if it contains the complement `(cycleGraph r)ᶜ` of an
 induced cycle on `r ≥ 4` vertices. -/
-def HasAntihole (G : SimpleGraph V) : Prop := ∃ r : ℕ, 4 ≤ r ∧ (cycleGraph r)ᶜ ⊴ G
+@[expose] def HasAntihole (G : SimpleGraph V) : Prop := ∃ r : ℕ, 4 ≤ r ∧ (cycleGraph r)ᶜ ⊴ G
 
 lemma hasAntihole_def (G : SimpleGraph V) :
     HasAntihole G = (∃ r : ℕ, 4 ≤ r ∧ (cycleGraph r)ᶜ ⊴ G) := rfl
@@ -182,7 +183,7 @@ lemma hasAntihole_def (G : SimpleGraph V) :
 
 /-- A simple graph `G` has an **antihole on at least `k` vertices** if it contains the complement
 `(cycleGraph r)ᶜ` of a cycle with `4 ≤ r` and `k ≤ r`. -/
-def HasAntiholeGe (G : SimpleGraph V) (k : ℕ) : Prop :=
+@[expose] def HasAntiholeGe (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ r : ℕ, 4 ≤ r ∧ k ≤ r ∧ (cycleGraph r)ᶜ ⊴ G
 
 lemma hasAntiholeGe_def (G : SimpleGraph V) (k : ℕ) :
@@ -321,14 +322,15 @@ section P4JoinClique
 
 /-- The complete join `P₄ ∨ Kₙ` of the `4`-vertex path `pathGraph 4` and the `n`-vertex complete
 graph `⊤ : SimpleGraph (Fin n)` on `Fin 4 ⊕ Fin n`. -/
-def p4JoinClique (n : ℕ) : SimpleGraph (Fin 4 ⊕ Fin n) :=
+@[expose] def p4JoinClique (n : ℕ) : SimpleGraph (Fin 4 ⊕ Fin n) :=
   (pathGraph 4).join (⊤ : SimpleGraph (Fin n))
 
 lemma p4JoinClique_def (n : ℕ) :
     p4JoinClique n = (pathGraph 4).join (⊤ : SimpleGraph (Fin n)) := rfl
 
 /-- Decidable adjacency instance for `p4JoinClique`. -/
-scoped instance instDecidableRelP4JoinCliqueAdj (n : ℕ) : DecidableRel (p4JoinClique n).Adj :=
+scoped instance instDecidableRelP4JoinCliqueAdj (n : ℕ) :
+    DecidableRel (p4JoinClique n).Adj :=
   inferInstanceAs (DecidableRel ((pathGraph 4).join (⊤ : SimpleGraph (Fin n))).Adj)
 
 @[simp, grind =] theorem p4JoinClique_adj_inl {n : ℕ} {i j : Fin 4} :
@@ -341,7 +343,7 @@ scoped instance instDecidableRelP4JoinCliqueAdj (n : ℕ) : DecidableRel (p4Join
     (p4JoinClique n).Adj (.inr j) (.inl i) := trivial
 
 /-- At `n = 0`, `p4JoinClique 0` (`P₄ ∨ K₀`) is canonically isomorphic to `pathGraph 4`. -/
-def p4JoinCliqueZeroIso : p4JoinClique 0 ≃g pathGraph 4 where
+@[expose] def p4JoinCliqueZeroIso : p4JoinClique 0 ≃g pathGraph 4 where
   toFun | .inl i => i | .inr j => j.elim0
   invFun := Sum.inl
   left_inv | .inl _ => rfl | .inr j => j.elim0
@@ -354,7 +356,8 @@ def p4JoinCliqueZeroIso : p4JoinClique 0 ≃g pathGraph 4 where
     p4JoinCliqueZeroIso.symm i = .inl i := rfl
 
 /-- Monotone induced embedding `p4JoinClique m ↪g p4JoinClique n` for `m ≤ n`. -/
-def p4JoinCliqueEmbeddingOfLE {m n : ℕ} (h : m ≤ n) : p4JoinClique m ↪g p4JoinClique n :=
+@[expose] def p4JoinCliqueEmbeddingOfLE {m n : ℕ} (h : m ≤ n) :
+    p4JoinClique m ↪g p4JoinClique n :=
   Embedding.join Embedding.refl
     { toEmbedding := ⟨Fin.castLE h, Fin.castLE_injective h⟩
       map_rel_iff' := fun {i j} ↦ by simp [(Fin.castLE_injective h).ne_iff] }
@@ -376,7 +379,7 @@ theorem isInducedSubgraphFree_p4JoinClique_mono {V : Type*} {G : SimpleGraph V} 
 
 /-- Canonical isomorphism `(p4JoinClique n)ᶜ ≃g (pathGraph 4) ⊕g (⊥ : SimpleGraph (Fin n))`,
 combining De Morgan join/sum duality with self-complementarity of `pathGraph 4`. -/
-def p4JoinCliqueComplIso (n : ℕ) :
+@[expose] def p4JoinCliqueComplIso (n : ℕ) :
     (p4JoinClique n)ᶜ ≃g (pathGraph 4) ⊕g (⊥ : SimpleGraph (Fin n)) where
   toEquiv := pathGraphFourComplIso.symm.toEquiv.sumCongr (Equiv.refl (Fin n))
   map_rel_iff' {x y} := by
@@ -426,7 +429,7 @@ private lemma cliqueNum_pathGraph_four : (pathGraph 4).cliqueNum = 2 := by
 /-- Construct an induced embedding `p4JoinClique n ↪g G` from an induced `4`-vertex path
 `p : pathGraph 4 ↪g G` and an `n`-clique `q : (⊤ : SimpleGraph (Fin n)) ↪g G` whose vertices are
 complete to `Set.range p` (vertex disjointness is automatic by irreflexivity of `G`). -/
-def p4JoinCliqueEmbedding {V : Type*} {G : SimpleGraph V} {n : ℕ}
+@[expose] def p4JoinCliqueEmbedding {V : Type*} {G : SimpleGraph V} {n : ℕ}
     (p : pathGraph 4 ↪g G) (q : (⊤ : SimpleGraph (Fin n)) ↪g G)
     (hcomp : ∀ (i : Fin 4) (j : Fin n), G.Adj (p i) (q j)) :
     p4JoinClique n ↪g G where
@@ -496,7 +499,7 @@ private lemma cycleGraph_adj_iff_of_add_one_lt {r : ℕ} (hr : 3 ≤ r) {a b : F
 
 /-- Explicit induced graph embedding `(pathGraph 4) ⊕g (⊥ : SimpleGraph (Fin n)) ↪g cycleGraph r`
 for `2 * n + 5 ≤ r`, mapping `.inl i ↦ i` (`0, 1, 2, 3`) and `.inr j ↦ 5 + 2 * j`. -/
-def pathSumBotEmbeddingCycleGraph (n : ℕ) {r : ℕ} (hr : 2 * n + 5 ≤ r) :
+@[expose] def pathSumBotEmbeddingCycleGraph (n : ℕ) {r : ℕ} (hr : 2 * n + 5 ≤ r) :
     (pathGraph 4) ⊕g (⊥ : SimpleGraph (Fin n)) ↪g cycleGraph r :=
   let fn : Fin 4 ⊕ Fin n → Fin r := fun
     | .inl i => ⟨i.val, by omega⟩
@@ -522,7 +525,7 @@ def pathSumBotEmbeddingCycleGraph (n : ℕ) {r : ℕ} (hr : 2 * n + 5 ≤ r) :
 
 /-- Explicit induced graph embedding `p4JoinClique n ↪g (cycleGraph r)ᶜ` whenever
 `2 * n + 5 ≤ r`. -/
-def p4JoinCliqueEmbeddingComplCycleGraph (n : ℕ) {r : ℕ} (hr : 2 * n + 5 ≤ r) :
+@[expose] def p4JoinCliqueEmbeddingComplCycleGraph (n : ℕ) {r : ℕ} (hr : 2 * n + 5 ≤ r) :
     p4JoinClique n ↪g (cycleGraph r)ᶜ :=
   complLeftEmbeddingEquiv (cycleGraph r) (p4JoinClique n)
     ((pathSumBotEmbeddingCycleGraph n hr).comp (p4JoinCliqueComplIso n).toEmbedding)
@@ -585,14 +588,14 @@ theorem cliqueNum_compl_cycleGraph_le {r : ℕ} (hr : 4 ≤ r) :
 
 end AntiholeEmbeddingsAndCliqueNum
 
-/-! ### 4. Proof of `\label{thm:big_antihole}` -/
+/-! ### 4. Proof of Lemma 3 -/
 
 section BigAntiholeBound
 
 /-- Explicit upper bound `2 ^ (2 * n + 4) * n + n + 2` on `G.cliqueNum` established in the proof of
-`\label{thm:big_antihole}` for `(2K₂, P₄ ∨ Kₙ)`-free graphs containing an antihole on `6` or more
+Lemma 3 for `(2K₂, P₄ ∨ Kₙ)`-free graphs containing an antihole on `6` or more
 vertices. -/
-def bigAntiholeCliqueBound (n : ℕ) : ℕ := 2 ^ (2 * n + 4) * n + n + 2
+@[expose] def bigAntiholeCliqueBound (n : ℕ) : ℕ := 2 ^ (2 * n + 4) * n + n + 2
 
 lemma bigAntiholeCliqueBound_def (n : ℕ) :
     bigAntiholeCliqueBound n = 2 ^ (2 * n + 4) * n + n + 2 := rfl
@@ -683,7 +686,7 @@ private lemma shiftedArcPathEmbedding_notMem_pair (m : ℕ) (i₀ : Fin (m + 6))
     have h1val : (1 : Fin (m + 6)).val = 1 := rfl
     rw [h1val] at hval; dsimp at hval; omega
 
-/-- Single-antihole clique bound (`\label{thm:big_antihole}`): if `G` is finite and
+/-- Single-antihole clique bound (Lemma 3): if `G` is finite and
 `(2K₂, P₄ ∨ Kₙ)`-free (`1 ≤ n`) and `f : (cycleGraph r)ᶜ ↪g G` is an induced antihole with
 `6 ≤ r`, then `G.cliqueNum ≤ 2 ^ r * n + r / 2`. -/
 theorem cliqueNum_le_of_compl_cycleGraph_embedding {V : Type*} {G : SimpleGraph V}
@@ -765,7 +768,7 @@ theorem cliqueNum_le_of_compl_cycleGraph_embedding {V : Type*} {G : SimpleGraph 
   rw [hK_split]
   exact add_le_add hKOut_le hKQ_le
 
-/-- **Quantitative Large-Antihole Clique Bound (`\label{thm:big_antihole}`)**: for every positive
+/-- **Quantitative Large-Antihole Clique Bound (Lemma 3)**: for every positive
 integer `n ≥ 1`, every finite `(2K₂, P₄ ∨ Kₙ)`-free simple graph `G` containing an antihole on `6`
 or more vertices satisfies `G.cliqueNum ≤ bigAntiholeCliqueBound n`
 (`2 ^ (2 * n + 4) * n + n + 2`). -/
@@ -781,7 +784,7 @@ theorem cliqueNum_le_bigAntiholeCliqueBound {V : Type*} {G : SimpleGraph V}
     Nat.mul_le_mul_right n (Nat.pow_le_pow_right (by omega) hr_le)
   omega
 
-/-- **Large-Antihole Clique Bound (`\label{thm:big_antihole}`)**: for every positive integer
+/-- **Large-Antihole Clique Bound (Lemma 3)**: for every positive integer
 `n ≥ 1`, there exists a constant `g : ℕ` such that every finite `(2K₂, P₄ ∨ Kₙ)`-free simple graph
 `G` containing an antihole on `6` or more vertices satisfies `G.cliqueNum ≤ g`. -/
 theorem exists_cliqueNum_bound_of_hasAntiholeGe_six (n : ℕ) (hn : 1 ≤ n) :
@@ -895,7 +898,7 @@ theorem isInducedSubgraphFree_compl_cycleGraph_six_p4JoinClique {n : ℕ} (hn : 
 theorem hasAntiholeGe_six_compl_cycleGraph_six : HasAntiholeGe (cycleGraph 6)ᶜ 6 :=
   hasAntiholeGe_of_compl_cycleGraph_embedding (by omega) le_rfl Embedding.refl
 
-/-- **Joint Non-Vacuity Witness for `\label{thm:big_antihole}`**: for every `1 ≤ n`, the `6`-vertex
+/-- **Joint Non-Vacuity Witness for Lemma 3**: for every `1 ≤ n`, the `6`-vertex
 antihole `(cycleGraph 6)ᶜ` is simultaneously `twoK2Graph`-free, `(p4JoinClique n)`-free, and
 satisfies `HasAntiholeGe 6`, with `((cycleGraph 6)ᶜ).cliqueNum = 3`. -/
 theorem compl_cycleGraph_six_big_antihole_witness {n : ℕ} (hn : 1 ≤ n) :
@@ -908,7 +911,7 @@ theorem compl_cycleGraph_six_big_antihole_witness {n : ℕ} (hn : 1 ≤ n) :
     hasAntiholeGe_six_compl_cycleGraph_six,
     cliqueNum_compl_cycleGraph_eq_div_two (by omega)⟩
 
-/-- **Necessity of `(P₄ ∨ Kₙ)`-freeness in `\label{thm:big_antihole}`**: no constant `g : ℕ` bounds
+/-- **Necessity of `(P₄ ∨ Kₙ)`-freeness in Lemma 3**: no constant `g : ℕ` bounds
 `G.cliqueNum` across all finite `twoK2Graph`-free graphs with `HasAntiholeGe G 6` when
 `(p4JoinClique n)`-freeness is omitted (witnessed by `(cycleGraph (2 * g + 6))ᶜ`). -/
 theorem not_exists_cliqueNum_bound_of_hasAntiholeGe_six_without_p4JoinClique :
@@ -923,7 +926,7 @@ theorem not_exists_cliqueNum_bound_of_hasAntiholeGe_six_without_p4JoinClique :
   rw [cliqueNum_compl_cycleGraph_eq_div_two (by omega)] at hle
   omega
 
-/-- **Necessity of `2K₂`-freeness in `\label{thm:big_antihole}`**: for every `1 ≤ n`, no constant
+/-- **Necessity of `2K₂`-freeness in Lemma 3**: for every `1 ≤ n`, no constant
 `g : ℕ` bounds `G.cliqueNum` across all finite `(p4JoinClique n)`-free graphs with
 `HasAntiholeGe G 6` when `twoK2Graph`-freeness is omitted (witnessed by
 `(cycleGraph 6)ᶜ ⊕g (⊤ : SimpleGraph (Fin (g + 1)))`). -/

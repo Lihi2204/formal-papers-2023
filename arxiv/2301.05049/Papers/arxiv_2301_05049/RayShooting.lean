@@ -150,43 +150,42 @@ def totalOwnVerts : RSTree n → ℕ
   | node _ _ _ _ _ v _ l r => v.size + l.totalOwnVerts + r.totalOwnVerts
 
 @[simp] theorem lo_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).lo = l := by simp [lo]
+    (leaf l hl v c).lo = l := by rfl
 @[simp] theorem lo_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).lo = l := by simp [lo]
+    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).lo = l := by rfl
 @[simp] theorem hi_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).hi = l := by simp [hi]
+    (leaf l hl v c).hi = l := by rfl
 @[simp] theorem hi_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).hi = h := by simp [hi]
+    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).hi = h := by rfl
 @[simp] theorem ownVerts_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).ownVerts = v := by simp [ownVerts]
+    (leaf l hl v c).ownVerts = v := by rfl
 @[simp] theorem ownVerts_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).ownVerts = v := by simp [ownVerts]
+    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).ownVerts = v := by rfl
 @[simp] theorem cat_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).cat = c := by simp [cat]
+    (leaf l hl v c).cat = c := by rfl
 @[simp] theorem cat_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).cat = c := by simp [cat]
+    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).cat = c := by rfl
 @[simp] theorem depth_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).depth = 0 := by simp [depth]
+    (leaf l hl v c).depth = 0 := by rfl
 @[simp] theorem depth_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).depth = max tl.depth tr.depth + 1 := by
-  simp [depth]
+    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).depth = max tl.depth tr.depth + 1 := by rfl
 @[simp] theorem numNodes_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).numNodes = 1 := by simp [numNodes]
+    (leaf l hl v c).numNodes = 1 := by rfl
 @[simp] theorem numNodes_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
-    (tl tr : RSTree n) : (node l m h bL bR v c tl tr).numNodes = 1 + tl.numNodes + tr.numNodes := by
-  simp [numNodes]
+    (tl tr : RSTree n) :
+    (node l m h bL bR v c tl tr).numNodes = 1 + tl.numNodes + tr.numNodes := by rfl
 @[simp] theorem totalEntries_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).totalEntries = c.entries.size := by simp [totalEntries]
+    (leaf l hl v c).totalEntries = c.entries.size := by rfl
 @[simp] theorem totalEntries_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
     (tl tr : RSTree n) :
     (node l m h bL bR v c tl tr).totalEntries =
-      c.entries.size + tl.totalEntries + tr.totalEntries := by simp [totalEntries]
+      c.entries.size + tl.totalEntries + tr.totalEntries := by rfl
 @[simp] theorem totalOwnVerts_leaf (l : ℕ) (hl : l < n) (v : Array (Fin n)) (c : FCCatalog) :
-    (leaf l hl v c).totalOwnVerts = v.size := by simp [totalOwnVerts]
+    (leaf l hl v c).totalOwnVerts = v.size := by rfl
 @[simp] theorem totalOwnVerts_node (l m h : ℕ) (bL bR : Fin n) (v : Array (Fin n)) (c : FCCatalog)
     (tl tr : RSTree n) :
     (node l m h bL bR v c tl tr).totalOwnVerts =
-      v.size + tl.totalOwnVerts + tr.totalOwnVerts := by simp [totalOwnVerts]
+      v.size + tl.totalOwnVerts + tr.totalOwnVerts := by rfl
 
 /-- Total space footprint of an `RSTree`: nodes + stored vertices + FC catalog entries. -/
 def space (t : RSTree n) : ℕ :=
@@ -411,7 +410,7 @@ noncomputable def evalHeightM (T : Terrain n) (t : ℝ) : TimeM ℕ ℝ :=
     TimeM.tick 1 >>= fun _ ↦
       if hk : k + 1 < n then pure (T.edgeLine k hk t) else pure 0
 
-private theorem findEdgeAux_spec (T : Terrain n) {t : ℝ} :
+theorem findEdgeAux_spec (T : Terrain n) {t : ℝ} :
     ∀ (lo hi : ℕ) (hle : lo ≤ hi) (hhi : hi + 1 < n),
       T.x ⟨lo, by omega⟩ ≤ t → t ≤ T.x ⟨hi + 1, hhi⟩ →
       (T.findEdgeAux t lo hi).time ≤ Nat.clog 2 (hi - lo + 1) ∧
@@ -892,10 +891,10 @@ def aboveLine (T : Terrain n) (a b : ℝ) (strict : Bool) (v : Fin n) : Prop :=
   if strict then a * T.x v + b < T.y v else a * T.x v + b ≤ T.y v
 
 theorem aboveLine_true_iff (T : Terrain n) (a b : ℝ) (v : Fin n) :
-    T.aboveLine a b true v ↔ a * T.x v + b < T.y v := Iff.rfl
+    T.aboveLine a b true v ↔ a * T.x v + b < T.y v := by rfl
 
 theorem aboveLine_false_iff (T : Terrain n) (a b : ℝ) (v : Fin n) :
-    T.aboveLine a b false v ↔ a * T.x v + b ≤ T.y v := Iff.rfl
+    T.aboveLine a b false v ↔ a * T.x v + b ≤ T.y v := by rfl
 
 /-- Decidable `Bool` test for `aboveLine`. -/
 noncomputable def isAboveLine (T : Terrain n) (a b : ℝ) (strict : Bool) (v : Fin n) : Bool := by

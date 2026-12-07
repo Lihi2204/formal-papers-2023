@@ -44,7 +44,7 @@ Formalizes Section 3.1 of `arXiv:2312.04797` under standard Lean axioms, buildin
   sharpness witnesses on `K_{2, 3}`, `P_6`, and `K_{1, 3}`.
 
 Source: `main.tex` L406–484; see `ThetaTwoThreeThree` for the
-`arXiv:2312.04797v1` L424 `Θ(2, 3, 3)` erratum counterexample.
+`arXiv:2312.04797v2` L424 `Θ(2, 3, 3)` erratum counterexample.
 -/
 
 public section

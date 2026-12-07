@@ -21,10 +21,10 @@ import Papers.arxiv_2310_09808.RationalTransforms
 # Illustrative Examples Comparing Inverse Z-Transform Methods
 
 This module formalizes Section 4 (`Example 4.1` and `Example 4.2`) of Vaez--Hosseini--Jamshidi
-(`arXiv:2310.09808v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, under
+(`arXiv:2310.09808v3`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, under
 standard Lean axioms.
 
-## Main declarations (`main.tex`, `arXiv:2310.09808v1`)
+## Main declarations (`main.tex`, `arXiv:2310.09808v3`)
 
 - Section 4, Example 4.1 (`X(z) = 1 / (z^2 + 1)`, L333--367):
   - Proposed method (`\eqref{proposed1}`): `Papers.arxiv_2310_09808.example1_proposed_eval`,

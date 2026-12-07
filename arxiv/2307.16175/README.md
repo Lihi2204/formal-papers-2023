@@ -1,5 +1,7 @@
 # $\phi$-$\delta$-$S$-primary submodule (`arXiv:2307.16175v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of every definition, intermediate lemma, proposition, theorem, corollary, and concrete example from `main.tex` (`arXiv:2307.16175v1`).
 
 ## Formalization Notes
@@ -57,7 +59,7 @@ During formalization of `main.tex` (`arXiv:2307.16175v1`), we recorded nine stat
 
 - **Printed statement**: "Suppose that $N$ is a $\phi$-$\delta$-$S$-primary submodule of $M$, but is not a $\delta$-$S$-primary submodule of $M$ associated to $s \in S$, then $\sqrt{N} = \sqrt{\phi(N)}$."
 - **Note**: Without specifying that the positive $\phi$-$\delta$-$S$-primary assumption is associated to the *same* $s \in S$ as the failure of $\delta$-$S$-primarity, one can have $N$ $\phi$-$\delta$-$S$-primary associated to $s_1 \in S$ and not $\delta$-$S$-primary associated to another $s_2 \in S$, with $\sqrt{\phi(N)} \ne \sqrt{N}$.
-- **Counterexample**: `erratum_cor_2_27_isPhiDeltaSPrimary`, `erratum_cor_2_27_not_isDeltaSPrimary`, and `erratum_cor_2_27_primeRadical_ne` take $R = M = \mathbb{Z} \times \mathbb{Z}_6$, $N = \{0\} \times 2\mathbb{Z}_6$ (`erratum6_I`), $\phi = \phi_0$, $\delta = \delta_{\mathrm{id}}$, and $S = \{(2, 0)^n\}$. Here $N$ is $\phi_0$-$\delta_{\mathrm{id}}$-$S$-primary associated to $s_1 = (2, 0)$, fails to be $\delta_{\mathrm{id}}$-$S$-primary associated to $s_2 = (1, 1)$, and $\sqrt{\phi_0(N)} = \sqrt{0} \ne \sqrt{N}$ since $(0, 2) \in \sqrt{N}$ is not nilpotent.
+- **Counterexample**: `erratum_cor_2_27_isPhiDeltaSPrimary`, `erratum_cor_2_27_not_isDeltaSPrimary`, and `erratum_cor_2_27_primeRadical_ne` take $R = M = \mathbb{Z} \times \mathbb{Z}_6$, $N = \{0\} \times 2\mathbb{Z}_6$ (`erratum6I`), $\phi = \phi_0$, $\delta = \delta_{\mathrm{id}}$, and $S = \{(2, 0)^n\}$. Here $N$ is $\phi_0$-$\delta_{\mathrm{id}}$-$S$-primary associated to $s_1 = (2, 0)$, fails to be $\delta_{\mathrm{id}}$-$S$-primary associated to $s_2 = (1, 1)$, and $\sqrt{\phi_0(N)} = \sqrt{0} \ne \sqrt{N}$ since $(0, 2) \in \sqrt{N}$ is not nilpotent.
 - **Amended formalization**: `IsPhiDeltaSPrimary.primeRadical_eq_of_not_isDeltaSPrimary` (`ColonLocalization.lean`) passes the same `s : S` to both hypotheses.
 
 ---
@@ -71,7 +73,7 @@ During formalization of `main.tex` (`arXiv:2307.16175v1`), we recorded nine stat
 
 ---
 
-### 8. Theorems 4.1 (, `main.tex:515-518`) and 4.2 (, `main.tex:529-532`)
+### 8. Theorems 4.1 (`main.tex:515-518`) and 4.2 (`main.tex:529-532`)
 
 - **Printed statements**: Theorem 4.1 places $\phi_2(M_2) \ne M_2$ inside clause (2), and Theorem 4.2 places $\phi_2(M_2) = M_2$ inside clause (1).
 - **Note**: In Theorem 4.1, if $\phi_2(M_2) = M_2$, clause (1) can hold while clause (2) fails (both because $\phi_2(M_2) \ne M_2$ fails and because $N_1$ need not be $\delta_1$-$S_1$-primary). Symmetrically in Theorem 4.2, if $\phi_2(M_2) \ne M_2$, clause (2) can hold while clause (1) fails. Both conditions on $\phi_2(M_2)$ are theorem-level standing hypotheses.
@@ -94,7 +96,7 @@ During formalization of `main.tex` (`arXiv:2307.16175v1`), we recorded nine stat
 ### Additional Formalization & Typographical Notes
 
 - **Theorem 2.29 (`main.tex:376`)**: Writing $N / \phi(N)$ and $M / \phi(N)$ implicitly presupposes that $\phi(N)$ is a submodule of $M$ (rather than $\emptyset$), formalized as `hφ : φ N = some L` in `isPhiDeltaSPrimary_map_mkQ_zero_iff` (`ColonLocalization.lean`).
-- **Theorem 2.34 (`main.tex:433-441`)**: Line 433 writes $S^{-1}(\delta(N:M)) \cap R = \delta(S^{-1}N \cap R)$, whereas line 455 of the proof uses $\delta(S^{-1}(N:M) \cap R)$; clause (3) on line 439 prints "submodule of $S^{-1}N$" for "submodule of $S^{-1}M$" and "$((N:M):_M t)$" for "$((N:M):_R t)$". `isPhiDeltaSPrimary_tfae_localized'` (`ColonLocalization.lean`) formalizes the intended statements.
+- **Theorem 2.34 (`main.tex:433-441`)**: Line 433 writes $S^{-1}(\delta(N:M)) \cap R = \delta(S^{-1}N \cap R)$, whereas line 455 of the proof uses $\delta(S^{-1}(N:M) \cap R)$; clause (3) on line 439 prints "submodule of $S^{-1}N$" for "submodule of $S^{-1}M$", and clauses (3)--(4) on lines 440--441 print "$((N:M):_M t)$" and "$((N:M):_M s)$" for "$((N:M):_R t)$" and "$((N:M):_R s)$". `isPhiDeltaSPrimary_tfae_localized'` (`ColonLocalization.lean`) formalizes the intended statements.
 - **Proposition 4.3 proof (`main.tex:553`)**: The symmetric branch prints "associated to $s_2 \in S_2$" for the $M_1$ factor; the statement and `isPhiDeltaSPrimary_or_of_prodSubmodule` (`DirectProducts.lean`) correctly associate $N_1$ to $s_1 \in S_1$.
 
 ## Source & Attribution
@@ -105,7 +107,7 @@ During formalization of `main.tex` (`arXiv:2307.16175v1`), we recorded nine stat
 - **Source**: https://arxiv.org/abs/2307.16175 (`arXiv:2307.16175v1`, 2023-07-30); arXiv math.AC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -114,10 +116,9 @@ During formalization of `main.tex` (`arXiv:2307.16175v1`), we recorded nine stat
 
 ## Module Map
 
-- [Papers/arxiv_2307_16175.lean](Papers/arxiv_2307_16175/): Root umbrella module re-exporting the entire formalization.
-- [MultiplicationModule.lean](Papers/arxiv_2307_16175/MultiplicationModule.lean): `IsMultiplicationModule`, residual submodule product `mulMod`, submodule `primeRadical`, and the El-Bast–Smith radical formula $\sqrt{N} = \sqrt{(N :_R M)} M$.
+- [MultiplicationModule.lean](Papers/arxiv_2307_16175/MultiplicationModule.lean): `IsMultiplicationModule` (reusing `Module.IsMultiplication`), residual submodule product `mulMod`, submodule `primeRadical` (reusing `Submodule.primeRadical`), and the finiteness-free El-Bast–Smith radical formula $\sqrt{N} = \sqrt{(N :_R M)} M$.
 - [Defs.lean](Papers/arxiv_2307_16175/Defs.lean): `IdealExpansion`, `SubmoduleExpansion`, `SubmoduleReduction`, canonical expansions/reductions, `IsDeltaSPrimary`, `IsPhiDeltaSPrimary`, `IsDeltaSPrimaryIdeal`, `IsPhiDeltaSPrimaryIdeal`, specialization equivalences (`IsPrime`, `IsPrimary`, `IsPhiPrime`, `IsPhiDeltaPrimary`, `IsSPrime`, `IsSPrimary`), and monotonicity in $\delta$ and $\phi$.
-- [ClosureCharacterization.lean](Papers/arxiv_2307_16175/ClosureCharacterization.lean): Section 2 Part 1 (`directed family union`, finite intersection under `HasInterProp`, scalar and ideal residuals `(N :_M r)` and `(N :_M I)`, characterization Theorem , multiplication-module characterization, `s²` and radical residual properties, restriction to `K ≤ M`).
+- [ClosureCharacterization.lean](Papers/arxiv_2307_16175/ClosureCharacterization.lean): Section 2 Part 1 (`directed family union`, finite intersection under `HasInterProp`, scalar and ideal residuals `(N :_M r)` and `(N :_M I)`, characterization Theorem 2.16, multiplication-module characterization, `s²` and radical residual properties, restriction to `K ≤ M`).
 - [ColonLocalization.lean](Papers/arxiv_2307_16175/ColonLocalization.lean): Section 2 Part 2 (colon-ideal bridge, `N² ⊆ φ(N)`, radical identity $\sqrt{\phi(N)} = \sqrt{N}$ in multiplication modules, idempotent-$\phi$ characterization, quotient reduction $N / \phi(N)$, saturation $S^*$ via `Submonoid.saturation`, localization preservation, and four-way localization TFAE).
 - [HomomorphismsTwinZero.lean](Papers/arxiv_2307_16175/HomomorphismsTwinZero.lean): Section 3 (`IsPhiHom`, preservation under surjective $(\phi, \phi')$-homomorphisms, quotient order isomorphisms `phiDeltaSPrimaryQuotientOrderIso` and `phiDeltaSPrimaryQuotientOrderIsoExists`, `IsTwinZero`, `IsFreeTwinZeroWrt`, `IsFreeTwinZero`, and twin-zero-free characterizations).
 - [DirectProducts.lean](Papers/arxiv_2307_16175/DirectProducts.lean): Section 4 (componentwise $(R_1 \times R_2)$-module structure on $M_1 \times M_2$, `prodSubmodule`, `submoduleProdEquiv`, product operators `idealExpansionProd`, `idealReductionProd`, `submoduleReductionProd`, product characterizations on $N_1 \times M_2$ and $M_1 \times N_2$, Proposition 4.3, and Corollary 4.4).
@@ -130,6 +131,7 @@ This formalization builds directly on canonical shared carriers from `Mathlib` (
 
 - `PaperLib.RingTheory.Submodule.Prime` (`Submodule.IsPrime`, `Submodule.colon_univ_*`)
 - `PaperLib.RingTheory.Submodule.Primary` (`Submodule.IsPrimary`)
+- `PaperLib.RingTheory.Submodule.Multiplication` (`Module.IsMultiplication`, `Submodule.primeRadical`, `Submodule.colon_univ_smul_top_eq`)
 - `PaperLib.RingTheory.Submodule.ColonLocalization` (`Submodule.localized'`, `Submodule.colon_univ_localized'`, `Submodule.localized'_ne_top_iff_disjoint_colon_univ_of_finite`)
 - `PaperLib.LinearAlgebra.Submodule.Saturation` (`Submodule.saturationBy`)
 - `PaperLib.GroupTheory.Torsion.CoHopfian` (`Rat.PruferGroup`, `Rat.pruferGen`)
@@ -140,7 +142,7 @@ Run the scoped build, linter, module-system, and axiom checks from the repositor
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2307_16175'
-lake exe axioms --module 'Papers.arxiv_2307_16175'
+lake exe runLinter --no-build Papers.arxiv_2307_16175
+lake exe module-system Papers.arxiv_2307_16175
+lake exe axioms --module Papers.arxiv_2307_16175.Counterexamples
 ```

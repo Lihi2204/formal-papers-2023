@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takayuki Ishizaki, Taichi Ichimura,
    Takahiro Kawaguchi, Yuichiro Yano, Yuko Hanado, "Higher-Order Allan Variance for Atomic
-   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v1),
+   Clocks of Arbitrary Order: Mathematical Foundation", arXiv:2302.05556 (v3),
    https://arxiv.org/abs/2302.05556, DOI: https://doi.org/10.1088/1681-7575/ad02fe. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 # Binomial Aggregation, Rectangular Vandermonde Kernels, and Higher-Order Allan Coefficients
 
 Pure algebraic, combinatorial, and polynomial-integral infrastructure for the time-domain analysis
-of higher-order Allan variance (`arXiv:2302.05556v1`,
+of higher-order Allan variance (`arXiv:2302.05556v3`,
 `manuscript4.0.tex`, Sections III and IV).
 
 ## Main declarations
@@ -79,7 +79,7 @@ of higher-order Allan variance (`arXiv:2302.05556v1`,
 
 ## Source correspondence
 
-Corresponds to `arXiv:2302.05556v1` (`manuscript4.0.tex`):
+Corresponds to `arXiv:2302.05556v3` (`manuscript4.0.tex`):
 - Section III.B (`\label{thm:IIDG}`, `\eqref{eq:bicoe}`, lines 521–659):
   `Papers.«arxiv-2302.05556».binomialAggWeights`,
   `Papers.«arxiv-2302.05556».binomialAggWeights_entry_ne_zero`,

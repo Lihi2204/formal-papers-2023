@@ -1,5 +1,7 @@
 # Quantum Memory Error Correction Computation Based on Chamon Model (`arXiv:2303.05267v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Jian Zhao, Yu-Chun Wu, and Guo-Ping Guo,
 *"Quantum memory error correction computation based on Chamon model"* (`arXiv:2303.05267v1`), built
 directly over the canonical Pauli stabilizer carrier
@@ -14,18 +16,18 @@ statements proved under standard Lean axioms in `Papers/arxiv-2303.05267/`.
 
 ---
 
-### 1. Theorem 3 (`thm_d_coprime`, `main.tex:473–486`, `Appendix A`, `main.tex:941–949`): Code distance in the pairwise-coprime regime (Refuted)
+### 1. Theorem 3 (`thm_d_coprime`, `main.tex:473–486`, `Appendix A`, `main.tex:941–949`): Code distance in the pairwise-coprime regime
 
 - **Compiled statement**: For pairwise coprime $\alpha_x, \alpha_y, \alpha_z$ (under the standing
   Remark 1 non-degeneracy assumption $1 < \alpha_x, \alpha_y, \alpha_z$), Theorem 3 states that
   $$d = \min\{\alpha_x\alpha_y, \alpha_y\alpha_z, \alpha_z\alpha_x\}.$$
 - **Note**: While the upper bound
-  $d \le \min\{\alpha_x\alpha_y, \alpha_y\alpha_z, \alpha_z\alpha_x\}$ holds (`theorem3_coprime_upper_bound`),
+  $d \le \min\{\alpha_x\alpha_y, \alpha_y\alpha_z, \alpha_z\alpha_x\}$ holds (`Papers.arxiv_2303_05267.theorem3_coprime_upper_bound`),
   the equality fails for general pairwise-coprime triples because low-weight non-half-plane
   three-string logical operators exist. The toric argument in `Appendix A` (`main.tex:941–949`)
   only inspects non-contractible single-coordinate half-plane chains and overlooks multi-direction
   closed chains combining $e_y^+ + e_z^+$, $e_x^+ + e_z^+$, and $e_x^+ + e_y^+$ segments.
-- **Formal refutation and non-vacuity** (`Papers/arxiv-2303.05267/DistanceCoprime.lean`):
+- **Formal counterexample and non-vacuity** (`Papers/arxiv-2303.05267/DistanceCoprime.lean`):
   - `Papers.arxiv_2303_05267.theorem3_coprime_disproof` provides a formal counterexample to the universal equality
     under all standing Remark 1 ($1 < \alpha_x, \alpha_y, \alpha_z$) and pairwise-coprimality
     hypotheses, under standard Lean axioms.
@@ -170,14 +172,6 @@ and prose summary remarks in `Section 6` (`Conclusion`) are numerical/expository
 mathematical theorems; the probabilistic greedy pretreatment algorithm of `Section 5.3` and
 `Appendix C` is formalized via its transition system, exact syndrome-weight update identity,
 well-founded termination, linear step bounds, and weight-`≤ 1` stall characterization.
-
----
-
-## Refuted Key Results
-
-- **Theorem 3 (`thm_d_coprime`, `main.tex:473–486`, `arXiv:2303.05267v1`)** — formally refuted by `Papers.arxiv_2303_05267.theorem3_coprime_disproof` (with standing-hypothesis non-vacuity `Papers.arxiv_2303_05267.theorem3_coprime_hypotheses_nonvacuous` and valid upper bound `Papers.arxiv_2303_05267.theorem3_coprime_upper_bound`, proved under standard Lean axioms in `Papers/arxiv-2303.05267/DistanceCoprime.lean`):
-  For pairwise coprime dimensions $\alpha_x, \alpha_y, \alpha_z$ under the standing Remark 1 condition $1 < \alpha_x, \alpha_y, \alpha_z$, Theorem 3 claims $d = \min\{\alpha_x\alpha_y, \alpha_y\alpha_z, \alpha_z\alpha_x\}$. This universal equality fails for the infinite pairwise-coprime family $(m, m + 1, 2m + 1)$ with $m \ge 10$ (`Papers.arxiv_2303_05267.theorem3_coprime_counterexample_family`, instantiated at $(10, 11, 21)$ in `Papers.arxiv_2303_05267.theorem3_coprime_counterexample_10_11_21`), where a six-piece three-string logical operator has weight $\le 10m + 5 < m(m + 1)$. See `## Formalization Notes` (Section 1).
-  **Downstream results not formalized (depend on refuted Theorem 3)**: None (no subsequent theorems in `main.tex` strictly depend on Theorem 3's exact equality; the general upper bound `main.tex:574–577` and Section 5 decoding are independent and formalized).
 
 ---
 

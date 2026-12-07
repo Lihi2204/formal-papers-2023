@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2305.04378v1`
+# Formalization of `arXiv:2305.04378v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Reference source: Daniel Blanquicett, Janko Gravner, David Sivakoff, Luke Wilson, *"Two-dimensional supercritical growth dynamics with one-dimensional nucleation"*, `arXiv:2305.04378v1`, `lng2.tex` (published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2198`).
+Reference source: Daniel Blanquicett, Janko Gravner, David Sivakoff, Luke Wilson, *"Two-dimensional supercritical growth dynamics with one-dimensional nucleation"*, `arXiv:2305.04378v2`, `lng2.tex` (published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2198`).
 
 The following three minor boundary/range omissions were identified during formalization. Each admits a concrete counterexample under the paper's stated assumptions and an adjusted formulation under which all downstream results hold.
 
@@ -40,14 +42,14 @@ The following three minor boundary/range omissions were identified during formal
 - **Title**: *Two-dimensional supercritical growth dynamics with one-dimensional nucleation*
 - **Author(s)**: Daniel Blanquicett, Janko Gravner, David Sivakoff, Luke Wilson
 - **Copyright**: Copyright © 2025 Daniel Blanquicett, Janko Gravner, David Sivakoff, Luke Wilson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.04378 (`arXiv:2305.04378v1`); DOI: https://doi.org/10.1214/25-aap2198; *The Annals of Applied Probability* (2025)
+- **Source**: https://arxiv.org/abs/2305.04378 (`arXiv:2305.04378v2`); DOI: https://doi.org/10.1214/25-aap2198; *The Annals of Applied Probability* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This package (`Papers.arxiv_2305_04378`) is a complete Lean 4 formalization of every definition, lemma, proposition, and theorem in `lng2.tex` (`arXiv:2305.04378v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatizations and zero `sorry`s.
+This package (`Papers.arxiv_2305_04378`) is a complete Lean 4 formalization of every definition, lemma, proposition, and theorem in `lng2.tex` (`arXiv:2305.04378v2`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatizations and zero `sorry`s.
 
 All declarations live strictly inside `namespace Papers.arxiv_2305_04378`, exported via `Papers/arxiv_2305_04378.lean`.
 

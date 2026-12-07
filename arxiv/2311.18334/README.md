@@ -1,5 +1,7 @@
 # Near-Field Beamfocusing with Polarized Antennas (`arXiv:2311.18334v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, channel Gramian decompositions, matrix rank
 and spectral characterizations, continuum eigenvalue approximations, certified numerical optima,
 canonical water-filling capacity asymptotics, Gaussian AWGN precoding bridge, and far-field rank

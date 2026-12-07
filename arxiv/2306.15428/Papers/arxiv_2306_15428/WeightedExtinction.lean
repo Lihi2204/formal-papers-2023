@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Damaris Zurell, Karoline
    Wiesner, "Evaluating The Impact Of Species Specialisation On Ecological Network Robustness
-   Using Analytic Methods", arXiv:2306.15428 (v1), https://arxiv.org/abs/2306.15428. Original
+   Using Analytic Methods", arXiv:2306.15428 (v2), https://arxiv.org/abs/2306.15428. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 7 (`main.tex:338-409`) and Figure 10 (`gen_spec_example.png`) of
 C. Jones, D. Zurell, and K. Wiesner, *Evaluating The Impact Of Species Specialisation On Ecological
-Network Robustness Using Analytic Methods*, `arXiv:2306.15428v1`, under standard Lean axioms.
+Network Robustness Using Analytic Methods*, `arXiv:2306.15428v2`, under standard Lean axioms.
 
 Covers weighted extinction (`lostWeight`, `weightExceedProb`), hypergeometric expansion and
 monotonicity, binary powers-of-2 cuts (`binCode`), maximal specialist robustness and Section 7

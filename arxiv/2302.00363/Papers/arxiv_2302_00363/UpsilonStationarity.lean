@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alberto De Marchi, "Implicit augmented
-   Lagrangian and generalized optimization", arXiv:2302.00363, https://arxiv.org/abs/2302.00363v1,
+   Lagrangian and generalized optimization", arXiv:2302.00363, https://arxiv.org/abs/2302.00363v2,
    DOI: https://doi.org/10.23952/jano.6.2024.2.08. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -47,7 +47,7 @@ approximate $\Upsilon$-stationary pair is approximately M-stationary for the joi
 
 ## Source correspondence
 
-Anchored to `arXiv:2302.00363v1` (`TeX/Text/UpsilonStationarity.tex`):
+Anchored to `arXiv:2302.00363v2` (`TeX/Text/UpsilonStationarity.tex`):
 
 - , , ,
   , :

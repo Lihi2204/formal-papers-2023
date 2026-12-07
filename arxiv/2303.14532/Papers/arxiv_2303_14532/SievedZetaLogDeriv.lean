@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yogesh J. Bagul, "Stringent bounds for the
-   non-zero Bernoulli numbers", arXiv:2303.14532 (v1), https://arxiv.org/abs/2303.14532.
+   non-zero Bernoulli numbers", arXiv:2303.14532 (v7), https://arxiv.org/abs/2303.14532.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.Primorial
 This module establishes the key derivative-sign inequality
 $\zeta_m(x) - 1 < \sum_{n=0}^\infty \frac{\log p_{m+n} / \log p_m}{p_{m+n}^x - 1}$
 for all $m \ge 1$ and $x \ge 2$ used in Theorems 2.6 and 2.8 of Yogesh J. Bagul,
-"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v1`).
+"Stringent bounds for the non-zero Bernoulli numbers" (`arXiv:2303.14532v7`).
 For $m = 1$, a 4-term prime estimate suffices; for $2 \le m \le 134$,
 `Papers.arxiv_2303_14532.sum_diff_pos_of_two_le_134` supplies the certified partial-sum bound;
 and for $m \ge 135$ ($p_m \ge 769$), Chebyshev/Bertrand central-binomial prime-counting bounds

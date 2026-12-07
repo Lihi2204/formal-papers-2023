@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import Papers.arxiv_2306_00196.SufficientConditions
 # Cycle-Based and Positive-Kernel Sufficient Conditions for Finite Synchronization Time
 
 This module formalizes Appendix C.3 (cycle definitions and Propositions 6–7,
-`\label{prop:two-cycles-imply-synchronization}` and `\label{prop:one-cycle-imply-synchronization}`),
+Proposition 6 and Proposition 7),
 their all-zero policy and Appendix D unichain-relaxed counterparts (`unichain-neurips23f.tex`),
 and the strictly positive transition-kernel synchronization criterion from Appendix G.1
-(`simulation_details-neurips23f.tex`) of `arXiv:2306.00196v1`:
+(`simulation_details-neurips23f.tex`) of `arXiv:2306.00196v3`:
 
 1. **Cycle definitions and multi-step walk lemmas (Appendix C.3)**: `IsCycleUnderPolicy`,
    `IsCycleUnderAnyPolicy`, `isCycleUnderAnyPolicy_iff_forall_isStochasticMatrix`,
@@ -85,7 +85,7 @@ counterexamples refuting the literal statements of Propositions 6 and 7 without 
 leader-cycle transitions.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -99,6 +99,7 @@ section CycleDefinitions
 /-- An ordered nonempty list of states `C : List S` of length `L = C.length ≥ 1` is a cycle under
 the Markovian policy `π` if every cyclic transition `C[i] → C[(i + 1) % C.length]` has positive
 probability under `mdpPolicyTransitionMatrix P π`. -/
+@[expose]
 def IsCycleUnderPolicy {S : Type*} (P : S → Fin 2 → S → ℝ)
     (π : Matrix S (Fin 2) ℝ) (C : List S) : Prop :=
   C ≠ [] ∧ ∀ i : Fin C.length,
@@ -122,6 +123,7 @@ lemma isCycleUnderPolicy_iff {S : Type*} (P : S → Fin 2 → S → ℝ)
 /-- An ordered nonempty list of states `C : List S` of length `L = C.length ≥ 1` is a cycle under
 any policy if every cyclic transition `C[i] → C[(i + 1) % C.length]` has positive probability
 `0 < P C[i] a C[(i + 1) % C.length]` under every action `a : Fin 2`. -/
+@[expose]
 def IsCycleUnderAnyPolicy {S : Type*} (P : S → Fin 2 → S → ℝ) (C : List S) : Prop :=
   C ≠ [] ∧ ∀ (a : Fin 2) (i : Fin C.length),
     0 < P C[i.val] a (C[(i.val + 1) % C.length]'(Nat.mod_lt _ i.pos))

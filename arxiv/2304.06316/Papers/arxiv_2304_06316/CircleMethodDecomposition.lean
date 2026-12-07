@@ -11,8 +11,10 @@ module
 
 public import Papers.arxiv_2304_06316.BesselIntegrals
 public import Papers.arxiv_2304_06316.FareyArcs
-public import Papers.arxiv_2304_06316.ParameterBounds
-public import Papers.arxiv_2304_06316.Transformation
+public import Papers.arxiv_2304_06316.ModularTransform
+
+import Papers.arxiv_2304_06316.ParameterBounds
+import Papers.arxiv_2304_06316.Transformation
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -23,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module defines the Farey-dissection decomposition of the root-of-unity Fourier coefficient
 $A_k(a/c; n)$ (`kCrankRootCoeff`) into its main modified-Bessel sums ($\Sigma_1$ and $\Sigma_2$
 leading terms) and six remainder pieces ($S_2$, $T_{\mathrm{err}}$, $S_{1\mathrm{err}}$,
-$S_{2\mathrm{err}}$, $\hat{S}_{1\mathrm{err}}$, $\hat{S}_{2\mathrm{err}}$) from Prop. `\ref{asym}`
+$S_{2\mathrm{err}}$, $\hat{S}_{1\mathrm{err}}$, $\hat{S}_{2\mathrm{err}}$) from Proposition 3.2
 and Section 4 of `main.tex` (`arXiv:2304.06316v1`) under standard
 Lean axioms.
 
@@ -300,7 +302,7 @@ theorem sigmaTwoErrIntegrand_def (k a c p h n : ℕ) (Φ : ℝ) :
             sigmaTwoBranchKernel k a c p h n (mMinus (a : ℤ) c p r) *
               chordMainIntegrand k p n (deltaMinus (a : ℤ) c p r k) Φ)) := by rfl
 
-/-- Leading $\Sigma_1$ modified-Bessel sum in Proposition `\ref{asym}` (`L521`). -/
+/-- Leading $\Sigma_1$ modified-Bessel sum in Proposition 3.2 (`L521`). -/
 noncomputable def rootSigmaOneMain (k a c n : ℕ) : ℂ :=
   Complex.I * ∑ p ∈ (Finset.Icc 1 (Nat.sqrt n)).filter (fun p ↦ c ∣ p),
     sumB (a : ℤ) c p k (-n) 0 * mainBesselTerm k p n ((k : ℝ) / 24)
@@ -311,7 +313,7 @@ theorem rootSigmaOneMain_def (k a c n : ℕ) :
       Complex.I * ∑ p ∈ (Finset.Icc 1 (Nat.sqrt n)).filter (fun p ↦ c ∣ p),
         sumB (a : ℤ) c p k (-n) 0 * mainBesselTerm k p n ((k : ℝ) / 24) := by rfl
 
-/-- Leading $\Sigma_2$ modified-Bessel sum in Proposition `\ref{asym}` (`L521–523`). -/
+/-- Leading $\Sigma_2$ modified-Bessel sum in Proposition 3.2 (`L521–523`). -/
 noncomputable def rootSigmaTwoMain (k a c n : ℕ) : ℂ :=
   2 * (Real.sin (Real.pi * (a : ℝ) / (c : ℝ)) : ℂ) *
     ∑ p ∈ (Finset.Icc 1 (Nat.sqrt n)).filter (fun p ↦ ¬ c ∣ p),
@@ -1004,7 +1006,7 @@ theorem kCrankRootCoeff_eq_decomp {k a c n : ℕ} (hc_odd : Odd c) (ha : 0 < a) 
 
 /-! ### 4. Paper-Form Bessel Identities for `rootSigmaOneMain` and `rootSigmaTwoMain` -/
 
-/-- Exact Proposition `\ref{asym}` (`L521`) formula for `rootSigmaOneMain` when `1 ≤ k ≤ 12` and
+/-- Exact Proposition 3.2 (`L521`) formula for `rootSigmaOneMain` when `1 ≤ k ≤ 12` and
 `1 ≤ n`. -/
 theorem rootSigmaOneMain_eq_besselSum {k a c n : ℕ} (hk12 : k ≤ 12) (hn : 1 ≤ n) :
     rootSigmaOneMain k a c n =
@@ -1036,7 +1038,7 @@ theorem rootSigmaOneMain_eq_besselSum {k a c n : ℕ} (hk12 : k ≤ 12) (hn : 1 
   have hpC : (p : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp_pos.ne'
   field_simp [hpC]
 
-/-- Exact Proposition `\ref{asym}` (`L521–523`) formula for `rootSigmaTwoMain` when `1 ≤ k ≤ 12`
+/-- Exact Proposition 3.2 (`L521–523`) formula for `rootSigmaTwoMain` when `1 ≤ k ≤ 12`
 and `1 ≤ n`. -/
 theorem rootSigmaTwoMain_eq_besselSum {k a c n : ℕ} (hk12 : k ≤ 12) (hn : 1 ≤ n) :
     rootSigmaTwoMain k a c n =

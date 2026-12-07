@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clément Dallard, Vadim Lozin, Martin
    Milanič, Kenny Štorgel, Viktor Zamaraev, "Functionality of box intersection graphs",
-   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v1, DOI:
+   arXiv:2301.09493, https://arxiv.org/abs/2301.09493v2, DOI:
    https://doi.org/10.1007/s00025-023-02075-2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,7 +42,7 @@ corollaries.
 
 Formalizes the remainder of Section 5 (, lines 531–604) of Clément Dallard, Vadim
 Lozin, Martin Milanič, Kenny Štorgel, and Viktor Zamaraev, *Functionality of box intersection
-graphs* (`arXiv:2301.09493v1`, `main.tex`):
+graphs* (`arXiv:2301.09493v2`, `main.tex`):
 - Bonnet et al. interval realization and Corollary 5.3:
   `Papers.arxiv_2301_09493.IsABCGraph.isIntervalGraph`,
   `Papers.arxiv_2301_09493.abcGraphClass_subset_intervalGraphClass`,

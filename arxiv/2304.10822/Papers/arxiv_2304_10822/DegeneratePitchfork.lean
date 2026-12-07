@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Degenerate Pitchfork Singularity and Weighted Spherical Blow-Up
 
-Formalization of the degenerate pitchfork example (`arXiv:2304.10822v2`, Section 2.2 and
+Formalization of the degenerate pitchfork example (`arXiv:2304.10822v1`, Section 2.2 and
 Appendix B.1): the planar singularly perturbed vector field `X = X₀ + ε X₁` with critical variety
 consisting of two lines and a parabola intersecting pairwise transversely at the origin, its
 reduced flow along the parabola, its weighted spherical blow-up `(r, θ, φ)`, the induced flow
@@ -106,13 +106,13 @@ across the meridian `θ = π / 2`.
 
 ## Source correspondence
 
-- `\label{eq:x0_pitchfork}`, `\label{eq:x1_pitchfork}` (`sections/stratification.tex`):
+- Equation (6), Equation (7) (`sections/stratification.tex`):
   `X0`, `X1`, `X`, `branchPoly`, `X0_eq_zero_iff`, `branchGrad_det_origin_ne_zero`,
   `hasDerivAt_X0_fst_along_parabola`, `X1_parabola_proj`.
-- `\label{eq:bu_pitchfork}` (`sections/appendix.tex`):
+- Equation (13) (`sections/appendix.tex`):
   `blowupMap`, `rDotCoeff`, `thetaDot`, `phiDot`, `blowup_linear_system_minus_eps`.
-- `\label{eq:equatorial_pitchfork}` (`sections/appendix.tex`) and
-  `\label{fig:degenerate_cases}` (`sections/stratification.tex`):
+- Equation (14) (`sections/appendix.tex`) and
+  Figure 4(d) (`sections/stratification.tex`):
   `equatorDot`, `phiDot_pi_div_two`, `thetaDot_pi_div_two`, `equatorDot_eq_simplified`,
   `equatorDot_eq_zero_iff`, `equatorDot_eq_zero_iff_Ioo`, `arcsin_inv_goldenRatio_eq_arctan`.
 - Appendix B.1 meridian reflection symmetry (`sections/appendix.tex`):
@@ -122,15 +122,15 @@ across the meridian `θ = π / 2`.
 ## Formalization Notes
 
 1. **Sign discrepancy in Appendix B.1 (`sections/appendix.tex`, lines 43–44,
-   `arXiv:2304.10822v2`)**:
-   The unnumbered display rewrites the planar system from `\label{eq:x0_pitchfork}` and
-   `\label{eq:x1_pitchfork}` with `+ ε` and `+ ε x`, whereas `\label{eq:x1_pitchfork}` specifies
-   `X₁ = -(1, x)` (i.e., `- ε` and `- ε x`). The blown-up equations `\label{eq:bu_pitchfork}`
+   `arXiv:2304.10822v1`)**:
+   The unnumbered display rewrites the planar system from Equation (6) and
+   Equation (7) with `+ ε` and `+ ε x`, whereas Equation (7) specifies
+   `X₁ = -(1, x)` (i.e., `- ε` and `- ε x`). The blown-up equations Equation (13)
    match the `- ε, - ε x` system (`blowup_linear_system_minus_eps`) and disagree with the
    `+ ε, + ε x` system, e.g., at `(θ, φ) = (0, π / 4)` (`erratum_appendix_b1_sign_mismatch`).
 2. **Equatorial parabola equilibria (`sections/stratification.tex`, line 269, and
-   `sections/appendix.tex`, line 67, `arXiv:2304.10822v2`)**:
-   The nontrivial equatorial equilibria of `\label{eq:equatorial_pitchfork}` in `(0, π)` are
+   `sections/appendix.tex`, line 67, `arXiv:2304.10822v1`)**:
+   The nontrivial equatorial equilibria of Equation (14) in `(0, π)` are
    stated as `arctan (1 / φ)` and `π - arctan (1 / φ)` (where `φ` is the golden ratio). The
    actual equation `cos² θ = sin θ` yields `sin θ = φ⁻¹`, i.e.,
    `θ = arcsin φ⁻¹ = arctan (1 / √φ)` and `θ = π - arcsin φ⁻¹`
@@ -140,7 +140,7 @@ across the meridian `θ = π / 2`.
    `erratum_equatorDot_pi_sub_arctan_inv_goldenRatio_ne_zero`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -150,7 +150,7 @@ namespace Papers.arxiv_2304_10822.DegeneratePitchfork
 
 /-- The three defining polynomials `x + y / 2`, `x - y / 2`, and `y - x²` of the critical
 variety of the degenerate pitchfork singularity. -/
-def branchPoly : Fin 3 → MvPolynomial (Fin 2) ℝ
+@[expose] def branchPoly : Fin 3 → MvPolynomial (Fin 2) ℝ
   | 0 => MvPolynomial.X 0 + MvPolynomial.C (1 / 2 : ℝ) * MvPolynomial.X 1
   | 1 => MvPolynomial.X 0 - MvPolynomial.C (1 / 2 : ℝ) * MvPolynomial.X 1
   | 2 => MvPolynomial.X 1 - MvPolynomial.X 0 ^ 2
@@ -168,7 +168,7 @@ theorem branchPoly_two :
     branchPoly 2 = MvPolynomial.X 1 - MvPolynomial.X 0 ^ 2 := rfl
 
 /-- Gradient `(∂_x F_i, ∂_y F_i)` of the `i`-th branch polynomial at a point `p ∈ ℝ²`. -/
-def branchGrad (i : Fin 3) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def branchGrad (i : Fin 3) (p : ℝ × ℝ) : ℝ × ℝ :=
   (MvPolynomial.eval ![p.1, p.2] (MvPolynomial.pderiv 0 (branchPoly i)),
     MvPolynomial.eval ![p.1, p.2] (MvPolynomial.pderiv 1 (branchPoly i)))
 
@@ -178,7 +178,7 @@ theorem branchGrad_def (i : Fin 3) (p : ℝ × ℝ) :
         MvPolynomial.eval ![p.1, p.2] (MvPolynomial.pderiv 1 (branchPoly i))) := rfl
 
 /-- Unperturbed fast planar vector field `X₀(x, y) = ((x + y / 2)(x - y / 2)(y - x²), 0)`. -/
-def X0 (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def X0 (p : ℝ × ℝ) : ℝ × ℝ :=
   ((p.1 + p.2 / 2) * (p.1 - p.2 / 2) * (p.2 - p.1 ^ 2), 0)
 
 theorem X0_def (p : ℝ × ℝ) :
@@ -192,7 +192,7 @@ theorem X0_fst (p : ℝ × ℝ) :
 theorem X0_snd (p : ℝ × ℝ) : (X0 p).2 = 0 := rfl
 
 /-- Slow perturbation vector field `X₁(x, y) = (-1, -x)`. -/
-def X1 (p : ℝ × ℝ) : ℝ × ℝ := (-1, -p.1)
+@[expose] def X1 (p : ℝ × ℝ) : ℝ × ℝ := (-1, -p.1)
 
 theorem X1_def (p : ℝ × ℝ) : X1 p = (-1, -p.1) := rfl
 
@@ -203,7 +203,7 @@ theorem X1_fst (p : ℝ × ℝ) : (X1 p).1 = -1 := rfl
 theorem X1_snd (p : ℝ × ℝ) : (X1 p).2 = -p.1 := rfl
 
 /-- Singularly perturbed planar vector field `X(ε, p) = X₀(p) + ε • X₁(p)`. -/
-def X (ε : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := X0 p + ε • X1 p
+@[expose] def X (ε : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := X0 p + ε • X1 p
 
 theorem X_def (ε : ℝ) (p : ℝ × ℝ) : X ε p = X0 p + ε • X1 p := rfl
 
@@ -221,7 +221,7 @@ theorem X_snd (ε : ℝ) (p : ℝ × ℝ) : (X ε p).2 = -ε * p.1 := by
   ring
 
 /-- Tangent vector `(1, 2 x)` to the critical parabola `t ↦ (t, t²)` at `t = x`. -/
-def parabolaTangent (x : ℝ) : ℝ × ℝ := (1, 2 * x)
+@[expose] def parabolaTangent (x : ℝ) : ℝ × ℝ := (1, 2 * x)
 
 theorem parabolaTangent_def (x : ℝ) : parabolaTangent x = (1, 2 * x) := rfl
 
@@ -233,7 +233,7 @@ theorem parabolaTangent_snd (x : ℝ) : (parabolaTangent x).2 = 2 * x := rfl
 
 /-- Reduced slow vector field `(-1 / 2, -x)` obtained by projecting `X₁` along the horizontal
 fast direction `(1, 0)` onto the tangent line of the parabola `y = x²`. -/
-def reducedFlowParabola (x : ℝ) : ℝ × ℝ := (-1 / 2, -x)
+@[expose] def reducedFlowParabola (x : ℝ) : ℝ × ℝ := (-1 / 2, -x)
 
 theorem reducedFlowParabola_def (x : ℝ) : reducedFlowParabola x = (-1 / 2, -x) := rfl
 
@@ -409,7 +409,7 @@ theorem contDiff_reducedFlowParabola : ContDiff ℝ ⊤ reducedFlowParabola := b
 /-! ### Weighted Spherical Blow-Up and Appendix B.1 Sign Discrepancy -/
 
 /-- Weighted spherical blow-up map `(r, θ, φ) ↦ (r cos θ sin φ, r² sin θ sin φ, r⁴ cos φ)`. -/
-def blowupMap (r θ φ : ℝ) : ℝ × ℝ × ℝ :=
+@[expose] def blowupMap (r θ φ : ℝ) : ℝ × ℝ × ℝ :=
   (r * Real.cos θ * Real.sin φ, r ^ 2 * Real.sin θ * Real.sin φ, r ^ 4 * Real.cos φ)
 
 theorem blowupMap_def (r θ φ : ℝ) :
@@ -418,7 +418,7 @@ theorem blowupMap_def (r θ φ : ℝ) :
 
 /-- Leading radial coefficient `lim_{r → 0} r' / r` of the desingularized blow-up vector field
 on the sphere `r = 0`. -/
-def rDotCoeff (θ φ : ℝ) : ℝ :=
+@[expose] def rDotCoeff (θ φ : ℝ) : ℝ :=
   -(4 * Real.cos θ * Real.sin φ /
     (-2 * Real.cos (2 * θ) * Real.sin φ ^ 2 + 5 * Real.cos (2 * φ) + 11)) *
     (Real.cos θ ^ 4 * Real.sin φ ^ 4 -
@@ -435,7 +435,7 @@ theorem rDotCoeff_def (θ φ : ℝ) :
 
 /-- Azimuthal component `θ̇` of the desingularized weighted spherical blow-up vector field on
 the sphere `r = 0`. -/
-def thetaDot (θ φ : ℝ) : ℝ :=
+@[expose] def thetaDot (θ φ : ℝ) : ℝ :=
   -(2 * Real.sin θ * Real.cos θ ^ 4 * (5 * Real.sin φ + Real.sin (3 * φ)) -
     4 * Real.cos θ ^ 2 * (Real.sin θ ^ 2 * Real.cos (2 * φ) + Real.cos φ +
       4 * Real.cos φ * (Real.cos φ / Real.sin φ) ^ 2) +
@@ -456,7 +456,7 @@ theorem thetaDot_def (θ φ : ℝ) :
 
 /-- Polar component `φ̇` of the desingularized weighted spherical blow-up vector field on the
 sphere `r = 0`. -/
-def phiDot (θ φ : ℝ) : ℝ :=
+@[expose] def phiDot (θ φ : ℝ) : ℝ :=
   -(16 * Real.cos θ * Real.cos φ /
     (-2 * Real.cos (2 * θ) * Real.sin φ ^ 2 + 5 * Real.cos (2 * φ) + 11)) *
     (Real.cos θ ^ 4 * Real.sin φ ^ 4 -
@@ -786,7 +786,7 @@ theorem erratum_appendix_b1_sign_mismatch :
 /-! ### Equatorial Invariance, Equilibria, and Erratum 2 -/
 
 /-- Equatorial vector field `θ̇` on the invariant equator `φ = π / 2`. -/
-def equatorDot (θ : ℝ) : ℝ :=
+@[expose] def equatorDot (θ : ℝ) : ℝ :=
   -((-3 * Real.sin (2 * θ) ^ 2 + 8 * Real.sin θ * Real.cos θ ^ 4 +
       4 * Real.sin θ ^ 2 * Real.cos θ ^ 2) /
     (2 * (Real.cos (2 * θ) - 3)))
@@ -966,7 +966,7 @@ theorem equatorDot_neg_of_sin_gt {θ : ℝ} (h0 : 0 < θ) (hπ : θ < Real.pi)
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (mul_pos (by positivity) hcos_pos) hdiff) hden
 
 /-- **Source Erratum 2 (strict positivity at `arctan (1 / φ)`)**:
-The angle `arctan (1 / φ)` stated in `arXiv:2304.10822v2` is not an equilibrium of
+The angle `arctan (1 / φ)` stated in `arXiv:2304.10822v1` is not an equilibrium of
 `equatorDot`; in fact, `0 < equatorDot (arctan (1 / φ))`. -/
 theorem erratum_equatorDot_arctan_inv_goldenRatio_pos :
     0 < equatorDot (Real.arctan (1 / Real.goldenRatio)) := by

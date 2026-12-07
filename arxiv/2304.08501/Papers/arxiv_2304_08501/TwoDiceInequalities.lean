@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shamil Asgarli, Michael Hartglass, Daniel
    Ostrov, Byron Walden, "A Fair Shake: How close can the sum of $n$-sided dice be to a uniform
-   distribution?", arXiv:2304.08501 (v1), https://arxiv.org/abs/2304.08501v1. Original paper
+   distribution?", arXiv:2304.08501 (v2), https://arxiv.org/abs/2304.08501v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Section 3 Inequalities and Sum-Distribution Lower Bounds for Two $n$-Sided Dice
 
 This module formalizes the analytic inequalities and sum-distribution lower bounds from Section 3 of
-Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v1`):
+Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v2`):
 
 - **AM-GM bound on $c_{n+1}$**: $c_{n+1} \ge 2\sqrt{c_2 c_{2n}}$ for $n \ge 2$
   and nonnegative weights, together with its exact equality characterization
@@ -77,7 +77,7 @@ Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v1`):
 
 ## Formalization Notes
 
-- In `main.tex:218` (`arXiv:2304.08501v1`), the equality
+- In `main.tex:218` (`arXiv:2304.08501v2`), the equality
   characterization for
   $\sum_{j=2}^{2n} c_j^2 \ge \frac{3}{8} s^2 + \frac{1}{2n-4}(1 - s)^2$ states that equality holds
   if and only if $c_i = c_j$ for all $i, j \in \Omega$, $p_i q_{n+1-i} = 0$ for $2 \le i \le n-1$,

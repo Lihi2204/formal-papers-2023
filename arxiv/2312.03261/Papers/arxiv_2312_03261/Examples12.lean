@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Kuznetsov, "Series expansions for
-   the Riemann zeta function", arXiv:2312.03261v1, https://arxiv.org/abs/2312.03261. Original
+   the Riemann zeta function", arXiv:2312.03261v2, https://arxiv.org/abs/2312.03261. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ expectation representation, using standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2312.03261v1`, Section 1 (eq. (3), Paris--Cang formula) and Section 2
+* `arXiv:2312.03261v2`, Section 1 (eq. (3), Paris--Cang formula) and Section 2
   (Example 1 and Example 2).
 -/
 
@@ -216,7 +216,7 @@ private lemma tsum_mellinKernel_inv_eq {a : ℝ} (ha : 1 / 2 < a) {w τ : ℂ} (
             upperIncompleteGamma (w / 2) ((Real.pi : ℂ) * τ * ((n + 1 : ℕ) : ℂ) ^ 2))) := by ring
     _ = _ := by rw [hcancel, one_mul]
 
-/-- **Example 1** (`arXiv:2312.03261v1`, Section 2): incomplete-Gamma series expansion of
+/-- **Example 1** (`arXiv:2312.03261v2`, Section 2): incomplete-Gamma series expansion of
 `completedRiemannZeta s` valid for all `s ≠ 0, 1` and `τ ≠ 0` with `|arg τ| < π / 2`. -/
 theorem example_1_expansion {s τ : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) (hτ0 : τ ≠ 0)
     (hτ_arg : |Complex.arg τ| < Real.pi / 2) :
@@ -280,7 +280,7 @@ theorem example_1_expansion_one {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     (by rw [Complex.arg_one, abs_zero]; positivity)
 
 /-- The Riemann--Siegel phase factor `e^{i θ(t)} = Gammaℝ (1/2 + i t) / ‖Gammaℝ (1/2 + i t)‖`
-appearing in eqs. (1)--(3) of `arXiv:2312.03261v1`. -/
+appearing in eqs. (1)--(3) of `arXiv:2312.03261v2`. -/
 def riemannSiegelPhase (t : ℝ) : ℂ :=
   Complex.Gammaℝ (1 / 2 + (t : ℂ) * Complex.I) /
     (‖Complex.Gammaℝ (1 / 2 + (t : ℂ) * Complex.I)‖ : ℂ)
@@ -346,7 +346,7 @@ private lemma cpow_ofReal_pos_conj {r : ℝ} (hr : 0 < r) (w : ℂ) :
     Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hr.ne'),
     ← Complex.ofReal_log hr.le, ← Complex.exp_conj]; simp [map_mul]
 
-/-- **Paris--Cang formula** (`arXiv:2312.03261v1`, eq. (3), derived as the `τ → i` limit of
+/-- **Paris--Cang formula** (`arXiv:2312.03261v2`, eq. (3), derived as the `τ → i` limit of
 Example 1). -/
 theorem paris_cang_formula (t : ℝ) :
     let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
@@ -675,7 +675,7 @@ theorem prop1KernelLog_gauss {α : ℝ} (hα : 0 < α) (u : ℂ) :
   simpa only [Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_div,
     Complex.ofReal_one, Complex.ofReal_ofNat] using hc
 
-/-- Evaluation of `prop1Kernel (gaussKernel α)` on `x > 0` (`arXiv:2312.03261v1`, Example 2). -/
+/-- Evaluation of `prop1Kernel (gaussKernel α)` on `x > 0` (`arXiv:2312.03261v2`, Example 2). -/
 theorem prop1Kernel_gauss {α x : ℝ} (hα : 0 < α) (hx : 0 < x) :
     prop1Kernel (gaussKernel α) (x : ℂ) =
       ((8 * Real.sqrt (Real.pi * α) : ℝ) : ℂ)⁻¹ *
@@ -683,7 +683,7 @@ theorem prop1Kernel_gauss {α x : ℝ} (hα : 0 < α) (hx : 0 < x) :
   rw [prop1Kernel_def, ← Complex.ofReal_log hx.le, prop1KernelLog_gauss hα, gaussProp1Density_def]
 
 /-- Normalization of the lognormal density `2 f(x) / x` with parameters `μ = 0, σ^2 = 8 α`
-in Example 2 (`arXiv:2312.03261v1`). -/
+in Example 2 (`arXiv:2312.03261v2`). -/
 theorem example_2_lognormal_density_integral {α : ℝ} (hα : 0 < α) :
     ∫ x in Set.Ioi (0 : ℝ), (2 * (prop1Kernel (gaussKernel α) (x : ℂ)).re / x) = 1 := by
   have hcongr : EqOn (fun x : ℝ ↦ 2 * (prop1Kernel (gaussKernel α) (x : ℂ)).re / x)
@@ -885,7 +885,7 @@ private lemma analyticOnNhd_gaussian_upperIncompleteGammaLog (ν : ℂ) {σ : �
     hdiff).2).differentiableAt.differentiableWithinAt
 
 /-- Gaussian expectation representation of `mellinKernelLog a (gaussKernel α) s u` in Example 2
-(`arXiv:2312.03261v1`), valid on the closed right-half-plane strip `|Im u| ≤ π / 2`. -/
+(`arXiv:2312.03261v2`), valid on the closed right-half-plane strip `|Im u| ≤ π / 2`. -/
 theorem example_2_mellinKernelLog_eq_gaussianReal {α a : ℝ} (hα : 0 < α) (ha : 1 / 2 < a)
     {s u : ℂ} (hs : -a < s.re) (hu : |u.im| ≤ Real.pi / 2) :
     mellinKernelLog a (gaussKernel α) s u =
@@ -1032,7 +1032,7 @@ theorem example_2_mellinKernelLog_eq_gaussianReal {α a : ℝ} (hα : 0 < α) (h
 
 /-- Probabilistic expectation representation of `mellinKernel a (gaussKernel α) s x` for any
 standard normal random variable `X` on any measurable space `(Ω, P)` and any nonzero `x` in the
-closed right half-plane `0 ≤ Re x` (`arXiv:2312.03261v1`, Example 2). -/
+closed right half-plane `0 ≤ Re x` (`arXiv:2312.03261v2`, Example 2). -/
 theorem example_2_mellinKernel_eq_expectation {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} (hX : ProbabilityTheory.HasLaw X (ProbabilityTheory.gaussianReal 0 1) P)
     {α a : ℝ} (hα : 0 < α) (ha : 1 / 2 < a) {s x : ℂ} (hs : -a < s.re)

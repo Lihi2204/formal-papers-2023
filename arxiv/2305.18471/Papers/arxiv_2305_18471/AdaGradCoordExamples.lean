@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Example 1 Assumption Separation and AdaGrad Non-Vacuity (`arXiv:2305.18471v1`)
+# Example 1 Assumption Separation and AdaGrad Non-Vacuity (`arXiv:2305.18471v2`)
 
 Formalization of Example 1 (`Main_Results.tex:344–346`) and the joint intended-domain
 non-vacuity witness for Theorem 2 (`adaGrad_intended_domain_nonvacuity`) under standard Lean

@@ -1,16 +1,18 @@
-# Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes (`arXiv:2312.06625v1`)
+# Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes (`arXiv:2312.06625v2`)
 
-Lean 4 formalization of the mathematical definitions, PDE models, reproducing kernel Hilbert space (RKHS) and Gaussian process (GP) optimal recovery formulations, equivalence reductions, and minimizer-existence theorems in `arXiv:2312.06625v1`, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, PDE models, reproducing kernel Hilbert space (RKHS) and Gaussian process (GP) optimal recovery formulations, equivalence reductions, and minimizer-existence theorems in `arXiv:2312.06625v2`, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems.
 
 ## Formalization Notes
 
-The notes below record three mathematical statement discrepancies identified while formalizing Jinyan Guo, Chenchen Mou, Xianjin Yang, and Chao Zhou, *"Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes"* (`arXiv:2312.06625v1`), together with the corresponding amended theorems and compiling counterexamples in `Papers.arxiv_2312_06625`.
+The notes below record three mathematical statement discrepancies identified while formalizing Jinyan Guo, Chenchen Mou, Xianjin Yang, and Chao Zhou, *"Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes"* (`arXiv:2312.06625v2`), together with the corresponding amended theorems and compiling counterexamples in `Papers.arxiv_2312_06625`.
 
 ---
 
 ### 1. Inverse-Gram Representer Formulas Require Linearly Independent Observation/Collocation Functionals
 
-- **Source location (`arXiv:2312.06625v1`, `main.tex`)**: Section 2.1 (2.2) and (2.3) (lines 313–324; contrast line 336 preceding (2.4), which explicitly assumes independent linear operators in $\mathcal{U}^*$), Section 2.2 (2.5) (lines 379–390), Section 3.2 (3.5) and (3.6) (lines 490–513), Section 3.3 (3.11) (lines 577–602), Section 3.4 Theorem 3.2 and (3.13) (lines 617–631), and Section 4.2 finite-dimensional time-dependent recovery problem (lines 798–823).
+- **Source location (`arXiv:2312.06625v2`, `main.tex`)**: Section 2.1 (2.2) and (2.3) (lines 313–324; contrast line 336 preceding (2.4), which explicitly assumes independent linear operators in $\mathcal{U}^*$), Section 2.2 (2.5) (lines 379–390), Section 3.2 (3.5) and (3.6) (lines 490–513), Section 3.3 (3.11) (lines 577–602), Section 3.4 Theorem 3.2 and (3.13) (lines 617–631), and Section 4.2 finite-dimensional time-dependent recovery problem (lines 798–823).
 - **Source statement**: Theorem 3.2 states that under Assumption 1 (and existence of a solution $(u^*, m^*, \overline{H}^*, \boldsymbol{V}^*) \in \mathcal{U} \times \mathcal{M} \times \mathbb{R} \times \boldsymbol{\mathcal{V}}$ to (3.1)), the optimal recovery problem (3.2) admits a minimizer $(u^\dagger, m^\dagger, \overline{H}^\dagger, \boldsymbol{V}^\dagger)$ represented via (3.13) using the inverse Gram matrices $K_u(\boldsymbol{\phi}^u, \boldsymbol{\phi}^u)^{-1}$, $K_m(\boldsymbol{\phi}^m, \boldsymbol{\phi}^m)^{-1}$, and $K_{\boldsymbol{V}}(\boldsymbol{\phi}^{\boldsymbol{V}}, \boldsymbol{\phi}^{\boldsymbol{V}})^{-1}$, without assuming linear independence of the combined functional tuples $\boldsymbol{\phi}^u, \boldsymbol{\phi}^m, \boldsymbol{\phi}^{\boldsymbol{V}}$ (whereas Remark 3.1, lines 526–529, notes Gram-matrix ill-conditioning for numerical Cholesky regularization). Note that linear dependence arises naturally in the paper's setup whenever an observation node $x_l^o$ coincides with an interior or boundary collocation node $x_i$, because $\boldsymbol{\phi}^m = (\boldsymbol{\delta}^\Omega, \boldsymbol{\delta}^{\partial\Omega}, \boldsymbol{\phi}^o, \widetilde{\boldsymbol{\phi}}^m)$ then contains duplicate point-evaluation functionals $\delta_{x_i}$.
 - **Formalization & counterexample**:
   - `posDef_dualGram_iff_linearIndependent` (`ScalarOptimalRecovery.lean`) proves that $K(\boldsymbol{\phi}, \boldsymbol{\phi})$ is positive definite if and only if $\boldsymbol{\phi}$ is linearly independent in the continuous dual.
@@ -22,7 +24,7 @@ The notes below record three mathematical statement discrepancies identified whi
 
 ### 2. Smoothness and Solvability Threshold for the Explicit 1D Stationary Density $m^* = \sqrt{V^* - \overline{H}^*}$
 
-- **Source location (`arXiv:2312.06625v1`, `main.tex`)**: Section 3.3, line 545, following (3.8).
+- **Source location (`arXiv:2312.06625v2`, `main.tex`)**: Section 3.3, line 545, following (3.8).
 - **Source statement**: For a smooth potential $V^* : \mathbb{T} \to \mathbb{R}$ on the one-dimensional torus $\mathbb{T} \cong [0, 1)$, line 545 states without qualification on the oscillation of $V^*$ that (3.8) admits a smooth solution $(u^*, m^*, \overline{H}^*)$ given by $u^* = 0$, $m^* = \sqrt{V^* - \overline{H}^*}$, and a constant $\overline{H}^* \in \mathbb{R}$ satisfying $\int_{\mathbb{T}} \sqrt{V^* - \overline{H}^*}\,\mathrm{d}x = 1$.
 - **Note**: Because $m^*(x) = \sqrt{V^*(x) - \overline{H}^*}$ requires $V^*(x) - \overline{H}^* \ge 0$ for all $x \in \mathbb{T}$, any admissible constant must satisfy $\overline{H}^* \le V_{\min}^* := \min_{x \in \mathbb{T}} V^*(x)$, and the integral $\overline{H} \mapsto \int_0^1 \sqrt{V^*(x) - \overline{H}}\,\mathrm{d}x$ is strictly decreasing on $(-\infty, V_{\min}^*]$ with minimum value $I_{\min}(V^*) := \int_0^1 \sqrt{V^*(x) - V_{\min}^*}\,\mathrm{d}x$ at $\overline{H} = V_{\min}^*$:
   1. When $I_{\min}(V^*) < 1$, there exists a unique $\overline{H}^* < V_{\min}^*$ normalizing the mass to $1$, and $V^* - \overline{H}^* > 0$ everywhere guarantees $m^* \in C^\infty(\mathbb{T})$.
@@ -37,7 +39,7 @@ The notes below record three mathematical statement discrepancies identified whi
 
 ### 3. Factor of $1/2$ Between Gaussian Negative Log-Likelihoods and Mean-Constraint Penalties
 
-- **Source location (`arXiv:2312.06625v1`, `main.tex`)**: Section 3.5, unnumbered optimization display at lines 669–676, compared against (3.6) (lines 508–513).
+- **Source location (`arXiv:2312.06625v2`, `main.tex`)**: Section 3.5, unnumbered optimization display at lines 669–676, compared against (3.6) (lines 508–513).
 - **Source statement**: Lines 668–676 state that solving (3.6) with parameter $\beta$ is equivalent to minimizing
   $$-\log p(\boldsymbol{z}) - \log p(\boldsymbol{\rho}) - \log p(\overline{H}) - \log p(\boldsymbol{v}) - \log p(\gamma^{-1}(\boldsymbol{\rho}^{(2)} - \boldsymbol{m}^o)) - \log p(\Sigma^{-1}(\boldsymbol{v}^{(2)} - \boldsymbol{V}^o)) + \beta \left\lvert \frac{1}{M_\Omega} \sum_{i=1}^{M_\Omega} z_i^{(1),\Omega} \right\rvert^2 + \beta \left\lvert \frac{1}{M_\Omega} \sum_{i=1}^{M_\Omega} \rho_i^{(1),\Omega} - 1 \right\rvert^2$$
   subject to $G(\boldsymbol{z}^{(2)}, \boldsymbol{\rho}^{(3)}, \overline{H}, \boldsymbol{v}^{(1)}) = 0$.
@@ -51,16 +53,16 @@ The notes below record three mathematical statement discrepancies identified whi
 - **Title**: *Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes*
 - **Author(s)**: Jinyan Guo, Chenchen Mou, Xianjin Yang, Chao Zhou
 - **Copyright**: Copyright © 2023 Jinyan Guo, Chenchen Mou, Xianjin Yang, Chao Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.06625 (`arXiv:2312.06625v1`); arXiv cs.GT (2023)
+- **Source**: https://arxiv.org/abs/2312.06625 (`arXiv:2312.06625v2`); arXiv cs.GT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized arXiv version**: `arXiv:2312.06625v1` (latest version in local arXiv metadata).
+- **Formalized arXiv version**: `arXiv:2312.06625v2` (latest version in local arXiv metadata).
 - **Mathematical vs. empirical content**: Sections 1–4 of the paper develop the mathematical framework (Fokker–Planck identifiability and viscosity non-identifiability, scalar and vector-valued GP/RKHS optimal recovery, stationary MFG collocation recovery, minimizer existence, Gaussian negative log-likelihood equivalence, a 1D periodic stationary MFG analysis, and mixed forward-backward time-discretized GP recovery for time-dependent MFGs). Section 5 specifies five periodic MFG PDE benchmark systems together with empirical Gauss–Newton numerical experiments (error tables and contour plots); we formalize all five PDE models, their periodic potentials, shift symmetries, and non-degenerate analytical solutions in `TorusPeriodicSetup.lean` and `PeriodicMFGModels.lean`, while omitting empirical floating-point benchmark runs.
-- **Statement discrepancies**: Three mathematical statement discrepancies in `arXiv:2312.06625v1` — omitted linear-independence / positive-definiteness hypotheses in the inverse-Gram representer formulas, an unqualified smoothness/existence assertion for the explicit 1D density $m^*(x) = \sqrt{V^*(x) - \overline{H}^*}$, and an unscaled penalty weight $\beta$ vs. $\beta / 2$ in the negative log-likelihood display — are documented with both amended theorems and compiling Lean counterexamples in `## Formalization Notes`.
+- **Statement discrepancies**: Three mathematical statement discrepancies in `arXiv:2312.06625v2` — omitted linear-independence / positive-definiteness hypotheses in the inverse-Gram representer formulas, an unqualified smoothness/existence assertion for the explicit 1D density $m^*(x) = \sqrt{V^*(x) - \overline{H}^*}$, and an unscaled penalty weight $\beta$ vs. $\beta / 2$ in the negative log-likelihood display — are documented with both amended theorems and compiling Lean counterexamples in `## Formalization Notes`.
 
 ## Module Guide & Source Correspondence
 

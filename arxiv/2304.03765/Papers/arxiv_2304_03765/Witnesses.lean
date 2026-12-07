@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seth Brown, Saumya Sinha, Andrew Schaefer,
    "Markov Decision Process Design: A Framework for Integrating Strategic and Operational
-   Decisions", arXiv:2304.03765 (v1), https://arxiv.org/abs/2304.03765v1. Original paper
+   Decisions", arXiv:2304.03765 (v4), https://arxiv.org/abs/2304.03765v4. Original paper
    copyright (c) 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ public import Papers.arxiv_2304_03765.MipReformulation
 Consolidates the concrete non-degenerate mixed-integer witness `sampleMixedIntProgram` at
 `sampleFeasiblePoint = (3 / 2, 1)` across Sections 2, 2.1, and 2.2 of Seth Brown, Saumya Sinha,
 and Andrew Schaefer, *Markov Decision Process Design: A Framework for Integrating Strategic and
-Operational Decisions* (`arXiv:2304.03765v1`,
+Operational Decisions* (`arXiv:2304.03765v4`,
 `main-notemplate.tex`), built on
 `Papers.arxiv_2304_03765.MipReformulation`:
 

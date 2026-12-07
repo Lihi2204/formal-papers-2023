@@ -1,15 +1,17 @@
 # Two-Server Private Information Retrieval with Optimized Download Rate and Result Verification
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stanislav Kruglik, Son Hoang Dau, Han Mao Kiah, and Huaxiong Wang,
 *Two-Server Private Information Retrieval with Optimized Download Rate and Result Verification*
-(`arXiv:2301.11730v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2301.11730v3`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 See `## Formalization Notes`.
 
-All four theorems in `full_version.tex` (`arXiv:2301.11730v1`)
+All four theorems in `full_version.tex` (`arXiv:2301.11730v3`)
 hold as stated under the paper's standing assumptions (odd prime base-field order $p \ge 3$ and
 distinct nonzero evaluation points $u_1, u_2 \in \mathbb{F}_p \setminus \{0\}$). Minor
 notational slips in the source prose (such as writing $\frac{\Delta_0}{\Delta_1}$ instead of
@@ -22,7 +24,7 @@ affect the validity of any theorem statement.
 - **Title**: *Two-Server Private Information Retrieval with Optimized Download Rate and Result Verification*
 - **Author(s)**: Stanislav Kruglik, Son Hoang Dau, Han Mao Kiah, Huaxiong Wang
 - **Copyright**: Copyright © 2023 Stanislav Kruglik, Son Hoang Dau, Han Mao Kiah, Huaxiong Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.11730 (`arXiv:2301.11730v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2301.11730 (`arXiv:2301.11730v3`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,7 +32,7 @@ affect the validity of any theorem statement.
 ## Scope
 
 All compiled definitions, constructions, equations, theorems, and remarks in
-`full_version.tex` (`arXiv:2301.11730v1`) are formalized in
+`full_version.tex` (`arXiv:2301.11730v3`) are formalized in
 `namespace Papers.arxiv_2301_11730` under standard Lean axioms:
 
 - **Section 1 (PIR Capacity)**: Finite-database capacity `pirCapacity` and asymptotic limit

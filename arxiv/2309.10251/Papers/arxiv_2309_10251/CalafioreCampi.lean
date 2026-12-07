@@ -46,8 +46,8 @@ sample-complexity guarantee for the convex scenario control design program `RCP^
 ## Source correspondence
 
 Anchored to `Draft-Safe-RL-Scenario.tex`:
-- Theorem III.6 (`\label{thm:num_sample}`, `Draft-Safe-RL-Scenario.tex:457–471`, repaired third term
-  `\frac{2m}{\epsilon}\ln\frac{2}{\epsilon}` per `\cite[Theorem 1]{calafiore2006scenario}`):
+- Theorem III.6 (`Draft-Safe-RL-Scenario.tex:457–471`, repaired third term
+  `(2m/ε) ln(2/ε)` per Calafiore–Campi (2006, Theorem 1)):
   `thm_num_sample_repaired`, `thm_num_sample_good_event_repaired`,
   `thm_num_sample_repaired_of_feasible`, `thm_num_sample_repaired_euclidean`.
 -/
@@ -1199,7 +1199,7 @@ end MeasurabilityAndConditioning
 
 section HeadlineTheorems
 
-/-- **Repaired Theorem `\ref{thm:num_sample}` (`Draft-Safe-RL-Scenario.tex:457–463`, failure-event
+/-- **Repaired Theorem III.6 (`Draft-Safe-RL-Scenario.tex:457–463`, failure-event
 form)**: under convexity (`IsConvexControlDesign`), compactness of `U`, continuity and strict
 convexity of `C` on `U`, measurability of `L u ·`, and
 `N ≥ sampleComplexityBoundRepaired ε β (Module.finrank ℝ U_t)`, the product probability that the
@@ -1228,7 +1228,7 @@ theorem thm_num_sample_repaired {U_t D_t : Type*} {N : ℕ}
         hL_meas hε hβ hN
     exact (measureReal_mono hsub).trans hB_le
 
-/-- **Repaired Theorem `\ref{thm:num_sample}` (good-event form allowing infeasibility)**: under
+/-- **Repaired Theorem III.6 (good-event form allowing infeasibility)**: under
 the hypotheses of `thm_num_sample_repaired`, with product probability at least `1 - β`, either
 `RCP^t_N` is infeasible or its optimal solution `uStar` satisfies
 `violationProb P D L uStar < ε`. -/
@@ -1271,7 +1271,7 @@ theorem thm_num_sample_good_event_repaired {U_t D_t : Type*} {N : ℕ}
               ∃ u, IsScenarioOptimal U C L ω u ∧ violationProb P D L u < ε} :=
           measureReal_mono hsub
 
-/-- **Repaired Theorem `\ref{thm:num_sample}` (feasible-program form)**: adding feasibility on
+/-- **Repaired Theorem III.6 (feasible-program form)**: adding feasibility on
 every sample tuple in `D^N`, with product probability at least `1 - β`, `RCP^t_N` has an optimal
 solution `uStar` satisfying `violationProb P D L uStar < ε`. -/
 theorem thm_num_sample_repaired_of_feasible {U_t D_t : Type*} {N : ℕ}

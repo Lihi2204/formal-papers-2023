@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,13 +15,13 @@ public import Papers.arxiv_2310_05842.Stability
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Stability Non-Vacuity Witness and Discrepancy Counterexamples (`arXiv:2310.05842v1`)
+# Stability Non-Vacuity Witness and Discrepancy Counterexamples (`arXiv:2310.05842v2`)
 
 This module formalizes the `n = 3, k = 2` joint non-vacuity witness for
 `prop_stability_constrained_two_pi` and concrete offset-graph counterexamples witnessing the
 statement discrepancies in Section 5.4 and Appendix A.2 of Yixuan He, Gesine Reinert, David Wipf,
 and Mihai Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
-(`arXiv:2310.05842v1`), under standard Lean axioms:
+(`arXiv:2310.05842v2`), under standard Lean axioms:
 
 1. **Joint non-vacuity witness**: `exists_joint_witness_prop_stability_constrained` on `n = 3`,
    `k = 2`, and `τ = 1/2`.
@@ -43,7 +43,7 @@ and Mihai Cucuringu, *Robust Angular Synchronization via Directed Graph Neural N
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`), Section 5.4 and
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`), Section 5.4 and
 Appendix A.2 (Propositions 2 and 4, Eqs. (14) and (28),
 `ICLR2024.tex:342-344, 540-642`).
 -/

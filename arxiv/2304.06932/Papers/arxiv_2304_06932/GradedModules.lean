@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Algebra.DirectSum.Internal
 
 This file formalizes the graded-algebra and graded-module foundations from Section 2 (along with
 the minor homogeneity computation used in Section 4) of Nathaniel Gallup, *The Grothendieck Ring of
-Certain Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under
+Certain Non-Noetherian Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under
 standard Lean axioms.
 
 ## Main definitions and results

@@ -25,7 +25,7 @@ import Papers.arxiv_2306_14001.MinimaxVariational
 Formalization under standard Lean axioms of the perturbation correspondences and upper
 semicontinuity characterizations in Section 4 ("Well-posedness of saddle point problems",
 lines 427–475) of Detelina Kamburova, Rumen Marinov, and Nadia Zlateva, *Saddle points in
-completely regular topological spaces* (`arXiv:2306.14001v1`), together with concrete
+completely regular topological spaces* (`arXiv:2306.14001v2`), together with concrete
 intended-domain joint non-vacuity benchmarks on $\mathbb{R} \times \mathbb{R}$.
 
 Building on `WellPosedness`, we define:
@@ -61,7 +61,7 @@ We establish:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.14001v1`, Section 4,
+Anchored to `main.tex` (`arXiv:2306.14001v2`, Section 4,
 lines 427–475):
 
 - Line 427, `\label{wellposed_su}` (line 429, upper semicontinuity characterization of $S_f$):

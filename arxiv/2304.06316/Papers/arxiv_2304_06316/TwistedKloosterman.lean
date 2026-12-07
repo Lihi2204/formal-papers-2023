@@ -12,8 +12,9 @@ module
 
 public import PaperLib.NumberTheory.Sieve.Kloosterman
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
-public import Papers.arxiv_2304_06316.Defs
-public import TauCeti.Data.ZMod.Count
+
+import Papers.arxiv_2304_06316.Defs
+import TauCeti.Data.ZMod.Count
 
 import PaperLib.NumberTheory.GaussSum.DedekindReciprocity
 import PaperLib.NumberTheory.GaussSum.HigherDedekindSum
@@ -31,7 +32,7 @@ import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient
 
 This module establishes prime-power stationary-phase, Weil, dyadic, odd-composite, and Chinese
 Remainder Theorem bounds for Jacobi-twisted Kloosterman / Salié sums modulo $24 p$, culminating in
-`Papers.«arxiv-2304.06316».norm_twentyFourMul_jacobi_le` for the proof of `\label{bound}` in
+`Papers.«arxiv-2304.06316».norm_twentyFourMul_jacobi_le` for the proof of Lemma 3.1 in
 `main.tex` (`arXiv:2304.06316v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +44,7 @@ Remainder Theorem bounds for Jacobi-twisted Kloosterman / Salié sums modulo $24
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.06316v1`):
-  - Proof of `\label{bound}` (`L487–497`): `Papers.«arxiv-2304.06316».norm_twentyFourMul_jacobi_le`.
+  - Proof of Lemma 3.1 (`L487–497`): `Papers.«arxiv-2304.06316».norm_twentyFourMul_jacobi_le`.
 
 -/
 

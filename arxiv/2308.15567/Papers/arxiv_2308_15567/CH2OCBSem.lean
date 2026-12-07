@@ -353,7 +353,6 @@ def ch2oCbsemExecProgCorrect (K : Arch) (s : CStmt) : Prop :=
 
 /-- Equivalence between `ch2oCbsemExecProgCorrect` and 0-parameter `ch2oCbsemExecFuncCorrect`. -/
 theorem ch2oCbsemExecProgCorrect_eq_func (K : Arch) (s : CStmt) :
-    ch2oCbsemExecProgCorrect K s ↔ ch2oCbsemExecFuncCorrect K 0 s := by
-  rfl
+    ch2oCbsemExecProgCorrect K s ↔ ch2oCbsemExecFuncCorrect K 0 s := by rfl
 
 end Papers.arxiv_2308_15567

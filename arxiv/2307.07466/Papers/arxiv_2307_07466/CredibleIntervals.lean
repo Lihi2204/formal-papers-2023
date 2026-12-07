@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 # Credible Intervals, Expected Calibration Ratios, and Realization Witnesses
 
 This module formalizes Section 5 (`\label{sec:discussion}`, `main.tex:838-915`) and Section 7.5
-(`\label{sec:proofs-discussion}`, `main.tex:1473-1518`) of `arXiv:2307.07466v1`, together with the
+(`\label{sec:proofs-discussion}`, `main.tex:1473-1518`) of `arXiv:2307.07466v3`, together with the
 boundary blow-up counterexample and $\delta$-interior repair for $l = 0, 0 < H < 1 / 2$ and
 canonical probability-space realization witnesses under standard Lean axioms:
 

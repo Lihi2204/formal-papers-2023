@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 This module formalizes Stage II (`Construction 4.5`, `Lemma 4.6` `\label{prime lat}`, `Lemma 4.7`,
 and `Corollary 4.8`, `main.tex:581–668`) of Yael Eisenberg, Itamar Rot, and Muli Safra, *On the
-Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v1`, together with the isometric
+Shortest Lattice Vector vs. the Shortest Basis*, `arXiv:2305.19777v2`, together with the isometric
 full-rank realization in `ℝⁿ` (`q = 2`) for any rank-`n` sublattice of `ℝ^{n+1}`.
 
 ## Main declarations
@@ -34,7 +34,7 @@ full-rank realization in `ℝⁿ` (`q = 2`) for any rank-`n` sublattice of `ℝ^
 
 ## Source correspondence
 
-Corresponds to Section 4.3 of `main.tex` (`arXiv:2305.19777v1`):
+Corresponds to Section 4.3 of `main.tex` (`arXiv:2305.19777v2`):
 - `main.tex:581–596` (Stage II construction): `shakenBasis`, `shakenUVec`, `shakenLattice`.
 - `main.tex:601–634`: `linearIndependent_shakenBasis`,
   `shakenLattice_ball_and_shortest`, `lqSuccessiveMin_zero_shakenLattice`.

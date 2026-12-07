@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haibo Li, "Subspace projection
-   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v1),
+   regularization for large-scale Bayesian linear inverse problems", arXiv:2310.18618 (v2),
    https://arxiv.org/abs/2310.18618. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes under standard Lean axioms the bidiagonal and tridiagonal matrix-algebraic
 foundations for generalized Golub–Kahan bidiagonalization subspace projection regularization
-(`genGKB_SPR`, `arXiv:2310.18618v1`):
+(`genGKB_SPR`, `arXiv:2310.18618v2`):
 
 1. **Projected `(k + 1) × k` lower bidiagonal matrix and compact SVD (`genGkbBidiagMat`)**:
    entry identities, transpose action on `Pi.single 0 1`, full column rank, positive definiteness

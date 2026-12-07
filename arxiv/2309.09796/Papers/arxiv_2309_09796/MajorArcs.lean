@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -22,13 +22,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# Major-Arc Asymptotic Evaluation (`arXiv:2309.09796v1`)
+# Major-Arc Asymptotic Evaluation (`arXiv:2309.09796v2`)
 
 Approximation of the prime exponential sum $f(\theta)$ by the unweighted geometric sum via Abel
 summation and the Prime Number Theorem, the principal major-arc evaluation around $a = q = 1$,
 cancellation on major arcs with $2 \le q \le Q$, and the resulting full major-arc asymptotic
 formula from Section 4 of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *On a conjecture of Ramírez
-Alfonsín and Skałba II* (`arXiv:2309.09796v1`, `main.tex`).
+Alfonsín and Skałba II* (`arXiv:2309.09796v2`, `main.tex`).
 
 ## Main declarations
 

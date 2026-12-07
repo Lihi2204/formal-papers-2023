@@ -34,28 +34,28 @@ estimates for Sections 2–3 of Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee,
 - **Difference quotients and discrete PDE identities**:
   `diffQuotL`, `diffQuotQ`, `diffQuotQ_eq`, `discreteW_sub_prev`,
   `discreteW_sub_div_sq_eq_diffQuotQ`, `diffQuotL_succ`, `diffQuotQ_succ`, `diffQuotQ_succ_eq`.
-- **Uniform estimates (`Lemma \ref{uniform_est}`)**:
+- **Uniform estimates (`Lemma 3.1`)**:
   `tsum_discreteW_eq_init`, `abs_discreteW_le`, `abs_discreteW_le_sSup`, `abs_diffQuotL_le`,
   `abs_diffQuotL_le_sSup`, `abs_diffQuotQ_le`, `abs_diffQuotQ_le_sSup`.
 
 ## Source correspondence
 
 - `SojournTime_arxiv.tex` (Sections 2–3).
-- `\eqref{initial}`, `\eqref{RW3}`, `\eqref{RW4}`: `discreteInitProb`, `discreteTildeP`,
+- `(2.6)`, `(2.7)`, `(2.8)`: `discreteInitProb`, `discreteTildeP`,
   `discreteInitW`, `discreteInitV`, `discreteW`, `discreteInitW_eq_discreteInitProb_div`.
-- `\eqref{Qjl}`, `\eqref{wjl}`, `\eqref{RW1w}`, `\eqref{eq:L}`, `\eqref{eq:Q}`:
+- `(3.1)`, `(3.2)`, `(3.3)`, `(3.4)`, `(3.5)`:
   `diffQuotL`, `diffQuotQ`, `diffQuotQ_eq`, `discreteW_sub_prev`,
   `discreteW_sub_div_sq_eq_diffQuotQ`, `diffQuotL_succ`, `diffQuotQ_succ`.
-- `Lemma \ref{uniform_est}`: `tsum_discreteW_eq_init`, `abs_discreteW_le_sSup`,
+- `Lemma 3.1`: `tsum_discreteW_eq_init`, `abs_discreteW_le_sSup`,
   `abs_diffQuotL_le_sSup`, `abs_diffQuotQ_le_sSup`.
 
 ## Formalization Notes
 
-- In `Lemma \ref{uniform_est}`(1), `\eqref{RW4}` preserves `∑_j w_ℓ^j` directly; multiplying by
-  `2 * ε` yields `∫ τ w_0`, whereas `\eqref{RW3}` preserves `∑_j \tilde p_ℓ^j = ∫ v_0`.
+- In `Lemma 3.1`(1), `(2.8)` preserves `∑_j w_ℓ^j` directly; multiplying by
+  `2 * ε` yields `∫ τ w_0`, whereas `(2.7)` preserves `∑_j \tilde p_ℓ^j = ∫ v_0`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Set
 
@@ -65,8 +65,8 @@ namespace Papers.arxiv_2302_06275
 
 section MarkovStep
 
-/-- One step of the reduced Markovian transition operator on `ℤ → ℝ`, appearing in `\eqref{RW3}`,
-`\eqref{RW4}`, and `\eqref{eq:Q}`. -/
+/-- One step of the reduced Markovian transition operator on `ℤ → ℝ`, appearing in `(2.7)`,
+`(2.8)`, and `(3.5)`. -/
 def markovStep (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   if j < 0 then (1 / 4 : ℝ) * u (j - 1) + (1 / 2 : ℝ) * u j + (1 / 4 : ℝ) * u (j + 1)
   else if j = 0 then (1 / 4 : ℝ) * u (-1) + (1 / 4 : ℝ) * u 0 + (1 / 2 : ℝ) * u 1
@@ -77,8 +77,8 @@ theorem markovStep_def (u : ℤ → ℝ) (j : ℤ) :
     markovStep u j =
       if j < 0 then (1 / 4 : ℝ) * u (j - 1) + (1 / 2 : ℝ) * u j + (1 / 4 : ℝ) * u (j + 1)
       else if j = 0 then (1 / 4 : ℝ) * u (-1) + (1 / 4 : ℝ) * u 0 + (1 / 2 : ℝ) * u 1
-      else (1 / 2 : ℝ) * u (j - 1) + (1 / 2 : ℝ) * u (j + 1) :=
-  rfl
+      else (1 / 2 : ℝ) * u (j - 1) + (1 / 2 : ℝ) * u (j + 1) := by
+  unfold markovStep; rfl
 
 @[simp]
 theorem markovStep_of_neg (u : ℤ → ℝ) {j : ℤ} (hj : j < 0) :
@@ -267,8 +267,8 @@ def discreteInitProb (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) : ℝ :=
 
 /-- Definitional unfolding lemma for `discreteInitProb`. -/
 theorem discreteInitProb_def (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
-    discreteInitProb v₀ ε j = ∫ x in gridY ε j..gridY ε (j + 1), v₀ x :=
-  rfl
+    discreteInitProb v₀ ε j = ∫ x in gridY ε j..gridY ε (j + 1), v₀ x := by
+  unfold discreteInitProb; rfl
 
 /-- Nonnegativity of `discreteInitProb` when `v₀ ≥ 0` and `0 ≤ ε`. -/
 theorem discreteInitProb_nonneg {v₀ : ℝ → ℝ} (hv₀ : ∀ x, 0 ≤ v₀ x) {ε : ℝ} (hε : 0 ≤ ε)
@@ -295,22 +295,22 @@ theorem tsum_discreteInitProb_eq {v₀ : ℝ → ℝ} (hv₀ : Integrable v₀) 
     ∑' j : ℤ, discreteInitProb v₀ ε j = ∫ x, v₀ x :=
   (hasSum_discreteInitProb hv₀ hε).tsum_eq
 
-/-- Discrete cell probability `\tilde p_ℓ^j` evolved by `\eqref{RW3}`. -/
+/-- Discrete cell probability `\tilde p_ℓ^j` evolved by `(2.7)`. -/
 def discreteTildeP (v₀ : ℝ → ℝ) (ε : ℝ) : ℕ → ℤ → ℝ
   | 0, j => discreteInitProb v₀ ε j
   | ℓ + 1, j => markovStep (discreteTildeP v₀ ε ℓ) j
 
 @[simp]
 theorem discreteTildeP_zero (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
-    discreteTildeP v₀ ε 0 j = discreteInitProb v₀ ε j :=
-  rfl
+    discreteTildeP v₀ ε 0 j = discreteInitProb v₀ ε j := by
+  unfold discreteTildeP; rfl
 
 /-- One-step recursion `discreteTildeP v₀ ε (ℓ + 1) j = markovStep (discreteTildeP v₀ ε ℓ) j`. -/
 theorem discreteTildeP_succ (v₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
-    discreteTildeP v₀ ε (ℓ + 1) j = markovStep (discreteTildeP v₀ ε ℓ) j :=
-  rfl
+    discreteTildeP v₀ ε (ℓ + 1) j = markovStep (discreteTildeP v₀ ε ℓ) j := by
+  unfold discreteTildeP; rfl
 
-/-- Explicit 3-case recurrence `\eqref{RW3}` for `discreteTildeP`. -/
+/-- Explicit 3-case recurrence `(2.7)` for `discreteTildeP`. -/
 theorem discreteTildeP_succ_eq (v₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
     discreteTildeP v₀ ε (ℓ + 1) j =
       if j < 0 then
@@ -354,8 +354,8 @@ def discreteInitW (w₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) : ℝ :=
 /-- Definitional unfolding lemma for `discreteInitW`. -/
 theorem discreteInitW_def (w₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
     discreteInitW w₀ ε j =
-      (gridY ε (j + 1) - gridY ε j)⁻¹ * ∫ x in gridY ε j..gridY ε (j + 1), w₀ x :=
-  rfl
+      (gridY ε (j + 1) - gridY ε j)⁻¹ * ∫ x in gridY ε j..gridY ε (j + 1), w₀ x := by
+  unfold discreteInitW; rfl
 
 /-- Evaluation of `discreteInitW` for `j < 0`. -/
 theorem discreteInitW_of_neg (w₀ : ℝ → ℝ) (ε : ℝ) {j : ℤ} (hj : j < 0) :
@@ -376,8 +376,8 @@ def discreteInitV (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) : ℝ :=
 /-- Definitional unfolding lemma for `discreteInitV`. -/
 theorem discreteInitV_def (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
     discreteInitV v₀ ε j =
-      (gridY ε (j + 1) - gridY ε j)⁻¹ * ∫ x in gridY ε j..gridY ε (j + 1), v₀ x :=
-  rfl
+      (gridY ε (j + 1) - gridY ε j)⁻¹ * ∫ x in gridY ε j..gridY ε (j + 1), v₀ x := by
+  unfold discreteInitV; rfl
 
 /-- Two-case cell formula for `v_0^j` in terms of `\tilde p_0^j`. -/
 theorem discreteInitV_eq_discreteInitProb_div (v₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
@@ -386,22 +386,22 @@ theorem discreteInitV_eq_discreteInitProb_div (v₀ : ℝ → ℝ) (ε : ℝ) (j
   rw [discreteInitV_def, discreteInitProb_def, gridY_succ_sub]
   split_ifs <;> rfl
 
-/-- Discrete transformed density `w_ℓ^j` evolved by `\eqref{RW4}`. -/
+/-- Discrete transformed density `w_ℓ^j` evolved by `(2.8)`. -/
 def discreteW (w₀ : ℝ → ℝ) (ε : ℝ) : ℕ → ℤ → ℝ
   | 0, j => discreteInitW w₀ ε j
   | ℓ + 1, j => markovStep (discreteW w₀ ε ℓ) j
 
 @[simp]
 theorem discreteW_zero (w₀ : ℝ → ℝ) (ε : ℝ) (j : ℤ) :
-    discreteW w₀ ε 0 j = discreteInitW w₀ ε j :=
-  rfl
+    discreteW w₀ ε 0 j = discreteInitW w₀ ε j := by
+  unfold discreteW; rfl
 
 /-- One-step recursion `discreteW w₀ ε (ℓ + 1) j = markovStep (discreteW w₀ ε ℓ) j`. -/
 theorem discreteW_succ (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
-    discreteW w₀ ε (ℓ + 1) j = markovStep (discreteW w₀ ε ℓ) j :=
-  rfl
+    discreteW w₀ ε (ℓ + 1) j = markovStep (discreteW w₀ ε ℓ) j := by
+  unfold discreteW; rfl
 
-/-- Explicit 3-case recurrence `\eqref{RW4}` for `discreteW`. -/
+/-- Explicit 3-case recurrence `(2.8)` for `discreteW`. -/
 theorem discreteW_succ_eq (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
     discreteW w₀ ε (ℓ + 1) j =
       if j < 0 then
@@ -411,8 +411,8 @@ theorem discreteW_succ_eq (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) 
         (1 / 4 : ℝ) * discreteW w₀ ε ℓ (-1) + (1 / 4 : ℝ) * discreteW w₀ ε ℓ 0 +
           (1 / 2 : ℝ) * discreteW w₀ ε ℓ 1
       else
-        (1 / 2 : ℝ) * discreteW w₀ ε ℓ (j - 1) + (1 / 2 : ℝ) * discreteW w₀ ε ℓ (j + 1) :=
-  rfl
+        (1 / 2 : ℝ) * discreteW w₀ ε ℓ (j - 1) + (1 / 2 : ℝ) * discreteW w₀ ε ℓ (j + 1) := by
+  rw [discreteW_succ, markovStep_def]
 
 /-- Nonnegativity of `discreteW` for nonnegative initial density `w₀` and `0 ≤ ε`. -/
 theorem discreteW_nonneg {w₀ : ℝ → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x) {ε : ℝ} (hε : 0 ≤ ε)
@@ -541,8 +541,8 @@ def diffQuotL (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) : ℝ :=
 /-- Definitional unfolding lemma for `diffQuotL`. -/
 theorem diffQuotL_def (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
     diffQuotL w₀ ε ℓ j =
-      (discreteW w₀ ε ℓ (j + 1) - discreteW w₀ ε ℓ j) / (gridY ε (j + 1) - gridY ε j) :=
-  rfl
+      (discreteW w₀ ε ℓ (j + 1) - discreteW w₀ ε ℓ j) / (gridY ε (j + 1) - gridY ε j) := by
+  unfold diffQuotL; rfl
 
 /-- Evaluation of `diffQuotL` for `j < 0`. -/
 theorem diffQuotL_of_neg (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) {j : ℤ} (hj : j < 0) :
@@ -570,10 +570,10 @@ def diffQuotQ (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) : ℝ :=
 
 /-- Definitional unfolding lemma for `diffQuotQ`. -/
 theorem diffQuotQ_def (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
-    diffQuotQ w₀ ε ℓ j = (diffQuotL w₀ ε ℓ j - diffQuotL w₀ ε ℓ (j - 1)) / (2 * ε) :=
-  rfl
+    diffQuotQ w₀ ε ℓ j = (diffQuotL w₀ ε ℓ j - diffQuotL w₀ ε ℓ (j - 1)) / (2 * ε) := by
+  unfold diffQuotQ; rfl
 
-/-- Explicit 3-case formula `\eqref{Qjl}` for `diffQuotQ` when `ε ≠ 0`. -/
+/-- Explicit 3-case formula `(3.1)` for `diffQuotQ` when `ε ≠ 0`. -/
 theorem diffQuotQ_eq {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ) (j : ℤ) :
     diffQuotQ w₀ ε ℓ j =
       if j < 0 then
@@ -604,7 +604,7 @@ theorem diffQuotQ_eq {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ
     field_simp [hε]
     ring
 
-/-- Explicit one-step temporal difference `\eqref{wjl}` for `discreteW`. -/
+/-- Explicit one-step temporal difference `(3.2)` for `discreteW`. -/
 theorem discreteW_sub_prev (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ) :
     discreteW w₀ ε (ℓ + 1) j - discreteW w₀ ε ℓ j =
       if j < 0 then
@@ -622,14 +622,14 @@ theorem discreteW_sub_prev (w₀ : ℝ → ℝ) (ε : ℝ) (ℓ : ℕ) (j : ℤ)
   · subst h2; ring
   · ring
 
-/-- Discrete parabolic scheme identity `\eqref{RW1w}`:
+/-- Discrete parabolic scheme identity `(3.3)`:
 `(w_{ℓ+1}^j - w_ℓ^j) / ε^2 = Q_ℓ^j`. -/
 theorem discreteW_sub_div_sq_eq_diffQuotQ {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ) (j : ℤ) :
     (discreteW w₀ ε (ℓ + 1) j - discreteW w₀ ε ℓ j) / ε ^ 2 = diffQuotQ w₀ ε ℓ j := by
   rw [discreteW_sub_prev, diffQuotQ_eq hε]
   split_ifs <;> ring
 
-/-- Explicit recurrence `\eqref{eq:L}` for `diffQuotL`. -/
+/-- Explicit recurrence `(3.4)` for `diffQuotL`. -/
 theorem diffQuotL_succ {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ) (j : ℤ) :
     diffQuotL w₀ ε (ℓ + 1) j =
       if j < 0 then
@@ -668,7 +668,7 @@ theorem diffQuotL_succ {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : �
       field_simp [hε]
       ring
 
-/-- `markovStep` recurrence `\eqref{eq:Q}` for `diffQuotQ`. -/
+/-- `markovStep` recurrence `(3.5)` for `diffQuotQ`. -/
 theorem diffQuotQ_succ {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ) (j : ℤ) :
     diffQuotQ w₀ ε (ℓ + 1) j = markovStep (diffQuotQ w₀ ε ℓ) j := by
   rw [diffQuotQ_def, diffQuotL_succ hε, diffQuotL_succ hε, markovStep_def]
@@ -688,7 +688,7 @@ theorem diffQuotQ_succ {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : �
     field_simp [hε]
     ring
 
-/-- Expanded 3-case recurrence `\eqref{eq:Q}` for `diffQuotQ`. -/
+/-- Expanded 3-case recurrence `(3.5)` for `diffQuotQ`. -/
 theorem diffQuotQ_succ_eq {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ : ℕ) (j : ℤ) :
     diffQuotQ w₀ ε (ℓ + 1) j =
       if j < 0 then
@@ -703,11 +703,11 @@ theorem diffQuotQ_succ_eq {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0) (ℓ 
 
 end DifferenceQuotients
 
-/-! ### Uniform Estimates (`Lemma \ref{uniform_est}`) -/
+/-! ### Uniform Estimates (`Lemma 3.1`) -/
 
 section UniformEstimates
 
-/-- `Lemma \ref{uniform_est}`(1): total sum conservation `∑' j, w_ℓ^j = ∑' j, w_0^j`. -/
+/-- `Lemma 3.1`(1): total sum conservation `∑' j, w_ℓ^j = ∑' j, w_0^j`. -/
 theorem tsum_discreteW_eq_init {w₀ : ℝ → ℝ} {ε : ℝ}
     (hs : Summable (discreteW w₀ ε 0)) (ℓ : ℕ) :
     ∑' j : ℤ, discreteW w₀ ε ℓ j = ∑' j : ℤ, discreteW w₀ ε 0 j := by
@@ -722,7 +722,7 @@ theorem tsum_discreteW_eq_init {w₀ : ℝ → ℝ} {ε : ℝ}
     rw [← ih]
     exact tsum_markovStep hsℓ
 
-/-- `Lemma \ref{uniform_est}`(2) for `w`: uniform bound by an initial upper bound `M`. -/
+/-- `Lemma 3.1`(2) for `w`: uniform bound by an initial upper bound `M`. -/
 theorem abs_discreteW_le {w₀ : ℝ → ℝ} {ε M : ℝ}
     (hM : ∀ k, |discreteW w₀ ε 0 k| ≤ M) (ℓ : ℕ) (j : ℤ) :
     |discreteW w₀ ε ℓ j| ≤ M := by
@@ -730,13 +730,13 @@ theorem abs_discreteW_le {w₀ : ℝ → ℝ} {ε M : ℝ}
   | zero => exact hM j
   | succ ℓ ih => exact abs_markovStep_le ih j
 
-/-- `Lemma \ref{uniform_est}`(2) for `w` in `sSup` form. -/
+/-- `Lemma 3.1`(2) for `w` in `sSup` form. -/
 theorem abs_discreteW_le_sSup {w₀ : ℝ → ℝ} {ε : ℝ}
     (hb : BddAbove (range fun k ↦ |discreteW w₀ ε 0 k|)) (ℓ : ℕ) (j : ℤ) :
     |discreteW w₀ ε ℓ j| ≤ sSup (range fun k ↦ |discreteW w₀ ε 0 k|) :=
   abs_discreteW_le (fun k ↦ le_csSup hb (mem_range_self k)) ℓ j
 
-/-- `Lemma \ref{uniform_est}`(2) for `L`: uniform bound by an initial upper bound `M`. -/
+/-- `Lemma 3.1`(2) for `L`: uniform bound by an initial upper bound `M`. -/
 theorem abs_diffQuotL_le {w₀ : ℝ → ℝ} {ε M : ℝ} (hε : ε ≠ 0)
     (hM : ∀ k, |diffQuotL w₀ ε 0 k| ≤ M) (ℓ : ℕ) (j : ℤ) :
     |diffQuotL w₀ ε ℓ j| ≤ M := by
@@ -764,13 +764,13 @@ theorem abs_diffQuotL_le {w₀ : ℝ → ℝ} {ε M : ℝ} (hε : ε ≠ 0)
               (1 / 2 : ℝ) * |diffQuotL w₀ ε ℓ (j + 1)| := by simp [abs_mul]
         _ ≤ M := by linarith [ih (j - 1), ih (j + 1)]
 
-/-- `Lemma \ref{uniform_est}`(2) for `L` in `sSup` form. -/
+/-- `Lemma 3.1`(2) for `L` in `sSup` form. -/
 theorem abs_diffQuotL_le_sSup {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0)
     (hb : BddAbove (range fun k ↦ |diffQuotL w₀ ε 0 k|)) (ℓ : ℕ) (j : ℤ) :
     |diffQuotL w₀ ε ℓ j| ≤ sSup (range fun k ↦ |diffQuotL w₀ ε 0 k|) :=
   abs_diffQuotL_le hε (fun k ↦ le_csSup hb (mem_range_self k)) ℓ j
 
-/-- `Lemma \ref{uniform_est}`(2) for `Q`: uniform bound by an initial upper bound `M`. -/
+/-- `Lemma 3.1`(2) for `Q`: uniform bound by an initial upper bound `M`. -/
 theorem abs_diffQuotQ_le {w₀ : ℝ → ℝ} {ε M : ℝ} (hε : ε ≠ 0)
     (hM : ∀ k, |diffQuotQ w₀ ε 0 k| ≤ M) (ℓ : ℕ) (j : ℤ) :
     |diffQuotQ w₀ ε ℓ j| ≤ M := by
@@ -780,7 +780,7 @@ theorem abs_diffQuotQ_le {w₀ : ℝ → ℝ} {ε M : ℝ} (hε : ε ≠ 0)
     rw [diffQuotQ_succ hε]
     exact abs_markovStep_le ih j
 
-/-- `Lemma \ref{uniform_est}`(2) for `Q` in `sSup` form. -/
+/-- `Lemma 3.1`(2) for `Q` in `sSup` form. -/
 theorem abs_diffQuotQ_le_sSup {w₀ : ℝ → ℝ} {ε : ℝ} (hε : ε ≠ 0)
     (hb : BddAbove (range fun k ↦ |diffQuotQ w₀ ε 0 k|)) (ℓ : ℕ) (j : ℤ) :
     |diffQuotQ w₀ ε ℓ j| ≤ sSup (range fun k ↦ |diffQuotQ w₀ ε 0 k|) :=

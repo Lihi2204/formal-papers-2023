@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_05049.VorVisAlgo
+public import Papers.arxiv_2301_05049.MetricHelpers
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -25,20 +25,23 @@ This module implements and verifies Section 4.2 of `arXiv:2301.05049` (**Theorem
 (1) Euclidean distance along the terrain (`terrainDist`) and (2) link distance (`linkDist`), each
 in `O(n + (m^2 + k_c) log n)` time and `O(n + m^2 + k_c)` space.
 
-Both algorithms reuse `buildRayShooter`, `computeColVis`, `sortAndGroupEvents`, and the generic
-sweep-line engine `runVorVisSweep`, replacing only the bisector candidate generator:
+Both algorithms reuse `buildRayShooterS`, `computeColVisS`, `sortAndGroupEventsS`, and the generic
+sweep-line engine `runVorVisSweep` (with per-batch `O(log n)` `findEdgeS` lookups and `O(1)`
+edge-cached key evaluation via `terrainEdgeKey` / `linkEdgeKey`), replacing only the bisector
+candidate generator:
 
 * For `terrainDist`, an `O(n)` prefix arc-length array enables `O(log n)` binary search for the
   unique equidistant point `q ∈ (T.x i, T.x j)` per pair `(i, j)` (`≤ m^2` candidates total).
 * For `linkDist`, an `O(1)` formula emits either the unique equidistant vertex `x_{(i+j)/2}` (when
   `j - i` is even) or both endpoints `x_{(i+j)/2}` and `x_{(i+j)/2 + 1}` of the equidistant open
-  edge (when `j - i` is odd, allowing 1D tie borders per `main.tex:677`; `≤ m^2` candidates total).
+  edge (when `j - i` is odd, allowing 1D tie borders per `main.tex:677`; `≤ 2 m^2` candidates
+  total).
 
 ## Main definitions
 
-* `Terrain.buildPrefixArcLenArray`, `Terrain.terrainBisectorCandidates`,
-  `Terrain.computeTerrainDistVorVis`: Euclidean distance along the terrain algorithm.
-* `Terrain.linkBisectorCandidates`, `Terrain.computeLinkDistVorVis`: link distance algorithm.
+* `Terrain.terrainBisectorCandidatesS`, `Terrain.computeTerrainDistVorVis`: Euclidean distance along
+  the terrain algorithm.
+* `Terrain.linkBisectorCandidatesS`, `Terrain.computeLinkDistVorVis`: link distance algorithm.
 
 ## Main results
 
@@ -60,228 +63,6 @@ variable {n : ℕ}
 /-! ### Part 1: Euclidean Distance Along the Terrain (`terrainDist`) -/
 
 section TerrainDist
-
-/-- Exact linear formula for Euclidean distance along a single edge `[x_k, x_{k+1}]`. -/
-private theorem dist_vertex_point_on_edge (T : Terrain n) {k : ℕ} (hk : k + 1 < n) {t : ℝ}
-    (hlo : T.x ⟨k, by omega⟩ ≤ t) (hhi : t ≤ T.x ⟨k + 1, hk⟩) :
-    dist (T.vertices ⟨k, by omega⟩) (T.point t) =
-      (t - T.x ⟨k, by omega⟩) * Real.sqrt (1 + T.edgeSlope k hk ^ 2) := by
-  have hdx_pos : 0 < T.x ⟨k + 1, hk⟩ - T.x ⟨k, by omega⟩ :=
-    sub_pos.mpr (T.x_strictMono (show (⟨k, by omega⟩ : Fin n) < ⟨k + 1, hk⟩ by
-      change k < k + 1; omega))
-  have hdt_nn : 0 ≤ t - T.x ⟨k, by omega⟩ := sub_nonneg.mpr hlo
-  have hsqrt_nn : 0 ≤ Real.sqrt (1 + T.edgeSlope k hk ^ 2) := Real.sqrt_nonneg _
-  have hdy : T.height t - T.y ⟨k, by omega⟩ =
-      T.edgeSlope k hk * (t - T.x ⟨k, by omega⟩) := by
-    rw [T.height_eq_edgeLine hk hlo hhi, T.edgeLine_apply]
-    ring
-  have hsq : dist (T.vertices ⟨k, by omega⟩) (T.point t) ^ 2 =
-      ((t - T.x ⟨k, by omega⟩) * Real.sqrt (1 + T.edgeSlope k hk ^ 2)) ^ 2 := by
-    rw [dist_sq_eq_coords]
-    simp only [T.vertex_zero_eq_x, T.vertex_one_eq_y, T.point_zero, T.point_one]
-    rw [mul_pow, Real.sq_sqrt (by positivity)]
-    have h1 : T.y ⟨k, by omega⟩ - T.height t = -(T.height t - T.y ⟨k, by omega⟩) := by ring
-    rw [h1, hdy]
-    ring
-  have h1 : 0 ≤ dist (T.vertices ⟨k, by omega⟩) (T.point t) := dist_nonneg
-  have h2 : 0 ≤ (t - T.x ⟨k, by omega⟩) * Real.sqrt (1 + T.edgeSlope k hk ^ 2) :=
-    mul_nonneg hdt_nn hsqrt_nn
-  nlinarith [sq_nonneg (dist (T.vertices ⟨k, by omega⟩) (T.point t) -
-    (t - T.x ⟨k, by omega⟩) * Real.sqrt (1 + T.edgeSlope k hk ^ 2))]
-
-theorem prefixArcLen_strictMono (T : Terrain n) {i j : Fin n} (hij : i < j) :
-    T.prefixArcLen i.1 i.2 < T.prefixArcLen j.1 j.2 := by
-  have hstep : ∀ k (hk : k + 1 < n),
-      T.prefixArcLen k (by omega) < T.prefixArcLen (k + 1) hk := by
-    intro k hk
-    rw [T.prefixArcLen_succ]
-    have hne : T.vertices ⟨k, by omega⟩ ≠ T.vertices ⟨k + 1, hk⟩ := fun h ↦ by
-      have hx := congrArg (fun p : Point2D ↦ p 0) h
-      simp only [T.vertex_zero_eq_x] at hx
-      exact ne_of_lt (T.x_strictMono (show (⟨k, by omega⟩ : Fin n) < ⟨k + 1, hk⟩ by
-        change k < k + 1; omega)) hx
-    have hpos : 0 < dist (T.vertices ⟨k, by omega⟩) (T.vertices ⟨k + 1, hk⟩) :=
-      dist_pos.mpr hne
-    linarith
-  obtain ⟨m, hm⟩ : ∃ m, j.1 = i.1 + m + 1 := ⟨j.1 - i.1 - 1, by omega⟩
-  have haux : ∀ d (hd : i.1 + d + 1 < n),
-      T.prefixArcLen i.1 i.2 < T.prefixArcLen (i.1 + d + 1) hd := by
-    intro d
-    induction d with
-    | zero => intro hd; exact hstep i.1 hd
-    | succ d ih =>
-      intro hd
-      exact lt_trans (ih (by omega)) (hstep (i.1 + d + 1) hd)
-  have hres := haux m (by omega)
-  convert hres using 1
-  congr 1
-
-theorem arcLen_strictMonoOn (T : Terrain n) : StrictMonoOn T.arcLen T.domain := by
-  intro s hs t ht hst
-  obtain ⟨k₁, h1lo, h1hi⟩ := T.exists_edge_of_mem_domain hs
-  obtain ⟨k₂, h2lo, h2hi⟩ := T.exists_edge_of_mem_domain ht
-  have hk1 : k₁.1 + 1 < n := by have := T.hn; omega
-  have hk2 : k₂.1 + 1 < n := by have := T.hn; omega
-  rw [T.arcLen_eq_on_edge hk1 h1lo h1hi, T.arcLen_eq_on_edge hk2 h2lo h2hi]
-  rw [T.dist_vertex_point_on_edge hk1 h1lo h1hi, T.dist_vertex_point_on_edge hk2 h2lo h2hi]
-  have hsqrt1 : 0 < Real.sqrt (1 + T.edgeSlope k₁.1 hk1 ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  have hsqrt2 : 0 < Real.sqrt (1 + T.edgeSlope k₂.1 hk2 ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  by_cases hkeq : k₁.1 = k₂.1
-  · have hkfin : k₁ = k₂ := Fin.ext hkeq
-    subst hkfin
-    nlinarith
-  · have hlt_k : k₁.1 < k₂.1 := by
-      by_contra hge
-      have hk_gt : k₂.1 + 1 ≤ k₁.1 := by omega
-      have hxle : T.x ⟨k₂.1 + 1, hk2⟩ ≤ T.x ⟨k₁.1, by omega⟩ :=
-        T.x_strictMono.monotone (show (⟨k₂.1 + 1, hk2⟩ : Fin n) ≤ ⟨k₁.1, by omega⟩ by
-          change k₂.1 + 1 ≤ k₁.1; omega)
-      linarith
-    have h1_le : T.prefixArcLen k₁.1 (by omega) +
-        (s - T.x ⟨k₁.1, by omega⟩) * Real.sqrt (1 + T.edgeSlope k₁.1 hk1 ^ 2) ≤
-        T.prefixArcLen (k₁.1 + 1) hk1 := by
-      rw [T.prefixArcLen_succ, ← T.point_vertex ⟨k₁.1 + 1, hk1⟩,
-        T.dist_vertex_point_on_edge hk1 (T.x_strictMono.monotone
-          (show (⟨k₁.1, by omega⟩ : Fin n) ≤ ⟨k₁.1 + 1, hk1⟩ by change k₁.1 ≤ k₁.1 + 1; omega))
-          le_rfl]
-      nlinarith
-    have hmid_le : T.prefixArcLen (k₁.1 + 1) hk1 ≤ T.prefixArcLen k₂.1 (by omega) := by
-      rcases eq_or_lt_of_le (show k₁.1 + 1 ≤ k₂.1 by omega) with heq | hlt'
-      · have hfin : (⟨k₁.1 + 1, hk1⟩ : Fin n) = ⟨k₂.1, by omega⟩ := Fin.ext heq
-        exact le_of_eq (by simp [heq])
-      · exact le_of_lt (T.prefixArcLen_strictMono (show (⟨k₁.1 + 1, hk1⟩ : Fin n) <
-          ⟨k₂.1, by omega⟩ by change k₁.1 + 1 < k₂.1; omega))
-    have h2_ge : 0 ≤ (t - T.x ⟨k₂.1, by omega⟩) * Real.sqrt (1 + T.edgeSlope k₂.1 hk2 ^ 2) :=
-      mul_nonneg (sub_nonneg.mpr h2lo) (le_of_lt hsqrt2)
-    by_cases hs_eq : s = T.x ⟨k₁.1 + 1, hk1⟩
-    · by_cases ht_eq : t = T.x ⟨k₂.1, by omega⟩
-      · have hlt' : k₁.1 + 1 < k₂.1 := by
-          by_contra hge
-          have heq : k₁.1 + 1 = k₂.1 := by omega
-          have hx : T.x ⟨k₁.1 + 1, hk1⟩ = T.x ⟨k₂.1, by omega⟩ := congrArg T.x (Fin.ext heq)
-          linarith
-        have hstrict := T.prefixArcLen_strictMono (show (⟨k₁.1 + 1, hk1⟩ : Fin n) <
-          ⟨k₂.1, by omega⟩ by change k₁.1 + 1 < k₂.1; omega)
-        linarith
-      · have ht_gt : T.x ⟨k₂.1, by omega⟩ < t := lt_of_le_of_ne h2lo (Ne.symm ht_eq)
-        have : 0 < (t - T.x ⟨k₂.1, by omega⟩) * Real.sqrt (1 + T.edgeSlope k₂.1 hk2 ^ 2) :=
-          mul_pos (sub_pos.mpr ht_gt) hsqrt2
-        linarith
-    · have hs_lt : s < T.x ⟨k₁.1 + 1, hk1⟩ := lt_of_le_of_ne h1hi hs_eq
-      have h1_lt : T.prefixArcLen k₁.1 (by omega) +
-          (s - T.x ⟨k₁.1, by omega⟩) * Real.sqrt (1 + T.edgeSlope k₁.1 hk1 ^ 2) <
-          T.prefixArcLen (k₁.1 + 1) hk1 := by
-        rw [T.prefixArcLen_succ, ← T.point_vertex ⟨k₁.1 + 1, hk1⟩,
-          T.dist_vertex_point_on_edge hk1 (T.x_strictMono.monotone
-            (show (⟨k₁.1, by omega⟩ : Fin n) ≤ ⟨k₁.1 + 1, hk1⟩ by change k₁.1 ≤ k₁.1 + 1; omega))
-            le_rfl]
-        nlinarith
-      linarith
-
-theorem arcLen_continuousOn (T : Terrain n) : ContinuousOn T.arcLen T.domain := by
-  have h1 : ∀ (k : ℕ) (hk : k + 1 < n), ContinuousOn T.arcLen
-      (Set.Icc (T.x ⟨k, by omega⟩) (T.x ⟨k + 1, hk⟩)) := by
-    intro k hk
-    have hcont : Continuous (fun t : ℝ ↦
-        T.prefixArcLen k (by omega) + dist (T.vertices ⟨k, by omega⟩) (T.point t)) :=
-      continuous_const.add (continuous_const.dist T.point_continuous)
-    exact hcont.continuousOn.congr fun t ht ↦ T.arcLen_eq_on_edge hk ht.1 ht.2
-  have hpref : ∀ (m : ℕ) (hm : m < n),
-      ContinuousOn T.arcLen (Set.Icc T.xMin (T.x ⟨m, hm⟩)) := by
-    intro m
-    induction m with
-    | zero =>
-      intro hm
-      have h0 : T.x ⟨0, hm⟩ = T.xMin := by
-        rw [T.xMin_eq]; congr 1; exact Fin.ext T.firstIdx_val.symm
-      rw [h0, Set.Icc_self]
-      exact continuousOn_singleton _ _
-    | succ m ih =>
-      intro hm
-      have hsub : Set.Icc T.xMin (T.x ⟨m + 1, hm⟩) =
-          Set.Icc T.xMin (T.x ⟨m, by omega⟩) ∪ Set.Icc (T.x ⟨m, by omega⟩) (T.x ⟨m + 1, hm⟩) := by
-        exact (Set.Icc_union_Icc_eq_Icc (T.xMin_le_x _)
-          (T.x_strictMono.monotone (show (⟨m, by omega⟩ : Fin n) ≤ ⟨m + 1, hm⟩ by
-            change m ≤ m + 1; omega))).symm
-      rw [hsub]
-      exact (ih (by omega)).union_of_isClosed (h1 m hm) isClosed_Icc isClosed_Icc
-  have hlast : T.x ⟨n - 1, by have := T.hn; omega⟩ = T.xMax := by
-    rw [T.xMax_eq]; congr 1; exact Fin.ext T.lastIdx_val.symm
-  rw [T.domain_eq_Icc, ← hlast]
-  exact hpref (n - 1) (by have := T.hn; omega)
-
-/-- Build the `O(n)` prefix arc-length array `pref[k] = T.prefixArcLen k` in `O(n)` time. -/
-noncomputable def buildPrefixArcLenAux (T : Terrain n) :
-    (k : ℕ) → k ≤ n → Array ℝ → TimeM ℕ (Array ℝ)
-  | 0, _, arr => pure arr
-  | k + 1, hk, arr =>
-      T.buildPrefixArcLenAux k (by omega) arr >>= fun arr₁ ↦
-        TimeM.tick 1 >>= fun _ ↦
-          if hk0 : k = 0 then pure (arr₁.push 0)
-          else
-            let prev := arr₁.getD (k - 1) 0
-            let seg := dist (T.vertices ⟨k - 1, by omega⟩) (T.vertices ⟨k, hk⟩)
-            pure (arr₁.push (prev + seg))
-
-/-- Precompute the array of prefix terrain arc lengths at all `n` vertices in `O(n)` time. -/
-noncomputable def buildPrefixArcLenArray (T : Terrain n) : TimeM ℕ (Array ℝ) :=
-  T.buildPrefixArcLenAux n le_rfl #[]
-
-private theorem buildPrefixArcLenAux_spec (T : Terrain n) :
-    ∀ (k : ℕ) (hk : k ≤ n),
-      let res := T.buildPrefixArcLenAux k hk #[]
-      res.time ≤ k ∧
-      res.ret.size = k ∧
-      ∀ j (hj : j < k), res.ret.getD j 0 = T.prefixArcLen j (by omega) := by
-  intro k
-  induction k with
-  | zero =>
-    intro hk
-    simp [buildPrefixArcLenAux]
-  | succ k ih =>
-    intro hk
-    have hpre := ih (by omega)
-    dsimp only at hpre
-    set arr₁ := (T.buildPrefixArcLenAux k (by omega) #[]).ret
-    unfold buildPrefixArcLenAux
-    simp only [TimeM.time_bind, TimeM.time_tick, TimeM.ret_bind]
-    split_ifs with hk0
-    · subst hk0
-      simp only [TimeM.time_pure, TimeM.ret_pure, Array.size_push]
-      refine ⟨by omega, by omega, fun j hj ↦ ?_⟩
-      have hj0 : j = 0 := by omega
-      subst hj0
-      have hsz0 : arr₁.size = 0 := hpre.2.1
-      change (arr₁.push 0).getD 0 0 = T.prefixArcLen 0 _
-      rw [T.prefixArcLen_zero, Array.getD_eq_getD_getElem?, ← hsz0,
-        Array.getElem?_push_size, Option.getD_some]
-    · simp only [TimeM.time_pure, TimeM.ret_pure, Array.size_push]
-      refine ⟨by omega, by omega, fun j hj ↦ ?_⟩
-      by_cases hjk : j = k
-      · subst hjk
-        have hprev : arr₁.getD (j - 1) 0 = T.prefixArcLen (j - 1) (by omega) :=
-          hpre.2.2 (j - 1) (by omega)
-        have hsz : arr₁.size = j := hpre.2.1
-        have hget : (arr₁.push (arr₁.getD (j - 1) 0 +
-            dist (T.vertices ⟨j - 1, by omega⟩) (T.vertices ⟨j, hk⟩))).getD j 0 =
-            arr₁.getD (j - 1) 0 +
-              dist (T.vertices ⟨j - 1, by omega⟩) (T.vertices ⟨j, hk⟩) := by
-          have hpush : ∀ (arr : Array ℝ) (i : ℕ) (v : ℝ), arr.size = i →
-              (arr.push v).getD i 0 = v := by
-            rintro arr _ v rfl
-            rw [Array.getD_eq_getD_getElem?, Array.getElem?_push_size, Option.getD_some]
-          exact hpush arr₁ j _ hsz
-        rw [hget, hprev]
-        cases j with
-        | zero => omega
-        | succ m => exact (T.prefixArcLen_succ m hk).symm
-      · have hjlt : j < k := by omega
-        have hsz : arr₁.size = k := hpre.2.1
-        have hpush_lt : ∀ v : ℝ, (arr₁.push v).getD j 0 = arr₁.getD j 0 := fun v ↦ by
-          simp only [Array.getD, Array.size_push, hsz, show j < k + 1 by omega, hjlt, ↓reduceDIte]
-          exact Array.getElem_push_lt (by omega)
-        rw [hpush_lt]
-        exact hpre.2.2 j hjlt
 
 /-- Binary search on `[lo, hi]` for the unique edge `k ∈ [lo, hi - 1]` with
 `pref[k] ≤ target ≤ pref[k + 1]`. -/
@@ -530,6 +311,38 @@ private theorem terrainBisectorCandidatesAux_spec (T : Terrain n) {rs : RayShoot
     · exact Or.inl (hp.2.2 j hj hij q hdom htd hvi hvj)
     · exact Or.inr (ih.2.2 i' hmem j hj hij q hdom htd hvi hvj)
 
+/-- Generate terrain-distance bisector candidates in `TimeSpaceM`, accounting for candidate list
+allocation and transient pair buffers. -/
+noncomputable def terrainBisectorCandidatesS (T : Terrain n) (rs : RayShooter n) (pref : Array ℝ)
+    (pList : List (Fin n)) : TimeSpaceM (List (ℝ × Fin n × Fin n)) :=
+  let res := T.terrainBisectorCandidates rs pref pList
+  TimeSpaceM.tick res.time >>= fun _ ↦
+    TimeSpaceM.alloc (res.ret.length + 2) >>= fun _ ↦
+      TimeSpaceM.free 2 >>= fun _ ↦
+        pure res.ret
+
+private theorem terrainBisectorCandidatesS_spec (T : Terrain n) {rs : RayShooter n}
+    (hrs : T.ValidRayShooter rs) (pref : Array ℝ)
+    (hpref : ∀ j (hj : j < n), pref.getD j 0 = T.prefixArcLen j hj)
+    (pList : List (Fin n)) :
+    let res := T.terrainBisectorCandidatesS rs pref pList
+    res.time ≤ pList.length * pList.length * (29 * Nat.clog 2 n + 15) ∧
+    res.ret.length ≤ pList.length * pList.length ∧
+    (∀ i ∈ pList, ∀ j ∈ pList, i < j → ∀ q ∈ T.domain,
+      T.terrainDist (T.x i) q = T.terrainDist (T.x j) q →
+      T.Visible (T.x i) q → T.Visible (T.x j) q → (q, i, j) ∈ res.ret) ∧
+    ∀ cur, (res.heap cur).1 = cur + res.ret.length ∧
+      (res.heap cur).2 ≤ cur + pList.length ^ 2 + 2 := by
+  have hbc := T.terrainBisectorCandidatesAux_spec hrs pref hpref pList pList
+  refine ⟨hbc.1, hbc.2.1, hbc.2.2, fun cur ↦ ?_⟩
+  simp only [terrainBisectorCandidatesS, terrainBisectorCandidates, TimeSpaceM.heap_bind,
+    TimeSpaceM.heap_tick, TimeSpaceM.heap_alloc, TimeSpaceM.heap_free, TimeSpaceM.heap_pure,
+    TimeSpaceM.ret_bind, TimeSpaceM.ret_pure]
+  have hlen : (T.terrainBisectorCandidatesAux rs pref pList pList).ret.length ≤
+      pList.length ^ 2 := by
+    simpa [sq] using hbc.2.1
+  exact ⟨by omega, by omega⟩
+
 /-- `MetricBatchValid` for `terrainDist` from `terrainBisectorCandidates`. -/
 private theorem metricBatchValid_terrainDist (T : Terrain n) (hntc : T.NoThreeCollinear)
     {rs : RayShooter n} (hrs : T.ValidRayShooter rs) (pref : Array ℝ)
@@ -681,13 +494,16 @@ private theorem metricBatchValid_terrainDist (T : Terrain n) (hntc : T.NoThreeCo
 /-- Complete algorithm constructing the Voronoi visibility map with respect to Euclidean distance
 along the terrain (`arXiv:2301.05049`, Section 4.2). -/
 noncomputable def computeTerrainDistVorVis (T : Terrain n) (pList : List (Fin n)) :
-    TimeM ℕ (List (ℝ × ℝ × Option (Fin n))) :=
-  T.buildRayShooter >>= fun rs ↦
-    T.buildPrefixArcLenArray >>= fun pref ↦
-      T.computeColVis rs pList >>= fun (vInit, evs) ↦
-        T.terrainBisectorCandidates rs pref pList >>= fun cands ↦
-          T.sortAndGroupEvents evs cands >>= fun batches ↦
-            T.runVorVisSweep (fun i t ↦ T.terrainDist (T.x i) t) vInit batches
+    TimeSpaceM (List (ℝ × ℝ × Option (Fin n))) :=
+  T.buildRayShooterS >>= fun rs ↦
+    T.buildPrefixArcLenArrayS >>= fun pref ↦
+      T.computeColVisS rs pList >>= fun (vInit, evs) ↦
+        T.terrainBisectorCandidatesS rs pref pList >>= fun cands ↦
+          T.sortAndGroupEventsS evs cands >>= fun batches ↦
+            TimeSpaceM.free (evs.length + cands.length) >>= fun _ ↦
+              T.runVorVisSweep (T.terrainEdgeKey pref) vInit batches >>= fun segs ↦
+                TimeSpaceM.free (pref.size + rs.space) >>= fun _ ↦
+                  pure segs
 
 /-- **Theorem 4 (Euclidean distance along the terrain)** (`main.tex:681-683`): The Voronoi
 visibility map with respect to `terrainDist` can be constructed in `O(n + (m^2 + k_c) log n)` time
@@ -700,34 +516,44 @@ theorem theorem_terrainDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin 
     (∀ seg ∈ res.ret, ∀ t ∈ Set.Ioo seg.1 seg.2.1,
       T.metricVorVisOwner P (fun i u ↦ T.terrainDist (T.x i) u) t = seg.2.2) ∧
     res.ret.length ≤ 4 * T.colVisComplexity P + 7 * P.card ^ 2 + 1 ∧
+    res.liveSpace = res.ret.length ∧
+    res.peakSpace ≤ 36 * n + 68 * T.colVisComplexity P + 122 * P.card ^ 2 + 2 ∧
     res.time ≤ 4815 * n +
-      (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-      (242 * Nat.clog 2 n + 330) * P.card ^ 2 + (4 * Nat.clog 2 n + 20) := by
+      (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+      (249 * Nat.clog 2 n + 330) * P.card ^ 2 + (5 * Nat.clog 2 n + 20) := by
   set P := pList.toFinset
   have hP_card : P.card = pList.length := List.toFinset_card_of_nodup hnodup
   have hP_le_n : P.card ≤ n := by
     have := Finset.card_le_univ P; simpa [Fintype.card_fin] using this
   have hm_le_sq : P.card ≤ P.card ^ 2 := Nat.le_self_pow (by decide) P.card
-  have hrs := T.buildRayShooter_spec
-  set rs := T.buildRayShooter.ret
-  have hpref_spec := T.buildPrefixArcLenAux_spec n le_rfl
+  have hrs := T.buildRayShooterS_spec
+  set rs := T.buildRayShooterS.ret
+  have hpref_spec := T.buildPrefixArcLenArrayS_spec
   dsimp only at hpref_spec
-  set pref := T.buildPrefixArcLenArray.ret
-  have hcc := T.computeColVis_spec hntc hrs.2 pList hnodup
+  set pref := T.buildPrefixArcLenArrayS.ret
+  have hcc := T.computeColVisS_spec hntc hrs.2.1 pList hnodup
   dsimp only at hcc
-  set vInit := (T.computeColVis rs pList).ret.1
-  set evs := (T.computeColVis rs pList).ret.2
-  have hbc := T.terrainBisectorCandidatesAux_spec hrs.2 pref hpref_spec.2.2 pList pList
+  set vInit := (T.computeColVisS rs pList).ret.1
+  set evs := (T.computeColVisS rs pList).ret.2
+  have hbc := T.terrainBisectorCandidatesS_spec hrs.2.1 pref hpref_spec.2.2.1 pList
   dsimp only at hbc
-  set cands := (T.terrainBisectorCandidates rs pref pList).ret
-  have hsg := T.sortAndGroupEvents_spec evs cands
+  set cands := (T.terrainBisectorCandidatesS rs pref pList).ret
+  have hsg := T.sortAndGroupEventsS_spec evs cands
   dsimp only at hsg
-  set batches := (T.sortAndGroupEvents evs cands).ret
-  have hbv := T.batchVisValid_of_colVis hntc hrs.2 pList hnodup cands
+  set batches := (T.sortAndGroupEventsS evs cands).ret
+  have hbv := T.batchVisValid_of_colVis hntc hrs.2.1 pList hnodup cands
   dsimp only at hbv
-  have hmv := T.metricBatchValid_terrainDist hntc hrs.2 pref hpref_spec.2.2 pList hnodup
+  rw [← T.computeColVisS_ret, ← T.sortAndGroupEventsS_ret] at hbv
+  have hmv := T.metricBatchValid_terrainDist hntc hrs.2.1 pref hpref_spec.2.2.1 pList hnodup
   dsimp only at hmv
-  have hsw := T.runVorVisSweep_spec P (fun i t ↦ T.terrainDist (T.x i) t) vInit batches hbv hmv
+  rw [← T.computeColVisS_ret, show (T.terrainBisectorCandidates rs pref pList).ret = cands from rfl,
+    ← T.sortAndGroupEventsS_ret] at hmv
+  have hkey_td : ∀ (k : ℕ) (hk : k + 1 < n) (t : ℝ),
+      T.x ⟨k, by omega⟩ ≤ t → t ≤ T.x ⟨k + 1, hk⟩ →
+      ∀ i, T.terrainEdgeKey pref k t i = T.terrainDist (T.x i) t :=
+    fun _ hk _ hlo hhi i ↦ T.terrainEdgeKey_eq pref hpref_spec.2.2.1 hk hlo hhi i
+  have hsw := T.runVorVisSweep_spec P (fun i t ↦ T.terrainDist (T.x i) t)
+    (T.terrainEdgeKey pref) hkey_td vInit batches hbv hmv
   dsimp only at hsw
   set L := evs.length + cands.length
   have hL_bound : L ≤ 4 * T.colVisComplexity P + 7 * P.card ^ 2 := by
@@ -745,27 +571,76 @@ theorem theorem_terrainDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin 
     omega
   have hclogL : Nat.clog 2 L ≤ 2 * Nat.clog 2 n + 5 :=
     clog_le_two_mul_clog_add_five T.hn hL_sq
-  unfold computeTerrainDistVorVis buildPrefixArcLenArray terrainBisectorCandidates
-  simp only [TimeM.time_bind, TimeM.ret_bind]
-  refine ⟨hsw.2.2.1, hsw.2.2.2, ?_, ?_⟩
-  · have h1 : (T.runVorVisSweep (fun i t ↦ T.terrainDist (T.x i) t) vInit batches).ret.length ≤
-        batches.length + 1 := le_of_eq hsw.2.1
-    have h2 : batches.length ≤ L := hsg.2.1
-    change (T.runVorVisSweep (fun i t ↦ T.terrainDist (T.x i) t) vInit batches).ret.length ≤ _
+  have hlive_eq : (T.computeTerrainDistVorVis pList).liveSpace =
+      ((T.computeTerrainDistVorVis pList).heap 0).1 := rfl
+  have hpeak_eq : (T.computeTerrainDistVorVis pList).peakSpace =
+      ((T.computeTerrainDistVorVis pList).heap 0).2 := rfl
+  dsimp only
+  rw [hlive_eq, hpeak_eq]
+  unfold computeTerrainDistVorVis
+  simp only [TimeSpaceM.time_bind, TimeSpaceM.time_free, TimeSpaceM.time_pure,
+    TimeSpaceM.ret_bind, TimeSpaceM.ret_pure]
+  refine ⟨hsw.2.2.1, hsw.2.2.2.1,
+    by have h1 := hsw.2.1; have h2 := hsg.2.1
+       dsimp only [vInit, evs, cands, batches, rs, pref] at h1 h2 ⊢; omega,
+    ?_, ?_, ?_⟩
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hrs_h := hrs.2.2 0
+    have hpref_h := hpref_spec.2.2.2 rs.space
+    have hpref_sz : pref.size = n := hpref_spec.2.1
+    have hcc_h := hcc.2.2.2.2.2.2.2.2 (rs.space + n)
+    have hbc_h := hbc.2.2.2 (rs.space + n + vInit.length + evs.length)
+    have hsg_h := hsg.2.2.2.2.2.2.2.2 (rs.space + n + vInit.length + evs.length + cands.length)
+    have hsw_h := hsw.2.2.2.2 (rs.space + n + vInit.length +
+      ((batches.map EventBatch.size).sum + batches.length)) (by omega)
+    dsimp only [rs, pref, vInit, evs, cands, batches] at hrs_h hpref_h hpref_sz hcc_h hbc_h
+    dsimp only [rs, pref, vInit, evs, cands, batches] at hsg_h hsw_h ⊢
+    rw [hrs_h.1, Nat.zero_add, hpref_h.1, hcc_h.1, hbc_h.1, hsg_h.1]
+    have hsub1 (a b c d e : ℕ) : a + b + c + d + e - (c + d) = a + b + e := by omega
+    have hsub2 (a b c : ℕ) : a + b + c - b - c = a := by omega
+    rw [hsub1]
+    rw [hsub2] at hsw_h
+    rw [hsw_h.1, hpref_sz]
     omega
-  · have h1 : T.buildRayShooter.time ≤ 2400 * n := hrs.1
-    have h2 : (T.buildPrefixArcLenAux n le_rfl #[]).time ≤ n := hpref_spec.1
-    have h3 : (T.computeColVis rs pList).time ≤ 2414 * n +
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hrs_sp : rs.space ≤ 14 * n := hrs.2.1.1
+    have hrs_h := hrs.2.2 0
+    have hpref_h := hpref_spec.2.2.2 rs.space
+    have hcc_h := hcc.2.2.2.2.2.2.2.2 (rs.space + n)
+    have hbc_h := hbc.2.2.2 (rs.space + n + vInit.length + evs.length)
+    have hsg_h := hsg.2.2.2.2.2.2.2.2 (rs.space + n + vInit.length + evs.length + cands.length)
+    have hsw_h := hsw.2.2.2.2 (rs.space + n + vInit.length +
+      ((batches.map EventBatch.size).sum + batches.length)) (by omega)
+    have h6 : vInit.length ≤ P.card := hcc.2.1
+    have h7 : batches.length ≤ L := hsg.2.1
+    have h8 : (batches.map EventBatch.size).sum ≤ L := hsg.2.2.1
+    have hc_le : cands.length ≤ P.card ^ 2 := by
+      have := hbc.2.1; rw [← hP_card, ← sq] at this; exact this
+    have he_le : evs.length ≤ 4 * T.colVisComplexity P + 6 * P.card ^ 2 := hcc.2.2.1
+    rw [← hP_card] at hbc_h
+    have hsw_len := hsw.2.1
+    have hpref_sz : pref.size = n := hpref_spec.2.1
+    dsimp only [P, rs, pref, vInit, evs, cands, batches] at hrs_sp hrs_h hpref_h hcc_h hbc_h
+    dsimp only [P, rs, pref, vInit, evs, cands, batches] at hsg_h hsw_h hsw_len hpref_sz h6 h7 h8
+    dsimp only [P, rs, pref, vInit, evs, cands, batches] at hc_le he_le hL_bound hm_le_sq L ⊢
+    rw [hrs_h.1, Nat.zero_add, hpref_h.1, hcc_h.1, hbc_h.1, hsg_h.1]
+    have hsub1 (a b c d e : ℕ) : a + b + c + d + e - (c + d) = a + b + e := by omega
+    have hsub2 (a b c d : ℕ) : a + b + c - b - c + d = a + d := by omega
+    rw [hsub1, hsw_h.1, hsub2, hsw_len, hpref_sz]
+    refine max_le (by have := hrs_h.2; omega) (max_le (by have := hpref_h.2; omega)
+      (max_le (by have := hcc_h.2; omega) (max_le (by have := hbc_h.2; omega)
+        (max_le (by have := hsg_h.2; omega) (max_le (by omega)
+          (max_le (by have := hsw_h.2; omega) (max_le (by omega) (by omega))))))))
+  · have h1 : T.buildRayShooterS.time ≤ 2400 * n := hrs.1
+    have h2 : T.buildPrefixArcLenArrayS.time ≤ n := hpref_spec.1
+    have h3 : (T.computeColVisS rs pList).time ≤ 2414 * n +
         (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
         (84 * Nat.clog 2 n + 80) * P.card ^ 2 + 10 := hcc.1
-    have h4 : (T.terrainBisectorCandidatesAux rs pref pList pList).time ≤
+    have h4 : (T.terrainBisectorCandidatesS rs pref pList).time ≤
         P.card ^ 2 * (29 * Nat.clog 2 n + 15) := by
       have := hbc.1; rw [← hP_card, ← sq] at this; exact this
-    have h5 : (T.sortAndGroupEvents evs cands).time ≤ L * Nat.clog 2 L + 2 * L + 2 := hsg.1
-    have h6 : (T.runVorVisSweep (fun i t ↦ T.terrainDist (T.x i) t) vInit batches).time ≤
-        vInit.length * (2 * Nat.clog 2 n + 3) +
-          (batches.map EventBatch.size).sum * (12 * Nat.clog 2 n + 18) +
-          batches.length * (4 * Nat.clog 2 n + 8) + (4 * Nat.clog 2 n + 8) := hsw.1
+    have h5 : (T.sortAndGroupEventsS evs cands).time ≤ L * Nat.clog 2 L + 2 * L + 2 := hsg.1
+    have h6 := hsw.1
     have hv_le : vInit.length ≤ P.card := hcc.2.1
     have hb_len : batches.length ≤ L := hsg.2.1
     have hb_sz : (batches.map EventBatch.size).sum ≤ L := hsg.2.2.1
@@ -773,38 +648,39 @@ theorem theorem_terrainDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin 
       Nat.mul_le_mul_left L hclogL
     have hmul_b1 : (batches.map EventBatch.size).sum * (12 * Nat.clog 2 n + 18) ≤
         L * (12 * Nat.clog 2 n + 18) := Nat.mul_le_mul_right _ hb_sz
-    have hmul_b2 : batches.length * (4 * Nat.clog 2 n + 8) ≤ L * (4 * Nat.clog 2 n + 8) :=
+    have hmul_b2 : batches.length * (5 * Nat.clog 2 n + 8) ≤ L * (5 * Nat.clog 2 n + 8) :=
       Nat.mul_le_mul_right _ hb_len
     have hmul_v : vInit.length * (2 * Nat.clog 2 n + 3) ≤ P.card * (2 * Nat.clog 2 n + 3) :=
       Nat.mul_le_mul_right _ hv_le
-    have hmul_L : L * (18 * Nat.clog 2 n + 33) ≤
-        (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) :=
+    have hmul_L : L * (19 * Nat.clog 2 n + 33) ≤
+        (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) :=
       Nat.mul_le_mul_right _ hL_bound
     have hmul_m : P.card * (2 * Nat.clog 2 n + 3) ≤ P.card ^ 2 * (2 * Nat.clog 2 n + 3) :=
       Nat.mul_le_mul_right _ hm_le_sq
     have hexpL : L * (2 * Nat.clog 2 n + 5) + 2 * L + L * (12 * Nat.clog 2 n + 18) +
-        L * (4 * Nat.clog 2 n + 8) = L * (18 * Nat.clog 2 n + 33) := by ring
+        L * (5 * Nat.clog 2 n + 8) = L * (19 * Nat.clog 2 n + 33) := by ring
     have hexpR : (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
         (84 * Nat.clog 2 n + 80) * P.card ^ 2 + P.card ^ 2 * (29 * Nat.clog 2 n + 15) +
-        (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) +
+        (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) +
         P.card ^ 2 * (2 * Nat.clog 2 n + 3) ≤
-        (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-        (242 * Nat.clog 2 n + 330) * P.card ^ 2 := by
+        (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+        (249 * Nat.clog 2 n + 330) * P.card ^ 2 := by
       have h1' : (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
           (84 * Nat.clog 2 n + 80) * P.card ^ 2 + P.card ^ 2 * (29 * Nat.clog 2 n + 15) +
-          (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) +
+          (4 * T.colVisComplexity P + 7 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) +
           P.card ^ 2 * (2 * Nat.clog 2 n + 3) +
           (2 * Nat.clog 2 n + 4) * T.colVisComplexity P +
           (Nat.clog 2 n + 1) * P.card ^ 2 =
-          (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-          (242 * Nat.clog 2 n + 330) * P.card ^ 2 := by ring
+          (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+          (249 * Nat.clog 2 n + 330) * P.card ^ 2 := by ring
       omega
-    change T.buildRayShooter.time +
-      ((T.buildPrefixArcLenAux n le_rfl #[]).time +
-        ((T.computeColVis rs pList).time +
-          ((T.terrainBisectorCandidatesAux rs pref pList pList).time +
-            ((T.sortAndGroupEvents evs cands).time +
-              (T.runVorVisSweep (fun i t ↦ T.terrainDist (T.x i) t) vInit batches).time)))) ≤ _
+    change T.buildRayShooterS.time +
+      (T.buildPrefixArcLenArrayS.time +
+        ((T.computeColVisS rs pList).time +
+          ((T.terrainBisectorCandidatesS rs pref pList).time +
+            ((T.sortAndGroupEventsS evs cands).time +
+              (0 + ((T.runVorVisSweep (T.terrainEdgeKey pref) vInit batches).time + (0 + 0)))))))
+      ≤ _
     linarith only [h1, h2, h3, h4, h5, h6, hmul_sg, hmul_b1, hmul_b2, hmul_v, hmul_L, hmul_m,
       hexpL, hexpR]
 
@@ -922,7 +798,7 @@ theorem linkDist_vertex_vertex (T : Terrain n) (i m : Fin n) :
 /-- Link distance bisector candidates for pair `(i, j)` in `O(1)` time (`main.tex:677`):
 * If `i < j` and `(i + j) % 2 = 0`: emit the unique equidistant vertex `x_{(i+j)/2}`.
 * If `i < j` and `(i + j) % 2 = 1`: emit BOTH endpoints `x_{(i+j)/2}` and `x_{(i+j)/2 + 1}` of
-  the equidistant open edge, enabling exact 1D tie-border detection via `queryStrictMinM`.
+  the equidistant open edge, enabling exact 1D tie-border detection via `queryStrictMinS`.
 Notice we emit `≤ 2` candidates per unordered pair `(i < j)`, hence `≤ m^2` total across all
 ordered pairs `(i, j) ∈ P × P`! -/
 noncomputable def linkBisectorPair (T : Terrain n) (i j : Fin n) :
@@ -1113,7 +989,7 @@ private theorem linkDist_compare_of_lt (T : Terrain n) {i j : Fin n} (hij : i < 
 /-- `MetricBatchValid` for link distance `d i t = (T.linkDist (T.x i) t : ℝ)` from
 `linkBisectorCandidates`. Notice that on odd-parity pairs `(i, j)`, emitting BOTH endpoints
 `x_m` and `x_{m+1}` makes `(x_m, x_{m+1})` an event-free open interval on which `d i t = d j t`
-identically, and `queryStrictMinM` outputs `none` (1D tie border) whenever they tie for minimum! -/
+identically, and `queryStrictMinS` outputs `none` (1D tie border) whenever they tie for minimum! -/
 private theorem metricBatchValid_linkDist (T : Terrain n) (hntc : T.NoThreeCollinear)
     {rs : RayShooter n} (hrs : T.ValidRayShooter rs)
     (pList : List (Fin n)) (hnodup : pList.Nodup) :
@@ -1310,15 +1186,47 @@ private theorem metricBatchValid_linkDist (T : Terrain n) (hntc : T.NoThreeColli
           · left; simp only [d, Nat.cast_lt]
             exact (hcmpR.2 hodd).2.2 (lt_of_le_of_lt hge2 htR_oo.1)
 
+/-- Generate link-distance bisector candidates in `TimeSpaceM`, accounting for candidate list
+allocation and transient buffers. -/
+noncomputable def linkBisectorCandidatesS (T : Terrain n) (pList : List (Fin n)) :
+    TimeSpaceM (List (ℝ × Fin n × Fin n)) :=
+  let res := T.linkBisectorCandidates pList
+  TimeSpaceM.tick res.time >>= fun _ ↦
+    TimeSpaceM.alloc (res.ret.length + 2) >>= fun _ ↦
+      TimeSpaceM.free 2 >>= fun _ ↦
+        pure res.ret
+
+private theorem linkBisectorCandidatesS_spec (T : Terrain n) (pList : List (Fin n)) :
+    let res := T.linkBisectorCandidatesS pList
+    res.time ≤ pList.length * pList.length ∧
+    res.ret.length ≤ 2 * pList.length * pList.length ∧
+    (∀ i ∈ pList, ∀ j ∈ pList, ∀ (hij : i < j),
+      (T.x ⟨(i.1 + j.1) / 2, by have : i.1 < j.1 := hij; omega⟩, i, j) ∈ res.ret ∧
+      ((i.1 + j.1) % 2 = 1 →
+        (T.x ⟨(i.1 + j.1) / 2 + 1, by have : i.1 < j.1 := hij; omega⟩, i, j) ∈ res.ret)) ∧
+    ∀ cur, (res.heap cur).1 = cur + res.ret.length ∧
+      (res.heap cur).2 ≤ cur + 2 * pList.length ^ 2 + 2 := by
+  have hbc := T.linkBisectorCandidatesAux_spec pList pList
+  refine ⟨hbc.1, hbc.2.1, hbc.2.2, fun cur ↦ ?_⟩
+  simp only [linkBisectorCandidatesS, linkBisectorCandidates, TimeSpaceM.heap_bind,
+    TimeSpaceM.heap_tick, TimeSpaceM.heap_alloc, TimeSpaceM.heap_free, TimeSpaceM.heap_pure,
+    TimeSpaceM.ret_bind, TimeSpaceM.ret_pure]
+  have hlen : (T.linkBisectorCandidatesAux pList pList).ret.length ≤ 2 * pList.length ^ 2 := by
+    simpa [sq, mul_assoc] using hbc.2.1
+  exact ⟨by omega, by omega⟩
+
 /-- Complete algorithm constructing the Voronoi visibility map with respect to link distance
 (`arXiv:2301.05049`, Section 4.2, allowing 1D tie borders per `main.tex:677`). -/
 noncomputable def computeLinkDistVorVis (T : Terrain n) (pList : List (Fin n)) :
-    TimeM ℕ (List (ℝ × ℝ × Option (Fin n))) :=
-  T.buildRayShooter >>= fun rs ↦
-    T.computeColVis rs pList >>= fun (vInit, evs) ↦
-      T.linkBisectorCandidates pList >>= fun cands ↦
-        T.sortAndGroupEvents evs cands >>= fun batches ↦
-          T.runVorVisSweep (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches
+    TimeSpaceM (List (ℝ × ℝ × Option (Fin n))) :=
+  T.buildRayShooterS >>= fun rs ↦
+    T.computeColVisS rs pList >>= fun (vInit, evs) ↦
+      T.linkBisectorCandidatesS pList >>= fun cands ↦
+        T.sortAndGroupEventsS evs cands >>= fun batches ↦
+          TimeSpaceM.free (evs.length + cands.length) >>= fun _ ↦
+            T.runVorVisSweep T.linkEdgeKey vInit batches >>= fun segs ↦
+              TimeSpaceM.free rs.space >>= fun _ ↦
+                pure segs
 
 /-- **Theorem 4 (link distance)** (`main.tex:681-683`): The Voronoi visibility map with respect to
 `linkDist` can be constructed in `O(n + (m^2 + k_c) log n)` time and `O(n + m^2 + k_c)` space. -/
@@ -1330,31 +1238,41 @@ theorem theorem_linkDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin n))
     (∀ seg ∈ res.ret, ∀ t ∈ Set.Ioo seg.1 seg.2.1,
       T.metricVorVisOwner P (fun i u ↦ (T.linkDist (T.x i) u : ℝ)) t = seg.2.2) ∧
     res.ret.length ≤ 4 * T.colVisComplexity P + 8 * P.card ^ 2 + 1 ∧
+    res.liveSpace = res.ret.length ∧
+    res.peakSpace ≤ 35 * n + 68 * T.colVisComplexity P + 139 * P.card ^ 2 + 2 ∧
     res.time ≤ 4814 * n +
-      (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-      (230 * Nat.clog 2 n + 348) * P.card ^ 2 + (4 * Nat.clog 2 n + 20) := by
+      (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+      (238 * Nat.clog 2 n + 348) * P.card ^ 2 + (5 * Nat.clog 2 n + 20) := by
   set P := pList.toFinset
   have hP_card : P.card = pList.length := List.toFinset_card_of_nodup hnodup
   have hP_le_n : P.card ≤ n := by
     have := Finset.card_le_univ P; simpa [Fintype.card_fin] using this
   have hm_le_sq : P.card ≤ P.card ^ 2 := Nat.le_self_pow (by decide) P.card
-  have hrs := T.buildRayShooter_spec
-  set rs := T.buildRayShooter.ret
-  have hcc := T.computeColVis_spec hntc hrs.2 pList hnodup
+  have hrs := T.buildRayShooterS_spec
+  set rs := T.buildRayShooterS.ret
+  have hcc := T.computeColVisS_spec hntc hrs.2.1 pList hnodup
   dsimp only at hcc
-  set vInit := (T.computeColVis rs pList).ret.1
-  set evs := (T.computeColVis rs pList).ret.2
-  have hbc := T.linkBisectorCandidatesAux_spec pList pList
+  set vInit := (T.computeColVisS rs pList).ret.1
+  set evs := (T.computeColVisS rs pList).ret.2
+  have hbc := T.linkBisectorCandidatesS_spec pList
   dsimp only at hbc
-  set cands := (T.linkBisectorCandidates pList).ret
-  have hsg := T.sortAndGroupEvents_spec evs cands
+  set cands := (T.linkBisectorCandidatesS pList).ret
+  have hsg := T.sortAndGroupEventsS_spec evs cands
   dsimp only at hsg
-  set batches := (T.sortAndGroupEvents evs cands).ret
-  have hbv := T.batchVisValid_of_colVis hntc hrs.2 pList hnodup cands
+  set batches := (T.sortAndGroupEventsS evs cands).ret
+  have hbv := T.batchVisValid_of_colVis hntc hrs.2.1 pList hnodup cands
   dsimp only at hbv
-  have hmv := T.metricBatchValid_linkDist hntc hrs.2 pList hnodup
+  rw [← T.computeColVisS_ret, ← T.sortAndGroupEventsS_ret] at hbv
+  have hmv := T.metricBatchValid_linkDist hntc hrs.2.1 pList hnodup
   dsimp only at hmv
-  have hsw := T.runVorVisSweep_spec P (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches hbv hmv
+  rw [← T.computeColVisS_ret, show (T.linkBisectorCandidates pList).ret = cands from rfl,
+    ← T.sortAndGroupEventsS_ret] at hmv
+  have hkey_lk : ∀ (k : ℕ) (hk : k + 1 < n) (t : ℝ),
+      T.x ⟨k, by omega⟩ ≤ t → t ≤ T.x ⟨k + 1, hk⟩ →
+      ∀ i, T.linkEdgeKey k t i = (T.linkDist (T.x i) t : ℝ) :=
+    fun _ hk _ hlo hhi i ↦ T.linkEdgeKey_eq hk hlo hhi i
+  have hsw := T.runVorVisSweep_spec P (fun i t ↦ (T.linkDist (T.x i) t : ℝ))
+    T.linkEdgeKey hkey_lk vInit batches hbv hmv
   dsimp only at hsw
   set L := evs.length + cands.length
   have hL_bound : L ≤ 4 * T.colVisComplexity P + 8 * P.card ^ 2 := by
@@ -1379,25 +1297,67 @@ theorem theorem_linkDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin n))
     have h25 : (2 : ℕ) ^ 5 = 32 := by norm_num
     rw [h25]
     nlinarith only [hL_sq, hsq]
-  unfold computeLinkDistVorVis linkBisectorCandidates
-  simp only [TimeM.time_bind, TimeM.ret_bind]
-  refine ⟨hsw.2.2.1, hsw.2.2.2, ?_, ?_⟩
-  · have h1 : (T.runVorVisSweep (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches).ret.length ≤
-        batches.length + 1 := le_of_eq hsw.2.1
-    have h2 : batches.length ≤ L := hsg.2.1
-    change (T.runVorVisSweep (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches).ret.length ≤ _
+  have hlive_eq : (T.computeLinkDistVorVis pList).liveSpace =
+      ((T.computeLinkDistVorVis pList).heap 0).1 := rfl
+  have hpeak_eq : (T.computeLinkDistVorVis pList).peakSpace =
+      ((T.computeLinkDistVorVis pList).heap 0).2 := rfl
+  dsimp only
+  rw [hlive_eq, hpeak_eq]
+  unfold computeLinkDistVorVis
+  simp only [TimeSpaceM.time_bind, TimeSpaceM.time_free, TimeSpaceM.time_pure,
+    TimeSpaceM.ret_bind, TimeSpaceM.ret_pure]
+  refine ⟨hsw.2.2.1, hsw.2.2.2.1,
+    by have h1 := hsw.2.1; have h2 := hsg.2.1
+       dsimp only [vInit, evs, cands, batches, rs] at h1 h2 ⊢; omega,
+    ?_, ?_, ?_⟩
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hrs_h := hrs.2.2 0
+    have hcc_h := hcc.2.2.2.2.2.2.2.2 rs.space
+    have hbc_h := hbc.2.2.2 (rs.space + vInit.length + evs.length)
+    have hsg_h := hsg.2.2.2.2.2.2.2.2 (rs.space + vInit.length + evs.length + cands.length)
+    have hsw_h := hsw.2.2.2.2 (rs.space + vInit.length +
+      ((batches.map EventBatch.size).sum + batches.length)) (by omega)
+    dsimp only [rs, vInit, evs, cands, batches] at hrs_h hcc_h hbc_h hsg_h hsw_h ⊢
+    rw [hrs_h.1, Nat.zero_add, hcc_h.1, hbc_h.1, hsg_h.1]
+    have hsub1 (a b c d e : ℕ) : a + b + c + d + e - (c + d) = a + b + e := by omega
+    have hsub2 (a b c : ℕ) : a + b + c - b - c = a := by omega
+    rw [hsub1]
+    rw [hsub2] at hsw_h
+    rw [hsw_h.1]
     omega
-  · have h1 : T.buildRayShooter.time ≤ 2400 * n := hrs.1
-    have h2 : (T.computeColVis rs pList).time ≤ 2414 * n +
+  · simp only [TimeSpaceM.heap_bind, TimeSpaceM.heap_free, TimeSpaceM.heap_pure]
+    have hrs_sp : rs.space ≤ 14 * n := hrs.2.1.1
+    have hrs_h := hrs.2.2 0
+    have hcc_h := hcc.2.2.2.2.2.2.2.2 rs.space
+    have hbc_h := hbc.2.2.2 (rs.space + vInit.length + evs.length)
+    have hsg_h := hsg.2.2.2.2.2.2.2.2 (rs.space + vInit.length + evs.length + cands.length)
+    have hsw_h := hsw.2.2.2.2 (rs.space + vInit.length +
+      ((batches.map EventBatch.size).sum + batches.length)) (by omega)
+    have h6 : vInit.length ≤ P.card := hcc.2.1
+    have h7 : batches.length ≤ L := hsg.2.1
+    have h8 : (batches.map EventBatch.size).sum ≤ L := hsg.2.2.1
+    have hc_le : cands.length ≤ 2 * P.card ^ 2 := by
+      have := hbc.2.1; rw [← hP_card, mul_assoc, ← sq] at this; exact this
+    have he_le : evs.length ≤ 4 * T.colVisComplexity P + 6 * P.card ^ 2 := hcc.2.2.1
+    rw [← hP_card] at hbc_h
+    have hsw_len := hsw.2.1
+    dsimp only [P, rs, vInit, evs, cands, batches] at hrs_sp hrs_h hcc_h hbc_h hsg_h hsw_h hsw_len
+    dsimp only [P, rs, vInit, evs, cands, batches] at h6 h7 h8 hc_le he_le hL_bound hm_le_sq L ⊢
+    rw [hrs_h.1, Nat.zero_add, hcc_h.1, hbc_h.1, hsg_h.1]
+    have hsub1 (a b c d e : ℕ) : a + b + c + d + e - (c + d) = a + b + e := by omega
+    have hsub2 (a b c d : ℕ) : a + b + c - b - c + d = a + d := by omega
+    rw [hsub1, hsw_h.1, hsub2, hsw_len]
+    refine max_le (by have := hrs_h.2; omega) (max_le (by have := hcc_h.2; omega)
+      (max_le (by have := hbc_h.2; omega) (max_le (by have := hsg_h.2; omega)
+        (max_le (by omega) (max_le (by have := hsw_h.2; omega) (max_le (by omega) (by omega)))))))
+  · have h1 : T.buildRayShooterS.time ≤ 2400 * n := hrs.1
+    have h2 : (T.computeColVisS rs pList).time ≤ 2414 * n +
         (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
         (84 * Nat.clog 2 n + 80) * P.card ^ 2 + 10 := hcc.1
-    have h3 : (T.linkBisectorCandidatesAux pList pList).time ≤ P.card ^ 2 := by
+    have h3 : (T.linkBisectorCandidatesS pList).time ≤ P.card ^ 2 := by
       have := hbc.1; rw [← hP_card, ← sq] at this; exact this
-    have h4 : (T.sortAndGroupEvents evs cands).time ≤ L * Nat.clog 2 L + 2 * L + 2 := hsg.1
-    have h5 : (T.runVorVisSweep (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches).time ≤
-        vInit.length * (2 * Nat.clog 2 n + 3) +
-          (batches.map EventBatch.size).sum * (12 * Nat.clog 2 n + 18) +
-          batches.length * (4 * Nat.clog 2 n + 8) + (4 * Nat.clog 2 n + 8) := hsw.1
+    have h4 : (T.sortAndGroupEventsS evs cands).time ≤ L * Nat.clog 2 L + 2 * L + 2 := hsg.1
+    have h5 := hsw.1
     have hv_le : vInit.length ≤ P.card := hcc.2.1
     have hb_len : batches.length ≤ L := hsg.2.1
     have hb_sz : (batches.map EventBatch.size).sum ≤ L := hsg.2.2.1
@@ -1405,36 +1365,36 @@ theorem theorem_linkDist_vorVis_algorithm (T : Terrain n) (pList : List (Fin n))
       Nat.mul_le_mul_left L hclogL
     have hmul_b1 : (batches.map EventBatch.size).sum * (12 * Nat.clog 2 n + 18) ≤
         L * (12 * Nat.clog 2 n + 18) := Nat.mul_le_mul_right _ hb_sz
-    have hmul_b2 : batches.length * (4 * Nat.clog 2 n + 8) ≤ L * (4 * Nat.clog 2 n + 8) :=
+    have hmul_b2 : batches.length * (5 * Nat.clog 2 n + 8) ≤ L * (5 * Nat.clog 2 n + 8) :=
       Nat.mul_le_mul_right _ hb_len
     have hmul_v : vInit.length * (2 * Nat.clog 2 n + 3) ≤ P.card * (2 * Nat.clog 2 n + 3) :=
       Nat.mul_le_mul_right _ hv_le
-    have hmul_L : L * (18 * Nat.clog 2 n + 33) ≤
-        (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) :=
+    have hmul_L : L * (19 * Nat.clog 2 n + 33) ≤
+        (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) :=
       Nat.mul_le_mul_right _ hL_bound
     have hmul_m : P.card * (2 * Nat.clog 2 n + 3) ≤ P.card ^ 2 * (2 * Nat.clog 2 n + 3) :=
       Nat.mul_le_mul_right _ hm_le_sq
     have hexpL : L * (2 * Nat.clog 2 n + 5) + 2 * L + L * (12 * Nat.clog 2 n + 18) +
-        L * (4 * Nat.clog 2 n + 8) = L * (18 * Nat.clog 2 n + 33) := by ring
+        L * (5 * Nat.clog 2 n + 8) = L * (19 * Nat.clog 2 n + 33) := by ring
     have hexpR : (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
         (84 * Nat.clog 2 n + 80) * P.card ^ 2 + P.card ^ 2 +
-        (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) +
+        (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) +
         P.card ^ 2 * (2 * Nat.clog 2 n + 3) ≤
-        (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-        (230 * Nat.clog 2 n + 348) * P.card ^ 2 := by
+        (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+        (238 * Nat.clog 2 n + 348) * P.card ^ 2 := by
       have h1' : (38 * Nat.clog 2 n + 34) * T.colVisComplexity P +
           (84 * Nat.clog 2 n + 80) * P.card ^ 2 + P.card ^ 2 +
-          (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (18 * Nat.clog 2 n + 33) +
+          (4 * T.colVisComplexity P + 8 * P.card ^ 2) * (19 * Nat.clog 2 n + 33) +
           P.card ^ 2 * (2 * Nat.clog 2 n + 3) +
           (2 * Nat.clog 2 n + 4) * T.colVisComplexity P =
-          (112 * Nat.clog 2 n + 170) * T.colVisComplexity P +
-          (230 * Nat.clog 2 n + 348) * P.card ^ 2 := by ring
+          (116 * Nat.clog 2 n + 170) * T.colVisComplexity P +
+          (238 * Nat.clog 2 n + 348) * P.card ^ 2 := by ring
       omega
-    change T.buildRayShooter.time +
-      ((T.computeColVis rs pList).time +
-        ((T.linkBisectorCandidatesAux pList pList).time +
-          ((T.sortAndGroupEvents evs cands).time +
-            (T.runVorVisSweep (fun i t ↦ (T.linkDist (T.x i) t : ℝ)) vInit batches).time))) ≤ _
+    change T.buildRayShooterS.time +
+      ((T.computeColVisS rs pList).time +
+        ((T.linkBisectorCandidatesS pList).time +
+          ((T.sortAndGroupEventsS evs cands).time +
+            (0 + ((T.runVorVisSweep T.linkEdgeKey vInit batches).time + (0 + 0)))))) ≤ _
     linarith only [h1, h2, h3, h4, h5, hmul_sg, hmul_b1, hmul_b2, hmul_v, hmul_L, hmul_m,
       hexpL, hexpR]
 

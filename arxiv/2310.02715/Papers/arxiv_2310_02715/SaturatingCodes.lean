@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 
 This module formalizes the foundational coding-theoretic and projective-geometric definitions and
 correspondences from Section 1 and Subsection 2.1 of Davydov, Marcugini, and Pambianco
-(`arXiv:2310.02715v1`) under standard Lean axioms:
+(`arXiv:2310.02715v2`) under standard Lean axioms:
 
 1. **Finite projective spaces and point counts**: `PG F N := Projectivization F (Fin (N + 1) → F)`,
    `theta N q = (q ^ (N + 1) - 1) / (q - 1)`, geometric-sum and recurrence identities, and exact
@@ -65,7 +65,7 @@ correspondences from Section 1 and Subsection 2.1 of Davydov, Marcugini, and Pam
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`):
+* `main.tex` (`arXiv:2310.02715v2`):
   * Lines 116–125: `IsCoveringCode`, `IsCoveringCodeWithDist`, `TauCeti.IsAMDS`,
     `IsCoveringCodeWithDist.isAMDS_iff`, `isParityCheckMatrix_coveringRadius_le_iff`, `lengthFun`,
     `qLengthFun`.

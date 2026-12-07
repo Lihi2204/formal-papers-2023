@@ -1,26 +1,28 @@
-# Global Relaxation-Based LP-Newton Method for Multiple Hyperparameter Selection in Support Vector Classification with Feature Selection (`arXiv:2312.10848v1`)
+# Global Relaxation-Based LP-Newton Method for Multiple Hyperparameter Selection in Support Vector Classification with Feature Selection (`arXiv:2312.10848v2`)
 
-Lean 4 formalization of Yaru Qian, Qingna Li, and Alain Zemkoho, *Global relaxation-based LP-Newton method for multiple hyperparameter selection in support vector classification with feature selection* (`arXiv:2312.10848v1`, also referenced as `arXiv:2312.10848`, submitted 2025-06-27), proving the mathematical formulations, MPEC-MFCQ qualification theorems, Scholtes outer-loop convergence results, LP-Newton inner-loop Q-quadratic convergence, and benchmark examples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yaru Qian, Qingna Li, and Alain Zemkoho, *Global relaxation-based LP-Newton method for multiple hyperparameter selection in support vector classification with feature selection* (`arXiv:2312.10848v2`, also referenced as `arXiv:2312.10848`, submitted 2025-06-27), proving the mathematical formulations, MPEC-MFCQ qualification theorems, Scholtes outer-loop convergence results, LP-Newton inner-loop Q-quadratic convergence, and benchmark examples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Global relaxation-based LP-Newton method for multiple hyperparameter selection in support vector classification with feature selection*
 - **Author(s)**: Yaru Qian, Qingna Li, Alain Zemkoho
 - **Copyright**: Copyright © 2023 Yaru Qian, Qingna Li, Alain Zemkoho (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.10848 (`arXiv:2312.10848v1`, also referenced as `arXiv:2312.10848`, 2025-06-27); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2312.10848 (`arXiv:2312.10848v2`, also referenced as `arXiv:2312.10848`, 2025-06-27); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, reformulations, index partitions, constraint qualification theorems, convergence results, algorithm specifications, and analytical examples in Sections 1–3 and Appendices A–B of `main.tex` (`arXiv:2312.10848v1`) are formalized inside `namespace Papers.arxiv_2312_10848` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on canonical shared `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Optimization.MPEC`, `HasMPECMFCQ`, `HasRelaxedMPECMFCQ`, `IsCStationary`, `scholtesRelaxation`, `IsLPNewtonTrajectory`, `ConvergesQSuperlinearlyTo`).
+All mathematical definitions, reformulations, index partitions, constraint qualification theorems, convergence results, algorithm specifications, and analytical examples in Sections 1–3 and Appendices A–B of `main.tex` (`arXiv:2312.10848v2`) are formalized inside `namespace Papers.arxiv_2312_10848` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on canonical shared `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Optimization.MPEC`, `HasMPECMFCQ`, `HasRelaxedMPECMFCQ`, `IsCStationary`, `scholtesRelaxation`, `IsLPNewtonTrajectory`, `ConvergesQSuperlinearlyTo`).
 
 Section 4 (`main.tex:1143–1468`) reports empirical MATLAB numerical tables and experimental feature-selection bar plots (`Fig1`, `Fig2`, corresponding to the dataset `.eps` figures in `arXiv:2312.10848`), which are empirical evaluation outputs without mathematical definitions, theorems, or proofs. The mathematical figures referenced in Sections 1–2 (`assumption1_illustration.eps`, `example1.eps`, `example2.eps`) are inspected and accounted for in the formalization. Statement clarifications, repaired boundary hypotheses, and sharp counterexamples are documented in `## Formalization Notes` below.
 
 ## Formalization Notes
 
-All items below concern compiled text in `main.tex` (`arXiv:2312.10848v1`, 2025-06-27; also referenced as `arXiv:2312.10848`) and are resolved by exact repaired statements and standard-Lean-axioms counterexample witnesses in `namespace Papers.arxiv_2312_10848`:
+All items below concern compiled text in `main.tex` (`arXiv:2312.10848v2`, 2025-06-27; also referenced as `arXiv:2312.10848`) and are resolved by exact repaired statements and standard-Lean-axioms counterexample witnesses in `namespace Papers.arxiv_2312_10848`:
 
 1. **Box-bound non-degeneracy in Theorem 1 (`main.tex:525–535, 1978–1979`)**:
    - *Source statement*: Theorem 1 states only `-\overline{w} < w^t < \overline{w}` and positive definiteness of `\overline{B}`, without explicitly stating the strict hyperparameter box bounds `C_{lb} < C_{ub}` and `\overline{w}_{lb} < \overline{w}_{ub}`.

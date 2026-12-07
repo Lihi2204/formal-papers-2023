@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the second half of Section 7 ("Pointwise and uniformly continuous functions
 between metric spaces", lines 3327–3583) of Iosif Petrakis, "Topologies of open complemented
-subsets" (`arXiv:2312.17095v1`), covering:
+subsets" (`arXiv:2312.17095v2`), covering:
 
 * Pullbacks of open complemented subsets and openness moduli along pointwise continuous maps
   (`\label{prp: pcont1}`): `CompSubset.OpenMod.preimage`,

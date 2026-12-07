@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import TauCeti.Analysis.Matrix.PosSemidef.Determinant
 
 /-!
-# Power Allocation, SDP Reformulation, FP-WF, and Rayleigh Bounds (`arXiv:2307.04977v1`)
+# Power Allocation, SDP Reformulation, FP-WF, and Rayleigh Bounds (`arXiv:2307.04977v2`)
 
 Formalizes Section III-C of Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar,
 *Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering Targets in
-Perceptive Mobile Networks*, `arXiv:2307.04977v1`: the multi-target transmit power-allocation
+Perceptive Mobile Networks*, `arXiv:2307.04977v2`: the multi-target transmit power-allocation
 subproblem, its convex semidefinite-programming (SDP) reformulation, the Lagrange-multiplier
 fixed-point water-filling (FP-WF) analysis, Erratum 4 (the sign discrepancy
 in `\label{Lag11diff}` and the missing state-dimension factor `d` in `\label{wffixpoint}`, with
@@ -58,7 +58,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`, Section III-C):
+Compiled `main.tex` (`arXiv:2307.04977v2`, Section III-C):
 - `main.tex:1264-1280`: `\label{prob0p}` and SDP reformulation `\label{prob0pasdp}`.
 - `main.tex:1286-1328`: Lagrangian `\label{Lag11}`, derivative `\label{Lag11diff}`, fixed-point
   equation `\label{wffixpoint}`, 1D reduction, and iterative water-filling update.

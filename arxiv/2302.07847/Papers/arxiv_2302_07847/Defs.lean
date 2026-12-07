@@ -15,9 +15,9 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import PaperLib.Analysis.HilbertCStarModule.Basic
-public import PaperLib.Analysis.HilbertCStarModule.Surjectivity
-public import PaperLib.Analysis.HilbertCStarModule.OperatorRange
 
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
+import PaperLib.Analysis.HilbertCStarModule.OperatorRange
 import Mathlib.Analysis.Normed.Operator.Banach
 
 /-!
@@ -59,7 +59,7 @@ and Nadia Assila, *Controlled $\ast$-K-operator frame for $End_\mathcal{A}^\ast(
   `IsTightControlledStarKOperatorFrame`, `IsParsevalControlledStarKOperatorFrame`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 open Filter Topology
@@ -188,7 +188,7 @@ theorem isAdjointPair_of_forall_inner_self_nonneg (C : H →L[ℂ] H)
 
 /-- Lift a continuous `ℂ`-linear operator `C : H →L[ℂ] H` satisfying `∀ x, 0 ≤ ⟪x, C x⟫_A`
 to a self-adjoint positive element of `AdjointableEnd A H`. -/
-noncomputable def ofPosCLM (C : H →L[ℂ] H) (hpos : ∀ x : H, 0 ≤ ⟪x, C x⟫_A) :
+@[expose] noncomputable def ofPosCLM (C : H →L[ℂ] H) (hpos : ∀ x : H, 0 ≤ ⟪x, C x⟫_A) :
     AdjointableEnd A H :=
   AdjointableMap.ofIsAdjointPair C C (isAdjointPair_of_forall_inner_self_nonneg C hpos)
 
@@ -202,13 +202,13 @@ lemma nonneg_ofPosCLM (C : H →L[ℂ] H) (hpos : ∀ x : H, 0 ≤ ⟪x, C x⟫_
 
 /-- Predicate modeling $C \in GL^+(\mathcal{H})$: positive and invertible in
 `AdjointableEnd A H`. -/
-def IsPosInvertible (C : AdjointableEnd A H) : Prop :=
+@[expose] def IsPosInvertible (C : AdjointableEnd A H) : Prop :=
   0 ≤ C ∧ IsUnit C
 
 lemma isPosInvertible_def (C : AdjointableEnd A H) :
     IsPosInvertible C = (0 ≤ C ∧ IsUnit C) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPosInvertible_iff {C : AdjointableEnd A H} :
     IsPosInvertible C ↔ 0 ≤ C ∧ IsUnit C := Iff.rfl
 
@@ -294,7 +294,7 @@ variable {A H I : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 sequence with upper bound `B_bd : A` if `C, C'` lie in $GL^+(\mathcal{H})$, `B_bd ≠ 0`, and
 `∑' i, ⟪T i (C x), T i (C' x)⟫_A` converges unconditionally and is bounded above by
 `B_bd * ⟪x, x⟫_A * star B_bd`. -/
-def IsControlledStarBesselWith (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H)
+@[expose] def IsControlledStarBesselWith (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H)
     (B_bd : A) : Prop :=
   IsPosInvertible C ∧
   IsPosInvertible C' ∧
@@ -310,7 +310,7 @@ lemma isControlledStarBesselWith_def (C C' : AdjointableEnd A H) (T : I → Adjo
         (∀ x : H, ∑' i : I, ⟪T i (C x), T i (C' x)⟫_A ≤ B_bd * ⟪x, x⟫_A * star B_bd)) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isControlledStarBesselWith_iff {C C' : AdjointableEnd A H} {T : I → AdjointableEnd A H}
     {B_bd : A} :
     IsControlledStarBesselWith C C' T B_bd ↔
@@ -321,14 +321,15 @@ lemma isControlledStarBesselWith_iff {C C' : AdjointableEnd A H} {T : I → Adjo
 
 /-- A family `T : I → AdjointableEnd A H` is a `(C, C')`-controlled Bessel `*`-operator
 sequence if it admits a nonzero upper bound `B_bd : A`. -/
-def IsControlledStarBessel (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H) : Prop :=
+@[expose] def IsControlledStarBessel (C C' : AdjointableEnd A H)
+    (T : I → AdjointableEnd A H) : Prop :=
   ∃ B_bd : A, IsControlledStarBesselWith C C' T B_bd
 
 lemma isControlledStarBessel_def (C C' : AdjointableEnd A H) (T : I → AdjointableEnd A H) :
     IsControlledStarBessel C C' T = ∃ B_bd : A, IsControlledStarBesselWith C C' T B_bd :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isControlledStarBessel_iff {C C' : AdjointableEnd A H} {T : I → AdjointableEnd A H} :
     IsControlledStarBessel C C' T ↔ ∃ B_bd : A, IsControlledStarBesselWith C C' T B_bd :=
   Iff.rfl
@@ -339,7 +340,7 @@ lemma isControlledStarBessel_iff {C C' : AdjointableEnd A H} {T : I → Adjointa
 `∑' i, ⟪T i (C x), T i (C' x)⟫_A` converges unconditionally and satisfies
 `A_bd * ⟪K.adjoint x, K.adjoint x⟫_A * star A_bd ≤ ∑' i, ⟪T i (C x), T i (C' x)⟫_A ≤
   B_bd * ⟪x, x⟫_A * star B_bd`. -/
-def IsControlledStarKOperatorFrameWith (C C' K : AdjointableEnd A H)
+@[expose] def IsControlledStarKOperatorFrameWith (C C' K : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) (A_bd B_bd : A) : Prop :=
   IsControlledStarBesselWith C C' T B_bd ∧
   A_bd ≠ 0 ∧
@@ -353,7 +354,7 @@ lemma isControlledStarKOperatorFrameWith_def (C C' K : AdjointableEnd A H)
           ∑' i : I, ⟪T i (C x), T i (C' x)⟫_A) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isControlledStarKOperatorFrameWith_iff {C C' K : AdjointableEnd A H}
     {T : I → AdjointableEnd A H} {A_bd B_bd : A} :
     IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd ↔
@@ -404,7 +405,7 @@ lemma IsControlledStarKOperatorFrameWith.upper_le {C C' K : AdjointableEnd A H}
 
 /-- `(C, C')`-controlled `*-K`-operator frame for `AdjointableEnd A H`: there exist strictly
 nonzero elements `A_bd, B_bd : A` satisfying `IsControlledStarKOperatorFrameWith`. -/
-def IsControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
+@[expose] def IsControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) : Prop :=
   ∃ A_bd B_bd : A, IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd
 
@@ -414,7 +415,7 @@ lemma isControlledStarKOperatorFrame_def (C C' K : AdjointableEnd A H)
       ∃ A_bd B_bd : A, IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isControlledStarKOperatorFrame_iff {C C' K : AdjointableEnd A H}
     {T : I → AdjointableEnd A H} :
     IsControlledStarKOperatorFrame C C' K T ↔
@@ -428,7 +429,7 @@ lemma IsControlledStarKOperatorFrame.toBessel {C C' K : AdjointableEnd A H}
 
 /-- `(C, C')`-controlled `*`-operator frame (the `K = 1` case of a controlled `*-K`-operator
 frame). -/
-def IsControlledStarOperatorFrame (C C' : AdjointableEnd A H)
+@[expose] def IsControlledStarOperatorFrame (C C' : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) : Prop :=
   IsControlledStarKOperatorFrame C C' 1 T
 
@@ -444,7 +445,7 @@ lemma isControlledStarOperatorFrame_iff {C C' : AdjointableEnd A H}
 
 /-- Uncontrolled `*-K`-operator frame (the `C = C' = 1` case of a controlled `*-K`-operator
 frame). -/
-def IsStarKOperatorFrame (K : AdjointableEnd A H) (T : I → AdjointableEnd A H) : Prop :=
+@[expose] def IsStarKOperatorFrame (K : AdjointableEnd A H) (T : I → AdjointableEnd A H) : Prop :=
   IsControlledStarKOperatorFrame 1 1 K T
 
 lemma isStarKOperatorFrame_def (K : AdjointableEnd A H) (T : I → AdjointableEnd A H) :
@@ -457,7 +458,7 @@ lemma isStarKOperatorFrame_iff {K : AdjointableEnd A H} {T : I → AdjointableEn
 
 /-- `A_bd`-tight `(C, C')`-controlled `*-K`-operator frame: a `(C, C')`-controlled
 `*-K`-operator frame with lower bound `A_bd` achieving exact equality for all `x : H`. -/
-def IsTightControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
+@[expose] def IsTightControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) (A_bd : A) : Prop :=
   (∃ B_bd : A, IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd) ∧
     ∀ x : H, A_bd * ⟪K.adjoint x, K.adjoint x⟫_A * star A_bd = ∑' i : I, ⟪T i (C x), T i (C' x)⟫_A
@@ -470,7 +471,7 @@ lemma isTightControlledStarKOperatorFrame_def (C C' K : AdjointableEnd A H)
           ∑' i : I, ⟪T i (C x), T i (C' x)⟫_A) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isTightControlledStarKOperatorFrame_iff {C C' K : AdjointableEnd A H}
     {T : I → AdjointableEnd A H} {A_bd : A} :
     IsTightControlledStarKOperatorFrame C C' K T A_bd ↔
@@ -486,7 +487,7 @@ lemma IsTightControlledStarKOperatorFrame.toFrame {C C' K : AdjointableEnd A H}
   ⟨A_bd, h.1⟩
 
 /-- Parseval (normalized tight) `(C, C')`-controlled `*-K`-operator frame: `1`-tight. -/
-def IsParsevalControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
+@[expose] def IsParsevalControlledStarKOperatorFrame (C C' K : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) : Prop :=
   IsTightControlledStarKOperatorFrame C C' K T (1 : A)
 
@@ -505,7 +506,7 @@ lemma isParsevalControlledStarKOperatorFrame_iff {C C' K : AdjointableEnd A H}
 /-- Best positive frame bounds `(A_bd, B_bd)` for a `(C, C')`-controlled `*-K`-operator frame:
 `A_bd, B_bd` are positive frame bounds such that every positive pair of frame bounds `(A', B')`
 satisfies `A' ≤ A_bd` and `B_bd ≤ B'`. -/
-def IsBestPosFrameBounds (C C' K : AdjointableEnd A H)
+@[expose] def IsBestPosFrameBounds (C C' K : AdjointableEnd A H)
     (T : I → AdjointableEnd A H) (A_bd B_bd : A) : Prop :=
   0 ≤ A_bd ∧ 0 ≤ B_bd ∧ IsControlledStarKOperatorFrameWith C C' K T A_bd B_bd ∧
     ∀ A' B' : A, 0 ≤ A' → 0 ≤ B' → IsControlledStarKOperatorFrameWith C C' K T A' B' →
@@ -519,7 +520,7 @@ lemma isBestPosFrameBounds_def (C C' K : AdjointableEnd A H)
           A' ≤ A_bd ∧ B_bd ≤ B') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBestPosFrameBounds_iff {C C' K : AdjointableEnd A H}
     {T : I → AdjointableEnd A H} {A_bd B_bd : A} :
     IsBestPosFrameBounds C C' K T A_bd B_bd ↔

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2308.11293v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, cross-covariation formulas, and modified Yule-Walker parameter-estimation equations from Prashant Giri, Aleksandra Grzesiek, Wojciech Żuławiński, S. Sundar, and Agnieszka Wyłomańska, *The modified Yule-Walker method for multidimensional infinite-variance periodic autoregressive model of order 1* (`arXiv:2308.11293v2`).
 
 ## Source & Attribution

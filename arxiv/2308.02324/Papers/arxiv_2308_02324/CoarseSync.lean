@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Coarse Time Synchronization via OFDM: Channel Model and Rate Definitions
 
 Formalization of the Section IV OFDM channel model, definitions, and shared asymptotic
-log-cosine Riemann-sum limit from Miretti, Caire, and Stańczak (`arXiv:2308.02324v1`), under
+log-cosine Riemann-sum limit from Miretti, Caire, and Stańczak (`arXiv:2308.02324v3`), under
 standard Lean axioms. See `CoarseSyncCapacity` and `CoarseSyncNCJT` for the worst-case capacity,
 NCJT, Hoeffding concentration, and Case-1 counterexample theorems.
 

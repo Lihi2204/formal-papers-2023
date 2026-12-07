@@ -1,5 +1,7 @@
 # Hybrid Parametric Classes of Isotropic Covariance Functions for Spatial Random Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
 > Alfredo Alegría, Fabián Ramírez, Emilio Porcu, *Hybrid Parametric Classes of Isotropic Covariance Functions for Spatial Random Fields*, `arXiv:2301.05602` (2023).
@@ -11,7 +13,7 @@ All mathematical definitions, scale-mixture representations, positive-definitene
 - **Title**: *Hybrid Parametric Classes of Isotropic Covariance Functions for Spatial Random Fields*
 - **Author(s)**: Alfredo Alegría, Fabián Ramírez, Emilio Porcu
 - **Copyright**: Copyright © 2023 Alfredo Alegría, Fabián Ramírez, Emilio Porcu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.05602 (`arXiv:2301.05602`); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2301.05602 (`arXiv:2301.05602v1`); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

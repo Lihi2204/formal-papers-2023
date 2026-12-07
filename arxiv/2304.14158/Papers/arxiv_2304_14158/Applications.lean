@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the first three applications in Section 4 of Marius Buliga,
 *Dissipation and the information content of the deviation from hamiltonian dynamics*
-(`arXiv:2304.14158v1`, Version: 27.04.2023):
+(`arXiv:2304.14158v2`, Version: 27.04.2023):
 
 * **Pure dissipative evolution**: maximal likelihood `π_max` yields the minimal symplectic
   bipotential `b_ω^{min}(z', z'') = max 0 (ω(z', z''))`, the gap set

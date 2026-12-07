@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 This file formalizes the model-free least-squares dynamics estimation procedure, deterministic
 exact recovery of `(A, B, C)` and `K^{lin}` under design-matrix invertibility, and the
-Gaussian-Dirac exploration control law and i.i.d. sampling model from `arXiv:2303.08431v1`.
+Gaussian-Dirac exploration control law and i.i.d. sampling model from `arXiv:2303.08431v5`.
 
 ## Main declarations
 

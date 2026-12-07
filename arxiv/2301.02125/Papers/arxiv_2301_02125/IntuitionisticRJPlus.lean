@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Formalizes the relational calculus $\mathrm{RJ}^+$ (Definition 6.19, Figure 14),
 soundness, world-permutation equivariance, clean weakening, and simulation into $\mathrm{RJ}$
 (forward direction of Proposition 6.20), together with Section 6.4 boundary counterexamples from
 Alexander V. Gheorghiu and David J. Pym, *Defining Logical Systems via Algebraic Constraints on
-Proofs* (`arXiv:2301.02125v1`).
+Proofs* (`arXiv:2301.02125v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Proofs* (`arXiv:2301.02125v1`).
 
 ## Formalization notes
 
-- **Premise succedent of $\to_{\mathrm{R}}$ in Figure 14 (`arXiv:2301.02125v1`, Section 6.4,
+- **Premise succedent of $\to_{\mathrm{R}}$ in Figure 14 (`arXiv:2301.02125v3`, Section 6.4,
   Figure 14 )**: Rule $\to_{\mathrm{R}}$ prints conclusion
   $\Pi \triangleright \Sigma, (x : \phi \to \psi)$ with premise
   $(y : \phi), \Pi[x \mapsto y] \triangleright (x : \psi)$ instead of $(y : \psi)$. With $y$ fresh
@@ -54,7 +54,7 @@ Proofs* (`arXiv:2301.02125v1`).
   (`rjPlusLitUnrestricted_impR_unsound`). Using $(y : \psi)$ in `RJPlusProves.impR` with
   `IsSatCleanAt x L₀` and $y$ fresh away from $x$ restores soundness and equivalence with
   $\mathrm{RJ}$.
-- **Scope of Proposition  (`arXiv:2301.02125v1`, Section 6.4, lines
+- **Scope of Proposition  (`arXiv:2301.02125v3`, Section 6.4, lines
   2124–2126 and 2157)**: Because $\mathrm{RJ}^+$ omits the explicit `pers` rule of $\mathrm{RJ}$,
   the raw meta-sequent $(x R y), (x : p) \triangleright (y : p)$ ($x \neq y$) is provable in
   $\mathrm{RJ}$ yet unprovable in $\mathrm{RJ}^+$ (`rjProves_pers_not_rjPlusProves`); equivalence

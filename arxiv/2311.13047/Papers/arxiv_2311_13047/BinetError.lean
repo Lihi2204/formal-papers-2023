@@ -22,8 +22,8 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Exponential Error Bound and Error Decomposition for $L_n^{(k)}$
 
-This module proves the uniform $3 / 2$ error bound `\eqref{eq2.6}` (right) and the dominant-root
-decomposition `\eqref{eq:Lnwitherror}` for $k$-generalized Lucas numbers from Section 2.1 of
+This module proves the uniform $3 / 2$ error bound Eq. (2.7) (right) and the dominant-root
+decomposition Eq. (2.8) for $k$-generalized Lucas numbers from Section 2.1 of
 Batte and Luca (`arXiv:2311.13047`).
 
 ## Main declarations
@@ -41,8 +41,8 @@ Batte and Luca (`arXiv:2311.13047`).
 
 ## Source correspondence
 
-* Section 2.1, `\eqref{eq2.6}` (right): `abs_genLucas_sub_binet_lt`.
-* Section 2.1, `\eqref{eq:Lnwitherror}`: `binetError`, `genLucas_eq_binet_add_binetError`,
+* Section 2.1, Eq. (2.7) (right): `abs_genLucas_sub_binet_lt`.
+* Section 2.1, Eq. (2.8): `binetError`, `genLucas_eq_binet_add_binetError`,
   `abs_binetError_lt`.
 
 ## Formalization notes
@@ -50,13 +50,13 @@ Batte and Luca (`arXiv:2311.13047`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset Complex
 
 namespace Papers.arxiv_2311_13047
 
-/-! ### Exponential Error Bound `\eqref{eq2.6}` (Right) and Error Term `\eqref{eq:Lnwitherror}` -/
+/-! ### Exponential Error Bound Eq. (2.7) (Right) and Error Term Eq. (2.8) -/
 
 private lemma bernoulli_one_add {x : ℝ} (hx : -1 ≤ x) (n : ℕ) :
     1 + (n : ℝ) * x ≤ (1 + x) ^ n := by
@@ -700,7 +700,7 @@ theorem abs_genLucas_sub_binet_lt {k : ℕ} (hk : 2 ≤ k) {n : ℤ} (hn : (2 : 
 
 /-- Error term $e_k(n) = L_n^{(k)} - f_k(\alpha(k))(2\alpha(k) - 1)\alpha(k)^{n - 1}$ in the
 dominant-root approximation to the $k$-generalized Lucas number $L_n^{(k)}$. -/
-noncomputable def binetError (k : ℕ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def binetError (k : ℕ) (n : ℤ) : ℝ :=
   (genLucas k n : ℝ) -
     binetCoeff k (dominantRoot k) * (2 * dominantRoot k - 1) * dominantRoot k ^ (n - 1)
 

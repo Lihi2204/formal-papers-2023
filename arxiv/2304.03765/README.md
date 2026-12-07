@@ -1,16 +1,18 @@
 # Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of the mathematical framework, theorems,
 and applications from:
 
 - **Title**: *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*
 - **Authors**: Seth Brown, Saumya Sinha, and Andrew Schaefer (`Andrew J Schaefer` in source license metadata)
-- **Source**: `arXiv:2304.03765v1` (`2023-04-07`, [https://arxiv.org/abs/2304.03765](https://arxiv.org/abs/2304.03765)), compiled LaTeX source `main-notemplate.tex`
+- **Source**: `arXiv:2304.03765v4` (`2023-04-07`, [https://arxiv.org/abs/2304.03765](https://arxiv.org/abs/2304.03765)), compiled LaTeX source `main-notemplate.tex`
 
 ## Source & Attribution
 
-- **Original Work**: *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*, by Seth Brown, Saumya Sinha, and Andrew Schaefer (`Andrew J Schaefer`), `arXiv:2304.03765v1` (`arXiv:2304.03765v1`, `2023-04-07`), [https://arxiv.org/abs/2304.03765](https://arxiv.org/abs/2304.03765).
-- **Copyright Notice**: Copyright © 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer (retained under the Creative Commons license; `arXiv:2304.03765v1`, `2023-04-07`).
+- **Original Work**: *Markov Decision Process Design: A Framework for Integrating Strategic and Operational Decisions*, by Seth Brown, Saumya Sinha, and Andrew Schaefer (`Andrew J Schaefer`), `arXiv:2304.03765v4` (`arXiv:2304.03765v4`, `2023-04-07`), [https://arxiv.org/abs/2304.03765](https://arxiv.org/abs/2304.03765).
+- **Copyright Notice**: Copyright © 2023 Seth Brown, Saumya Sinha, and Andrew J. Schaefer (retained under the Creative Commons license; `arXiv:2304.03765v4`, `2023-04-07`).
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original work and this adaptation are provided on an "as-is" basis without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Adaptation / Modification Notice**: These Lean 4 modules (`Papers/arxiv_2304_03765.lean` and `Papers/arxiv_2304_03765/*.lean`) and companion documentation (`README.md`) constitute an AI-generated Lean 4 formalization adapted from the source preprint (with the Lean 4 code licensed under Apache-2.0), including verified repairs and formal counterexamples for three statement discrepancies documented under `## Formalization Notes` below.
@@ -60,11 +62,11 @@ and applications from:
 ## Formalization Notes
 
 Three minor repairable statement discrepancies were identified in the compiled LaTeX source
-`main-notemplate.tex` (`arXiv:2304.03765v1`, `2023-04-07`). Each is
+`main-notemplate.tex` (`arXiv:2304.03765v4`, `2023-04-07`). Each is
 verified by a compiling standard-Lean-axioms counterexample on a well-formed instance of the
 paper's own structures, together with its sharp repaired formalization:
 
-1. **Swapped occupancy-flow index in `\eqref{eqn:mip_reform}` (`main-notemplate.tex:322`, `arXiv:2304.03765v1`)**:
+1. **Swapped occupancy-flow index in `\eqref{eqn:mip_reform}` (`main-notemplate.tex:322`, `arXiv:2304.03765v4`)**:
    - In the inflow sum over predecessor states $j \in \mathcal{S}^k$, the source writes
      $\sum_{a \in \mathcal{A}^k} [\gamma_{s,a,k} - \lambda_k \sum_{j \in \mathcal{S}^k} \gamma_{a,j,k} p^k(s \mid j, a)] = q^k \alpha_s^k$,
      transposing $\gamma_{j,a,k}$ to $\gamma_{a,j,k}$ (contrast `\eqref{eqn:LPdual}` at line 270,
@@ -82,7 +84,7 @@ paper's own structures, together with its sharp repaired formalization:
      use the flow balance with $\gamma_{j,a,k} p^k(s \mid j, a)$, recovering full optimality
      equivalence (`Papers.arxiv_2304_03765.MdpDesignProgram.isMipReformOptimal_iff_isDesignOptimal`).
 
-2. **Big-$M$ parameter $M'_k = t^k / (1 - \lambda_k)$ and $M'_{s,k}$ under signed immediate costs (`main-notemplate.tex:353`, `arXiv:2304.03765v1`)**:
+2. **Big-$M$ parameter $M'_k = t^k / (1 - \lambda_k)$ and $M'_{s,k}$ under signed immediate costs (`main-notemplate.tex:353`, `arXiv:2304.03765v4`)**:
    - Line 353 sets $M'_k = M'_{s,k}$ (the most costly possible outcome starting in state $s$ for any
      feasible $x$) or $M'_k = t^k / (1 - \lambda_k)$ (where $t^k$ is the maximum immediate cost).
      While valid whenever all immediate costs are nonnegative (so $v^k(x) \ge 0$), Section 2 allows
@@ -104,7 +106,7 @@ paper's own structures, together with its sharp repaired formalization:
      $M'_{s,k} - m'_{s,k}$ and `isMipReformOptimal_iff_isDesignOptimal` with
      $(c_{\max}^k - c_{\min}^k)/(1 - \lambda_k)$).
 
-3. **Section 3.2 inventory capacity-violation penalty signs and uncoupled dual augmentation (`main-notemplate.tex:458`, `main-notemplate.tex:462`, `arXiv:2304.03765v1`)**:
+3. **Section 3.2 inventory capacity-violation penalty signs and uncoupled dual augmentation (`main-notemplate.tex:458`, `main-notemplate.tex:462`, `arXiv:2304.03765v4`)**:
    - **Penalty sign reversal (line 458)**: To enforce $s_i \le m_i x_i$ and $s_i + a_i \le m_i x_i$,
      Item 1 writes $M_1 (m_i x_i - s_i)^+$ and $M_2 (m_i x_i - s - a)^+$ (also dropping subscript
      $i$ on $s, a$), which vanish on over-capacity states/actions and penalize strictly feasible

@@ -1,5 +1,7 @@
 # Description Logics Go Second-Order -- Extending EL with Universally Quantified Concepts
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joshua Hirschbrunn and Yevgeny Kazakov, *"Description Logics Go Second-Order -- Extending EL with Universally Quantified Concepts"* (`arXiv:2308.08252`), in `namespace Papers.arxiv_2308_08252`.
 
 Every compiled definition, lemma, theorem, corollary, example, and Section 5 expressivity and generalization claim in `main.tex` is proved unconditionally under standard Lean axioms with zero `sorry` and zero megatheorem axioms—including full self-contained proofs of the classical `EL` polynomial-time completion algorithm (Baader, Brandt, and Lutz 2005) and undecidability of `EL` with role-value-maps (Baader 2003).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Pasini, "Embeddings and hyperplanes
-   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v1),
+   of the Lie incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$", arXiv:2306.17079 (v2),
    https://arxiv.org/abs/2306.17079. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 # Semi-polynomials over a Field and the Identity Principle
 
 This file formalizes Section 2.2 of Antonio Pasini, *Embeddings and hyperplanes of the Lie
-incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v1`), under standard Lean
+incidence geometry $A_{n,\{1,n\}}(\mathbb{F})$* (`arXiv:2306.17079v2`), under standard Lean
 axioms.
 
 Given a field `F`, we construct:
@@ -86,7 +86,7 @@ Given a field `F`, we construct:
 
 ## Formalization Notes
 
-* Section 2.2, inline example on line 248 (`arXiv:2306.17079v1`): the parenthetical illustration
+* Section 2.2, inline example on line 248 (`arXiv:2306.17079v2`): the parenthetical illustration
   states that if $X \in \mathfrak{M}^{[+]}(\mathbb{F})$ contains $k \cdot \mathrm{id}_{\mathbb{F}}$
   with $0 \le k < |\mathbb{F}|$, then $k = w(X)$. Over $\mathbb{F}_4$ (`GaloisField 2 2`,
   cardinality $4$) with $k = 2$, the Frobenius automorphism $\varphi(t) = t^2$ satisfies

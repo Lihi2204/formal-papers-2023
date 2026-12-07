@@ -47,20 +47,21 @@ Formalization of Section 4.3 of Rongrong Lin, Yingjia Yao, and Yulan Liu,
 
 ## Formalization Notes
 
-* In `arXiv:2306.13991v1`, Section 4.3, Theorem 4.2 states that any limit
-  point $(\bc^*, b^*, \bu^*, \boldsymbol{\lambda}^*)$ of Algorithm 4.1 is a proximal stationary
-  point with exact step size $\gamma = 1/\sigma$. Two aspects require explicit sharpening:
-  (1) Because the active threshold interval $(0, \sqrt{2C/\sigma}]$ is half-open on the right while
-  `\eqref{Prox}` breaks ties at $\sqrt{2C/\sigma}$ to $0$, an inactive coordinate approaching
-  $\sqrt{2C/\sigma}$ from above yields $u^*_i = \eta^*_i = \sqrt{2C/\sigma} > 0$, where
-  `\eqref{Prox}` at $\gamma = 1/\sigma$ evaluates to $0 \ne u^*_i$
-  (`exists_admm_trajectory_limit_boundary_tie`); and (2) for subsequential limits along `φ j`,
-  the proof takes limits of consecutive iterates `φ j` and `φ j + 1` to the same point `sStar`
-  (`hlim1`), and an explicit 2-cycle trajectory (`exists_admm_subseq_limit_not_kkt`) shows that
-  convergence along `φ j` alone can produce an infeasible non-KKT limit point. Under `hlim1`,
-  every limit point unconditionally satisfies the set-valued proximal equation `\eqref{Prox0}` at
-  $\gamma = 1/\sigma$, KKT conditions, `IsProximalStationaryPoint` (for $\gamma < 1/\sigma$, and
-  at $\gamma = 1/\sigma$ when $\forall i,\, u^*_i \ne \sqrt{2C/\sigma}$), and local optimality.
+* In `arXiv:2306.13991v1`, Section 4.3, Theorem 4.2 (`L01KSVM_IEEE.tex`, lines 1327–1400)
+  states that any limit point $(\bc^*, b^*, \bu^*, \boldsymbol{\lambda}^*)$ of Algorithm 4.1 is
+  a proximal stationary point with exact step size $\gamma = 1/\sigma$. Two aspects require
+  explicit sharpening: (1) Because the active threshold interval $(0, \sqrt{2C/\sigma}]$ is
+  half-open on the right while Eq. (3.5) breaks ties at $\sqrt{2C/\sigma}$ to $0$, an inactive
+  coordinate approaching $\sqrt{2C/\sigma}$ from above yields
+  $u^*_i = \eta^*_i = \sqrt{2C/\sigma} > 0$, where Eq. (3.5) at $\gamma = 1/\sigma$ evaluates to
+  $0 \ne u^*_i$ (`exists_admm_trajectory_limit_boundary_tie`); and (2) for subsequential limits
+  along `φ j`, the proof takes limits of consecutive iterates `φ j` and `φ j + 1` to the same
+  point `sStar` (`hlim1`), and an explicit 2-cycle trajectory (`exists_admm_subseq_limit_not_kkt`)
+  shows that convergence along `φ j` alone can produce an infeasible non-KKT limit point. Under
+  `hlim1`, every limit point unconditionally satisfies the set-valued proximal equation Eq. (3.4)
+  at $\gamma = 1/\sigma$, KKT conditions, `IsProximalStationaryPoint` (for $\gamma < 1/\sigma$,
+  and at $\gamma = 1/\sigma$ when $\forall i,\, u^*_i \ne \sqrt{2C/\sigma}$), and local
+  optimality.
 -/
 
 public section
@@ -79,7 +80,7 @@ section ConvergenceAnalysis
 /-- Core subsequential convergence proof parameterized by a limit sequence `lamB` for the
 multiplier appearing in the `b`-update (covering both `IsAdmmTrajectory` and
 `IsAdmmTrajectoryEq`). -/
-private theorem tendsto_subseq_admm_core {m : ℕ} (hm : 0 < m)
+private theorem tendsto_subseq_admm_core {m : ℕ}
     {K : Matrix (Fin m) (Fin m) ℝ} (hK : K.PosSemidef)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     {C σ ι : ℝ} (hC : 0 < C) (hσ : 0 < σ) (hι : 0 < ι)
@@ -294,6 +295,8 @@ private theorem tendsto_subseq_admm_core {m : ℕ} (hm : 0 < m)
         exact hnot_seq n ⟨hn1, hn2.le⟩
       exact ⟨fun h ↦ absurd h hnot_lt, fun _ ↦ Or.inr hui, fun _ ↦ hui⟩
   have hb_eq : ⟪WithLp.toLp 2 y, sStar.2.2.2⟫_ℝ = 0 := by
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp [PiLp.inner_apply]
     have hseq : (fun n ↦ (s (φ (ψ n) + 1)).2.1) =
         fun n ↦ admmUpdateB y σ (s (φ (ψ n) + 1)).2.2.1 K (s (φ (ψ n) + 1)).1 (lamB (ψ n)) :=
       funext fun n ↦ hb_step (ψ n)
@@ -422,7 +425,7 @@ consecutive ADMM iterates `s (φ j) → sStar` and `s (φ j + 1) → sStar`, `sS
 proximal stationary point at `γ = 1 / σ`, a KKT point, a proximal stationary point, and a local
 minimizer (and satisfies single-valued proximal stationarity at `γ = 1 / σ` itself whenever
 `∀ i, sStar.2.2.1 i ≠ Real.sqrt (2 * C / σ)`). -/
-theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ} (hm : 0 < m)
+theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ}
     {K : Matrix (Fin m) (Fin m) ℝ} (hK : K.PosSemidef)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     {C σ ι : ℝ} (hC : 0 < C) (hσ : 0 < σ) (hι : 0 < ι)
@@ -443,7 +446,7 @@ theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ} (
           (sStar.1, sStar.2.1, sStar.2.2.1)) ∧
       ((∀ i : Fin m, sStar.2.2.1 i ≠ Real.sqrt (2 * C / σ)) →
         IsProximalStationaryPointWith K y C sStar.1 sStar.2.1 sStar.2.2.1 sStar.2.2.2 (1 / σ)) :=
-  tendsto_subseq_admm_core hm hK hy hC hσ hι hlim0 hlim1
+  tendsto_subseq_admm_core hK hy hC hσ hι hlim0 hlim1
     (fun j ↦ (s (φ j)).2.2.2)
     (((continuous_snd.comp (continuous_snd.comp continuous_snd)).tendsto sStar).comp hlim0)
     (fun j ↦ (htraj (φ j)).1)
@@ -453,7 +456,7 @@ theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ} (
 
 /-- Subsequential convergence of ADMM for trajectories satisfying `IsAdmmTrajectoryEq` (using the
 updated multiplier in the `b`-update). -/
-theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ} (hm : 0 < m)
+theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ}
     {K : Matrix (Fin m) (Fin m) ℝ} (hK : K.PosSemidef)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     {C σ ι : ℝ} (hC : 0 < C) (hσ : 0 < σ) (hι : 0 < ι)
@@ -474,7 +477,7 @@ theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ}
           (sStar.1, sStar.2.1, sStar.2.2.1)) ∧
       ((∀ i : Fin m, sStar.2.2.1 i ≠ Real.sqrt (2 * C / σ)) →
         IsProximalStationaryPointWith K y C sStar.1 sStar.2.1 sStar.2.2.1 sStar.2.2.2 (1 / σ)) :=
-  tendsto_subseq_admm_core hm hK hy hC hσ hι hlim0 hlim1
+  tendsto_subseq_admm_core hK hy hC hσ hι hlim0 hlim1
     (fun j ↦ (s (φ j + 1)).2.2.2)
     (((continuous_snd.comp (continuous_snd.comp continuous_snd)).tendsto sStar).comp hlim1)
     (fun j ↦ (htraj (φ j)).1)
@@ -483,7 +486,7 @@ theorem tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ}
     (fun j ↦ (htraj (φ j)).2.2.2)
 
 /-- Full-sequence convergence corollary for `IsAdmmTrajectory`. -/
-theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ} (hm : 0 < m)
+theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ}
     {K : Matrix (Fin m) (Fin m) ℝ} (hK : K.PosSemidef)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     {C σ ι : ℝ} (hC : 0 < C) (hσ : 0 < σ) (hι : 0 < ι)
@@ -502,11 +505,11 @@ theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectory {m : ℕ} (hm : 0 
           (sStar.1, sStar.2.1, sStar.2.2.1)) ∧
       ((∀ i : Fin m, sStar.2.2.1 i ≠ Real.sqrt (2 * C / σ)) →
         IsProximalStationaryPointWith K y C sStar.1 sStar.2.1 sStar.2.2.1 sStar.2.2.2 (1 / σ)) :=
-  tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory hm hK hy hC hσ hι htraj
+  tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectory hK hy hC hσ hι htraj
     hlim (hlim.comp (tendsto_add_atTop_nat 1))
 
 /-- Full-sequence convergence corollary for `IsAdmmTrajectoryEq`. -/
-theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ} (hm : 0 < m)
+theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ}
     {K : Matrix (Fin m) (Fin m) ℝ} (hK : K.PosSemidef)
     {y : Fin m → ℝ} (hy : ∀ i : Fin m, (y i) ^ 2 = 1)
     {C σ ι : ℝ} (hC : 0 < C) (hσ : 0 < σ) (hι : 0 < ι)
@@ -525,7 +528,7 @@ theorem tendsto_isProximalStationaryPoint_of_isAdmmTrajectoryEq {m : ℕ} (hm : 
           (sStar.1, sStar.2.1, sStar.2.2.1)) ∧
       ((∀ i : Fin m, sStar.2.2.1 i ≠ Real.sqrt (2 * C / σ)) →
         IsProximalStationaryPointWith K y C sStar.1 sStar.2.1 sStar.2.2.1 sStar.2.2.2 (1 / σ)) :=
-  tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq hm hK hy hC hσ hι htraj
+  tendsto_subseq_isProximalStationaryPoint_of_isAdmmTrajectoryEq hK hy hC hσ hι htraj
     hlim (hlim.comp (tendsto_add_atTop_nat 1))
 
 end ConvergenceAnalysis
@@ -742,7 +745,7 @@ theorem exists_admm_trajectory_limit_boundary_tie :
     fin_cases i <;> fin_cases j <;> simp [K, PiLp.inner_apply]
   have hK_psd : K.PosSemidef := hK_eq ▸ posSemidef_featureGramMatrix _ id
   have hy_sq : ∀ i : Fin 3, (y i) ^ 2 = 1 := fun i ↦ by fin_cases i <;> norm_num [y]
-  have hconv := tendsto_isProximalStationaryPoint_of_isAdmmTrajectory (by decide : 0 < 3)
+  have hconv := tendsto_isProximalStationaryPoint_of_isAdmmTrajectory
     hK_psd hy_sq (by norm_num : 0 < C) zero_lt_one zero_lt_one htraj hlim
   refine ⟨K, y, C, σ, ι, s, sStar, Matrix.PosDef.one, hy_sq, by norm_num, zero_lt_one, zero_lt_one,
     htraj, htrajEq, hlim, hconv.1, hconv.2.1, hconv.2.2.1, ?_⟩
@@ -782,7 +785,7 @@ theorem admm_convergence_witness_finTwo :
     fin_cases i <;> fin_cases j <;> simp [K, PiLp.inner_apply]
   have hK_psd : K.PosSemidef := hK_eq ▸ posSemidef_featureGramMatrix _ id
   have hy : ∀ i : Fin 2, (y i) ^ 2 = 1 := fun i ↦ by fin_cases i <;> norm_num [y]
-  have hconv := tendsto_isProximalStationaryPoint_of_isAdmmTrajectory (by decide : 0 < 2)
+  have hconv := tendsto_isProximalStationaryPoint_of_isAdmmTrajectory
     hK_psd hy zero_lt_one zero_lt_one zero_lt_one htraj tendsto_const_nhds
   exact ⟨htraj, by simpa using hconv.1, hconv.2.1, hconv.2.2.1⟩
 

@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 - Title: Foundational theories of hesitant fuzzy sets and families of hesitant fuzzy sets
 - Authors: Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
-- Source: arXiv:2311.04256 (v1), https://arxiv.org/abs/2311.04256
+- Source: arXiv:2311.04256 (v4), https://arxiv.org/abs/2311.04256
 - Copyright: Copyright © 2023–2025 Shizhan Lu, Zeshui Xu, Zhu Fu, Longsheng Cheng, Tongbin Yang
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -32,7 +32,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Binary Intersection and Union of Hesitant Fuzzy Sets
 
-This module formalizes Section 2.3 (`A.tex:336-576`) of `arXiv:2311.04256v1` strictly inside
+This module formalizes Section 2.3 (`A.tex:336-576`) of `arXiv:2311.04256v4` strictly inside
 `namespace Papers.arxiv_2311_04256`, establishing how the six inclusion relations (`⊂_p`, `⊂_a`,
 `⊂_m`, `⊂_s`, `⊂_t`, `⊂_n`) and their disjunction `⊂_{sot}` behave under binary intersection
 and union of two hesitant fuzzy sets, together with all examples and counterexamples in Section 2.3.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Przemysław Berk, Frank Trujillo, "On the
    ergodicity of infinite antisymmetric extensions of symmetric IETs", arXiv:2304.01868,
-   https://arxiv.org/abs/2304.01868v1, DOI: https://doi.org/10.4171/jems/1635. Original paper
+   https://arxiv.org/abs/2304.01868v4, DOI: https://doi.org/10.4171/jems/1635. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Papers.arxiv_2304_01868.SymmetricIET
 
 Formalizes the geometric and combinatorial estimates in Section 7, Case B (`d = Fintype.card 𝒜`
 even, `4 ≤ d`) of Przemysław Berk and Frank Trujillo, *"On the ergodicity of infinite antisymmetric
-extensions of symmetric IETs"* (`arXiv:2304.01868v1`, *J. Eur. Math. Soc.*, 2025), under standard
+extensions of symmetric IETs"* (`arXiv:2304.01868v4`, *J. Eur. Math. Soc.*, 2025), under standard
 Lean axioms, incorporating the sharp repairs for Notes N3, N4, and N5:
 
 - **Claim B1 (N4 repair)**: `scaleFactor`, `length_lt_three_mul_of_mem_simplexSetEven`,
@@ -34,7 +34,7 @@ Lean axioms, incorporating the sharp repairs for Notes N3, N4, and N5:
 
 ## Source correspondence
 
-- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v1`),
+- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v4`),
   Section 7, Case B (Claims B1–B3), with the N3–N5 repairs documented under
   `## Formalization Notes` in `Papers/arxiv_2304_01868/README.md`.
 -/

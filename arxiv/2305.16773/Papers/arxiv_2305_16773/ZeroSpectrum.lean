@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 Kernel characterizations (oriented weighted mean and maximum principle on unique sources and sinks),
 non-defective zero eigenvalue, algebraic and geometric multiplicity of the eigenvalue `0` of `L⁺`
 and `L⁻` in terms of the number of source and sink SCCs, and the characterization of unique
-directed components via simple zero eigenvalues (`arXiv:2305.16773v1`, Section 3.3:
+directed components via simple zero eigenvalues (`arXiv:2305.16773v2`, Section 3.3:
 `\label{lem:phi_in_ker}`, and Corollary `\ref{cor:one_dir_comp}`).
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ This module formalizes causal randomized online policies, pathwise capacity feas
 collected rewards, and the backward-induction dynamic program (Section 2 and Section 3,
 `eqn:capacityconstraint`, `eqn:optimal`, `eqn:regret`, and `eqn:backward`) of Jiashuo Jiang's
 *"Constant Approximation for Network Revenue Management with Markovian-Correlated Customer
-Arrivals"* (`arXiv:2305.05829v1`):
+Arrivals"* (`arXiv:2305.05829v3`):
 
 1. **Causal randomized online policies (`RandOnlinePolicy`)**: non-anticipating randomized policies
    satisfying pathwise capacity constraints (`eqn:capacityconstraint`), joint path-decision

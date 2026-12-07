@@ -1,5 +1,7 @@
 # Numerical Radius Bounds via the Euclidean Operator Radius and Norm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohammad Sababheh and Hamid Reza Moradi, *Numerical radius bounds via
 the Euclidean operator radius and norm* (`arXiv:2310.03966v1`).
 

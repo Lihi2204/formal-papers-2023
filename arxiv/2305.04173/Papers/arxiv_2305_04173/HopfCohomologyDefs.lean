@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Algebra.HopfAlgebra.Basic
 
 This module formalizes the degree-2 Hopf algebra cohomology setup from Section 5 of
 Masahico Saito and Emanuele Zappala, *Yang-Baxter Hochschild Cohomology*
-(`arXiv:2305.04173v3`), over a commutative ring `k` and a `k`-Hopf algebra `H`, under standard
+(`arXiv:2305.04173v5`), over a commutative ring `k` and a `k`-Hopf algebra `H`, under standard
 Lean axioms.
 
 ## Main declarations

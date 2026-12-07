@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffry L. Hirst, Carl Mummert, "Banach's
-   theorem in higher order reverse mathematics", arXiv:2303.05355 (v1),
+   theorem in higher order reverse mathematics", arXiv:2303.05355 (v2),
    https://arxiv.org/abs/2303.05355, DOI: https://doi.org/10.3233/COM-230453. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module completes the formalization of Section 1 of Jeffry L. Hirst and Carl Mummert,
 *Banach's theorem in higher order reverse mathematics* (`main.tex`,
-`arXiv:2303.05355v1`), establishing:
+`arXiv:2303.05355v2`), establishing:
 
 1. **Reversal and equivalence for Bounded Countable Banach's Theorem**:
    `modelsWKL0_of_modelsBoundedCountableBanach` and `modelsWKL0_iff_modelsBoundedCountableBanach`
@@ -49,7 +49,7 @@ This module completes the formalization of Section 1 of Jeffry L. Hirst and Carl
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2303.05355v1`, Section 1 & Section 4):
+- `main.tex` (`arXiv:2303.05355v2`, Section 1 & Section 4):
   - `Theorem \ref{t:hirst1}` (lines 130–136): `modelsCountableBanach_of_modelsACA0`,
     `modelsACA0_of_modelsCountableBanach`, `modelsACA0_iff_modelsCountableBanach`.
   - `Theorem \ref{t:hirst2}` (lines 138–145): `modelsWKL0_of_modelsBoundedCountableBanach`,

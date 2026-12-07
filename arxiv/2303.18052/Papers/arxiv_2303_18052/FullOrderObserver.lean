@@ -76,7 +76,7 @@ Set-valued Lur'e Systems and Chattering Removing* (`arXiv:2303.18052v2`):
     `fullOrderObserver_exp_converges_of_isSetMonotone`, `fullOrderObserver_exp_converges`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set ODE
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise Topology
@@ -98,13 +98,13 @@ noncomputable def matrixBilinearForm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) 
 theorem matrixBilinearForm_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     matrixBilinearForm M =
       (innerSL ℝ : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).comp
-        (euclideanCLM M) := rfl
+        (euclideanCLM M) := by rfl
 
 /-- Pointwise inner-product evaluation of `matrixBilinearForm`. -/
 @[simp, grind =]
 lemma matrixBilinearForm_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) :
-    matrixBilinearForm M x y = inner ℝ (euclideanCLM M x) y := rfl
+    matrixBilinearForm M x y = inner ℝ (euclideanCLM M x) y := by rfl
 
 /-- Symmetry of `matrixBilinearForm M` when `M` is a symmetric matrix. -/
 lemma matrixBilinearForm_symm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsSymm)
@@ -278,9 +278,10 @@ private lemma lyapunov_deriv_le_on_Icc (hF1 : MonotoneOperator.IsSetMonotone �
       ∀ᵐ t ∂(volume.restrict (Set.Icc a b)),
         deriv (fun s ↦ inner ℝ (euclideanCLM P (xTilde s - x s)) (xTilde s - x s)) t ≤
           -ε * ‖xTilde t - x t‖ ^ 2 := by
-  obtain ⟨_, hL₂_pos, hf₁_lip, hf₂_lip⟩ := hA2
-  obtain ⟨hL₃_pos, hθ_bdd⟩ := hA3
-  obtain ⟨_, hP, hLMI, hBTP, hPf2⟩ := hA4
+  obtain ⟨_, hL₂_pos, hf₁_lip, hf₂_lip⟩ := isLureLipschitzAssump2_iff.mp hA2
+  obtain ⟨hL₃_pos, hθ_bdd⟩ := isLureUncertaintyAssump3_iff.mp hA3
+  obtain ⟨_, hP, hLMI, hBTP, hPf2⟩ :=
+    isLureObserverLMIAssump4With_iff.mp (isLureObserverLMIAssump4_iff.mp hA4)
   have hP_symm := hP.isHermitian.isSymm
   obtain ⟨vx, hvx, hrep_x, hae_x⟩ := hx
   obtain ⟨vxT, hvxT, hrep_xT, hae_xT⟩ := hxT
@@ -462,7 +463,7 @@ private lemma exists_observer_solOn_retracted [NeZero n]
   have hx_sol := isLurePlantSolFrom_iff.mp hx
   have hy_cont : ContinuousOn (lureOutput F x) (Set.Ici t₀) :=
     ((euclideanCLM F).continuous.comp_continuousOn hx_sol.1).congr
-      fun t _ ↦ (lureOutput_apply F x t).symm
+      fun t _ ↦ lureOutput_apply F x t
   obtain ⟨Mx, hMx_nn, hMx⟩ := continuous_eval_on_compact hx_sol.1 (T := b)
   have hP := hA4.2.1
   have hP_symm := hP.isHermitian.isSymm
@@ -753,9 +754,10 @@ theorem exists_fullOrderObserver_witness_fin_two :
     refine ⟨1, zero_le_one, fun z w hw ↦ ?_⟩
     rw [EuclideanSpace.norm_eq, Fin.sum_univ_one, Real.sqrt_sq (norm_nonneg _), Real.norm_eq_abs]
     exact (mem_setValuedSgn_iff.mp (hw 0)).1
-  have hA2 : IsLureLipschitzAssump2 f₁ f₂ 1 1 :=
+  have hA2 : IsLureLipschitzAssump2 f₁ f₂ 1 1 := isLureLipschitzAssump2_iff.mpr
     ⟨zero_lt_one, zero_lt_one, fun _ _ _ ↦ by simp [f₁], fun _ _ _ ↦ by simp [f₂]⟩
-  have hA3 : IsLureUncertaintyAssump3 θ 1 := ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
+  have hA3 : IsLureUncertaintyAssump3 θ 1 :=
+    isLureUncertaintyAssump3_iff.mpr ⟨zero_lt_one, fun _ _ _ ↦ by simp [θ]⟩
   have hLMI :
       P * (A - L * F) + (A - L * F)ᵀ * P + (1 + 1 * 1 : ℝ) • P ^ 2 +
         (1 + 1 * 1 : ℝ) • 1 + (1 : ℝ) • 1 ≤ 0 := by
@@ -886,8 +888,8 @@ theorem fullOrderObserver_unique_of_isSetMonotone {n m p r l : ℕ}
   by_cases hn : n = 0
   · subst hn; intro t _; exact Subsingleton.elim _ _
   · have : NeZero n := ⟨hn⟩
-    obtain ⟨hL₁_pos, _, hf₁_lip, hf₂_lip⟩ := hA2
-    obtain ⟨_, hP, _, hBTP, hPf2⟩ := hA4
+    obtain ⟨hL₁_pos, _, hf₁_lip, hf₂_lip⟩ := isLureLipschitzAssump2_iff.mp hA2
+    obtain ⟨_, hP, _, hBTP, hPf2⟩ := isLureObserverLMIAssump4With_iff.mp hA4
     have hP_symm := hP.isHermitian.isSymm
     have hP_mul_inv : P * P⁻¹ = 1 :=
       Matrix.mul_nonsing_inv P (P.isUnit_iff_isUnit_det.mp hP.isUnit)
@@ -1074,7 +1076,7 @@ theorem fullOrderObserver_unique {n m p r l : ℕ}
     (hinit : xTilde₁ t₀ = xTilde₂ t₀) :
     ∀ t ≥ t₀, xTilde₁ t = xTilde₂ t :=
   fullOrderObserver_unique_of_isSetMonotone hA1.isSetMonotone hA2 hA4 hF
-    (hA3.1.le.trans hβ) hxT₁ hxT₂ hinit
+    ((isLureUncertaintyAssump3_iff.mp hA3).1.le.trans hβ) hxT₁ hxT₂ hinit
 
 /-- **Uniqueness of set-valued Lur'e plant solutions under set-valued monotonicity**
 (Theorem 3(iii) and Remark 3(ii)): if `𝓕` is monotone, `(f₁, f₂)` satisfies
@@ -1101,8 +1103,8 @@ theorem lurePlant_unique_of_isSetMonotone {n m r l : ℕ}
   by_cases hn : n = 0
   · subst hn; intro t _; exact Subsingleton.elim _ _
   · have : NeZero n := ⟨hn⟩
-    obtain ⟨hL₁_pos, hL₂_pos, hf₁_lip, hf₂_lip⟩ := hA2
-    obtain ⟨hL₃_pos, hθ_bdd⟩ := hA3
+    obtain ⟨hL₁_pos, hL₂_pos, hf₁_lip, hf₂_lip⟩ := isLureLipschitzAssump2_iff.mp hA2
+    obtain ⟨hL₃_pos, hθ_bdd⟩ := isLureUncertaintyAssump3_iff.mp hA3
     have hQ_symm := hQ.isHermitian.isSymm
     have hmin_pos : 0 < hQ_symm.minEigenvalue := hQ.isSymm_minEigenvalue_pos
     let e : ℝ → EuclideanSpace ℝ (Fin n) := fun t ↦ x₁ t - x₂ t

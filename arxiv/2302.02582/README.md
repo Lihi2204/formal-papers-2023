@@ -1,5 +1,7 @@
 # Analytical Detection of Stationary and Dynamic Patterns in a Prey–Predator Model with Reproductive Allee Effect in Prey Growth (`arXiv:2302.02582v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Subrata Dey, S Ghorai, and Malay Banerjee, *Analytical detection of stationary and dynamic patterns in a prey-predator model with reproductive Allee effect in prey growth* (`arXiv:2302.02582v1`). All declarations live strictly inside `namespace Papers.arxiv_2302_02582`.
 
 ## Formalization Notes

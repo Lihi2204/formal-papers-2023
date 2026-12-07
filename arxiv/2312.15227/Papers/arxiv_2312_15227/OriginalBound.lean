@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aled Williams, Daiki Haijima, "Considering
-   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v1),
+   a Classical Upper Bound on the Frobenius Number", arXiv:2312.15227 (v2),
    https://arxiv.org/abs/2312.15227. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import Papers.arxiv_2312_15227.CorrectedBound
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
-# Validity of the Original Beck–Diaz–Robins Upper Bound (`arXiv:2312.15227v1`, Sections 3 & 6)
+# Validity of the Original Beck–Diaz–Robins Upper Bound (`arXiv:2312.15227v2`, Sections 3 & 6)
 
 This module formalizes Section 6 and Theorem 2 of Williams & Haijima, *Considering a Classical
-Upper Bound on the Frobenius Number* (`arXiv:2312.15227v1`), establishing that the original
+Upper Bound on the Frobenius Number* (`arXiv:2312.15227v2`), establishing that the original
 upper bound $UB_2(\mathbf{a})$ of Beck, Diaz, and Robins remains valid for every ordered
 pairwise coprime vector $\mathbf{a}$ with $n \ge 3$.
 
@@ -548,7 +548,7 @@ theorem sylvester_lt_ub2Triple_of_mul_lt_33 {a₁ a₂ a₃ : ℕ} (ha₁ : 2 �
       (by omega) (by omega) (by omega) (by omega)
     simpa using lt_of_lt_of_le sylvester_lt_ub2Triple_5_6_7 (by simpa using hle)
 
-/-- **Theorem 2** (`Original_Corrected_Beck_bound`, Sections 3 and 6 of `arXiv:2312.15227v1`):
+/-- **Theorem 2** (`Original_Corrected_Beck_bound`, Sections 3 and 6 of `arXiv:2312.15227v2`):
 if $\mathbf{a} = (a_1, \dots, a_n)^\top$ satisfies the pairwise-coprime condition (2) with
 $n \ge 3$ and $a_1 \le a_2 \le \dots \le a_n$, then
 $$F(\mathbf{a}) \le UB_2(\mathbf{a}) =

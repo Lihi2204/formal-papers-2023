@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yongcun Song, Xiaoming Yuan, Hangrui Yue,
 "Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth
-optimal control problems", arXiv:2307.00296 (v1), https://arxiv.org/abs/2307.00296v1.
+optimal control problems", arXiv:2307.00296 (v2), https://arxiv.org/abs/2307.00296v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -53,7 +53,7 @@ axioms:
 
 ## Source correspondence
 
-Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v1`):
+Anchored to `PDOL_final_1.tex` (`arXiv:2307.00296v2`):
 Section 1.3, Section 2.3 (`\label{VIorg1}`, Theorem 2.7, and line 630),
 and Section 4.1.
 -/

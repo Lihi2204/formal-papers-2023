@@ -30,7 +30,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Main.tex` (`arXiv:2302.02280v1`):
+* `Main.tex` (`arXiv:2302.02280v2`):
   * Section 3.2: regions
     $\mathbf{R}_1$–$\mathbf{R}_5$ and qualitative equilibrium regimes.
   * Section 5: dimensional *E. coli* parameter benchmarks

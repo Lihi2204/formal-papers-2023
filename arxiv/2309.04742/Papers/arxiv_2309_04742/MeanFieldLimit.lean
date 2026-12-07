@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diksha Bhandari, Jakiw Pidstrigach,
    Sebastian Reich, "Affine Invariant Ensemble Transform Methods to Improve Predictive
-   Uncertainty in Neural Networks", arXiv:2309.04742 (v1), https://arxiv.org/abs/2309.04742.
+   Uncertainty in Neural Networks", arXiv:2309.04742 (v2), https://arxiv.org/abs/2309.04742.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,29 +25,29 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Measurable
 import TauCeti.Probability.Process.EmpiricalMeasure
 
 /-!
-# Mean-Field Limit for Deterministic ALDI (Theorem 3.1)
+# Mean-Field Limit for Deterministic ALDI (Theorem 3.3)
 
 Mean-field convergence rate $\mathbb{E}[\mathcal{W}_2(\mu_{\theta_s}, \mu_{\eta_s})] \le C_T
 J^{-1/2}$ for the deterministic second-order affine invariant interacting particle system
 (`thm:mfl_deterministic_aldi`) of Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich, *Affine
 Invariant ensemble transform methods to improve predictive uncertainty in neural networks*
-(`arXiv:2309.04742v1`), proved under standard Lean axioms.
+(`arXiv:2309.04742v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2309_04742.meanFieldLimit_rms_rate`: uniform `O(J^(-1/2))` expected RMS error.
 - `Papers.arxiv_2309_04742.integrable_wassersteinEDist_aldiFlow_meanField`: $L^1(\Omega)$
   integrability of the 2-Wasserstein distance between the IPS and mean-field empirical measures.
-- `Papers.arxiv_2309_04742.theorem_mfl_deterministic_aldi`: Theorem 3.1
+- `Papers.arxiv_2309_04742.theorem_mfl_deterministic_aldi`: Theorem 3.3
   (`thm:mfl_deterministic_aldi`), $\mathbb{E}[\mathcal{W}_2(\mu_{\theta_s}, \mu_{\eta_s})] \le
   C_T J^{-1/2}$ uniformly for $J \ge 1$ and $s \in [0, T]$.
 - `Papers.arxiv_2309_04742.theorem_mfl_deterministic_aldi_nonvacuous`: joint non-vacuity witness
-  for `thm:mfl_deterministic_aldi` and the continuity PDE `isContinuityEquation_meanFieldMeasure`.
+  for Theorem 3.3 (`thm:mfl_deterministic_aldi`) and `isContinuityEquation_meanFieldMeasure`.
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`):
-  - Section 3.2 (`thm:mfl_deterministic_aldi`, lines 574–647): coupling reduction
+- `journal.tex` (`arXiv:2309.04742v2`):
+  - Section 3.2 (Theorem 3.3 `thm:mfl_deterministic_aldi`, lines 574–647): coupling reduction
     (`equ:w2_upper_bound_coupling`), three-step Hölder bootstrap (`eq:eps_hoeldering`), and main
     $O(J^{-1/2})$ Wasserstein convergence rate.
   - Appendix C.3 (`sec:mfl_deterministic_aldi_proof`, lines 1639–1800): square-root integral
@@ -57,7 +57,7 @@ Invariant ensemble transform methods to improve predictive uncertainty in neural
 
 See `Papers/arxiv_2309_04742/Errata.lean` and `Papers/arxiv_2309_04742/README.md` for the `D = 5`
 quantization lower bound ruling out a `J^(-1/2)` rate to the unquantized continuous limit `μ_s`
-in Theorem 3.1's literal display (`line 576`) vs. the empirical coupling proof (`line 589`).
+in Theorem 3.3's literal display (`line 576`) vs. the empirical coupling proof (`line 589`).
 -/
 
 public section
@@ -989,7 +989,7 @@ theorem meanFieldLimit_rms_rate (T : ℝ) :
         C * (J : ℝ) ^ (-1 / 2 : ℝ) := by
   rcases lt_or_ge T 0 with hT | hT
   · exact ⟨0, le_rfl, fun _ _ s hs ↦ False.elim (by linarith only [hT, hs.1, hs.2])⟩
-  -- Base rate α = 0 from Proposition `prop:apriori_moment_bound`
+  -- Base rate α = 0 from Proposition 3 (`prop:apriori_moment_bound`)
   have h0 : ∃ A : ℝ, 0 ≤ A ∧ ∀ (J : ℕ), 0 < J → ∀ s ∈ Set.Icc 0 T,
       ∫ ω : Fin J → Vec D,
         Real.sqrt ((1 / (J : ℝ)) * ∑ j : Fin J,
@@ -1072,7 +1072,7 @@ theorem integrable_wassersteinEDist_aldiFlow_meanField {J : ℕ} (hJ : 0 < J) {s
   exact toReal_wassersteinEDist_empMeasure_le hJ _ _
 
 include hPprior hP₀ in
-/-- **Theorem 3.1** (`thm:mfl_deterministic_aldi`): Mean-field limit for the deterministic
+/-- **Theorem 3.3** (`thm:mfl_deterministic_aldi`): Mean-field limit for the deterministic
 second-order affine invariant interacting particle system (`equ:aldiode`), with uniform
 $O(J^{-1/2})$ expected $2$-Wasserstein rate between the interacting-particle and mean-field
 empirical measures on `[0, T]`. -/
@@ -1105,7 +1105,7 @@ theorem theorem_mfl_deterministic_aldi (T : ℝ) :
   refine ⟨hint_w, (integral_mono hint_w hint_Δ fun ω ↦
     toReal_wassersteinEDist_empMeasure_le hJ _ _).trans (hrate J hJ s hs)⟩
 
-/-- Joint non-vacuity witness for **Theorem 3.1** (`thm:mfl_deterministic_aldi`) and the weak
+/-- Joint non-vacuity witness for **Theorem 3.3** (`thm:mfl_deterministic_aldi`) and the weak
 continuity equation (`isContinuityEquation_meanFieldMeasure`) on a non-degenerate `2 × 2` model
 with `Φ = 1`, nonzero target vector `d`, `P_prior = 1`, `P₀ = 1`, and `T = 1`. -/
 theorem theorem_mfl_deterministic_aldi_nonvacuous :

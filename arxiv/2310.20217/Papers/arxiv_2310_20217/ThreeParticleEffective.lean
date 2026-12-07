@@ -38,9 +38,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Particle Toda Lattice: Effective 2D Magnetic Reduction and Landau Gauge
 
-Formalization of the simultaneous eigenfunction ansatz (Eq. 17), reduction to the effective
-two-dimensional magnetic Hamiltonian $H_{\mathrm{eff}}$ (Eq. 18), Landau-gauge unitary
-equivalence (Eq. 19), and lower boundedness of the effective potential $V_{\mathrm{eff}}$ for
+Formalization of the simultaneous eigenfunction ansatz (Eq. 15), reduction to the effective
+two-dimensional magnetic Hamiltonian $H_{\mathrm{eff}}$ (Eq. 16), Landau-gauge unitary
+equivalence (Eq. 17), and lower boundedness of the effective potential $V_{\mathrm{eff}}$ for
 $a / b > 0$ (`toda.tex:411-456`).
 
 All results are proved under standard Lean axioms.
@@ -61,7 +61,7 @@ private theorem contDiff_fderiv_eval {E : Type*} [NormedAddCommGroup E] [NormedS
     ContDiff ℝ m (fun x ↦ fderiv ℝ f x v) :=
   (ContinuousLinearMap.apply ℝ ℂ v).contDiff.comp (hf.fderiv_right le_rfl)
 
-/-! ### 4. Reduction to 2D Effective Magnetic Hamiltonian and Landau Gauge (Eqs. 17–19) -/
+/-! ### 4. Reduction to 2D Effective Magnetic Hamiltonian and Landau Gauge (Eqs. 15–17) -/
 
 /-- Partial derivative $\partial_{Q_1} \varphi(Q_1, Q_2)$ on 2D wavefunctions. -/
 def partial2D1 (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
@@ -81,7 +81,7 @@ theorem partial2D2_def (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) :
     partial2D2 φ p = deriv (fun y ↦ φ (p.1, y)) p.2 := by
   dsimp [partial2D2]
 
-/-- Simultaneous eigenfunction ansatz (Eq. 17):
+/-- Simultaneous eigenfunction ansatz (Eq. 15):
 $\psi(Q_1, Q_2, Q_3) = \exp\left(\frac{i}{2\sqrt{3}} Q_3 \left(k - \frac{\gamma}{\sqrt{2}}
 (Q_1 + \sqrt{3} Q_2)\right)\right) \phi(Q_1, Q_2)$. -/
 def threeParticleAnsatz (γ k : ℝ) (φ : ℝ × ℝ → ℂ) (q : ℝ × ℝ × ℝ) : ℂ :=
@@ -125,7 +125,7 @@ private theorem partialQ3_ansatz (γ k : ℝ) (φ : ℝ × ℝ → ℂ) (q : ℝ
     exact ((Complex.hasDerivAt_exp _).comp q.2.2 hphase).mul_const (φ (q.1, q.2.1))
   rw [partialQ3_def, hd.deriv, threeParticleAnsatz_def]; ring
 
-/-- **Eigenvalue Equation for $\widehat{\Pi}$ (Eq. 17)**: For any 2D wavefunction $\phi$,
+/-- **Eigenvalue Equation for $\widehat{\Pi}$ (Eq. 15)**: For any 2D wavefunction $\phi$,
 `threeParticleAnsatz γ k φ` is an eigenfunction of $\widehat{\Pi}$ with eigenvalue $k$. -/
 theorem quantumThreeParticleMomentum_ansatz (γ k : ℝ) (φ : ℝ × ℝ → ℂ) (q : ℝ × ℝ × ℝ) :
     quantumThreeParticleMomentum γ (threeParticleAnsatz γ k φ) q =
@@ -159,7 +159,7 @@ theorem quantumThreeParticleMomentum_ansatz (γ k : ℝ) (φ : ℝ × ℝ → �
   rw [hmul, ← add_mul, hcomplex]
 
 /-- Effective 2D potential $V_{\mathrm{eff}}(Q_1, Q_2)$ in the reduced $(Q_1, Q_2)$ plane
-(Eq. 18, written in expanded form so it remains well-defined at $\gamma = 0$). -/
+(Eq. 16, written in expanded form so it remains well-defined at $\gamma = 0$). -/
 def effectivePotential2D (a b γ k Q₁ Q₂ : ℝ) : ℝ :=
   -(γ ^ 2 / 6) * (Q₁ + Real.sqrt 3 * Q₂) ^ 2 +
     (γ * k / (3 * Real.sqrt 2)) * (Q₁ + Real.sqrt 3 * Q₂) - k ^ 2 / 12 +
@@ -177,7 +177,7 @@ theorem effectivePotential2D_def (a b γ k Q₁ Q₂ : ℝ) :
           Real.exp ((b / Real.sqrt 2) * (Q₁ - Real.sqrt 3 * Q₂))) := by
   dsimp [effectivePotential2D]
 
-/-- For $\gamma \ne 0$, `effectivePotential2D` equals the completed-square form of Eq. (18). -/
+/-- For $\gamma \ne 0$, `effectivePotential2D` equals the completed-square form of Eq. (16). -/
 theorem effectivePotential2D_eq_completed_square (a b γ k Q₁ Q₂ : ℝ) (hγ : γ ≠ 0) :
     effectivePotential2D a b γ k Q₁ Q₂ =
       -(γ ^ 2 / 6) * (Q₁ + Real.sqrt 3 * Q₂ - k / (Real.sqrt 2 * γ)) ^ 2 +
@@ -195,7 +195,7 @@ theorem effectivePotential2D_eq_completed_square (a b γ k Q₁ Q₂ : ℝ) (hγ
 
 /-- Symmetric-gauge kinetic momentum operator
 $\Pi_{1,\mathrm{sym}} = P_1 + \frac{\gamma}{4\sqrt{3}} Q_2 = -i\partial_{Q_1} +
-\frac{\gamma}{4\sqrt{3}} Q_2$ (Eq. 18). -/
+\frac{\gamma}{4\sqrt{3}} Q_2$ (Eq. 16). -/
 def symGaugeMom1 (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   -Complex.I * partial2D1 φ p + ((γ / (4 * Real.sqrt 3) * p.2 : ℝ) : ℂ) * φ p
 
@@ -207,7 +207,7 @@ theorem symGaugeMom1_def (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) :
 
 /-- Symmetric-gauge kinetic momentum operator
 $\Pi_{2,\mathrm{sym}} = P_2 - \frac{\gamma}{4\sqrt{3}} Q_1 = -i\partial_{Q_2} -
-\frac{\gamma}{4\sqrt{3}} Q_1$ (Eq. 18). -/
+\frac{\gamma}{4\sqrt{3}} Q_1$ (Eq. 16). -/
 def symGaugeMom2 (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   -Complex.I * partial2D2 φ p - ((γ / (4 * Real.sqrt 3) * p.1 : ℝ) : ℂ) * φ p
 
@@ -217,7 +217,7 @@ theorem symGaugeMom2_def (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) :
       -Complex.I * partial2D2 φ p - ((γ / (4 * Real.sqrt 3) * p.1 : ℝ) : ℂ) * φ p := by
   dsimp [symGaugeMom2]
 
-/-- Effective 2D magnetic Hamiltonian $H_{\mathrm{eff}}$ in the symmetric gauge (Eq. 18). -/
+/-- Effective 2D magnetic Hamiltonian $H_{\mathrm{eff}}$ in the symmetric gauge (Eq. 16). -/
 def effectiveMagneticHam (a b γ k : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   symGaugeMom1 γ (symGaugeMom1 γ φ) p / 2 +
     symGaugeMom2 γ (symGaugeMom2 γ φ) p / 2 +
@@ -430,7 +430,7 @@ private theorem opPiTilde3_ansatz (γ k : ℝ) (φ : ℝ × ℝ → ℂ) (q : �
       _ = _ := by rw [Complex.I_mul_I]; ring
   rw [hI, ← sub_mul, hcomplex]
 
-/-- **Reduction to 2D Effective Magnetic Hamiltonian (Eq. 18)**: Substituting the simultaneous
+/-- **Reduction to 2D Effective Magnetic Hamiltonian (Eq. 16)**: Substituting the simultaneous
 eigenfunction ansatz $\psi = \text{threeParticleAnsatz}\ \gamma\ k\ \phi$ into $\widehat{H}\psi$
 yields $\widehat{H}\psi = e^{i\Theta}\left(\frac{a}{b}\phi - H_{\mathrm{eff}}\phi\right)$. -/
 theorem quantumThreeParticleHam_ansatz (a b γ k : ℝ) {φ : ℝ × ℝ → ℂ} (hφ : ContDiff ℝ 2 φ)
@@ -567,7 +567,7 @@ theorem quantumThreeParticleHam_eigen_iff (a b γ k E : ℝ) {φ : ℝ × ℝ �
 
 /-- Unitary gauge transformation $U_L(\gamma)\varphi(Q_1, Q_2) =
 \exp\left(\frac{i\gamma}{4\sqrt{3}} Q_1 Q_2\right) \varphi(Q_1, Q_2)$ connecting the symmetric
-gauge to the Landau gauge (Eq. 19). -/
+gauge to the Landau gauge (Eq. 17). -/
 def landauGaugeTransform (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   Complex.exp (Complex.I * ((γ / (4 * Real.sqrt 3) * p.1 * p.2 : ℝ) : ℂ)) * φ p
 
@@ -579,7 +579,7 @@ theorem landauGaugeTransform_def (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ �
 
 /-- Landau-gauge kinetic momentum operator
 $\Pi_{1,L} = P_1 + \frac{\gamma}{2\sqrt{3}} Q_2 = -i\partial_{Q_1} +
-\frac{\gamma}{2\sqrt{3}} Q_2$ (Eq. 19). -/
+\frac{\gamma}{2\sqrt{3}} Q_2$ (Eq. 17). -/
 def landauGaugeMom1 (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   -Complex.I * partial2D1 φ p + ((γ / (2 * Real.sqrt 3) * p.2 : ℝ) : ℂ) * φ p
 
@@ -589,7 +589,7 @@ theorem landauGaugeMom1_def (γ : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ
       -Complex.I * partial2D1 φ p + ((γ / (2 * Real.sqrt 3) * p.2 : ℝ) : ℂ) * φ p := by
   dsimp [landauGaugeMom1]
 
-/-- Effective 2D magnetic Hamiltonian $H_L$ in the Landau gauge (Eq. 19). -/
+/-- Effective 2D magnetic Hamiltonian $H_L$ in the Landau gauge (Eq. 17). -/
 def landauMagneticHam (a b γ k : ℝ) (φ : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   landauGaugeMom1 γ (landauGaugeMom1 γ φ) p / 2 +
     (-Complex.I * partial2D2 (fun r ↦ -Complex.I * partial2D2 φ r) p) / 2 +
@@ -699,7 +699,7 @@ private theorem symGaugeMom2_landau (γ : ℝ) {φ : ℝ × ℝ → ℂ} (hφ : 
             (-Complex.I * partial2D2 φ p) := by ring
     _ = _ := by rw [hI]; ring
 
-/-- **Landau Gauge Unitary Equivalence (Eq. 19)**: Conjugating the symmetric-gauge effective
+/-- **Landau Gauge Unitary Equivalence (Eq. 17)**: Conjugating the symmetric-gauge effective
 Hamiltonian $H_{\mathrm{eff}}$ by $\exp\left(\frac{i\gamma}{4\sqrt{3}} Q_1 Q_2\right)$ yields
 the Landau-gauge Hamiltonian $H_L$ with uniform perpendicular magnetic field
 $B = -\frac{\gamma}{2\sqrt{3}}$. -/
@@ -842,9 +842,9 @@ def paperLiteralEffectivePotential2D (a b γ k Q₁ Q₂ : ℝ) : ℝ :=
       Real.exp ((b / Real.sqrt 2) * (Q₁ + Real.sqrt 3 * Q₂)) +
       Real.exp ((b / Real.sqrt 2) * (Q₁ - Real.sqrt 3 * Q₂)))
 
-/-- Concrete counterexample showing that the $+k/(\sqrt{2}\gamma)$ sign printed in Eq. (18) of
+/-- Concrete counterexample showing that the $+k/(\sqrt{2}\gamma)$ sign printed in Eq. (16) of
 `toda.tex:432-437` disagrees with the true reduced effective potential `effectivePotential2D`
-arising from Eq. (17) (evaluated at $a = 1, b = 1, \gamma = 1, k = 1, Q_1 = 1, Q_2 = 0$). -/
+arising from Eq. (15) (evaluated at $a = 1, b = 1, \gamma = 1, k = 1, Q_1 = 1, Q_2 = 0$). -/
 theorem effectivePotential2D_eq18_sign_erratum_counterexample :
     paperLiteralEffectivePotential2D 1 1 1 1 1 0 ≠ effectivePotential2D 1 1 1 1 1 0 := by
   rw [paperLiteralEffectivePotential2D,

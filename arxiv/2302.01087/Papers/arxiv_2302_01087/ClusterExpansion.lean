@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven D Miller, "A Cluster Expansion Proof
-   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v1),
-   https://arxiv.org/abs/2302.01087v1. Original paper copyright (c) 2023 the author(s), licensed
+   That The Stochastic Exponential Of A Brownian Motion Is A Martingale", arXiv:2302.01087 (v2),
+   https://arxiv.org/abs/2302.01087v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -82,7 +82,7 @@ expansion machinery for the Doléans–Dade stochastic exponential:
   `gaussian_cluster_expansion_mgf_eq_exp_cgf`, `centered_gaussian_cluster_expansion`.
 
 ## Formalization Notes
-In `arXiv:2302.01087v1`, Definition 2.3 (Eq. (2.7), line 168) and the proof of Theorem 2.8
+In `arXiv:2302.01087v2`, Definition 2.3 (Eq. (2.7), line 168) and the proof of Theorem 2.8
 (Eq. (2.26), line 262) combine an explicit `1 / m!` prefactor with an iterated integral over the
 ordered `m`-simplex. Since `timeSimplex m t` already has volume `t^m / m!`, retaining `1 / m!`
 divides the `m`-th term by `(m!)^2`; see `hasSum_setIntegral_timeSimplex_prod`,

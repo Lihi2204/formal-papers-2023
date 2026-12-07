@@ -1,13 +1,15 @@
 # Successive Affine Learning for Deep Neural Networks
 
-Lean 4 formalization of Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Successive Affine Learning for Deep Neural Networks*
 - **Author(s)**: Yuesheng Xu
 - **Copyright**: Copyright © 2023 Yuesheng Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.07996 (`arXiv:2305.07996v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2305.07996 (`arXiv:2305.07996v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,17 +47,17 @@ All definitions, propositions, lemmas, and theorems are formalized inside `names
 - [`Papers/arxiv_2305_07996/Analysis.lean`](Papers/arxiv_2305_07996/Analysis.lean) — Sections 3 & 5: Discrete SAL, $1 + l$ hybrid MGDL--SAL model, unrolled DNN representation, Pythagorean/Parseval/termination theorems, and errata counterexamples.
 - [`Papers/arxiv_2305_07996/Smoothing.lean`](Papers/arxiv_2305_07996/Smoothing.lean) — Sections 6 & 7: Gaussian approximate identity, discrete local smoothing, smoothed SAL, Tikhonov regularization, and optimal activation combinations.
 - [`Papers/arxiv_2305_07996/Examples.lean`](Papers/arxiv_2305_07996/Examples.lean) — Section 8: Evaluation metric, benchmark target functions, and non-degenerate multivariate SAL witnesses.
-- [Formalization Notes](#formalization-notes) — Statement discrepancies in `arXiv:2305.07996v1` with counterexamples and repairs.
+- [Formalization Notes](#formalization-notes) — Statement discrepancies in `arXiv:2305.07996v2` with counterexamples and repairs.
 
 ## Formalization Notes
 
-This section records two mathematical statement discrepancies identified while formalizing Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v1`). Both discrepancies are accompanied by compiling Lean counterexamples on standard $L_2(\mathbb{D}, \mathbb{R}^t)$ carriers in [`Papers/arxiv_2305_07996/Analysis.lean`](Papers/arxiv_2305_07996/Analysis.lean) and sharp repaired theorems proved under standard Lean axioms.
+This section records two mathematical statement discrepancies identified while formalizing Yuesheng Xu, *"Successive Affine Learning for Deep Neural Networks"* (`arXiv:2305.07996v2`). Both discrepancies are accompanied by compiling Lean counterexamples on standard $L_2(\mathbb{D}, \mathbb{R}^t)$ carriers in [`Papers/arxiv_2305_07996/Analysis.lean`](Papers/arxiv_2305_07996/Analysis.lean) and sharp repaired theorems proved under standard Lean axioms.
 
 ---
 
 ### 1. Non-Orthogonality of Distinct-Grade Approximations $\mathbf{f}_i^P$
 
-- **Source location**: `arXiv:2305.07996v1`, Section 4, commentary immediately following eq. (4.13) (see also the informal remarks in Section 3 and Section 9).
+- **Source location**: `arXiv:2305.07996v2`, Section 4, commentary immediately following eq. (4.13) (see also the informal remarks in Section 3 and Section 9).
 - **Statement in source**: Following the expansion
   $$\mathbf{f} = \sum_{i=1}^{k+1} \mathbf{f}_i^P + \mathbf{e}_{k+1}^{P*},$$
   the text states that *"$\mathbf{f}_i$, $i=1,2,\dots,K+1$ and $\mathbf{e}_{k+1}^{P*}$ are mutually orthogonal."*
@@ -71,7 +73,7 @@ This section records two mathematical statement discrepancies identified while f
 
 ### 2. Domain Boundedness Hypothesis in Lemma 5.2
 
-- **Source location**: `arXiv:2305.07996v1`, Section 5, Lemma 5.2 (statement and proof).
+- **Source location**: `arXiv:2305.07996v2`, Section 5, Lemma 5.2 (statement and proof).
 - **Statement in source**:
   > *"Let $\mathbf{f} \in L_2(\mathbb{D}, \mathbb{R}^t)$ and $\mathcal{N}_k^P$ be generated from $\mathbf{f}$ by the SAL model with the average pooling operator. If $\sigma : \mathbb{R} \to \mathbb{R}$ is bounded on any bounded set $\mathbb{D} \subset \mathbb{R}$, then (i) $\mathcal{N}_k^P \in L_2(\mathbb{D}, \mathbb{R}^{m_k})$; (ii) $\mathcal{A}_k^P$ is a linear subspace of $L_2(\mathbb{D}, \mathbb{R}^t)$."*
 - **Mathematical discrepancy**: In Section 2, $\mathbb{D} \subseteq \mathbb{R}^s$ is an arbitrary domain, and in Section 3 the paper explicitly sets $\mathbb{D} := \mathbb{R}^s$. Requiring only that $\sigma : \mathbb{R} \to \mathbb{R}$ is bounded on bounded subsets of $\mathbb{R}$ (even when $\sigma$ is continuous) does not imply $\mathcal{N}_k^P \in L_2(\mathbb{D}, \mathbb{R}^{m_k})$ or $\mathcal{A}_k^P \subseteq L_2(\mathbb{D}, \mathbb{R}^t)$ when $\mathbb{D} \subseteq \mathbb{R}^s$ is unbounded with infinite Lebesgue measure. In addition, the norm-squared estimate in the proof of Lemma 5.2 bounds $\int_{\mathbb{D}} \|\mathcal{N}_k^P(\mathbf{x})\|_{\ell_2}^2 \, d\mathbf{x}$ by $L\,\mathrm{meas}(\tilde{\mathbb{D}})$ rather than $L^2\,\mathrm{meas}(\mathbb{D})$.

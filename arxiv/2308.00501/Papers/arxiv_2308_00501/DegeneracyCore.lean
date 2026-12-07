@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,19 +25,19 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 3: Degeneracy Core Lemmas (Alon–Gutner Lemma 5, Lemma 6, Lemma 7)
+# Section 3: Degeneracy Core Lemmas (Alon–Gutner Lemma 4, Lemma 5, Lemma 6)
 
 This module proves the combinatorial core of Section 3:
 * `restrictToVC`: polynomial-time edge pruning that retains all edges incident to a set `X`; when
   `smallerSideUnion G.induced i j ⊆ X`, this preserves all `K_{i, j}` bicliques (and hence BFVD
   solutions) while turning `X` into a vertex cover.
-* **Lemma 5 (`\label{lemma:not-many-hit-many}`, Alon–Gutner 2009)**: in a `d`-degenerate graph,
+* **Lemma 4 (`main.tex:477–479`, Alon–Gutner 2009)**: in a `d`-degenerate graph,
   for any set `X` of at least `(4d + 2)k` vertices (`k ≥ 1`), at most `(4d + 2)k` vertices have at
   least `|X| / k` neighbors in `X`.
-* **Lemma 6 (`\label{lemma:must-hit-many}`)**: for a nonempty union `X` of smaller sides of
+* **Lemma 5 (`main.tex:486–488`)**: for a nonempty union `X` of smaller sides of
   bicliques, any BFVD solution `V'` disjoint from `X` contains a vertex with at least `|X| / k`
   neighbors in `X`.
-* **Lemma 7 (`\label{lemma:branches}`)**: when `sside(G) > (4d + 2)k`, `dkBranchSet` produces a
+* **Lemma 6 (`main.tex:503–505`)**: when `sside(G) > (4d + 2)k`, `dkBranchSet` produces a
   duplicate-free set `W` of at most `(8d + 4)k + i` vertices intersecting every BFVD solution.
 
 ## Main definitions
@@ -49,9 +49,9 @@ This module proves the combinatorial core of Section 3:
 
 * `Papers.«arxiv-2308.00501».hasBFVDSolution_restrictToVC_iff`: BFVD invariance under
   `restrictToVC`.
-* `Papers.«arxiv-2308.00501».lemma_not_many_hit_many`: Lemma 5 (Alon–Gutner 2009).
-* `Papers.«arxiv-2308.00501».lemma_must_hit_many`: Lemma 6.
-* `Papers.«arxiv-2308.00501».lemma_branches`: Lemma 7.
+* `Papers.«arxiv-2308.00501».lemma_not_many_hit_many`: Lemma 4 (Alon–Gutner 2009).
+* `Papers.«arxiv-2308.00501».lemma_must_hit_many`: Lemma 5.
+* `Papers.«arxiv-2308.00501».lemma_branches`: Lemma 6.
 -/
 
 public section
@@ -245,7 +245,7 @@ theorem computableInPolyTime_restrictToVC :
   exact (hdv.prod hfilt).of_enc_eq fun p => by
     rw [encGraph_apply]
 
-/-! ### Lemma 5 (`lemma:not-many-hit-many`, Alon–Gutner 2009) -/
+/-! ### Lemma 4 (`lemma:not-many-hit-many`, Alon–Gutner 2009) -/
 
 /-- In any finite graph `G`, the number of directed edges inside any vertex subset `S` is at most
 `2 * G.degeneracy * S.card`. -/
@@ -304,7 +304,7 @@ theorem sum_deg_le_two_mul_degeneracy {V : Type*} [Finite V]
         | succ m' => simp only [Nat.add_sub_cancel]; ring
       omega
 
-/-- **Lemma 5 (`\label{lemma:not-many-hit-many}`, Alon–Gutner 2009)**: in a `d`-degenerate graph,
+/-- **Lemma 4 (`main.tex:477–479`, Alon–Gutner 2009)**: in a `d`-degenerate graph,
 for any set `X` of at least `(4d + 2)k` vertices (`k ≥ 1`), at most `(4d + 2)k` vertices have at
 least `|X| / k` neighbors in `X`. -/
 theorem lemma_not_many_hit_many {V : Type*} [Fintype V]
@@ -348,7 +348,7 @@ theorem lemma_not_many_hit_many {V : Type*} [Fintype V]
   rw [hU'card] at hcomb
   nlinarith
 
-/-- Real-division formulation of **Lemma 5 (`\label{lemma:not-many-hit-many}`)**: at most
+/-- Real-division formulation of **Lemma 4 (`main.tex:477–479`)**: at most
 `(4d + 2)k` vertices have at least `|X| / k` neighbors in `X`. -/
 theorem lemma_not_many_hit_many_real {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {d k : ℕ}
@@ -373,9 +373,9 @@ theorem lemma_not_many_hit_many_real {V : Type*} [Fintype V]
   rw [heq]
   exact lemma_not_many_hit_many G hd hk hX
 
-/-! ### Lemma 6 (`lemma:must-hit-many`) -/
+/-! ### Lemma 5 (`main.tex:486–488`) -/
 
-/-- **Lemma 6 (`\label{lemma:must-hit-many}`)**: if `X` is a nonempty union of smaller sides of
+/-- **Lemma 5 (`main.tex:486–488`)**: if `X` is a nonempty union of smaller sides of
 `K_{i, j}` bicliques in `G` and `V'` is a BFVD solution disjoint from `X`, then some `v ∈ V'`
 has at least `|X| / k` neighbors in `X` (written exact in `ℕ` as `|X| ≤ k * |N(v) ∩ X|`). -/
 theorem lemma_must_hit_many {V : Type*}
@@ -449,7 +449,7 @@ theorem lemma_must_hit_many {V : Type*}
       exact hadjST s hs t ht
   exact (isBicliqueFree_iff.mp hVfree) (hasBiclique_iff.mpr ⟨S', T', hST'⟩)
 
-/-- Real-division formulation of **Lemma 6 (`\label{lemma:must-hit-many}`)**: for `k ≥ 1`, some
+/-- Real-division formulation of **Lemma 5 (`main.tex:486–488`)**: for `k ≥ 1`, some
 `v ∈ V'` has at least `|X| / k` neighbors in `X`. -/
 theorem lemma_must_hit_many_real {V : Type*}
     (G : SimpleGraph V) [DecidableRel G.Adj] {i j k : ℕ} (hk : 1 ≤ k)
@@ -465,7 +465,7 @@ theorem lemma_must_hit_many_real {V : Type*}
   push_cast at hcast
   linarith
 
-/-! ### Lemma 7 (`lemma:branches`): Branching set `W = X ∪ U` -/
+/-! ### Lemma 6 (`main.tex:503–505`): Branching set `W = X ∪ U` -/
 
 /-- Vertices of `G` adjacent to at least `X.length / k` vertices of `X`
 (i.e., `|X| ≤ k * |N(v) ∩ X|`). -/
@@ -488,7 +488,7 @@ theorem heavyNeighbors_basic (G : Graph) (X : List ℕ) (k : ℕ) :
   ⟨(Graph.nodup_distinctVertices G).filter _, fun _ hv =>
     Graph.mem_distinctVertices.mp (List.mem_filter.mp hv).1⟩
 
-/-- **Lemma 7 (`\label{lemma:branches}`), parameterized form**: given any degeneracy upper bound
+/-- **Lemma 6 (`main.tex:503–505`), parameterized form**: given any degeneracy upper bound
 `d ≥ graphDegeneracy G`, `1 ≤ i ≤ j`, `1 ≤ k`, if `X := findBranchSetX G i j ((4d + 2) * k)` has
 size at least `(4d + 2) * k`, then `W := dkBranchSet G X k` is a duplicate-free subset of
 `G.vertices` of size at most `(8d + 4) * k + i` that intersects every BFVD solution of
@@ -538,7 +538,7 @@ theorem lemma_branches_of_X_large {G : Graph} {i j d k : ℕ}
       · rintro ⟨huX, hadj⟩; exact ⟨⟨u, hXmem u huX⟩, ⟨huX, hadj⟩, rfl⟩
     rw [← List.toFinset_card_of_nodup (hXnd.filter _), ← himg,
       Finset.card_image_of_injective _ Subtype.val_injective]
-  -- Bound `U.length ≤ (4 * d + 2) * k` via Alon–Gutner Lemma 5
+  -- Bound `U.length ≤ (4 * d + 2) * k` via Alon–Gutner Lemma 4
   have hUlen : U.length ≤ thresh := by
     let Uf : Finset { u // u ∈ G.vertices } :=
       Finset.univ.filter (fun v => Xf.card ≤ k * (Xf.filter (fun x => G.induced.Adj v x)).card)
@@ -595,7 +595,7 @@ theorem lemma_branches_of_X_large {G : Graph} {i j d k : ℕ}
       exact ⟨v.2, hv_heavy⟩
     exact ⟨v, hvV', mem_addNewFromList_iff.mpr (Or.inr hvU)⟩
 
-/-- **Lemma 7 (`\label{lemma:branches}`)**: if `sside(G) > (4d + 2)k` (with `1 ≤ i ≤ j` and
+/-- **Lemma 6 (`main.tex:503–505`)**: if `sside(G) > (4d + 2)k` (with `1 ≤ i ≤ j` and
 `1 ≤ k`), then `dkBranchSet G (findBranchSetX G i j ((4d + 2)k)) k` has at most `(8d + 4)k + i`
 vertices and intersects every BFVD solution of `(G, i, j, k)`. -/
 theorem lemma_branches {G : Graph} {i j k : ℕ}

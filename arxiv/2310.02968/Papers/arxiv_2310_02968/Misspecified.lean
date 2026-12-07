@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Horiguchi, Li Ma, Botond T. Szabó,
    "Sampling depth trade-off in function estimation under a two-level design", arXiv:2310.02968
-   (v1), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2310.02968. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_02968.EstimatorMSE
 Frequentist Sobolev-ball lower bounds and sharp two-sided convergence rates for the population
 hierarchical Bayes posterior mean estimator (`postMeanG`) and projection thresholding estimator
 (`threshEstG`) under misspecified prior or threshold smoothness $\beta \neq \alpha$ in
-`arXiv:2310.02968v1`, together with shared elementary helpers and an explicit counterexample
+`arXiv:2310.02968v3`, together with shared elementary helpers and an explicit counterexample
 refuting the misprinted exponent denominator `1 + 2 * α` in Theorem S.4 (`proofs_v5.tex:846`),
 under standard Lean axioms. Subject-specific misspecified results live in `MisspecifiedSubjPost`
 (Theorem S.1) and `MisspecifiedSubjThresh` (Theorem S.3).

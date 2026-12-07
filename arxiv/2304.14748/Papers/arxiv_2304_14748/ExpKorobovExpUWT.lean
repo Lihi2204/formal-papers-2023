@@ -11,13 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_14748.Defs
 public import Papers.arxiv_2304_14748.TractabilityDefs
 public import Papers.arxiv_2304_14748.PeriodicApprox
 public import Papers.arxiv_2304_14748.ExpKorobovSpaces
 public import Papers.arxiv_2304_14748.ExpKorobovBounds
 public import Papers.arxiv_2304_14748.ExpKorobovExpBounds
 
+import Papers.arxiv_2304_14748.Defs
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -30,17 +30,17 @@ and `nor`.
 
 ## Main declarations
 
-* `Papers.arxiv_2304_14748.expKorobov_expUWT_iff`: `EXP-UWT` characterization (Theorem 5.5
-  Part 2 / Theorem 5.7 Part 1).
+* `Papers.arxiv_2304_14748.expKorobov_expUWT_iff`: `EXP-UWT` characterization (Theorem 5.6
+  Part 2 / Theorem 5.8 Part 1).
 * `Papers.arxiv_2304_14748.expKorobov_expSTWT_gt_one`: universal `EXP-(s, t)-WT` for `s > 0`,
-  `t > 1` (Theorem 5.5 Part 3 / Theorem 5.7 Part 2).
+  `t > 1` (Theorem 5.6 Part 3 / Theorem 5.8 Part 2).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.2):
-* Theorem 5.5 Part 2 and Theorem 5.7 Part 1 (`main.tex:1804-1807`):
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.2):
+* Theorem 5.6 Part 2 and Theorem 5.8 Part 1 (`main.tex:1804-1807`):
   `expKorobov_expUWT_iff`.
-* Theorem 5.5 Part 3 and Theorem 5.7 Part 2 (`main.tex:1809-1810`):
+* Theorem 5.6 Part 3 and Theorem 5.8 Part 2 (`main.tex:1809-1810`):
   `expKorobov_expSTWT_gt_one`.
 -/
 
@@ -727,7 +727,7 @@ private lemma expUWT_abs_of_tendsto {ω₀ : ℝ} {a b : ℕ → ℝ}
             field_simp [hC_5_pos.ne', (Real.rpow_pos_of_pos hL₀_pos (α / 2)).ne', hδ.ne']
         _ < δ := half_lt_self hδ
 
-/-- **Theorem 5.5 (Part 2) / Theorem 5.7 (Part 1)**: for `ExpKorobovSpace d ω₀ a b` under either
+/-- **Theorem 5.6 (Part 2) / Theorem 5.8 (Part 1)**: for `ExpKorobovSpace d ω₀ a b` under either
 `ABS` or `NOR`, `EXP-UWT` holds iff `(ln a_j) / (ln j) → ∞` as `j → ∞`. -/
 theorem expKorobov_expUWT_iff {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) :
@@ -755,7 +755,7 @@ end ExpUWT
 
 section ExpSTWTGtOne
 
-/-- **Theorem 5.5 (Part 3) / Theorem 5.7 (Part 2)**: for `ExpKorobovSpace d ω₀ a b` under either
+/-- **Theorem 5.6 (Part 3) / Theorem 5.8 (Part 2)**: for `ExpKorobovSpace d ω₀ a b` under either
 `ABS` or `NOR`, `EXP-(s, t)-WT` holds for every `s > 0` and `t > 1`. -/
 theorem expKorobov_expSTWT_gt_one {ω₀ : ℝ} {a b : ℕ → ℝ}
     (hp : IsExpKorobovParams ω₀ a b) (star : ErrorCriterion)

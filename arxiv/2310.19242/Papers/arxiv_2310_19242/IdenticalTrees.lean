@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anant Asthana, Shreev Goyal, "Rainbow Stars
    and Rota's Basis Conjecture for Graphic Matroids", arXiv:2310.19242,
-   https://arxiv.org/abs/2310.19242v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2310.19242v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.Graph.EdgeEnds
 /-!
 # Identical Monochromatic Spanning Trees and Latin Row Set Enumeration
 
-Formalization of Section 3.3 of Asthana and Goyal (`arXiv:2310.19242v1`, *"Rainbow Stars and
+Formalization of Section 3.3 of Asthana and Goyal (`arXiv:2310.19242v2`, *"Rainbow Stars and
 Rota's Basis Conjecture for Graphic Matroids"*):
 
 1. When every monochromatic spanning tree `colorClass G c k` shares the same underlying simple
@@ -53,7 +53,7 @@ Rota's Basis Conjecture for Graphic Matroids"*):
 
 ## Source correspondence
 
-Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v1` (`main.tex`):
+Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v2` (`main.tex`):
 
 * Section 3.3 (identical monochromatic spanning trees, lines 889–1047): `HasSameUnderlyingEdges`,
   `rainbowTreeDecompEquivLatinRowSet`, `treesToTrees_of_same_underlying_trees`,

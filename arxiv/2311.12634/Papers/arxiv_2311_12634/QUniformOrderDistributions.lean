@@ -16,9 +16,9 @@ public import Papers.arxiv_2311_12634.QIdentities
 # Univariate and Joint $\nu$-Variate $q$-Order Statistic Distributions for $q$-Uniform Marginals
 
 Formalization of the explicit univariate $q$-distribution functions and $q$-density functions of
-the maximum, minimum, and $k$-th $q$-order statistics (Theorem `\label{kordqunif}`), together with
+the maximum, minimum, and $k$-th $q$-order statistics (Theorem 3.3), together with
 the full $\nu$-variate joint $q$-order density and its nested Jackson $q$-integral normalization
-(Corollary `\label{mutlquniform2}`), from Section 3.1 of Malvina Vamvakari, *On $q$-Order
+(Corollary 3.11), from Section 3.1 of Malvina Vamvakari, *On $q$-Order
 Statistics* (`arXiv:2311.12634`).
 
 ## Main declarations
@@ -55,7 +55,7 @@ Statistics* (`arXiv:2311.12634`).
 
 From `Vamvakari.tex` (Section 3.1, lines 550--676 and 990--1026):
 
-* Theorem `\label{kordqunif}` (lines 550--676, `\label{max2}`--`\label{densconf2}`):
+* Theorem 3.3 (lines 550--676, Eqs. (41)--(46)):
   `Papers.arxiv_2311_12634.qUniformMaxCDF`, `Papers.arxiv_2311_12634.qUniformMaxQDensity`,
   `Papers.arxiv_2311_12634.qDeriv_qUniformMaxCDF`,
   `Papers.arxiv_2311_12634.jacksonIntegral_qUniformMaxQDensity`,
@@ -65,7 +65,7 @@ From `Vamvakari.tex` (Section 3.1, lines 550--676 and 990--1026):
   `Papers.arxiv_2311_12634.qUniformOrderCDF`, `Papers.arxiv_2311_12634.qUniformOrderQDensity`,
   `Papers.arxiv_2311_12634.qDeriv_qUniformOrderCDF`,
   `Papers.arxiv_2311_12634.jacksonIntegral_qUniformOrderQDensity`.
-* Corollary `\label{mutlquniform2}` (lines 990--1026):
+* Corollary 3.11 (lines 990--1026):
   `Papers.arxiv_2311_12634.qUniformJointOrderQDensity`,
   `Papers.arxiv_2311_12634.qUniformJointOrderClosedQDensity`,
   `Papers.arxiv_2311_12634.nestedOrderJacksonIntegral`,
@@ -78,18 +78,18 @@ From `Vamvakari.tex` (Section 3.1, lines 550--676 and 990--1026):
 * Line 585, line 658, and line 667:
   write the product index as $j = 1, \ldots, \nu - k$ while writing $q^{i - 1}$ in the denominator;
   formalized with matching index $i \in \{0, \ldots, \nu - k - 1\}$.
-* Lines 1006--1016 (proof of Corollary `\label{mutlquniform2}`): substituting the product of
+* Lines 1006--1016 (proof of Corollary 3.11): substituting the product of
   $q$-uniform marginal densities $\prod_{m=1}^\nu (q^{i_m - 1} t)^{-1} =
   (q^{\binom{\nu}{2}} t^\nu)^{-1}$
   for every permutation $(i_1, \ldots, i_\nu) \in S_\nu$ sums $\nu!$ identical terms to
   $\nu! / (q^{\binom{\nu}{2}} t^\nu)$, which differs from $[\nu]_q! / (q^{\binom{\nu}{2}} t^\nu)$
   for every $\nu \ge 2$ (`Papers.arxiv_2311_12634.mutlquniform2_perm_sum_ne`), even though the
-  claimed density in Eq. `\label{multjointorderunif}` integrates to $1$ over the grid-closed
+  claimed density in Eq. (71) integrates to $1$ over the grid-closed
   $q$-ordered simplex
   (`Papers.arxiv_2311_12634.nestedOrderJacksonIntegral_qUniformJointOrderClosedQDensity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12634
 
@@ -237,10 +237,6 @@ lemma qBinom_mul_qInt_sub_eq_div {q : ℝ} (hq0 : 0 < q) {ν r : ℕ} (hrν : r 
             (QAnalogue.qInt q (ν - r) * QAnalogue.qFactorial q (ν - r - 1))) := by ring
     _ = QAnalogue.qFactorial q ν := by rw [← hfnr, ← mul_assoc, h1]
 
-lemma qDeriv_congr_ne_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜] {q x : 𝕜} (hx : x ≠ 0)
-    {f g : 𝕜 → 𝕜} (h1 : f x = g x) (h2 : f (q * x) = g (q * x)) :
-    qDeriv q f x = qDeriv q g x := by
-  simp only [qDeriv_of_ne_zero hx, h1, h2]
 
 private lemma qDeriv_const_mul_pow {𝕜 : Type*} [NontriviallyNormedField 𝕜] (q c : 𝕜) (n : ℕ)
     (x : 𝕜) :
@@ -320,7 +316,11 @@ lemma qDeriv_pow_mul_prod_one_sub_div {q y z : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1
     have hjm : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     rw [div_pow, show u ^ m = u ^ j * u ^ (m - j) by rw [← pow_add, Nat.add_sub_of_le hjm]]
     field_simp [pow_ne_zero j hu]
-  rw [qDeriv_congr_ne_zero hz (hval z hz) (hval (q * z) (mul_ne_zero hq0.ne' hz))]
+  have hcongr :
+      qDeriv q (fun u ↦ u ^ m * ∏ i : Fin m, (1 - y / (q ^ (i : ℕ) * u))) z =
+        qDeriv q g z := by
+    simp only [qDeriv_of_ne_zero hz, hval z hz, hval (q * z) (mul_ne_zero hq0.ne' hz)]
+  rw [hcongr]
   dsimp only [g]
   rw [QCalculus.qDeriv_fun_sum _ q _ hz]
   simp_rw [QCalculus.qDeriv_const_mul q _ _ hz]
@@ -362,12 +362,18 @@ end QProductHelpers
 section UnivariateQUniformOrder
 
 /-- $q$-distribution function of the maximum $q$-order statistic $Y_{(\nu)}$ for $q$-uniform
-marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{max2}`). -/
-noncomputable def qUniformMaxCDF (t : ℝ) (ν : ℕ) (y : ℝ) : ℝ :=
+marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (41)). -/
+@[expose, nolint defsWithUnderscore] noncomputable def qUniformMaxCDF (t : ℝ) (ν : ℕ) (y : ℝ) : ℝ :=
   y ^ ν / t ^ ν
 
+/-- Unfolding lemma for `qUniformMaxCDF`. -/
+theorem qUniformMaxCDF_def (t : ℝ) (ν : ℕ) (y : ℝ) :
+    qUniformMaxCDF t ν y = y ^ ν / t ^ ν :=
+  rfl
+
 /-- $q$-density function of the maximum $q$-order statistic $Y_{(\nu)}$ for $q$-uniform marginals
-on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{max3}`). -/
+on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (42)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformMaxQDensity (q t : ℝ) (ν : ℕ) (y : ℝ) : ℝ :=
   QAnalogue.qInt q ν * (y ^ (ν - 1) / t ^ ν)
 
@@ -399,7 +405,8 @@ theorem jacksonIntegral_qUniformMaxQDensity {q t : ℝ} (hq0 : 0 < q) (hq1 : q <
   field_simp [pow_ne_zero ν ht, hqint_ne]
 
 /-- $q$-distribution function of the minimum $q$-order statistic $Y_{(1)}$ for $q$-uniform
-marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{min2}`). -/
+marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (43)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformMinCDF (q t : ℝ) (ν : ℕ) (y : ℝ) : ℝ :=
   1 - ∏ i : Fin ν, (1 - y / (q ^ (i : ℕ) * t))
 
@@ -407,7 +414,8 @@ theorem qUniformMinCDF_def (q t : ℝ) (ν : ℕ) (y : ℝ) :
     qUniformMinCDF q t ν y = 1 - ∏ i : Fin ν, (1 - y / (q ^ (i : ℕ) * t)) := rfl
 
 /-- $q$-density function of the minimum $q$-order statistic $Y_{(1)}$ for $q$-uniform marginals
-on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{min3}`). -/
+on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (44)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformMinQDensity (q t : ℝ) (ν : ℕ) (y : ℝ) : ℝ :=
   (QAnalogue.qInt q ν / (q ^ (ν - 1) * t)) * ∏ i : Fin (ν - 1), (1 - y / (q ^ (i : ℕ) * t))
 
@@ -507,8 +515,22 @@ theorem jacksonIntegral_qUniformMinQDensity {q t : ℝ} (hq0 : 0 < q) (hq1 : q <
   rw [hsum, hiden, show 1 + (ν - 1) = ν by omega, hqbin_self,
     mul_inv_cancel₀ (qInt_pos hq0.le hν).ne']
 
+/-- Off-grid sign behavior of `qUniformMinQDensity` (`Vamvakari.tex` Eq. (44)): for `ν ≥ 3`,
+the polynomial formula can take negative values off the Fermat grid on `(q ^ (ν - 1) * t, t)`,
+e.g. at `q = 1 / 2`, `t = 1`, `ν = 3`, and `y = 3 / 4`, while remaining nonnegative on every
+Fermat grid point `t * q ^ m`. -/
+theorem qUniformMinQDensity_three_four_neg :
+    qUniformMinQDensity (1 / 2 : ℝ) 1 3 (3 / 4) < 0 := by
+  rw [qUniformMinQDensity_def, Fin.prod_univ_two]
+  have hq3 : QAnalogue.qInt (1 / 2 : ℝ) 3 = 7 / 4 := by
+    simp [QAnalogue.qInt_succ, QAnalogue.qInt_zero]
+    norm_num
+  rw [hq3]
+  norm_num
+
 /-- $q$-distribution function of the $k$-th $q$-order statistic $Y_{(k)}$ for $q$-uniform
-marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{general2}`). -/
+marginals on $[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (45)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformOrderCDF (q t : ℝ) (ν k : ℕ) (y : ℝ) : ℝ :=
   ∑ r ∈ Finset.Icc k ν,
     QAnalogue.qBinom q⁻¹ ν r * (y ^ r / t ^ r) * ∏ i : Fin (ν - r), (1 - y / (q ^ (i : ℕ) * t))
@@ -520,7 +542,8 @@ theorem qUniformOrderCDF_def (q t : ℝ) (ν k : ℕ) (y : ℝ) :
           ∏ i : Fin (ν - r), (1 - y / (q ^ (i : ℕ) * t)) := rfl
 
 /-- $q$-density function of the $k$-th $q$-order statistic $Y_{(k)}$ for $q$-uniform marginals on
-$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. `\label{general3}`). -/
+$[0, q^{i-1} t]$ (`Vamvakari.tex` Eq. (46)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qUniformOrderQDensity (q t : ℝ) (ν k : ℕ) (y : ℝ) : ℝ :=
   ((QAnalogue.qFactorial q ν * q ^ ((ν - k).choose 2)) /
       (QAnalogue.qFactorial q (k - 1) * QAnalogue.qFactorial q (ν - k) *
@@ -561,7 +584,7 @@ theorem qUniformOrderQDensity_eq {q : ℝ} (hq : q ≠ 0) (t : ℝ) {ν k : ℕ}
   have hq2_ne : q ^ (k * (ν - k)) ≠ 0 := pow_ne_zero _ hq
   field_simp [hq1_ne, hq2_ne]
 
-/-- Subset-sum derivation of `qUniformOrderCDF` (`Vamvakari.tex` Eq. `\label{general2b}`). -/
+/-- Subset-sum derivation of `qUniformOrderCDF` (`Vamvakari.tex` line 645). -/
 theorem qUniformOrderCDF_eq_sum_powersetCard {q : ℝ} (hq : q ≠ 0) (t : ℝ) (ν k : ℕ) (y : ℝ) :
     qUniformOrderCDF q t ν k y =
       ∑ r ∈ Finset.Icc k ν,
@@ -811,7 +834,8 @@ end UnivariateQUniformOrder
 section JointOrderQUniform
 
 /-- Joint $\nu$-variate $q$-density of $(Y_{(1)}, \ldots, Y_{(\nu)})$ on the open $q$-ordered
-simplex `qorderedSet q t ν` (`Vamvakari.tex` Eq. `\label{multjointorderunif}`). -/
+simplex `qorderedSet q t ν` (`Vamvakari.tex` Eq. (71)). -/
+@[nolint defsWithUnderscore]
 noncomputable def qUniformJointOrderQDensity (q t : ℝ) (ν : ℕ) (y : Fin ν → ℝ) : ℝ := by
   classical
   exact if y ∈ qorderedSet q t ν then
@@ -819,19 +843,45 @@ noncomputable def qUniformJointOrderQDensity (q t : ℝ) (ν : ℕ) (y : Fin ν 
   else 0
 
 /-- Joint $\nu$-variate $q$-density of $(Y_{(1)}, \ldots, Y_{(\nu)})$ on the grid-closed
-$q$-ordered simplex `qorderedClosedSet q t ν` (`Vamvakari.tex` Eq. `\label{multjointorderunif}`
-on the discrete Fermat support of Proposition `\label{jointdensityorder}`). -/
+$q$-ordered simplex `qorderedClosedSet q t ν` (`Vamvakari.tex` Eq. (71)
+on the discrete Fermat support of Proposition 3.10). -/
+@[nolint defsWithUnderscore]
 noncomputable def qUniformJointOrderClosedQDensity (q t : ℝ) (ν : ℕ) (y : Fin ν → ℝ) : ℝ := by
   classical
   exact if y ∈ qorderedClosedSet q t ν then
     QAnalogue.qFactorial q ν / (q ^ (ν.choose 2) * t ^ ν)
   else 0
 
+/-- Value of `qUniformJointOrderClosedQDensity` on `qorderedClosedSet q t ν`. -/
+theorem qUniformJointOrderClosedQDensity_of_mem {q t : ℝ} {ν : ℕ} {y : Fin ν → ℝ}
+    (hy : y ∈ qorderedClosedSet q t ν) :
+    qUniformJointOrderClosedQDensity q t ν y =
+      QAnalogue.qFactorial q ν / (q ^ (ν.choose 2) * t ^ ν) := by
+  classical
+  simp [qUniformJointOrderClosedQDensity, hy]
+
+/-- Value of `qUniformJointOrderClosedQDensity` outside `qorderedClosedSet q t ν`. -/
+theorem qUniformJointOrderClosedQDensity_of_notMem {q t : ℝ} {ν : ℕ} {y : Fin ν → ℝ}
+    (hy : y ∉ qorderedClosedSet q t ν) :
+    qUniformJointOrderClosedQDensity q t ν y = 0 := by
+  classical
+  simp [qUniformJointOrderClosedQDensity, hy]
+
+/-- Nonnegativity of `qUniformJointOrderClosedQDensity` for `0 ≤ q` and `0 ≤ t`. -/
+theorem qUniformJointOrderClosedQDensity_nonneg {q t : ℝ} (hq : 0 ≤ q) (ht : 0 ≤ t)
+    (ν : ℕ) (y : Fin ν → ℝ) :
+    0 ≤ qUniformJointOrderClosedQDensity q t ν y := by
+  classical
+  rw [qUniformJointOrderClosedQDensity]
+  split_ifs
+  · exact div_nonneg (qFactorial_pos hq ν).le (mul_nonneg (pow_nonneg hq _) (pow_nonneg ht _))
+  · exact le_rfl
+
 /-- Nested Jackson $q$-integral over the $q$-ordered simplex
 $0 < y_0 \le q y_1 \le \cdots \le q y_{\nu-1} < y_{\nu-1} \le t$:
 $\int_0^t \int_0^{q y_{\nu-1}} \cdots \int_0^{q y_1} f(y_0, \ldots, y_{\nu-1})\,d_q y_0 \cdots
-d_q y_{\nu-1}$ (`Vamvakari.tex` Eq. `\label{multjointorderunifjust}`). -/
-noncomputable def nestedOrderJacksonIntegral (q : ℝ) :
+d_q y_{\nu-1}$ (`Vamvakari.tex` Eq. (75)). -/
+@[nolint defsWithUnderscore] noncomputable def nestedOrderJacksonIntegral (q : ℝ) :
     (ν : ℕ) → ((Fin ν → ℝ) → ℝ) → ℝ → ℝ
   | 0, f, _ => f Fin.elim0
   | ν + 1, f, t =>
@@ -970,7 +1020,7 @@ private lemma nestedOrderJacksonIntegral_const_mul (q c : ℝ) (ν : ℕ) (f : (
 
 /-- Unit nested Jackson $q$-integral of `qUniformJointOrderClosedQDensity` over the grid-closed
 $q$-ordered simplex $0 < y_0 \le q y_1 \le \cdots \le q y_{\nu-1} < y_{\nu-1} \le t$
-(`Vamvakari.tex` Eq. `\label{multjointorderunifjust}`). -/
+(`Vamvakari.tex` Eq. (75)). -/
 theorem nestedOrderJacksonIntegral_qUniformJointOrderClosedQDensity {q t : ℝ} (hq0 : 0 < q)
     (hq1 : q < 1) (ht : 0 < t) (ν : ℕ) :
     nestedOrderJacksonIntegral q ν (qUniformJointOrderClosedQDensity q t ν) t = 1 := by
@@ -1107,6 +1157,18 @@ theorem nestedOrderJacksonIntegral_qUniformJointOrderQDensity {q t : ℝ} (hq0 :
       rw [hqm, mul_pow]
       ring
 
+/-- For every `ν ≥ 1`, `0 < q < 1`, and `0 < t`, the nested Jackson $q$-integral of
+`qUniformJointOrderQDensity` over the literal strict open simplex `qorderedSet q t ν` fails to
+equal `1` (since `0 < (ν + 1).choose 2` gives `q ^ ((ν + 1).choose 2) < 1`). -/
+theorem nestedOrderJacksonIntegral_qUniformJointOrderQDensity_ne_one {q t : ℝ} (hq0 : 0 < q)
+    (hq1 : q < 1) (ht : 0 < t) {ν : ℕ} (hν : 1 ≤ ν) :
+    nestedOrderJacksonIntegral q ν (qUniformJointOrderQDensity q t ν) t ≠ 1 := by
+  rw [nestedOrderJacksonIntegral_qUniformJointOrderQDensity hq0 hq1 ht ν]
+  have hpos : 0 < (ν + 1).choose 2 := by
+    rw [Nat.choose_two_right, Nat.add_sub_cancel]
+    exact Nat.div_pos (by nlinarith) (by decide)
+  exact (pow_lt_one₀ hq0.le hq1 hpos.ne').ne
+
 private lemma qInt_lt_natCast {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     ∀ k : ℕ, 2 ≤ k → QAnalogue.qInt q k < (k : ℝ) := by
   intro k hk
@@ -1134,7 +1196,7 @@ private lemma qFactorial_lt_factorial {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     exact mul_lt_mul'' ih (qInt_lt_natCast hq0 hq1 (k + 1) (by omega))
       (qFactorial_pos hq0.le k).le (qInt_pos hq0.le (Nat.succ_pos k)).le
 
-/-- Erratum witness for Corollary `\label{mutlquniform2}` (`Vamvakari.tex` lines 1006--1016):
+/-- Erratum witness for Corollary 3.11 (`Vamvakari.tex` lines 1006--1016):
 summing the product of $q$-uniform marginal densities $\prod_{m=1}^\nu \frac{1}{q^{i_m - 1} t}$
 over all $\nu!$ permutations $(i_1, \ldots, i_\nu) \in S_\nu$ yields
 $\nu! / (q^{\binom{\nu}{2}} t^\nu)$, which differs from $[\nu]_q! / (q^{\binom{\nu}{2}} t^\nu)$

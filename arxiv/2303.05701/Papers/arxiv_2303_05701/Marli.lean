@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Arian Eamaz, Kumar Vijay
    Mishra, Mojtaba Soltanalian, "Quantized Phase-Shift Design of Active IRS for Integrated
-   Sensing and Communications", arXiv:2303.05701 (v1), https://arxiv.org/abs/2303.05701, DOI:
+   Sensing and Communications", arXiv:2303.05701 (v2), https://arxiv.org/abs/2303.05701, DOI:
    https://doi.org/10.1109/ICASSPW59220.2023.10193039. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ This module formalizes the rounding notation from Section 1 (`ICASSP_2023.tex:98
 $M$-ary unimodular sequence design via relaxed power method-like iteration (MaRLI) relaxation and
 quantization operator from Section 4 (`\eqref{St23}`, `ICASSP_2023.tex:406-416`) of Esmaeilbeig,
 Eamaz, Mishra, and Soltanalian, *Quantized Phase-Shift Design of Active IRS for Integrated
-Sensing and Communications* (`arXiv:2303.05701v1`).
+Sensing and Communications* (`arXiv:2303.05701v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Sensing and Communications* (`arXiv:2303.05701v1`).
 
 ## Source correspondence
 
-- `ICASSP_2023.tex` (`arXiv:2303.05701v1`):
+- `ICASSP_2023.tex` (`arXiv:2303.05701v2`):
   - Section 1 (`ICASSP_2023.tex:98`): `[x]` and `{x} = x - [x]`.
   - Section 4 (`ICASSP_2023.tex:406-416`), Eq. (28).
 -/

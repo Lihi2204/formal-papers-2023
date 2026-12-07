@@ -1,12 +1,14 @@
 # A Continued Fraction-Hyperbola Based Attack on the RSA Cryptosystem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gilda Rech Bansimba, Regis Freguin Babindamana, and Basile Guy R. Bossoto,
-*"A Continued Fraction-Hyperbola based Attack on RSA cryptosystem"* (`arXiv:2304.03957v1`).
+*"A Continued Fraction-Hyperbola based Attack on RSA cryptosystem"* (`arXiv:2304.03957v2`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing the compiled source
-`Attack_Hyperbola_RSA.tex` of `arXiv:2304.03957v1` (*"A Continued Fraction-Hyperbola based Attack
+`Attack_Hyperbola_RSA.tex` of `arXiv:2304.03957v2` (*"A Continued Fraction-Hyperbola based Attack
 on RSA cryptosystem"* by Gilda Rech Bansimba, Regis Freguin Babindamana, and Basile Guy R. Bossoto),
 along with the corresponding Lean 4 counterexamples and amended statements under standard Lean
 axioms.
@@ -99,7 +101,7 @@ axioms.
 - **Title**: *A Continued Fraction-Hyperbola based Attack on RSA cryptosystem*
 - **Author(s)**: Gilda Rech Bansimba, Regis Freguin Babindamana, Basile Guy R. Bossoto
 - **Copyright**: Copyright © 2023 Gilda Rech Bansimba, Regis Freguin Babindamana, Basile Guy R. Bossoto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.03957 (`arXiv:2304.03957v1`); arXiv cs.CR (2023)
+- **Source**: https://arxiv.org/abs/2304.03957 (`arXiv:2304.03957v2`); arXiv cs.CR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -107,7 +109,7 @@ axioms.
 ## Mathematical Scope & Verification
 
 All mathematical definitions, theorems, lemmas, propositions, conjectures, algorithms, remarks, and
-worked examples in `arXiv:2304.03957v1` (`Attack_Hyperbola_RSA.tex`) are formalized in Lean 4 under
+worked examples in `arXiv:2304.03957v2` (`Attack_Hyperbola_RSA.tex`) are formalized in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or
 unproved hypotheses:
 

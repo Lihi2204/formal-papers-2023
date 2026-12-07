@@ -1,5 +1,7 @@
 # Complex-Plane Singularity Dynamics for Blow-Up in a Nonlinear Heat Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results from M. Fasondini, J. R. King, and J. A. C. Weideman, *"Complex-plane singularity dynamics for blow up in a nonlinear heat equation: analysis and computation"*, *Nonlinearity* (`arXiv:2308.03452`, 2024-08-28 revision; DOI `10.1088/1361-6544/ad700b`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -67,7 +69,7 @@ The notes below record six localized typographical discrepancies found in compil
 - **Title**: *Complex-plane singularity dynamics for blow up in a nonlinear heat equation: analysis and computation*
 - **Author(s)**: M. Fasondini, J. R. King, J. A. C. Weideman
 - **Copyright**: Copyright © 2024 M. Fasondini, J. R. King, J. A. C. Weideman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.03452 (`arXiv:2308.03452`, 2024-08-28 revision); DOI: https://doi.org/10.1088/1361-6544/ad700b; Nonlinearity
+- **Source**: https://arxiv.org/abs/2308.03452 (`arXiv:2308.03452v1`, 2024-08-28 revision); DOI: https://doi.org/10.1088/1361-6544/ad700b; Nonlinearity
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

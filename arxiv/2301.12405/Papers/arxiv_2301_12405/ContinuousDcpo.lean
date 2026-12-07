@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, "Domain Theory in Constructive
-   and Predicative Univalent Foundations", arXiv:2301.12405 (v1),
-   https://arxiv.org/abs/2301.12405v1. Original paper copyright (c) 2023 the author(s), licensed
+   and Predicative Univalent Foundations", arXiv:2301.12405 (v8),
+   https://arxiv.org/abs/2301.12405v8. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,41 +22,34 @@ public import Papers.arxiv_2301_12405.QuotientsAndWTypes
 
 Chapter 4, Sections 4.1–4.6 (`mainmatter/continuous-and-algebraic.tex`, lines 1–1090) of
 Tom de Jong, *Domain Theory in Constructive and Predicative Univalent Foundations*
-(`arXiv:2301.12405v1`), formalized under standard Lean axioms.
+(`arXiv:2301.12405v8`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- , , ,
-  , ,
-  , ,
-  , ,
-  , ,
-   → `VWayBelow`, `VWayBelowData`, `VWayBelow.le`,
+- §4.2 (`def:way-below`, `way-below-properties`, `least-element-is-compact`,
+  `compact-elements-in-Omega`, `compact-elements-in-lifting`, `binary-join-is-compact`) →
+  `VWayBelow`, `VWayBelowData`, `VWayBelow.le`,
   `VWayBelow.mono`, `VWayBelow.trans_le`, `le_trans_vWayBelow`, `VWayBelow.antisymm`,
   `VWayBelow.trans`, `vWayBelow_self_iff_wayBelow`, `IsVCompact`,
   `isVCompact_self_iff_isCompactElement`, `isVCompact_bot`, `isVCompact_omega_iff`,
   `isVCompact_lifting_iff`, `vWayBelow_of_isLUB_pair`, `isVCompact_of_isLUB_pair`, `IsVCompact.sup`
-- , ,
-  , ,
-  , ,
-  ,
-   → `SubsetTotalSpace`, `IsKuratowskiFinite`,
+- §4.2 (`def:total-space`, `Kuratowski-finite-subsets-induction`, `def:list-to-powerset`,
+  `Kuratowski-finite-iff-list`, `compact-elements-in-powerset`,
+  `continuous-retraction-way-below-criterion`, `embedding-preserves-and-reflects-way-below`) →
+  `SubsetTotalSpace`, `IsKuratowskiFinite`,
   `IsKuratowskiFiniteSubset`, `kuratowskiFiniteSubset_induction`, `listToPowerset`,
   `isKuratowskiFiniteSubset_iff_exists_list`, `isVCompact_powerset_iff`,
   `VScottRetract.vWayBelow_ret`, `EpPair.vWayBelow_emb_iff`, `EpPair.isVCompact_emb_iff`
-- , ,
-  , ,
-  ,  → `VInd`,
+- §4.3 (`ind-completion-is-directed-complete`, `approximate-adjunct-coincidence`,
+  `left-adjoint-characterization`, `left-adjoint-monotone`) → `VInd`,
   `VInd.sigmaSup`, `VInd.isSupFamily_sigmaSup`, `vIndSup`, `ApproximatesFamily`,
   `IsLeftAdjunctInd`, `approximatesFamily_iff_isLeftAdjunctInd`, `galoisConnection_vIndSup_iff`,
   `leftAdjoint_vIndSup_monotone`, `leftAdjoint_vIndSup_reflects`
-- , ,
-  ,
-  , ,
-  , ,
-  ,
-  , ,
-  ,  → `StructurallyContinuous`,
+- §§4.4–4.6 (`structural-continuity-in-terms-of-ladj`,
+  `structurally-continuous-below-characterization`, `nullary-interpolation`,
+  `unary-interpolation`, `binary-interpolation`, `continuity-closed-under-continuous-retracts`,
+  `cont-loc-small-iff-way-below-small`, `pseudocontinuous-choice-issues`,
+  `spec-compact-family-notation`) → `StructurallyContinuous`,
   `structurallyContinuousEquivLeftAdjoint`, `IsContinuousVdcpo`,
   `isContinuousVdcpo_self_iff_isContinuousPreorder`,
   `StructurallyContinuous.exists_vWayBelow_between`,

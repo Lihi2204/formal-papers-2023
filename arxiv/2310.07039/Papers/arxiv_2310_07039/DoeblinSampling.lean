@@ -31,36 +31,43 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Regular Sampling and Doeblin–Markov Strided Hit-Count Tail Bound
 
-Regular sampling definition (`Definition \ref{def:reg samp}`) relative to a causal filtration `ℱ`
+Regular sampling definition (Definition 4.2) relative to a causal filtration `ℱ`
 and an elementary martingale-based exponential lower-tail bound for adapted hitting counts under
 a Doeblin minorization condition.
 
 ## Main declarations
 
 - `Papers.arxiv_2310_07039.IsRegularSampling`: filtration-based regular sampling condition
-  (`Definition \ref{def:reg samp}`), with positive stride `1 ≤ M` and non-strict inequality `≤`.
+  (Definition 4.2), with positive stride `1 ≤ M` and non-strict inequality `≤`.
 - `Papers.arxiv_2310_07039.prob_doeblin_badHit_le`: adapted lower-tail exponential bound
   `P(hitCount m < K) ≤ exp (-(p_hit * m) / 4)` for `K ≤ p_hit * m / 4`.
 
 ## Source correspondence
 
-- `\label{def:reg samp}` (`autosam.tex:524-530`): `IsRegularSampling` (stated in product form
-  with positive stride `1 ≤ M` and non-strict inequality `≤` so all measurable `A ⊆ 𝓧bar` are
-  uniformly accommodated).
+- Definition 4.2 (`autosam.tex:524-530`): `IsRegularSampling` (stated in product form
+  with positive stride `1 ≤ M`, non-strict inequality `≤` on measurable `A ⊆ 𝓧bar`, and
+  conditioning on all `ℱ k`-measurable events `F`).
 
 ## Formalization Notes
 
-None.
+Definition 4.2 (`autosam.tex:524-530`) writes `P(x_{n+M} ∈ A | x_n) > C μ(A)`
+with strict `>`, unguarded `M ∈ ℕ`, and conditioning only on `x_n`. In `IsRegularSampling`:
+1. `1 ≤ M` and non-strict `≤` for measurable `A ⊆ 𝓧bar` prevent immediate failure at `M = 0` or on
+   null sets `A = ∅`;
+2. conditioning over all `ℱ k`-measurable events `F` strengthens the Markov-style condition on
+   `σ(x_k)` alone, which is strictly weaker and insufficient for convergence rates of causal
+   history-dependent online processes (`Errata.lean`,
+   `markov_regularSampling_online_rate_counterexample`, and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2310_07039
 
-/-! ### Regular Sampling Definition (`Definition \ref{def:reg samp}`) -/
+/-! ### Regular Sampling Definition (Definition 4.2) -/
 
 section RegularSampling
 
@@ -68,7 +75,7 @@ section RegularSampling
 `(x_k)` remains a.s. in `𝓧bar` from some `N` onward, and there exist a stride `1 ≤ M` and
 constant `C > 0` such that for all `k > N`, all `ℱ k`-measurable events `F`, and all measurable
 `A ⊆ 𝓧bar`, `C * μ(A) * P(F) ≤ P(F ∩ {x_{k + M} ∈ A})`. -/
-def IsRegularSampling {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] def IsRegularSampling {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) {d : ℕ} {p : ℝ≥0∞}
     (x : ℕ → Ω → PiLp p (fun _ : Fin d ↦ ℝ)) (P : Measure Ω)
     (𝓧bar : Set (PiLp p (fun _ : Fin d ↦ ℝ))) : Prop :=
@@ -86,10 +93,10 @@ theorem isRegularSampling_def {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (∃ N M : ℕ, 1 ≤ M ∧ (∀ k, N ≤ k → ∀ᵐ ω ∂P, x k ω ∈ 𝓧bar) ∧
         ∃ C > 0, ∀ k, N < k → ∀ F : Set Ω, MeasurableSet[ℱ k] F →
           ∀ A ⊆ 𝓧bar, MeasurableSet A →
-            C * (haarPiLp p d A).toReal * P.real F ≤ P.real (F ∩ {ω | x (k + M) ω ∈ A})) := rfl
+            C * (haarPiLp p d A).toReal * P.real F ≤ P.real (F ∩ {ω | x (k + M) ω ∈ A})) := by rfl
 
 /-- Logical equivalence for `IsRegularSampling`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRegularSampling_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) {d : ℕ} {p : ℝ≥0∞}
     (x : ℕ → Ω → PiLp p (fun _ : Fin d ↦ ℝ)) (P : Measure Ω)
@@ -98,8 +105,8 @@ theorem isRegularSampling_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (∃ N M : ℕ, 1 ≤ M ∧ (∀ k, N ≤ k → ∀ᵐ ω ∂P, x k ω ∈ 𝓧bar) ∧
         ∃ C > 0, ∀ k, N < k → ∀ F : Set Ω, MeasurableSet[ℱ k] F →
           ∀ A ⊆ 𝓧bar, MeasurableSet A →
-            C * (haarPiLp p d A).toReal * P.real F ≤ P.real (F ∩ {ω | x (k + M) ω ∈ A})) :=
-  Iff.rfl
+            C * (haarPiLp p d A).toReal * P.real F ≤ P.real (F ∩ {ω | x (k + M) ω ∈ A})) := by
+  rfl
 
 end RegularSampling
 

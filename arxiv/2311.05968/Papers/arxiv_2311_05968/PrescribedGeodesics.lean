@@ -13,8 +13,9 @@ module
 public import PaperLib.Geometry.Horofunction.Visual
 public import PaperLib.Geometry.Metric.Busemann
 public import PaperLib.Geometry.Metric.CatZeroIsometry
-public import PaperLib.Topology.Path.Variation
 public import Papers.arxiv_2311_05968.PrescribedGeodesicMetric
+
+import PaperLib.Topology.Path.Variation
 
 /-!
 # Geodesics and Completeness of the Prescribed-Geodesic Metric on Convex Polygons
@@ -27,12 +28,12 @@ Building on `Papers.arxiv_2311_05968.PrescribedGeodesicMetric`, we prove:
 - Metric additivity along $\mathcal{C}$-segments (`polyDist_add_of_mem_seg`) and the strict
   triangle inequality off $\mathcal{C}$-segments (`polyDist_lt_add_of_not_mem_seg`), giving
   metric betweenness iff membership in `[x, y]` (`polyDist_add_eq_iff_mem_seg`).
-- **Theorem `\ref{basicmetric}`**: constant-speed reparametrizations `polySegment P W x y` of
+- **Theorem 8**: constant-speed reparametrizations `polySegment P W x y` of
   $\mathcal{C}$-segments are the unique geodesic segments in $(P, d)$, making `PolyPoint P W` a
   uniquely geodesic metric space (`instIsUniquelyGeodesicSpacePolyPoint`,
   `isGeodesicSpace_polyPoint`, `isUniquelyGeodesicSpace_polyPoint`,
   `range_isGeodesicSegment_polyPoint_eq_seg`).
-- **Lemma `\ref{rayINF}` and Remark (L787–789)**: sequences approaching $\partial P$ diverge to
+- **Lemma 9 and Remark (L787–789)**: sequences approaching $\partial P$ diverge to
   $+\infty$ (`tendsto_polyDist_atTop_of_tendsto_frontier`); half-open segments `[x, v)` to
   $v \in \partial P$ are realized by isometric rays (`exists_isIsometricRay_to_frontier`);
   intersections `c ∩ P` are realized by isometric lines (`exists_isIsometricLine_through`,
@@ -83,7 +84,7 @@ private lemma exists_oriented_curveThrough (𝒞 : CurveSystem) {x y : DiskPt} (
     linarith [show (s_y : ℝ) < s_x from hgt]
 
 /-- Additivity of the prescribed-geodesic metric along $\mathcal{C}$-segments
-(Eq. `\ref{additive}` in Theorem `\ref{basicmetric}` of `arXiv:2311.05968`). -/
+(Eq. (12) in Theorem 8 of `arXiv:2311.05968`). -/
 theorem polyDist_add_of_mem_seg {x y z : PolyPoint P W}
     (hz : z.val ∈ 𝒞.seg x.toDiskPt y.toDiskPt) :
     dist x z + dist z y = dist x y := by
@@ -96,7 +97,7 @@ theorem polyDist_add_of_mem_seg {x y z : PolyPoint P W}
   rw [← mul_add, P.thetaPseudoDist_add_of_mem_seg (W.theta k) (toDiskPt_mem x) (toDiskPt_mem y) hz']
 
 /-- Strict triangle inequality for any point $z \notin [x, y]$ in `PolyPoint P W`
-(Theorem `\ref{basicmetric}` of `arXiv:2311.05968`). -/
+(Theorem 8 of `arXiv:2311.05968`). -/
 theorem polyDist_lt_add_of_not_mem_seg {x y z : PolyPoint P W}
     (hz : z.val ∉ 𝒞.seg x.toDiskPt y.toDiskPt) :
     dist x y < dist x z + dist z y := by
@@ -260,7 +261,7 @@ private lemma eq_of_mem_curve_of_dist_eq {c : ProperDiskCurve} (hc : 𝒞.Repres
 
 end Additivity
 
-/-! ### 2. Geodesic Segments and Unique Geodesicity (Theorem `\ref{basicmetric}`) -/
+/-! ### 2. Geodesic Segments and Unique Geodesicity (Theorem 8) -/
 
 section GeodesicSegments
 
@@ -436,7 +437,7 @@ private lemma range_val_polyCurvePathOfNe {x y : PolyPoint P W} (hxy : x ≠ y) 
     exact ⟨polyCurvePathOfNe hxy u, ⟨u, rfl⟩, rfl⟩
 
 /-- The constant-speed geodesic segment in `PolyPoint P W` tracing the $\mathcal{C}$-segment
-$[x, y]$, constructed via `Path.constantSpeed` (Theorem `\ref{basicmetric}` of
+$[x, y]$, constructed via `Path.constantSpeed` (Theorem 8 of
 `arXiv:2311.05968`). -/
 noncomputable def polySegment (P : ConvexPolygonInDisk 𝒞) (W : WeightedBoundarySet P)
     (x y : PolyPoint P W) : ℝ → PolyPoint P W := by
@@ -446,7 +447,7 @@ noncomputable def polySegment (P : ConvexPolygonInDisk 𝒞) (W : WeightedBounda
       (boundedVariationOn_polyCurvePathOfNe hxy))
 
 /-- `polySegment P W x y` is a geodesic segment from `x` to `y` in `PolyPoint P W`
-(Theorem `\ref{basicmetric}` of `arXiv:2311.05968`). -/
+(Theorem 8 of `arXiv:2311.05968`). -/
 theorem isGeodesicSegment_polySegment (P : ConvexPolygonInDisk 𝒞) (W : WeightedBoundarySet P)
     (x y : PolyPoint P W) :
     TauCeti.IsGeodesicSegment (polySegment P W x y) x y := by
@@ -461,7 +462,7 @@ theorem isGeodesicSegment_polySegment (P : ConvexPolygonInDisk 𝒞) (W : Weight
     simpa only [ContinuousMap.coe_ofClass, Path.source, Path.target] using hgeo
 
 /-- The image of `polySegment P W x y` on $[0, 1]$ equals the $\mathcal{C}$-segment $[x, y]$
-(Theorem `\ref{basicmetric}` of `arXiv:2311.05968`). -/
+(Theorem 8 of `arXiv:2311.05968`). -/
 theorem range_polySegment_eq_seg (P : ConvexPolygonInDisk 𝒞) (W : WeightedBoundarySet P)
     (x y : PolyPoint P W) :
     (fun t ↦ (polySegment P W x y t).val) '' Icc 0 1 = 𝒞.seg x.toDiskPt y.toDiskPt := by
@@ -486,7 +487,7 @@ theorem range_polySegment_eq_seg (P : ConvexPolygonInDisk 𝒞) (W : WeightedBou
         exact ⟨t.1, t.2, by rw [Set.IccExtend_of_mem (h := zero_le_one) _ t.2]⟩
     rw [hrange, Path.range_constantSpeed, range_val_polyCurvePathOfNe hxy]
 
-/-- Theorem `\ref{basicmetric}` of `arXiv:2311.05968`: `(PolyPoint P W, d)` is a uniquely geodesic
+/-- Theorem 8 of `arXiv:2311.05968`: `(PolyPoint P W, d)` is a uniquely geodesic
 metric space (`Metric.IsUniquelyGeodesicSpace`). -/
 instance instIsUniquelyGeodesicSpacePolyPoint :
     Metric.IsUniquelyGeodesicSpace (PolyPoint P W) where
@@ -537,19 +538,19 @@ instance instIsUniquelyGeodesicSpacePolyPoint :
       exact eq_of_mem_curve_of_dist_eq (𝒞.curveThrough_represents hxy') hs hval₁ hval₂
         hside hdist_eq
 
-/-- `(PolyPoint P W, d)` is a geodesic metric space (Theorem `\ref{basicmetric}`). -/
+/-- `(PolyPoint P W, d)` is a geodesic metric space (Theorem 8). -/
 theorem isGeodesicSpace_polyPoint (P : ConvexPolygonInDisk 𝒞) (W : WeightedBoundarySet P) :
     TauCeti.IsGeodesicSpace (PolyPoint P W) :=
-  inferInstance
+  (@instIsUniquelyGeodesicSpacePolyPoint _ P W).toIsGeodesicSpace
 
-/-- `(PolyPoint P W, d)` is uniquely geodesic (Theorem `\ref{basicmetric}`). -/
+/-- `(PolyPoint P W, d)` is uniquely geodesic (Theorem 8). -/
 theorem isUniquelyGeodesicSpace_polyPoint (P : ConvexPolygonInDisk 𝒞)
     (W : WeightedBoundarySet P) :
     Metric.IsUniquelyGeodesicSpace (PolyPoint P W) :=
-  inferInstance
+  inferInstanceAs (Metric.IsUniquelyGeodesicSpace (PolyPoint P W))
 
 /-- Every geodesic segment between `x` and `y` in `PolyPoint P W` has image equal to the
-$\mathcal{C}$-segment $[x, y]$ (Theorem `\ref{basicmetric}` of `arXiv:2311.05968`). -/
+$\mathcal{C}$-segment $[x, y]$ (Theorem 8 of `arXiv:2311.05968`). -/
 theorem range_isGeodesicSegment_polyPoint_eq_seg {x y : PolyPoint P W}
     {γ : ℝ → PolyPoint P W} (hγ : TauCeti.IsGeodesicSegment γ x y) :
     (fun t ↦ (γ t).val) '' Icc 0 1 = 𝒞.seg x.toDiskPt y.toDiskPt := by
@@ -590,7 +591,7 @@ private lemma tendsto_polyDist_atTop_of_tendsto_frontier_filter {ι : Type*} {l 
   rw [dist_polyPoint_eq]
   exact weight_mul_thetaPseudoDist_le_polyDist k x (y m)
 
-/-- Lemma `\ref{rayINF}` (first part) of `arXiv:2311.05968`: for $x \in P$, $v \in \partial P$,
+/-- Lemma 9 (first part) of `arXiv:2311.05968`: for $x \in P$, $v \in \partial P$,
 and any sequence $y_n \in P$ converging in $\mathbb{C}$ to $v$, $d(x, y_n) \to +\infty$. -/
 theorem tendsto_polyDist_atTop_of_tendsto_frontier {y : ℕ → PolyPoint P W} {v : ℂ}
     (hv : v ∈ frontier P.carrier) (hy : Tendsto (fun n ↦ (y n).val) atTop (𝓝 v))
@@ -1014,7 +1015,7 @@ private lemma exists_isIsometricLine_on_curve {c : ProperDiskCurve} (hc : 𝒞.R
     · rw [hγ0]; dsimp only [γ]; rw [Equiv.symm_apply_apply]
       simp [e, S, hle]
 
-/-- Lemma `\ref{rayINF}` (second part) of `arXiv:2311.05968`: for $x \in P$ and $v \in \partial P$,
+/-- Lemma 9 (second part) of `arXiv:2311.05968`: for $x \in P$ and $v \in \partial P$,
 the half-open $\mathcal{C}$-segment $[x, v)$ is realized by an isometric ray
 $r : [0, \infty) \to (P, d)$ starting at $x$ and converging in $\mathbb{C}$ to $v$. -/
 theorem exists_isIsometricRay_to_frontier (x : PolyPoint P W) {v : ℂ}
@@ -1270,9 +1271,9 @@ instance instIsStraightSpacePolyPoint : Metric.IsStraightSpace (PolyPoint P W) w
 /-- `(PolyPoint P W, d)` is a Busemann straight space (`Metric.IsStraightSpace`). -/
 theorem isStraightSpace_polyPoint (P : ConvexPolygonInDisk 𝒞) (W : WeightedBoundarySet P) :
     Metric.IsStraightSpace (PolyPoint P W) :=
-  inferInstance
+  inferInstanceAs (Metric.IsStraightSpace (PolyPoint P W))
 
-/-- Lemma `\ref{rayINF}` (third part) of `arXiv:2311.05968`: `(PolyPoint P W, d)` is geodesically
+/-- Lemma 9 (third part) of `arXiv:2311.05968`: `(PolyPoint P W, d)` is geodesically
 complete (`TauCeti.IsGeodesicallyComplete`). -/
 theorem isGeodesicallyComplete_polyPoint (P : ConvexPolygonInDisk 𝒞)
     (W : WeightedBoundarySet P) :
@@ -1305,7 +1306,7 @@ theorem isGeodesicallyComplete_polyPoint (P : ConvexPolygonInDisk 𝒞)
     exact Metric.IsUniquelyGeodesicSpace.unique_geodesic hseg hγ t ht
 
 /-- Every isometric line in `PolyPoint P W` traces the intersection `c.diskTrace ∩ P.carrier` for
-a curve `c` represented by `𝒞` (Theorem `\ref{basicmetric}` and Remark L787–789 of
+a curve `c` represented by `𝒞` (Theorem 8 and Remark L787–789 of
 `arXiv:2311.05968`). -/
 theorem isIsometricLine_polyPoint_range_eq_curve_inter {γ : ℝ → PolyPoint P W}
     (hγ : Metric.IsIsometricLine γ) :

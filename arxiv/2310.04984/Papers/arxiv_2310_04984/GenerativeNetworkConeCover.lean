@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2310_04984.GenerativeNetwork
+public import Papers.arxiv_2310_04984.PiecewiseLinearExpansion
 
 import PaperLib.Probability.RandomMatrix.SubspaceSensing
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -49,7 +50,7 @@ closedness and metric projection existence for $\range(G)$, and concrete network
 
 ## Source correspondence
 
-- `supp.tex`: Lemma `\label{lemma:counting-affine-pieces}` and surrounding discussion.
+- `supp.tex`: Lemma 2 (`supp.tex:74-83`) and surrounding discussion.
 
 ## Formalization Notes
 

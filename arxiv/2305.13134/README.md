@@ -1,22 +1,24 @@
-# The Minimizer of the Sum of Two Strongly Convex Functions (`arXiv:2305.13134v1`)
+# The Minimizer of the Sum of Two Strongly Convex Functions (`arXiv:2305.13134v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > Kananart Kuwaranancharoen and Shreyas Sundaram, *The Minimizer of the Sum of Two Strongly Convex
-> Functions*, `arXiv:2305.13134v1` (published in *Optimization*, 2024, 1–41,
+> Functions*, `arXiv:2305.13134v2` (published in *Optimization*, 2024, 1–41,
 > DOI: https://doi.org/10.1080/02331934.2024.2402923).
 
 ## Formalization Notes
 
 The notes below record compiled-source discrepancies identified while formalizing
 Kananart Kuwaranancharoen and Shreyas Sundaram, *The Minimizer of the Sum of Two Strongly Convex
-Functions*, `arXiv:2305.13134v1` (DOI: `10.1080/02331934.2024.2402923`).
+Functions*, `arXiv:2305.13134v2` (DOI: `10.1080/02331934.2024.2402923`).
 
 ---
 
 ### 1. Section 3.1 (`contents/sec-problem.tex`, lines 24–28): Parameter Range in the Unbounded-$L$ Exclusion Set $\mathcal{L}$
 
-- **Source location (`arXiv:2305.13134v1`)**: Section 3.1 (*Discussion of assumptions*),
+- **Source location (`arXiv:2305.13134v2`)**: Section 3.1 (*Discussion of assumptions*),
   `contents/sec-problem.tex:24-28`.
 - **Compiled statement**: Given $x_1^*, x_2^* \in \mathbb{R}^n$ with $x_1^* \neq x_2^*$, the text
   defines
@@ -45,7 +47,7 @@ Functions*, `arXiv:2305.13134v1` (DOI: `10.1080/02331934.2024.2402923`).
 
 ### 2. Section 7.1 (`contents/sec-discussion.tex`, line 11, eq. (47)): Dimension $n \ge 2$ Requirement for Strict Monotonicity in $L$
 
-- **Source location (`arXiv:2305.13134v1`)**: Section 7.1 (*A different perspective of
+- **Source location (`arXiv:2305.13134v2`)**: Section 7.1 (*A different perspective of
   Assumption 3*), `contents/sec-discussion.tex:10-16`, eq. (47).
 - **Compiled statement**: Equation (47) asserts that whenever
   $2r \big(\frac{1}{\sigma_1} + \frac{1}{\sigma_2}\big)^{-1} \le L_{\mathrm{a}} < L_{\mathrm{b}}$,
@@ -73,7 +75,7 @@ Functions*, `arXiv:2305.13134v1` (DOI: `10.1080/02331934.2024.2402923`).
 
 ### 3. Section 7.2 (`contents/sec-discussion.tex`, line 40): Centering Point in the Affine-Shifted Quadratic Condition-Number Angle Bound
 
-- **Source location (`arXiv:2305.13134v1`)**: Section 7.2 (*Alternative assumptions*),
+- **Source location (`arXiv:2305.13134v2`)**: Section 7.2 (*Alternative assumptions*),
   `contents/sec-discussion.tex:36-40`.
 - **Compiled statement**: After deriving $\sec\big(\sup_{x \neq 0} \angle(g(x), x)\big) \le (\|A\| \cdot \|A^{-1}\|)^2$
   for $f(x) = \frac{1}{2} \|A x\|^2$ with $A \in \mathbb{R}^{d \times d}$ positive definite, line 40 states
@@ -103,7 +105,7 @@ Functions*, `arXiv:2305.13134v1` (DOI: `10.1080/02331934.2024.2402923`).
 
 ### 4. Appendix C (`contents/supp-discussion.tex`, lines 8–55): Degenerate Sphere Fiber in the Proof of Lemma C.1
 
-- **Source location (`arXiv:2305.13134v1`)**: Appendix C (*Proof of Theorem 7.1*, Proof of
+- **Source location (`arXiv:2305.13134v2`)**: Appendix C (*Proof of Theorem 7.1*, Proof of
   Lemma C.1), `contents/supp-discussion.tex:8-55`.
 - **Compiled statement**: The first step of the proof claims that for every $c \in \mathbb{R}$,
   $$\big|\{x_1 \in \mathbb{R} : x = (x_1, \tilde{x}) \in \mathcal{T},\; \|x\|^2 = c\}\big| \le 3,$$
@@ -137,14 +139,14 @@ Functions*, `arXiv:2305.13134v1` (DOI: `10.1080/02331934.2024.2402923`).
 - **Title**: *The Minimizer of the Sum of Two Strongly Convex Functions*
 - **Author(s)**: Kananart Kuwaranancharoen, Shreyas Sundaram
 - **Copyright**: Copyright © 2023 Kananart Kuwaranancharoen, Shreyas Sundaram (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.13134 (`arXiv:2305.13134v1`); DOI: https://doi.org/10.1080/02331934.2024.2402923; Optimization, 2024, 1–41
+- **Source**: https://arxiv.org/abs/2305.13134 (`arXiv:2305.13134v2`); DOI: https://doi.org/10.1080/02331934.2024.2402923; Optimization, 2024, 1–41
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2305.13134v1` are
+All definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2305.13134v2` are
 formalized inside `namespace Papers.arxiv_2305_13134` on standard `Mathlib` Euclidean inner
 product space, Fréchet gradient, strong-convexity, spectral, topological, Lebesgue-measure, and
 cardinal carriers (`EuclideanSpace ℝ (Fin n)`, `gradient`, `StrongConvexOn`,

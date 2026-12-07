@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Shared Definitions for `arXiv:2305.18155v1` (Directed Spherical Model)
+# Shared Definitions for `arXiv:2305.18155v2` (Directed Spherical Model)
 
 Shared canonical definitions for the formalization of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)).
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)).
 
 All declarations live strictly in `namespace Papers.arxiv_2305_18155`. Definitions use plain
 (non-`@[expose]`) `public section` visibility accompanied by explicit `_def` and `@[simp]` `_apply`

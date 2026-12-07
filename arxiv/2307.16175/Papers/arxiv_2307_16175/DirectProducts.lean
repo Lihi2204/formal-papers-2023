@@ -39,9 +39,9 @@ characterization theorems.
   `evalSet_submoduleReductionProd`: product submodule reductions on
   $\mathcal{L}(R_1 \times R_2)$ and $\mathcal{L}(M_1 \times M_2)$ given by
   $\phi_\times(N_1 \times N_2) = \phi_1(N_1) \times \phi_2(N_2)$.
-- `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_ne_top`: Theorem 4.1 (, repaired with
+- `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_ne_top`: Theorem 4.1 (repaired with
   standing hypothesis $\phi_2(M_2) \ne M_2$).
-- `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_eq_top`: Theorem 4.2 (, repaired with
+- `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_eq_top`: Theorem 4.2 (repaired with
   standing hypothesis $\phi_2(M_2) = M_2$).
 - `isPhiDeltaSPrimary_top_prodSubmodule_iff_of_ne_top`,
   `isPhiDeltaSPrimary_top_prodSubmodule_iff_of_eq_top`: Remark 3 (symmetric $M_1 \times N_2$
@@ -56,9 +56,9 @@ characterization theorems.
   Example 4.5 at lines 565--567 is formalized in `Examples.lean`):
   - Product action, $\delta_\times$, and $\phi_\times$ (`main.tex:513`): `ProdModule`,
     `idealExpansionProd`, `submoduleReductionProd`.
-  - Theorem 4.1 (, `main.tex:515-526`):
+  - Theorem 4.1 (`main.tex:515-526`):
     `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_ne_top`.
-  - Theorem 4.2 (, `main.tex:529-538`):
+  - Theorem 4.2 (`main.tex:529-538`):
     `isPhiDeltaSPrimary_prodSubmodule_top_iff_of_eq_top`.
   - Remark 3 (`main.tex:541-543`): `isPhiDeltaSPrimary_top_prodSubmodule_iff_of_ne_top`,
     `isPhiDeltaSPrimary_top_prodSubmodule_iff_of_eq_top`.
@@ -67,8 +67,8 @@ characterization theorems.
 
 ## Formalization Notes
 
-In `arXiv:2307.16175v1`, Theorem 4.1 (, `main.tex:515-518`) places $\phi_2(M_2) \ne
-M_2$ inside clause (2), and Theorem 4.2 (, `main.tex:529-532`) places $\phi_2(M_2) =
+In `arXiv:2307.16175v1`, Theorem 4.1 (`main.tex:515-518`) places $\phi_2(M_2) \ne
+M_2$ inside clause (2), and Theorem 4.2 (`main.tex:529-532`) places $\phi_2(M_2) =
 M_2$ inside clause (1); both conditions are actually theorem-level standing hypotheses, since (1)
 does not imply $\phi_2(M_2) \ne M_2$ in Theorem 4.1 and (2) does not imply $\phi_2(M_2) = M_2$ in
 Theorem 4.2. Both theorems are formalized here with the repaired standing hypotheses; see
@@ -152,14 +152,12 @@ theorem prodSubmodule_mono {N₁ N₁' : Submodule R₁ M₁} {N₂ N₂' : Subm
     prodSubmodule N₁ N₂ ≤ prodSubmodule N₁' N₂' :=
   Set.prod_mono h₁ h₂
 
-@[simp]
 theorem prodSubmodule_eq_top_iff {N₁ : Submodule R₁ M₁} {N₂ : Submodule R₂ M₂} :
     prodSubmodule N₁ N₂ = ⊤ ↔ N₁ = ⊤ ∧ N₂ = ⊤ := by
   simp only [Submodule.eq_top_iff', mem_prodSubmodule, Prod.forall]
   refine ⟨fun h ↦ ⟨fun m₁ ↦ (h m₁ 0).1, fun m₂ ↦ (h 0 m₂).2⟩,
     fun ⟨h₁, h₂⟩ m₁ m₂ ↦ ⟨h₁ m₁, h₂ m₂⟩⟩
 
-@[simp]
 theorem prodSubmodule_inj {N₁ N₁' : Submodule R₁ M₁} {N₂ N₂' : Submodule R₂ M₂} :
     prodSubmodule N₁ N₂ = prodSubmodule N₁' N₂' ↔ N₁ = N₁' ∧ N₂ = N₂' := by
   refine ⟨fun h ↦ ⟨?_, ?_⟩, fun ⟨h₁, h₂⟩ ↦ by rw [h₁, h₂]⟩
@@ -512,7 +510,7 @@ private theorem isDeltaSPrimary_top_prodSubmodule_of_isDeltaSPrimary {δ₁ : Id
     exact ⟨trivial, ha₂⟩
   · exact Or.inr ⟨trivial, hm₂⟩
 
-/-- Theorem 4.1 (, repaired): assuming $\phi_2(M_2) \ne M_2$, the product submodule
+/-- Theorem 4.1 (repaired): assuming $\phi_2(M_2) \ne M_2$, the product submodule
 $N_1 \times M_2$ is $\phi_\times$-$\delta_\times$-$(S_1 \times S_2)$-primary associated to
 $(s_1, s_2)$ if and only if $N_1$ is $\delta_1$-$S_1$-primary associated to $s_1$ and
 $N_1 \times M_2$ is $\delta_\times$-$(S_1 \times S_2)$-primary associated to $(s_1, s_2)$. -/
@@ -555,7 +553,7 @@ theorem isPhiDeltaSPrimary_prodSubmodule_top_iff_of_ne_top
   · rintro ⟨_, hδ⟩
     exact hδ.isPhiDeltaSPrimary _
 
-/-- Theorem 4.2 (, repaired): assuming $\phi_2(M_2) = M_2$, the product submodule
+/-- Theorem 4.2 (repaired): assuming $\phi_2(M_2) = M_2$, the product submodule
 $N_1 \times M_2$ is $\phi_\times$-$\delta_\times$-$(S_1 \times S_2)$-primary associated to
 $(s_1, s_2)$ if and only if $N_1$ is $\phi_1$-$\delta_1$-$S_1$-primary associated to $s_1$. -/
 theorem isPhiDeltaSPrimary_prodSubmodule_top_iff_of_eq_top

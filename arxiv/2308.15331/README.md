@@ -1,5 +1,7 @@
 # High-order quasi-Helmholtz Projectors: Definition, Analyses, Algorithms (`arXiv:2308.15331v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algebraic projector identities, invariance theorems, complex electric field integral equation (EFIE) preconditioning identities, and low-frequency spectral conditioning asymptotics from Johann Bourhis, Adrien Merlini, and Francesco P. Andriulli, *High-order quasi-Helmholtz Projectors: Definition, Analyses, Algorithms* (`arXiv:2308.15331v1`).
 
 ## Source & Attribution

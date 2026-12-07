@@ -1,5 +1,7 @@
 # Formalization of Berselli–Georgiadis (2024): Energy Conservation and Inviscid Limit for 3D Euler
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Luigi C. Berselli and Stefanos Georgiadis, *"Three results on the Energy conservation for the 3D Euler equations"* (`arXiv:2307.04410`, published in *NoDEA Nonlinear Differential Equations and Applications*, DOI: `10.1007/s00030-024-00924-9`).
 
 All definitions, intermediate analytic estimates, theorems, and non-vacuity witnesses from the compiled source (`main.tex`, lines `1–1000` up to `\end{document}`) are formalized in `namespace Papers.arxiv_2307_04410` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
@@ -13,7 +15,7 @@ None.
 - **Title**: *Three results on the Energy conservation for the 3D Euler equations*
 - **Author(s)**: Luigi C. Berselli, Stefanos Georgiadis
 - **Copyright**: Copyright © 2024 Luigi C. Berselli, Stefanos Georgiadis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.04410 (`arXiv:2307.04410`); DOI: https://doi.org/10.1007/s00030-024-00924-9; NoDEA Nonlinear Differential Equations and Applications
+- **Source**: https://arxiv.org/abs/2307.04410 (`arXiv:2307.04410v2`); DOI: https://doi.org/10.1007/s00030-024-00924-9; NoDEA Nonlinear Differential Equations and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

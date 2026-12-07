@@ -13,14 +13,15 @@ module
 public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 import Mathlib.NumberTheory.Real.Irrational
 public import Papers.arxiv_2301_04028.NonIrreducibleAndNice
+import Papers.arxiv_2301_04028.IntegrableAndAdmissible
 
 /-!
 # Section 11: $SL_2(\mathbb{Z})$-Invariance of the Subspace of Characters
 
 Formalizes 100% of Section 11 of Minoru Wakimoto, *On the characters of a certain series of N=4
-superconformal modules* (`arXiv:2301.04028v1`, `main.tex:4477–4691`):
+superconformal modules* (`arXiv:2301.04028v2`, `main.tex:4477–4691`):
 
-- **Lemma 11.1 (`\label{n4:lemma:2023-103a}`, `main.tex:4490–4553`)**: `lemma_11_1_m_one_ddotH`,
+- **Lemma 11.1 (`main.tex:4490–4553`)**: `lemma_11_1_m_one_ddotH`,
   establishing (conditional on `KacWakimotoA11AdmissibleConjecture`) all 8 character and
   supercharacter numerator formulas (`1)(i)–(ii)`, `2)(i)–(ii)`, `1)^tw (i)–(ii)`,
   `2)^tw (i)–(ii)`) for $\ddot{H}^{(\mathrm{tw})}(\Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2})$
@@ -39,7 +40,7 @@ superconformal modules* (`arXiv:2301.04028v1`, `main.tex:4477–4691`):
     `(ddotH σ tp M 1 0 k₁ k₂).char sign` on $\mathcal{S}_{N=4}$ (`ddotHCharExt_eq_char_on_strip`)
     and decomposed via Equation `(7.3)` (`eq_7_3_ddotH_char`) as the `m₂ = 0, 1` minimal QHR
     character sum (`ddotHCharExt_eq_qhr_sum_on_strip`).
-- **Theorem 11.1 (`\label{n4:thm:2023-103a}`, `main.tex:4568–4596`)**:
+- **Theorem 11.1 (`main.tex:4568–4596`)**:
   `theorem_11_1_1_SL2Z_span_invariance` and `theorem_11_1_2_SL2Z_span_invariance_R_minus` prove
   unconditionally that for every $M > 0$ and every $\gamma \in SL_2(\mathbb{Z})$, `jacobiSlash M γ`
   preserves both extended character spans `ddotHSpan1 M` (`1)`) and `ddotHSpan2 M` (`2)`). The
@@ -118,9 +119,9 @@ private lemma neg_z_neg_notMem_lat {M : ℕ} (hM : 0 < M) {τ z : ℂ} (hz : InS
   exact strip_expr_notMem_lat hM hz.im_tau_pos _
     (by simp; nlinarith) (by simp; nlinarith) (by simp; nlinarith)
 
-/-! ### Lemma 11.1 (`\label{n4:lemma:2023-103a}`, `main.tex:4490–4553`) -/
+/-! ### Lemma 11.1 (`main.tex:4490–4553`) -/
 
-/-- **Lemma 11.1 (`\label{n4:lemma:2023-103a}`, `main.tex:4490–4553`)**: conditional on
+/-- **Lemma 11.1 (`main.tex:4490–4553`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, all 8 untwisted (`1)`, `2)`) and Ramond-twisted (`1)^tw`,
 `2)^tw`) character numerators of
 $\ddot{H}^{(\mathrm{tw})}(\Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2})$ for
@@ -553,7 +554,7 @@ private lemma sl2z_span_invariant_of_S_T (M : ℕ)
   have hmem : γ ∈ H := by rw [htop]; trivial
   exact hmem.1
 
-/-! ### Meromorphic Character Extensions & Theorem 11.1 (`\label{n4:thm:2023-103a}`) -/
+/-! ### Meromorphic Character Extensions & Theorem 11.1 -/
 
 private def psiOverDenom (σ : SmallN4Sector) (sign : Bool) (M : ℕ) (j₁ j₂ : ℝ)
     (p : GenericJacobiPt) : ℂ :=
@@ -1006,7 +1007,7 @@ private lemma jacobiSlash_S_psiOverDenom {M : ℕ} (hM : 0 < M) (σ : SmallN4Sec
             show (if σ = .NS ∧ sign = true then (-1 : ℂ) else 1) ≠ 0 by split_ifs <;> norm_num]
           linear_combination -S_sum * hsgn_sq
 
-/-- **Theorem 11.1 `1)` (`\label{n4:thm:2023-103a}`, `main.tex:4572–4584`)**: for every positive
+/-- **Theorem 11.1 `1)` (`main.tex:4572–4584`)**: for every positive
 integer $M > 0$, the $\mathbb{C}$-linear span `ddotHSpan1 M` of the meromorphic continuations
 `ddotHCharExt` (agreeing identically on `InSmallN4Strip` with
 `(ddotH σ tp M 1 0 k₁ k₂).char sign` for `(σ, sign) ∈ {(.NS, true), (.NS, false), (.R, true)}`
@@ -1121,7 +1122,7 @@ theorem theorem_11_1_1_SL2Z_span_invariance {M : ℕ} (hM : 0 < M) (γ : SL(2, �
           ⟨(M : ℤ) - k₁ - k₂, by simp only [reduceCtorEq, ↓reduceIte]; push_cast; ring⟩]
         exact Submodule.smul_mem _ _ hmem
 
-/-- **Theorem 11.1 `2)` (`\label{n4:thm:2023-103a}`, `main.tex:4585–4595`)**: for every positive
+/-- **Theorem 11.1 `2)` (`main.tex:4585–4595`)**: for every positive
 integer $M > 0$, the $\mathbb{C}$-linear span `ddotHSpan2 M` of the meromorphic continuations
 `ddotHCharExt` (agreeing identically on `InSmallN4Strip` with
 `(ddotH .R tp M 1 0 k₁ k₂).char false` via `ddotHCharExt_eq_char_on_strip` and Equation `(7.3)`
@@ -1244,8 +1245,8 @@ theorem mem_ddotHSpan2_strip_eq (hKW : KacWakimotoA11AdmissibleConjecture) {M : 
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [(hq i).2.2, ddotHCharExt_eq_char_on_strip hKW .R false _ (hq i).1 hM (hq i).2.1 p hz]
 
-/-- **Theorem 11.1 `1)` (`(ddotH ...).char` bridge, `\label{n4:thm:2023-103a}`,
-`main.tex:4572–4584`)**: conditional on `KacWakimotoA11AdmissibleConjecture`, directly connects
+/-- **Theorem 11.1 `1)` (`(ddotH ...).char` bridge, `main.tex:4572–4584`)**: conditional on
+`KacWakimotoA11AdmissibleConjecture`, directly connects
 every generating small $N=4$ character `(ddotH σ tp M 1 0 k₁ k₂).char sign`
 (`(σ, sign) ∈ {(.NS, true), (.NS, false), (.R, true)}`, with Equation `(7.3)` decomposition
 `eq_7_3_ddotH_char`) to its meromorphic continuation
@@ -1305,8 +1306,8 @@ theorem theorem_11_1_1_ddotH_char_invariance (hKW : KacWakimotoA11AdmissibleConj
   rw [← hstrip p hz, jacobiSlash_apply,
     ddotHCharExt_eq_char_on_strip hKW σ sign tp htp hM hrange (sl2ActPt γ p) hz_act]
 
-/-- **Theorem 11.1 `2)` (`(ddotH ...).char` bridge, `\label{n4:thm:2023-103a}`,
-`main.tex:4585–4595`)**: conditional on `KacWakimotoA11AdmissibleConjecture`, directly connects
+/-- **Theorem 11.1 `2)` (`(ddotH ...).char` bridge, `main.tex:4585–4595`)**: conditional on
+`KacWakimotoA11AdmissibleConjecture`, directly connects
 every generating small $N=4$ Ramond supercharacter `(ddotH .R tp M 1 0 k₁ k₂).char false` (with
 Equation `(7.3)` decomposition `eq_7_3_ddotH_char`) to its meromorphic continuation
 `F = ddotHCharExt .R false tp M k₁ k₂ ∈ ddotHSpan2 M`, shows `jacobiSlash M γ F ∈ ddotHSpan2 M` for

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Degenerate Transcritical Singularity and Spherical Blow-Up
 
 This module formalizes the degenerate transcritical singularity example from Bonetto and
-Jardón-Kojakhmetov (`arXiv:2304.10822v2`), including the planar vector field, pairwise
+Jardón-Kojakhmetov (`arXiv:2304.10822v1`), including the planar vector field, pairwise
 transversality of its four critical branches, stability exchange along the canard branch
 `y = x / 2`, exact invariance of the line `y = x / 2`, the desingularized spherical blow-up
 equations, equatorial invariance and equilibria, and the invariant canard geodesic meridian.
@@ -48,20 +48,19 @@ equations, equatorial invariance and equilibria, and the invariant canard geodes
 
 ## Source correspondence
 
-* Section 2 (`sec:examples`), equations `(eq:x0_transcritical)` and `(eq:x1_transcritical)`,
-  Remark on invariance of `y = x / 2`, and Figure 4c (`fig:mult_transcritical`).
-* Appendix B.1 (`sec:blowup_examples`), equations `(eq:bu_transcritical)` and
-  `(eq:equator_transcritical)`.
+* Section 2.2, Equations (4) and (5),
+  Remark 2.16 on invariance of `y = x / 2`, and Figure 4(c).
+* Appendix B.1, Equations (10) and (11).
 
 ## Formalization Notes
 
-In Appendix B.1 (`sec:blowup_examples`, line 38 of `appendix.tex` in `arXiv:2304.10822v2`), the
-text states that setting `θ = -π + arctan(1 / 2)` in `(eq:bu_transcritical)` gives the canard
+In Appendix B.1 (line 38 of `appendix.tex` in `arXiv:2304.10822v1`), the
+text states that setting `θ = -π + arctan(1 / 2)` in Equation (10) gives the canard
 connection between the points `±(π - arctan(1 / 2))`. While the minus-sign point
 `-(π - arctan(1 / 2)) = -π + arctan(1 / 2)` lies on the invariant meridian and is congruent
 modulo `2 * π` to `π + arctan(1 / 2)`, the plus-sign point `π - arctan(1 / 2)` does not lie on
 this meridian (`thetaDot (π - arctan(1 / 2)) (π / 4) ≠ 0`). The antipodal endpoint on the
-invariant meridian is instead `θ = arctan(1 / 2)`, matching the Figure 4 caption in Section 2.
+invariant meridian is instead `θ = arctan(1 / 2)`, matching the Figure 4 caption in Section 2.2.
 -/
 
 public section
@@ -743,7 +742,7 @@ theorem thetaDot_pi_sub_arctan_half_ne_zero :
   rw [hval]
   exact neg_ne_zero.2 (div_ne_zero (by norm_num) hsqrt5)
 
-/-- Verification of the endpoint discrepancy in Appendix B.1 (`sec:blowup_examples`, line 38 of
+/-- Verification of the endpoint discrepancy in Appendix B.1 (line 38 of
 `appendix.tex`): while `-(π - arctan(1 / 2)) = -π + arctan(1 / 2)` lies on the invariant canard
 meridian, the plus-sign point `π - arctan(1 / 2)` is not invariant under the blown-up flow
 (`thetaDot ≠ 0` at `φ = π / 4`), whereas the antipodal endpoint `arctan(1 / 2)` is invariant and

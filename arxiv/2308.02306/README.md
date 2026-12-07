@@ -1,10 +1,12 @@
-# Improving the Security of United States Elections with Robust Optimization (`arXiv:2308.02306v1`)
+# Improving the Security of United States Elections with Robust Optimization (`arXiv:2308.02306v2`)
 
-Lean 4 formalization of the mathematical framework, robust optimization formulations, structural characterizations, mixed-integer linear programming (MIP) reformulations, cutting-plane enhancements, upper-bound heuristics, adversarial test-deck constructions, state-level legal constraint extensions, and ballot-style reduction theorems from `arXiv:2308.02306v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, robust optimization formulations, structural characterizations, mixed-integer linear programming (MIP) reformulations, cutting-plane enhancements, upper-bound heuristics, adversarial test-deck constructions, state-level legal constraint extensions, and ballot-style reduction theorems from `arXiv:2308.02306v2`.
 
 ## Formalization Notes
 
-- **Paper**: Braden L. Crimmins, J. Alex Halderman, and Bradley Sturt, *"Improving the Security of United States Elections with Robust Optimization"*, `arXiv:2308.02306v1` (2023), https://arxiv.org/abs/2308.02306.
+- **Paper**: Braden L. Crimmins, J. Alex Halderman, and Bradley Sturt, *"Improving the Security of United States Elections with Robust Optimization"*, `arXiv:2308.02306v2` (2023), https://arxiv.org/abs/2308.02306.
 
 1. **Section 5.3, Equations `(12a)`–`(12c)` (`main.tex`, lines 865–874, `\label{line:lexicographic:sequential_last}`–`\label{line:lexicographic:sequential_first}`)** — Big-$M$ coefficient $B$ vs. $B + 1$ in the sequential across-contest symmetry-breaking constraints.
    - **Source statement**: For each sequential pair of equivalent contests $(c, c') \in \mathcal{I}$, the text states that constraints `(12a)` and `(12b)`,
@@ -22,7 +24,7 @@ Lean 4 formalization of the mathematical framework, robust optimization formulat
 - **Title**: *Improving the Security of United States Elections with Robust Optimization*
 - **Author(s)**: Braden L. Crimmins, J. Alex Halderman, Bradley Sturt
 - **Copyright**: Copyright © 2023 Braden L. Crimmins, J. Alex Halderman, Bradley Sturt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.02306 (`arXiv:2308.02306v1`); arXiv cs.CR (2023)
+- **Source**: https://arxiv.org/abs/2308.02306 (`arXiv:2308.02306v2`); arXiv cs.CR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

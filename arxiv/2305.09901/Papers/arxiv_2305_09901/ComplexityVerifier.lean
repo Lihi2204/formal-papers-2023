@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yushen Huang, Ertai Luo, Stanley Bak, Yifan
    Sun, "On the Difficulty of Intersection Checking with Polynomial Zonotopes", arXiv:2305.09901
-   (v1), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2305.09901. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ Formalizes rational sparse polynomial zonotopes (`RatPolynomialZonotope`), linea
 instances (`PZOptInstance`), instance encodings (`pzOptTokens`, `encodePZOptInstance`,
 `encodePZOptInstance_injective`), and polynomial-time $\mathrm{NP}$ verification of bilinear
 polynomial zonotope linear optimization (`bilinearPZOptLanguage`, `bilinearPZOptLanguage_inNP`) for
-Section 3 of `arXiv:2305.09901v1` under standard Lean axioms.
+Section 3 of `arXiv:2305.09901v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Section 3 of `arXiv:2305.09901v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v1`):
+- `problem_formulation.tex` (Section 3, `arXiv:2305.09901v2`):
   Theorem 1 (lines 104–167), $\mathrm{NP}$ membership of bilinear polynomial zonotope
   optimization (`bilinearPZOptLanguage_inNP`).
 

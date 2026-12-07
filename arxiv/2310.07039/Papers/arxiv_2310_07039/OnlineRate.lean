@@ -33,29 +33,29 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 import Papers.arxiv_2310_07039.SnowflakingCover
 
 /-!
-# Online Convergence Rates under Regular Sampling (`Corollary \ref{cor:online conv rate}`)
+# Online Convergence Rates under Regular Sampling (Corollary 4.3)
 
 Online $L^1$ convergence rates `a_n = (n⁻¹ log n)^(α / (d + η α))` for causal Lipschitz
 interpolation predictors (`lipschitzInterp`, `altLipschitzCeiling`, `altLipschitzFloor`) and the
-NARX specialization (`Corollary \ref{cor:online conv rate}`) derived from `IsRegularSampling`
+NARX specialization (Corollary 4.3) derived from `IsRegularSampling`
 (`DoeblinSampling.lean`) and `online_rate_of_predictor` (`OnlineRateCore.lean`).
 
 ## Main declarations
 
 - `Papers.arxiv_2310_07039.online_convergence_rate`,
   `Papers.arxiv_2310_07039.limsup_online_convergence_rate`: online convergence rate
-  `convRateSeq d α η n` for `lipschitzInterp` (`Corollary \ref{cor:online conv rate}`).
+  `convRateSeq d α η n` for `lipschitzInterp` (Corollary 4.3).
 - `Papers.arxiv_2310_07039.altLipschitzCeiling_online_convergence_rate`,
   `Papers.arxiv_2310_07039.altLipschitzFloor_online_convergence_rate`: worst-case feasible
-  systems set counterparts (`autosam.tex:511-512`, `Corollary \ref{cor:online conv rate}`).
+  systems set counterparts (`autosam.tex:511-512`, Corollary 4.3).
 - `Papers.arxiv_2310_07039.narxPiLpEquiv`: canonical embedding of NARX state space into
   `PiLp p (fun _ : Fin (d_y + (d_u + 1) * s) ↦ ℝ)`.
 - `Papers.arxiv_2310_07039.cor_online_conv_rate_narx`: NARX specialization of
-  `Corollary \ref{cor:online conv rate}` under bounded control `𝒰` and `IsRegularSampling`.
+  Corollary 4.3 under bounded control `𝒰` and `IsRegularSampling`.
 
 ## Source correspondence
 
-- `\label{cor:online conv rate}` (`autosam.tex:535-555`): `online_convergence_rate`,
+- Corollary 4.3 (`autosam.tex:535-555`): `online_convergence_rate`,
   `limsup_online_convergence_rate`, `altLipschitzCeiling_online_convergence_rate`,
   `altLipschitzFloor_online_convergence_rate`, `cor_online_conv_rate_narx`.
 
@@ -66,7 +66,7 @@ None. (See `DoeblinSampling.lean` and `OnlineLearning.lean` for the Doeblin hit-
 replacing the informal strided subsequence sketch in `autosam.tex:550-552`.)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking ofSnowflaking)
@@ -136,7 +136,7 @@ theorem narxPiLpEquiv_apply (d_y d_u s : ℕ) (p : ℝ≥0∞)
     narxPiLpEquiv d_y d_u s p z k =
       match finSumFinEquiv.symm k with
       | Sum.inl i => z.1 i
-      | Sum.inr j => let q := finProdFinEquiv.symm j; z.2 q.1 q.2 := rfl
+      | Sum.inr j => let q := finProdFinEquiv.symm j; z.2 q.1 q.2 := by rfl
 
 lemma continuous_narxPiLpEquiv (d_y d_u s : ℕ) (p : ℝ≥0∞) :
     Continuous (narxPiLpEquiv d_y d_u s p) := by
@@ -167,8 +167,16 @@ private lemma measurable_narxState_of_measurable {Ω : Type*} {mΩ : MeasurableS
   induction k using Nat.strongRecOn with
   | ind k ih =>
     have hx_meas : Measurable[ℱ k] (narxState f y_init u e k) := by
+      have hstate : narxState f y_init u e k = fun ω ↦
+          (fun j : Fin d_y ↦
+              let i : ℤ := (k : ℤ) - d_y + j
+              if 0 ≤ i then narxOutput f y_init u e i.toNat ω else y_init i ω,
+            fun j : Fin (d_u + 1) ↦ u ((k : ℤ) - d_u + j) ω) :=
+        funext (narxState_def f y_init u e k)
+      rw [hstate]
       refine Measurable.prodMk ?_ ?_
       · refine @Measurable.of_eval _ _ _ (ℱ k) _ _ fun j ↦ ?_
+        dsimp only
         have hj : (j : ℕ) < d_y := j.isLt
         set i : ℤ := (k : ℤ) - d_y + j
         by_cases hi : 0 ≤ i
@@ -247,7 +255,7 @@ private lemma narx_ae_box_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Mea
 
 end Helpers
 
-/-! ### Online Convergence Rate Theorems (`Corollary \ref{cor:online conv rate}`) -/
+/-! ### Online Convergence Rate Theorems (Corollary 4.3) -/
 
 section OnlineRateTheorems
 
@@ -347,6 +355,12 @@ theorem limsup_online_convergence_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {
       ∀ (f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ),
         LipschitzOnWith Lstar (f ∘ ofSnowflaking)
           (toSnowflaking '' 𝓧_all : Set (Metric.Snowflaking _ α hα₀ hα₁)) →
+        Filter.IsBoundedUnder (· ≤ ·) atTop
+          (fun n ↦ (convRateSeq d α η n)⁻¹ * ∫ ω, |f (x (n + 1) ω) -
+            lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+              (Finset.range (n + 1)) (rangeSucc_nonempty n)
+              (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ f (x i ω) + e i ω) L
+              (toSnowflaking (x (n + 1) ω))| ∂P) ∧
         Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ * ∫ ω, |f (x (n + 1) ω) -
           lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
             (Finset.range (n + 1)) (rangeSucc_nonempty n)
@@ -362,7 +376,8 @@ theorem limsup_online_convergence_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {
     isCoboundedUnder_le_of_eventually_le atTop (x := 0) (Eventually.of_forall fun n ↦
       mul_nonneg (inv_nonneg.mpr (convRateSeq_nonneg d α η n))
         (integral_nonneg fun _ ↦ abs_nonneg _))
-  exact Filter.limsup_le_of_le hcobdd (hev.mono fun _ hn ↦ hn f hf)
+  exact ⟨⟨C, hev.mono fun _ hn ↦ hn f hf⟩,
+    Filter.limsup_le_of_le hcobdd (hev.mono fun _ hn ↦ hn f hf)⟩
 
 /-- Online convergence rate `convRateSeq d α η n` for the feasible systems set upper envelope
 `altLipschitzCeiling` under `IsBoundaryNoise` and `IsRegularSampling`. -/
@@ -505,6 +520,13 @@ theorem cor_online_conv_rate_narx {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : M
     (hreg : IsRegularSampling ℱ
       (fun k ω ↦ narxPiLpEquiv d_y d_u s p (narxState f y_init u e k ω)) P 𝓧bar) :
     ∃ C : ℝ, 0 ≤ C ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq (d_y + (d_u + 1) * s) α η n)⁻¹ *
+        ∫ ω, |f (narxState f y_init u e (n + 1) ω) -
+          lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+            (Finset.range (n + 1)) (rangeSucc_nonempty n)
+            (fun i ↦ toSnowflaking (narxPiLpEquiv d_y d_u s p (narxState f y_init u e i ω)))
+            (fun i ↦ narxOutput f y_init u e i ω) L
+            (toSnowflaking (narxPiLpEquiv d_y d_u s p (narxState f y_init u e (n + 1) ω)))| ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq (d_y + (d_u + 1) * s) α η n)⁻¹ *
         ∫ ω, |f (narxState f y_init u e (n + 1) ω) -
           lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)

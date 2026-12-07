@@ -36,14 +36,14 @@ Combines the sufficiency theorem (`Sufficiency.lean`), the Schauder–Avramescu 
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.02914».theorem2`: full necessary and sufficient oscillation criterion
-  (`k = 1`, Theorem 3.2, `\label{theorem2 for simp osc system}`).
-* `Papers.«arxiv-2303.02914».theorem2_symmetric`: symmetric `k ∈ {1, 2}` version of Theorem 3.2.
-* `Papers.«arxiv-2303.02914».example3_3_case1_oscillating`: oscillation of all bounded proper
+* `Papers.arxiv_2303_02914.theorem2`: full necessary and sufficient oscillation criterion
+  (`k = 1`, Theorem 3.2, `main.tex:420-427`).
+* `Papers.arxiv_2303_02914.theorem2_symmetric`: symmetric `k ∈ {1, 2}` version of Theorem 3.2.
+* `Papers.arxiv_2303_02914.example3_3_case1_oscillating`: oscillation of all bounded proper
   solutions for $a_1(t) = t^2$, $a_2(t) = t^4$ (Example 3.3, Case 1).
-* `Papers.«arxiv-2303.02914».example3_3_case2_oscillating`: oscillation of all bounded proper
+* `Papers.arxiv_2303_02914.example3_3_case2_oscillating`: oscillation of all bounded proper
   solutions for $a_1(t) = t^2 e^{2t}$, $a_2(t) = e^{-t}$ (Example 3.3, Case 2).
-* `Papers.«arxiv-2303.02914».bounded_properSolution_oscillating_witness`: explicit non-vacuity
+* `Papers.arxiv_2303_02914.bounded_properSolution_oscillating_witness`: explicit non-vacuity
   witness of a bounded proper oscillating solution for `(n₁, n₂) = (2, 2)` satisfying the standing
   Carathéodory and two-sided sign-power growth conditions.
 
@@ -51,12 +51,11 @@ Combines the sufficiency theorem (`Sufficiency.lean`), the Schauder–Avramescu 
 
 * B. V. K. Bharadwaj and P. K. Baruah, *Oscillation Criteria for Higher Order Coupled Systems*,
   `arXiv:2303.02914v1` (`main.tex`):
-  - Theorem 3.2 (`main.tex:420-427`, `\label{theorem2 for simp osc system}`): `theorem2`,
-    `theorem2_symmetric`.
-  - Example 3.3 (`main.tex:595-615`, `\label{example1 for simp osc system}`):
-    `example3_3_case1_oscillating`, `example3_3_case2_oscillating`.
+  - Theorem 3.2 (`main.tex:420-427`): `theorem2`, `theorem2_symmetric`.
+  - Example 3.3 (`main.tex:595-615`): `example3_3_case1_oscillating`,
+    `example3_3_case2_oscillating`.
 
-See `README.md#formalization-notes` and `Papers/arxiv-2303.02914/Counterexamples.lean`
+See `README.md#formalization-notes` and `Papers/arxiv_2303_02914/Counterexamples.lean`
 (`erratum_theorem1_odd_order_counterexample`, `erratum_theorem1_unbounded_counterexample`) for the
 sharp same-parity condition `Even (n₁ + n₂)` and explicit boundedness hypothesis required in
 Theorems 3.1 and 3.2.
@@ -113,7 +112,7 @@ private lemma isProperSolution_unswap {n₁ n₂ : ℕ} {f₁ f₂ : ℝ → ℝ
     exact ⟨τ, hτ, by simpa [abs_neg, add_comm] using hpos⟩
 
 /-- **Theorem 3.2 (`k = 1` case)** of Bharadwaj–Baruah (`arXiv:2303.02914v1`,
-`\label{theorem2 for simp osc system}`): under the two-sided sign-power bounds (3.14) with
+`main.tex:420-427`): under the two-sided sign-power bounds (3.14) with
 `1 ≤ M`, same-parity differential orders `n₁, n₂` (`1 ≤ n₁`, `1 ≤ n₂`, `Even (n₁ + n₂)`),
 superlinearity `1 < lam₁ * lam₂`, and divergence of the `n₁`-moment integral of `a₁`, every
 bounded proper solution of system (1.4) on `[T, ∞)` (`T ≥ 1`) oscillates if and only if
@@ -146,7 +145,7 @@ theorem theorem2
       (Or.inl (divergesMomentIntegral_iff.mpr hconv₂)) hprop hbdd
 
 /-- **Theorem 3.2 (`k ∈ {1, 2}` symmetric form)** of Bharadwaj–Baruah (`arXiv:2303.02914v1`,
-`\label{theorem2 for simp osc system}`): given `k ∈ {1, 2}` such that the `n_k`-moment integral
+`main.tex:420-427`): given `k ∈ {1, 2}` such that the `n_k`-moment integral
 of `a_k` diverges, every bounded proper solution of system (1.4) on `[T, ∞)` (`T ≥ 1`) oscillates
 if and only if convergence of the `n_{3-k}`-moment integral of `a_{3-k}` implies divergence of
 the corresponding nested moment integral. -/
@@ -191,7 +190,7 @@ theorem theorem2_symmetric
 
 /-! ### 2. Example 3.3: Complete Oscillation Conclusions -/
 
-/-- **Example 3.3, Case 1** (`\label{example1 for simp osc system}`, `main.tex:602-611`):
+/-- **Example 3.3, Case 1** (`main.tex:602-611`):
 for the second-order coupled system `x₁'' = t² |x₂|² sign x₂`, `x₂'' = -t⁴ |x₁|³ sign x₁`,
 every bounded proper solution on `[t₀, ∞)` (`t₀ ≥ 0`) oscillates. -/
 theorem example3_3_case1_oscillating {t₀ : ℝ} {x₁ x₂ : ℝ → ℝ} (ht₀ : 0 ≤ t₀)
@@ -211,7 +210,7 @@ theorem example3_3_case1_oscillating {t₀ : ℝ} {x₁ x₂ : ℝ → ℝ} (ht�
     example3_3_case1_satisfiesSignBounds.toLowerBound
     example3_3_case1_diverges.1 (Or.inl example3_3_case1_diverges.2) hsol hbdd
 
-/-- **Example 3.3, Case 2** (`\label{example1 for simp osc system}`, `main.tex:613`):
+/-- **Example 3.3, Case 2** (`main.tex:613`):
 for the second-order coupled system `x₁'' = t² e^{2t} |x₂|² sign x₂`,
 `x₂'' = -e^{-t} |x₁|³ sign x₁`, every bounded proper solution on `[t₀, ∞)` (`t₀ ≥ 0`)
 oscillates. -/

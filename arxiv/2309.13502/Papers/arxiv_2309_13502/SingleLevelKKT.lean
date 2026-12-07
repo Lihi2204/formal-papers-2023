@@ -17,12 +17,12 @@ public import TauCeti.Analysis.Convex.Polyhedron.Basic
 import Mathlib.Data.EReal.Operations
 
 /-!
-# KKT Single-Level Reformulation, Strong Duality, and SOS1 (`arXiv:2309.13502v1`)
+# KKT Single-Level Reformulation, Strong Duality, and SOS1 (`arXiv:2309.13502v3`)
 
 Follower primal uniqueness and strong Lagrangian duality (Remarks 2–3), equivalence between the
 optimistic bilevel program and KKT single-level reformulation `(1) ↔ (5)`, SOS1 complementarity
 `(6)`, polyhedrality of affine continuous relaxations (Remark 4), and bridge to
-`Optimization.Bilevel.ParamProgram` from Goyal and Richard (`arXiv:2309.13502v1`).
+`Optimization.Bilevel.ParamProgram` from Goyal and Richard (`arXiv:2309.13502v3`).
 
 ## Main declarations
 

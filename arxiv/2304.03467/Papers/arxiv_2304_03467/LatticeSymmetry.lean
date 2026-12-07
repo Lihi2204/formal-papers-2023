@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.GroupTheory.Coxeter.Geometric.Sign
 # Lattice Coordinates, Automorphisms, and Extended Affine Weyl Group Isomorphisms
 
 Formalization of the lattice-automorphism action on $\mathbb{Z}^{n+1}$ ($n \ge 2$) from
-Section 2.1 of Nakazono (`arXiv:2304.03467v1`), proving the fundamental relations, internal
+Section 2.1 of Nakazono (`arXiv:2304.03467v5`), proving the fundamental relations, internal
 direct- and semidirect-product decompositions, shift expressions, and full group isomorphisms from
 $W(A_{n-1}^{(1)})$, $W(A_1^{(1)})$, and $\widetilde{W}((A_{n-1} \rtimes A_1)^{(1)})$ onto the
 lattice transformation subgroups of $\mathrm{Perm}(\mathbb{Z}^{n+1})$ under standard Lean axioms
@@ -38,7 +38,7 @@ lattice transformation subgroups of $\mathrm{Perm}(\mathbb{Z}^{n+1})$ under stan
   `latticeT`, `latticeChainS`, `latticeExtHom`: lattice automorphisms, shift operators, and the
   homomorphism $\widetilde{W}((A_{n-1} \rtimes A_1)^{(1)}) \to^* \mathrm{Perm}(\mathbb{Z}^{n+1})$.
 - `erratum_rels_s_pi_n2_printed_false`, `rels_s_pi_n2_commute`: counterexample on $\mathbb{Z}^3$
-  to $(\pi^2 s_1)^2 = 1$ in `\eqref{eqn:rels_s_pi_io_n=2}` (`arXiv:2304.03467v1`, $n = 2$) and
+  to $(\pi^2 s_1)^2 = 1$ in `\eqref{eqn:rels_s_pi_io_n=2}` (`arXiv:2304.03467v5`, $n = 2$) and
   sharp commutativity repair $\pi^2 s_1 = s_1 \pi^2$.
 - `lattice_fundamental_A1A1`, `lattice_fundamental_AnA1`: complete fundamental relations.
 - `latticeSubgroupA`, `latticeSubgroupA1`, `latticeSubgroupR`, `latticeSubgroupAA1`,
@@ -607,7 +607,7 @@ theorem latticeW0_mul_latticeW1_pow_ne_one {n : ℕ} (hn : 2 ≤ n) {m : ℕ} (h
   rw [latticeW0_mul_latticeW1_eq_latticePi_sq hn, ← pow_mul]
   exact latticePi_pow_ne_one hn (by omega)
 /-- **Source erratum witness**: $(\pi^2 s_1)^2 = 1$ in `\eqref{eqn:rels_s_pi_io_n=2}`
-(`arXiv:2304.03467v1`, $n = 2$) fails on `LatticeCoord 2` since $(\pi^2 s_1)^2(0,0,0) = (2,2,0)$. -/
+(`arXiv:2304.03467v5`, $n = 2$) fails on `LatticeCoord 2` since $(\pi^2 s_1)^2(0,0,0) = (2,2,0)$. -/
 theorem erratum_rels_s_pi_n2_printed_false :
     (latticePi (le_refl 2) ^ 2 * latticeS (le_refl 2) ⟨0, by omega⟩) ^ 2 ≠ 1 := by
   intro h

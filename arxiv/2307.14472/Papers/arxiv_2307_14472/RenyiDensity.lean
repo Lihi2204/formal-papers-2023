@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 Formalizes the maximal energy density `maxEnergyDensity r`, the extreme-temperature asymptotics
 of `thermoPotential β r`, the asymptotic R\'enyi entropy density `renyiDensity`, the asymptotic
 R\'enyi divergence density `renyiDivDensity`, the `λ → 0⁺, 1, ∞` limits, and the Case-1
-correction to `Eq. (h1)` from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+correction to `Eq. (h1)` from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `maxEnergyDensity`, `neg_mul_maxEnergyDensity_le_thermoPotential`,
   `tendsto_thermoPotential_div_neg_atBot`, `tendsto_thermoPotential_atTop`: maximal energy per
@@ -56,7 +56,7 @@ correction to `Eq. (h1)` from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eqs. `(\ref{hphi})`--`(\ref{h1})` (`L232-L256`): `renyiDensity`,
     `renyiDensity_zero_eq_binEntropy`, `renyiDensity_top_of_nonneg`,
     `tendsto_renyiDensity_nhdsNE_one`, `eq_h1_paper_counterexample`.

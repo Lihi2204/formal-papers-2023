@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Support
 This module formalizes the closed Riemannian manifold extension of the Section 1 Fokker–Planck
 identifiability and unknown-viscosity gauge invariance results from Guo, Mou, Yang, and Zhou,
 "Decoding Mean Field Games from Population and Environment Observations By Gaussian Processes"
-(`arXiv:2312.06625v1`), specialized also to the smooth Riemannian two-torus `S¹ × S¹`, under
+(`arXiv:2312.06625v2`), specialized also to the smooth Riemannian two-torus `S¹ × S¹`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2312.06625v1`, Fokker–Planck identifiability and viscosity gauge invariance):
+* Section 1 (`arXiv:2312.06625v2`, Fokker–Planck identifiability and viscosity gauge invariance):
   manifold generalizations and `S¹ × S¹` specialization.
 
 ## Formalization Notes

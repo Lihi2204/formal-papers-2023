@@ -1,5 +1,7 @@
 # Further Norm and Numerical Radius Inequalities for Sum of Hilbert Space Operators (`arXiv:2301.10029`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sections 2 and 3 of Davood Afraz, Ramatollah Lashkaripour, and Mojtaba Bakherad, *"Further norm and numerical radius inequalities for sum of Hilbert space operators"* (`arXiv:2301.10029v2`, submitted 2023-01-24, revised 2023-10-09).
 
 ## Formalization Notes

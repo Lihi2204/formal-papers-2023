@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tan Van Vu, Tomotaka Kuwahara, Keiji Saito,
    "Optimal light cone for macroscopic particle transport in long-range systems: A quantum speed
-   limit approach", arXiv:2307.01059 (v1), https://arxiv.org/abs/2307.01059, DOI:
+   limit approach", arXiv:2307.01059 (v2), https://arxiv.org/abs/2307.01059, DOI:
    https://doi.org/10.22331/q-2024-09-25-1483. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ Formalization of the block-gap Duhamel/Zeno perturbation lemma, Lemmas 2 and 4
 Theorem 1 Remark (iii) optimal $O(L)$ transport protocol, and Theorem 3 (`thm:inf.speed`)
 establishing constant-time ($\tau < \pi / J$) supersonic bosonic transport under
 interaction-induced tunneling from `main.tex`
-(`arXiv:2307.01059v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2307.01059v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -50,7 +50,7 @@ interaction-induced tunneling from `main.tex`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2307.01059v1`), Theorem 1
+Corresponds to `main.tex` (`arXiv:2307.01059v2`), Theorem 1
 Remark (iii), Theorem 3 (`\label{thm:inf.speed}`, Eq. `\label{eq:tunneling.Hamiltonian.BH}`),
 Lemma 2, and Lemma 4.
 

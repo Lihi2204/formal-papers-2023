@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Finset.Card
 
 This module formalizes the analysis of Algorithm 1 in the orthogonal design special case and under
 `RIPSetting` (`Sections/intuition.tex` and `Appendix/appendix.tex` Section D.2) of Scott Pesme and
-Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v1`).
+Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`ar
 
 ## Formalization Notes
 
-In `Sections/intuition.tex` (`app:cor:RIP`, `arXiv:2304.00488v1`), the coordinate interval for
+In `Sections/intuition.tex` (`app:cor:RIP`, `arXiv:2304.00488v2`), the coordinate interval for
 `β₁[1]` is printed as `[β⋆₁ - ε ‖β⋆‖, β⋆₂ + ε ‖β⋆‖]`, which has `β⋆₂` instead of `β⋆₁` at the
 upper endpoint and is empty whenever `β⋆₂ + ε ‖β⋆‖ < β⋆₁ - ε ‖β⋆‖`
 (`erratum_rip_interval_empty_counterexample`). Moreover, the proof in `Appendix/appendix.tex`
@@ -917,7 +917,7 @@ def ripCounterexampleSetting : RIPSetting where
     have hsq_lt : Real.sqrt 101 < 11 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
     rw [hnorm, hgap_eq]; linarith
 
-/-- Counterexample for `Sections/intuition.tex` (`app:cor:RIP`, `arXiv:2304.00488v1`): on the
+/-- Counterexample for `Sections/intuition.tex` (`app:cor:RIP`, `arXiv:2304.00488v2`): on the
 concrete `n = d = r = 2` `RIPSetting` instance `ripCounterexampleSetting` with `β⋆ = (10, 1)`
 and `tε = 0.005`, every active entry is positive, yet `β⋆₁ + ε ‖β⋆‖ < β⋆₀ - ε ‖β⋆‖`.
 Consequently, the printed interval `[β⋆₀ - ε ‖β⋆‖, β⋆₁ + ε ‖β⋆‖]` for `β₁[0]` is empty and

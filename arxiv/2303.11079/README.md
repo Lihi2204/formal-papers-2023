@@ -1,5 +1,7 @@
 # Differentially Private Algorithms for Synthetic Power System Datasets (`arXiv:2303.11079v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, sensitivity bounds, post-processing
 optimization formulations, and differential privacy guarantees of Dvorkin and Botterud
 (`arXiv:2303.11079v1`).

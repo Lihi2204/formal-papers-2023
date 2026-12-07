@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the main proof of Lemma 2 (`lem:lowerbound`) from Section 5.1 and Appendix
 C (`eqn:042902`, `eqn:042906`–`eqn:043004`) of Jiashuo Jiang's *"Constant Approximation for Network
-Revenue Management with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v1`).
+Revenue Management with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v3`).
 
 In contrast to the basis-function DP proof in `Papers/arxiv_2305_05829/BidPricePolicy.lean`, this
 module decomposes the path reward `V^π(I)` into excess reward above bid thresholds (`termIReward`)

@@ -1,10 +1,12 @@
-# A Method for Solving quadratic Equations in Real Quaternion Algebra (`arXiv:2304.08930v2`)
+# A Method for Solving quadratic Equations in Real Quaternion Algebra (`arXiv:2304.08930v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, algorithms, and worked examples from Geanina Zaharia and Diana-Rodica Munteanu, *A Method for Solving quadratic Equations in Real Quaternion Algebra by using Scilab software*.
 
 ## Formalization Notes
 
-All references below are to the compiled TeX source `main.tex` (`arXiv:2304.08930v2`, updated 2023-07-17). All counterexamples below are formalized on the genuine quaternion algebra carriers `ℍ[ℝ]` and `ℍ[ℝ, α, β]` (`α < 0`, `β < 0`) satisfying the standing hypotheses of the paper.
+All references below are to the compiled TeX source `main.tex` (`arXiv:2304.08930v3`, updated 2023-07-17). All counterexamples below are formalized on the genuine quaternion algebra carriers `ℍ[ℝ]` and `ℍ[ℝ, α, β]` (`α < 0`, `β < 0`) satisfying the standing hypotheses of the paper.
 
 ### 1. Proposition 4.1 Coordinate Signs, Denominator `m`, and `b ∉ ℝ` Domain (Section 4, lines 351–430)
 
@@ -65,7 +67,7 @@ Across Examples 5.4–5.11, the numerical `x₁, x₂` outputs print a discrepan
 - **Title**: *A Method for Solving quadratic Equations in Real Quaternion Algebra by using Scilab software*
 - **Authors**: Geanina Zaharia, Diana-Rodica Munteanu
 - **Copyright**: Copyright © 2023 Geanina Zaharia and Diana-Rodica Munteanu (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2304.08930](https://arxiv.org/abs/2304.08930) (`arXiv:2304.08930v2`, submitted 2023-04-18, updated 2023-07-17)
+- **Source**: [https://arxiv.org/abs/2304.08930](https://arxiv.org/abs/2304.08930) (`arXiv:2304.08930v3`, submitted 2023-04-18, updated 2023-07-17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   - License URL: https://creativecommons.org/licenses/by/4.0/
   - Legal Code: https://creativecommons.org/licenses/by/4.0/legalcode

@@ -205,41 +205,23 @@ theorem exists_nonsym_paper_gradSsnObj :
   have hw₂1 : w₂ 1 = 1 := by simp [w₂, D]
   let P : Matrix (Fin 2) (Fin 2) ℝ := proxPsi w₁ M
   have hP10 : P 1 0 = 7 / 2 := by
-    simp only [P, proxPsi_apply, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte,
-      projBlockLinf_apply, offDiagStackCLM_apply, projLinfBall_coord, offDiagColCLM_apply,
-      hM10, hw₁0]
-    norm_num
+    simp [P, proxPsi_apply, projLinfBall_coord, hM10, hw₁0]; norm_num
   have hP01 : P 0 1 = 3 := by
-    simp only [P, proxPsi_apply, show (0 : Fin 2) ≠ 1 by decide, ↓reduceIte,
-      projBlockLinf_apply, offDiagStackCLM_apply, projLinfBall_coord, offDiagColCLM_apply,
-      hM01, hw₁1]
-    norm_num
-  have hcol0 : ‖offDiagColCLM 0 P‖ = 7 / 2 := by
-    refine (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp ?_
-    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
-    simp [hP10]
-  have hcol1 : ‖offDiagColCLM 1 P‖ = 3 := by
-    refine (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp ?_
-    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
-    simp [hP01]
+    simp [P, proxPsi_apply, projLinfBall_coord, hM01, hw₁1]; norm_num
+  have hcol0 : ‖offDiagColCLM 0 P‖ = 7 / 2 := (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp <| by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; simp [hP10]
+  have hcol1 : ‖offDiagColCLM 1 P‖ = 3 := (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp <| by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]; simp [hP01]
   have hR10 : proxHubGroup w₁ w₂ M 1 0 = 3 := by
-    rw [proxHubGroup_apply, proxPhi_apply,
-      ite_eq_right_iff.mpr (fun h ↦ absurd h (by decide : (1 : Fin 2) ≠ 0)),
-      projBlockL2_apply_ite, offDiagStackCLM_apply, hcol0, hw₂0]
-    have hlt : (1 / 2 : ℝ) < 7 / 2 := by norm_num
-    rw [ite_eq_left_iff.mpr (fun h ↦ absurd hlt h)]
+    rw [proxHubGroup_apply, proxPhi_apply, ite_eq_right (by decide), projBlockL2_apply_ite,
+      offDiagStackCLM_apply, hcol0, hw₂0, ite_eq_left (by norm_num)]
     simp only [P, PiLp.smul_apply, smul_eq_mul, offDiagColCLM_apply,
-      show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte] at hP10 ⊢
-    rw [hP10]; norm_num
+      show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte] at hP10 ⊢; rw [hP10]; norm_num
   have hR01 : proxHubGroup w₁ w₂ M 0 1 = 2 := by
-    rw [proxHubGroup_apply, proxPhi_apply,
-      ite_eq_right_iff.mpr (fun h ↦ absurd h (by decide : (0 : Fin 2) ≠ 1)),
-      projBlockL2_apply_ite, offDiagStackCLM_apply, hcol1, hw₂1]
-    have hlt : (1 : ℝ) < 3 := by norm_num
-    rw [ite_eq_left_iff.mpr (fun h ↦ absurd hlt h)]
+    rw [proxHubGroup_apply, proxPhi_apply, ite_eq_right (by decide), projBlockL2_apply_ite,
+      offDiagStackCLM_apply, hcol1, hw₂1, ite_eq_left (by norm_num)]
     simp only [P, PiLp.smul_apply, smul_eq_mul, offDiagColCLM_apply,
-      show (0 : Fin 2) ≠ 1 by decide, ↓reduceIte] at hP01 ⊢
-    rw [hP01]; norm_num
+      show (0 : Fin 2) ≠ 1 by decide, ↓reduceIte] at hP01 ⊢; rw [hP01]; norm_num
   intro hsym
   have heq := congrFun (congrFun hsym 0) 1
   simp only [Matrix.transpose_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at heq
@@ -368,7 +350,7 @@ theorem exists_nonsym_paper_ssnHessian :
       (ContinuousLinearMap.id ℝ _ -
         (1 / ‖offDiagColCLM 0 P‖ ^ 2) • rankOneCLM (offDiagColCLM 0 P) (offDiagColCLM 0 P)) := by
     have hm := hΔc 0
-    rw [offDiagStackCLM_apply] at hm
+    rw [offDiagStackCLM_apply, ite_eq_right (by change ¬ w₂ 0 ≤ 0; rw [hw₂0]; norm_num)] at hm
     change Δc 0 ∈ projClosedBallJacobian (w₂ 0) (offDiagColCLM 0 P) at hm
     rw [projClosedBallJacobian_eq, hcol0, hw₂0] at hm
     simp only [show ¬ ((1 : ℝ) < 1 / 2) by norm_num, show (1 : ℝ) ≠ 1 / 2 by norm_num, ↓reduceIte,
@@ -376,7 +358,7 @@ theorem exists_nonsym_paper_ssnHessian :
     rw [hcol0, hw₂0]; exact hm
   have hΔ1 : Δc 1 = ContinuousLinearMap.id ℝ _ := by
     have hm := hΔc 1
-    rw [offDiagStackCLM_apply] at hm
+    rw [offDiagStackCLM_apply, ite_eq_right (by change ¬ w₂ 1 ≤ 0; rw [hw₂1]; norm_num)] at hm
     change Δc 1 ∈ projClosedBallJacobian (w₂ 1) (offDiagColCLM 1 P) at hm
     rw [projClosedBallJacobian_eq, hcol1, hw₂1] at hm
     simp only [show (1 / 2 : ℝ) < 1 by norm_num, ↓reduceIte, mem_singleton_iff] at hm
@@ -569,8 +551,8 @@ theorem hasLipschitzGrad_ssnSubproblemObj {S : SymMatrix p} {D : Finset (Fin p)}
   exact ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans (by linarith)
 
 theorem ssnSurrogateJac_symm_posDef_on_ball {S : SymMatrix p} {D : Finset (Fin p)}
-    {lam₁ lam₂ lam₃ lam₄ lam₅ σ R : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 < lam₃)
-    (h₄ : 0 ≤ lam₄) (h₅ : 0 < lam₅) (hσ : 0 < σ) (hR : 0 ≤ R)
+    {lam₁ lam₂ lam₃ lam₄ lam₅ σ R : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃)
+    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (hσ : 0 < σ) (hR : 0 ≤ R)
     {ΘBar ZBar : SymMatrix p} {VBar : Matrix (Fin p) (Fin p) ℝ}
     {Y : SymMatrix p} (hY : ‖Y‖ ≤ R) {W : SymMatrix p →L[ℝ] SymMatrix p}
     (hW : W ∈ ssnSurrogateJac S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y) :
@@ -583,7 +565,7 @@ theorem ssnSurrogateJac_symm_posDef_on_ball {S : SymMatrix p} {D : Finset (Fin p
   have hw₁ : ∀ j : Fin p, 0 ≤ (σ • hubWeight1 D lam₂ lam₄) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight1_apply]
     split_ifs <;> positivity
-  have hw₂ : ∀ j : Fin p, 0 < (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
+  have hw₂ : ∀ j : Fin p, 0 ≤ (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight2_apply]
     split_ifs <;> positivity
   let R' : ℝ := σ * (‖S‖ + R) + ‖ΘBar‖
@@ -962,10 +944,9 @@ theorem existsUnique_isMinOn_ssnSubproblemObj {S : SymMatrix p} {D : Finset (Fin
     ∃! YBar : SymMatrix p,
       IsMinOn (ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar) Set.univ YBar := by
   let Φ := ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar
-  have hsmooth := hasLipschitzGrad_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ
-    ΘBar ZBar VBar
-  have hcoerc := tendsto_ssnSubproblemObj_atTop (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ
-    ΘBar ZBar VBar
+  have hsmooth := hasLipschitzGrad_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ ΘBar
+    ZBar VBar
+  have hcoerc := tendsto_ssnSubproblemObj_atTop (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ ΘBar ZBar VBar
   have hev := (hcoerc.eventually (eventually_ge_atTop (Φ 0)))
   obtain ⟨K, hK_comp, hK_ge⟩ := Filter.mem_cocompact.mp hev
   obtain ⟨R₀, hR₀⟩ := isBounded_iff_forall_norm_le.mp hK_comp.isBounded
@@ -984,11 +965,8 @@ theorem existsUnique_isMinOn_ssnSubproblemObj {S : SymMatrix p} {D : Finset (Fin
   let R' : ℝ := max ‖Y'‖ ‖YBar‖
   have hsc := strongConvexOn_closedBall_ssnSubproblemObj (S := S) (D := D) (R := R')
     h₁ h₂ h₃ h₄ h₅ hσ (le_trans (norm_nonneg Y') (le_max_left ‖Y'‖ ‖YBar‖)) ΘBar ZBar VBar
-  have hY'_mem : Y' ∈ Metric.closedBall (0 : SymMatrix p) R' :=
-    mem_closedBall_zero.mpr (le_max_left ‖Y'‖ ‖YBar‖)
-  have hYBar_mem' : YBar ∈ Metric.closedBall (0 : SymMatrix p) R' :=
-    mem_closedBall_zero.mpr (le_max_right ‖Y'‖ ‖YBar‖)
-  have hmid := hsc.2 hY'_mem hYBar_mem' (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hmid := hsc.2 (mem_closedBall_zero.mpr (le_max_left ‖Y'‖ ‖YBar‖))
+    (mem_closedBall_zero.mpr (le_max_right ‖Y'‖ ‖YBar‖)) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
   have hle1 : Φ YBar ≤ Φ ((1 / 2 : ℝ) • Y' + (1 / 2 : ℝ) • YBar) := hmin_univ (mem_univ _)
   have heq_val : Φ Y' = Φ YBar := le_antisymm (hY'_min (mem_univ _)) (hmin_univ (mem_univ _))
@@ -1000,15 +978,15 @@ theorem existsUnique_isMinOn_ssnSubproblemObj {S : SymMatrix p} {D : Finset (Fin
 /-! ### Strong Semismoothness of `∇Φ` with Respect to `V` -/
 
 theorem isStronglySemismoothWrtAt_gradSsnObj {S : SymMatrix p} {D : Finset (Fin p)}
-    {lam₁ lam₂ lam₃ lam₄ lam₅ σ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 < lam₃)
-    (h₄ : 0 ≤ lam₄) (h₅ : 0 < lam₅) (hσ : 0 < σ)
+    {lam₁ lam₂ lam₃ lam₄ lam₅ σ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃)
+    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (hσ : 0 < σ)
     (ΘBar ZBar : SymMatrix p) (VBar : Matrix (Fin p) (Fin p) ℝ) (Y : SymMatrix p) :
     IsStronglySemismoothWrtAt
       (gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar)
       (ssnSurrogateJac S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar) Y := by
   have hw₁ : ∀ j : Fin p, 0 ≤ (σ • hubWeight1 D lam₂ lam₄) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight1_apply]; split_ifs <;> positivity
-  have hw₂ : ∀ j : Fin p, 0 < (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
+  have hw₂ : ∀ j : Fin p, 0 ≤ (σ • hubWeight2 D lam₃ lam₅) j := fun j ↦ by
     simp only [Pi.smul_apply, smul_eq_mul, hubWeight2_apply]; split_ifs <;> positivity
   let idS : SymMatrix p →L[ℝ] SymMatrix p := ContinuousLinearMap.id ℝ (SymMatrix p)
   have h1 := (isStronglySemismoothWrtAt_phiPlus hσ (((-σ) • idS) Y + (-(σ • S) + ΘBar))).comp_affine
@@ -1104,7 +1082,7 @@ minimizer `YBar` of `ssnSubproblemObj`, eventually accepts unit steps `α_j = 1`
 Q-superlinear convergence rate `‖Y (j + 1) - YBar‖ = O(‖Y j - YBar‖ ^ (1 + β))`. -/
 theorem ssn_convergence {S : SymMatrix p} {D : Finset (Fin p)}
     {lam₁ lam₂ lam₃ lam₄ lam₅ σ η β μ δ : ℝ}
-    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 < lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 < lam₅) (hσ : 0 < σ)
+    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (hσ : 0 < σ)
     (hη0 : 0 < η) (hη1 : η < 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1)
     (hμ0 : 0 < μ) (hμ12 : μ < 1 / 2) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     {ΘBar ZBar : SymMatrix p} {VBar : Matrix (Fin p) (Fin p) ℝ}
@@ -1119,13 +1097,11 @@ theorem ssn_convergence {S : SymMatrix p} {D : Finset (Fin p)}
       ∃ C > 0, ∀ᶠ j in atTop, ‖Y (j + 1) - YBar‖ ≤ C * ‖Y j - YBar‖ ^ (1 + β) := by
   let Φ := ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar
   let g := gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar
-  let V := ssnSurrogateJac S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar
-  have hsmooth := hasLipschitzGrad_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃.le h₄ h₅.le hσ
-    ΘBar ZBar VBar
-  have hcoerc := tendsto_ssnSubproblemObj_atTop (S := S) (D := D) h₁ h₂ h₃.le h₄ h₅.le hσ
-    ΘBar ZBar VBar
+  have hsmooth := hasLipschitzGrad_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ ΘBar
+    ZBar VBar
+  have hcoerc := tendsto_ssnSubproblemObj_atTop (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ ΘBar ZBar VBar
   obtain ⟨YBar, hmin, huniq⟩ := existsUnique_isMinOn_ssnSubproblemObj (S := S) (D := D)
-    h₁ h₂ h₃.le h₄ h₅.le hσ ΘBar ZBar VBar
+    h₁ h₂ h₃ h₄ h₅ hσ ΘBar ZBar VBar
   have hgBar : g YBar = 0 := hsmooth.grad_eq_zero_of_isMin hmin
   have hev := hcoerc.eventually (eventually_gt_atTop (Φ (Y 0)))
   obtain ⟨K, hK_comp, hK_gt⟩ := Filter.mem_cocompact.mp hev
@@ -1134,12 +1110,11 @@ theorem ssn_convergence {S : SymMatrix p} {D : Finset (Fin p)}
   have hR : 0 ≤ R := le_max_left 0 R₀
   have hsub : {y : SymMatrix p | Φ y ≤ Φ (Y 0)} ⊆ Metric.closedBall (0 : SymMatrix p) R := by
     intro y hy
-    have hyK : y ∈ K := by
-      by_contra hnot; exact not_lt_of_ge hy (hK_gt hnot)
+    have hyK : y ∈ K := by by_contra hnot; exact not_lt_of_ge hy (hK_gt hnot)
     exact mem_closedBall_zero.mpr ((hR₀ y hyK).trans (le_max_right 0 R₀))
   let m : ℝ := ssnBallModulus S ΘBar σ R
   have hm : 0 < m := ssnBallModulus_pos S ΘBar hσ
-  have hconv := strongConvexOn_closedBall_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃.le h₄ h₅.le hσ
+  have hconv := strongConvexOn_closedBall_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ
     hR ΘBar ZBar VBar
   have hinv := armijo_sublevel_invariant hsmooth hsub hδ0 hδ1 hμ0 (by linarith) hm
     (fun j hj ↦ by
@@ -1169,7 +1144,7 @@ starting from any initial point `Y₀`, obtained by exact linear solves of the s
 definite Newton systems `W j (H j) = -∇Φ(Y j)`. -/
 theorem exists_isSsnSeq {S : SymMatrix p} {D : Finset (Fin p)}
     {lam₁ lam₂ lam₃ lam₄ lam₅ σ η β μ δ : ℝ}
-    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 < lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 < lam₅) (hσ : 0 < σ)
+    (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃) (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (hσ : 0 < σ)
     (hη0 : 0 < η)
     (ΘBar ZBar : SymMatrix p) (VBar : Matrix (Fin p) (Fin p) ℝ) (Y₀ : SymMatrix p) :
     ∃ (Y H : ℕ → SymMatrix p) (W : ℕ → SymMatrix p →L[ℝ] SymMatrix p),
@@ -1182,27 +1157,57 @@ theorem exists_isSsnSeq {S : SymMatrix p} {D : Finset (Fin p)}
       ΘBar ZBar VBar X).2.1.nonempty
   let pickW (X : SymMatrix p) : SymMatrix p →L[ℝ] SymMatrix p := (hVne X).choose
   have hpickW (X : SymMatrix p) : pickW X ∈ V X := (hVne X).choose_spec
-  have hpickW_coerc (X : SymMatrix p) :
-      0 < ssnBallModulus S ΘBar σ ‖X‖ ∧
-        ∀ v, ssnBallModulus S ΘBar σ ‖X‖ * ‖v‖ ^ 2 ≤ ⟪pickW X v, v⟫_ℝ := by
-    have h := ssnSurrogateJac_symm_posDef_on_ball h₁ h₂ h₃ h₄ h₅ hσ (norm_nonneg X) le_rfl
+  have hpickW_coerc (X : SymMatrix p) : 0 < ssnBallModulus S ΘBar σ ‖X‖ ∧
+      ∀ v, ssnBallModulus S ΘBar σ ‖X‖ * ‖v‖ ^ 2 ≤ ⟪pickW X v, v⟫_ℝ :=
+    let h := ssnSurrogateJac_symm_posDef_on_ball h₁ h₂ h₃ h₄ h₅ hσ (norm_nonneg X) le_rfl
       (hpickW X)
-    exact ⟨h.1, fun v ↦ (h.2.2.1 v).1⟩
+    ⟨h.1, fun v ↦ (h.2.2.1 v).1⟩
   let pickH (X : SymMatrix p) : SymMatrix p :=
     -(Optimization.posDefEquiv (pickW X) (hpickW_coerc X).1 (hpickW_coerc X).2).symm (g X)
   have hpickH_eq (X : SymMatrix p) : pickW X (pickH X) + g X = 0 := by
-    have heq : pickW X ((Optimization.posDefEquiv (pickW X) (hpickW_coerc X).1
-        (hpickW_coerc X).2).symm (g X)) = g X := by
-      rw [← Optimization.posDefEquiv_apply (pickW X) (hpickW_coerc X).1 (hpickW_coerc X).2]
-      exact ContinuousLinearEquiv.apply_symm_apply _ _
-    simp only [pickH, map_neg, heq, neg_add_cancel]
+    simp only [pickH, map_neg, ← Optimization.posDefEquiv_apply (pickW X) (hpickW_coerc X).1
+      (hpickW_coerc X).2, ContinuousLinearEquiv.apply_symm_apply, neg_add_cancel]
   let Y : ℕ → SymMatrix p :=
     Nat.rec Y₀ fun _ Yj ↦ Yj + δ ^ (Optimization.armijoExp Φ g δ μ Yj (pickH Yj)) • pickH Yj
-  refine ⟨Y, fun j ↦ pickH (Y j), fun j ↦ pickW (Y j), rfl, fun j ↦ ?_⟩
-  refine ⟨hpickW (Y j), ?_, ?_, rfl⟩
-  · rw [hpickH_eq (Y j), norm_zero]
-    exact le_min hη0.le (Real.rpow_nonneg (norm_nonneg _) _)
+  refine ⟨Y, fun j ↦ pickH (Y j), fun j ↦ pickW (Y j), rfl, fun j ↦ ⟨hpickW (Y j), ?_, ?_, rfl⟩⟩
+  · rw [hpickH_eq (Y j), norm_zero]; exact le_min hη0.le (Real.rpow_nonneg (norm_nonneg _) _)
   · rw [hpickH_eq (Y j), inner_zero_left]
+
+private lemma ssnSubproblemObj_add_inner_grad_le {S : SymMatrix p} {D : Finset (Fin p)}
+    {lam₁ lam₂ lam₃ lam₄ lam₅ σ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) (h₃ : 0 ≤ lam₃)
+    (h₄ : 0 ≤ lam₄) (h₅ : 0 ≤ lam₅) (hσ : 0 < σ) (ΘBar ZBar : SymMatrix p)
+    (VBar : Matrix (Fin p) (Fin p) ℝ) (x : SymMatrix p) :
+    ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar 0 +
+      ⟪gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar 0, x⟫_ℝ ≤
+      ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar x := by
+  let Φ := ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar
+  let g0 := gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar 0
+  have hsc := strongConvexOn_closedBall_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ
+    (norm_nonneg x) ΘBar ZBar VBar
+  have hd0 : HasFDerivAt Φ ((InnerProductSpace.toDual ℝ (SymMatrix p)) g0)
+      ((0 : SymMatrix p) + (0 : ℝ) • x) := by
+    simpa only [zero_smul, add_zero] using hasGradientAt_iff_hasFDerivAt.mp
+      (hasGradientAt_ssnSubproblemObj (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ ΘBar ZBar VBar 0)
+  have hline : HasDerivAt (fun t : ℝ ↦ (0 : SymMatrix p) + t • x) x 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const x).const_add (0 : SymMatrix p)
+  have hderiv : HasDerivAt (fun t : ℝ ↦ Φ (t • x)) ⟪g0, x⟫_ℝ 0 := by
+    simpa [Function.comp_def, innerSL_apply_apply, InnerProductSpace.toDual_apply_apply] using
+      hd0.comp_hasDerivAt (0 : ℝ) hline
+  have htend : Tendsto (fun t : ℝ ↦ t⁻¹ * (Φ (t • x) - Φ 0)) (𝓝[>] 0) (𝓝 ⟪g0, x⟫_ℝ) :=
+    ((hasDerivAt_iff_tendsto_slope_zero.mp hderiv).mono_left
+      (nhdsWithin_mono 0 fun t ht ↦ ne_of_gt (Set.mem_Ioi.mp ht))).congr fun _ ↦ by simp
+  have hev : ∀ᶠ t : ℝ in 𝓝[>] 0, t⁻¹ * (Φ (t • x) - Φ 0) ≤ Φ x - Φ 0 := by
+    refine Filter.eventually_of_mem (Ioo_mem_nhdsGT zero_lt_one) fun t ht ↦ ?_
+    have hconv := hsc.2 (Metric.mem_closedBall_self (norm_nonneg x))
+      (mem_closedBall_zero.mpr le_rfl) (by linarith [ht.2] : 0 ≤ 1 - t) ht.1.le (by ring)
+    simp only [smul_zero, zero_add, smul_eq_mul] at hconv
+    have hnn : 0 ≤ (1 - t) * t * (ssnBallModulus S ΘBar σ ‖x‖ / 2 * ‖0 - x‖ ^ 2) :=
+      mul_nonneg (mul_nonneg (by linarith [ht.2]) ht.1.le)
+        (mul_nonneg (div_nonneg (ssnBallModulus_pos S ΘBar hσ).le (by norm_num)) (sq_nonneg _))
+    have hm := mul_le_mul_of_nonneg_left (by linarith : Φ (t • x) - Φ 0 ≤ t * (Φ x - Φ 0))
+      (inv_pos.mpr ht.1).le
+    rwa [← mul_assoc, inv_mul_cancel₀ ht.1.ne', one_mul] at hm
+  linarith [le_of_tendsto htend hev]
 
 /-- **Joint `p = 2` Non-Vacuity Witness:**
 on the concrete `2 × 2` discriminated hub graphical lasso instance `S = I₂`, `D = {0}`,
@@ -1212,14 +1217,9 @@ standing assumptions hold simultaneously: `HasDualSlaterCQ`, explicit KKT soluti
 `∇Φ(0) = 0`, and a non-stationary Algorithm 3 sequence (`Y 0 = I₂ ≠ 0`) converging globally and
 Q-superlinearly to `0`. -/
 theorem exists_dhgl_fin2_nonvacuity_witness :
-    let S : SymMatrix 2 := symOne 2
-    let D : Finset (Fin 2) := {0}
-    let lam₁ : ℝ := 1
-    let lam₂ : ℝ := 1
-    let lam₃ : ℝ := 1
-    let lam₄ : ℝ := 1 / 2
-    let lam₅ : ℝ := 1 / 2
-    let σ : ℝ := 1
+    let S : SymMatrix 2 := symOne 2; let D : Finset (Fin 2) := {0}
+    let lam₁ : ℝ := 1; let lam₂ : ℝ := 1; let lam₃ : ℝ := 1
+    let lam₄ : ℝ := 1 / 2; let lam₅ : ℝ := 1 / 2; let σ : ℝ := 1
     HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅ ∧
       IsDhglKKT S D lam₁ lam₂ lam₃ lam₄ lam₅ (symOne 2) (symOne 2) 0 0 (symOne 2) ∧
       IsMinOn (ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ (symOne 2) (symOne 2) 0)
@@ -1236,139 +1236,263 @@ theorem exists_dhgl_fin2_nonvacuity_witness :
         (fun j ↦ ‖Y (j + 1) - 0‖) =O[atTop] (fun j ↦ ‖Y j - 0‖ ^ (1 + (1 : ℝ))) := by
   intro S D lam₁ lam₂ lam₃ lam₄ lam₅ σ
   have hslater : HasDualSlaterCQ S D lam₁ lam₂ lam₃ lam₄ lam₅ :=
-    hasDualSlaterCQ_of_posSemidef_pos_diag (S := S) (D := D)
-      (by simpa [S] using Matrix.PosDef.one.posSemidef)
-      (fun i ↦ by simp [S]) (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₄])
-      (by norm_num [lam₂, lam₃]) (by norm_num [lam₄, lam₅])
+    hasDualSlaterCQ_of_posSemidef_pos_diag (S := S) (D := D) (by simpa [S] using
+      Matrix.PosDef.one.posSemidef) (fun i ↦ by simp [S]) (by norm_num [lam₁]) (by norm_num [lam₂])
+      (by norm_num [lam₄]) (by norm_num [lam₂, lam₃]) (by norm_num [lam₄, lam₅])
   have hkkt : IsDhglKKT S D lam₁ lam₂ lam₃ lam₄ lam₅ (symOne 2) (symOne 2) 0 0 (symOne 2) := by
     rw [isDhglKKT_iff]
     refine ⟨by simp, by simp [S], by simp, ?_, ?_, by simpa using Matrix.PosDef.one.posSemidef,
       by simpa using Matrix.PosDef.one.posSemidef⟩
-    · rw [TauCeti.mem_subdifferential_coe_iff]
-      intro Z'
+    · rw [TauCeti.mem_subdifferential_coe_iff]; intro Z'
       have hoff : offDiagMatrix ((symOne 2 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [glPenalty_def, hoff, Matrix.entryL1Norm_zero, mul_zero, innerₗ_apply_apply,
-        inner_zero_right, add_zero]
-      exact glPenalty_nonneg (by norm_num [lam₁]) Z'
-    · rw [map_zero, TauCeti.mem_subdifferential_coe_iff]
-      intro V'
+        inner_zero_right, add_zero]; exact glPenalty_nonneg (by norm_num [lam₁]) Z'
+    · rw [map_zero, TauCeti.mem_subdifferential_coe_iff]; intro V'
       rw [hubGroupPenalty_zero, innerₗ_apply_apply, inner_zero_right, add_zero]
       exact hubGroupPenalty_nonneg (by norm_num [lam₂]) (by norm_num [lam₃])
         (by norm_num [lam₄]) (by norm_num [lam₅]) V'
-  have hphi0 : phiPlus (p := 2) 1 0 = symOne 2 := by
-    apply Subtype.ext
-    have h0 : ((0 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) =
-        1 * Matrix.diagonal 0 * (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ := by simp
-    rw [coe_phiPlus_of_orth_eigendecomp (P := 1) (d := 0) (by simp) h0, coe_symOne]
-    ext i j
-    simp only [one_mul, Matrix.transpose_one, mul_one, Matrix.diagonal_apply, Matrix.one_apply,
-      phiPlusVec_apply, Pi.zero_apply, phiPlusScalar_def]
-    by_cases hij : i = j
-    · simp only [hij, ↓reduceIte, zero_add, zero_pow two_ne_zero,
-        show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
-      norm_num
-    · simp [hij]
-  have hproxQ : proxGlPenalty (p := 2) (1 * 1) (symOne 2) = symOne 2 := by
-    apply Subtype.ext; rw [coe_proxGlPenalty]
-    ext i j
-    simp only [Matrix.sub_apply, offDiagStackAdjCLM_apply, projBlockLinf_apply,
-      offDiagStackCLM_apply, coe_symOne]
-    by_cases hij : i = j
-    · simp [hij]
-    · simp only [hij, ↓reduceIte, projLinfBall_coord]
-      simp [hij]
+  have hphi0 : phiPlus (p := 2) 1 0 = symOne 2 := Subtype.ext <| by
+    rw [coe_phiPlus_of_orth_eigendecomp (P := 1) (d := 0) (by simp) (by simp), coe_symOne]
+    ext i j; by_cases hij : i = j <;> simp [hij, Matrix.one_apply, phiPlusScalar_def,
+      show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  have hproxQ : proxGlPenalty (p := 2) (1 * 1) (symOne 2) = symOne 2 := Subtype.ext <| by
+    rw [coe_proxGlPenalty]; ext i j; by_cases hij : i = j <;> simp [hij, projLinfBall_coord]
   have hproxR : proxHubGroup (p := 2) ((1 : ℝ) • hubWeight1 D lam₂ lam₄)
       ((1 : ℝ) • hubWeight2 D lam₃ lam₅) 0 = 0 := by
     have hpsi0 : proxPsi ((1 : ℝ) • hubWeight1 D lam₂ lam₄) (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
-      ext i j; simp only [proxPsi_apply, Matrix.zero_apply, projBlockLinf_apply,
-        offDiagStackCLM_apply]
-      by_cases hij : i = j
-      · simp [hij]
-      · simp only [hij, ↓reduceIte, projLinfBall_coord, map_zero, PiLp.zero_apply]
-        fin_cases j <;> simp [D, lam₂, lam₄]
-    rw [proxHubGroup_apply, hpsi0]
-    ext i j; simp only [proxPhi_apply, Matrix.zero_apply, projBlockL2_apply_ite, map_zero]
-    by_cases hij : i = j
-    · simp [hij]
-    · simp only [hij, ↓reduceIte]
-      simp
+      ext i j; simp only [one_smul, proxPsi_apply, Matrix.zero_apply, map_zero, projBlockLinf_apply,
+        hubWeight1_apply, PiLp.zero_apply, zero_sub, neg_eq_zero, ite_eq_left_iff]
+      intro _; fin_cases j <;> simp [D, lam₂, lam₄, projLinfBall_coord]
+    rw [proxHubGroup_apply, hpsi0]; ext i j; by_cases hij : i = j <;> simp [hij]
   have hgrad0 : gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ (symOne 2) (symOne 2) 0 0 = 0 := by
-    rw [gradSsnObj_def]
-    have h1 : -phiPlus σ (-(σ • (S + 0)) + symOne 2) = -symOne 2 := by
-      simp only [S, σ, add_zero, one_smul, neg_add_cancel, hphi0]
-    have h2 : proxGlPenalty (σ * lam₁) (σ • (0 : SymMatrix 2) + symOne 2) = symOne 2 := by
-      simp only [σ, lam₁, smul_zero, zero_add, hproxQ]
-    have h3 : symSumCLM 2 (proxHubGroup (σ • hubWeight1 D lam₂ lam₄)
-        (σ • hubWeight2 D lam₃ lam₅) (symSumAdjCLM 2 (σ • (0 : SymMatrix 2)) + 0)) = 0 := by
-      simp only [σ, smul_zero, map_zero, add_zero, hproxR]
-    rw [h1, h2, h3, neg_add_cancel, add_zero]
+    rw [gradSsnObj_def]; simp only [S, σ, lam₁, one_smul, smul_zero, add_zero, zero_add,
+      neg_add_cancel, map_zero, mul_one, hphi0]
+    rw [show proxGlPenalty 1 (symOne 2) = symOne 2 from by simpa using hproxQ, show proxHubGroup
+      (hubWeight1 D lam₂ lam₄) (hubWeight2 D lam₃ lam₅) 0 = 0 from by simpa using hproxR,
+      map_zero, add_zero, neg_add_cancel]
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, hσ⟩ : 0 ≤ lam₁ ∧ 0 ≤ lam₂ ∧ 0 ≤ lam₃ ∧ 0 ≤ lam₄ ∧ 0 ≤ lam₅ ∧
+      0 < σ := by norm_num [lam₁, lam₂, lam₃, lam₄, lam₅, σ]
   have hmin0 : IsMinOn (ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ (symOne 2) (symOne 2) 0)
-      Set.univ 0 := by
-    intro Y _
-    let Φ := ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ (symOne 2) (symOne 2) 0
-    have hsc := strongConvexOn_closedBall_ssnSubproblemObj (S := S) (D := D)
-      (lam₁ := lam₁) (lam₂ := lam₂) (lam₃ := lam₃) (lam₄ := lam₄) (lam₅ := lam₅) (σ := σ)
-      (R := ‖Y‖) (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₃])
-      (by norm_num [lam₄]) (by norm_num [lam₅]) (by norm_num [σ]) (norm_nonneg Y)
-      (symOne 2) (symOne 2) 0
-    have hd0 := hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_ssnSubproblemObj (S := S) (D := D)
-      (lam₁ := lam₁) (lam₂ := lam₂) (lam₃ := lam₃) (lam₄ := lam₄) (lam₅ := lam₅) (σ := σ)
-      (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₃])
-      (by norm_num [lam₄]) (by norm_num [lam₅]) (by norm_num [σ])
-      (symOne 2) (symOne 2) 0 0)
-    have hline : HasDerivAt (fun t : ℝ ↦ t • Y) Y 0 :=
-      ((hasDerivAt_id (0 : ℝ)).smul_const Y).congr_deriv (one_smul ℝ Y)
-    have hderiv : HasDerivAt (fun t : ℝ ↦ Φ (t • Y)) 0 0 := by
-      have hd0' : HasFDerivAt Φ
-          ((InnerProductSpace.toDual ℝ (SymMatrix 2))
-            (gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ (symOne 2) (symOne 2) 0 0))
-          ((0 : ℝ) • Y) := by
-        simpa only [zero_smul] using hd0
-      have hc := hd0'.comp_hasDerivAt (0 : ℝ) hline
-      exact hc.congr_deriv (by simp only [hgrad0, map_zero, zero_apply])
-    have htend : Tendsto (fun t : ℝ ↦ t⁻¹ * (Φ (t • Y) - Φ 0)) (𝓝[>] 0) (𝓝 0) := by
-      have hs := hasDerivAt_iff_tendsto_slope_zero.mp hderiv
-      have hsub := hs.mono_left (nhdsWithin_mono 0 fun t ht ↦ ne_of_gt (Set.mem_Ioi.mp ht))
-      simpa only [zero_add, zero_smul, smul_eq_mul] using hsub
-    have hev : ∀ᶠ t : ℝ in 𝓝[>] 0, t⁻¹ * (Φ (t • Y) - Φ 0) ≤ Φ Y - Φ 0 := by
-      refine Filter.eventually_of_mem (Ioo_mem_nhdsGT zero_lt_one) fun t ht ↦ ?_
-      have hconv := hsc.2 (Metric.mem_closedBall_self (norm_nonneg Y))
-        (mem_closedBall_zero.mpr le_rfl) (by linarith [ht.2] : 0 ≤ 1 - t) ht.1.le (by ring)
-      simp only [smul_zero, zero_add, smul_eq_mul] at hconv
-      have hnn : 0 ≤ (1 - t) * t * (ssnBallModulus S (symOne 2) σ ‖Y‖ / 2 * ‖0 - Y‖ ^ 2) :=
-        mul_nonneg (mul_nonneg (by linarith [ht.2]) ht.1.le)
-          (mul_nonneg (div_nonneg (ssnBallModulus_pos S (symOne 2) (by norm_num [σ])).le
-            (by norm_num)) (sq_nonneg _))
-      have hle : Φ (t • Y) - Φ 0 ≤ t * (Φ Y - Φ 0) := by linarith
-      have hm := mul_le_mul_of_nonneg_left hle (inv_pos.mpr ht.1).le
-      rwa [← mul_assoc, inv_mul_cancel₀ ht.1.ne', one_mul] at hm
-    have h0le : 0 ≤ Φ Y - Φ 0 := le_of_tendsto htend hev
-    change Φ 0 ≤ Φ Y
-    linarith
+      Set.univ 0 := fun Y _ ↦ by
+    have h := ssnSubproblemObj_add_inner_grad_le (S := S) (D := D) h₁ h₂ h₃ h₄ h₅ hσ (symOne 2)
+      (symOne 2) 0 Y
+    rwa [hgrad0, inner_zero_left, add_zero] at h
   obtain ⟨YBar, hYBar_min, hYBar_uniq⟩ := existsUnique_isMinOn_ssnSubproblemObj (S := S) (D := D)
-    (lam₁ := lam₁) (lam₂ := lam₂) (lam₃ := lam₃) (lam₄ := lam₄) (lam₅ := lam₅) (σ := σ)
-    (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₃])
-    (by norm_num [lam₄]) (by norm_num [lam₅]) (by norm_num [σ]) (symOne 2) (symOne 2) 0
+    h₁ h₂ h₃ h₄ h₅ hσ (symOne 2) (symOne 2) 0
   have hYBar0 : YBar = 0 := (hYBar_uniq 0 hmin0).symm
-  obtain ⟨Y, H, W, hY0, hseq⟩ := exists_isSsnSeq (S := S) (D := D)
-    (lam₁ := lam₁) (lam₂ := lam₂) (lam₃ := lam₃) (lam₄ := lam₄) (lam₅ := lam₅) (σ := σ)
-    (η := 1 / 2) (β := 1) (μ := 1 / 4) (δ := 1 / 2)
-    (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₃])
-    (by norm_num [lam₄]) (by norm_num [lam₅]) (by norm_num [σ]) (by norm_num)
-    (symOne 2) (symOne 2) 0 (symOne 2)
-  obtain ⟨YBar', ⟨hmin', _, htend', _, hbigO', _⟩, _⟩ := ssn_convergence
-    (by norm_num [lam₁]) (by norm_num [lam₂]) (by norm_num [lam₃])
-    (by norm_num [lam₄]) (by norm_num [lam₅]) (by norm_num [σ])
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hseq
-  have hYBar'0 : YBar' = 0 := (hYBar_uniq YBar' hmin').trans hYBar0
-  rw [hYBar'0] at htend' hbigO'
+  obtain ⟨Y, H, W, hY0, hseq⟩ := exists_isSsnSeq (S := S) (D := D) (η := 1 / 2) (β := 1)
+    (μ := 1 / 4) (δ := 1 / 2) h₁ h₂ h₃ h₄ h₅ hσ (by norm_num) (symOne 2) (symOne 2) 0 (symOne 2)
+  obtain ⟨YBar', ⟨hmin', _, htend', _, hbigO', _⟩, _⟩ := ssn_convergence h₁ h₂ h₃ h₄ h₅ hσ
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) hseq
+  rw [(hYBar_uniq YBar' hmin').trans hYBar0] at htend' hbigO'
   have hne0 : (symOne 2 : SymMatrix 2) ≠ 0 := fun h ↦ by
-    have h00 := congrArg (fun M : SymMatrix 2 ↦ (M : Matrix (Fin 2) (Fin 2) ℝ) 0 0) h
-    simp at h00
+    have h00 := congrArg (fun M : SymMatrix 2 ↦ (M : Matrix (Fin 2) (Fin 2) ℝ) 0 0) h; simp at h00
   exact ⟨hslater, hkkt, hmin0, fun Y' hY' ↦ (hYBar_uniq Y' hY').trans hYBar0, hgrad0,
     Y, H, W, hY0, hY0 ▸ hne0, hseq, htend', hbigO'⟩
 
+private lemma ascent_witness_bounds {a b m₀ m₁ : ℝ} (ha : -0.21 ≤ a ∧ a ≤ 0.21)
+    (hb : -0.21 ≤ b ∧ b ≤ 0.21) (hm₀ : (0.075 : ℝ) < m₀ ∧ m₀ < 0.1)
+    (hm₁ : (0 : ℝ) < m₁ ∧ m₁ < 0.05) :
+    2 * (a ^ 2 + b ^ 2) ≤ (1 / 2) ^ 2 ∧
+    (1 / 2 : ℝ) ≤ 2 * ((1 - (m₀ + m₁) / 2) ^ 2 + (-((m₀ - m₁) / 2)) ^ 2) ∧
+    0 < 2 * ((1 - (m₀ + m₁) / 2) * (-1 / 5) + (-((m₀ - m₁) / 2)) * (-25)) :=
+  ⟨by nlinarith [ha.1, ha.2, hb.1, hb.2],
+   by have h3 : (0.9 : ℝ) ≤ 1 - (m₀ + m₁) / 2 := by linarith [hm₀.2, hm₁.2]
+      nlinarith [h3, sq_nonneg ((m₀ - m₁) / 2)],
+   by linarith [hm₀.1, hm₀.2, hm₁.1, hm₁.2]⟩
+
+private lemma ascent_spectral_setup :
+    ∃ S J : SymMatrix 2, (S : Matrix (Fin 2) (Fin 2) ℝ).PosDef ∧
+      (J : Matrix (Fin 2) (Fin 2) ℝ) = !![0, 1; 1, 0] ∧
+      let m₀ := phiPlusScalar 1 (-10); let m₁ := phiPlusScalar 1 (-30)
+      let c₀ := phiDivDiffMatrix 1 ![-10, -30] 0 0; let c₁ := phiDivDiffMatrix 1 ![-10, -30] 1 1
+      phiPlus 1 (-S) = ((m₀ + m₁) / 2) • symOne 2 + ((m₀ - m₁) / 2) • J ∧
+      phiPlusDerivCLM 1 (-S) (symOne 2) = ((c₀ + c₁) / 2) • symOne 2 + ((c₀ - c₁) / 2) • J ∧
+      phiPlusDerivCLM 1 (-S) J = ((c₀ - c₁) / 2) • symOne 2 + ((c₀ + c₁) / 2) • J := by
+  let Smat : Matrix (Fin 2) (Fin 2) ℝ := !![20, -10; -10, 20]
+  let Jmat : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
+  let S : SymMatrix 2 := symOfIsSymm (X := Smat) (by ext i j; fin_cases i <;> fin_cases j <;> rfl)
+  let J : SymMatrix 2 := symOfIsSymm (X := Jmat) (by ext i j; fin_cases i <;> fin_cases j <;> rfl)
+  have hScoe : (S : Matrix (Fin 2) (Fin 2) ℝ) = Smat := coe_symOfIsSymm _
+  have hJcoe : (J : Matrix (Fin 2) (Fin 2) ℝ) = Jmat := coe_symOfIsSymm _
+  let r : ℝ := 1 / Real.sqrt 2; let P : Matrix (Fin 2) (Fin 2) ℝ := !![r, r; r, -r]
+  have hr2 : r ^ 2 = 1 / 2 := by rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+  have hdiag_ab (a b : ℝ) : P * Matrix.diagonal ![a, b] * Pᵀ =
+      ((a + b) / 2) • ((symOne 2 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) +
+      ((a - b) / 2) • (J : Matrix (Fin 2) (Fin 2) ℝ) := by
+    rw [hJcoe]; ext i j; rw [Matrix.mul_apply]; fin_cases i <;> fin_cases j <;>
+      simp [P, Jmat, Matrix.mul_diagonal, Fin.sum_univ_two] <;> ring_nf <;> rw [hr2] <;> ring
+  have hdiag1 : (Matrix.diagonal ![1, 1] : Matrix (Fin 2) (Fin 2) ℝ) = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hP : P * Pᵀ = 1 := by simpa [hdiag1] using hdiag_ab 1 1
+  have hPtP : Pᵀ * P = 1 :=
+    (show Pᵀ = P from by ext i j; fin_cases i <;> fin_cases j <;> simp [P]) ▸ hP
+  have hSpd : (S : Matrix (Fin 2) (Fin 2) ℝ).PosDef := by
+    rw [show (S : Matrix (Fin 2) (Fin 2) ℝ) = P * Matrix.diagonal ![10, 30] * Pᵀ from by
+      rw [hdiag_ab 10 30, hScoe, coe_symOne, hJcoe]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Smat, Jmat] <;> norm_num]
+    refine (Matrix.PosDef.diagonal fun i : Fin 2 ↦ by fin_cases i <;> norm_num)
+      |>.mul_mul_conjTranspose_same fun x y hxy ↦ by
+        simpa [Matrix.vecMul_vecMul, hP, Matrix.conjTranspose_eq_transpose_of_trivial] using
+          congrArg (fun z ↦ Matrix.vecMul z Pᵀ) hxy
+  let d : Fin 2 → ℝ := ![-10, -30]
+  have hnegS : ((-S : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) = P * Matrix.diagonal d * Pᵀ := by
+    rw [Submodule.coe_neg, hScoe]; ext i j; rw [Matrix.mul_apply]; fin_cases i <;> fin_cases j <;>
+      simp [Smat, P, d, Matrix.mul_diagonal, Fin.sum_univ_two] <;> ring_nf <;> rw [hr2] <;> norm_num
+  have hc₀₁ : phiDivDiffMatrix 1 d ⊙ Matrix.diagonal ![1, 1] =
+      Matrix.diagonal ![phiDivDiffMatrix 1 d 0 0, phiDivDiffMatrix 1 d 1 1] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  refine ⟨S, J, hSpd, hJcoe, Subtype.ext ?_, Subtype.ext ?_, Subtype.ext ?_⟩
+  · rw [coe_phiPlus_of_orth_eigendecomp hP hnegS, show phiPlusVec 1 d =
+      ![phiPlusScalar 1 (-10), phiPlusScalar 1 (-30)] from by
+        ext i; fin_cases i <;> simp [phiPlusVec_apply, d]]
+    simpa using hdiag_ab (phiPlusScalar 1 (-10)) (phiPlusScalar 1 (-30))
+  · rw [coe_phiPlusDerivCLM_of_orth_eigendecomp (by norm_num : (0 : ℝ) < 1) hP hnegS,
+      show Pᵀ * ((symOne 2 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) * P =
+        Matrix.diagonal ![1, 1] by rw [coe_symOne, Matrix.mul_one, hPtP, hdiag1], hc₀₁]
+    simpa [d] using hdiag_ab (phiDivDiffMatrix 1 d 0 0) (phiDivDiffMatrix 1 d 1 1)
+  · rw [coe_phiPlusDerivCLM_of_orth_eigendecomp (by norm_num : (0 : ℝ) < 1) hP hnegS,
+      show Pᵀ * (J : Matrix (Fin 2) (Fin 2) ℝ) * P = Matrix.diagonal ![1, -1] from by
+        rw [show (J : Matrix (Fin 2) (Fin 2) ℝ) = P * Matrix.diagonal ![1, -1] * Pᵀ from by
+          simpa using (hdiag_ab 1 (-1)).symm, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPtP,
+          one_mul, Matrix.mul_assoc, hPtP, mul_one],
+      show phiDivDiffMatrix 1 d ⊙ Matrix.diagonal ![1, -1] =
+        Matrix.diagonal ![phiDivDiffMatrix 1 d 0 0, -phiDivDiffMatrix 1 d 1 1] from by
+          ext i j; fin_cases i <;> fin_cases j <;> simp]
+    simpa [d, ← sub_eq_add_neg, sub_neg_eq_add] using
+      hdiag_ab (phiDivDiffMatrix 1 d 0 0) (-phiDivDiffMatrix 1 d 1 1)
+
+/-- Counterexample showing that the printed Algorithm 3 tolerance
+`‖W H + ∇Φ(Y)‖ ≤ min η (‖∇Φ(Y)‖ ^ (1 + β))` alone (without the PCG Galerkin inequality
+`⟪W H + ∇Φ(Y), H⟫_ℝ ≤ 0`) fails to ensure descent even when `S ≻ 0` and `lam₁, ..., lam₅ > 0`:
+there exist `W ∈ ssnSurrogateJac` and `H` meeting the bound with `0 < ⟪∇Φ(Y₀), H⟫_ℝ`. -/
+theorem exists_ssn_ascent_without_galerkin :
+    ∃ (S ΘBar ZBar Y₀ H : SymMatrix 2) (VBar : Matrix (Fin 2) (Fin 2) ℝ) (D : Finset (Fin 2))
+      (lam₁ lam₂ lam₃ lam₄ lam₅ σ η β μ δ : ℝ)
+      (W : SymMatrix 2 →L[ℝ] SymMatrix 2),
+      0 < lam₁ ∧ 0 < lam₂ ∧ 0 < lam₃ ∧ 0 < lam₄ ∧ 0 < lam₅ ∧ lam₄ ≤ lam₂ ∧ lam₅ ≤ lam₃ ∧ 0 < σ ∧
+      0 < η ∧ η < 1 ∧ 0 < β ∧ β ≤ 1 ∧ 0 < μ ∧ μ < 1 / 2 ∧ 0 < δ ∧ δ < 1 ∧
+      (S : Matrix (Fin 2) (Fin 2) ℝ).PosDef ∧ VBar.IsSymm ∧
+      W ∈ ssnSurrogateJac S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀ ∧
+      ‖W H + gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀‖ ≤
+        min η (‖gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀‖ ^ (1 + β)) ∧
+      0 < ⟪gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀, H⟫_ℝ ∧
+      ∀ m : ℕ,
+        ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀ +
+          μ * δ ^ m * ⟪gradSsnObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar Y₀, H⟫_ℝ <
+          ssnSubproblemObj S D lam₁ lam₂ lam₃ lam₄ lam₅ σ ΘBar ZBar VBar (Y₀ + δ ^ m • H) := by
+  obtain ⟨S, J, hSpd, hJcoe, hphi_negS, hderiv_I, hderiv_J⟩ := ascent_spectral_setup
+  let m₀ := phiPlusScalar 1 (-10); let m₁ := phiPlusScalar 1 (-30)
+  let c₀ := phiDivDiffMatrix 1 ![-10, -30] 0 0; let c₁ := phiDivDiffMatrix 1 ![-10, -30] 1 1
+  let offProj : Matrix (Fin 2) (Fin 2) ℝ →L[ℝ] Matrix (Fin 2) (Fin 2) ℝ :=
+    ContinuousLinearMap.id ℝ _ - (offDiagStackAdjCLM 2).comp (offDiagStackCLM 2)
+  let WsQ : SymMatrix 2 →L[ℝ] SymMatrix 2 := (1 / 2 : ℝ) • ((symSumCLM 2).comp
+    (offProj.comp (selfAdjoint.submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)).subtypeL))
+  let idBlk := piLpBlockDiagCLM (fun _ : Fin 2 ↦ diagCLM (fun _ : Fin 2 ↦ (1 : ℝ)))
+  have hWsQ_mem : WsQ ∈ symSurrogateJacProxQ (1 * 10) ((1 : ℝ) • 0 + symOne 2) := by
+    have hU := (isSymm_and_coe_symPart_surrogateJacProxQ_of_isSymm_mask (Y := symOne 2)
+      (lam₁ := 1 * 10) (U := Matrix.of fun _ _ ↦ (1 : ℝ)) (by ext i j; rfl) fun i j ↦ by
+        simp only [Matrix.of_apply]
+        have hz : offDiagColCLM j ((symOne 2 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) i = 0 := by
+          by_cases hij : i = j <;> simp [hij]
+        rw [hz, abs_zero, ite_eq_right (by norm_num), ite_eq_right (by norm_num)]; exact rfl).1
+    refine mem_symSurrogateJacProxQ_iff.mpr ⟨offProj, ?_, fun H ↦ Subtype.ext <| by
+      rw [coe_symPart]; ext i j; simp [WsQ, coe_symSumCLM_apply]⟩
+    rw [smul_zero, zero_add]
+    exact Set.mem_of_eq_of_mem (by ext A i j; by_cases hij : i = j <;> simp [offProj, hij]) hU
+  have hprox0 : proxPsi (hubWeight1 (∅ : Finset (Fin 2)) 10 10) 0 = 0 := by
+    ext i j; by_cases hij : i = j <;> simp [proxPsi_apply, projLinfBall_coord, hij]
+  have hWR_mem : offProj ∈ surrogateJacProxR ((1 : ℝ) • hubWeight1 ∅ 10 10)
+      ((1 : ℝ) • hubWeight2 ∅ 10 10) (symSumAdjCLM 2 ((1 : ℝ) • 0) + 0) := by
+    refine mem_surrogateJacProxR_iff.mpr ⟨piLpBlockDiagCLM (fun _ ↦ ContinuousLinearMap.id ℝ _),
+      mem_blockDiagSet_iff.mpr ⟨_, fun j ↦ ?_, rfl⟩, idBlk,
+      mem_blockDiagSet_iff.mpr ⟨_, fun j ↦ ?_, rfl⟩, ?_⟩
+    · have hw2 : 0 < ((1 : ℝ) • hubWeight2 ∅ 10 10) j := by simp [hubWeight2_apply]
+      rw [offDiagStackCLM_apply, ite_eq_right (not_le_of_gt hw2), projClosedBallJacobian_eq,
+        one_smul, smul_zero, map_zero, add_zero, hprox0, map_zero, norm_zero,
+        ite_eq_left_iff.mpr fun h ↦ (h hw2).elim]; rfl
+    · have hw1 : 0 ≤ ((1 : ℝ) • hubWeight1 ∅ 10 10) j := by simp [hubWeight1_apply]
+      rw [projLinfBallJacobian_eq_projBoxJacobian hw1]; refine ⟨fun _ ↦ 1, fun i ↦ ?_, rfl⟩
+      simp only [smul_zero, add_zero, map_zero, PiLp.zero_apply, hubWeight1_apply, Pi.smul_apply,
+        smul_eq_mul]; split_ifs <;> norm_num at *
+    · ext A i j; by_cases hij : i = j <;> simp [offProj, idBlk, hij]
+  let W : SymMatrix 2 →L[ℝ] SymMatrix 2 := (1 : ℝ) • (phiPlusDerivCLM 1 (-((1 : ℝ) • (S + 0)) + 0) +
+    WsQ + (symSumCLM 2).comp (offProj.comp (symSumAdjCLM 2)))
+  let g0 := gradSsnObj S ∅ 10 10 10 10 10 1 0 (symOne 2) 0 0
+  have hg0_eq : g0 = (1 - (m₀ + m₁) / 2) • symOne 2 + (-((m₀ - m₁) / 2)) • J := by
+    have hproxQ : proxGlPenalty (1 * 10) (symOne 2) = symOne 2 := Subtype.ext <| by
+      rw [coe_proxGlPenalty]; ext i j; by_cases hij : i = j <;> simp [hij, projLinfBall_coord]
+    have hproxR : proxHubGroup (p := 2) (hubWeight1 ∅ 10 10) (hubWeight2 ∅ 10 10) 0 = 0 := by
+      rw [proxHubGroup_apply, hprox0]; ext i j; by_cases hij : i = j <;> simp [proxPhi_apply, hij]
+    simp only [g0, gradSsnObj_def, add_zero, zero_add, smul_zero, one_smul, map_zero, hproxQ,
+      hproxR, hphi_negS]; module
+  have hoffI : offProj ((symOne 2 : SymMatrix 2) : Matrix (Fin 2) (Fin 2) ℝ) = 1 := by
+    ext i j; by_cases hij : i = j <;> simp [offProj, hij, Matrix.one_apply]
+  have hoffJ : offProj (J : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
+    ext i j; rw [hJcoe]; fin_cases i <;> fin_cases j <;> simp [offProj]
+  have hW_I : W (symOne 2) = phiPlusDerivCLM 1 (-S) (symOne 2) + (5 : ℝ) • symOne 2 := by
+    simp only [W, one_smul, add_apply, ContinuousLinearMap.comp_apply, add_zero]
+    rw [show WsQ (symOne 2) = (1 / 2 : ℝ) • symSumCLM 2 (offProj ((symOne 2 : SymMatrix 2) : _))
+      from rfl, hoffI, ← coe_symOne 2, symSumCLM_coe, smul_smul, symSumAdjCLM_apply, map_smul,
+      hoffI, ← coe_symOne 2, map_smul, symSumCLM_coe, smul_smul]; norm_num; module
+  have hW_J : W J = phiPlusDerivCLM 1 (-S) J := by
+    simp only [W, one_smul, add_apply, ContinuousLinearMap.comp_apply, add_zero]
+    rw [show WsQ J = (1 / 2 : ℝ) • symSumCLM 2 (offProj (J : Matrix (Fin 2) (Fin 2) ℝ)) from rfl,
+      hoffJ, map_zero, smul_zero, symSumAdjCLM_apply, map_smul, hoffJ, smul_zero, map_zero,
+      add_zero, add_zero]
+  let H : SymMatrix 2 := (-1 / 5 : ℝ) • symOne 2 + (-25 : ℝ) • J
+  have hWH_eq : W H + g0 = (-((c₀ + c₁) / 10 + 25 * (c₀ - c₁) / 2 + (m₀ + m₁) / 2)) • symOne 2 +
+      (-((c₀ - c₁) / 10 + 25 * (c₀ + c₁) / 2 + (m₀ - m₁) / 2)) • J := by
+    rw [show H = (-1 / 5 : ℝ) • symOne 2 + (-25 : ℝ) • J from rfl, map_add, map_smul, map_smul,
+      hW_I, hW_J, hderiv_I, hderiv_J, hg0_eq]; module
+  have h104 : (10.15 : ℝ) < Real.sqrt 104 ∧ Real.sqrt 104 < 10.2 :=
+    ⟨Real.lt_sqrt_of_sq_lt (by norm_num), (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)⟩
+  have h904 : (30 : ℝ) < Real.sqrt 904 ∧ Real.sqrt 904 < 30.1 :=
+    ⟨Real.lt_sqrt_of_sq_lt (by norm_num), (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)⟩
+  have hm₀ : (0.075 : ℝ) < m₀ ∧ m₀ < 0.1 :=
+    by simp only [m₀, phiPlusScalar_def]; constructor <;> linarith [h104.1, h104.2]
+  have hm₁ : (0 : ℝ) < m₁ ∧ m₁ < 0.05 :=
+    by simp only [m₁, phiPlusScalar_def]; constructor <;> linarith [h904.1, h904.2]
+  have hc₀ : (0 : ℝ) < c₀ ∧ c₀ < 0.01 :=
+    have hq : c₀ = m₀ / Real.sqrt 104 := by rw [show c₀ = phiDivDiffMatrix 1 ![-10, -30] 0 0
+      from rfl, phiDivDiffMatrix_apply, show (![-10, -30] : Fin 2 → ℝ) 0 = -10 from rfl,
+      show phiPlusScalar 1 (-10) = m₀ from rfl, show (-10 : ℝ) ^ 2 + 4 * 1 = 104 by norm_num,
+      ← two_mul m₀, ← two_mul (Real.sqrt 104), mul_div_mul_left _ _ two_ne_zero]
+    hq ▸ ⟨div_pos (by linarith [hm₀.1]) (by linarith [h104.1]),
+      (div_lt_iff₀ (by linarith [h104.1])).mpr (by nlinarith [hm₀.2, h104.1])⟩
+  have hc₁ : (0 : ℝ) < c₁ ∧ c₁ < 0.002 :=
+    have hq : c₁ = m₁ / Real.sqrt 904 := by rw [show c₁ = phiDivDiffMatrix 1 ![-10, -30] 1 1
+      from rfl, phiDivDiffMatrix_apply, show (![-10, -30] : Fin 2 → ℝ) 1 = -30 from rfl,
+      show phiPlusScalar 1 (-30) = m₁ from rfl, show (-30 : ℝ) ^ 2 + 4 * 1 = 904 by norm_num,
+      ← two_mul m₁, ← two_mul (Real.sqrt 904), mul_div_mul_left _ _ two_ne_zero]
+    hq ▸ ⟨div_pos hm₁.1 (by linarith [h904.1]),
+      (div_lt_iff₀ (by linarith [h904.1])).mpr (by nlinarith [hm₁.2, h904.1])⟩
+  have hinner_ab (u₁ u₂ v₁ v₂ : ℝ) : ⟪u₁ • (symOne 2 : SymMatrix 2) + u₂ • J,
+      v₁ • (symOne 2 : SymMatrix 2) + v₂ • J⟫_ℝ = 2 * (u₁ * v₁ + u₂ * v₂) := by
+    rw [← coe_inner_symMatrix, inner_matrix_apply]; simp [coe_symOne, hJcoe, Fin.sum_univ_two]; ring
+  have hnorm_sq_ab (u₁ u₂ : ℝ) : ‖u₁ • (symOne 2 : SymMatrix 2) + u₂ • J‖ ^ 2 =
+      2 * (u₁ ^ 2 + u₂ ^ 2) := by rw [← real_inner_self_eq_norm_sq, hinner_ab]; ring
+  have hb := ascent_witness_bounds (a := -((c₀ + c₁) / 10 + 25 * (c₀ - c₁) / 2 + (m₀ + m₁) / 2))
+    (b := -((c₀ - c₁) / 10 + 25 * (c₀ + c₁) / 2 + (m₀ - m₁) / 2))
+    ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hm₀ hm₁
+  have hWH_le : ‖W H + g0‖ ≤ 1 / 2 :=
+    (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp (by rw [hWH_eq, hnorm_sq_ab]; exact hb.1)
+  have hg0_ge : 1 / 2 ≤ ‖g0‖ ^ ((1 : ℝ) + 1) := by
+    rw [show (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, hg0_eq, hnorm_sq_ab]
+    exact hb.2.1
+  have hdesc : 0 < ⟪g0, H⟫_ℝ := by
+    rw [hg0_eq, show H = (-1 / 5 : ℝ) • symOne 2 + (-25 : ℝ) • J from rfl, hinner_ab]; exact hb.2.2
+  have hp : (0 : ℝ) ≤ 10 := by norm_num
+  refine ⟨S, 0, symOne 2, 0, H, 0, ∅, 10, 10, 10, 10, 10, 1, 1 / 2, 1, 1 / 4, 1 / 2, W, ?_⟩
+  iterate 16 refine ⟨by norm_num, ?_⟩
+  refine ⟨hSpd, Matrix.isSymm_zero, mem_ssnSurrogateJac_iff.mpr ⟨WsQ, hWsQ_mem, offProj, hWR_mem,
+    rfl⟩, le_min hWH_le (hWH_le.trans hg0_ge), hdesc, fun m ↦ ?_⟩
+  have hΦ := ssnSubproblemObj_add_inner_grad_le (S := S) (D := ∅) hp hp hp hp hp zero_lt_one
+    0 (symOne 2) 0 ((1 / 2 : ℝ) ^ m • H)
+  rw [zero_add]; rw [show gradSsnObj S ∅ 10 10 10 10 10 1 0 (symOne 2) 0 0 = g0 from rfl] at hΦ ⊢
+  have h1 : 0 < (1 / 2 : ℝ) ^ m * ⟪g0, H⟫_ℝ := mul_pos (by positivity) hdesc
+  rw [inner_smul_right] at hΦ; linarith
 end
 end Papers.arxiv_2308_08852

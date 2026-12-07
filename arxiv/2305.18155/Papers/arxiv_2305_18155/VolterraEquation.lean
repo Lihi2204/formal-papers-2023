@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
-# Volterra Equation, Spherical Constraint & Laplace Identity (`arXiv:2305.18155v1`)
+# Volterra Equation, Spherical Constraint & Laplace Identity (`arXiv:2305.18155v2`)
 
 Formalization of Section 2 and Appendix Part 3 of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Diagonal reduction of `twoTimeCorr` to `singleTimeCorr` (`eqs. (7), (11)`).
 2. Global existence, uniqueness, and bounds $A(t) \le g(t) \le e^{2Tt}$ for `IsVolterraSol`
    (`eq. (8)`).

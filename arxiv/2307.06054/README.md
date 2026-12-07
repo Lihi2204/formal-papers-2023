@@ -1,5 +1,7 @@
 # Asymmetry of 2-Step Transit Probabilities in 2-Coloured Regular Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, theorems, lemmas, corollaries, constructions, and counterexamples in Ron Gray and J. Robert Johnson, *Asymmetry of 2-step transit probabilities in 2-coloured regular graphs* (`arXiv:2307.06054`, *Discrete Mathematics*, 2025).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the definitions, theorems, lemmas, corollaries, construc
 - **Title**: *Asymmetry of 2-step transit probabilities in 2-coloured regular graphs*
 - **Author(s)**: Ron Gray, J. Robert Johnson
 - **Copyright**: Copyright © 2023 Ron Gray, J. Robert Johnson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.06054 (`arXiv:2307.06054`); DOI: https://doi.org/10.1016/j.disc.2025.114645; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2307.06054 (`arXiv:2307.06054v2`); DOI: https://doi.org/10.1016/j.disc.2025.114645; Discrete Mathematics (Rank #107)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

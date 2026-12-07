@@ -63,24 +63,24 @@ Weil heights.
 * `main.tex` (Section 1): `Nat.pell`, `Nat.pellLucas`,
   `Papers.arxiv_2310_08422.pellAlpha`, `Papers.arxiv_2310_08422.pellBeta`,
   `Papers.arxiv_2310_08422.pell_eq_binet`, `Papers.arxiv_2310_08422.pellLucas_eq_binet`;
-  `\label{eq:sizePn}` (`Papers.arxiv_2310_08422.pell_size_bounds`);
-  `\label{eq:siezQn}` (`Papers.arxiv_2310_08422.pellLucas_size_bounds`);
-  `\label{Main1a}` (`Papers.arxiv_2310_08422.IsPellRepdigitDiff`,
+  Equation (1) (`Papers.arxiv_2310_08422.pell_size_bounds`);
+  Equation (2) (`Papers.arxiv_2310_08422.pellLucas_size_bounds`);
+  Equation (3) (`Papers.arxiv_2310_08422.IsPellRepdigitDiff`,
   `Papers.arxiv_2310_08422.isPellRepdigitDiff_m_le_n`,
   `Papers.arxiv_2310_08422.two_mul_lt_add_three_of_pell_eq_diff`);
-  `\label{Main1b}` (`Papers.arxiv_2310_08422.IsPellLucasRepdigitDiff`,
+  Equation (4) (`Papers.arxiv_2310_08422.IsPellLucasRepdigitDiff`,
   `Papers.arxiv_2310_08422.isPellLucasRepdigitDiff_m_le_n`,
   `Papers.arxiv_2310_08422.two_mul_lt_add_five_of_pellLucas_eq_diff`).
 * `main.tex` (Section 2):
-  `\label{eq:height}` (`NumberField.absLogHeight₁_add_le`, `NumberField.absLogHeight₁_sub_le`,
+  Equation (5) (`NumberField.absLogHeight₁_add_le`, `NumberField.absLogHeight₁_sub_le`,
   `NumberField.absLogHeight₁_mul_le`, `NumberField.absLogHeight₁_inv`,
   `NumberField.absLogHeight₁_pow`, `Papers.arxiv_2310_08422.absLogHeight₁_sqrt_two`,
   `Papers.arxiv_2310_08422.absLogHeight₁_pellAlpha`).
 
 ## Formalization Notes
 
-None (see `Papers.arxiv_2310_08422.ReductionLemmas` and `PellLucasProof` for `\label{weber}`
-and `\label{Main1}`).
+None (see `Papers.arxiv_2310_08422.ReductionLemmas` and `PellLucasProof` for Lemma 2
+and Theorem 2).
 -/
 
 public section
@@ -92,7 +92,7 @@ open IntermediateField
 /-! ### Fundamental Solution at `d = 2` -/
 
 /-- Minimal positive signed Pell coordinates `(fundX 2, fundY 2) = (1, 1)` at `d = 2`. -/
-theorem fundX_two_and_fundY_two : Pell.fundX 2 = 1 ∧ Pell.fundY 2 = 1 :=
+private theorem fundX_two_and_fundY_two : Pell.fundX 2 = 1 ∧ Pell.fundY 2 = 1 :=
   Pell.fundX_and_fundY_eq_of_isSignedPellSolution_one (by decide)
     (Pell.isSignedPellSolution_iff.mpr (Or.inr (by norm_num))) le_rfl
 
@@ -379,7 +379,7 @@ theorem pellLucas_size_bounds {n : ℕ} (hn : 1 ≤ n) :
   rw [show 1 + m - 1 = m by omega, show 1 + m + 1 = m + 2 by omega, add_comm 1 m]
   exact pellLucas_size_bounds_shift m
 
-/-! ### Repdigit-Difference Diophantine Equations (`\label{Main1a}` & `\label{Main1b}`) -/
+/-! ### Repdigit-Difference Diophantine Equations (Equations (3) and (4)) -/
 
 /-- Predicate asserting that `P_k` is expressible as a difference of two base-`10` repdigits
 `a₁ * Nat.repunit 10 n - a₂ * Nat.repunit 10 m` (`= a₁ · (10^n - 1) / 9 - a₂ · (10^m - 1) / 9`)

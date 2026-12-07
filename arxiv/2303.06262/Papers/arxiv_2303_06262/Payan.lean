@@ -501,7 +501,7 @@ end SokolovaTheorem
 
 section RemarkAntipodalColorings
 
-/-- Disproof of the unguarded Remark at `main.tex:683` (`arXiv:2303.06262v1`): for every `n > 0`,
+/-- Disproof of the unguarded Remark at `main.tex:683` (`arXiv:2303.06262v2`): for every `n > 0`,
 there exists a (non-proper) `3`-coloring of `Fin n → ZMod 2` assigning distinct colors to every pair
 of antipodal vertices `x` and `x + (1, ..., 1)`. -/
 theorem remark_Sokolova_nonproper_counterexample {n : ℕ} (hn : 0 < n) :

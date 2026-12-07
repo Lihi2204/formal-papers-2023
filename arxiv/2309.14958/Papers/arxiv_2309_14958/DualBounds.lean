@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 This module formalizes the one-sided convex-polarity dualities and Minkowski-sum inclusions of
 Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with zero
-diagonal* (`arXiv:2309.14958v1`), Section 5, stated on the canonical Frobenius Hilbert spaces
+diagonal* (`arXiv:2309.14958v2`), Section 5, stated on the canonical Frobenius Hilbert spaces
 `Matrix.SymmFrobenius (Fin n)` ($\mathcal{S}_n$) and `Matrix.HermFrobenius (Fin n)`
 ($\mathcal{H}_n$):
 
@@ -51,7 +51,7 @@ diagonal* (`arXiv:2309.14958v1`), Section 5, stated on the canonical Frobenius H
 ## Source correspondence
 
 Source: Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with
-zero diagonal*, `arXiv:2309.14958v1`. All declarations below
+zero diagonal*, `arXiv:2309.14958v2`. All declarations below
 reside in `namespace Papers.arxiv_2309_14958`.
 
 - Section 5 polarity dualities: `oneSidedPolar_ballOneReal`, `oneSidedPolar_ballEntryL1Real`,

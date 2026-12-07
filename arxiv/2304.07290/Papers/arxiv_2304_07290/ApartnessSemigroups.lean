@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,19 +38,24 @@ and lemma is proved constructively using `{propext, Quot.sound}` only via `@[con
 
 ## Source correspondence
 
-* §3.2.1 (`\label{ch-msa-321}`, 1676–1781; App. 3441–3494): `IsApartSemigroup`, morphism
+* §3.2.1 (lines 1676–1781; App. 3441–3494): `IsApartSemigroup`, morphism
   predicates, `thm_ch_msa_evid`, `withOne*`, `thm_ch_msa_Cayley`.
-* §3.2.2 (`\label{ch-msa-322}`, 1784–1819; App. 3496–3509): `IsCo*Compat`, `lemma_ch_msa_lrc`.
-* §3.2.3 (`\label{ch-msa-323}`, 1823–1905; App. 3511–3580): `IsCocongruence`, `IsSetoidCongruence`,
+* §3.2.2 (lines 1784–1819; App. 3496–3509): `IsCo*Compat`, `lemma_ch_msa_lrc`.
+* §3.2.3 (lines 1823–1905; App. 3511–3580): `IsCocongruence`, `IsSetoidCongruence`,
   `thm_ch_msa_sap2`, `thm_ch_msa_cmrth22`, `thm_ch_msa_cmrth3`, `thm_ch_msa_basicfactor1_repaired`.
 
-## Source notes and errata
+## Formalization Notes
 
-* `thm_ch_msa_basicfactor1_repaired`: repairs `(i)` with `IsSetoidHom f` (and extensional `*` on
-  `T`) and `(ii)` with `cokerRel apT f ⊆ κ`.
+* `thm_ch_msa_basicfactor1_repaired`: repairs Theorem 24 `(i)` with `IsSetoidHom f` (and
+  extensional `*` on `T`) and `(ii)` with `cokerRel apT f ⊆ κ`.
+* Choice-free quotient lifts for general `[sT : Setoid T]` (`thm_ch_msa_cmrth22`,
+  `thm_ch_msa_basicfactor1_repaired`) lift via `cmrth2Lift` and `basicfactorLift` into
+  `Quotient sT` (canonically apartness-isomorphic to `(T, sT, apT)` via
+  `setoidQuot_mk_isApartIso`), avoiding `Classical.choice`; direct `T`-valued `*_eq` counterparts
+  are provided for `eqSetoid T`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -120,6 +125,7 @@ section Morphisms
 
 /-- A setoid homomorphism `f : S → T` is an extensional map preserving multiplication up to `≈`.
 -/
+@[expose]
 def IsSetoidHom {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T] (f : S → T) : Prop :=
   IsExtMap f ∧ ∀ x y : S, f (x * y) ≈ f x * f y
 
@@ -132,6 +138,7 @@ def IsSetoidHom {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T] (f : S → T
 
 /-- An se-homomorphism `f : S → T` is a strongly extensional map preserving multiplication up to
 `≈`. -/
+@[expose]
 def IsSEHom {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEMap apS apT f ∧ ∀ x y : S, f (x * y) ≈ f x * f y
@@ -145,6 +152,7 @@ def IsSEHom {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     IsSEHom apS apT f ↔ IsSEMap apS apT f ∧ ∀ x y : S, f (x * y) ≈ f x * f y := Iff.rfl
 
 /-- An se-embedding is a setoid-injective se-homomorphism. -/
+@[expose]
 def IsSEEmbedding {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEHom apS apT f ∧ IsSetoidInj f
@@ -158,6 +166,7 @@ def IsSEEmbedding {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     IsSEEmbedding apS apT f ↔ IsSEHom apS apT f ∧ IsSetoidInj f := Iff.rfl
 
 /-- An apartness embedding is an a-injective se-embedding. -/
+@[expose]
 def IsApartEmbedding {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsSEEmbedding apS apT f ∧ IsAInjective apS apT f
@@ -171,6 +180,7 @@ def IsApartEmbedding {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     IsApartEmbedding apS apT f ↔ IsSEEmbedding apS apT f ∧ IsAInjective apS apT f := Iff.rfl
 
 /-- An apartness isomorphism is an apartness bijection preserving multiplication up to `≈`. -/
+@[expose]
 def IsApartIso {S T : Type*} [Setoid S] [Setoid T] [Mul S] [Mul T]
     (apS : SetRel S S) (apT : SetRel T T) (f : S → T) : Prop :=
   IsApartBij apS apT f ∧ ∀ x y : S, f (x * y) ≈ f x * f y
@@ -256,7 +266,7 @@ end Morphisms
 section SEMapSemigroup
 
 /-- Explicit multiplication by composition on `SEMap X X apX apX`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def seMapMul (X : Type*) [Setoid X] (apX : SetRel X X) : Mul (SEMap X X apX apX) :=
   ⟨fun f g ↦ f.comp g⟩
 
@@ -299,7 +309,7 @@ universe u
 
 /-- Bishop equivalence relation `=_1` on `WithOne S`: `1 ≈ 1`, `↑a ≈ ↑b ↔ a ≈ b`, and `False`
 between `1` and `↑a`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def withOneSetoid (S : Type*) [Setoid S] : Setoid (WithOne S) where
   r x y := WithOne.recOneCoe (WithOne.recOneCoe True fun _ ↦ False)
     (fun a ↦ WithOne.recOneCoe False fun b ↦ a ≈ b) x y
@@ -334,6 +344,7 @@ theorem not_withOneSetoid_coe_one (S : Type*) [Setoid S] (a : S) :
 
 /-- Apartness relation `#_1` on `WithOne S`: extends `ap` on embedded elements, puts `1` apart
 from every `↑a`, and keeps `¬ (1, 1) ∈ withOneApart ap`. -/
+@[expose]
 def withOneApart {S : Type*} (ap : SetRel S S) : SetRel (WithOne S) (WithOne S) :=
   {p | WithOne.recOneCoe (WithOne.recOneCoe False fun _ ↦ True)
     (fun a ↦ WithOne.recOneCoe True fun b ↦ (a, b) ∈ ap) p.1 p.2}
@@ -418,6 +429,7 @@ theorem withOne_coe_isApartEmbedding {S : Type*} [Setoid S] [Mul S] (ap : SetRel
    fun _ _ h ↦ h⟩
 
 /-- Left translation `x ↦ a * x` on `WithOne S` as a bundled strongly extensional self-map. -/
+@[expose]
 def cayleyApartLeft {S : Type*} [Setoid S] [Mul S] (ap : SetRel S S) [IsApartSemigroup S ap]
     (a : WithOne S) :
     @SEMap (WithOne S) (WithOne S) (withOneSetoid S) (withOneSetoid S)
@@ -460,6 +472,7 @@ theorem cayleyApartLeft_isApartEmbedding {S : Type*} [Setoid S] [Mul S] (ap : Se
 
 /-- The canonical Cayley map `S → SEMap (WithOne S) (WithOne S) (withOneApart ap) (withOneApart ap)`
 sending `a : S` to left multiplication by `(a : WithOne S)`. -/
+@[expose]
 def cayleyApartMap (S : Type*) [Setoid S] [Mul S] (ap : SetRel S S) [IsApartSemigroup S ap] :
     S → @SEMap (WithOne S) (WithOne S) (withOneSetoid S) (withOneSetoid S)
       (withOneApart ap) (withOneApart ap) :=
@@ -531,6 +544,7 @@ section CoCompatibility
 variable {S : Type*} [Mul S]
 
 /-- Left co-compatibility of a relation `τ : SetRel S S`: `(z * x, z * y) ∈ τ → (x, y) ∈ τ`. -/
+@[expose]
 def IsCoLeftCompat (τ : SetRel S S) : Prop :=
   ∀ ⦃x y z : S⦄, (z * x, z * y) ∈ τ → (x, y) ∈ τ
 
@@ -541,6 +555,7 @@ def IsCoLeftCompat (τ : SetRel S S) : Prop :=
     IsCoLeftCompat τ ↔ ∀ ⦃x y z : S⦄, (z * x, z * y) ∈ τ → (x, y) ∈ τ := Iff.rfl
 
 /-- Right co-compatibility of a relation `τ : SetRel S S`: `(x * z, y * z) ∈ τ → (x, y) ∈ τ`. -/
+@[expose]
 def IsCoRightCompat (τ : SetRel S S) : Prop :=
   ∀ ⦃x y z : S⦄, (x * z, y * z) ∈ τ → (x, y) ∈ τ
 
@@ -552,6 +567,7 @@ def IsCoRightCompat (τ : SetRel S S) : Prop :=
 
 /-- Two-sided co-compatibility of a relation `τ : SetRel S S`:
 `(x * z, y * t) ∈ τ → (x, y) ∈ τ ∨ (z, t) ∈ τ`. -/
+@[expose]
 def IsCoCompat (τ : SetRel S S) : Prop :=
   ∀ ⦃x y z t : S⦄, (x * z, y * t) ∈ τ → (x, y) ∈ τ ∨ (z, t) ∈ τ
 
@@ -600,6 +616,7 @@ and only if it is both left and right co-compatible. -/
 section CocongruenceAndQuotients
 
 /-- A co-congruence on `(S, ≈, ·, ap)` is a co-compatible co-equivalence. -/
+@[expose]
 def IsCocongruence {S : Type*} [Mul S] (ap κ : SetRel S S) : Prop :=
   IsCoequiv ap κ ∧ IsCoCompat κ
 
@@ -613,6 +630,7 @@ theorem isCocongruence_iff {S : Type*} [Mul S] {ap κ : SetRel S S} :
 
 /-- A setoid congruence `ε` on `(S, ≈, ·)` is a `Setoid` extending `≈` and compatible with
 multiplication. -/
+@[expose]
 def IsSetoidCongruence {S : Type*} [sS : Setoid S] [Mul S] (ε : Setoid S) : Prop :=
   (∀ ⦃x y : S⦄, sS.r x y → ε.r x y) ∧ ∀ ⦃w x y z : S⦄, ε.r w x → ε.r y z → ε.r (w * y) (x * z)
 
@@ -631,7 +649,7 @@ theorem isSetoidCongruence_iff {S : Type*} [sS : Setoid S] [Mul S] {ε : Setoid 
 
 /-- Explicit multiplication on `Quotient ε` induced by a multiplicatively compatible `Setoid S`.
 -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def quotientMul {S : Type*} [Mul S] (ε : Setoid S)
     (hmul : ∀ ⦃w x y z : S⦄, ε w x → ε y z → ε (w * y) (x * z)) : Mul (Quotient ε) where
   mul := Quotient.lift₂ (s₁ := ε) (s₂ := ε) (fun x y ↦ Quotient.mk ε (x * y))
@@ -651,7 +669,7 @@ theorem quotientMul_mk {S : Type*} [Mul S] (ε : Setoid S)
 
 /-- Explicit multiplication on `Quotient ‹Setoid T›` induced by extensional multiplication on `T`.
 -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def setoidQuotMul {T : Type*} [sT : Setoid T] [Mul T]
     (ht : ∀ ⦃a a' b b' : T⦄, a ≈ a' → b ≈ b' → a * b ≈ a' * b') : Mul (Quotient sT) :=
   quotientMul sT ht
@@ -716,7 +734,7 @@ theorem coequivSetoid_isSetoidCongruence [IsApartness ap] (hκ : IsCocongruence 
   ⟨fun _ _ hxy ↦ hκ.1.1.setoid_le_compl hxy, coequiv_compl_compat ap hκ⟩
 
 /-- Multiplication on `Quotient (coequivSetoid ap hκ.1)` induced by a co-congruence `κ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def coequivQuotMul [IsApartness ap] (hκ : IsCocongruence ap κ) :
     Mul (Quotient (coequivSetoid ap hκ.1)) :=
   quotientMul (coequivSetoid ap hκ.1) (coequiv_compl_compat ap hκ)
@@ -807,7 +825,7 @@ theorem setoidKer_isSetoidCongruence {S T : Type*} [sS : Setoid S] [Setoid T] [M
   ⟨fun _ _ hxy ↦ hf.1 hxy, setoidKer_mul_compat ht f hf.2⟩
 
 /-- Multiplication on `Quotient (setoidKer f)` induced by a homomorphism `f : S → T`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def setoidKerMul {S T : Type*} [sT : Setoid T] [Mul S] [Mul T]
     (ht : ∀ ⦃a a' b b' : T⦄, a ≈ a' → b ≈ b' → a * b ≈ a' * b')
     (f : S → T) (hmul : ∀ x y : S, f (x * y) ≈ f x * f y) : Mul (Quotient (setoidKer f)) :=
@@ -827,7 +845,7 @@ theorem setoidKerMul_mk {S T : Type*} [sT : Setoid T] [Mul S] [Mul T]
       Quotient.mk (setoidKer f) (x * y) := rfl
 
 /-- Multiplication on `Quotient (setoidKer f)` when `[Setoid T]` is `eqSetoid T`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def setoidKerMulEq {S T : Type*} [Mul S] [Mul T]
     (f : S → T) (hmul : ∀ x y : S, f (x * y) = f x * f y) :
     Mul (Quotient (setoidKer (sT := eqSetoid T) f)) :=

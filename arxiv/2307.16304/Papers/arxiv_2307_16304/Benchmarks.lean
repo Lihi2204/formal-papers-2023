@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grigorii Veviurko, Wendelin Böhmer, Mathijs
    de Weerdt, "You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize
-   for Convex Optimization", arXiv:2307.16304 (v1), https://arxiv.org/abs/2307.16304. Original
+   for Convex Optimization", arXiv:2307.16304 (v2), https://arxiv.org/abs/2307.16304. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the experimental benchmark optimization problems, the Pre
 regret performance metric, and concrete intended-domain non-vacuity and zero-gradient escape
 witnesses from Section 4 and Appendix C of Grigorii Veviurko, Wendelin Böhmer, and Mathijs de
 Weerdt, *You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize for Convex
-Optimization* (`arXiv:2307.16304v1`).
+Optimization* (`arXiv:2307.16304v2`).
 
 All definitions and theorems are proved under standard Lean axioms.
 

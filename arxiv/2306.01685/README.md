@@ -1,6 +1,8 @@
 # MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates
 
-Lean 4 formalization of **Mohammad Mozaffari, Sikan Li, Zhao Zhang, and Maryam Mehri Dehnavi**, *"MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates"*, `arXiv:2306.01685v1` (`cs.LG`, `math.OC`, 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Mohammad Mozaffari, Sikan Li, Zhao Zhang, and Maryam Mehri Dehnavi**, *"MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates"*, `arXiv:2306.01685v2` (`cs.LG`, `math.OC`, 2023).
 
 ## Scope & Coverage
 
@@ -13,11 +15,11 @@ All declarations live inside `namespace Papers.arxiv_2306_01685` on canonical `M
   - **Section 4 (`src/experiments.tex` lines 231–233)**: Covariance rank bound $\mathrm{rank}(X X^T) \le \min(b, d)$ and sequential rank-$r$ Sherman–Morrison inversion.
 - **Empirical evaluations**: Distributed GPU wall-clock runtime measurements, communication benchmarks, and BERT-Large / ResNet-50 / AlexNet training curves in Section 4 and Appendix Sections 8.1–8.2, 8.4–8.6, and 8.8–8.12 are empirical hardware evaluations outside mathematical formalization scope.
 
-Minor mathematical discrepancies identified in `arXiv:2306.01685v1` — together with concrete `Fin 2` / `Fin 2 × Fin 2` counterexamples and amended theorem statements — are documented in `## Formalization Notes`.
+Minor mathematical discrepancies identified in `arXiv:2306.01685v2` — together with concrete `Fin 2` / `Fin 2 × Fin 2` counterexamples and amended theorem statements — are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2306.01685v1`) | Lean module | Key declarations |
+| Source section (`arXiv:2306.01685v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | §2 Eqs. (1)–(4), §8.3 Eqs. (10)–(12) | `Papers/arxiv_2306_01685/Defs.lean` | `ngdStep`, `kfacStep`, `kfacFactorUpdate`, `empiricalFim`, `kronecker_vecMulVec_self`, `inv_kronecker_of_isUnit`, `inv_kronecker_mulVec`, `vec_kfacStep_eq_ngdStep` |
 | §8.3 Eq. (13) (SNGD Woodbury) | `Papers/arxiv_2306_01685/Defs.lean` | `empiricalFim_khatriRao_eq`, `transpose_khatriRao_mul_self`, `sngd_woodbury_inv`, `sngd_empiricalFim_inv`, `exists_sngd_eq13_ne_empiricalFim_inv` |
@@ -29,11 +31,11 @@ Minor mathematical discrepancies identified in `arXiv:2306.01685v1` — together
 
 ## Formalization Notes
 
-This file records mathematical discrepancies encountered while formalizing the compiled TeX source of *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v1`), together with concrete Lean counterexamples on canonical matrix carriers and the corresponding amended statements in `namespace Papers.arxiv_2306_01685`.
+This file records mathematical discrepancies encountered while formalizing the compiled TeX source of *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates* (`arXiv:2306.01685v2`), together with concrete Lean counterexamples on canonical matrix carriers and the corresponding amended statements in `namespace Papers.arxiv_2306_01685`.
 
 ### 1. Rank-1 Inverse Update Formula vs. Exact Sherman–Morrison Inverse (`src/formulation.tex:86,115-127`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 3.1, `src/formulation.tex` lines 86 and 115–127, Equations (5)–(6).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 3.1, `src/formulation.tex` lines 86 and 115–127, Equations (5)–(6).
 - **Note**: The surrounding text states that approximating the covariance expectation in Equation (3) ($L_t^m = \gamma L_{t-1}^m + (1 - \gamma) \mathbf{g_t^m}\mathbf{g_t^m}^T$) by a rank-1 matrix and applying the Sherman–Morrison identity yields
   $$(L_t^m)^{-1} = \gamma (L_{t-1}^m)^{-1} + \frac{1 - \gamma}{\gamma^2 (1 + \gamma (1 - \gamma) \mathbf{g}^T (L_{t-1}^m)^{-1} \mathbf{g})} (L_{t-1}^m)^{-1} \mathbf{g} \mathbf{g}^T (L_{t-1}^m)^{-1}.$$
   By the Sherman–Morrison identity applied to $\gamma L + (1 - \gamma) v v^T$ for positive-definite $L$ and $0 < \gamma \le 1$, the exact inverse has leading scalar $\gamma^{-1}$, a subtraction sign on the rank-1 correction, and scalar denominator $1 + \frac{1 - \gamma}{\gamma} v^T L^{-1} v$:
@@ -44,14 +46,14 @@ This file records mathematical discrepancies encountered while formalizing the c
 
 ### 2. Intermediate Rank-1 Positive-Definiteness Step in the Proof of Lemma 3.1 (`src/appendix.tex:380-397`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 8.14, `src/appendix.tex` lines 380–397, proof of Lemma 3.1 (Equations (14)–(16)).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 8.14, `src/appendix.tex` lines 380–397, proof of Lemma 3.1 (Equations (14)–(16)).
 - **Note**: Line 392 and Equation (16) assert that the rank-1 matrix $J_{t-1}^{-1} j j^T J_{t-1}^{-1}$ is positive definite because $\forall x \neq 0,\ \|j^T J_{t-1}^{-1} x\|^2 > 0$, and line 396 concludes positive definiteness of Equation (14) as the sum of two positive-definite matrices. In dimension $d \ge 2$, any rank-1 matrix $u u^T$ has a $(d - 1)$-dimensional kernel $\{x \mid u^T x = 0\}$ and is therefore positive semidefinite rather than positive definite. (In addition, line 386 writes $\gamma J_{t-1}$ where $\gamma J_{t-1}^{-1}$ is used, and Equation (15) on line 390 writes $j^T L_{t-1}^{-1} j > 0$ even when $j = 0$, where $j^T J_{t-1}^{-1} j \ge 0$ suffices for $1 + \gamma(1 - \gamma) j^T J_{t-1}^{-1} j \ge 1 > 0$.)
 - **Lean counterexample**: `Papers.arxiv_2306_01685.exists_rankOne_term_not_posDef` (`Papers/arxiv_2306_01685/PositiveDefinite.lean`), exhibiting $J = I_2 \succ 0$ and $j = (1, 0)^T \neq 0$ on `Fin 2` such that $J^{-1} j j^T J^{-1}$ is positive semidefinite but not positive definite ($x = (0, 1)^T \neq 0$ gives $x^T J^{-1} j j^T J^{-1} x = 0$).
 - **Formalized resolution**: Adding the positive-definite matrix $\gamma J_{t-1}^{-1}$ ($\gamma > 0$) to a nonnegative multiple of the positive-semidefinite outer product $(J_{t-1}^{-1} j)(J_{t-1}^{-1} j)^T$ still yields a positive-definite matrix for every $j$ (including $j = 0$). Consequently, the statement of Lemma 3.1 holds without extra assumptions, proved in `mkorInvUpdate_posDef`, `mkorInvUpdate_inv_posDef`, `mkorInvSeq_posDef`, and `mkorStabilizedInvSeq_posDef`.
 
 ### 3. Positive-Semidefiniteness Hypothesis in Lemma 3.2 (`src/numerical_stability.tex:35-38`, `src/appendix.tex:423-441`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 3.3, `src/numerical_stability.tex` lines 35–38, Lemma 3.2, and Section 8.14, `src/appendix.tex` lines 423–441 (Equation (20)).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 3.3, `src/numerical_stability.tex` lines 35–38, Lemma 3.2, and Section 8.14, `src/appendix.tex` lines 423–441 (Equation (20)).
 - **Note**: Lemma 3.2 states the quantization error bound $O\left(\left(\gamma + 4\frac{1 - \gamma}{\gamma^2} m^3 d^2\right)\epsilon\right)$ for an arbitrary $d \times d$ matrix $J$ and $d$-vector $j$ bounded entrywise by $m$, without explicitly carrying over from Lemma 3.1 that $J$ is positive semidefinite ($J \succeq 0$). Without $J \succeq 0$, the scalar denominator $1 + \gamma(1 - \gamma) j^T J j$ in Equation (20) can vanish or become arbitrarily close to zero, so the rational update has a pole and no uniform $O\left(\left(\gamma + 4\frac{1 - \gamma}{\gamma^2} m^3 d^2\right)\epsilon\right)$ error bound holds even on matrices where the denominator remains strictly positive.
 - **Lean counterexamples** (`Papers/arxiv_2306_01685/QuantizationError.lean`):
   - `Papers.arxiv_2306_01685.exists_mkorDenom_eq_zero_of_not_posSemidef`: exhibits the indefinite `Fin 2` diagonal matrix $J = \mathrm{diag}(-4, 1)$ with $j = (1, 0)^T$, $m = 4$, and $\gamma = 1/2$, for which the scalar denominator vanishes identically ($1 + \gamma(1 - \gamma) j^T J j = 0$).
@@ -60,14 +62,14 @@ This file records mathematical discrepancies encountered while formalizing the c
 
 ### 4. Stabilized Factor Mixing Notation in Equations (7)–(9) (`src/learning_rate.tex:21-29`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 3.3, `src/learning_rate.tex` lines 21–29, Equations (7)–(9).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 3.3, `src/learning_rate.tex` lines 21–29, Equations (7)–(9).
 - **Note**: Equations (7)–(8) write $\hat{L}_t^m = \zeta L_t^m + (1 - \zeta)I$ and $\hat{R}_t^m = \zeta R_t^m + (1 - \zeta)I$, whereas Algorithm 1 (lines 6–7), Equation (9), and the subsequent preconditioning derivation apply convex identity mixing directly to the *inverse* factors $(\hat{L}_t^m)^{-1} = \zeta (L_t^m)^{-1} + (1 - \zeta)I$, and $(\zeta L + (1 - \zeta)I)^{-1} \neq \zeta L^{-1} + (1 - \zeta)I$ in general.
 - **Lean counterexample**: `Papers.arxiv_2306_01685.exists_convexIdentityMix_inv_ne` (`Papers/arxiv_2306_01685/LossReduction.lean`), exhibiting `Fin 2` positive-definite $L = \mathrm{diag}(1, 2)$ and $\zeta = 1/2$ with $(\zeta L + (1 - \zeta)I)^{-1} \neq \zeta L^{-1} + (1 - \zeta)I$.
 - **Formalized resolution**: `kronecker_convexIdentityMix_posDef_of_posSemidef_of_lt_one` proves positive definiteness for direct positive-semidefinite inverse-factor approximations $L_{\mathrm{inv}}, R_{\mathrm{inv}} \succeq 0$ on $0 \le \zeta < 1$ without matrix inversion.
 
 ### 5. Kronecker Expansion Constant Term and Strict Decrease Conditions in Lemma 3.3 and Equations (17)–(19) (`src/learning_rate.tex:47-50`, `src/appendix.tex:399-421`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 3.3, `src/learning_rate.tex` lines 47–50, Lemma 3.3; Section 8.14, `src/appendix.tex` lines 399–421, Equations (17)–(19).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 3.3, `src/learning_rate.tex` lines 47–50, Lemma 3.3; Section 8.14, `src/appendix.tex` lines 399–421, Equations (17)–(19).
 - **Discrepancies**:
   1. *Trailing identity coefficient in Equation (18)*: Expanding $P = (\zeta L^{-1} + (1 - \zeta)I) \otimes (\zeta R^{-1} + (1 - \zeta)I)$ gives trailing term $(1 - \zeta)^2 (I \otimes I) = (1 - \zeta)^2 I$ (matching the $(1 - \zeta)^2 \nabla_{W^m}\mathcal{L}$ term in Equation (9)), whereas Equation (18) omits the scalar factor $(1 - \zeta)^2$ and writes $+ I$.
   2. *First-order Taylor sign, invertibility of $L, R$, and strict inequality hypotheses in Lemma 3.3*: Inline in Lemma 3.3 (`src/learning_rate.tex` line 49), the minus sign is omitted in $\hat{\mathcal{L}}(w - \Delta w) = \mathcal{L}(w_0) - \Delta w^T \nabla_w \mathcal{L}(w_0)$ (supplied in Equation (17)). In addition, $\Delta w$ writes $L^{-1}$ and $R^{-1}$, which requires $L$ and $R$ to be invertible (hence strictly positive definite $L, R \succ 0$, as guaranteed along MKOR trajectories by Lemma 3.1, rather than merely positive semidefinite). Finally, strict decrease $\hat{\mathcal{L}}(w_0 - \Delta w) < \mathcal{L}(w_0)$ in Equation (19) fails in two regimes left implicit in Lemma 3.3: (a) at a stationary point $\nabla \mathcal{L}(w_0) = 0$, where $\Delta w = 0$ and $\hat{\mathcal{L}}(w_0 - \Delta w) = \mathcal{L}(w_0)$; and (b) when the mixing weight $\zeta$ lies outside $[0, 1]$, where $P$ can have negative eigenvalues.
@@ -79,7 +81,7 @@ This file records mathematical discrepancies encountered while formalizing the c
 
 ### 6. SNGD Woodbury Damping Scaling for the Batch-Averaged Empirical FIM (`src/appendix.tex:105,131`)
 
-- **Compiled source location (`arXiv:2306.01685v1`)**: Section 8.3, `src/appendix.tex` line 105 (Equation (10)) and line 131 (Equation (13)).
+- **Compiled source location (`arXiv:2306.01685v2`)**: Section 8.3, `src/appendix.tex` line 105 (Equation (10)) and line 131 (Equation (13)).
 - **Note**: Equation (10) defines the empirical FIM with the batch-size average $F^m = \frac{1}{b} U^m (U^m)^T$, whereas Equation (13) writes
   $$(F^m + \mu I)^{-1} = \frac{1}{\mu}\left(I - U^m \left((A^{m-1})^T A^{m-1} \odot (G^m)^T G^m + \mu I\right)^{-1} (U^m)^T\right)$$
   with unscaled damping $+ \mu I$ inside the $b \times b$ kernel inverse. By the Sherman–Morrison–Woodbury identity, the unscaled $+ \mu I$ formula holds for the unnormalized Gram matrix $U^m (U^m)^T + \mu I$, whereas for the batch-averaged empirical FIM $F^m = \frac{1}{b} U^m (U^m)^T$ the exact inverse carries batch-scaled damping $+ (b\mu) I$ inside the $b \times b$ kernel inverse:
@@ -93,7 +95,7 @@ This file records mathematical discrepancies encountered while formalizing the c
 - **Title**: *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates*
 - **Author(s)**: Mohammad Mozaffari, Sikan Li, Zhao Zhang, Maryam Mehri Dehnavi
 - **Copyright**: Copyright © 2023 Mohammad Mozaffari, Sikan Li, Zhao Zhang, Maryam Mehri Dehnavi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.01685 (`arXiv:2306.01685v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2306.01685 (`arXiv:2306.01685v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

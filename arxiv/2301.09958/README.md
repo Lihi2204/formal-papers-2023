@@ -1,5 +1,7 @@
 # Algebraic Automatic Continued Fractions in Characteristic $2$ II (`arXiv:2301.09958v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yining Hu, *"Algebraic automatic continued fractions in characteristic $2$ II"* (`arXiv:2301.09958v1`). All declarations live inside `namespace Papers.arxiv_2301_09958` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`, no extra axioms, no external megatheorems, and no open-conjecture hypotheses.
 
 ## Formalization Notes

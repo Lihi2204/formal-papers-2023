@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chikara Nakayama, Tsuyoshi Yoneda,
    "Universality of almost periodic orbits in certain composite functions", arXiv:2310.00290
-   (v1), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
+   (v7), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
    licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -64,7 +64,7 @@ uniqueness theorem on `ℕ`.
 
 ## Source correspondence
 
-`arXiv:2310.00290v1` (`main.tex`):
+`arXiv:2310.00290v7` (`main.tex`):
 
 - Lines 174–190: `Papers.arxiv_2310_00290.trigPolyEval`,
   `Papers.arxiv_2310_00290.IsAlmostPeriodic`,

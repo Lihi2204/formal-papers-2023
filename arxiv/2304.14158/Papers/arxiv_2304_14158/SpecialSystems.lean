@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 
 This module formalizes smooth dissipation and Rayleigh dissipation in Section 4 of Marius Buliga,
 *Dissipation and the information content of the deviation from hamiltonian dynamics*
-(`arXiv:2304.14158v1`, Version: 27.04.2023):
+(`arXiv:2304.14158v2`, Version: 27.04.2023):
 
-* **Smooth dissipation (`\label{smoothdis}`, `main.tex:545-560`)**: on any real topological dual
+* **Smooth dissipation (Eq. (19), `main.tex:545-560`)**: on any real topological dual
   pair `(Q, P, B)`, for a Bastiani `C¹` convex potential `f : Q × P → ℝ`, `∂_ω^R f(z') = {Xf(z')}`;
   on locally convex dual pairs, `sepRightLikelihood ω f` is tempered iff
   `0 ≤ f(z') + f^{*R}_ω(z'')`, and `(c, η)` solves the dissipative system iff

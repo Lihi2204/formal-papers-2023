@@ -1,5 +1,7 @@
 # Spanning Caterpillar in Biconvex Bipartite Graphs (`arXiv:2312.10956v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during the formalization of Dhanyamol Antony, Anita Das, Shirish Gosavi, Dalu Jacob, and Shashanka Kulamarva, *"Spanning caterpillar in biconvex bipartite graphs"* (`arXiv:2312.10956v1`). Every counterexample and amended theorem below is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -39,12 +41,6 @@ This directory formalizes the results and proofs of `arXiv:2312.10956v1` in Lean
 ## Conditional Hypotheses
 
 - **Explicit conjecture/preprint hypotheses (not kernel axioms):** Conjecture 3.1 (`Papers.arxiv_2312_10956.conj_BurningNumber`, `Papers.arxiv_2312_10956.conj_BurningNumberFor`, reusing `SimpleGraph.BurningNumberConjecture` and `SimpleGraph.BurningNumberConjectureFor`) is formalized as a `Prop` definition rather than a kernel axiom.
-
-## Refuted Key Results
-
-- **`thm:ShortestSPath` (`Sections/Introduction.tex:28-30`, `arXiv:2312.10956v1`)**: Refuted by `Papers.arxiv_2312_10956.thm_ShortestSPath_counterexample_pathGraph_four` (fixed biconvex $S$-ordering on $P_4$ at distance $3$) and `Papers.arxiv_2312_10956.thm_ShortestSPath_existential_counterexample` (all biconvex $S$-orderings on the $8$-vertex graph `Papers.arxiv_2312_10956.distThreeEightVertexGraph` at distance $3$), with adjusted formulations `Papers.arxiv_2312_10956.thm_ShortestSPath_repair` ($\mathrm{dist}_G(u,v) \ne 3$), `Papers.arxiv_2312_10956.thm_ShortestSPath_same_part_left`, and `Papers.arxiv_2312_10956.thm_ShortestSPath_same_part_right`; see `## Formalization Notes`.
-
-All downstream results in the paper are formalized in full: Section 2 (`Sections/Biconvex.tex:40`) invokes `thm:ShortestSPath` solely for endpoints in the same partite set $B$ (even distance, hence $\mathrm{dist}_G(u,v) \ne 3$), where `Papers.arxiv_2312_10956.thm_ShortestSPath_same_part_right` holds unconditionally; thus Theorem 1.5 (`thm:BiconBipCaterpillar`) and Corollary 3.3 (`cor:BiconBipBound`) are proved unconditionally.
 
 ## Module Structure
 

@@ -1,10 +1,12 @@
-# Formalization of *Wavelet representation of hardcore bosons* (`arXiv:2303.17494v1`)
+# Formalization of *Wavelet representation of hardcore bosons* (`arXiv:2303.17494v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 This section records mathematical discrepancies identified in the compiled LaTeX source
 `main.tex` of Etienne Granet, *"Wavelet representation of hardcore
-bosons"*, `arXiv:2303.17494v1` (*J. Stat. Mech.* (2023) 123102). Every discrepancy below is
+bosons"*, `arXiv:2303.17494v2` (*J. Stat. Mech.* (2023) 123102). Every discrepancy below is
 accompanied by a formally proved counterexample and an amended statement under standard Lean axioms
 inside `namespace Papers.arxiv_2303_17494`.
 
@@ -172,7 +174,7 @@ inside `namespace Papers.arxiv_2303_17494`.
 - **Title**: *Wavelet representation of hardcore bosons*
 - **Author(s)**: Etienne Granet
 - **Copyright**: Copyright © 2023 Etienne Granet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.17494 (`arXiv:2303.17494v1`); DOI: https://doi.org/10.1088/1742-5468/ad082c; J. Stat. Mech. (2023) 123102
+- **Source**: https://arxiv.org/abs/2303.17494 (`arXiv:2303.17494v2`); DOI: https://doi.org/10.1088/1742-5468/ad082c; J. Stat. Mech. (2023) 123102
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -181,7 +183,7 @@ inside `namespace Papers.arxiv_2303_17494`.
 
 This directory formalizes the mathematical definitions, lemmas, theorems, identities, and
 algorithmic properties of Etienne Granet, *"Wavelet representation of hardcore bosons"*
-(`arXiv:2303.17494v1`, `main.tex`), inside
+(`arXiv:2303.17494v2`, `main.tex`), inside
 `namespace Papers.arxiv_2303_17494`, exported via `Papers/arxiv_2303_17494.lean`.
 
 - **Axioms**: Every theorem in `Papers/arxiv_2303_17494/` and in the two supporting `PaperLib/`

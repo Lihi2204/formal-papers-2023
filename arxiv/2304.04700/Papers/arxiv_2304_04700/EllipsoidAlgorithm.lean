@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,31 +20,39 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 4: Binary Search, Rational Row Clearing, and Theorem 2
+# Section 4: Binary Search, Rational Row Clearing, and Theorem 3
 
 This module completes the formalization of Section 4 of *Achieving Long-term Fairness in
-Submodular Maximization through Randomization* (`arXiv:2304.04700`, `main.tex:411-496`),
-combining `EllipsoidCore` and `SubMaxOracle` to prove **Theorem 2** (`\label{thm:2}`,
-`main.tex:413-416`) unconditionally under standard Lean axioms without requiring non-overlapping
-groups.
+Submodular Maximization through Randomization* (`arXiv:2304.04700v1`, `main.tex:411-496`),
+combining `EllipsoidCore` and `SubMaxOracle` to prove **Theorem 3** (`main.tex:413-416`)
+unconditionally under standard Lean axioms without requiring non-overlapping groups.
 
 ## Main definitions
 
 - `dualRowIntBound`, `dualVertexRadius`: dimension-only rational row-clearing and Cramer vertex
   bounds for **Poly-sized Dual of P.0** (independent of `|\mathcal{F}|`).
 - `binarySearchLoop`, `binarySearchSteps`: dyadic binary search over `L` calling `ellipsoidTest`.
-- `subMaxStepCount`: Distorted Continuous Greedy step count `T` ensuring additive error `≤ ε / 2`.
+- `ellipsoidBinarySearchSupport`: explicit support-generating algorithm returning
+  `F' ⊆ \mathcal{F}` from `binarySearchLoop` and `ellipsoidTest`.
+- `subMaxStepCount`, `subMaxOracle`: Distorted Continuous Greedy step count `T` ensuring additive
+  error `≤ ε / 2` and the resulting `SubMax` oracle built from `subMaxApprox`.
 
 ## Main results
 
-- `polyDual_lb_of_bounded_empty`: transfers bounded dual emptiness `C_{R₀}^{F'}(L - η) = ∅` to an
-  unbounded lower bound on **Poly-sized Dual of P.0** via Cramer's rule.
-- `theorem_2_oracle`: **Theorem 2** parameterized by any `(1 - 1/e)`-approximate `SubMax` oracle
-  with additive error `δ₀ ≥ 0`, for arbitrary (possibly overlapping) groups.
-- `theorem_2`: unconditional **Theorem 2** (`\label{thm:2}`, `main.tex:413-416`) instantiating
-  the oracle with `subMaxApprox` on rational data, producing an explicit polynomial-sized
-  subfamily `F' ⊆ \mathcal{F}` and a strictly feasible randomized solution `x` of **Poly-sized
-  P.0** (hence **P.0**) with `p0Objective f b x ≥ (1 - 1/e) OPT - ε`.
+- `polyDual_lb_of_bounded_empty`: transfers bounded dual emptiness `C_{R₀}^{F'}(L - η) = ∅` to
+  an unbounded lower bound on **Poly-sized Dual of P.0** via Cramer's rule.
+- `theorem_2_oracle`: **Theorem 3** parameterized by any `(1 - 1/e)`-approximate `SubMax` oracle
+  with additive error `δ₀ ≥ 0`, proved directly for the output `F'` of
+  `ellipsoidBinarySearchSupport`, for arbitrary (possibly overlapping) groups.
+- `theorem_2`: unconditional **Theorem 3** (`main.tex:413-416`) instantiating
+  `ellipsoidBinarySearchSupport` with `subMaxOracle` (`subMaxApprox` at `T = subMaxStepCount`)
+  on rational data, proving that the resulting polynomial-sized subfamily `F' ⊆ \mathcal{F}`
+  (`|F'| ≤ K`) yields a strictly feasible randomized solution `x` of **Poly-sized P.0** (hence
+  **P.0**) with `p0Objective f b x ≥ (1 - 1/e) OPT - ε`.
+- `theorem_2_poly_bound`: explicit complexity bounds showing `N_bs` and `K` (hence `|F'| ≤ K`)
+  are polynomial in `m = |ι|` and input bit-length `L` (independent of `|\mathcal{F}|`), while
+  `T = subMaxStepCount` is polynomial in `(|V|, b, maxSingletonGain f, 1/ε)` (bounded by
+  `2 b^2 |V| · 2^(2L) + 2` in bit-length `L`).
 - `section4_overlapping_nonvacuity_witness`: unconditional witness with overlapping groups where
   no deterministic feasible solution exists (`main.tex:93, 496`).
 -/
@@ -426,12 +434,56 @@ noncomputable def binarySearchLoop (f : Finset V → ℝ) (groups : ι → Finse
 noncomputable def binarySearchSteps (lo₀ hi₀ : ℤ) (η : ℝ) : ℕ :=
   Nat.clog 2 ⌈((hi₀ - lo₀ : ℤ) : ℝ) / η⌉₊
 
-/-- **Theorem 2 (Oracle-Parameterized Form, `main.tex:413-495`)**:
+omit [Fintype V] in
+private theorem binarySearchLoop_support_eq (f : Finset V → ℝ) (groups : ι → Finset V)
+    (α β : ι → ℝ) (oracle : (ι → ℝ) → (ι → ℝ) → Finset V) (R : ℝ) (K : ℕ) :
+    ∀ (steps k : ℕ) (loN hiN : ℤ) (F' : Finset (Finset V))
+      (c₁ c₂ : DualIdx ι → ℝ) (A₁ A₂ : Finset V),
+      (binarySearchLoop f groups α β oracle R K steps k loN hiN F' c₁ A₁).2.2.1 =
+        (binarySearchLoop f groups α β oracle R K steps k loN hiN F' c₂ A₂).2.2.1 := by
+  intro steps
+  induction steps with
+  | zero => intro _ _ _ _ _ _ _ _; rfl
+  | succ steps ih =>
+    intro k loN hiN F' c₁ c₂ A₁ A₂
+    simp only [binarySearchLoop]
+    cases ellipsoidTest f groups α β oracle R
+        (((loN + hiN : ℤ) : ℝ) / (2 ^ (k + 1) : ℝ)) K with
+    | feasible c' A' => rfl
+    | infeasible F'' => exact ih (k + 1) (loN + hiN) (2 * hiN) F'' c₁ c₂ A₁ A₂
+
+/-- Explicit support `F' ⊆ \mathcal{F}` produced by running dyadic binary search
+(`binarySearchLoop`) over `ellipsoidTest` using approximate `SubMax` oracle `oracle`, additive
+error tolerance `δ₀`, and dyadic precision `ηQ`. -/
+noncomputable def ellipsoidBinarySearchSupport (fQ : Finset V → ℚ) (groups : ι → Finset V)
+    (αQ βQ : ι → ℚ) (b : ℕ) (oracle : (ι → ℝ) → (ι → ℝ) → Finset V)
+    (δ₀ : ℝ) (ηQ : ℚ) : Finset (Finset V) :=
+  let f : Finset V → ℝ := fun S ↦ (fQ S : ℝ)
+  let α : ι → ℝ := fun t ↦ (αQ t : ℝ)
+  let β : ι → ℝ := fun t ↦ (βQ t : ℝ)
+  let η : ℝ := (ηQ : ℝ)
+  let Mf : ℝ := (b : ℝ) * maxSingletonGain f + f ∅
+  let lo₀ : ℤ := -(⌈δ₀⌉₊ : ℤ) - 1
+  let hi₀ : ℤ := (⌈Mf + η⌉₊ : ℤ) + 1
+  let N_bs : ℕ := binarySearchSteps lo₀ hi₀ η
+  let L_max : ℕ := max lo₀.natAbs hi₀.natAbs
+  let R₀ : ℝ := (dualVertexRadius fQ αQ βQ b N_bs L_max ηQ : ℝ)
+  let ρ : ℝ := η / slackScale α β b
+  let R : ℝ := R₀ + ((Fintype.card ι : ℝ) * (b : ℝ) + 1) * ρ + 1
+  let K : ℕ := ellipsoidIterCount (Fintype.card (DualIdx ι)) R ρ
+  let F₀ : Finset (Finset V) :=
+    match ellipsoidTest f groups α β oracle R (lo₀ : ℝ) K with
+    | EllipsoidResult.infeasible F₀ => F₀
+    | EllipsoidResult.feasible _ _ => ∅
+  (binarySearchLoop f groups α β oracle R K N_bs 0 lo₀ hi₀ F₀ 0 ∅).2.2.1
+
+/-- **Theorem 3 (Oracle-Parameterized Form, `main.tex:413-495`)**:
 given rational inputs `(fQ, αQ, βQ, ηQ)` with `0 < ηQ` and any approximate `SubMax` oracle
-satisfying `eq:haha` up to additive error `δ₀ ≥ 0`, for **arbitrary (possibly overlapping) groups**
-`V_1, ..., V_m`, binary search over `ellipsoidTest` produces an explicit polynomial-sized subfamily
-`F' ⊆ \mathcal{F}` (with `|F'| ≤ K`) and a strictly feasible solution `x` of **Poly-sized P.0**
-(hence **P.0**) satisfying
+satisfying Eq. (8) up to additive error `δ₀ ≥ 0`, for **arbitrary (possibly overlapping)
+groups** `V_1, ..., V_m`, the support
+`F' := ellipsoidBinarySearchSupport fQ groups αQ βQ b oracle δ₀ ηQ`
+returned by `binarySearchLoop` over `ellipsoidTest` satisfies `F' ⊆ \mathcal{F}`, `|F'| ≤ K`,
+and admits a strictly feasible solution `x` of **Poly-sized P.0** (hence **P.0**) with
 `p0Objective f b x ≥ (1 - 1/e) * p0Objective f b xStar - δ₀ - 2 ηQ`. -/
 theorem theorem_2_oracle {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ βQ : ι → ℚ} {b : ℕ}
     (hf : IsSubmodular (fun S ↦ (fQ S : ℝ)))
@@ -459,13 +511,14 @@ theorem theorem_2_oracle {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ
     let ρ : ℝ := η / slackScale α β b
     let R : ℝ := R₀ + ((Fintype.card ι : ℝ) * (b : ℝ) + 1) * ρ + 1
     let K : ℕ := ellipsoidIterCount (Fintype.card (DualIdx ι)) R ρ
-    ∃ (F' : Finset (Finset V)) (x : Finset V → ℝ),
-      F' ⊆ feasibleSets V b ∧
+    let F' : Finset (Finset V) := ellipsoidBinarySearchSupport fQ groups αQ βQ b oracle δ₀ ηQ
+    F' ⊆ feasibleSets V b ∧
       F'.card ≤ K ∧
-      IsFeasiblePolyP0 groups α β F' x ∧
-      IsFeasibleP0 groups α β b x ∧
-      (1 - Real.exp (-1)) * p0Objective f b xStar - δ₀ - 2 * η ≤ p0Objective f b x := by
-  intro f α β η Mf lo₀ hi₀ N_bs L_max R₀ ρ R K
+      ∃ x : Finset V → ℝ,
+        IsFeasiblePolyP0 groups α β F' x ∧
+        IsFeasibleP0 groups α β b x ∧
+        (1 - Real.exp (-1)) * p0Objective f b xStar - δ₀ - 2 * η ≤ p0Objective f b x := by
+  intro f α β η Mf lo₀ hi₀ N_bs L_max R₀ ρ R K F'_alg
   have hη : 0 < η := Rat.cast_pos.mpr hηQ
   have hf_nonneg : ∀ S : Finset V, 0 ≤ f S := nonneg_of_empty_nonneg_of_monotone hf0 hmono
   have hR₀_nonneg : 0 ≤ R₀ := Nat.cast_nonneg _
@@ -641,22 +694,35 @@ theorem theorem_2_oracle {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ
     have h2 := mul_le_mul_of_nonneg_right h1 hη.le
     rw [div_mul_cancel₀ _ hη.ne'] at h2
     linarith
-  refine ⟨F', x, hF'sub, hF'card, hxPoly, hxPoly.toFeasibleP0 hF'sub, ?_⟩
+  have hF'_eq : F'_alg = F' := by
+    dsimp only [F'_alg, ellipsoidBinarySearchSupport]
+    rw [hF₀]
+    exact binarySearchLoop_support_eq f groups α β oracle R K N_bs 0 lo₀ hi₀ F₀ 0 c₀
+      ∅ A₀
+  rw [hF'_eq]
+  refine ⟨hF'sub, hF'card, x, hxPoly, hxPoly.toFeasibleP0 hF'sub, ?_⟩
   rw [p0Objective_eq_sum_of_polyP0 hF'sub hxPoly]
   linarith
 
-/-- Step count `T` for `subMaxApprox` ensuring additive error `b^2 M / T ≤ ε / 2`. -/
+/-- Step count `T` for `subMaxApprox` ensuring additive error `b^2 M / T ≤ ε / 2`.
+Polynomial in `(|V|, b, maxSingletonGain f, 1/ε)` (`O(b^2 |V| · 2^{2L})` in bit-length `L`). -/
 noncomputable def subMaxStepCount (f : Finset V → ℝ) (b : ℕ) (ε : ℝ) : ℕ :=
   ⌈2 * (b : ℝ) ^ 2 * maxSingletonGain f / ε⌉₊ + 1
 
-/-- **Theorem 2 (`\label{thm:2}`, `main.tex:413-416`)**:
+/-- Explicit `(1 - 1/e)`-approximate `SubMax(z, u, b)` oracle instantiating `subMaxApprox` with
+step count `T = subMaxStepCount f b ε` (`main.tex:403-407, 423`). -/
+noncomputable def subMaxOracle (f : Finset V → ℝ) (groups : ι → Finset V) (b : ℕ)
+    (ε : ℝ) : (ι → ℝ) → (ι → ℝ) → Finset V :=
+  fun z u ↦ subMaxApprox f groups z u b (subMaxStepCount f b ε)
+
+/-- **Theorem 3 (`main.tex:413-416`)**:
 for any nonnegative monotone submodular utility `fQ : Finset V → ℚ`, arbitrary (possibly
 overlapping) groups `groups : ι → Finset V`, rational fairness bounds `αQ, βQ : ι → ℚ`,
-cardinality budget `b : ℕ`, and rational additive error `ε > 0`, instantiating the Ellipsoid +
-Binary Search algorithm with the explicit Distorted Continuous Greedy + Pipage Rounding oracle
-`subMaxApprox` produces an explicit polynomial-sized subfamily `F' ⊆ \mathcal{F}` (with
-`|F'| ≤ K`) and a strictly feasible randomized solution `x` of **Poly-sized P.0** (hence **P.0**)
-such that `p0Objective f b x ≥ (1 - 1/e) * p0Objective f b xStar - ε`. -/
+cardinality budget `b : ℕ`, and rational additive error `ε > 0`, instantiating
+`ellipsoidBinarySearchSupport` (`binarySearchLoop` over `ellipsoidTest`) with `subMaxOracle`
+(`subMaxApprox` at `T = subMaxStepCount f b ε`) produces a subfamily `F' ⊆ \mathcal{F}`
+with `|F'| ≤ K` admitting a strictly feasible randomized solution `x` of **Poly-sized P.0**
+(hence **P.0**) such that `p0Objective f b x ≥ (1 - 1/e) * p0Objective f b xStar - ε`. -/
 theorem theorem_2 {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ βQ : ι → ℚ} {b : ℕ}
     (hf : IsSubmodular (fun S ↦ (fQ S : ℝ)))
     (hmono : Monotone (fun S ↦ (fQ S : ℝ)))
@@ -680,13 +746,16 @@ theorem theorem_2 {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ βQ : 
     let ρ : ℝ := η / slackScale α β b
     let R : ℝ := R₀ + ((Fintype.card ι : ℝ) * (b : ℝ) + 1) * ρ + 1
     let K : ℕ := ellipsoidIterCount (Fintype.card (DualIdx ι)) R ρ
-    ∃ (F' : Finset (Finset V)) (x : Finset V → ℝ),
-      F' ⊆ feasibleSets V b ∧
+    let F' : Finset (Finset V) :=
+      ellipsoidBinarySearchSupport fQ groups αQ βQ b
+        (subMaxOracle f groups b (ε : ℝ)) δ₀ ηQ
+    F' ⊆ feasibleSets V b ∧
       F'.card ≤ K ∧
-      IsFeasiblePolyP0 groups α β F' x ∧
-      IsFeasibleP0 groups α β b x ∧
-      (1 - Real.exp (-1)) * p0Objective f b xStar - (ε : ℝ) ≤ p0Objective f b x := by
-  intro f α β ηQ η δ₀ Mf lo₀ hi₀ N_bs L_max R₀ ρ R K
+      ∃ x : Finset V → ℝ,
+        IsFeasiblePolyP0 groups α β F' x ∧
+        IsFeasibleP0 groups α β b x ∧
+        (1 - Real.exp (-1)) * p0Objective f b xStar - (ε : ℝ) ≤ p0Objective f b x := by
+  intro f α β ηQ η δ₀ Mf lo₀ hi₀ N_bs L_max R₀ ρ R K _F'
   have hεR : (0 : ℝ) < (ε : ℝ) := Rat.cast_pos.mpr hε
   have hηQ : (0 : ℚ) < ηQ := div_pos hε (by norm_num)
   have hδ₀ : 0 ≤ δ₀ := by positivity
@@ -705,24 +774,443 @@ theorem theorem_2 {fQ : Finset V → ℚ} {groups : ι → Finset V} {αQ βQ : 
         (b : ℝ) ^ 2 * maxSingletonGain f := by
       dsimp only [δ₀]; field_simp [hεR.ne']
     linarith
-  let oracle : (ι → ℝ) → (ι → ℝ) → Finset V := fun z u ↦ subMaxApprox f groups z u b T
+  let oracle : (ι → ℝ) → (ι → ℝ) → Finset V := subMaxOracle f groups b (ε : ℝ)
   have horacle_mem : ∀ z u, oracle z u ∈ feasibleSets V b := fun z u ↦
     subMaxApprox_mem_feasibleSets hf groups z u hT_pos
   have horacle_approx : ∀ z u, (∀ t, 0 ≤ z t) → (∀ t, 0 ≤ u t) → ∀ S ∈ feasibleSets V b,
       (1 - Real.exp (-1)) * f S + ∑ t : ι, ((S ∩ groups t).card : ℝ) * (z t - u t) - δ₀ ≤
         subMaxObjective f groups z u (oracle z u) := fun z u _ _ S hS ↦ by
     have h1 := subMaxApprox_guarantee hf hmono hf0 groups z u hT_pos hS
+    change (1 - Real.exp (-1)) * f S + ∑ t : ι, ((S ∩ groups t).card : ℝ) * (z t - u t) - δ₀ ≤
+      subMaxObjective f groups z u (subMaxApprox f groups z u b T)
     linarith
-  obtain ⟨F', x, hF'sub, hF'card, hxPoly, hxP0, hval⟩ :=
+  obtain ⟨hF'sub, hF'card, x, hxPoly, hxP0, hval⟩ :=
     theorem_2_oracle hf hmono hf0 hx oracle hδ₀ horacle_mem horacle_approx hηQ
-  refine ⟨F', x, hF'sub, hF'card, hxPoly, hxP0, ?_⟩
+  refine ⟨hF'sub, hF'card, x, hxPoly, hxP0, ?_⟩
   have hε_split : δ₀ + 2 * η = (ε : ℝ) := by
     dsimp only [δ₀, η, ηQ]
     push_cast
     ring
   linarith
 
-/-- Unconditional non-degenerate joint-hypothesis witness for **Theorem 2** on `V = Fin 3` with
+private theorem factorial_le_two_pow_sq (n : ℕ) : Nat.factorial n ≤ 2 ^ (n * n) := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    have hk : k + 1 ≤ 2 ^ (k + 1) := (Nat.lt_two_pow_self (n := k + 1)).le
+    have hpow : 2 ^ (k + 1) * 2 ^ (k * k) ≤ 2 ^ ((k + 1) * (k + 1)) := by
+      rw [← pow_add]
+      exact Nat.pow_le_pow_right (by decide) (by nlinarith)
+    calc Nat.factorial (k + 1) = (k + 1) * Nat.factorial k := Nat.factorial_succ k
+      _ ≤ 2 ^ (k + 1) * 2 ^ (k * k) := Nat.mul_le_mul hk ih
+      _ ≤ 2 ^ ((k + 1) * (k + 1)) := hpow
+
+private theorem abs_ratCast_le_natAbs (q : ℚ) : |(q : ℝ)| ≤ (q.num.natAbs : ℝ) := by
+  rw [Rat.cast_def, abs_div]
+  have hden : (1 : ℝ) ≤ |(q.den : ℝ)| := by
+    rw [abs_of_nonneg (Nat.cast_nonneg _)]
+    exact_mod_cast q.pos
+  calc |(q.num : ℝ)| / |(q.den : ℝ)| ≤ |(q.num : ℝ)| / 1 :=
+        div_le_div_of_nonneg_left (abs_nonneg _) zero_lt_one hden
+    _ = (q.num.natAbs : ℝ) := by rw [div_one, ← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
+
+private theorem rat_inv_le_den {q : ℚ} (hq : 0 < q) : 1 / (q : ℝ) ≤ (q.den : ℝ) := by
+  have hnum_pos : (0 : ℤ) < q.num := Rat.num_pos.mpr hq
+  have hnum_ge1 : (1 : ℝ) ≤ (q.num : ℝ) := by exact_mod_cast hnum_pos
+  have hden_pos : (0 : ℝ) < (q.den : ℝ) := Nat.cast_pos.mpr q.pos
+  rw [Rat.cast_def, one_div_div]
+  exact div_le_self hden_pos.le hnum_ge1
+
+omit [DecidableEq V] in
+/-- **Complexity bounds for Theorem 3 (`main.tex:413-416`)**:
+when the rational inputs `(fQ, αQ, βQ, ε)`, `b`, and `|V|` have bit-length at most `L`,
+the binary-search depth `N_bs` is linear in `L` and the Ellipsoid iteration bound `K` (hence
+the support size `F'.card ≤ K` in `theorem_2`) is explicitly polynomial in `m = |ι|` and `L`
+(completely independent of `|\mathcal{F}|`), while the `SubMax` step count `T = subMaxStepCount`
+is polynomial in `(|V|, b, maxSingletonGain f, 1/ε)` (bounded by `2 b^2 |V| · 2^(2L) + 2` in
+bit-length `L`, i.e., pseudo-polynomial in `L`). -/
+theorem theorem_2_poly_bound {fQ : Finset V → ℚ} {αQ βQ : ι → ℚ} {b L : ℕ}
+    (hf0 : 0 ≤ (fQ ∅ : ℝ)) {ε : ℚ} (hε : 0 < ε)
+    (hb : b ≤ 2 ^ L) (hn : Fintype.card V ≤ 2 ^ L)
+    (hf_num : ∀ S : Finset V, (fQ S).num.natAbs ≤ 2 ^ L)
+    (hf_den : ∀ S ∈ feasibleSets V b, (fQ S).den ≤ 2 ^ L)
+    (hα_num : ∀ t, (αQ t).num.natAbs ≤ 2 ^ L) (hα_den : ∀ t, (αQ t).den ≤ 2 ^ L)
+    (hβ_num : ∀ t, (βQ t).num.natAbs ≤ 2 ^ L) (hβ_den : ∀ t, (βQ t).den ≤ 2 ^ L)
+    (hε_num : ε.num.natAbs ≤ 2 ^ L) (hε_den : ε.den ≤ 2 ^ L) :
+    let f : Finset V → ℝ := fun S ↦ (fQ S : ℝ)
+    let lo₀ : ℤ := -(⌈(ε : ℝ) / 2⌉₊ : ℤ) - 1
+    let hi₀ : ℤ :=
+      (⌈(b : ℝ) * maxSingletonGain f + f ∅ + ((ε / 4 : ℚ) : ℝ)⌉₊ : ℤ) + 1
+    let N_bs : ℕ := binarySearchSteps lo₀ hi₀ ((ε / 4 : ℚ) : ℝ)
+    let ρ : ℝ :=
+      ((ε / 4 : ℚ) : ℝ) / slackScale (fun t ↦ (αQ t : ℝ)) (fun t ↦ (βQ t : ℝ)) b
+    let R : ℝ :=
+      (dualVertexRadius fQ αQ βQ b N_bs (max lo₀.natAbs hi₀.natAbs) (ε / 4) : ℝ) +
+        ((Fintype.card ι : ℝ) * (b : ℝ) + 1) * ρ + 1
+    let K : ℕ := ellipsoidIterCount (Fintype.card (DualIdx ι)) R ρ
+    let T : ℕ := subMaxStepCount f b (ε : ℝ)
+    let m : ℕ := Fintype.card ι
+    let d : ℕ := 2 * m + 1
+    let P : ℕ := d ^ 2 + d * (2 * m * L + 8 * L + 12) + m + 2 * L + 2
+    let Q : ℕ := 2 * m + 2 * L + 4
+    N_bs ≤ 4 * L + 6 ∧
+      K ≤ 2 * (d + 1) * d * (P + Q + d + 2) + 2 ∧
+      T ≤ 2 * b ^ 2 * Fintype.card V * 2 ^ (2 * L) + 2 := by
+  intro f lo₀ hi₀ N_bs ρ R K T m d P Q
+  set α : ι → ℝ := fun t ↦ (αQ t : ℝ)
+  set β : ι → ℝ := fun t ↦ (βQ t : ℝ)
+  set ηQ : ℚ := ε / 4
+  set η : ℝ := (ηQ : ℝ)
+  set δ₀ : ℝ := (ε : ℝ) / 2
+  set Mf : ℝ := (b : ℝ) * maxSingletonGain f + f ∅
+  set L_max : ℕ := max lo₀.natAbs hi₀.natAbs
+  set R₀ : ℝ := (dualVertexRadius fQ αQ βQ b N_bs L_max ηQ : ℝ)
+  have hε_pos : (0 : ℝ) < (ε : ℝ) := Rat.cast_pos.mpr hε
+  have hf_le_pow : ∀ S : Finset V, (f S : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := fun S ↦ by
+    have h1 := (le_abs_self (f S)).trans (abs_ratCast_le_natAbs (fQ S))
+    have h2 : ((fQ S).num.natAbs : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hf_num S
+    exact h1.trans h2
+  have hmaxGain_le : maxSingletonGain f ≤ (Fintype.card V : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+    rw [maxSingletonGain_eq]
+    calc ∑ i : V, max 0 (f {i} - f ∅)
+        ≤ ∑ _i : V, ((2 ^ L : ℕ) : ℝ) := by
+          refine Finset.sum_le_sum fun i _ ↦ max_le (by positivity) ?_
+          linarith [hf_le_pow {i}, hf0]
+      _ = (Fintype.card V : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hmaxGain_pow : maxSingletonGain f ≤ ((2 ^ (2 * L) : ℕ) : ℝ) := by
+    have hnR : (Fintype.card V : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hn
+    have h1 : (Fintype.card V : ℝ) * ((2 ^ L : ℕ) : ℝ) ≤
+        ((2 ^ L : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) :=
+      mul_le_mul_of_nonneg_right hnR (by positivity)
+    have h2 : ((2 ^ L : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) = ((2 ^ (2 * L) : ℕ) : ℝ) := by
+      push_cast; rw [← pow_add, two_mul]
+    exact hmaxGain_le.trans (h1.trans_eq h2)
+  have hMf_le : Mf ≤ ((2 ^ (3 * L + 1) : ℕ) : ℝ) := by
+    have hbR : (b : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hb
+    have hpow1 : ((2 ^ L : ℕ) : ℝ) * ((2 ^ (2 * L) : ℕ) : ℝ) =
+        ((2 ^ (3 * L) : ℕ) : ℝ) := by
+      push_cast; rw [← pow_add]; ring_nf
+    have hpow2 : ((2 ^ L : ℕ) : ℝ) ≤ ((2 ^ (3 * L) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.pow_le_pow_right (by decide) (by omega)
+    have hpow3 : ((2 ^ (3 * L) : ℕ) : ℝ) + ((2 ^ (3 * L) : ℕ) : ℝ) =
+        ((2 ^ (3 * L + 1) : ℕ) : ℝ) := by
+      push_cast; rw [pow_succ]; ring
+    calc Mf = (b : ℝ) * maxSingletonGain f + f ∅ := rfl
+      _ ≤ ((2 ^ L : ℕ) : ℝ) * ((2 ^ (2 * L) : ℕ) : ℝ) + ((2 ^ L : ℕ) : ℝ) := by
+          gcongr
+          · exact maxSingletonGain_nonneg f
+          · exact hf_le_pow ∅
+      _ ≤ ((2 ^ (3 * L) : ℕ) : ℝ) + ((2 ^ (3 * L) : ℕ) : ℝ) := by linarith [hpow1, hpow2]
+      _ = ((2 ^ (3 * L + 1) : ℕ) : ℝ) := hpow3
+  have hε_le : (ε : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by
+    have h1 := (le_abs_self (ε : ℝ)).trans (abs_ratCast_le_natAbs ε)
+    have h2 : (ε.num.natAbs : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hε_num
+    exact h1.trans h2
+  have hδ₀_le : δ₀ ≤ ((2 ^ L : ℕ) : ℝ) := by
+    dsimp only [δ₀]; linarith
+  have hη_le : η ≤ ((2 ^ L : ℕ) : ℝ) := by
+    have hη_eq : η = (ε : ℝ) / 4 := by dsimp only [η, ηQ]; push_cast; ring
+    rw [hη_eq]; linarith
+  have hη_inv : 1 / η ≤ ((2 ^ (L + 2) : ℕ) : ℝ) := by
+    have hη_eq : η = (ε : ℝ) / 4 := by dsimp only [η, ηQ]; push_cast; ring
+    have h1 : 1 / η = 4 * (1 / (ε : ℝ)) := by rw [hη_eq]; ring
+    have h2 : 1 / (ε : ℝ) ≤ (ε.den : ℝ) := rat_inv_le_den hε
+    have h3 : (ε.den : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hε_den
+    rw [h1]
+    calc 4 * (1 / (ε : ℝ)) ≤ 4 * ((2 ^ L : ℕ) : ℝ) := by linarith
+      _ = ((2 ^ (L + 2) : ℕ) : ℝ) := by push_cast; rw [pow_add]; ring
+  have hceil_δ₀ : ⌈δ₀⌉₊ ≤ 2 ^ L := Nat.ceil_le.mpr hδ₀_le
+  have hceil_Mf : ⌈Mf + η⌉₊ ≤ 2 ^ (3 * L + 2) := by
+    apply Nat.ceil_le.mpr
+    have hpowL : ((2 ^ L : ℕ) : ℝ) ≤ ((2 ^ (3 * L + 1) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.pow_le_pow_right (by decide) (by omega)
+    have hpow2 : ((2 ^ (3 * L + 1) : ℕ) : ℝ) + ((2 ^ (3 * L + 1) : ℕ) : ℝ) =
+        ((2 ^ (3 * L + 2) : ℕ) : ℝ) := by
+      push_cast; rw [pow_succ]; ring
+    linarith [hMf_le, hη_le, hpowL, hpow2]
+  have hNbs_le : N_bs ≤ 4 * L + 6 := by
+    have hη_pos : 0 < η := Rat.cast_pos.mpr (div_pos hε (by norm_num))
+    have hdiff_le : ((hi₀ - lo₀ : ℤ) : ℝ) ≤ ((2 ^ (3 * L + 4) : ℕ) : ℝ) := by
+      have h1 : ((hi₀ - lo₀ : ℤ) : ℝ) =
+          (⌈Mf + η⌉₊ : ℝ) + (⌈δ₀⌉₊ : ℝ) + 2 := by
+        dsimp only [hi₀, lo₀, Mf, η, ηQ, δ₀]; push_cast; ring
+      have h2 : (⌈Mf + η⌉₊ : ℕ) + ⌈δ₀⌉₊ + 2 ≤ 2 ^ (3 * L + 4) := by
+        have h2a : 2 ^ L ≤ 2 ^ (3 * L + 2) := Nat.pow_le_pow_right (by decide) (by omega)
+        have h2b : 2 ≤ 2 ^ (3 * L + 2) := by
+          have : 2 ≤ 2 ^ 2 := by decide
+          exact this.trans (Nat.pow_le_pow_right (by decide) (by omega))
+        have h2c : 2 ^ (3 * L + 4) = 4 * 2 ^ (3 * L + 2) := by
+          rw [show 3 * L + 4 = (3 * L + 2) + 2 by omega, pow_add]; ring
+        omega
+      rw [h1]
+      exact_mod_cast h2
+    have hdiv_le : ((hi₀ - lo₀ : ℤ) : ℝ) / η ≤ ((2 ^ (4 * L + 6) : ℕ) : ℝ) := by
+      rw [div_eq_mul_inv, ← one_div]
+      calc ((hi₀ - lo₀ : ℤ) : ℝ) * (1 / η)
+          ≤ ((2 ^ (3 * L + 4) : ℕ) : ℝ) * ((2 ^ (L + 2) : ℕ) : ℝ) := by
+            refine mul_le_mul hdiff_le hη_inv (by positivity) (by positivity)
+        _ = ((2 ^ (4 * L + 6) : ℕ) : ℝ) := by
+            push_cast; rw [← pow_add]; congr 1; omega
+    have hceil_le : ⌈((hi₀ - lo₀ : ℤ) : ℝ) / η⌉₊ ≤ 2 ^ (4 * L + 6) :=
+      Nat.ceil_le.mpr hdiv_le
+    dsimp only [N_bs, binarySearchSteps, η, ηQ]
+    exact (Nat.clog_mono_right 2 hceil_le).trans (by rw [Nat.clog_pow _ _ (by decide)])
+  have hLmax_le : L_max ≤ 2 ^ (3 * L + 3) := by
+    have hlo_abs : lo₀.natAbs ≤ 2 ^ (3 * L + 3) := by
+      have h1 : lo₀.natAbs = ⌈δ₀⌉₊ + 1 := by
+        dsimp only [lo₀, δ₀]
+        have : (-(⌈(ε : ℝ) / 2⌉₊ : ℤ) - 1) =
+            -((⌈(ε : ℝ) / 2⌉₊ + 1 : ℕ) : ℤ) := by push_cast; ring
+        rw [this, Int.natAbs_neg, Int.natAbs_natCast]
+      have h2 : 2 ^ L ≤ 2 ^ (3 * L + 2) := Nat.pow_le_pow_right (by decide) (by omega)
+      have h3 : 1 ≤ 2 ^ (3 * L + 2) := Nat.one_le_pow _ _ (by decide)
+      have h4 : 2 ^ (3 * L + 3) = 2 * 2 ^ (3 * L + 2) := by rw [pow_succ]; ring
+      omega
+    have hhi_abs : hi₀.natAbs ≤ 2 ^ (3 * L + 3) := by
+      have h1 : hi₀.natAbs = ⌈Mf + η⌉₊ + 1 := by
+        dsimp only [hi₀, Mf, η, ηQ]
+        have :
+            ((⌈(b : ℝ) * maxSingletonGain f + f ∅ + ((ε / 4 : ℚ) : ℝ)⌉₊ : ℤ) + 1) =
+              ((⌈(b : ℝ) * maxSingletonGain f + f ∅ + ((ε / 4 : ℚ) : ℝ)⌉₊ + 1 : ℕ) :
+                ℤ) := by
+          push_cast; ring
+        rw [this, Int.natAbs_natCast]
+      have h3 : 1 ≤ 2 ^ (3 * L + 2) := Nat.one_le_pow _ _ (by decide)
+      have h4 : 2 ^ (3 * L + 3) = 2 * 2 ^ (3 * L + 2) := by rw [pow_succ]; ring
+      omega
+    exact max_le hlo_abs hhi_abs
+  have hcross_nat : ηQ.num.natAbs * (4 * ε.den) = ε.num.natAbs * ηQ.den := by
+    have hq_eq : (ηQ.num : ℚ) / (ηQ.den : ℚ) = (ε.num : ℚ) / (4 * (ε.den : ℚ)) := by
+      rw [Rat.num_div_den ηQ]
+      dsimp only [ηQ]
+      conv_lhs => rw [← Rat.num_div_den ε]
+      ring
+    have hden1 : (ηQ.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr ηQ.den_nz
+    have hden2 : (4 * (ε.den : ℚ)) ≠ 0 := by
+      have : (ε.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr ε.den_nz
+      positivity
+    have hq_mul : (ηQ.num : ℚ) * (4 * (ε.den : ℚ)) = (ε.num : ℚ) * (ηQ.den : ℚ) :=
+      (div_eq_div_iff hden1 hden2).mp hq_eq
+    have hz_q : ((ηQ.num * (4 * (ε.den : ℤ)) : ℤ) : ℚ) =
+        ((ε.num * (ηQ.den : ℤ) : ℤ) : ℚ) := by
+      push_cast; exact hq_mul
+    have hz : ηQ.num * (4 * (ε.den : ℤ)) = ε.num * (ηQ.den : ℤ) := Int.cast_injective hz_q
+    have hnat := congrArg Int.natAbs hz
+    simpa [Int.natAbs_mul, Int.natAbs_natCast] using hnat
+  have hηQ_den : ηQ.den ≤ 2 ^ (L + 2) := by
+    have hdvd : ηQ.den ∣ 4 * ε.den := by
+      have h1 : ηQ.den ∣ ηQ.num.natAbs * (4 * ε.den) :=
+        ⟨ε.num.natAbs, by linarith [hcross_nat]⟩
+      exact ηQ.reduced.symm.dvd_of_dvd_mul_left h1
+    calc ηQ.den ≤ 4 * ε.den := Nat.le_of_dvd (Nat.mul_pos (by decide) ε.pos) hdvd
+      _ ≤ 4 * 2 ^ L := Nat.mul_le_mul_left 4 hε_den
+      _ = 2 ^ (L + 2) := by rw [pow_add]; ring
+  have hηQ_num : ηQ.num.natAbs ≤ 2 ^ L := by
+    have hdvd : ηQ.num.natAbs ∣ ε.num.natAbs := by
+      have h1 : ηQ.num.natAbs ∣ ε.num.natAbs * ηQ.den :=
+        ⟨4 * ε.den, by linarith [hcross_nat]⟩
+      exact ηQ.reduced.dvd_of_dvd_mul_right h1
+    have hne : ε.num.natAbs ≠ 0 := by
+      intro h0
+      have : ε.num = 0 := Int.natAbs_eq_zero.mp h0
+      have : (0 : ℤ) < ε.num := Rat.num_pos.mpr hε
+      omega
+    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd).trans hε_num
+  have hDαβ_le : quotaDenom αQ βQ ≤ 2 ^ (2 * m * L) := by
+    unfold quotaDenom
+    calc ∏ t : ι, (αQ t).den * (βQ t).den
+        ≤ ∏ _t : ι, (2 ^ L * 2 ^ L) :=
+          Finset.prod_le_prod fun t _ ↦ Nat.mul_le_mul (hα_den t) (hβ_den t)
+      _ = (2 ^ L * 2 ^ L) ^ m := by rw [Finset.prod_const, Finset.card_univ]
+      _ = 2 ^ (2 * m * L) := by
+          rw [← pow_add, ← pow_mul]
+          congr 1; ring
+  have hDobj_le : quotaDenom αQ βQ * 2 ^ N_bs * ηQ.den ≤ 2 ^ (2 * m * L + 5 * L + 8) := by
+    calc quotaDenom αQ βQ * 2 ^ N_bs * ηQ.den
+        ≤ 2 ^ (2 * m * L) * 2 ^ (4 * L + 6) * 2 ^ (L + 2) := by
+          refine Nat.mul_le_mul (Nat.mul_le_mul hDαβ_le
+            (Nat.pow_le_pow_right (by decide) hNbs_le)) hηQ_den
+      _ = 2 ^ (2 * m * L + 5 * L + 8) := by
+          rw [← pow_add, ← pow_add]; congr 1; omega
+  have hB_le :
+      max (dualRowIntBound fQ αQ βQ b N_bs L_max ηQ) 1 ≤ 2 ^ (2 * m * L + 8 * L + 12) := by
+    have hqMax : quotaMaxNum αQ βQ ≤ 2 ^ L := by
+      unfold quotaMaxNum
+      refine max_le (Finset.sup_le fun t _ ↦ hα_num t) (Finset.sup_le fun t _ ↦ hβ_num t)
+    have hfDen : fMaxDen fQ b ≤ 2 ^ L := Finset.sup_le fun S hS ↦ hf_den S hS
+    have hfNum : fMaxNum fQ b ≤ 2 ^ L := Finset.sup_le fun S _ ↦ hf_num S
+    have hterm1 : quotaDenom αQ βQ * 2 ^ N_bs * ηQ.den * max (quotaMaxNum αQ βQ) 1 ≤
+        2 ^ (2 * m * L + 8 * L + 12) := by
+      have h1 : max (quotaMaxNum αQ βQ) 1 ≤ 2 ^ L :=
+        max_le hqMax (Nat.one_le_pow _ _ (by decide))
+      have h2 := Nat.mul_le_mul hDobj_le h1
+      rw [← pow_add] at h2
+      exact h2.trans (Nat.pow_le_pow_right (by decide) (by omega))
+    have hterm2 : quotaDenom αQ βQ * 2 ^ N_bs * ηQ.den * L_max +
+        quotaDenom αQ βQ * 2 ^ N_bs * ηQ.num.natAbs ≤ 2 ^ (2 * m * L + 8 * L + 12) := by
+      have hA : quotaDenom αQ βQ * 2 ^ N_bs * ηQ.den * L_max ≤
+          2 ^ (2 * m * L + 8 * L + 11) := by
+        have h1 := Nat.mul_le_mul hDobj_le hLmax_le
+        rw [← pow_add] at h1
+        exact h1.trans (Nat.pow_le_pow_right (by decide) (by omega))
+      have hB' :
+          quotaDenom αQ βQ * 2 ^ N_bs * ηQ.num.natAbs ≤ 2 ^ (2 * m * L + 8 * L + 11) := by
+        have h1 : quotaDenom αQ βQ * 2 ^ N_bs * ηQ.num.natAbs ≤
+            2 ^ (2 * m * L) * 2 ^ (4 * L + 6) * 2 ^ L :=
+          Nat.mul_le_mul (Nat.mul_le_mul hDαβ_le (Nat.pow_le_pow_right (by decide) hNbs_le))
+            hηQ_num
+        rw [← pow_add, ← pow_add] at h1
+        exact h1.trans (Nat.pow_le_pow_right (by decide) (by omega))
+      have hpow : 2 ^ (2 * m * L + 8 * L + 12) = 2 * 2 ^ (2 * m * L + 8 * L + 11) := by
+        rw [pow_succ]; ring
+      omega
+    have hterm3 : fMaxDen fQ b * max b 1 ≤ 2 ^ (2 * m * L + 8 * L + 12) := by
+      have h1 : max b 1 ≤ 2 ^ L := max_le hb (Nat.one_le_pow _ _ (by decide))
+      have h2 := Nat.mul_le_mul hfDen h1
+      rw [← pow_add] at h2
+      exact h2.trans (Nat.pow_le_pow_right (by decide) (by omega))
+    have hterm4 : fMaxNum fQ b ≤ 2 ^ (2 * m * L + 8 * L + 12) :=
+      hfNum.trans (Nat.pow_le_pow_right (by decide) (by omega))
+    refine max_le ?_ (Nat.one_le_pow _ _ (by decide))
+    unfold dualRowIntBound
+    exact max_le (max_le hterm1 hterm2) (max_le hterm3 hterm4)
+  have hd_eq : Fintype.card (DualIdx ι) = d := card_dualIdx
+  have hR₀_le : R₀ ≤ ((2 ^ (d ^ 2 + d * (2 * m * L + 8 * L + 12)) : ℕ) : ℝ) := by
+    have hnat : dualVertexRadius fQ αQ βQ b N_bs L_max ηQ ≤
+        2 ^ (d ^ 2 + d * (2 * m * L + 8 * L + 12)) := by
+      unfold dualVertexRadius
+      rw [hd_eq]
+      have h1 : Nat.factorial d ≤ 2 ^ (d * d) := factorial_le_two_pow_sq d
+      have h2 : (max (dualRowIntBound fQ αQ βQ b N_bs L_max ηQ) 1) ^ d ≤
+          (2 ^ (2 * m * L + 8 * L + 12)) ^ d :=
+        Nat.pow_le_pow_left hB_le d
+      calc Nat.factorial d * (max (dualRowIntBound fQ αQ βQ b N_bs L_max ηQ) 1) ^ d
+          ≤ 2 ^ (d * d) * (2 ^ (2 * m * L + 8 * L + 12)) ^ d := Nat.mul_le_mul h1 h2
+        _ = 2 ^ (d ^ 2 + d * (2 * m * L + 8 * L + 12)) := by
+            rw [← pow_mul, ← pow_add]; congr 1; ring
+    dsimp only [R₀]
+    exact_mod_cast hnat
+  have hR_le : R ≤ (2 : ℝ) ^ P := by
+    have hm1 : (m : ℝ) + 1 ≤ ((2 ^ m : ℕ) : ℝ) := by
+      exact_mod_cast (Nat.lt_two_pow_self (n := m))
+    have hmb1 : (m : ℝ) * (b : ℝ) + 1 ≤ ((2 ^ (m + L) : ℕ) : ℝ) := by
+      have hbR : (b : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hb
+      have h1L : (1 : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by
+        exact_mod_cast Nat.one_le_pow L 2 (by decide)
+      calc (m : ℝ) * (b : ℝ) + 1
+          ≤ (m : ℝ) * ((2 ^ L : ℕ) : ℝ) + ((2 ^ L : ℕ) : ℝ) := by nlinarith
+        _ = ((m : ℝ) + 1) * ((2 ^ L : ℕ) : ℝ) := by ring
+        _ ≤ ((2 ^ m : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) :=
+            mul_le_mul_of_nonneg_right hm1 (by positivity)
+        _ = ((2 ^ (m + L) : ℕ) : ℝ) := by push_cast; rw [← pow_add]
+    have hρ_le : ρ ≤ ((2 ^ L : ℕ) : ℝ) := by
+      have hs1 : 1 ≤ slackScale α β b := slackScale_ge_one α β b
+      exact (div_le_self (Rat.cast_nonneg.mpr (div_pos hε (by norm_num)).le) hs1).trans hη_le
+    have hmid : ((m : ℝ) * (b : ℝ) + 1) * ρ ≤ ((2 ^ (m + 2 * L) : ℕ) : ℝ) := by
+      calc ((m : ℝ) * (b : ℝ) + 1) * ρ
+          ≤ ((2 ^ (m + L) : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) :=
+            mul_le_mul hmb1 hρ_le (div_nonneg (Rat.cast_pos.mpr (div_pos hε (by norm_num))).le
+              (slackScale_pos α β b).le) (by positivity)
+        _ = ((2 ^ (m + 2 * L) : ℕ) : ℝ) := by push_cast; rw [← pow_add]; congr 1; omega
+    have hP1 : ((2 ^ (d ^ 2 + d * (2 * m * L + 8 * L + 12)) : ℕ) : ℝ) ≤
+        ((2 ^ (P - 2) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.pow_le_pow_right (by decide) (by dsimp only [P]; omega)
+    have hP2 : ((2 ^ (m + 2 * L) : ℕ) : ℝ) ≤ ((2 ^ (P - 2) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.pow_le_pow_right (by decide) (by dsimp only [P]; omega)
+    have hP3 : (1 : ℝ) ≤ ((2 ^ (P - 2) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.one_le_pow (P - 2) 2 (by decide)
+    have hPsum : ((2 ^ (P - 2) : ℕ) : ℝ) + ((2 ^ (P - 2) : ℕ) : ℝ) +
+        ((2 ^ (P - 2) : ℕ) : ℝ) ≤ (2 : ℝ) ^ P := by
+      have hPge : 2 ≤ P := by dsimp only [P]; omega
+      have hpow : (2 : ℝ) ^ P = 4 * ((2 ^ (P - 2) : ℕ) : ℝ) := by
+        conv_lhs => rw [show P = (P - 2) + 2 by omega, pow_add]
+        push_cast; ring
+      linarith [hP3]
+    dsimp only [R]
+    change R₀ + ((m : ℝ) * (b : ℝ) + 1) * ρ + 1 ≤ (2 : ℝ) ^ P
+    linarith
+  have hρ_inv_le : 1 / ρ ≤ (2 : ℝ) ^ Q := by
+    have hη_pos : 0 < η := Rat.cast_pos.mpr (div_pos hε (by norm_num))
+    have hslack_le : slackScale α β b ≤ ((2 ^ (2 * m + L + 2) : ℕ) : ℝ) := by
+      have hβ_le : ∑ t : ι, max (β t) 0 ≤ (m : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+        calc ∑ t : ι, max (β t) 0
+            ≤ ∑ _t : ι, ((2 ^ L : ℕ) : ℝ) := by
+              refine Finset.sum_le_sum fun t _ ↦ max_le ?_ (by positivity)
+              have h1 := (le_abs_self (β t)).trans (abs_ratCast_le_natAbs (βQ t))
+              have h2 : ((βQ t).num.natAbs : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by
+                exact_mod_cast hβ_num t
+              exact h1.trans h2
+          _ = (m : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+              rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      have hα_le : ∑ t : ι, max (-α t) 0 ≤ (m : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+        calc ∑ t : ι, max (-α t) 0
+            ≤ ∑ _t : ι, ((2 ^ L : ℕ) : ℝ) := by
+              refine Finset.sum_le_sum fun t _ ↦ max_le ?_ (by positivity)
+              have h1 := (neg_le_abs (α t)).trans (abs_ratCast_le_natAbs (αQ t))
+              have h2 : ((αQ t).num.natAbs : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by
+                exact_mod_cast hα_num t
+              exact h1.trans h2
+          _ = (m : ℝ) * ((2 ^ L : ℕ) : ℝ) := by
+              rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      have hbR : (b : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by exact_mod_cast hb
+      have h1L : (1 : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) := by
+        exact_mod_cast Nat.one_le_pow L 2 (by decide)
+      have hm4 : (3 * m + 1 : ℕ) ≤ 2 ^ (2 * m + 2) := by
+        have h1 : m + 1 ≤ 2 ^ m := Nat.lt_two_pow_self
+        have h2 : 2 ^ m ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by decide) (by omega)
+        have h3 : 2 ^ (2 * m + 2) = 4 * 2 ^ (2 * m) := by rw [pow_add]; ring
+        omega
+      have hmb_le : (m : ℝ) * (b : ℝ) ≤ (m : ℝ) * ((2 ^ L : ℕ) : ℝ) :=
+        mul_le_mul_of_nonneg_left hbR (Nat.cast_nonneg _)
+      calc slackScale α β b
+          = 1 + (m : ℝ) * (b : ℝ) + (∑ t : ι, max (β t) 0) +
+              (∑ t : ι, max (-α t) 0) := slackScale_eq α β b
+        _ ≤ ((2 ^ L : ℕ) : ℝ) + 3 * (m : ℝ) * ((2 ^ L : ℕ) : ℝ) := by linarith
+        _ = ((3 * m + 1 : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) := by push_cast; ring
+        _ ≤ ((2 ^ (2 * m + 2) : ℕ) : ℝ) * ((2 ^ L : ℕ) : ℝ) :=
+            mul_le_mul_of_nonneg_right (by exact_mod_cast hm4) (by positivity)
+        _ = ((2 ^ (2 * m + L + 2) : ℕ) : ℝ) := by push_cast; rw [← pow_add]; congr 1; omega
+    have h1ρ : 1 / ρ = slackScale α β b * (1 / η) := by
+      dsimp only [ρ]; rw [one_div_div, div_eq_mul_inv, one_div]
+    rw [h1ρ]
+    calc slackScale α β b * (1 / η)
+        ≤ ((2 ^ (2 * m + L + 2) : ℕ) : ℝ) * ((2 ^ (L + 2) : ℕ) : ℝ) :=
+          mul_le_mul hslack_le hη_inv (by positivity) (by positivity)
+      _ = (2 : ℝ) ^ Q := by push_cast; rw [← pow_add]; congr 1; dsimp only [Q]; omega
+  have hK_le : K ≤ 2 * (d + 1) * d * (P + Q + d + 2) + 2 := by
+    have hd1 : 1 ≤ d := by dsimp only [d]; omega
+    have hR_pos : 0 < R := by
+      have h1 : 0 ≤ R₀ := Nat.cast_nonneg _
+      have h2 : 0 ≤ ((m : ℝ) * (b : ℝ) + 1) * ρ :=
+        mul_nonneg (by positivity) (div_pos (Rat.cast_pos.mpr (div_pos hε (by norm_num)))
+          (slackScale_pos α β b)).le
+      dsimp only [R]; linarith
+    have hρ_pos : 0 < ρ :=
+      div_pos (Rat.cast_pos.mpr (div_pos hε (by norm_num))) (slackScale_pos α β b)
+    dsimp only [K]
+    rw [hd_eq]
+    exact ellipsoidIterCount_poly_bound hd1 hR_pos hρ_pos hR_le hρ_inv_le
+  have hT_le : T ≤ 2 * b ^ 2 * Fintype.card V * 2 ^ (2 * L) + 2 := by
+    have hε_inv : 1 / (ε : ℝ) ≤ ((2 ^ L : ℕ) : ℝ) :=
+      (rat_inv_le_den hε).trans (by exact_mod_cast hε_den)
+    have harg : 2 * (b : ℝ) ^ 2 * maxSingletonGain f / (ε : ℝ) ≤
+        ((2 * b ^ 2 * Fintype.card V * 2 ^ (2 * L) : ℕ) : ℝ) := by
+      rw [div_eq_mul_inv, ← one_div]
+      calc 2 * (b : ℝ) ^ 2 * maxSingletonGain f * (1 / (ε : ℝ))
+          ≤ 2 * (b : ℝ) ^ 2 * ((Fintype.card V : ℝ) * ((2 ^ L : ℕ) : ℝ)) *
+              ((2 ^ L : ℕ) : ℝ) := by
+            refine mul_le_mul (mul_le_mul_of_nonneg_left hmaxGain_le (by positivity))
+              hε_inv (by positivity) (by positivity)
+        _ = ((2 * b ^ 2 * Fintype.card V * 2 ^ (2 * L) : ℕ) : ℝ) := by
+            rw [two_mul L, pow_add]; push_cast; ring
+    have hceil : ⌈2 * (b : ℝ) ^ 2 * maxSingletonGain f / (ε : ℝ)⌉₊ ≤
+        2 * b ^ 2 * Fintype.card V * 2 ^ (2 * L) := Nat.ceil_le.mpr harg
+    dsimp only [T, subMaxStepCount]
+    omega
+  exact ⟨hNbs_le, hK_le, hT_le⟩
+
+/-- Unconditional non-degenerate joint-hypothesis witness for **Theorem 3** on `V = Fin 3` with
 **overlapping** groups `V_0 = {0, 1}` and `V_1 = {1, 2}` (so `1 ∈ V_0 ∩ V_1`), budget `b = 1`,
 fractional fairness bounds `α = (1/2, 1/2)`, `β = (1/2, 1/2)`, and a non-linear rational monotone
 submodular coverage utility. Also proves that no deterministic set of size `≤ 1` can strictly

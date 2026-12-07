@@ -9,43 +9,41 @@ see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathe
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.RingTheory.Submodule.Prime
-public import Mathlib.RingTheory.Ideal.Operations
+public import PaperLib.RingTheory.Submodule.Multiplication
 
 import PaperLib.LinearAlgebra.Submodule.Saturation
 import Mathlib.RingTheory.Ideal.Maximal
-import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Nakayama
 
 /-!
 # Multiplication Modules, Submodule Products, and Prime Radicals
 
 This module develops the multiplication-module, residual submodule product, and submodule prime
-radical prerequisites used in Section 2 of `arXiv:2307.16175v1` under standard Lean axioms, built
-on canonical `Mathlib` ideals/submodules and `PaperLib` prime submodules (`Submodule.IsPrime`).
+radical prerequisites used in Section 2 of `arXiv:2307.16175v1` under standard Lean axioms, reusing
+`PaperLib.RingTheory.Submodule.Multiplication` (`Module.IsMultiplication`,
+`Submodule.primeRadical`) and extending the El-Bast--Smith prime radical formula to arbitrary
+(not necessarily finitely generated) multiplication modules.
 
 ## Main declarations
 
-- `Papers.arxiv_2307_16175.IsMultiplicationModule`,
+- `Papers.arxiv_2307_16175.IsMultiplicationModule` (abbrev for `Module.IsMultiplication`),
   `Papers.arxiv_2307_16175.isMultiplicationModule_def`,
   `Papers.arxiv_2307_16175.isMultiplicationModule_iff`,
   `Papers.arxiv_2307_16175.exists_ideal_smul_top`,
   `Papers.arxiv_2307_16175.colon_univ_smul_top_le`,
   `Papers.arxiv_2307_16175.colon_univ_smul_top_eq`,
-  `Papers.arxiv_2307_16175.isMultiplicationModule_iff_colon_univ_smul_top`: multiplication
-  modules and their colon-ideal characterization $(N :_R M) M = N$.
-- `Papers.arxiv_2307_16175.IsMultiplicationModule.of_span_singleton_eq_top`,
-  `Papers.arxiv_2307_16175.IsMultiplicationModule.of_surjective`,
-  `Papers.arxiv_2307_16175.instIsMultiplicationModuleSelf`,
-  `Papers.arxiv_2307_16175.instIsMultiplicationModuleQuotient`: cyclic, self, and quotient
-  multiplication modules.
+  `Papers.arxiv_2307_16175.isMultiplicationModule_iff_colon_univ_smul_top`,
+  `Papers.arxiv_2307_16175.IsMultiplicationModule.of_span_singleton_eq_top`,
+  `Papers.arxiv_2307_16175.IsMultiplicationModule.of_surjective`: multiplication modules and their
+  colon-ideal characterization $(N :_R M) M = N$.
 - `Papers.arxiv_2307_16175.mulMod`, `Papers.arxiv_2307_16175.mulMod_def`,
   `Papers.arxiv_2307_16175.mulMod_eq_smul_smul_top`, `Papers.arxiv_2307_16175.mulMod_comm`,
   `Papers.arxiv_2307_16175.mulMod_assoc`: residual submodule product $N K = (N :_R M) K$.
-- `Papers.arxiv_2307_16175.primeRadical`, `Papers.arxiv_2307_16175.primeRadical_def`,
+- `Papers.arxiv_2307_16175.primeRadical` (abbrev for `Submodule.primeRadical`),
+  `Papers.arxiv_2307_16175.primeRadical_def`,
   `Papers.arxiv_2307_16175.primeRadical_mulMod_self`,
   `Papers.arxiv_2307_16175.primeRadical_eq_radical_colon_univ_smul_top`: prime radical of a
-  submodule and the El-Bast--Smith formula $\sqrt{N} = \sqrt{(N :_R M)} M$.
+  submodule and the finiteness-free El-Bast--Smith formula $\sqrt{N} = \sqrt{(N :_R M)} M$.
 
 ## Source correspondence
 
@@ -63,36 +61,35 @@ on canonical `Mathlib` ideals/submodules and `PaperLib` prime submodules (`Submo
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16175
 
 open Submodule
 
-/-! ### Multiplication modules -/
+/-! ### Multiplication modules (reusing `Module.IsMultiplication`) -/
 
 section MultiplicationBasic
 
 variable (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- An $R$-module $M$ over a commutative semiring $R$ is a *multiplication module* if every
-submodule $N \le M$ has the form $I \cdot \top$ for some ideal $I$ of $R$. -/
-class IsMultiplicationModule : Prop where
-  /-- Every submodule of $M$ is obtained by scaling $\top$ by an ideal of $R$. -/
-  exists_ideal_smul_top' : ∀ N : Submodule R M, ∃ I : Ideal R, N = I • (⊤ : Submodule R M)
+submodule $N \le M$ has the form $I \cdot \top$ for some ideal $I$ of $R$
+(reusing `Module.IsMultiplication`). -/
+abbrev IsMultiplicationModule : Prop :=
+  Module.IsMultiplication R M
 
 /-- Definitional unfolding of `IsMultiplicationModule`. -/
 theorem isMultiplicationModule_def :
     IsMultiplicationModule R M ↔
       ∀ N : Submodule R M, ∃ I : Ideal R, N = I • (⊤ : Submodule R M) :=
-  ⟨fun h ↦ h.exists_ideal_smul_top', fun h ↦ ⟨h⟩⟩
+  Module.isMultiplication_iff R M
 
 /-- Characterization of `IsMultiplicationModule` by existence of scaling ideals. -/
-@[simp]
 theorem isMultiplicationModule_iff :
     IsMultiplicationModule R M ↔
       ∀ N : Submodule R M, ∃ I : Ideal R, N = I • (⊤ : Submodule R M) :=
-  isMultiplicationModule_def R M
+  Module.isMultiplication_iff R M
 
 end MultiplicationBasic
 
@@ -104,7 +101,7 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 $I$ of $R$. -/
 theorem exists_ideal_smul_top [IsMultiplicationModule R M] (N : Submodule R M) :
     ∃ I : Ideal R, N = I • (⊤ : Submodule R M) :=
-  IsMultiplicationModule.exists_ideal_smul_top' N
+  Module.IsMultiplication.exists_ideal_smul_top N
 
 /-- For an ideal $I$ and submodule $N \le M$, $I \le (N :_R M)$ holds iff $I \cdot \top \le N$. -/
 theorem le_colon_univ_iff_smul_top_le {I : Ideal R} {N : Submodule R M} :
@@ -115,66 +112,32 @@ theorem le_colon_univ_iff_smul_top_le {I : Ideal R} {N : Submodule R M} :
 /-- For every submodule $N \le M$, $(N :_R M) \cdot \top \le N$. -/
 theorem colon_univ_smul_top_le (N : Submodule R M) :
     N.colon Set.univ • (⊤ : Submodule R M) ≤ N :=
-  le_colon_univ_iff_smul_top_le.mp le_rfl
+  Submodule.colon_univ_smul_top_le N
 
 /-- In a multiplication $R$-module $M$, every submodule $N$ satisfies $(N :_R M) \cdot \top = N$. -/
-@[simp]
 theorem colon_univ_smul_top_eq [IsMultiplicationModule R M] (N : Submodule R M) :
-    N.colon Set.univ • (⊤ : Submodule R M) = N := by
-  refine le_antisymm (colon_univ_smul_top_le N) ?_
-  obtain ⟨I, rfl⟩ := exists_ideal_smul_top N
-  exact smul_mono_left (le_colon_univ_iff_smul_top_le.mpr le_rfl)
+    N.colon Set.univ • (⊤ : Submodule R M) = N :=
+  Submodule.colon_univ_smul_top_eq N
 
 /-- An $R$-module $M$ is a multiplication module iff $(N :_R M) \cdot \top = N$ for all
 $N \le M$. -/
 theorem isMultiplicationModule_iff_colon_univ_smul_top :
     IsMultiplicationModule R M ↔
       ∀ N : Submodule R M, N.colon Set.univ • (⊤ : Submodule R M) = N :=
-  ⟨fun _ N ↦ colon_univ_smul_top_eq N,
-    fun h ↦ ⟨fun N ↦ ⟨N.colon Set.univ, (h N).symm⟩⟩⟩
+  Module.isMultiplication_iff_colon_univ_smul_top
 
 /-- Every cyclic $R$-module $M = R x$ is a multiplication $R$-module. -/
 theorem IsMultiplicationModule.of_span_singleton_eq_top {x : M}
-    (hx : Submodule.span R {x} = ⊤) : IsMultiplicationModule R M := by
-  refine ⟨fun N ↦ ⟨N.colon {x}, le_antisymm (fun m hm ↦ ?_) ?_⟩⟩
-  · have hm_top : m ∈ Submodule.span R {x} := hx ▸ Submodule.mem_top
-    obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hm_top
-    exact Submodule.smul_mem_smul (Submodule.mem_colon_singleton.mpr hm) Submodule.mem_top
-  · refine Submodule.smul_le.mpr fun r hr m _ ↦ ?_
-    have hm_top : m ∈ Submodule.span R {x} := hx ▸ Submodule.mem_top
-    obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hm_top
-    rw [smul_comm]
-    exact N.smul_mem s (Submodule.mem_colon_singleton.mp hr)
+    (hx : Submodule.span R {x} = ⊤) : IsMultiplicationModule R M :=
+  Module.IsMultiplication.of_isPrincipal_top ⟨⟨x, hx.symm⟩⟩
 
 /-- Surjective $R$-linear images of multiplication modules are multiplication modules. -/
 theorem IsMultiplicationModule.of_surjective {M' : Type*} [AddCommMonoid M'] [Module R M']
     {f : M →ₗ[R] M'} (hf : Function.Surjective f) [IsMultiplicationModule R M] :
-    IsMultiplicationModule R M' := by
-  refine ⟨fun N' ↦ ?_⟩
-  obtain ⟨I, hI⟩ := exists_ideal_smul_top (N'.comap f)
-  refine ⟨I, ?_⟩
-  calc
-    N' = (N'.comap f).map f := (Submodule.map_comap_eq_of_surjective hf N').symm
-    _ = (I • (⊤ : Submodule R M)).map f := by rw [hI]
-    _ = I • ((⊤ : Submodule R M).map f) := Submodule.map_smul'' (I := I) (N := ⊤) f
-    _ = I • (⊤ : Submodule R M') := by rw [Submodule.map_top, LinearMap.range_eq_top.mpr hf]
+    IsMultiplicationModule R M' :=
+  Module.IsMultiplication.of_surjective f hf
 
 end ColonCharacterization
-
-section MultiplicationInstances
-
-/-- Every commutative semiring $R$ is a multiplication module over itself. -/
-instance instIsMultiplicationModuleSelf (R : Type*) [CommSemiring R] :
-    IsMultiplicationModule R R :=
-  IsMultiplicationModule.of_span_singleton_eq_top Ideal.span_singleton_one
-
-/-- Every quotient of a multiplication module over a commutative ring is a multiplication module. -/
-instance instIsMultiplicationModuleQuotient {R M : Type*} [CommRing R] [AddCommGroup M]
-    [Module R M] [IsMultiplicationModule R M] (K : Submodule R M) :
-    IsMultiplicationModule R (M ⧸ K) :=
-  IsMultiplicationModule.of_surjective K.mkQ_surjective
-
-end MultiplicationInstances
 
 /-! ### Residual submodule product -/
 
@@ -183,7 +146,7 @@ section MulMod
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- The residual product of two $R$-submodules $N, K \le M$ is $(N :_R M) \cdot K$. -/
-def mulMod (N K : Submodule R M) : Submodule R M :=
+@[expose] def mulMod (N K : Submodule R M) : Submodule R M :=
   N.colon Set.univ • K
 
 /-- Definitional unfolding of `mulMod`. -/
@@ -251,46 +214,44 @@ end MultiplicationProduct
 
 end MulMod
 
-/-! ### Prime radical of a submodule and the El-Bast--Smith theorem -/
+/-! ### Prime radical of a submodule (reusing `Submodule.primeRadical`) & El-Bast--Smith -/
 
 section PrimeRadicalSemiring
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- The *prime radical* of a submodule $N \le M$ is the intersection of all prime submodules
-$P \le M$ containing $N$. -/
-def primeRadical (N : Submodule R M) : Submodule R M :=
-  sInf {P : Submodule R M | N ≤ P ∧ P.IsPrime}
+$P \le M$ containing $N$ (reusing `Submodule.primeRadical`). -/
+abbrev primeRadical (N : Submodule R M) : Submodule R M :=
+  Submodule.primeRadical N
 
 /-- Definitional unfolding of `primeRadical`. -/
 theorem primeRadical_def (N : Submodule R M) :
     primeRadical N = sInf {P : Submodule R M | N ≤ P ∧ P.IsPrime} :=
-  rfl
+  Submodule.primeRadical_def N
 
 /-- Membership in `primeRadical N` means membership in every prime submodule containing `N`. -/
-@[simp]
 theorem mem_primeRadical_iff {N : Submodule R M} {x : M} :
-    x ∈ primeRadical N ↔ ∀ P : Submodule R M, N ≤ P → P.IsPrime → x ∈ P := by
-  simp [primeRadical_def]
+    x ∈ primeRadical N ↔ ∀ P : Submodule R M, N ≤ P → P.IsPrime → x ∈ P :=
+  Submodule.mem_primeRadical_iff
 
 /-- Every submodule is contained in its prime radical. -/
 theorem le_primeRadical (N : Submodule R M) : N ≤ primeRadical N :=
-  le_sInf fun _ hP ↦ hP.1
+  Submodule.le_primeRadical N
 
 /-- Any prime submodule containing `N` contains `primeRadical N`. -/
 theorem primeRadical_le_of_isPrime {N P : Submodule R M} (hNP : N ≤ P) (hP : P.IsPrime) :
     primeRadical N ≤ P :=
-  sInf_le ⟨hNP, hP⟩
+  Submodule.primeRadical_le_of_isPrime hNP hP
 
 /-- Monotonicity of `primeRadical`. -/
 theorem primeRadical_mono {N K : Submodule R M} (hNK : N ≤ K) :
     primeRadical N ≤ primeRadical K :=
-  le_sInf fun _ hP ↦ sInf_le ⟨hNK.trans hP.1, hP.2⟩
+  Submodule.primeRadical_mono hNK
 
 /-- The prime radical of `⊤` is `⊤`. -/
-@[simp]
 theorem primeRadical_top : primeRadical (⊤ : Submodule R M) = ⊤ :=
-  eq_top_iff.mpr (le_primeRadical ⊤)
+  Submodule.primeRadical_top
 
 /-- Viewing an ideal $I$ of $R$ as an $R$-submodule of $R$, `primeRadical` equals
 `Ideal.radical`. -/

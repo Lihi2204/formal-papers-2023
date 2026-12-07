@@ -1,8 +1,10 @@
-# Cofiltrations of Spanning Trees in Multiparameter Persistent Homology (`arXiv:2312.00235v1`)
+# Cofiltrations of Spanning Trees in Multiparameter Persistent Homology (`arXiv:2312.00235v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record six mathematical discrepancies identified in the compiled LaTeX source of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v1`, `stp.tex`), together with the Lean 4 counterexamples and amended theorems included in this formalization.
+The notes below record six mathematical discrepancies identified in the compiled LaTeX source of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v2`, `stp.tex`), together with the Lean 4 counterexamples and amended theorems included in this formalization.
 
 ---
 
@@ -63,16 +65,16 @@ The notes below record six mathematical discrepancies identified in the compiled
 - **Title**: *Cofiltrations of spanning trees in multiparameter persistent homology*
 - **Author(s)**: Fritz Grimpen, Anastasios Stefanou
 - **Copyright**: Copyright © 2023 Fritz Grimpen, Anastasios Stefanou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.00235 (`arXiv:2312.00235v1`); arXiv math.AT (2023)
+- **Source**: https://arxiv.org/abs/2312.00235 (`arXiv:2312.00235v2`); arXiv math.AT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a Lean 4 formalization of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v1`, `stp.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v2`, `stp.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-The formalization covers all definitions, lemmas, propositions, theorems, corollaries, and illustrative examples in Sections 1–7 of `arXiv:2312.00235v1`:
+The formalization covers all definitions, lemmas, propositions, theorems, corollaries, and illustrative examples in Sections 1–7 of `arXiv:2312.00235v2`:
 
 1. **Simplicial Homology & Multiparameter Filtrations (Section 2)**: Ordered simplicial chains `TauCeti.OrderedSimplicialChain`, boundary operators `∂_n`, cycle and boundary submodules `Z_n(X; k)` and `B_n(X; k)`, simplicial homology `H_n(X; k)`, subcomplex inclusions, order- and dimension-preserving simplicial maps, and `Q`-indexed simplicial filtrations with induced persistence modules `C_n(X)`, `Z_n(X)`, and `H_n(X)`.
 2. **Homological Spanning Trees & Edge Exchange (Section 3.1–3.3, Theorem 1.1)**: Homological spanning trees over a ring `k`, path-chain total unimodularity (`{0, 1, -1}` coefficients), the edge-exchange lemma (`T + σ - τ`), and the `k`-linear cycle isomorphism `Z_1(X; k) ≃ₗ[k] C_1(X; k) ⧸ C_1(T; k)` together with `H_1(X; k) ≃ₗ[k] C_1(X; k) ⧸ C_1(T; k)` for `1`-dimensional complexes.
@@ -82,7 +84,7 @@ The formalization covers all definitions, lemmas, propositions, theorems, coroll
 6. **Upper-Set Generators of `1`-Dimensional Persistent Homology (Section 6, Theorem 1.3)**: Representative persistent sets `ℬ_σ`, upper-set decomposability of the associated precover `u_T(X) = ⨁_σ k_Q ℬ_σ`, and canonical epimorphisms `u_T(X) ↠ Z_1(X; k)` and `u_T(X) ↠ H_1(X; k)`.
 7. **Higher-Dimensional Spanning Complexes (Section 7, Theorem 1.4)**: Higher-dimensional `n`-spanning complexes, the quotient isomorphism `Z_n(X; k) ≃ₗ[k] C_n(X; k) ⧸ C_n(A; k)` for `n ≥ 1`, Zorn's-lemma existence over fields, and a `19`-vertex counterexample over `ℤ` in dimension `n = 2`.
 
-Six mathematical discrepancies identified in `arXiv:2312.00235v1` (Theorem 1.2, Example 3.12 / Figure 2, Theorem 4.10, Lemma 5.1, Proposition 7.3, and Theorem 7.4 over `ℤ`) are documented in `## Formalization Notes` with compiling Lean counterexamples and amended theorems.
+Six mathematical discrepancies identified in `arXiv:2312.00235v2` (Theorem 1.2, Example 3.12 / Figure 2, Theorem 4.10, Lemma 5.1, Proposition 7.3, and Theorem 7.4 over `ℤ`) are documented in `## Formalization Notes` with compiling Lean counterexamples and amended theorems.
 
 ## Module Structure
 

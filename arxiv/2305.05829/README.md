@@ -1,14 +1,16 @@
-# Network Revenue Management with Markovian-Correlated Customer Arrivals (`arXiv:2305.05829v1`)
+# Network Revenue Management with Markovian-Correlated Customer Arrivals (`arXiv:2305.05829v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jiashuo Jiang, *"Constant Approximation for Network Revenue Management
-with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v1`).
+with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v3`).
 
 ## Source & Attribution
 
 - **Title**: *Constant Approximation for Network Revenue Management with Markovian-Correlated Customer Arrivals*
 - **Author(s)**: Jiashuo Jiang
 - **Copyright**: Copyright © 2023 Jiashuo Jiang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.05829 (`arXiv:2305.05829v1`); arXiv cs.DS (2023)
+- **Source**: https://arxiv.org/abs/2305.05829 (`arXiv:2305.05829v3`); arXiv cs.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,7 +61,7 @@ simulations, which are outside formal proof scope.
 
 All notes below apply strictly to compiled lines of
 `paper.tex`
-(`arXiv:2305.05829v1`). Counterexample theorems verifying necessity of each qualification or
+(`arXiv:2305.05829v3`). Counterexample theorems verifying necessity of each qualification or
 equation repair are compiled under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2305_05829/ErrataCounterexamples.lean) within namespace
 `Papers.arxiv_2305_05829`.

@@ -1,8 +1,10 @@
-# Four Sequences of Length 28 and the Gregorian Calendar (`arXiv:2311.13646v1`)
+# Four Sequences of Length 28 and the Gregorian Calendar (`arXiv:2311.13646v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following minor typographical and table-encoding discrepancies were identified while formalizing Wolfdieter Lang, *Four Sequences of Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v1`, source file `ArXivGregCalendarv2.tex`).
+The following minor typographical and table-encoding discrepancies were identified while formalizing Wolfdieter Lang, *Four Sequences of Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v2`, source file `ArXivGregCalendarv2.tex`).
 
 ### 1. Table 3 encoding for $M(29, 5)$ (`ArXivGregCalendarv2.tex`, line 315)
 
@@ -41,14 +43,14 @@ The following minor typographical and table-encoding discrepancies were identifi
 - **Title**: *Four Sequences of Length 28 and the Gregorian Calendar*
 - **Author(s)**: Wolfdieter Lang
 - **Copyright**: Copyright © 2023 Wolfdieter Lang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.13646 (`arXiv:2311.13646v1`); arXiv math.HO (2023)
+- **Source**: https://arxiv.org/abs/2311.13646 (`arXiv:2311.13646v2`); arXiv math.HO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This repository contains a Lean 4 formalization of Wolfdieter Lang's note *Four Sequences of Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This repository contains a Lean 4 formalization of Wolfdieter Lang's note *Four Sequences of Length 28 and the Gregorian Calendar* (`arXiv:2311.13646v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The paper studies the annual multiplicity sequences $M(d, D)$ of length $400$ giving the number of times an admissible day of the month $d \in \{1, \dots, 31\}$ falls on a given day of the week $D \in \{0, 1, \dots, 6\}$ (`0 = Sunday`, ..., `6 = Saturday`) across each year $y \in \{0, 1, \dots, 399\}$ of a 400-year Gregorian cycle, and proves that every one of these sequences can be assembled from cyclic contiguous blocks of one of four length-28 sequences $S_1, S_{29}, S_{30}, S_{31}$.
 

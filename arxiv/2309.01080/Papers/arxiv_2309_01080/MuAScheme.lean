@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -42,7 +42,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Loop Quantum Effective Dynamics of Bianchi I Brans-Dicke Theory in the $\bar{\mu}_A$ Scheme
 
-Formalization of Section 4.1 (`arXiv:2309.01080v1`) on `BianchiIMatterPhaseSpace`:
+Formalization of Section 4.1 (`arXiv:2309.01080v3`) on `BianchiIMatterPhaseSpace`:
 * `areaGap`, `muBarA`, `polyTermA` (`𝒢_I`), `effectiveHamiltonianA` (`C_eff`),
   `matterEnergyDensity` (`ρ`), classical limits `Δ → 0⁺` and `p → +∞`, and `ρ + p_I ∂ρ/∂p_I = 0`.
 * `effectiveHamiltonianADeriv`, `hamiltonianVectorField_effectiveHamiltonianA`, all five quantum

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Mozaffari, Sikan Li, Zhao Zhang,
    Maryam Mehri Dehnavi, "MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1
-   Updates", arXiv:2306.01685 (v1), https://arxiv.org/abs/2306.01685. Original paper copyright
+   Updates", arXiv:2306.01685 (v2), https://arxiv.org/abs/2306.01685. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Componentwise, non-asymptotic, and asymptotic quantization error bounds for MKOR's rank-1 inverse
 factor updates in *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using Rank-1 Updates*
-(`arXiv:2306.01685v1`), formalized under standard Lean axioms inside
+(`arXiv:2306.01685v2`), formalized under standard Lean axioms inside
 `namespace Papers.arxiv_2306_01685` on canonical `Matrix`, `Matrix.maxNorm`, and
 `FloatingPoint.uniformQuantize` carriers:
 
@@ -82,7 +82,7 @@ factor updates in *MKOR: Momentum-Enabled Kronecker-Factor-Based Optimizer Using
 
 ## Source correspondence
 
-Formalizes `arXiv:2306.01685v1`:
+Formalizes `arXiv:2306.01685v2`:
 * `src/numerical_stability.tex` `\label{lemma:quantization_error}` (lines 35–38), connecting to
   `\label{eq:rank1_left_factor_inversion}`, and
   `\label{leamma:positive_definite}`: `mkorQuantRate`, `mkorQuantRate_nonneg`,

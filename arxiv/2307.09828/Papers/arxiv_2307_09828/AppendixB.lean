@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.RingTheory.MvPowerSeries.Substitution
 This module formalizes the formal power series expansion, coupled recurrence relations,
 uniqueness theorem, and exponent-consistency counterexample for the symmetric Yang-Poisson
 realization on canonical phase space from Meljanac and Mignemi, *Realizations of the
-Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v1`), proved under standard Lean
+Yang-Poisson model on canonical phase space* (`arXiv:2307.09828v2`), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ axioms.
 ## Source correspondence
 
 Formalizes the perturbative power-series derivation of the symmetric realization in Appendix B of
-`arXiv:2307.09828v1` (strictly preceding `\end`), including the bivariate radical series, the
+`arXiv:2307.09828v2` (strictly preceding `\end`), including the bivariate radical series, the
 two quadratic recurrences, the product expansion for `h`, and the uniqueness argument.
 -/
 

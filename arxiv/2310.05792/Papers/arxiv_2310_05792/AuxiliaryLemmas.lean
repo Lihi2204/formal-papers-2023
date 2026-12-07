@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 # Composite Lipschitzness, Ball Smoothing, and Decoupled Risk Lemmas
 
 This module proves the structural auxiliary lemmas (Appendix E Lemma E.1 and Appendix F Lemmas
-F.1–F.3 and F.5) from `arXiv:2310.05792v1`: composite Lipschitz continuity of the performative
+F.1–F.3 and F.5) from `arXiv:2310.05792v4`: composite Lipschitz continuity of the performative
 risk, unbiasedness and smoothness of randomized ball smoothing, bias bounds for the one-point
 gradient estimator, uniform gradient norm bounds, and decoupled risk perturbation bounds under both
 total variation and `1`-Wasserstein sensitivity.
@@ -44,7 +44,7 @@ total variation and `1`-Wasserstein sensitivity.
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `appendix.tex`, Lemma E.1 (lines 408–410): `abs_perfRisk_sub_perfRisk_le`,
   `lipschitzWith_perfRisk`.

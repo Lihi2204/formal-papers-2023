@@ -23,7 +23,7 @@ This module defines the closed-loop discrete Lyapunov solution `P_K1`, nonlinear
 function `G_K` and its Riesz gradient `gradG_K`, state-action value `Q_K` and advantage
 `advantage_K`, policy-gradient matrices `E_K`, `SigmaPsiPsi`, `SigmaGPsi`, and the explicit
 regularity and sample-complexity constants `C_P`, `L_G`, `C_E`, `C_1`, `C_2`, and `C_max` from
-Sections 4 and 6 of `arXiv:2303.08431v1`.
+Sections 4 and 6 of `arXiv:2303.08431v5`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Sections 4 and 6 of `arXiv:2303.08431v1`.
 ## Source correspondence
 
 * `arxiv.tex`, Equations `\label{eq:def-Ek}`, and
-  `\label{eq:C_max}`, `arXiv:2303.08431v1`.
+  `\label{eq:C_max}`, `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

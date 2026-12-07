@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Boetius, Stefan Leue, Tobias Sutter,
    "A Robust Optimisation Perspective on Counterexample-Guided Repair of Neural Networks",
-   arXiv:2301.11342 (v1), https://arxiv.org/abs/2301.11342v1. Original paper copyright (c) 2023
+   arXiv:2301.11342 (v2), https://arxiv.org/abs/2301.11342v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Optimality on Termination and Non-Termination of Counterexample-Guided Repair
 
 This module formalizes Sections 4.1, 4.2, 4.6 and Appendices A.1, A.2, A.5 of Boetius, Leue, and
-Sutter (`arXiv:2301.11342v1`), establishing optimality on termination for counterexample-guided
+Sutter (`arXiv:2301.11342v2`), establishing optimality on termination for counterexample-guided
 repair (CGR) and constructing explicit non-terminating CGR executions.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ module
 
 public import Papers.arxiv_2307_09561.TableauUniverse
 public import Mathlib.Data.Fintype.Card
-public import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Option
 
 /-!
 # Soundness of the Tableaux Calculus
@@ -42,20 +42,25 @@ soundness of complete tableaux for ABox consistency, and explicit finite-model c
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4.2
-  (`\label{ssec:Soundness}`, lines 919–1098): Lemma 2 (`\label{lem:atomic concepts}`, lines
-  924–932), Lemma 3 (`\label{lem:Galois-stability}`, lines 1028–1037), Lemma 4
-  (`\label{lem:Soundness pre}`, lines 1041–1075), Theorem 2 (`\label{thm:Soundness}`, lines
-  1078–1090), and Finite Model Property Corollary (lines 1093–1098).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4.2 (lines 919–1098): Lemma 2 (lines 924–932),
+  Lemma 3 (lines 1028–1037), Lemma 4 (lines 1041–1075), Theorem 2 (lines 1078–1090), and Finite
+  Model Property Corollary (lines 1093–1098).
 
 ## Formalization Notes
 
-- In Lemma 4 (`\label{lem:Soundness pre}`, `samplepaper.tex` line 1043), the statement quantifies
-  over "any concept $C$", whereas the proof (`line 1056`: "As $C_1 \wedge C_2$ appears in
-  $\overline{\mathcal{A}}$, by rule $\wedge_A^{-1}$...") requires `C ∈ A'.occurringConcepts` (which
-  holds for every subconcept of the input ABox). `canonicalModel_truth` includes the explicit
-  hypothesis `hC : C ∈ A'.occurringConcepts`, which `canonicalModel_satisfiesABox` discharges
-  automatically; see `README.md#formalization-notes`.
+- In Lemma 2 (`samplepaper.tex`, lines 924–926), the statement
+  writes $x_D^{\downarrow\uparrow} = a_D^\uparrow$ and $a_D^{\uparrow\downarrow} = x_D^\downarrow$
+  "for any $D \in \mathcal{C}$", whereas the canonical domain (`lines 921–922`) contains $a_D$ and
+  $x_D$ only for atomic concepts occurring in $\overline{\mathcal{A}}$. Accordingly,
+  `canonical_ofAttribute_atom_eq_ofObject` includes `hD : LEConcept.atom D ∈ A'.occurringConcepts`
+  (automatically discharged in `canonicalModel_truth` and `canonicalModel_satisfiesABox`).
+- In Lemma 4 (`samplepaper.tex`, lines 1041–1046), the statement
+  quantifies over "any concept $C$ and individuals $b, y$ occurring in $\mathcal{A}$", whereas the
+  proof (`line 1056`: "As $C_1 \wedge C_2$ appears in $\overline{\mathcal{A}}$, by rule
+  $\wedge_A^{-1}$...") requires `C ∈ A'.occurringConcepts` and applies to all `b ∈ A'.occurringObjs`
+  and `y ∈ A'.occurringFeats` in $\overline{\mathcal{A}}$. `canonicalModel_truth` records these
+  sharp hypotheses, which `canonicalModel_satisfiesABox` discharges automatically; see
+  `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2307_09561

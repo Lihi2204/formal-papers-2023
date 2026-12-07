@@ -29,7 +29,7 @@ import Papers.arxiv_2309_08502.MainTheorems
 
 This module formalizes under standard Lean axioms the six parametric polynomial families
 $F_1, F_2, F_3, F_4, F_5, F_6 \in \mathbb{Z}[X]$ from Section 3 of Jitender Singh and Sanjeev
-Kumar, *Irreducibility via location of zeros* (`arXiv:2309.08502v1`), proving unconditional
+Kumar, *Irreducibility via location of zeros* (`arXiv:2309.08502v2`), proving unconditional
 irreducibility for $F_3, F_4, F_5, F_6$ and providing concrete discrepancy witnesses together
 with sharp repaired root-enclosure and irreducibility theorems for $F_1$ and $F_2$.
 
@@ -61,20 +61,20 @@ with sharp repaired root-enclosure and irreducibility theorems for $F_1$ and $F_
 
 ## Source correspondence
 
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 1 (lines 288–300): `example1Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 1 (lines 288–300): `example1Poly`,
   `perron_dom_example1Poly`, `example1Poly_discrepancy_not_coprime`,
   `example1Poly_discrepancy_not_pow_dvd_hasseDeriv`, `irreducible_example1Poly_of_ell_eq_one`.
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 2 (lines 301–314): `example2Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 2 (lines 301–314): `example2Poly`,
   `example2Poly_discrepancy_witness`, `annulus_dom_example2Poly_of_two_mul_j_le`,
   `norm_lt_or_lt_norm_example2Poly_of_two_mul_j_le`, `example2RepairedPoly`,
   `irreducible_example2RepairedPoly`.
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 3 (lines 315–330): `example3Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 3 (lines 315–330): `example3Poly`,
   `irreducible_example3Poly`.
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 4 (lines 331–341): `example4Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 4 (lines 331–341): `example4Poly`,
   `coeff_example4Poly_of_lt`, `irreducible_example4Poly`.
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 5 (lines 342–353): `example5Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 5 (lines 342–353): `example5Poly`,
   `irreducible_example5Poly`.
-* `JSSK2023v4.tex` (`arXiv:2309.08502v1`), Section 3, Example 6 (lines 354–365): `example6Poly`,
+* `JSSK2023v4.tex` (`arXiv:2309.08502v2`), Section 3, Example 6 (lines 354–365): `example6Poly`,
   `irreducible_example6Poly`.
 -/
 

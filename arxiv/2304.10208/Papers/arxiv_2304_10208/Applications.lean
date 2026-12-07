@@ -66,27 +66,27 @@ and `#ℝ`).
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\section{Introduction}`, lines 56–77) and Section 3
-(`\section{Application of the general result}`, lines 112–131) of
+Corresponds to Section 1 ("Introduction", lines 56–77) and Section 3
+("Application of the general result", lines 112–131) of
 `main.tex` (`arXiv:2304.10208v1`), using the three external finite
 pillars from `PaperLib.Combinatorics.SimpleGraph.EdgeWeightingPillar` and deducing the
 infinitary extensions via `Papers.arxiv_2304_10208.General`:
-- `\label{thm:Keusch}` (line 56): `thm_keusch`.
-- `\label{thm}` (lines 61–63, 114): `thm_infinite_one_two_three`.
-- `\label{thm:listfinite}` (lines 121–122): `thm_listfinite`, `thm_listfinite_real`.
-- `\label{thm:list}` (lines 71–73, 124): `thm_list_one_five`, `thm_list_one_five_of_bound`.
-- `\label{thm:listfinite1}` (lines 126–128): `thm_listfinite1`, `thm_listfinite1_real`.
-- `\label{thm:list1}` (lines 75–77, 130): `thm_list_two_three`, `thm_list_two_three_of_bound`.
+- Theorem 1 (line 56): `thm_keusch`.
+- Theorem 2 (lines 61–63, 114): `thm_infinite_one_two_three`.
+- Theorem 7 (lines 121–122): `thm_listfinite`, `thm_listfinite_real`.
+- Theorem 3 (lines 71–73, 124): `thm_list_one_five`, `thm_list_one_five_of_bound`.
+- Theorem 8 (lines 126–128): `thm_listfinite1`, `thm_listfinite1_real`.
+- Theorem 4 (lines 75–77, 130): `thm_list_two_three`, `thm_list_two_three_of_bound`.
 
 ## Formalization Notes
 
 See `Papers/arxiv_2304_10208/Errata.lean` for the isolated-edge and $K_2$-component hypothesis
-discrepancies in the Section 3 deductions from `\label{thm:general}` (addressed here by invoking
-`thm_general_of_hasNoIsolatedEdge` for `\label{thm}` and `\label{thm:list}`, and by decomposing
-into $K_2$ and non-$K_2$ connected components for `\label{thm:list1}`).
+discrepancies in the Section 3 deductions from Theorem 5 (addressed here by invoking
+`thm_general_of_hasNoIsolatedEdge` for Theorems 2 and 3, and by decomposing
+into $K_2$ and non-$K_2$ connected components for Theorem 4).
 -/
 
-@[expose] public section
+public section
 
 open scoped Cardinal
 
@@ -161,7 +161,7 @@ theorem thm_list_one_five {V : Type*} {G : SimpleGraph V} (hno : G.HasNoIsolated
     thm_listfinite hSno _ _ (fun v ↦ hV v.1) (fun _ ↦ hE _)
 
 /-- Bounded-list variant of `thm_list_one_five` for lists contained in `{1, ..., k}`
-(`\label{thm:list}`, `main.tex` lines 65 and 71–73). -/
+(Theorem 3, `main.tex` lines 65 and 71–73). -/
 theorem thm_list_one_five_of_bound {V : Type*} {G : SimpleGraph V} (hno : G.HasNoIsolatedEdge)
     {k : ℕ} (L_V : V → Finset ℕ) (L_E : G.edgeSet → Finset ℕ)
     (hbnd : IsWeightListBound G k L_V L_E)
@@ -206,7 +206,7 @@ theorem thm_list_two_three {V : Type*} (G : SimpleGraph V)
     exact thm_listfinite1 _ _ _ (fun v ↦ hV v.1.1) (fun _ ↦ hE _)
 
 /-- Bounded-list variant of `thm_list_two_three` for lists contained in `{1, ..., k}`
-(`\label{thm:list1}`, `main.tex` lines 65 and 75–77). -/
+(Theorem 4, `main.tex` lines 65 and 75–77). -/
 theorem thm_list_two_three_of_bound {V : Type*} (G : SimpleGraph V) {k : ℕ}
     (L_V : V → Finset ℕ) (L_E : G.edgeSet → Finset ℕ)
     (hbnd : IsWeightListBound G k L_V L_E)

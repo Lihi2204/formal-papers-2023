@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Gruber, Johannes Schwab, Sebastien
    Court, Elke Gizewski, Markus Haltmeier, "Variational multichannel multiclass segmentation
-   using unsupervised lifting with CNNs", arXiv:2302.02214 (v1),
+   using unsupervised lifting with CNNs", arXiv:2302.02214 (v2),
    https://arxiv.org/abs/2302.02214. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,12 +63,12 @@ of bounded-variation phase-field functions `u : Fin K → BV(Ω)`:
 ## Source correspondence
 
 Formalizes the variational multichannel multiphase segmentation model, admissible set, reduced
-energy functional, and closed-form fidelity minimiser set from Section 2 (`arXiv:2302.02214v1`).
+energy functional, and closed-form fidelity minimiser set from Section 2 (`arXiv:2302.02214v2`).
 
 ## References
 
 * N. Gruber, J. Schwab, S. Court, E. Gizewski, M. Haltmeier, *Variational multichannel multiclass
-  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v1 (2023).
+  segmentation using unsupervised lifting with CNNs*, arXiv:2302.02214v2 (2023).
 * N. Gruber, J. Schwab, S. Court, E. Gizewski, M. Haltmeier, *Joint image decomposition and
   segmentation using a variational model*, 2022.
 -/

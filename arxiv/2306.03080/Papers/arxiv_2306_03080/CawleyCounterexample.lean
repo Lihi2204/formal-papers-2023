@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Valenzuela, "Quantization of
-   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v1),
+   counterexamples to Dirac's conjecture", arXiv:2306.03080 (v2),
    https://arxiv.org/abs/2306.03080. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Cawley's Counterexample to Dirac's Conjecture
 
 Formalizes Section 4 (`main.tex` lines 326–400) of Mauricio Valenzuela, *Quantization of
-counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`) under standard Lean axioms: phase
+counterexamples to Dirac's conjecture* (`arXiv:2306.03080v2`) under standard Lean axioms: phase
 space, Legendre transform (Eq. (30)), Euler–Lagrange reduction (`cawleyEulerLagrange_canonical_iff`,
 `cawleyEulerLagrange_iff`), total Hamiltonian dynamics (Eqs. (33)–(37)), secondary/tertiary
 constraints, ineffectiveness, Castellani reduction, Dirac extended Hamiltonian contrast

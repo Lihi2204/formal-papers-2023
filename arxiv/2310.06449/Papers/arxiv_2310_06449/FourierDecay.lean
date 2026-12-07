@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.IntermediateExponent
 Algebraic decay $(1 + \tau)^{-1}$ in $L^2(\mathbb{R}^2)$ and $(1 + \tau)^{-2}$ in
 $L^\infty(\mathbb{R}^2)$ for inverse Fourier transforms with $L^1 \cap L^\infty$ exponentially
 damped spectra, together with split-exponential bounds for forward-backward profiles under
-standard Lean axioms (`arXiv:2310.06449v1`, Section 2.3).
+standard Lean axioms (`arXiv:2310.06449v2`, Section 2.3).
 -/
 
 public section

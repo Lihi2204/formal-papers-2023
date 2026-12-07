@@ -40,7 +40,7 @@ random matrix approach*, `arXiv:2308.02232`) under standard Lean axioms.
 ## Source correspondence
 
 * `Error_term.tex` Section 4.3 (lines 1011--1061):
-  `\label{cor:sym_converg}` (lines 1011--1057) and `\label{rmk:explainFG15}` (lines 1059--1061).
+  `cor:sym_converg` (lines 1011--1057) and `rmk:explainFG15` (lines 1059--1061).
 -/
 
 public section

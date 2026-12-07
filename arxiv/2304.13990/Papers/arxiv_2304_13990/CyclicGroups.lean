@@ -53,7 +53,7 @@ cyclic subgroups of the symmetric group in terms of Ramanujan sums $c_N(q)$.
 
 ## Formalization Notes
 
-- In `arXiv:2304.13990v1`, Section 3 (`Cartesian_Symmetry_Classes_1402_09_10.tex`, lines 416 and
+- In `arXiv:2304.13990v2`, Section 3 (`Cartesian_Symmetry_Classes_1402_09_10.tex`, lines 416 and
   437), the final displayed formula for $G = \langle \sigma_1 \rangle \cdots \langle \sigma_k
   \rangle$ ($k \ge 2$) omits the outer summation $\sum_{j=1}^k$ before
   $\prod_{\ell \ne j} \frac{1}{m_\ell} \sum_{d \mid m_\ell} c_{m_\ell / d}(q_\ell)$ that appears

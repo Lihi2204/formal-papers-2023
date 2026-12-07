@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. M. Nagiyev, A. M. Jafarova, E. I.
    Jafarov, "The Wigner function of a semiconfined harmonic oscillator model with a
-   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v2, DOI:
+   position-dependent effective mass", arXiv:2302.12673, https://arxiv.org/abs/2302.12673v5, DOI:
    https://doi.org/10.1063/5.0160514. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ principal-branch momentum evaluation, and large-confinement Debye Bessel asympto
 ground-state Wigner quasiprobability distribution of the semiconfined harmonic oscillator with a
 position-dependent effective mass from S. M. Nagiyev, A. M. Jafarova, and E. I. Jafarov,
 *The Wigner function of a semiconfined harmonic oscillator model with a position-dependent
-effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under standard Lean axioms.
+effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v5`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under stand
 
 ## Source correspondence
 
-* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v2`,
+* `smn_amj_eij_wigner_jmp_v2.tex` (`arXiv:2302.12673v5`,
   Sections 3–4, lines 313–446):
   * `\label{wigfg0-2}` (line 314), zero-field prose (line 325), `\label{wigf00-2}` (line 328),
     `\label{wigf-7}` (line 358), and `\label{wigf-8}` (line 366) —
@@ -76,7 +76,7 @@ effective mass*, J. Math. Phys. **65** (2024), `arXiv:2302.12673v2`, under stand
 
 ## Formalization Notes
 
-* Section 3, line 325 of `arXiv:2302.12673v2` writes in prose that in the absence of the external
+* Section 3, line 325 of `arXiv:2302.12673v5` writes in prose that in the absence of the external
   field ($g = 0$), "the parameter $g_0$ becomes zero"; by definition $g_0 = \sqrt{1 + 2 x_0 / a}$
   equals $1$ when $g = 0$ (as used in `\label{wigf00-2}` on line 329 and noted on lines 185 and
   363), verified by `semiconfinedFieldFactor_zero_eq_one_and_wigner_ne_zero`.

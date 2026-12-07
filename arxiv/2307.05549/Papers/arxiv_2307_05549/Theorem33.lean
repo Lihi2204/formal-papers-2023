@@ -13,8 +13,8 @@ module
 public import PaperLib.Analysis.SeveralComplexVariables.BorelUnitSum
 public import PaperLib.Analysis.SeveralComplexVariables.FiniteOrderEntire
 public import Papers.arxiv_2307_05549.Equations
-public import Papers.arxiv_2307_05549.Lemmas
 
+import Papers.arxiv_2307_05549.Lemmas
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
@@ -29,42 +29,51 @@ import Mathlib.Tactic.Ring
 # Theorems 3.3 and 3.4: Quadratic Trinomial and Binomial
 Difference Equations
 
-This module formalizes Theorems 3.3 and 3.4, Corollaries 3.2 and 3.3, and Remark 3.4 of
-`arXiv:2307.05549`, characterizing finite-order transcendental entire solutions of the quadratic
-trinomial difference equation `\eqref{Meq-1.3}`, the degenerate-discriminant linear-exponential
-equation `\eqref{E-2.2}`, and the binomial difference equation `\eqref{E-2.3}` on $\mathbb{C}^n$.
+This module formalizes Theorems 3.3 and 3.4, Corollaries 3.2 and 3.3, and Remark 3.5 of
+`arXiv:2307.05549v1`, characterizing finite-order transcendental entire solutions of the quadratic
+trinomial difference equation (2.4) (`main.tex:350`), the degenerate-discriminant
+linear-exponential equation (3.1) (`main.tex:550`), and the binomial difference equation (3.2)
+(`main.tex:554`) on $\mathbb{C}^n$.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_05549.theorem33`: complete classification of finite-order transcendental
-  entire solutions of the quadratic trinomial difference equation `\eqref{Meq-1.3}`
-  (`a f(z)^2 + 2 ω f(z) (γ₁ f(z + c) + γ₂ f(z)) + b (γ₁ f(z + c) + γ₂ f(z))^2 = exp (g(z))`)
-  when `ω ≠ 0` and `ω ^ 2 ≠ a * b`.
+  entire solutions of equation (2.4) (`main.tex:350`) when `ω ≠ 0` and `ω ^ 2 ≠ a * b`.
 * `Papers.arxiv_2307_05549.corollary32`: two-variable (`n = 2`) specialization of `theorem33`
-  parameterizing `c`-shift-invariant polynomials via `c₂ z₁ - c₁ z₂`.
-* `Papers.arxiv_2307_05549.remark34_periodic_solution`: explicit transcendental entire solution
-  construction for the degenerate-discriminant equation `\eqref{E-2.2}` (`ω ^ 2 = a * b`,
-  Remark 3.4 / `\label{rem-3.5}`).
+  under `ω ^ 2 ≠ a * b` (without requiring `ω ≠ 0`), parameterizing `c`-shift-invariant
+  polynomials via `c₂ z₁ - c₁ z₂`.
+* `Papers.arxiv_2307_05549.remark34_periodic_solution`,
+  `Papers.arxiv_2307_05549.remark35_periodic_solution_iff`,
+  `Papers.arxiv_2307_05549.remark35_case3_nonresonant_iff`, and
+  `Papers.arxiv_2307_05549.remark35_case3_resonant_iff`: necessity and sufficiency
+  characterizations for the degenerate-discriminant equation (3.1) (`ω ^ 2 = a * b`, Remark 3.5
+  at `main.tex:548-579`) for both `c`-periodic and shift-difference-constant exponents `g`.
 * `Papers.arxiv_2307_05549.theorem34`: complete classification of finite-order transcendental
-  entire solutions of the binomial difference equation `\eqref{E-2.3}`
-  (`a * f(z)^2 + b * (γ₁ f(z + c) + γ₂ f(z))^2 = exp (g(z))`).
+  entire solutions of the binomial difference equation (3.2) (`main.tex:554`).
 * `Papers.arxiv_2307_05549.corollary33`: two-variable (`n = 2`) specialization of `theorem34`.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`, Section 3 & Section 4.3):
+In `main.tex` (`arXiv:2307.05549v1`, Section 3 & Section 4.3):
 
-* `\label{th-2.3}`: `theorem33`.
-* Corollary following `\label{th-2.3}`: `corollary32`.
-* Remark 3.4 (`\label{rem-3.5}`, `\eqref{E-2.2}`): `remark34_periodic_solution`.
-* `\label{th-2.4}` (`\eqref{E-2.3}`): `theorem34`.
-* Corollary following `\label{th-2.4}`: `corollary33`.
+* Theorem 3.3 (`main.tex:462-486`): `theorem33`.
+* Corollary 3.2 (`main.tex:518-546`): `corollary32`.
+* Remark 3.5 (`main.tex:548-579`): `remark34_periodic_solution`, `remark35_periodic_solution_iff`,
+  `remark35_case3_nonresonant_iff`, `remark35_case3_resonant_iff`.
+* Theorem 3.4 (`main.tex:629-653`): `theorem34`.
+* Corollary 3.3 (`main.tex:655-679`): `corollary33`.
 
 ## Formalization Notes
 
-In `main.tex`, Remark 3.4 (`\label{rem-3.5}`, Case 3) prints a
-typographical sign/radical condition for `\eqref{E-2.2}` when `g` is non-periodic; Cases 1 and 2
-(`g` constant or `c`-periodic) hold verbatim and are formalized in `remark34_periodic_solution`.
+In `main.tex`, Theorems 3.3 and 3.4 state that `c`-shift-invariant polynomials in $\mathbb{C}^n$
+take the univariate form $H(s)$ for a single linear form $s$, which holds for $n = 2$ (proved in
+`corollary32` and `corollary33`) but fails for $n \ge 3$; for arbitrary $n$, `theorem33` and
+`theorem34` use `IsShiftInvariant c` (see `Papers.arxiv_2307_05549.Errata`). In Remark 3.5
+(`main.tex:548-579`), Cases 1–2 hold for arbitrary entire `c`-periodic functions `π` (not
+necessarily transcendental), and Case 3 prints a typographical sign/radical condition
+(`main.tex:577`) and omits the shift-factor `exp(L(c)/2)` from the denominator;
+`remark35_periodic_solution_iff`, `remark35_case3_nonresonant_iff`, and
+`remark35_case3_resonant_iff` establish the exact necessary-and-sufficient characterizations.
 -/
 
 public section
@@ -535,20 +544,8 @@ private theorem trinomial_classification_with_roots {n : ℕ} {a b ω γ₁ γ�
         _ = shiftAlgEquiv c (C ((lam₃ - lam₄) / 2)) := by rw [hh₂₁_const]
         _ = C ((lam₃ - lam₄) / 2) := shiftAlgEquiv_C c _
 
-/-- **Theorem 3.3 (`\label{th-2.3}`, Ahamed–Mandal 2023).**
-Let `c ∈ ℂⁿ \ {0}`, `a * b ≠ 0`, `γ₁, γ₂ ≠ 0`, `ω ≠ 0`, and `ω ^ 2 ≠ a * b`.
-If `f : (Fin n → ℂ) → ℂ` is a finite-order transcendental entire solution of
-`SatisfiesEq33 n a b ω γ₁ γ₂ c g f`, then `g = linForm a_vec + H + C B₃` for a
-`c`-shift-invariant polynomial `H` with `eval 0 H = 0`, and either:
-1. `f(z) = ((ω₂ ξ² - ω₁) / (ξ √a (ω₂ - ω₁))) * exp(g(z) / 2)` where `ξ ≠ 0` and
-   `exp(L(c) / 2) = ((ω₁ γ₂ √b - √a) - (ω₂ γ₂ √b - √a) ξ²) / (γ₁ √b (ω₂ ξ² - ω₁))`; or
-2. `f(z) = (ω₂ exp(L₁(z) + H₁(z) + D₁) - ω₁ exp(L₂(z) + H₂(z) + D₂)) / (√a (ω₂ - ω₁))` with
-   `L₁ + H₁ ≠ L₂ + H₂`, `g = L₁ + L₂ + H₁ + H₂ + D₁ + D₂`,
-   `-(ω₂ γ₂ √b - √a) / (ω₂ γ₁ √b) * exp(-L₁(c)) = 1`, and
-   `-(ω₁ γ₂ √b - √a) / (ω₁ γ₁ √b) * exp(-L₂(c)) = 1`. -/
-theorem theorem33 {n : ℕ} {a b ω γ₁ γ₂ : ℂ} {c : Fin n → ℂ} (hc : c ≠ 0)
-    (ha : a ≠ 0) (hb : b ≠ 0) (hγ₁ : γ₁ ≠ 0) (hγ₂ : γ₂ ≠ 0)
-    (_hω0 : ω ≠ 0) (hωab : ω ^ 2 ≠ a * b)
+private theorem theorem33_aux {n : ℕ} {a b ω γ₁ γ₂ : ℂ} {c : Fin n → ℂ} (hc : c ≠ 0)
+    (ha : a ≠ 0) (hb : b ≠ 0) (hγ₁ : γ₁ ≠ 0) (hγ₂ : γ₂ ≠ 0) (hωab : ω ^ 2 ≠ a * b)
     {g : MvPolynomial (Fin n) ℂ}
     {f : (Fin n → ℂ) → ℂ} (htrans : IsTranscendentalMvEntire f) (hfin : IsFiniteMvOrder f)
     (heq : SatisfiesEq33 n a b ω γ₁ γ₂ c g f) :
@@ -603,11 +600,55 @@ theorem theorem33 {n : ℕ} {a b ω γ₁ γ₂ : ℂ} {c : Fin n → ℂ} (hc :
     trinomial_classification_with_roots hc ha hb hγ₁ hγ₂ hsa hsb hω_ne hω_sum hω_prod
       htrans hfin heq⟩
 
-/-- Two-variable (`n = 2`) specialization of Theorem 3.3, expressing every
+/-- **Theorem 3.3 (`main.tex:462-486`, Ahamed–Mandal 2023).**
+Let `c ∈ ℂⁿ \ {0}`, `a * b ≠ 0`, `γ₁, γ₂ ≠ 0`, `ω ≠ 0`, and `ω ^ 2 ≠ a * b`.
+If `f : (Fin n → ℂ) → ℂ` is a finite-order transcendental entire solution of
+`SatisfiesEq33 n a b ω γ₁ γ₂ c g f`, then `g = linForm a_vec + H + C B₃` for a
+`c`-shift-invariant polynomial `H` with `eval 0 H = 0`, and either:
+1. `f(z) = ((ω₂ ξ² - ω₁) / (ξ √a (ω₂ - ω₁))) * exp(g(z) / 2)` where `ξ ≠ 0` and
+   `exp(L(c) / 2) = ((ω₁ γ₂ √b - √a) - (ω₂ γ₂ √b - √a) ξ²) / (γ₁ √b (ω₂ ξ² - ω₁))`; or
+2. `f(z) = (ω₂ exp(L₁(z) + H₁(z) + D₁) - ω₁ exp(L₂(z) + H₂(z) + D₂)) / (√a (ω₂ - ω₁))` with
+   `L₁ + H₁ ≠ L₂ + H₂`, `g = L₁ + L₂ + H₁ + H₂ + D₁ + D₂`,
+   `-(ω₂ γ₂ √b - √a) / (ω₂ γ₁ √b) * exp(-L₁(c)) = 1`, and
+   `-(ω₁ γ₂ √b - √a) / (ω₁ γ₁ √b) * exp(-L₂(c)) = 1`. -/
+theorem theorem33 {n : ℕ} {a b ω γ₁ γ₂ : ℂ} {c : Fin n → ℂ} (hc : c ≠ 0)
+    (ha : a ≠ 0) (hb : b ≠ 0) (hγ₁ : γ₁ ≠ 0) (hγ₂ : γ₂ ≠ 0)
+    (_hω0 : ω ≠ 0) (hωab : ω ^ 2 ≠ a * b)
+    {g : MvPolynomial (Fin n) ℂ}
+    {f : (Fin n → ℂ) → ℂ} (htrans : IsTranscendentalMvEntire f) (hfin : IsFiniteMvOrder f)
+    (heq : SatisfiesEq33 n a b ω γ₁ γ₂ c g f) :
+    ∃ (sa sb Δ ω₁ ω₂ : ℂ),
+      sa ^ 2 = a ∧ sb ^ 2 = b ∧ Δ ^ 2 = ω ^ 2 - a * b ∧
+      ω₁ = (-ω + Δ) / (sa * sb) ∧ ω₂ = (-ω - Δ) / (sa * sb) ∧
+      ∃ (a_vec : Fin n → ℂ) (H : MvPolynomial (Fin n) ℂ) (B₃ : ℂ),
+        H.IsShiftInvariant c ∧ eval 0 H = 0 ∧
+        g = linForm a_vec + H + C B₃ ∧
+        ((∃ ξ : ℂ,
+          ξ ≠ 0 ∧ ω₂ * ξ ^ 2 - ω₁ ≠ 0 ∧
+          exp ((∑ j, a_vec j * c j) / 2) =
+            ((ω₁ * γ₂ * sb - sa) - (ω₂ * γ₂ * sb - sa) * ξ ^ 2) /
+              (γ₁ * sb * (ω₂ * ξ ^ 2 - ω₁)) ∧
+          ∀ z : Fin n → ℂ,
+            f z = ((ω₂ * ξ ^ 2 - ω₁) / (ξ * sa * (ω₂ - ω₁))) *
+              exp (eval z (linForm a_vec + H + C B₃) / 2)) ∨
+        (∃ (a₁_vec a₂_vec : Fin n → ℂ) (H₁ H₂ : MvPolynomial (Fin n) ℂ) (D₁ D₂ : ℂ),
+          H₁.IsShiftInvariant c ∧ eval 0 H₁ = 0 ∧
+          H₂.IsShiftInvariant c ∧ eval 0 H₂ = 0 ∧
+          linForm a₁_vec + H₁ ≠ linForm a₂_vec + H₂ ∧
+          a_vec = a₁_vec + a₂_vec ∧ H = H₁ + H₂ ∧ B₃ = D₁ + D₂ ∧
+          (-(ω₂ * γ₂ * sb - sa) / (ω₂ * γ₁ * sb)) * exp (-∑ j, a₁_vec j * c j) = 1 ∧
+          (-(ω₁ * γ₂ * sb - sa) / (ω₁ * γ₁ * sb)) * exp (-∑ j, a₂_vec j * c j) = 1 ∧
+          ∀ z : Fin n → ℂ,
+            f z = (ω₂ * exp (eval z (linForm a₁_vec + H₁ + C D₁)) -
+              ω₁ * exp (eval z (linForm a₂_vec + H₂ + C D₂))) / (sa * (ω₂ - ω₁)))) :=
+  theorem33_aux hc ha hb hγ₁ hγ₂ hωab htrans hfin heq
+
+/-- **Corollary 3.2 (`main.tex:518-546`).**
+Two-variable (`n = 2`) specialization of Theorem 3.3 under `ω ^ 2 ≠ a * b`, expressing every
 `c`-shift-invariant polynomial in `ℂ²` as a univariate polynomial in `s = c 1 * z 0 - c 0 * z 1`. -/
 theorem corollary32 {a b ω γ₁ γ₂ : ℂ} {c : Fin 2 → ℂ} (hc : c ≠ 0)
     (ha : a ≠ 0) (hb : b ≠ 0) (hγ₁ : γ₁ ≠ 0) (hγ₂ : γ₂ ≠ 0)
-    (hω0 : ω ≠ 0) (hωab : ω ^ 2 ≠ a * b)
+    (hωab : ω ^ 2 ≠ a * b)
     {g : MvPolynomial (Fin 2) ℂ}
     {f : (Fin 2 → ℂ) → ℂ} (htrans : IsTranscendentalMvEntire f) (hfin : IsFiniteMvOrder f)
     (heq : SatisfiesEq33 2 a b ω γ₁ γ₂ c g f) :
@@ -639,7 +680,7 @@ theorem corollary32 {a b ω γ₁ γ₂ : ℂ} {c : Fin 2 → ℂ} (hc : c ≠ 0
               ω₁ * exp (a₂₁ * z 0 + a₂₂ * z 1 + PH₂.eval (c 1 * z 0 - c 0 * z 1) + D₂)) /
               (sa * (ω₂ - ω₁)))) := by
   obtain ⟨sa, sb, Δ, ω₁, ω₂, hsa, hsb, hΔ, hω₁, hω₂, a_vec, H, B₃, hH_inv, _, hg_eq, hcases⟩ :=
-    theorem33 hc ha hb hγ₁ hγ₂ hω0 hωab htrans hfin heq
+    theorem33_aux hc ha hb hγ₁ hγ₂ hωab htrans hfin heq
   obtain ⟨PH, rfl⟩ := (isShiftInvariant_fin_two_iff hc).mp hH_inv
   have hlin_expand : linForm a_vec = C (a_vec 0) * X 0 + C (a_vec 1) * X 1 := by
     simp [linForm_def, Fin.sum_univ_two]
@@ -683,11 +724,117 @@ theorem corollary32 {a b ω γ₁ γ₂ : ℂ} {c : Fin 2 → ℂ} (hc : c ≠ 0
         map_sub, map_mul, eval_C, eval_X] at hz
       simpa [add_assoc] using hz
 
-/-- **Remark 3.4 (`\label{rem-3.5}`, `\eqref{E-2.2}`, Ahamed–Mandal 2023).**
-When `ω = sgn₁ * sa * sb` (`ω ^ 2 = a * b`), the quadratic trinomial equation `\eqref{Meq-1.3}`
-reduces to `SatisfiesEq36`. Whenever `g` is `c`-shift-invariant (`g(z + c) = g(z)`), `π` is an
-entire `c`-periodic function on `ℂⁿ`, `b ≠ 0`, `sa + sgn₁ * γ₂ * sb ≠ 0`, and
-`sa + sgn₁ * (γ₁ + γ₂) * sb ≠ 0`, the function
+private lemma normSq_sum_ne_zero {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0) :
+    (∑ j : Fin n, (Complex.normSq (c j) : ℂ)) ≠ 0 := by
+  intro h0
+  have hre : (∑ j, Complex.normSq (c j)) = 0 := by
+    simpa using congrArg Complex.re h0
+  apply hc
+  ext j
+  have hj0 : Complex.normSq (c j) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ Complex.normSq_nonneg (c i)).mp hre j
+      (Finset.mem_univ j)
+  exact Complex.normSq_eq_zero.mp hj0
+
+private lemma dualLinearShift_props {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0) :
+    let L₁ : (Fin n → ℂ) → ℂ :=
+      fun z ↦ (∑ j, star (c j) * z j) / (∑ j, (Complex.normSq (c j) : ℂ))
+    Differentiable ℂ L₁ ∧ ∀ z : Fin n → ℂ, L₁ (z + c) = L₁ z + 1 := by
+  intro L₁
+  have hnormC_ne : (∑ j : Fin n, (Complex.normSq (c j) : ℂ)) ≠ 0 := normSq_sum_ne_zero hc
+  have hdiff : Differentiable ℂ L₁ := by
+    have hsum : Differentiable ℂ (fun z : Fin n → ℂ ↦ ∑ j, star (c j) * z j) :=
+      Differentiable.fun_sum fun j _ ↦ (differentiable_apply j).const_mul (star (c j))
+    simpa only [L₁, div_eq_mul_inv] using hsum.mul_const _
+  refine ⟨hdiff, fun z ↦ ?_⟩
+  have hcc : ∑ j : Fin n, star (c j) * c j = ∑ j : Fin n, (Complex.normSq (c j) : ℂ) := by
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    apply Complex.ext
+    · simp [Complex.normSq_apply]
+    · simp; ring
+  dsimp only [L₁]
+  simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, hcc]
+  field_simp [hnormC_ne]
+
+private lemma eq36_homog_iff_periodic_factor {n : ℕ} {sa sb sgn₁ γ₁ γ₂ α : ℂ}
+    {c : Fin n → ℂ} (hc : c ≠ 0) (hsb_ne : sb ≠ 0) (hsgn₁ : sgn₁ ^ 2 = 1) (hγ₁ : γ₁ ≠ 0)
+    (hα : exp α = -(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb))
+    {f fp : (Fin n → ℂ) → ℂ} (hfp_diff : Differentiable ℂ fp)
+    {rhs : (Fin n → ℂ) → ℂ}
+    (hfp_rhs : ∀ z, sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z) = rhs z) :
+    (Differentiable ℂ f ∧
+      ∀ z, sa * f z + sgn₁ * sb * (γ₁ * f (z + c) + γ₂ * f z) = rhs z) ↔
+      ∃ π : (Fin n → ℂ) → ℂ,
+        Differentiable ℂ π ∧
+        (∀ z : Fin n → ℂ, π (z + c) = π z) ∧
+        ∀ z : Fin n → ℂ,
+          f z = exp (α * (∑ j, star (c j) * z j) /
+              (∑ j, (Complex.normSq (c j) : ℂ))) * π z + fp z := by
+  have hsgn₁_ne : sgn₁ ≠ 0 := fun h ↦ zero_ne_one (by rw [← hsgn₁, h]; ring)
+  obtain ⟨hL₁_diff, hL₁_shift⟩ := dualLinearShift_props hc
+  let Lμ : (Fin n → ℂ) → ℂ :=
+    fun z ↦ α * (∑ j, star (c j) * z j) / (∑ j, (Complex.normSq (c j) : ℂ))
+  have hLμ_eq : ∀ z, Lμ z = α * ((∑ j, star (c j) * z j) /
+      (∑ j, (Complex.normSq (c j) : ℂ))) := fun z ↦ by dsimp [Lμ]; ring
+  have hLμ_diff : Differentiable ℂ Lμ := by
+    simpa only [← hLμ_eq] using hL₁_diff.const_mul α
+  have hLμ_shift : ∀ z : Fin n → ℂ, Lμ (z + c) = Lμ z + α := fun z ↦ by
+    have hL₁ := hL₁_shift z
+    dsimp only at hL₁
+    rw [hLμ_eq (z + c), hL₁, mul_add, mul_one, ← hLμ_eq z]
+  constructor
+  · rintro ⟨hf_diff, hf_rhs⟩
+    let π : (Fin n → ℂ) → ℂ := fun z ↦ exp (-Lμ z) * (f z - fp z)
+    have hπ_diff : Differentiable ℂ π :=
+      hLμ_diff.neg.cexp.mul (hf_diff.sub hfp_diff)
+    have hπ_per : ∀ z : Fin n → ℂ, π (z + c) = π z := by
+      intro z
+      have hhom : sa * (f z - fp z) +
+          sgn₁ * sb * (γ₁ * (f (z + c) - fp (z + c)) + γ₂ * (f z - fp z)) = 0 := by
+        linear_combination hf_rhs z - hfp_rhs z
+      have hshift : f (z + c) - fp (z + c) = exp α * (f z - fp z) := by
+        have h1 : sgn₁ * γ₁ * sb * (f (z + c) - fp (z + c)) =
+            -(sa + sgn₁ * γ₂ * sb) * (f z - fp z) := by
+          linear_combination hhom
+        rw [hα]
+        have hden_ne : sgn₁ * γ₁ * sb ≠ 0 := mul_ne_zero (mul_ne_zero hsgn₁_ne hγ₁) hsb_ne
+        field_simp [hden_ne]
+        linear_combination h1
+      dsimp only [π]
+      rw [hLμ_shift z, hshift, neg_add, exp_add]
+      calc exp (-Lμ z) * exp (-α) * (exp α * (f z - fp z))
+          = exp (-Lμ z) * (exp (-α) * exp α) * (f z - fp z) := by ring
+        _ = exp (-Lμ z) * (f z - fp z) := by rw [← exp_add, neg_add_cancel, exp_zero, mul_one]
+    refine ⟨π, hπ_diff, hπ_per, fun z ↦ ?_⟩
+    dsimp only [π]
+    calc f z = (exp (Lμ z) * exp (-Lμ z)) * (f z - fp z) + fp z := by
+          rw [← exp_add, add_neg_cancel, exp_zero, one_mul]; ring
+      _ = exp (Lμ z) * (exp (-Lμ z) * (f z - fp z)) + fp z := by ring
+  · rintro ⟨π, hπ_diff, hπ_per, hf_eq⟩
+    have hf_fun : f = fun z ↦ exp (Lμ z) * π z + fp z := funext hf_eq
+    refine ⟨hf_fun ▸ (hLμ_diff.cexp.mul hπ_diff).add hfp_diff, fun z ↦ ?_⟩
+    have h_eq : ∀ w, f w = exp (Lμ w) * π w + fp w := hf_eq
+    rw [h_eq (z + c), h_eq z, hLμ_shift z, exp_add, hα, hπ_per z]
+    have hμ_cancel :
+        sgn₁ * sb * (γ₁ * (exp (Lμ z) * (-(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb)) * π z)) =
+          -(sa + sgn₁ * γ₂ * sb) * (exp (Lμ z) * π z) := by
+      field_simp [hsgn₁_ne, hγ₁, hsb_ne]
+    calc sa * (exp (Lμ z) * π z + fp z) +
+          sgn₁ * sb *
+            (γ₁ * (exp (Lμ z) * (-(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb)) * π z +
+                fp (z + c)) +
+              γ₂ * (exp (Lμ z) * π z + fp z))
+        = (sa + sgn₁ * γ₂ * sb) * (exp (Lμ z) * π z) +
+            sgn₁ * sb * (γ₁ * (exp (Lμ z) *
+              (-(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb)) * π z)) +
+            (sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z)) := by ring
+      _ = rhs z := by rw [hμ_cancel, hfp_rhs z]; ring
+
+/-- **Remark 3.5 (Cases 1–2 construction, `main.tex:548-569`, Ahamed–Mandal 2023).**
+When `ω = sgn₁ * sa * sb` (`ω ^ 2 = a * b`), the quadratic trinomial equation (2.4)
+reduces to `SatisfiesEq36` (equation (3.1) at `main.tex:550`). Whenever `g` is `c`-shift-invariant
+(`g(z + c) = g(z)`), `π` is an entire `c`-periodic function on `ℂⁿ`, `b ≠ 0`,
+`sa + sgn₁ * γ₂ * sb ≠ 0`, and `sa + sgn₁ * (γ₁ + γ₂) * sb ≠ 0`, the function
 `f(z) = exp (L_μ(z)) * π(z) + sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)`
 (with `exp (L_μ(c)) = -(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb)`) is an entire solution of
 `SatisfiesEq36`, and hence also of `SatisfiesEq33` with `ω = sgn₁ * sa * sb`. -/
@@ -714,73 +861,192 @@ theorem remark34_periodic_solution {n : ℕ} {a b sa sb sgn₁ sgn₂ γ₁ γ�
     (mul_ne_zero (mul_ne_zero hsgn₁_ne hγ₁) hsb_ne)
   let α : ℂ := Complex.log μ
   have hα : exp α = μ := Complex.exp_log hμ_ne
-  let normC : ℂ := ∑ j, (Complex.normSq (c j) : ℂ)
-  have hnormC_ne : normC ≠ 0 := by
-    intro h0
-    have hre : (∑ j, Complex.normSq (c j)) = 0 := by
-      simpa [normC] using congrArg Complex.re h0
-    apply hc
-    ext j
-    have hj0 : Complex.normSq (c j) = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ Complex.normSq_nonneg (c i)).mp hre j
-        (Finset.mem_univ j)
-    exact Complex.normSq_eq_zero.mp hj0
-  let Lμ : (Fin n → ℂ) → ℂ := fun z ↦ α * (∑ j, star (c j) * z j) / normC
-  have hLμ_diff : Differentiable ℂ Lμ := by
-    have hsum_diff : Differentiable ℂ (fun z : Fin n → ℂ ↦ ∑ j, star (c j) * z j) :=
-      Differentiable.fun_sum fun j _ ↦ (differentiable_apply j).const_mul (star (c j))
-    have hmul_diff : Differentiable ℂ (fun z : Fin n → ℂ ↦ α * ∑ j, star (c j) * z j) :=
-      hsum_diff.const_mul α
-    simpa only [Lμ, div_eq_mul_inv] using hmul_diff.mul_const normC⁻¹
-  have hLμ_shift : ∀ z : Fin n → ℂ, Lμ (z + c) = Lμ z + α := by
-    intro z
-    have hcc : ∑ j : Fin n, star (c j) * c j = normC := by
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      apply Complex.ext
-      · simp [Complex.normSq_apply]
-      · simp; ring
-    dsimp only [Lμ]
-    simp only [Pi.add_apply]
-    simp only [mul_add, Finset.sum_add_distrib]
-    rw [hcc]
-    field_simp [hnormC_ne]
-  let f : (Fin n → ℂ) → ℂ :=
-    fun z ↦ exp (Lμ z) * π z + sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)
-  have hf_diff : Differentiable ℂ f := by
+  let f : (Fin n → ℂ) → ℂ := fun z ↦
+    exp (α * (∑ j, star (c j) * z j) / (∑ j, (Complex.normSq (c j) : ℂ))) * π z +
+      sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)
+  let fp : (Fin n → ℂ) → ℂ :=
+    fun z ↦ sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)
+  have hfp_diff : Differentiable ℂ fp := by
     have hg_half : Differentiable ℂ (fun z : Fin n → ℂ ↦ eval z g / 2) := by
       simpa only [div_eq_mul_inv] using (differentiable_mvPolynomial_eval g).mul_const (2 : ℂ)⁻¹
-    have hterm2 : Differentiable ℂ
-        (fun z : Fin n → ℂ ↦ sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)) := by
-      simpa only [div_eq_mul_inv] using
-        (hg_half.cexp.const_mul sgn₂).mul_const (sa + sgn₁ * (γ₁ + γ₂) * sb)⁻¹
-    exact (hLμ_diff.cexp.mul hπ_diff).add hterm2
-  have hf36 : SatisfiesEq36 n sa sb sgn₁ sgn₂ γ₁ γ₂ c g f := by
-    rw [satisfiesEq36_def]
+    simpa only [fp, div_eq_mul_inv] using
+      (hg_half.cexp.const_mul sgn₂).mul_const (sa + sgn₁ * (γ₁ + γ₂) * sb)⁻¹
+  have hfp_rhs : ∀ z, sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z) =
+      sgn₂ * exp (eval z g / 2) := by
     intro z
     have hg_zc : eval (z + c) g = eval z g := isShiftInvariant_iff_forall_eval.mp hg_inv z
-    dsimp [f]
-    rw [hLμ_shift z, exp_add, hα, hπ_per z, hg_zc]
-    have hcoeff_π :
-        sa * (exp (Lμ z) * π z) +
-          sgn₁ * sb * (γ₁ * (exp (Lμ z) * μ * π z) + γ₂ * (exp (Lμ z) * π z)) = 0 := by
-      have hμ_cancel : sgn₁ * sb * (γ₁ * μ) = -(sa + sgn₁ * γ₂ * sb) := by
-        dsimp [μ]
-        field_simp [hsgn₁_ne, hγ₁, hsb_ne]
-      calc sa * (exp (Lμ z) * π z) +
-            sgn₁ * sb * (γ₁ * (exp (Lμ z) * μ * π z) + γ₂ * (exp (Lμ z) * π z))
-          = (sa + sgn₁ * γ₂ * sb + sgn₁ * sb * (γ₁ * μ)) * (exp (Lμ z) * π z) := by ring
-        _ = 0 := by rw [hμ_cancel]; ring
-    have hcoeff_g :
-        sa * (sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)) +
-          sgn₁ * sb *
-            (γ₁ * (sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)) +
-              γ₂ * (sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb))) =
-        sgn₂ * exp (eval z g / 2) := by
-      field_simp [hden2]
-    linear_combination hcoeff_π + hcoeff_g
+    dsimp only [fp]
+    rw [hg_zc]
+    field_simp [hden2]
+  have hiff := eq36_homog_iff_periodic_factor hc hsb_ne hsgn₁ hγ₁ hα hfp_diff
+    hfp_rhs (f := f)
+  obtain ⟨hf_diff, hf36⟩ := hiff.mpr ⟨π, hπ_diff, hπ_per, fun _ ↦ rfl⟩
+  rw [← satisfiesEq36_def] at hf36
   exact ⟨α, f, hα, hf_diff, fun _ ↦ rfl, hf36, hf36.toSatisfiesEq33 hsa hsb hsgn₁ hsgn₂⟩
 
-/-- **Theorem 3.4 (`\label{th-2.4}`, `\eqref{E-2.3}`, Ahamed–Mandal 2023).**
+/-- **Remark 3.5 (Cases 1–2 necessity and sufficiency, `main.tex:548-569`).**
+For any `c`-shift-invariant polynomial `g` (`g(z + c) = g(z)`), an entire function
+`f : (Fin n → ℂ) → ℂ` solves equation (3.1) (`SatisfiesEq36`) if and only if
+`f(z) = exp (L_μ(z)) * π(z) + sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)`
+for some entire `c`-periodic function `π` (`π(z + c) = π(z)`). -/
+theorem remark35_periodic_solution_iff {n : ℕ} {sa sb sgn₁ sgn₂ γ₁ γ₂ : ℂ}
+    {c : Fin n → ℂ} (hc : c ≠ 0) (hsb_ne : sb ≠ 0) (hsgn₁ : sgn₁ ^ 2 = 1)
+    (hγ₁ : γ₁ ≠ 0) (hden2 : sa + sgn₁ * (γ₁ + γ₂) * sb ≠ 0)
+    {g : MvPolynomial (Fin n) ℂ} (hg_inv : g.IsShiftInvariant c)
+    {α : ℂ} (hα : exp α = -(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb))
+    (f : (Fin n → ℂ) → ℂ) :
+    (Differentiable ℂ f ∧ SatisfiesEq36 n sa sb sgn₁ sgn₂ γ₁ γ₂ c g f) ↔
+      ∃ π : (Fin n → ℂ) → ℂ,
+        Differentiable ℂ π ∧
+        (∀ z : Fin n → ℂ, π (z + c) = π z) ∧
+        ∀ z : Fin n → ℂ,
+          f z = exp (α * (∑ j, star (c j) * z j) /
+              (∑ j, (Complex.normSq (c j) : ℂ))) * π z +
+            sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb) := by
+  let fp : (Fin n → ℂ) → ℂ :=
+    fun z ↦ sgn₂ * exp (eval z g / 2) / (sa + sgn₁ * (γ₁ + γ₂) * sb)
+  have hfp_diff : Differentiable ℂ fp := by
+    have hg_half : Differentiable ℂ (fun z : Fin n → ℂ ↦ eval z g / 2) := by
+      simpa only [div_eq_mul_inv] using (differentiable_mvPolynomial_eval g).mul_const (2 : ℂ)⁻¹
+    simpa only [fp, div_eq_mul_inv] using
+      (hg_half.cexp.const_mul sgn₂).mul_const (sa + sgn₁ * (γ₁ + γ₂) * sb)⁻¹
+  have hfp_rhs : ∀ z, sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z) =
+      sgn₂ * exp (eval z g / 2) := by
+    intro z
+    have hg_zc : eval (z + c) g = eval z g := isShiftInvariant_iff_forall_eval.mp hg_inv z
+    dsimp only [fp]
+    rw [hg_zc]
+    field_simp [hden2]
+  simpa only [satisfiesEq36_def] using
+    eq36_homog_iff_periodic_factor hc hsb_ne hsgn₁ hγ₁ hα hfp_diff
+      hfp_rhs (f := f)
+
+/-- **Remark 3.5 (Case 3 repaired, non-resonant regime, `main.tex:571-578`).**
+When `g = linForm α_v + H₁ + C B` has constant shift difference (`H₁.IsShiftInvariant c`) and
+`sa + sgn₁ * γ₂ * sb + sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2) ≠ 0`, an entire function
+`f : (Fin n → ℂ) → ℂ` solves equation (3.1) (`SatisfiesEq36`) if and only if
+`f(z) = exp (L_μ(z)) * π(z) + sgn₂ * exp (eval z g / 2) /`
+`(sa + sgn₁ * γ₂ * sb + sgn₁ * γ₁ * sb * exp (L(c) / 2))`
+for some entire `c`-periodic function `π`. -/
+theorem remark35_case3_nonresonant_iff {n : ℕ} {sa sb sgn₁ sgn₂ γ₁ γ₂ : ℂ}
+    {c : Fin n → ℂ} (hc : c ≠ 0) (hsb_ne : sb ≠ 0) (hsgn₁ : sgn₁ ^ 2 = 1)
+    (hγ₁ : γ₁ ≠ 0)
+    {α_v : Fin n → ℂ} {H₁ : MvPolynomial (Fin n) ℂ} (hH₁_inv : H₁.IsShiftInvariant c) (B : ℂ)
+    (hden : sa + sgn₁ * γ₂ * sb +
+      sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2) ≠ 0)
+    {α : ℂ} (hα : exp α = -(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb))
+    (f : (Fin n → ℂ) → ℂ) :
+    let g : MvPolynomial (Fin n) ℂ := linForm α_v + H₁ + C B
+    (Differentiable ℂ f ∧ SatisfiesEq36 n sa sb sgn₁ sgn₂ γ₁ γ₂ c g f) ↔
+      ∃ π : (Fin n → ℂ) → ℂ,
+        Differentiable ℂ π ∧
+        (∀ z : Fin n → ℂ, π (z + c) = π z) ∧
+        ∀ z : Fin n → ℂ,
+          f z = exp (α * (∑ j, star (c j) * z j) /
+              (∑ j, (Complex.normSq (c j) : ℂ))) * π z +
+            sgn₂ * exp (eval z g / 2) /
+              (sa + sgn₁ * γ₂ * sb +
+                sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2)) := by
+  intro g
+  let μg : ℂ := exp ((∑ j, α_v j * c j) / 2)
+  let denom : ℂ := sa + sgn₁ * γ₂ * sb + sgn₁ * γ₁ * sb * μg
+  let fp : (Fin n → ℂ) → ℂ := fun z ↦ sgn₂ * exp (eval z g / 2) / denom
+  have hfp_diff : Differentiable ℂ fp := by
+    have hg_half : Differentiable ℂ (fun z : Fin n → ℂ ↦ eval z g / 2) := by
+      simpa only [div_eq_mul_inv] using (differentiable_mvPolynomial_eval g).mul_const (2 : ℂ)⁻¹
+    simpa only [fp, div_eq_mul_inv] using (hg_half.cexp.const_mul sgn₂).mul_const denom⁻¹
+  have hfp_rhs : ∀ z, sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z) =
+      sgn₂ * exp (eval z g / 2) := by
+    intro z
+    have hH_zc : eval (z + c) H₁ = eval z H₁ := isShiftInvariant_iff_forall_eval.mp hH₁_inv z
+    have hg_zc : eval (z + c) g / 2 = eval z g / 2 + (∑ j, α_v j * c j) / 2 := by
+      simp only [g, map_add, eval_linForm, Pi.add_apply, hH_zc, eval_C]
+      simp only [mul_add, Finset.sum_add_distrib]
+      ring
+    dsimp only [fp]
+    rw [hg_zc, exp_add]
+    have hmul : sa * (sgn₂ * exp (eval z g / 2) / denom) +
+        sgn₁ * sb * (γ₁ * (sgn₂ * (exp (eval z g / 2) * μg) / denom) +
+          γ₂ * (sgn₂ * exp (eval z g / 2) / denom)) =
+        (sa + sgn₁ * γ₂ * sb + sgn₁ * γ₁ * sb * μg) *
+          (sgn₂ * exp (eval z g / 2) / denom) := by
+      ring
+    rw [hmul]
+    have hden' : denom ≠ 0 := hden
+    change denom * (sgn₂ * exp (eval z g / 2) / denom) = sgn₂ * exp (eval z g / 2)
+    field_simp [hden']
+  simpa only [satisfiesEq36_def] using
+    eq36_homog_iff_periodic_factor hc hsb_ne hsgn₁ hγ₁ hα hfp_diff
+      hfp_rhs (f := f)
+
+/-- **Remark 3.5 (Case 3 repaired, resonant regime, `main.tex:571-578`).**
+When `g = linForm α_v + H₁ + C B` has constant shift difference (`H₁.IsShiftInvariant c`) and
+`sa + sgn₁ * γ₂ * sb + sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2) = 0`, an entire function
+`f : (Fin n → ℂ) → ℂ` solves equation (3.1) (`SatisfiesEq36`) if and only if
+`f(z) = exp (L_μ(z)) * π(z) +`
+`(sgn₂ / (sgn₁ * γ₁ * sb * exp (L(c) / 2))) * L₁(z) * exp (eval z g / 2)`
+for some entire `c`-periodic function `π`, where `L₁(z + c) = L₁(z) + 1`. -/
+theorem remark35_case3_resonant_iff {n : ℕ} {sa sb sgn₁ sgn₂ γ₁ γ₂ : ℂ}
+    {c : Fin n → ℂ} (hc : c ≠ 0) (hsb_ne : sb ≠ 0) (hsgn₁ : sgn₁ ^ 2 = 1)
+    (hγ₁ : γ₁ ≠ 0)
+    {α_v : Fin n → ℂ} {H₁ : MvPolynomial (Fin n) ℂ} (hH₁_inv : H₁.IsShiftInvariant c) (B : ℂ)
+    (hres : sa + sgn₁ * γ₂ * sb +
+      sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2) = 0)
+    {α : ℂ} (hα : exp α = -(sa + sgn₁ * γ₂ * sb) / (sgn₁ * γ₁ * sb))
+    (f : (Fin n → ℂ) → ℂ) :
+    let g : MvPolynomial (Fin n) ℂ := linForm α_v + H₁ + C B
+    let L₁ : (Fin n → ℂ) → ℂ :=
+      fun z ↦ (∑ j, star (c j) * z j) / (∑ j, (Complex.normSq (c j) : ℂ))
+    (Differentiable ℂ f ∧ SatisfiesEq36 n sa sb sgn₁ sgn₂ γ₁ γ₂ c g f) ↔
+      ∃ π : (Fin n → ℂ) → ℂ,
+        Differentiable ℂ π ∧
+        (∀ z : Fin n → ℂ, π (z + c) = π z) ∧
+        ∀ z : Fin n → ℂ,
+          f z = exp (α * (∑ j, star (c j) * z j) /
+              (∑ j, (Complex.normSq (c j) : ℂ))) * π z +
+            (sgn₂ / (sgn₁ * γ₁ * sb * exp ((∑ j, α_v j * c j) / 2))) *
+              L₁ z * exp (eval z g / 2) := by
+  intro g L₁
+  have hsgn₁_ne : sgn₁ ≠ 0 := fun h ↦ zero_ne_one (by rw [← hsgn₁, h]; ring)
+  let μg : ℂ := exp ((∑ j, α_v j * c j) / 2)
+  have hμg_ne : μg ≠ 0 := exp_ne_zero _
+  have hden_ne : sgn₁ * γ₁ * sb * μg ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero hsgn₁_ne hγ₁) hsb_ne) hμg_ne
+  obtain ⟨hL₁_diff, hL₁_shift⟩ := dualLinearShift_props hc
+  let fp : (Fin n → ℂ) → ℂ :=
+    fun z ↦ (sgn₂ / (sgn₁ * γ₁ * sb * μg)) * L₁ z * exp (eval z g / 2)
+  have hfp_diff : Differentiable ℂ fp := by
+    have hg_half : Differentiable ℂ (fun z : Fin n → ℂ ↦ eval z g / 2) := by
+      simpa only [div_eq_mul_inv] using (differentiable_mvPolynomial_eval g).mul_const (2 : ℂ)⁻¹
+    exact ((hL₁_diff.const_mul (sgn₂ / (sgn₁ * γ₁ * sb * μg))).mul hg_half.cexp)
+  have hfp_rhs : ∀ z, sa * fp z + sgn₁ * sb * (γ₁ * fp (z + c) + γ₂ * fp z) =
+      sgn₂ * exp (eval z g / 2) := by
+    intro z
+    have hH_zc : eval (z + c) H₁ = eval z H₁ := isShiftInvariant_iff_forall_eval.mp hH₁_inv z
+    have hg_zc : eval (z + c) g / 2 = eval z g / 2 + (∑ j, α_v j * c j) / 2 := by
+      simp only [g, map_add, eval_linForm, Pi.add_apply, hH_zc, eval_C]
+      simp only [mul_add, Finset.sum_add_distrib]
+      ring
+    have hsa_eq : sa + sgn₁ * γ₂ * sb = -(sgn₁ * γ₁ * sb * μg) := by
+      linear_combination hres
+    dsimp only [fp]
+    have hL₁s : L₁ (z + c) = L₁ z + 1 := hL₁_shift z
+    rw [hL₁s, hg_zc, exp_add]
+    calc sa * ((sgn₂ / (sgn₁ * γ₁ * sb * μg)) * L₁ z * exp (eval z g / 2)) +
+          sgn₁ * sb *
+            (γ₁ * ((sgn₂ / (sgn₁ * γ₁ * sb * μg)) * (L₁ z + 1) * (exp (eval z g / 2) * μg)) +
+              γ₂ * ((sgn₂ / (sgn₁ * γ₁ * sb * μg)) * L₁ z * exp (eval z g / 2)))
+        = (sa + sgn₁ * γ₂ * sb) * ((sgn₂ / (sgn₁ * γ₁ * sb * μg)) * L₁ z * exp (eval z g / 2)) +
+            (sgn₁ * γ₁ * sb * μg) *
+              ((sgn₂ / (sgn₁ * γ₁ * sb * μg)) * (L₁ z + 1) * exp (eval z g / 2)) := by ring
+      _ = (sgn₁ * γ₁ * sb * μg) * (sgn₂ / (sgn₁ * γ₁ * sb * μg)) * exp (eval z g / 2) := by
+          rw [hsa_eq]; ring
+      _ = sgn₂ * exp (eval z g / 2) := by field_simp [hden_ne]
+  simpa only [satisfiesEq36_def] using
+    eq36_homog_iff_periodic_factor hc hsb_ne hsgn₁ hγ₁ hα hfp_diff
+      hfp_rhs (f := f)
+
+/-- **Theorem 3.4 (`main.tex:629-653`, equation (3.2) at `main.tex:554`, Ahamed–Mandal 2023).**
 Let `c ∈ ℂⁿ \ {0}`, `a * b ≠ 0`, and `γ₁, γ₂ ≠ 0`. If `f : (Fin n → ℂ) → ℂ` is a finite-order
 transcendental entire solution of the binomial difference equation
 `a * f(z)^2 + b * (γ₁ f(z + c) + γ₂ f(z))^2 = exp(g(z))` (`SatisfiesEq37 n a b γ₁ γ₂ c g f`),

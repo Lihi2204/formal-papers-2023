@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Rational `N`-Soliton Bilinear Equations, Pole Dynamics, and Defocusing Solitons
 
-Formalizes Section 4.2 of Matsuno (`arXiv:2302.05108v1`):
+Formalizes Section 4.2 of Matsuno (`arXiv:2302.05108v2`):
 - **Proposition 4.2 (`(4.7a)`–`(4.8b)`)**: Hirota bilinear equations `(4.8a)`–`(4.8b)`,
   `(4.7a)`, Hilbert PDE bridge, and lower-half-plane root factorization with UHP decay bounds.
 - **Remark 4.2 (`(4.9)`–`(4.12)`)**: rational pole reduction as `k \to 0`, pole dynamics,

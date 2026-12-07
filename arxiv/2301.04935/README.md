@@ -1,10 +1,12 @@
-# A Stochastic Proximal Polyak Step Size (`arXiv:2301.04935v1`)
+# A Stochastic Proximal Polyak Step Size (`arXiv:2301.04935v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### Statement discrepancy in `thm:exact-nonconv-reg` for `λ > 0`
 
-- **Source location (`arXiv:2301.04935v1`)**: `main.tex`, `thm:exact-nonconv-reg` (lines 632–659, equation `eqn:moreau-env-recurse-reg` at line 648) and its proof in Appendix A.3 (`sec:proof-thm-nonconv`, line 1428).
+- **Source location (`arXiv:2301.04935v2`)**: `main.tex`, `thm:exact-nonconv-reg` (lines 632–659, equation `eqn:moreau-env-recurse-reg` at line 648) and its proof in Appendix A.3 (`sec:proof-thm-nonconv`, line 1428).
 - **Description**: In Appendix A.3 (line 1428), the derivation simplifies the ratio
   $$\frac{1 + \alpha_k (\rho - \eta^{-1})}{1 + \alpha_k \lambda} = 1 + \frac{\alpha_k(\rho - \eta^{-1} - \lambda)}{1 + \alpha_k \lambda} \leq 1 + \alpha_k(\rho - \eta^{-1} - \lambda).$$
   By condition `eqn:cond-eta-alpha-reg` (line 644), $\eta \in (0, (\rho - \lambda)^{-1})$ when $\rho > \lambda$ and $\eta > 0$ when $\rho \le \lambda$, so $\rho - \eta^{-1} - \lambda < 0$ in all cases. When $\alpha_k > 0$ and $\lambda > 0$, we have $1 + \alpha_k \lambda > 1$, so dividing the negative quantity $\alpha_k(\rho - \eta^{-1} - \lambda)$ by $1 + \alpha_k \lambda$ yields
@@ -22,14 +24,14 @@
 - **Title**: *A Stochastic Proximal Polyak Step Size*
 - **Author(s)**: Fabian Schaipp, Robert M. Gower, Michael Ulbrich
 - **Copyright**: Copyright © 2023 Fabian Schaipp, Robert M. Gower, Michael Ulbrich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.04935 (`arXiv:2301.04935v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2301.04935 (`arXiv:2301.04935v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all theoretical definitions, algorithms, assumptions, lemmas, propositions, corollaries, and theorems from Sections 1–4 and Appendices A–C of the compiled source (`main.tex` with `header.tex`, `arXiv:2301.04935v1`).
+This formalization covers all theoretical definitions, algorithms, assumptions, lemmas, propositions, corollaries, and theorems from Sections 1–4 and Appendices A–C of the compiled source (`main.tex` with `header.tex`, `arXiv:2301.04935v2`).
 
 - **Discrepancy disclosure**: In `thm:exact-nonconv-reg` (`main.tex`, lines 632–659 and 1428), the literal unscaled statements hold verbatim when the regularizer strong-convexity modulus is `λ = 0`; when `λ > 0`, dropping `(1 + α_k λ)⁻¹` on a negative term omits a `1 + α_k λ` scaling factor. Both the repaired `λ ≥ 0` rates and the exact `λ = 0` bounds—along with a compiling 1D counterexample for `λ > 0`—are proved in `NonconvexRates.lean` and documented in `## Formalization Notes`.
 - **Excluded sections**: Section 5 (`\section{Numerical experiments}`), Section 6 (`\section{Conclusion}`), and Appendix D (`\section{Additional information on numerical experiments}`) contain empirical evaluations, plots, and concluding remarks with no formal mathematical theorem statements, and are omitted. Uncompiled commented blocks and the un-`\input`ted file `aux_lemma.tex` are likewise excluded.

@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 Ensemble empirical statistics, homotopy and deterministic second-order interacting particle
 systems (IPSs), mean-field Gaussian ODEs and equilibria, and exact affine equivariance for
 Diksha Bhandari, Jakiw Pidstrigach, and Sebastian Reich, *Affine Invariant ensemble transform
-methods to improve predictive uncertainty in neural networks* (`arXiv:2309.04742v1`,
+methods to improve predictive uncertainty in neural networks* (`arXiv:2309.04742v2`,
 Sections 2 and 3.1):
 
 1. **Ensemble empirical statistics and measure moments (`Section 2`)**: empirical measure
@@ -64,22 +64,22 @@ Sections 2 and 3.1):
 
 ## Source correspondence
 
-- `journal.tex` (`arXiv:2309.04742v1`):
-  - Section 2 (`\label{sec:methods}`, lines 195–220): `empMean`,
+- `journal.tex` (`arXiv:2309.04742v2`):
+  - Section 2 (`sec:methods`, lines 195–220): `empMean`,
     `empCov`, `ensDev`, `empMeasure`.
-  - Section 2.1 (`\label{sec:homotopy_som}`, lines 246–270): `homotopyDrift`,
+  - Section 2.1 (`sec:homotopy_som`, lines 246–270): `homotopyDrift`,
     `homotopyParticleODE_iff_mean_dev`.
-  - Section 2.2 (`\label{sec:infinite_det_som}`, lines 289–309) & Section 3.1 (lines 457–505,
+  - Section 2.2 (`sec:infinite_det_som`, lines 289–309) & Section 3.1 (lines 457–505,
     555–558): `aldiDrift`, `aldiParticleODE_iff_mean_dev`, `meanFieldMeanRHS`,
     `meanFieldCovRHS`, `meanFieldEquilibrium_iff`,
     `aldiDrift_affine_equivariant`, `aldiParticleRHS_linear_equivariant`.
 
 ## Formalization notes
 
-In Section 3.1 (`\label{equ:aldi mf particles}`, line 487), the compiled source prints `+` on the
-prior precision term despite `-` in `\label{equ:aldiode}` (line 295) and
-`\label{equ:mflmeancovevolution}` (lines 476–479); `aldiMeanFieldParticleRHS` uses the consistent
-`-` sign and `Errata.lean` documents the sign discrepancy.
+In Section 3.1 (Equation (24), `equ:aldi mf particles`, line 487), the compiled source prints `+`
+on the prior precision term despite `-` in Equation (14) (`equ:aldiode`, line 295) and
+Equation (23) (`equ:mflmeancovevolution`, lines 476–479); `aldiMeanFieldParticleRHS` uses the
+consistent `-` sign and `Errata.lean` documents the sign discrepancy.
 -/
 
 public section

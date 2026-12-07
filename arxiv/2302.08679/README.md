@@ -1,5 +1,7 @@
 # Efficient Application of the Factorized Unitary Coupled-Cluster Ansatz via LCU (`arXiv:2302.08679`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical identities, Jordan–Wigner Pauli expansions,
 `Prepare` and `Select(U)` quantum circuits, Pauli-group structure, oblivious amplitude
 amplification (OAA) analysis, and cubic CNOT gate-count scaling from Luogen Xu and J. K.
@@ -12,44 +14,49 @@ for the variational quantum eigensolver algorithm by using linear combination of
 - **Title**: *Efficient application of the factorized form of the unitary coupled-cluster ansatz for the variational quantum eigensolver algorithm by using linear combination of unitaries*
 - **Author(s)**: Luogen Xu, J. K. Freericks
 - **Copyright**: Copyright © 2023 Luogen Xu, J. K. Freericks (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.08679 (`arXiv:2302.08679`); DOI: https://doi.org/10.3390/sym15071429
+- **Source**: https://arxiv.org/abs/2302.08679 (`arXiv:2302.08679v1`); DOI: https://doi.org/10.3390/sym15071429
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Upstream Reuse
 
-The formalization builds directly on canonical `Mathlib` and `CslibFrontier` carriers:
+The formalization builds directly on canonical `Mathlib`, `CslibFrontier`, and `PaperLib` carriers:
 
-- Quantum circuits, gates, and unitary semantics: `Cslib.Quantum.Qubits`, `Cslib.Quantum.Gate`,
-  `Cslib.Quantum.PlacedGate`, `Cslib.Quantum.Circuit`, `Cslib.Quantum.Circuit.matrix`,
-  `Cslib.Quantum.Circuit.eval`, `Cslib.Quantum.Circuit.run`, `Cslib.Quantum.Gate.hadamard`,
-  `Cslib.Quantum.Gate.not`, `Cslib.Quantum.Gate.pauliZ`, `Cslib.Quantum.pauliX`,
-  `Cslib.Quantum.pauliZ`, `Cslib.Quantum.ket`, and `Matrix.IsHermitian.mem_unitaryGroup_of_mul_self`
-  (via `CslibFrontier.Computability.Circuit.Quantum.{Basic,PhaseGates}`,
-  `CslibFrontier.Foundations.Quantum.{Pauli,Measurement}`, and
-  `CslibFrontier.Foundations.LinearAlgebra.Matrix.UnitaryGroup`).
+- Quantum circuits, gates, Pauli matrices, tensor products, and LCU primitives:
+  `Cslib.Quantum.Qubits`, `Cslib.Quantum.Gate`, `Cslib.Quantum.PlacedGate`, `Cslib.Quantum.Circuit`,
+  `Cslib.Quantum.Circuit.matrix`, `Cslib.Quantum.Circuit.eval`, `Cslib.Quantum.Circuit.run`,
+  `Cslib.Quantum.Gate.hadamard`, `Cslib.Quantum.Gate.not`, `Cslib.Quantum.Gate.pauliZ`,
+  `Cslib.Quantum.pauliX`, `Cslib.Quantum.pauliY`, `Cslib.Quantum.pauliZ`, `Cslib.Quantum.ket`,
+  `PaperLib.QuantumInformation.piKronecker` (`Cslib.Tensor.piKronecker`),
+  `PaperLib.QuantumInformation.qubitEmbedMat`, `PaperLib.QuantumInformation.lcuSelect`, and
+  `Matrix.IsHermitian.mem_unitaryGroup_of_mul_self` (via
+  `CslibFrontier.Computability.Circuit.Quantum.{Basic,PhaseGates}`,
+  `CslibFrontier.Foundations.Quantum.{Pauli,Clifford,Measurement}`,
+  `CslibFrontier.Foundations.LinearAlgebra.Matrix.UnitaryGroup`, and
+  `PaperLib.LinearAlgebra.QuantumInformation.{QubitGates,LinearCombinationUnitaries}`).
 - Matrix exponential, unitary groups, Kronecker products, and finite-dimensional algebra:
   `NormedSpace.exp`, `Matrix.unitaryGroup`, `Matrix.kroneckerMap`.
 
 ## Module Overview
 
-All declarations live inside `namespace Papers.arxiv_2302_08679` and are exported via
-[`Papers/arxiv_2302_08679.lean`](Papers/arxiv_2302_08679/):
+All declarations live inside `namespace Papers.arxiv_2302_08679` under
+[`Papers/arxiv_2302_08679/`](Papers/arxiv_2302_08679/):
 
 | Module | Paper Section | Key Formalized Results |
 |---|---|---|
-| `SU2Identity.lean` | Sec. 2.1 (Eqs. 10–17) | `FermionicCAR`, `uccGenerator_sq`, `uccGenerator_cube`, `su2_commutator_{xy,yz,zx}`, `uccFactor_exp_eq`, `uccFactor_exp_add`, `uccFactor_exp_periodic`, `uccFactor_mem_unitaryGroup` |
-| `JordanWigner.lean` | Sec. 2.2 (Eqs. 18–20) | `pauliY`, `PauliLetter`, `tensorMat`, `pauliStringMat`, `jwCAR`, `jwNumber_eq`, `uccGenerator_cube_literal_ne` |
+| `SU2Identity.lean` | Sec. 2.1 (Eqs. 13–17) | `FermionicCAR`, `uccGenerator_sq`, `uccGenerator_cube`, `su2_commutator_{xy,yz,zx}`, `uccFactor_exp_eq`, `uccFactor_exp_add`, `uccFactor_exp_periodic`, `uccFactor_mem_unitaryGroup` |
+| `JordanWigner.lean` | Sec. 2.2 (Eqs. 18–20) | `pauliY`, `PauliLetter`, `tensorMat`, `pauliStringMat`, `pauliXOp`, `pauliYOp`, `pauliZOp`, `jwCAR`, `jwNumber_eq`, `uccGenerator_cube_literal_ne` |
 | `PauliExpansion.lean` | Sec. 2.2 (Eq. 21 & rank `n`) | `jwRankN_generator_eq_sum`, `jwRankN_projector_eq_sum`, `jwRankN_uccFactor_eq_sum`, `jwUCCD_eq_eq17` |
 | `PauliNorms.lean` | Secs. 2.2–2.3, 3.1 | `uccPauliCoeff`, `uccPauliL1Norm`, `uccPauliCoeff_l2_norm_sq`, `uccPauliL1Norm_eq`, `uccPauliL1Norm_double_pi_div_two_gt_two`, `uccPauliL1Norm_le_two_of_abs_le_pi_div_four`, `uccPauliL1Norm_le_two_add_sqrt_two` |
 | `LCU.lean` | Sec. 2.3 (Eqs. 22–25) | `lcuSelectMatrix_mulVec_ket`, `lcuWalk_blockEncode`, `lcuWalk_symm_blockEncode`, `oaa_oneStep_matrix_eq`, `oaa_oneStep_exact_of_eq_two`, `oaa_oneStep_literal_s_le_two_false`, `oaa_padded_oneStep_exact` |
 | `PrepareGates.lean` | Sec. 3.1 (Tables 2–3) | `gateRX`, `gateRY`, `multiCtrlGate`, `ctrlHadamardLayer`, `prepareModule`, `hierarchicalPrepareCircuit`, `hierarchicalPrepareCircuit_run_zero` |
 | `PrepareCircuit.lean` | Sec. 3.1 (Eqs. 26–31, Tables 1–3) | `paperPrepareAngles_double_eq`, `paperPrepareCircuit_run_zero`, `paperPrepare_symmetric_lcu_ne_ucc`, `lcuPrepareCircuitL`, `lcuPrepareCircuitR`, `lcuPrepareCircuit_conj_mul_eq` |
 | `PauliGroups.lean` | Sec. 3.3 (Eqs. 33–48, Tables 8–12) | `pauliGroupG1_card`, `pauliGroupG2_card`, `pauliGroup_commute_same`, `pauliGroup_anticommute_cross`, `adjacentZDiff_occ_parity`, `adjacentZDiff_vir_parity`, `adjacentZDiff_bijective`, `doubleGroup_projective_relations`, `doubleGroupPrime_eq28_eq30_literal_ne`, `tripleGroup_eq11_eq12_literal_false`, `tripleGroup_repaired_relations` |
-| `SelectCircuit.lean` | Sec. 3.2 (Eq. 32, Tables 4–7) | `paperSelectDoubleCircuit`, `paperSelectDouble_table7_eval`, `paperSelectDouble_mismatch_eq17`, `selectRankNCircuit`, `selectRankNCircuit_matrix_eq_lcuSelect` |
-| `LCUUCC.lean` | Secs. 2–3 (end-to-end) | `sum_uccPauliCoeff_smul_rankNSelect`, `ucc_lcu_blockEncoding`, `ucc_lcu_oaa_exact_small_angle`, `ucc_lcu_oaa_exact_all_angles` |
-| `GateCounts.lean` | Secs. 3.1 & 3.4 (Eq. 49) | `prepareCnotSum_eq_closedForm`, `totalLcuCnot_eq_closedForm`, `totalLcuCnot_lt_exp_of_ge_nine`, `totalLcuCnot_gt_exp_eight`, `prepareCircuit_arity_gate_counts`, `selectRankNCircuit_gate_counts`, `ucc_lcu_nondegenerate_witness` |
+| `ArbitraryOrbitals.lean` | Secs. 2.2, 3.2 (general orbitals) | `activeOfOccVir`, `isOccMask`, `occVirPhaseBool`, `jwRankN_generator_eq_sum_of_disjoint`, `jwRankN_projector_eq_sum_of_disjoint`, `jwRankN_uccFactor_eq_sum_of_disjoint`, `rankNIZSignGen_adjacentZDiff`, `rankNXYSignGen_flip0` |
+| `SelectCircuit.lean` | Sec. 3.2 (Eq. 32, Tables 4–7) | `paperSelectDoubleCircuit`, `paperSelectDouble_table7_eval`, `paperSelectDouble_mismatch_eq17`, `selectRankNCircuit`, `selectRankNCircuit_matrix_eq_lcuSelect`, `selectRankNCircuitGen`, `selectRankNCircuitGen_matrix_eq_lcuSelect` |
+| `LCUUCC.lean` | Secs. 2–3 (end-to-end) | `sum_uccPauliCoeff_smul_rankNSelect`, `ucc_lcu_blockEncoding`, `ucc_lcu_oaa_exact_small_angle`, `ucc_lcu_oaa_exact_all_angles`, `ucc_lcu_oaa_circuit_all_angles`, `*_of_disjoint` |
+| `GateCounts.lean` | Secs. 3.1 & 3.4 (Eq. 49) | `prepareCnotSum_eq_closedForm`, `totalLcuCnot_eq_closedForm`, `totalLcuCnot_lt_exp_of_ge_nine`, `totalLcuCnot_gt_exp_eight`, `prepareCircuit_arity_gate_counts`, `selectRankNCircuit_gate_counts`, `selectRankNCircuitGen_gate_counts`, `ucc_lcu_nondegenerate_witness`, `ucc_lcu_nonHF_witness` |
 
 ## Formalization Notes
 
@@ -57,7 +64,9 @@ During formal verification of `main.tex` (`arXiv:2302.08679v1`),
 five localized discrepancies were identified in intermediate identities and explicit circuit
 tables. In every case, the paper's underlying mathematical framework is sound: we formalize
 both a compiling counterexample to the literal statement and a sharp repair that yields an
-exact end-to-end LCU-UCC quantum circuit for arbitrary rank `n ≥ 1`.
+exact end-to-end LCU-UCC quantum circuit for arbitrary rank `n ≥ 1` and arbitrary injective
+mutually disjoint occupied and virtual orbital tuples `occ, vir : Fin n → Fin N` (including
+non-Hartree–Fock interleaved orbital orderings, verified end-to-end in `ucc_lcu_nonHF_witness`).
 
 1. **Sign in the cubic UCC generator identity (Sec. 2.1, Eq. (15), `main.tex:142`)**:
    The text displays $(\hat{A} - \hat{A}^\dagger)^3 = \hat{A} - \hat{A}^\dagger$, omitting the
@@ -85,9 +94,12 @@ exact end-to-end LCU-UCC quantum circuit for arbitrary rank `n ≥ 1`.
      (`Papers.arxiv_2302_08679.uccPauliL1Norm_le_two_of_abs_le_pi_div_four`), the global bound
      $s_{\mathrm{Pauli}}(n,\theta) \le 2 + \sqrt{2}$
      (`Papers.arxiv_2302_08679.uccPauliL1Norm_le_two_add_sqrt_two`), exact 1-step padded OAA
-     for $|\theta| \le \pi/4$ (`Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_small_angle`), and
-     exact 4-fold angle splitting for arbitrary $\theta \in \mathbb{R}$
-     (`Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_all_angles`).
+     for $|\theta| \le \pi/4$ (`Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_small_angle` and
+     `Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_small_angle_of_disjoint`), and exact 4-step
+     `OAA^4` composition via 4-fold angle splitting for arbitrary $\theta \in \mathbb{R}$
+     (`Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_all_angles`,
+     `Papers.arxiv_2302_08679.ucc_lcu_oaa_circuit_all_angles`, and
+     `Papers.arxiv_2302_08679.ucc_lcu_oaa_exact_all_angles_of_disjoint`).
 
 3. **`Prepare` amplitudes versus Eq. (22) (Secs. 2.3 & 3.1, Tables 1–3, Eqs. (26)–(31),
    `main.tex:184, 207–242`)**:
@@ -111,11 +123,17 @@ exact end-to-end LCU-UCC quantum circuit for arbitrary rank `n ≥ 1`.
    $+IZZI \neq IIII$ (placing $IIII$ on $\ket{0100}$ rather than $\ket{0000}$, where `Prepare`
    encodes $1 + (\cos\theta - 1)/8$) and $\ket{1000}$ maps to $+YXXX$ rather than $-YXXX$ in Eq.
    (21) (`Papers.arxiv_2302_08679.paperSelectDouble_mismatch_eq17`). Our general rank-$n$
-   circuit `Papers.arxiv_2302_08679.selectRankNCircuit` removes the redundant anti-controlled
-   $IZ$ initialization and appends a single-qubit $Z$ gate on bridge ancilla wire $n$ (zero extra
-   CNOTs), realizing all $2^{2n}$ signed Pauli strings in both the $IZ$ and $XY$ sectors exactly
+   circuit `Papers.arxiv_2302_08679.selectRankNCircuit` (and its arbitrary-orbital generalization
+   `Papers.arxiv_2302_08679.selectRankNCircuitGen`) removes the redundant anti-controlled
+   $IZ$ initialization and appends single-qubit ancilla $Z$ gates at occupied/virtual parity
+   boundaries (collapsing to wire $n$ for Hartree–Fock ordering, zero extra CNOTs), realizing all
+   $2^{2n}$ signed Pauli strings in both the $IZ$ and $XY$ sectors exactly for arbitrary disjoint
+   occupied and virtual orbital tuples
    (`Papers.arxiv_2302_08679.selectRankNCircuit_matrix_eq_lcuSelect`,
-   `Papers.arxiv_2302_08679.ucc_lcu_blockEncoding`).
+   `Papers.arxiv_2302_08679.selectRankNCircuitGen_matrix_eq_lcuSelect`,
+   `Papers.arxiv_2302_08679.ucc_lcu_blockEncoding`,
+   `Papers.arxiv_2302_08679.ucc_lcu_blockEncoding_of_disjoint`, and
+   `Papers.arxiv_2302_08679.selectRankNCircuitGen_gate_counts`).
 
 5. **Pauli-group index typos in Section 3.3 (Eqs. (34), (36), (42), (44), `main.tex:367–371, 407–409, 441`)**:
    - At rank 2, with $G'_{11} = IZ$, $G'_{12} = ZI$, $G'_{21} = II$, $G'_{22} = ZZ$, Eqs. (34) and

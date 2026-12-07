@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2302.00452"
     source_category: "arxiv"
     arxiv: "2302.00452"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-02-01"
     updated_date: "2023-05-12"
     venue: "arXiv q-fin.PM (2023)"

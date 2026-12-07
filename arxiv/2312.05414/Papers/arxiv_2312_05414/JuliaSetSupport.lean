@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,16 +25,20 @@ import Mathlib.Tactic.Ring
 
 Formalization of the Julia-set support characterization in Section 6.2 and Theorem 6.1 of
 Shaosong Liu, *Fisher Zeros and its Critical Behavior for the
-Ising Model on Sierpinski Gasket* (`arXiv:2312.05414`), together with Section 6.2 vertical-line
-shift lemmas and two statement discrepancies/repairs (`L1003` and `\label{location of Cn}`).
+Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), together with Section 6.2 vertical-line
+shift lemmas, vacuity/large-$n$ diagnostics for the two `f` vs. `h = f⁻¹` notation typos
+(Lemma 6.7 and Definition 6.9 / Lemma 6.10), and sharp `invBranchH` repairs.
 
 Using the Möbius conjugacy $\phi(x) = 4/(x - 1)$ between $f(x) = (x^2 - x + 4)/(x + 3)$ and
-$g(z) = z^2 + z$, we deduce backward-orbit density for $g$ from Brolin's equidistribution theorem
-(`Dynamics.juliaSet_subset_closure_preimage_quadraticMap`), prove $\overline{\mathfrak{P}} =
-\mathcal{J}(f) \cup \mathfrak{P} = \mathcal{J}(f) \cup \mathrm{allZerosSet}$, characterize the
-exact support of `muLimitPosMeasure` and `muLimitMeasure.totalVariation` on `OnePoint ℂ`, prove
-Theorem 6.1 directly for `muLimitPosMeasure.support`, and formalize Section 6.2 (`L1002–1018`)
-along with counterexamples and sharp repairs for the two `f` vs. `h` typos.
+$g(z) = z^2 + z$, we invoke Brolin's equidistribution theorem (`Theorem 6.6`, proved
+unconditionally in `PaperLib.Dynamics.Complex.BrolinEquidistribution` as
+`Dynamics.brolin_equidistribution_quadratic` and its density corollary
+`Dynamics.juliaSet_subset_closure_preimage_quadraticMap`), deduce backward-orbit density for $g$,
+prove $\overline{\mathfrak{P}} = \mathcal{J}(f) \cup \mathfrak{P} =
+\mathcal{J}(f) \cup \mathrm{allZerosSet}$, characterize the exact support of `muLimitPosMeasure`
+and `muLimitMeasure.totalVariation` on `OnePoint ℂ`, prove Theorem 6.1 directly for
+`muLimitPosMeasure.support`, and formalize Section 6.2 (Lemmas 6.7–6.8, Definition 6.9, and
+Lemma 6.10) with vacuity/tail-failure diagnostics and sharp `invBranchH` repairs.
 
 ## Main declarations
 
@@ -63,38 +67,53 @@ along with counterexamples and sharp repairs for the two `f` vs. `h` typos.
   `Papers.arxiv_2312_05414.bounded_support_inter_strip_eleven_sixteen`,
   `Papers.arxiv_2312_05414.re_iterate_ratF_eleven_lt_ten`,
   `Papers.arxiv_2312_05414.re_iterate_ratF_eleven_lt_two`,
+  `Papers.arxiv_2312_05414.support_inter_re_gt_iterate_ratF_eleven_one_subset_rightHalfPlaneTen`,
+  `Papers.arxiv_2312_05414.not_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen`,
   `Papers.arxiv_2312_05414.not_support_inter_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen`,
   `Papers.arxiv_2312_05414.rightShiftDomain`,
   `Papers.arxiv_2312_05414.rightShiftDomain_subset_rightHalfPlaneTen`,
-  `Papers.arxiv_2312_05414.iterate_invBranchH_mapsTo_rightShiftDomain`:
-  Section 6.2 vertical lines, Fatou shift, literal disproofs, and sharp `invBranchH` repairs.
+  `Papers.arxiv_2312_05414.iterate_invBranchH_mapsTo_rightShiftDomain`,
+  `Papers.arxiv_2312_05414.supportPartition`,
+  `Papers.arxiv_2312_05414.supportPartition_zero`,
+  `Papers.arxiv_2312_05414.supportPartition_of_pos`,
+  `Papers.arxiv_2312_05414.supportPartition_union_eq_support`,
+  `Papers.arxiv_2312_05414.supportPartition_subset_rightHalfPlaneTen`:
+  Section 6.2 vertical lines, Fatou shift, vacuity/large-$n$ diagnostics, repaired support
+  partition $\mathfrak{P}_n$ / $\mathfrak{P}_0$, and sharp `invBranchH` repairs.
 
 ## Source correspondence
 
-- `\label{positive distance}` (Theorem 6.1, support characterization and items 1–2):
+- Section 6 (Theorem 6.1, support characterization and items 1–2):
   `juliaSetRatF`, `closure_preimageSetP_eq_union`,
   `closure_preimageSetP_eq_juliaSetRatF_union_allZerosSet`, `support_muLimitPosMeasure_eq`,
   `support_totalVariation_muLimitMeasure_eq`, `coe_preimage_support_muLimitPosMeasure_eq_allZeros`,
   `exists_pos_dist_support_muLimitPosMeasure_nonnegReal`,
   `exists_strip_support_muLimitPosMeasure`.
-- Section 6.2 (`L990–1018`, unnumbered Lemma `L990`, Brolin `L998`, strip Lemma `L1003`,
-  shift Lemma `L1007`, Definition `L1011`):
-  `juliaSet_evalG_subset_closure_preimage_neg_two`,
-  `closure_preimageSetP_diff_subset_juliaSetRatF`, `vertLine`, `fatouShift`,
-  `fatouShift_comp_fatouCoordF`, `image_fatouShift_vertLine`,
+- Section 6.2 (Lemma 6.5): `closure_preimageSetP_diff_subset_juliaSetRatF`,
+  `closure_preimageSetP_eq_union`, `coe_preimage_support_muLimitPosMeasure`,
+  `polePreimageAt_subset_juliaSetRatF`.
+- Section 6.2 (Theorem 6.6, Brolin): `Dynamics.brolin_equidistribution_quadratic`
+  (in `PaperLib.Dynamics.Complex.BrolinEquidistribution`); specialized backward-orbit density
+  corollary `juliaSet_evalG_subset_closure_preimage_neg_two`.
+- Section 6.2 (Lemma 6.7, Lemma 6.8, Definition 6.9, Lemma 6.10):
+  `vertLine`, `fatouShift`, `fatouShift_comp_fatouCoordF`, `image_fatouShift_vertLine`,
   `re_ratF_le_of_mem_vertLine_eleven`, `empty_inter_strip_ratF_eleven`,
   `bounded_support_inter_strip_eleven_invBranchH`, `bounded_support_inter_strip_eleven_sixteen`,
   `re_iterate_ratF_eleven_lt_ten`, `re_iterate_ratF_eleven_lt_two`,
+  `support_inter_re_gt_iterate_ratF_eleven_one_subset_rightHalfPlaneTen`,
+  `not_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen`,
   `not_support_inter_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen`,
   `rightShiftDomain`, `rightShiftDomain_subset_rightHalfPlaneTen`,
-  `iterate_invBranchH_mapsTo_rightShiftDomain`.
+  `iterate_invBranchH_mapsTo_rightShiftDomain`, `supportPartition`,
+  `supportPartition_zero`, `supportPartition_of_pos`, `supportPartition_union_eq_support`,
+  `supportPartition_subset_rightHalfPlaneTen`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Section 6.2 `L1003` and `\label{location of Cn}`.
+See `README.md#formalization-notes` for Section 6.2 (Lemma 6.7 and Definition 6.9 / Lemma 6.10).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -103,7 +122,7 @@ open scoped Papers.arxiv_2312_05414 OnePoint ENNReal NNReal
 
 /-- The Julia set $\mathcal{J}(f)$ of $f(x) = (x^2 - x + 4)/(x + 3)$ on $\mathbb{C}$, defined by
 pullback of $\mathcal{J}(z \mapsto z^2 + z)$ under the Möbius conjugacy $\phi(x) = 4/(x - 1)$. -/
-def juliaSetRatF : Set ℂ :=
+@[expose] def juliaSetRatF : Set ℂ :=
   {x : ℂ | x ≠ 1 ∧ 4 / (x - 1) ∈ Dynamics.juliaSet (fun z : ℂ ↦ z ^ 2 + z)}
 
 theorem juliaSetRatF_def :
@@ -374,7 +393,7 @@ theorem closure_preimageSetP_diff_subset_juliaSetRatF :
         norm_num
       linarith
 
-/-- **Section 6.2 & Theorem 6.1, support characterization** (`\label{positive distance}`, `L990`):
+/-- **Section 6.2 (Lemma 6.5) & Theorem 6.1, support characterization**:
 $\overline{\mathfrak{P}} = \mathcal{J}(f) \cup \mathfrak{P}$. -/
 theorem closure_preimageSetP_eq_union :
     closure preimageSetP = juliaSetRatF ∪ preimageSetP := by
@@ -874,9 +893,8 @@ theorem coe_preimage_support_muLimitPosMeasure_eq_allZeros :
   rw [hpre]
   exact closure_preimageSetP_eq_juliaSetRatF_union_allZerosSet
 
-/-- **Theorem 6.1, item 1 on `muLimitPosMeasure.support`** (`\label{positive distance}`,
-unconditional): there exists $Q > 0$ such that
-$\mathrm{dist}(\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}, [0, \infty)) > Q$. -/
+/-- **Theorem 6.1, item 1 on `muLimitPosMeasure.support`** (unconditional): there exists $Q > 0$
+such that $\mathrm{dist}(\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}, [0, \infty)) > Q$. -/
 theorem exists_pos_dist_support_muLimitPosMeasure_nonnegReal :
     ∃ Q : ℝ, 0 < Q ∧
       ∀ z ∈ ((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support,
@@ -891,9 +909,8 @@ theorem exists_pos_dist_support_muLimitPosMeasure_nonnegReal :
   rw [hpre]
   exact exists_pos_dist_closure_preimageSetP_nonnegReal
 
-/-- **Theorem 6.1, item 2 on `muLimitPosMeasure.support`** (`\label{positive distance}`,
-unconditional): there exists $R > 0$ such that
-$\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C} \subseteq [-3, \infty) \times [-R, R]$. -/
+/-- **Theorem 6.1, item 2 on `muLimitPosMeasure.support`** (unconditional): there exists $R > 0$
+such that $\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C} \subseteq [-3, \infty) \times [-R, R]$. -/
 theorem exists_strip_support_muLimitPosMeasure :
     ∃ R : ℝ, 0 < R ∧
       ∀ z ∈ ((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support,
@@ -908,10 +925,10 @@ theorem exists_strip_support_muLimitPosMeasure :
   rw [hpre]
   exact exists_strip_closure_preimageSetP
 
-/-! ### Section 6.2 Vertical Lines, Fatou Shift, Errata Counterexamples, and Sharp Repairs -/
+/-! ### Section 6.2 Vertical Lines, Fatou Shift, Diagnostics, and Sharp Repairs -/
 
-/-- The vertical line $L_a = \{x \in \mathbb{C} \mid \Re(x) = a\}$ (Section 6.2, `L1003`). -/
-def vertLine (a : ℝ) : Set ℂ := {x : ℂ | x.re = a}
+/-- The vertical line $L_a = \{x \in \mathbb{C} \mid \Re(x) = a\}$ (Section 6.2, Lemma 6.7). -/
+@[expose] def vertLine (a : ℝ) : Set ℂ := {x : ℂ | x.re = a}
 
 theorem vertLine_def (a : ℝ) : vertLine a = {x : ℂ | x.re = a} := rfl
 
@@ -919,8 +936,8 @@ theorem vertLine_def (a : ℝ) : vertLine a = {x : ℂ | x.re = a} := rfl
 theorem mem_vertLine {a : ℝ} {x : ℂ} : x ∈ vertLine a ↔ x.re = a := Iff.rfl
 
 /-- The shift map $l(w) = w + 4$ satisfying $F \circ h = l \circ F$ on $\mathbb{H}_0$
-(Section 6.2, `L1007`). -/
-def fatouShift (w : ℂ) : ℂ := w + 4
+(Section 6.2, Lemma 6.8). -/
+@[expose] def fatouShift (w : ℂ) : ℂ := w + 4
 
 theorem fatouShift_def (w : ℂ) : fatouShift w = w + 4 := rfl
 
@@ -928,12 +945,12 @@ theorem fatouShift_def (w : ℂ) : fatouShift w = w + 4 := rfl
 theorem fatouShift_apply (w : ℂ) : fatouShift w = w + 4 := rfl
 
 /-- The Fatou coordinate conjugates the inverse branch $h$ to the shift $l(w) = w + 4$ on
-$\mathbb{H}_0$: $l(F(x)) = F(h(x))$ (Section 6.2, `L1007`). -/
+$\mathbb{H}_0$: $l(F(x)) = F(h(x))$ (Section 6.2, Lemma 6.8). -/
 theorem fatouShift_comp_fatouCoordF {x : ℂ} (hx : x ∈ rightHalfPlaneTen) :
     fatouShift (fatouCoordF x) = fatouCoordF (invBranchH x) := by
   rw [fatouShift_apply, fatouCoordF_invBranchH hx]
 
-/-- The shift map $l$ sends each vertical line $L_a$ onto $L_{a + 4}$ (Section 6.2, `L1007`). -/
+/-- The shift map $l$ sends each vertical line $L_a$ onto $L_{a + 4}$ (Section 6.2, Lemma 6.8). -/
 theorem image_fatouShift_vertLine (a : ℝ) : fatouShift '' vertLine a = vertLine (a + 4) := by
   ext w
   simp only [Set.mem_image, mem_vertLine, fatouShift_apply]
@@ -944,7 +961,7 @@ theorem image_fatouShift_vertLine (a : ℝ) : fatouShift '' vertLine a = vertLin
     refine ⟨w - 4, ?_, by ring⟩
     simp [hw]
 
-/-- **Section 6.2 (`L1003`), part 1**: every point $x \in L_{11}$ has $\Re(f(x)) \le 57/7 < 11$,
+/-- **Section 6.2 (Lemma 6.7), part 1**: every point $x \in L_{11}$ has $\Re(f(x)) \le 57/7 < 11$,
 and $f(11) = 57/7$. -/
 theorem re_ratF_le_of_mem_vertLine_eleven {x : ℂ} (hx : x ∈ vertLine 11) :
     (ratF x).re ≤ 57 / 7 := by
@@ -967,14 +984,16 @@ theorem re_ratF_le_of_mem_vertLine_eleven {x : ℂ} (hx : x ∈ vertLine 11) :
   rw [hrat, add_re, sub_re, hx_re, re_ofNat]
   linarith
 
-/-- Exact evaluation $f(11) = 57/7$ (Section 6.2, `L1003`). -/
+/-- Exact evaluation $f(11) = 57/7$ (Section 6.2, Lemma 6.7). -/
 theorem ratF_eleven : ratF (11 : ℂ) = 57 / 7 := by
   rw [ratF_apply]
   norm_num
 
-/-- **Section 6.2 (`L1003`) formal disproof**: because $\Re(f(x)) \le 57/7 < 11$ on $L_{11}$, the
-strip $\{x \in \mathbb{C} \mid 11 < \Re(x) < \Re(f(y))\}$ is empty for every $y \in L_{11}$ (so
-the strip lemma is vacuous as written for $f$ rather than $h = f^{-1}$). -/
+/-- **Section 6.2 (Lemma 6.7) vacuity witness**: because $\Re(f(y)) \le 57/7 < 11$ on $L_{11}$,
+the strip $\{x \in \mathbb{C} \mid 11 < \Re(x) < \Re(f(y))\}$ is empty for every $y \in L_{11}$.
+Hence Lemma 6.7 as literally written for $f$ (with the set-vs-scalar abuse $\Re(f(L_{11}))$) is
+vacuously true because $\emptyset$ is bounded, rather than giving the intended nontrivial strip
+bound for the inverse branch $h = f^{-1}$. -/
 theorem empty_inter_strip_ratF_eleven {y : ℂ} (hy : y ∈ vertLine 11) :
     (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
       {x : ℂ | 11 < x.re ∧ x.re < (ratF y).re} = ∅ := by
@@ -999,7 +1018,7 @@ private lemma invBranchH_eleven_re_bounds :
   have hb := abs_lt.mp habs
   constructor <;> linarith
 
-/-- **Section 6.2 (`L1003`) sharp repair**: replacing $f(L_{11})$ by $h(11)$ yields a nontrivial
+/-- **Section 6.2 (Lemma 6.7) sharp repair**: replacing $f(L_{11})$ by $h(11)$ yields a nontrivial
 nonempty open vertical strip ($14 < \Re(h(11)) < 16$) whose intersection with
 $\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}$ is bounded. -/
 theorem bounded_support_inter_strip_eleven_invBranchH :
@@ -1018,7 +1037,7 @@ theorem bounded_support_inter_strip_eleven_invBranchH :
   calc ‖z‖ ≤ |z.re| + |z.im| := Complex.norm_le_abs_re_add_abs_im z
     _ ≤ 16 + R := by linarith
 
-/-- **Section 6.2 (`L1003`) strip repair with explicit upper bound 16**: the intersection
+/-- **Section 6.2 (Lemma 6.7) strip repair with explicit upper bound 16**: the intersection
 $(\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}) \cap \{x \in \mathbb{C} \mid 11 < \Re(x) < 16\}$
 is bounded. -/
 theorem bounded_support_inter_strip_eleven_sixteen :
@@ -1056,8 +1075,8 @@ private lemma iterate_ratF_eleven_real_bounds (n : ℕ) :
       push_cast
       rfl
 
-/-- **Section 6.2 formal disproof, part 1**: for every $n \ge 1$,
-$\Re(f^{\circ n}(11)) \in [1, 57/7]$, so $f^{\circ n}(11) \notin \mathbb{H}_0$. -/
+/-- **Section 6.2 (Definition 6.9 / Lemma 6.10) forward-$f$ diagnostic, part 1**: for every
+$n \ge 1$, $\Re(f^{\circ n}(11)) \in [1, 57/7]$, so $f^{\circ n}(11) \notin \mathbb{H}_0$. -/
 theorem re_iterate_ratF_eleven_lt_ten {n : ℕ} (hn : 1 ≤ n) :
     1 ≤ (ratF^[n] (11 : ℂ)).re ∧ (ratF^[n] (11 : ℂ)).re ≤ 57 / 7 := by
   obtain ⟨u, hu1, _, hcase, heq⟩ := iterate_ratF_eleven_real_bounds n
@@ -1075,8 +1094,8 @@ private lemma ratF_ratCast (q : ℚ) : ratF (q : ℂ) = ((ratQ q : ℚ) : ℂ) :
   push_cast
   rfl
 
-/-- **Section 6.2 formal disproof, part 2**: for every $n \ge 4$,
-$\Re(f^{\circ n}(11)) < 2$. -/
+/-- **Section 6.2 (Definition 6.9 / Lemma 6.10) forward-$f$ diagnostic, part 2**: for every
+$n \ge 4$, $\Re(f^{\circ n}(11)) < 2$. -/
 theorem re_iterate_ratF_eleven_lt_two {n : ℕ} (hn : 4 ≤ n) :
     (ratF^[n] (11 : ℂ)).re < 2 := by
   have hiter_q : ∀ k : ℕ, ratF^[k] (11 : ℂ) = ((ratQ^[k] (11 : ℚ) : ℚ) : ℂ) := by
@@ -1187,9 +1206,21 @@ private lemma exists_mem_preimageAt_two_re_gt_two_le_ten :
     linear_combination hz_poly
   exact ⟨z₂, mem_preimageAt_succ.mpr ⟨hz₂_ne3, hz₂_rat ▸ hw₁⟩, hz₂_re⟩
 
-/-- **Section 6.2 formal disproof, part 3**: for every $n \ge 2$, the
-half-plane $\{x \in \mathbb{C} \mid \Re(x) > \Re(f^{\circ (n-1)}(11))\}$ is not contained in
-$\mathbb{H}_0$. -/
+/-- **Section 6.2 (Lemma 6.10) literal $N_1 = 1$ containment**: under the literal
+$f^{\circ (n-1)}(11)$ formula, taking $N_1 = 1$ gives $f^{\circ 0}(11) = 11 > 10$, so the
+existential Lemma 6.10 holds trivially at $N_1 = 1$ even though the intended large-$n$
+containment in $\mathbb{H}_0$ fails under forward-$f$ iteration. -/
+theorem support_inter_re_gt_iterate_ratF_eleven_one_subset_rightHalfPlaneTen :
+    (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
+      {x : ℂ | (ratF^[1 - 1] (11 : ℂ)).re < x.re} ⊆ rightHalfPlaneTen := by
+  intro x hx
+  have hx11 : (11 : ℝ) < x.re := by simpa using hx.2
+  rw [mem_rightHalfPlaneTen]
+  linarith
+
+/-- **Section 6.2 (Definition 6.9 / Lemma 6.10) large-$n$ forward-$f$ failure, part 1**: for every
+$n \ge 2$, the forward-$f$ half-plane $\{x \in \mathbb{C} \mid \Re(x) > \Re(f^{\circ (n-1)}(11))\}$
+fails to lie in $\mathbb{H}_0 = \{\Re(x) > 10\}$. -/
 theorem not_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen {n : ℕ} (hn : 2 ≤ n) :
     ¬ ({x : ℂ | (ratF^[n - 1] (11 : ℂ)).re < x.re} ⊆ rightHalfPlaneTen) := by
   intro hsub
@@ -1201,9 +1232,11 @@ theorem not_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen {n : ℕ} (hn : 2
   rw [mem_rightHalfPlaneTen, re_ofNat] at hmem
   linarith
 
-/-- **Section 6.2 formal disproof, part 4**: for every $n \ge 5$,
-$\mathrm{supp}(\mu_\infty^+) \cap \{x \in \mathbb{C} \mid \Re(x) > \Re(f^{\circ (n-1)}(11))\}$
-fails to be contained in $\mathbb{H}_0$ (witnessed by a root $z_2 \in f^{-2}(-1)$ with
+/-- **Section 6.2 (Definition 6.9 / Lemma 6.10) large-$n$ forward-$f$ failure, part 2**: for every
+$n \ge 5$, the forward-$f$ support intersection
+$(\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}) \cap
+\{x \in \mathbb{C} \mid \Re(x) > \Re(f^{\circ (n-1)}(11))\}$
+fails to lie in $\mathbb{H}_0$ (witnessed by a root $z_2 \in f^{-2}(-1)$ with
 $2 < \Re(z_2) \le 10$). -/
 theorem not_support_inter_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen
     {n : ℕ} (hn : 5 ≤ n) :
@@ -1222,7 +1255,7 @@ theorem not_support_inter_re_gt_iterate_ratF_eleven_subset_rightHalfPlaneTen
 
 /-- **Section 6.2 sharp repair**: the shifted right half-plane
 $\{x \in \mathbb{C} \mid 11 + 3(n - 1) < \Re(x)\}$ containing $h^{\circ (n-1)}(\{\Re(x) > 11\})$. -/
-def rightShiftDomain (n : ℕ) : Set ℂ := {x : ℂ | 11 + 3 * ((n : ℝ) - 1) < x.re}
+@[expose] def rightShiftDomain (n : ℕ) : Set ℂ := {x : ℂ | 11 + 3 * ((n : ℝ) - 1) < x.re}
 
 theorem rightShiftDomain_def (n : ℕ) :
     rightShiftDomain n = {x : ℂ | 11 + 3 * ((n : ℝ) - 1) < x.re} := rfl
@@ -1257,6 +1290,142 @@ theorem iterate_invBranchH_mapsTo_rightShiftDomain {n : ℕ} (hn : 1 ≤ n) :
     rw [hn_cast] at hgt
     have hx' : 11 < x.re := hx
     linarith
+
+/-- **Section 6.2 (Definition 6.9) repaired support-partition sets $\mathfrak{P}_n$**:
+replacing the forward-$f$ typo $f^{n-1}(L_{11})$ by the inverse-branch threshold
+$\Re(h^{\circ (n-1)}(11))$:
+- for $n = k + 1 \ge 1$, $\mathfrak{P}_n := (\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}) \cap
+  \{x \in \mathbb{C} \mid \Re(h^{\circ (n-1)}(11)) < \Re(x)\}$;
+- for $n = 0$, $\mathfrak{P}_0 := (\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}) \setminus
+  \bigcup_{n = 1}^{\infty} \mathfrak{P}_n$. -/
+@[expose] noncomputable def supportPartition : ℕ → Set ℂ
+  | 0 => (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) \
+      ⋃ k : ℕ, ((((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
+        {x : ℂ | (invBranchH^[k] (11 : ℂ)).re < x.re})
+  | k + 1 => (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
+      {x : ℂ | (invBranchH^[k] (11 : ℂ)).re < x.re}
+
+/-- Unfolding of `supportPartition (k + 1)` (Definition 6.9). -/
+theorem supportPartition_succ (k : ℕ) :
+    supportPartition (k + 1) =
+      (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
+        {x : ℂ | (invBranchH^[k] (11 : ℂ)).re < x.re} := rfl
+
+/-- Unfolding of `supportPartition n` for $n \ge 1$ (Definition 6.9). -/
+theorem supportPartition_of_pos {n : ℕ} (hn : 1 ≤ n) :
+    supportPartition n =
+      (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩
+        {x : ℂ | (invBranchH^[n - 1] (11 : ℂ)).re < x.re} := by
+  cases n with
+  | zero => omega
+  | succ k => rfl
+
+/-- Exact complement formula $\mathfrak{P}_0 = (\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C})
+\setminus \bigcup_{n \ge 1} \mathfrak{P}_n$ (Definition 6.9). -/
+theorem supportPartition_zero :
+    supportPartition 0 =
+      (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) \
+        ⋃ k : ℕ, supportPartition (k + 1) := rfl
+
+/-- The repaired sets $\mathfrak{P}_0$ and $\bigcup_{n \ge 1} \mathfrak{P}_n$ partition
+$\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}$ (Definition 6.9). -/
+theorem supportPartition_union_eq_support :
+    supportPartition 0 ∪ (⋃ k : ℕ, supportPartition (k + 1)) =
+      ((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support := by
+  rw [supportPartition_zero]
+  refine Set.sdiff_union_of_subset ?_
+  exact Set.iUnion_subset fun k ↦ Set.inter_subset_left
+
+/-- Disjointness of $\mathfrak{P}_0$ and $\bigcup_{n \ge 1} \mathfrak{P}_n$ (Definition 6.9). -/
+theorem disjoint_supportPartition_zero_iUnion :
+    Disjoint (supportPartition 0) (⋃ k : ℕ, supportPartition (k + 1)) := by
+  rw [supportPartition_zero]
+  exact Set.disjoint_sdiff_left
+
+/-- Explicit half-plane characterization
+$\mathfrak{P}_0 = (\mathrm{supp}(\mu_\infty^+) \cap \mathbb{C}) \cap \{x \mid \Re(x) \le 11\}$. -/
+theorem supportPartition_zero_eq :
+    supportPartition 0 =
+      (((↑) : ℂ → OnePoint ℂ) ⁻¹' muLimitPosMeasure.support) ∩ {x : ℂ | x.re ≤ 11} := by
+  ext x
+  simp only [supportPartition_zero, Set.mem_sdiff, Set.mem_iUnion, supportPartition_succ,
+    Set.mem_inter_iff, mem_ofPred_eq]
+  constructor
+  · rintro ⟨hx, hnot⟩
+    refine ⟨hx, not_lt.mp fun h11 ↦ hnot ⟨0, hx, ?_⟩⟩
+    simpa using h11
+  · rintro ⟨hx, hx_le⟩
+    refine ⟨hx, ?_⟩
+    rintro ⟨k, _, hlt⟩
+    rcases k with _ | m
+    · simp only [Function.iterate_zero, id_eq, re_ofNat] at hlt
+      linarith
+    · have h11 : (11 : ℂ) ∈ rightHalfPlaneTen := by rw [mem_rightHalfPlaneTen]; norm_num
+      have hgt := re_iterate_invBranchH_gt h11 (Nat.succ_pos m)
+      have hm_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+      simp only [re_ofNat] at hgt
+      linarith
+
+/-- For every $n \ge 1$, the repaired set $\mathfrak{P}_n$ lies inside `rightShiftDomain n`. -/
+theorem supportPartition_subset_rightShiftDomain {n : ℕ} (hn : 1 ≤ n) :
+    supportPartition n ⊆ rightShiftDomain n := by
+  cases n with
+  | zero => omega
+  | succ k =>
+      intro x hx
+      rw [supportPartition_succ] at hx
+      rw [mem_rightShiftDomain]
+      have hk_re : (11 : ℝ) + 3 * (((k + 1 : ℕ) : ℝ) - 1) ≤ (invBranchH^[k] (11 : ℂ)).re := by
+        rcases k with _ | m
+        · simp
+        · have h11 : (11 : ℂ) ∈ rightHalfPlaneTen := by rw [mem_rightHalfPlaneTen]; norm_num
+          have hgt := re_iterate_invBranchH_gt h11 (Nat.succ_pos m)
+          simp only [re_ofNat] at hgt
+          push_cast at hgt ⊢
+          linarith
+      exact lt_of_le_of_lt hk_re hx.2
+
+/-- **Section 6.2 (Lemma 6.10) sharp $h$-branch repair**: for every $n \ge 1$, the repaired
+support-partition set $\mathfrak{P}_n$ lies inside $\mathbb{H}_0 = \{\Re(x) > 10\}$. -/
+theorem supportPartition_subset_rightHalfPlaneTen {n : ℕ} (hn : 1 ≤ n) :
+    supportPartition n ⊆ rightHalfPlaneTen :=
+  (supportPartition_subset_rightShiftDomain hn).trans (rightShiftDomain_subset_rightHalfPlaneTen hn)
+
+/-- Monotonicity of the repaired support-partition sets: $\mathfrak{P}_n \subseteq \mathfrak{P}_m$
+for $1 \le m \le n$. -/
+theorem supportPartition_antitone {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
+    supportPartition n ⊆ supportPartition m := by
+  have h11 : (11 : ℂ) ∈ rightHalfPlaneTen := by rw [mem_rightHalfPlaneTen]; norm_num
+  have hmono : Monotone fun k : ℕ ↦ (invBranchH^[k] (11 : ℂ)).re :=
+    monotone_nat_of_le_succ fun k ↦ by
+      have hk : invBranchH^[k] (11 : ℂ) ∈ rightHalfPlaneTen :=
+        iterate_invBranchH_mem_rightHalfPlaneTen h11 k
+      have hgt := re_iterate_invBranchH_gt hk (le_refl 1)
+      simp only [Function.iterate_one, Nat.cast_one, mul_one] at hgt
+      rw [← Function.iterate_succ_apply' invBranchH k (11 : ℂ)] at hgt
+      linarith
+  intro x hx
+  rw [supportPartition_of_pos (le_trans hm hmn)] at hx
+  rw [supportPartition_of_pos hm]
+  exact ⟨hx.1, lt_of_le_of_lt (hmono (Nat.sub_le_sub_right hmn 1)) hx.2⟩
+
+/-- The repaired support-partition tail $\bigcap_{n \ge 1} \mathfrak{P}_n$ is empty. -/
+theorem iInter_supportPartition_eq_empty :
+    (⋂ k : ℕ, supportPartition (k + 1)) = ∅ := by
+  ext x
+  simp only [Set.mem_iInter, Set.mem_empty_iff_false, iff_false, not_forall]
+  let k : ℕ := Nat.floor (max x.re 0) + 1
+  refine ⟨k, fun hx ↦ ?_⟩
+  have hdom : x ∈ rightShiftDomain (k + 1) :=
+    supportPartition_subset_rightShiftDomain (Nat.succ_pos k) hx
+  rw [mem_rightShiftDomain] at hdom
+  have hlt : max x.re 0 < (k : ℝ) := by
+    dsimp only [k]
+    push_cast
+    exact Nat.lt_floor_add_one (max x.re 0)
+  have hle : x.re ≤ max x.re 0 := le_max_left _ _
+  push_cast at hdom
+  linarith
 
 end Papers.arxiv_2312_05414
 

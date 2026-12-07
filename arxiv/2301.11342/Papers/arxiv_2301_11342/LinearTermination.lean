@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Boetius, Stefan Leue, Tobias Sutter,
    "A Robust Optimisation Perspective on Counterexample-Guided Repair of Neural Networks",
-   arXiv:2301.11342 (v1), https://arxiv.org/abs/2301.11342v1. Original paper copyright (c) 2023
+   arXiv:2301.11342 (v2), https://arxiv.org/abs/2301.11342v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Pi.Basic
 # Termination of Counterexample-Guided Repair for Linear Constraints
 
 This module formalizes Sections 4.3, 5.3, and Appendix A.3 of Boetius, Leue, and Sutter
-(`arXiv:2301.11342v1`) under standard Lean axioms, proving finite termination and optimality
+(`arXiv:2301.11342v2`) under standard Lean axioms, proving finite termination and optimality
 of counterexample-guided repair (CGR) for robust optimisation problems with linear constraints.
 
 ## Main declarations

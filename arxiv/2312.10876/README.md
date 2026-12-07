@@ -1,5 +1,7 @@
 # An Alternative Definition of Tense Operators on Residuated Lattices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ismael Calomino, Gustavo Pelaitay, and William Zuluaga Botero**,
 *"An alternative definition of tense operators on residuated lattices"*,
 `arXiv:2312.10876v1` (`math.LO`, 2023).
@@ -28,11 +30,11 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
   `x ∈ {a, b, c}`. Hence `¬¬a = ¬c = c` and `¬¬b = ¬c = c`, whereas
   `¬¬(a ∧ b) = ¬¬0 = 0 ≠ c = ¬¬a ∧ ¬¬b`.
 - **Lean counterexample**: `Papers.arxiv_2312_10876.FiveElemDrastic.not_neg_neg_inf`
-  (`Papers/arxiv-2312.10876/ICRDLCounterexamples.lean`).
+  (`Papers/arxiv_2312_10876/ICRDLCounterexamples.lean`).
 - **Formalization**: In every ICRDL-algebra one has `¬¬(x ∧ y) ≤ ¬¬x ∧ ¬¬y`
   (`ICRDLAlgebra.neg_neg_inf_le`), and equality `¬¬(x ∧ y) = ¬¬x ∧ ¬¬y` holds whenever
   `IsPseudocomplemented L` (`ICRDLAlgebra.neg_neg_inf_of_isPseudocomplemented` in
-  `Papers/arxiv-2312.10876/ICRDL.lean`).
+  `Papers/arxiv_2312_10876/ICRDL.lean`).
 
 ---
 
@@ -41,7 +43,7 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
 - **Compiled statement**: For any ICRDL-algebra `L`, the regular elements
   `Reg(L) = {x ∈ L | ¬¬x = x}` equipped with `x ∨_r y = ¬¬(x ∨ y)`, `∧`, `x ·_r y = ¬¬(x * y)`,
   `→`, `0`, and `1` form an ICRDL-algebra (in particular, a *distributive* residuated lattice; cf.
-  Cignoli and Torrens Torrell 2004, `\cite{CignoliTorrens}`).
+  Cignoli and Torrens Torrell 2004).
 - **Analysis**: Because `¬¬` is a multiplicative nucleus on `L` (`ICRDLAlgebra.isNucleus_neg_neg`),
   `Reg(L)` is always a bounded integral commutative residuated lattice
   (`ICRDLAlgebra.Regular.instCommResiduatedLattice`). However, the nuclear join `x ∨_r y = ¬¬(x ∨ y)`
@@ -49,10 +51,10 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
   10-element finite distributive residuated lattice (`{0} ⊕ Bool³ ⊕ {1}`) whose 7-element regular
   subposet `Reg(L)` contains the 5-element non-distributive diamond `M₃`.
 - **Lean counterexample**: `Papers.arxiv_2312_10876.TenElemNonDistribReg.not_distrib_regular`
-  (`Papers/arxiv-2312.10876/ICRDLCounterexamples.lean`).
+  (`Papers/arxiv_2312_10876/ICRDLCounterexamples.lean`).
 - **Formalization**: `Regular L` carries a canonical bounded `CommResiduatedLattice` structure with
   `1 = ⊤` (`ICRDLAlgebra.Regular.instCommResiduatedLattice`), and by Theorem 5
-  (`ICRDLAlgebra.isPseudocomplemented_iff_regular_boolean` in `Papers/arxiv-2312.10876/ICRDL.lean`),
+  (`ICRDLAlgebra.isPseudocomplemented_iff_regular_boolean` in `Papers/arxiv_2312_10876/ICRDL.lean`),
   `Regular L` is a Boolean algebra (hence distributive) if and only if `IsPseudocomplemented L`.
 
 ---
@@ -69,7 +71,7 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
 - **Lean counterexamples**:
   `Papers.arxiv_2312_10876.SixElemRemark1.published_table_fails_T1` and
   `Papers.arxiv_2312_10876.SixElemRemark1.published_table_fails_T5`
-  (`Papers/arxiv-2312.10876/TenseICRDLCounterexamples.lean`).
+  (`Papers/arxiv_2312_10876/TenseICRDLCounterexamples.lean`).
 - **Formalization**: On the same 6-element Heyting lattice `SixElemRemark1`, choosing the identity
   tense operators `G = H = F = P = id` yields a valid `StrongTenseICRDLAlgebra`
   (`SixElemRemark1.instStrongTenseICRDLAlgebra`) on which `F(a) = a ≠ d = ¬G(¬a)` and
@@ -96,11 +98,11 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
   `P_r(x) = ¬¬P(x)` on `Reg(L)` with the Boolean conjugates `¬G_r(¬x)` and `¬H_r(¬x)`.
 - **Lean counterexample**:
   `Papers.arxiv_2312_10876.ThreeChainCounterexample.regular_tenseBoolean_and_not_A1A2`
-  (`Papers/arxiv-2312.10876/TenseICRDLCounterexamples.lean`).
+  (`Papers/arxiv_2312_10876/TenseICRDLCounterexamples.lean`).
 - **Formalization**: `TenseICRDLAlgebra.isPseudocomplemented_iff_regular_tenseBooleanAlgebra` proves
   that `⟨Reg(L), G_r, H_r⟩` is a tense Boolean algebra if and only if `IsPseudocomplemented L`, and
   `TenseICRDLAlgebra.regular_tenseBooleanAlgebra_of_isPseudocomplemented_A1A2`
-  (`Papers/arxiv-2312.10876/TenseICRDL.lean`) proves that under `IsPseudocomplemented L` and
+  (`Papers/arxiv_2312_10876/TenseICRDL.lean`) proves that under `IsPseudocomplemented L` and
   `HasA1A2 L`, the induced operators `F_r` and `P_r` coincide with `¬G_r(¬x)` and `¬H_r(¬x)`.
 
 ---
@@ -117,11 +119,11 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
   `KalmanAlgebra ThreeChainAsymDual`, where `G` and `H` are asymmetric tense operators on the
   3-element Gödel chain.
 - **Lean counterexample**: `Papers.arxiv_2312_10876.kalman_threeChain_fails_literal_t8`
-  (`Papers/arxiv-2312.10876/Kalman.lean`).
+  (`Papers/arxiv_2312_10876/Kalman.lean`).
 - **Formalization**: Replacing the typo with `P(x) * H(y) ≤ P(x * y)` yields the intended pairwise
   equivalences `(t5) ↔ (t6)`, `(t5) ↔ (t7)`, and `(t5) ↔ (t8)`, proved in
   `TenseDRLAlgebra.t5_iff_t6`, `TenseDRLAlgebra.t5_iff_t7`, `TenseDRLAlgebra.t5_iff_t8`, and
-  `TenseDRLAlgebra.t5_iff_t6_t7_t8` (`Papers/arxiv-2312.10876/TenseDRL.lean`).
+  `TenseDRLAlgebra.t5_iff_t6_t7_t8` (`Papers/arxiv_2312_10876/TenseDRL.lean`).
 
 ---
 
@@ -148,17 +150,17 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
   DRL-algebra `A` automatically satisfies `G(x) ∧ F(y) ≤ F(x ∧ y)` and `H(x) ∧ P(y) ≤ P(x ∧ y)`
   (`ConeAlgebra.instStrongTenseICRDLAlgebra`).
 - **Lean counterexamples**: `Papers.arxiv_2312_10876.sixElem_kalman_fails_t4`
-  (`Papers/arxiv-2312.10876/Kalman.lean`) and
+  (`Papers/arxiv_2312_10876/Kalman.lean`) and
   `Papers.arxiv_2312_10876.not_kalman_translation_without_T4_inf`
-  (`Papers/arxiv-2312.10876/ContextualTranslation.lean`).
-- **Formalization**: `StrongTenseICRDLAlgebra` (`Papers/arxiv-2312.10876/TenseICRDL.lean`) extends
+  (`Papers/arxiv_2312_10876/ContextualTranslation.lean`).
+- **Formalization**: `StrongTenseICRDLAlgebra` (`Papers/arxiv_2312_10876/TenseICRDL.lean`) extends
   `TenseICRDLAlgebra` with `G_inf_F_le : G x ⊓ F y ≤ F (x ⊓ y)` and
   `H_inf_P_le : H x ⊓ P y ≤ P (x ⊓ y)`. With `StrongTenseICRDLAlgebra` as the ambient variety
   `tICRL`, Lemma 23 (`KalmanAlgebra.instTenseDRLAlgebra`), Lemma 25 (`alphaNatIso`), Theorem 28
   (`kalmanConeEquivalence`), `C ⊣ K` (`coneKalmanAdj`), Lemmas 29–30, Theorem 31, and Theorem 39
   (`conKalmanOrderIso`, `tenseFilterKalmanOrderIso`), Lemma 40–Corollary 43 (`coneFree1TenseEquiv`,
-  `coneFree2TenseEquiv`), and Lemma 44–Theorem 45 (`kalman_equational_consequence_iff`) all hold in
-  full generality.
+  `coneFree2TenseEquiv`), and Lemma 44–Theorem 45 (`kalman_equational_consequence_iff`) all hold
+  for every `StrongTenseICRDLAlgebra`.
 
 ## Source & Attribution
 
@@ -168,7 +170,7 @@ the corresponding amended statement proved in `namespace Papers.arxiv_2312_10876
 - **Source**: https://arxiv.org/abs/2312.10876 (`arXiv:2312.10876v1`); arXiv math.LO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -189,40 +191,39 @@ in `StrongTenseICRDLAlgebra` for the Kalman functor across Sections 5–7) are d
 
 ## Module Map
 
-- `Papers/arxiv-2312.10876.lean` — Top-level umbrella re-exporting all modules of the paper.
-- `Papers/arxiv-2312.10876/ICRDL.lean` — **Section 2**: Integral commutative residuated
+- `Papers/arxiv_2312_10876/ICRDL.lean` — **Section 2**: Integral commutative residuated
   distributive lattices (`ICRDLAlgebra`, Definition 1), residuation and negation calculus
   (Propositions 2 and 3), pseudocomplemented ICRDL-algebras (`IsPseudocomplemented`), regular
   elements `Regular L` via the double-negation nucleus (`isNucleus_neg_neg`, Lemma 4), and
   Theorem 5 (`isPseudocomplemented_iff_regular_boolean`).
-- `Papers/arxiv-2312.10876/ICRDLCounterexamples.lean` — **Section 2 counterexamples**: The
+- `Papers/arxiv_2312_10876/ICRDLCounterexamples.lean` — **Section 2 counterexamples**: The
   5-element drastic ICRDL-algebra (`FiveElemDrastic.not_neg_neg_inf`) and the 10-element
   ICRDL-algebra whose regular elements contain the non-distributive diamond `M₃`
   (`TenElemNonDistribReg.not_distrib_regular`).
-- `Papers/arxiv-2312.10876/TenseICRDL.lean` — **Sections 1 & 3**: Tense Boolean algebras
+- `Papers/arxiv_2312_10876/TenseICRDL.lean` — **Sections 1 & 3**: Tense Boolean algebras
   (`TenseBooleanAlgebra`), Bakhshi tense residuated lattices (`BakhshiTenseRL`), tense
   ICRDL-algebras (`TenseICRDLAlgebra`, Definition 6) and meet-compatible tense ICRDL-algebras
   (`StrongTenseICRDLAlgebra`), tense Heyting embedding (Remark 7), derived calculus `(T7)`–`(T19)`
   (Proposition 10), Lemma 11, Proposition 13, nuclear tense operators `(G_r, H_r, F_r, P_r)` on
   `Regular L` and conditions `(A1)`–`(A2)` (Proposition 14, Remark 15), and characterization of
   tense Boolean regular algebras (Theorem 16).
-- `Papers/arxiv-2312.10876/TenseICRDLCounterexamples.lean` — **Section 3 finite models**:
+- `Papers/arxiv_2312_10876/TenseICRDLCounterexamples.lean` — **Section 3 finite models**:
   6-element Heyting lattice for Remark 8 (`SixElemRemark1`), 4-element Łukasiewicz chain for
   Remark 9 (`FourChainRemark2`), and 3-element Gödel chain for Theorem 16
   (`ThreeChainCounterexample`).
-- `Papers/arxiv-2312.10876/TenseDRL.lean` — **Section 4**: Centered involutive commutative
+- `Papers/arxiv_2312_10876/TenseDRL.lean` — **Section 4**: Centered involutive commutative
   distributive residuated lattices (`DRLAlgebra`, `DRLAlgebra.instDeMorganAlgebra`), upper-cone
   arithmetic above the fixed center `c` (Lemma 17), tense DRL-algebras (`TenseDRLAlgebra`,
   Definition 18), tense De Morgan algebra reducts (`TenseDeMorganAlgebra`,
   `TenseDRLAlgebra.instTenseDeMorganAlgebra`, Remark 19), equivalent multiplicative
   characterizations of `(t5)` with `(t6)`, `(t7)`, and `(t8)` (Lemma 20, `t5_iff_t6`, `t5_iff_t7`,
   `t5_iff_t8`, `t5_iff_t6_t7_t8`), and centering identities `(c1)`–`(c3)` (Proposition 21).
-- `Papers/arxiv-2312.10876/Kalman.lean` — **Section 5 (objects)**: Centered Kalman construction
+- `Papers/arxiv_2312_10876/Kalman.lean` — **Section 5 (objects)**: Centered Kalman construction
   `KalmanAlgebra L` (`{(x, y) ∈ L × L | x * y = ⊥}`), Lemmas 22–23, 6-element counterexample
   showing `(t4)` fails on `KalmanAlgebra L` without `(T4_inf)` (`sixElem_kalman_fails_t4`),
   3-element chain counterexample to the printed `(t8)` typo (`kalman_threeChain_fails_literal_t8`),
   upper cone `ConeAlgebra A` (`{x ∈ A | c ≤ x}`), and Lemma 24.
-- `Papers/arxiv-2312.10876/KalmanEquivalence.lean` — **Section 5 (morphisms & equivalence)**:
+- `Papers/arxiv_2312_10876/KalmanEquivalence.lean` — **Section 5 (morphisms & equivalence)**:
   Homomorphisms `TenseICRDLHom` and `TenseDRLHom`, categories `StrongTenseICRDLCat`,
   `TenseDRLCat`, and `TenseDRLCatC`, functors `kalmanFunctor` (`K`) and `coneFunctor` (`C`),
   natural isomorphism `α : 𝟭 ≅ K ⋙ C` (Lemma 25, `alphaNatIso`), `(CK^\cdot)` surjectivity
@@ -231,7 +232,7 @@ in `StrongTenseICRDLAlgebra` for the Kalman functor across Sections 5–7) are d
   `betaHom_injective`, `betaHom_mono`, `betaNatIso`), categorical equivalence
   `StrongTenseICRDLCat ≌ TenseDRLCatC` (Theorem 28, `kalmanConeEquivalence`), and adjunction
   `C ⊣ K` (`coneKalmanAdj`).
-- `Papers/arxiv-2312.10876/TenseFilters.lean` — **Section 6**: Congruences `TenseICRDLCon` and
+- `Papers/arxiv_2312_10876/TenseFilters.lean` — **Section 6**: Congruences `TenseICRDLCon` and
   `TenseDRLCon`, Lemmas 29–30, lattice isomorphism `Con_{tICRL}(L) ≃o Con_{tDRL}(K(L))`
   (Theorem 31, `conKalmanOrderIso`), tense deductive filters (`TenseFilter`, Definition 32,
   Remark 33), lattice isomorphisms between congruences and tense filters (Theorem 34
@@ -239,18 +240,18 @@ in `StrongTenseICRDLAlgebra` for the Kalman functor across Sections 5–7) are d
   `Con_{tDRL}(A) ≃o Con_{tICRL}(C(A))` (`conConeOrderIso`), Lemmas 36–37, and tense-filter lattice
   isomorphisms across `C` and `K` (Theorem 38 `tenseFilterConeOrderIso` and Theorem 39
   `tenseFilterKalmanOrderIso`).
-- `Papers/arxiv-2312.10876/TenseVarieties.lean` — **Section 7 (languages & varieties)**:
+- `Papers/arxiv_2312_10876/TenseVarieties.lean` — **Section 7 (languages & varieties)**:
   First-order algebraic signatures `tDRLLang` and `tICRLLang`, hom-equivalences `tenseDRLHomEquiv`
   and `tenseICRDLHomEquiv`, bundled equational varieties `tDRLClass` and `tICRLClass`
   (`isEquationalVariety_tDRLClass`, `isEquationalVariety_tICRLClass`), algebra recovery from
   finitary equational theories, and quotient algebra structures.
-- `Papers/arxiv-2312.10876/FreeTenseAlgebras.lean` — **Section 7 (free algebras & quotients)**:
+- `Papers/arxiv_2312_10876/FreeTenseAlgebras.lean` — **Section 7 (free algebras & quotients)**:
   Relativized free algebras `FreeTenseDRL` and `FreeTenseICRL`, functorial generator maps,
   universal cone-morphism properties via `C ⊣ K` (Lemma 40 `existsUnique_hom_cone_free1` and
   Corollary 41 `existsUnique_hom_cone_free2`), and explicit quotient isomorphisms for
   `C(F_{tDRL}(1))` and `C(F_{tDRL}(2))` (Theorem 42 `coneFree1EquivQuot` / `coneFree1TenseEquiv`
   and Corollary 43 `coneFree2EquivQuot` / `coneFree2TenseEquiv`).
-- `Papers/arxiv-2312.10876/ContextualTranslation.lean` — **Section 7 (contextual translations)**:
+- `Papers/arxiv_2312_10876/ContextualTranslation.lean` — **Section 7 (contextual translations)**:
   2-matrix power languages `LangPow2` and structures `MatrixPower2`, arity-preserving
   2-translations `TwoTranslation`, explicit Kalman 2-translation `kalmanTwoTranslation` and
   commutative diagram `kalman_diagram_commutes` (Lemma 44), orthogonality context `kalmanContext`,

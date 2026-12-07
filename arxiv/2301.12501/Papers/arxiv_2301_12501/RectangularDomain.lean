@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: L. Angelani and R. Garra,
-"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v1),
+"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v2),
 https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 # $g$-Fractional Diffusion and First-Passage Processes on Rectangular Domains
 
 Specializes the general spectral representation and first-passage formulas of
-`arXiv:2301.12501v1` (Section 4, Eqs. (4.1)–(4.11) and Figure 1) to open rectangular boxes
+`arXiv:2301.12501v2` (Section 4, Eqs. (4.1)–(4.11) and Figure 1) to open rectangular boxes
 $\Omega = \prod_{i=1}^{d+1} (0, L_i) \subset \mathbb{R}^{d+1}$ with absorbing Dirichlet boundaries.
 
 ## Main declarations

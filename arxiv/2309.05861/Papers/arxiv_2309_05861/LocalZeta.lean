@@ -38,7 +38,7 @@ factors $Z_{n, A, B, p}(s)$, its Euler product expansion, the explicit closed-fo
 evaluations, and the factored rational correction $\gamma_{n, A, B, p}(p^{-s})$ from Section 2
 (lines 196–353) of Eun Hye Lee and Ramin Takloo-Bighash, *A two variable zeta function associated
 to the space of binary forms of degree $d$* (`main.tex`,
-`arXiv:2309.05861v1`), in Lean with standard axioms.
+`arXiv:2309.05861v3`), in Lean with standard axioms.
 
 ## Main declarations
 
@@ -85,11 +85,11 @@ to the space of binary forms of degree $d$* (`main.tex`,
 
 ## Formalization Notes
 
-* Line 279 (`arXiv:2309.05861v1`): for $\mathrm{ord}_2(A) = 1$ and $n \equiv -B \pmod 8$, the
+* Line 279 (`arXiv:2309.05861v3`): for $\mathrm{ord}_2(A) = 1$ and $n \equiv -B \pmod 8$, the
   source writes $1 + 1 / 2^s + 4 \cdot 2^{-2s} / (1 - 2^{-s})$, whereas the $k = 1$ term has
   $C(2^2, -n f_4(B)) = 2$, giving $1 + 2 / 2^s + 4 \cdot 2^{-2s} / (1 - 2^{-s})$
   (`localZetaPrime_two_eq_of_ord_one`, `localZetaPrime_two_ord_one_witness`).
-* Line 340 (`arXiv:2309.05861v1`): the remark claims that when $B$ is odd the period $8A$ of
+* Line 340 (`arXiv:2309.05861v3`): the remark claims that when $B$ is odd the period $8A$ of
   $\gamma_{n, A, B, p}$ can be replaced by $A$; at $A = 1, B = 1, p = 2$, $n_1 = 1$ and $n_2 = 3$
   satisfy $1 \equiv 3 \pmod 1$ with distinct $\gamma$ factors at $x = 1 / 4$
   (`gammaFactor_period_A_counterexample`).

@@ -15,6 +15,7 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2302_07847.FrameOperators
+import PaperLib.Analysis.HilbertCStarModule.Surjectivity
 
 /-!
 # Operator Perturbations, Best Bounds, and Homomorphism Transfers (`arXiv:2302.07847`)
@@ -30,8 +31,11 @@ $End_\mathcal{A}^\ast(\mathcal{H})$* (`arXiv:2302.07847`,
   `Papers.arxiv_2302_07847.controlledFrameOp_comp_right`: Section 2, Theorem 1 (generalized
   without assuming `Q` commutes with `K`).
 * `Papers.arxiv_2302_07847.controlledStarKOperatorFrame_comp_right_of_isUnit`,
-  `Papers.arxiv_2302_07847.bestPosFrameBounds_comp_right_bounds`: Section 2, Theorem 2 (repaired
-  for positive best frame bounds with sharp lower bound `‖Q⁻¹‖⁻¹ • B ≤ N`).
+  `Papers.arxiv_2302_07847.bestPosFrameBounds_comp_right_bounds`,
+  `Papers.arxiv_2302_07847.bestPosFrameBounds_comp_right_bounds_complex`: Section 2, Theorem 2
+  (repaired for positive best frame bounds with sharp lower bound `‖Q⁻¹‖⁻¹ • B ≤ N`, taking
+  existence of best positive bounds for `{T i * Q}` explicitly over general `C*`-algebras and
+  discharging it unconditionally over `ℂ`).
 * `Papers.arxiv_2302_07847.liftAdjointableToSecond`,
   `Papers.arxiv_2302_07847.controlledStarKOperatorFrame_transfer`,
   `Papers.arxiv_2302_07847.controlledFrameOp_transfer`: Section 2, Theorem 3 (repaired with
@@ -42,7 +46,7 @@ $End_\mathcal{A}^\ast(\mathcal{H})$* (`arXiv:2302.07847`,
 * Section 2, Theorem 1 — `controlledStarKOperatorFrame_comp_right`,
   `controlledFrameOp_comp_right`.
 * Section 2, Theorem 2 — `controlledStarKOperatorFrame_comp_right_of_isUnit`,
-  `bestPosFrameBounds_comp_right_bounds`.
+  `bestPosFrameBounds_comp_right_bounds`, `bestPosFrameBounds_comp_right_bounds_complex`.
 * Section 2, Theorem 3 — `controlledStarKOperatorFrame_transfer`, `controlledFrameOp_transfer`.
 
 ## Formalization Notes
@@ -50,7 +54,7 @@ $End_\mathcal{A}^\ast(\mathcal{H})$* (`arXiv:2302.07847`,
 See `README.md#formalization-notes` for Theorem 2 and Theorem 3.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 
@@ -300,7 +304,11 @@ theorem controlledStarKOperatorFrame_comp_right_of_isUnit
 
 /-- **Section 2, Theorem 2 (repaired)**: for best positive frame bounds `(A_bd, B_bd)` of `T` and
 `(M_bd, N_bd)` of `fun i ↦ T i * Q`, we have
-`‖Q⁻¹‖⁻¹ • A_bd ≤ M_bd ≤ ‖Q‖ • A_bd` and `‖Q⁻¹‖⁻¹ • B_bd ≤ N_bd ≤ ‖Q‖ • B_bd`. -/
+`‖Q⁻¹‖⁻¹ • A_bd ≤ M_bd ≤ ‖Q‖ • A_bd` and `‖Q⁻¹‖⁻¹ • B_bd ≤ N_bd ≤ ‖Q‖ • B_bd`.
+Over a general `C*`-algebra `A`, the spectral order need not be Dedekind complete, so existence
+of best positive bounds `(M_bd, N_bd)` for `{T i * Q}` (implicit in `main.tex` line 399) is
+taken as the explicit hypothesis `hTQ_best`; see `counterexample_thm2_best_bounds_not_guaranteed`
+and `bestPosFrameBounds_comp_right_bounds_complex`. -/
 theorem bestPosFrameBounds_comp_right_bounds
     {C C' K Q : AdjointableEnd A H} {T : I → AdjointableEnd A H}
     {A_bd B_bd M_bd N_bd : A}
@@ -469,7 +477,7 @@ variable {A B H₁ H₂ : Type*}
 
 /-- Lift an operator `X : AdjointableEnd A H₁` commuting with a surjective `φ`-compatible map `θ`
 to `AdjointableEnd B H₂` along a `ℂ`-linear identification `ι : H₁ ≃ₗ[ℂ] H₂`. -/
-noncomputable def liftAdjointableToSecond (ι : H₁ ≃ₗ[ℂ] H₂) (φ : A →⋆ₙₐ[ℂ] B)
+@[expose] noncomputable def liftAdjointableToSecond (ι : H₁ ≃ₗ[ℂ] H₂) (φ : A →⋆ₙₐ[ℂ] B)
     (θ : H₁ → H₁) (hθ_surj : Function.Surjective θ)
     (hθ_ip : ∀ x y : H₁, ⟪ι (θ x), ι (θ y)⟫_B = φ ⟪x, y⟫_A)
     (X : AdjointableEnd A H₁) (hθX : ∀ x : H₁, θ (X x) = X (θ x))
@@ -675,5 +683,216 @@ theorem controlledFrameOp_transfer
   exact (hsumA.hasSum.map φ hφ_cont).tsum_eq
 
 end Theorem3
+
+section ComplexTheorem2
+
+/-- **Section 2, Theorem 2 (Hilbert space specialization, `A = ℂ`)**: over `A = ℂ`, best
+positive frame bounds `(M_bd, N_bd)` for `{T i * Q}` exist unconditionally whenever `{T i}`
+has best positive frame bounds `(A_bd, B_bd)`, so the inequalities of Theorem 2 hold without an
+explicit `IsBestPosFrameBounds` assumption on `{T i * Q}`. -/
+theorem bestPosFrameBounds_comp_right_bounds_complex
+    {H I : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {C C' K Q : AdjointableEnd ℂ H} {T : I → AdjointableEnd ℂ H}
+    {A_bd B_bd : ℂ}
+    (hT_best : IsBestPosFrameBounds C C' K T A_bd B_bd)
+    (hQ : IsUnit Q) (hQC : Q * C = C * Q) (hQC' : Q * C' = C' * Q)
+    (hQinv_K : (↑hQ.unit⁻¹ : AdjointableEnd ℂ H) * K.symm =
+      K.symm * (↑hQ.unit⁻¹ : AdjointableEnd ℂ H)) :
+    let Qinv : AdjointableEnd ℂ H := ↑hQ.unit⁻¹
+    ∃ M_bd N_bd : ℂ,
+      IsBestPosFrameBounds C C' K (fun i : I ↦ T i * Q) M_bd N_bd ∧
+      ‖Qinv‖⁻¹ • A_bd ≤ M_bd ∧ M_bd ≤ ‖Q‖ • A_bd ∧
+      ‖Qinv‖⁻¹ • B_bd ≤ N_bd ∧ N_bd ≤ ‖Q‖ • B_bd := by
+  intro Qinv
+  have hT_with := hT_best.2.2.1
+  have hK_nontriv : ∃ x₀ : H, K.adjoint x₀ ≠ 0 := by
+    by_contra hK0
+    push Not at hK0
+    have h2A : IsControlledStarKOperatorFrameWith C C' K T ((2 : ℝ) • A_bd) B_bd := by
+      refine ⟨hT_with.toBesselWith, smul_ne_zero (by norm_num) hT_with.lower_ne_zero, fun x ↦ ?_⟩
+      rw [hK0 x, CStarModule.inner_zero_left, mul_zero, zero_mul]
+      have hlow := hT_with.lower_le x
+      rw [hK0 x, CStarModule.inner_zero_left, mul_zero, zero_mul] at hlow
+      exact hlow
+    have h2le := (hT_best.2.2.2 ((2 : ℝ) • A_bd) B_bd (smul_nonneg (by norm_num) hT_best.1)
+      hT_best.2.1 h2A).1
+    have hA_nonpos : A_bd ≤ 0 := by
+      rw [← sub_nonneg] at h2le
+      have hsub : A_bd - (2 : ℝ) • A_bd = -A_bd := by rw [two_smul]; abel
+      rw [hsub, neg_nonneg] at h2le
+      exact h2le
+    exact hT_with.lower_ne_zero (le_antisymm hA_nonpos hT_best.1)
+  obtain ⟨x₀, hx₀⟩ := hK_nontriv
+  have hx₀_ne : x₀ ≠ 0 := fun h ↦ hx₀ (by simp [h])
+  have hTQ_fr : IsControlledStarKOperatorFrame C C' K (fun i : I ↦ T i * Q) :=
+    controlledStarKOperatorFrame_comp_right_of_isUnit ⟨A_bd, B_bd, hT_best.2.2.1⟩
+      hQ hQC hQC' hQinv_K
+  obtain ⟨M₀, N₀, hTQ₀⟩ := hTQ_fr
+  have hM₀_pos : 0 < ‖M₀‖ := norm_pos_iff.mpr hTQ₀.lower_ne_zero
+  have hN₀_pos : 0 < ‖N₀‖ := norm_pos_iff.mpr hTQ₀.upper_ne_zero
+  have hconj_complex : ∀ (c u : ℂ), c * u * star c = ((‖c‖ ^ 2 : ℝ) : ℂ) * u := by
+    intro c u
+    have hcs : c * star c = ((‖c‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    calc c * u * star c = (c * star c) * u := by ring
+      _ = ((‖c‖ ^ 2 : ℝ) : ℂ) * u := by rw [hcs]
+  let S_sum : H → ℂ := fun x ↦ ∑' i : I, ⟪(T i * Q) (C x), (T i * Q) (C' x)⟫_ℂ
+  have hS_im : ∀ x : H, (S_sum x).im = 0 := by
+    intro x
+    have hup := Complex.le_def.mp (hTQ₀.upper_le x)
+    have hconj_im : (N₀ * ⟪x, x⟫_ℂ * star N₀).im = 0 := by
+      rw [hconj_complex]
+      simp [Complex.mul_im, ← Complex.ofReal_pow]
+    exact hup.2.trans hconj_im
+  have hK_im : ∀ x : H, (⟪K.adjoint x, K.adjoint x⟫_ℂ).im = 0 := fun x ↦
+    (Complex.nonneg_iff.mp (inner_self_nonneg (A := ℂ) (x := K.adjoint x))).2.symm
+  have hX_im : ∀ x : H, (⟪x, x⟫_ℂ).im = 0 := fun x ↦
+    (Complex.nonneg_iff.mp (inner_self_nonneg (A := ℂ) (x := x))).2.symm
+  have hK_re_nn : ∀ x : H, 0 ≤ (⟪K.adjoint x, K.adjoint x⟫_ℂ).re := fun x ↦
+    (Complex.nonneg_iff.mp (inner_self_nonneg (A := ℂ) (x := K.adjoint x))).1
+  have hX_re_nn : ∀ x : H, 0 ≤ (⟪x, x⟫_ℂ).re := fun x ↦
+    (Complex.nonneg_iff.mp (inner_self_nonneg (A := ℂ) (x := x))).1
+  have hS_re_nn : ∀ x : H, 0 ≤ (S_sum x).re := by
+    intro x
+    have hlow := (Complex.le_def.mp (hTQ₀.lower_le x)).1
+    rw [hconj_complex] at hlow
+    have hmul_nn : 0 ≤ (((‖M₀‖ ^ 2 : ℝ) : ℂ) * ⟪K.adjoint x, K.adjoint x⟫_ℂ).re := by
+      simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+      exact mul_nonneg (sq_nonneg _) (hK_re_nn x)
+    exact hmul_nn.trans hlow
+  have hKx₀_pos : 0 < (⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ).re := by
+    have hne : ⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ ≠ 0 := fun h0 ↦ hx₀ (CStarModule.inner_self.mp h0)
+    refine lt_of_le_of_ne (hK_re_nn x₀) ?_
+    intro hre0
+    exact hne (Complex.ext hre0.symm (hK_im x₀))
+  have hx₀_pos : 0 < (⟪x₀, x₀⟫_ℂ).re := by
+    have hne : ⟪x₀, x₀⟫_ℂ ≠ 0 := fun h0 ↦ hx₀_ne (CStarModule.inner_self.mp h0)
+    refine lt_of_le_of_ne (hX_re_nn x₀) ?_
+    intro hre0
+    exact hne (Complex.ext hre0.symm (hX_im x₀))
+  let S_low : Set ℝ :=
+    {m : ℝ | 0 < m ∧ ∀ x : H, m ^ 2 * (⟪K.adjoint x, K.adjoint x⟫_ℂ).re ≤ (S_sum x).re}
+  let S_upp : Set ℝ :=
+    {n : ℝ | 0 < n ∧ ∀ x : H, (S_sum x).re ≤ n ^ 2 * (⟪x, x⟫_ℂ).re}
+  have hM₀_mem : ‖M₀‖ ∈ S_low := by
+    refine ⟨hM₀_pos, fun x ↦ ?_⟩
+    have hlow := (Complex.le_def.mp (hTQ₀.lower_le x)).1
+    rw [hconj_complex] at hlow
+    simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using hlow
+  have hN₀_mem : ‖N₀‖ ∈ S_upp := by
+    refine ⟨hN₀_pos, fun x ↦ ?_⟩
+    have hup := (Complex.le_def.mp (hTQ₀.upper_le x)).1
+    rw [hconj_complex] at hup
+    simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] using hup
+  have hS_low_bdd : BddAbove S_low := by
+    refine ⟨Real.sqrt ((S_sum x₀).re / (⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ).re), fun m hm ↦ ?_⟩
+    have hm_sq : m ^ 2 ≤ (S_sum x₀).re / (⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ).re :=
+      (le_div_iff₀ hKx₀_pos).mpr (hm.2 x₀)
+    exact Real.le_sqrt_of_sq_le hm_sq
+  let c_min : ℝ := Real.sqrt (‖M₀‖ ^ 2 * (⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ).re / (⟪x₀, x₀⟫_ℂ).re)
+  have hc_min_pos : 0 < c_min :=
+    Real.sqrt_pos.mpr (div_pos (mul_pos (sq_pos_of_pos hM₀_pos) hKx₀_pos) hx₀_pos)
+  have hS_upp_lb : ∀ n ∈ S_upp, c_min ≤ n := by
+    intro n hn
+    have h1 := hM₀_mem.2 x₀
+    have h2 := hn.2 x₀
+    have hsq : ‖M₀‖ ^ 2 * (⟪K.adjoint x₀, K.adjoint x₀⟫_ℂ).re / (⟪x₀, x₀⟫_ℂ).re ≤ n ^ 2 :=
+      (div_le_iff₀ hx₀_pos).mpr (h1.trans h2)
+    have hs := Real.sqrt_le_sqrt hsq
+    rwa [Real.sqrt_sq hn.1.le] at hs
+  have hS_upp_bdd : BddBelow S_upp := ⟨c_min, hS_upp_lb⟩
+  let m_best : ℝ := sSup S_low
+  let n_best : ℝ := sInf S_upp
+  have hm_best_pos : 0 < m_best := hM₀_pos.trans_le (le_csSup hS_low_bdd hM₀_mem)
+  have hn_best_pos : 0 < n_best := hc_min_pos.trans_le (le_csInf ⟨‖N₀‖, hN₀_mem⟩ hS_upp_lb)
+  have hm_best_mem : m_best ∈ S_low := by
+    refine ⟨hm_best_pos, fun x ↦ ?_⟩
+    by_cases hKx : (⟪K.adjoint x, K.adjoint x⟫_ℂ).re = 0
+    · rw [hKx, mul_zero]
+      exact hS_re_nn x
+    · have hKx_pos : 0 < (⟪K.adjoint x, K.adjoint x⟫_ℂ).re :=
+        lt_of_le_of_ne (hK_re_nn x) (Ne.symm hKx)
+      have hm_le : m_best ≤ Real.sqrt ((S_sum x).re / (⟪K.adjoint x, K.adjoint x⟫_ℂ).re) := by
+        refine csSup_le ⟨‖M₀‖, hM₀_mem⟩ fun m hm ↦ ?_
+        exact Real.le_sqrt_of_sq_le ((le_div_iff₀ hKx_pos).mpr (hm.2 x))
+      have hsq : m_best ^ 2 ≤ (S_sum x).re / (⟪K.adjoint x, K.adjoint x⟫_ℂ).re := by
+        have hsq' := pow_le_pow_left₀ hm_best_pos.le hm_le 2
+        rwa [Real.sq_sqrt (div_nonneg (hS_re_nn x) hKx_pos.le)] at hsq'
+      exact (le_div_iff₀ hKx_pos).mp hsq
+  have hn_best_mem : n_best ∈ S_upp := by
+    refine ⟨hn_best_pos, fun x ↦ ?_⟩
+    by_cases hXx : (⟪x, x⟫_ℂ).re = 0
+    · have hx0 : x = 0 := CStarModule.inner_self.mp (Complex.ext hXx (hX_im x))
+      subst hx0
+      simp [S_sum]
+    · have hXx_pos : 0 < (⟪x, x⟫_ℂ).re := lt_of_le_of_ne (hX_re_nn x) (Ne.symm hXx)
+      have hn_le : Real.sqrt ((S_sum x).re / (⟪x, x⟫_ℂ).re) ≤ n_best := by
+        refine le_csInf ⟨‖N₀‖, hN₀_mem⟩ fun n hn ↦ ?_
+        have hsq : (S_sum x).re / (⟪x, x⟫_ℂ).re ≤ n ^ 2 := (div_le_iff₀ hXx_pos).mpr (hn.2 x)
+        have hs := Real.sqrt_le_sqrt hsq
+        rwa [Real.sqrt_sq hn.1.le] at hs
+      have hsq : (S_sum x).re / (⟪x, x⟫_ℂ).re ≤ n_best ^ 2 := by
+        have hsq' := pow_le_pow_left₀ (Real.sqrt_nonneg _) hn_le 2
+        rwa [Real.sq_sqrt (div_nonneg (hS_re_nn x) hXx_pos.le)] at hsq'
+      exact (div_le_iff₀ hXx_pos).mp hsq
+  let M_bd : ℂ := (m_best : ℂ)
+  let N_bd : ℂ := (n_best : ℂ)
+  have hM_nn : 0 ≤ M_bd := Complex.nonneg_iff.mpr ⟨hm_best_pos.le, rfl⟩
+  have hN_nn : 0 ≤ N_bd := Complex.nonneg_iff.mpr ⟨hn_best_pos.le, rfl⟩
+  have hM_ne : M_bd ≠ 0 := Complex.ofReal_ne_zero.mpr hm_best_pos.ne'
+  have hN_ne : N_bd ≠ 0 := Complex.ofReal_ne_zero.mpr hn_best_pos.ne'
+  have hwith : IsControlledStarKOperatorFrameWith C C' K (fun i : I ↦ T i * Q) M_bd N_bd := by
+    refine ⟨⟨hTQ₀.posInvertible_left, hTQ₀.posInvertible_right, hN_ne, hTQ₀.summable, fun x ↦ ?_⟩,
+      hM_ne, fun x ↦ ?_⟩
+    · rw [Complex.le_def]
+      have him : (N_bd * ⟪x, x⟫_ℂ * star N_bd).im = 0 := by
+        simp [N_bd, Complex.mul_im, ← Complex.ofReal_pow]
+      refine ⟨?_, (hS_im x).trans him.symm⟩
+      have hre : (N_bd * ⟪x, x⟫_ℂ * star N_bd).re = n_best ^ 2 * (⟪x, x⟫_ℂ).re := by
+        simp [N_bd, Complex.mul_re, sq]; ring
+      rw [hre]
+      exact hn_best_mem.2 x
+    · rw [Complex.le_def]
+      have him : (M_bd * ⟪K.adjoint x, K.adjoint x⟫_ℂ * star M_bd).im = 0 := by
+        simp [M_bd, Complex.mul_im, ← Complex.ofReal_pow]
+      refine ⟨?_, him.trans (hS_im x).symm⟩
+      have hre : (M_bd * ⟪K.adjoint x, K.adjoint x⟫_ℂ * star M_bd).re =
+          m_best ^ 2 * (⟪K.adjoint x, K.adjoint x⟫_ℂ).re := by
+        simp [M_bd, Complex.mul_re, sq]; ring
+      rw [hre]
+      exact hm_best_mem.2 x
+  have hTQ_best : IsBestPosFrameBounds C C' K (fun i : I ↦ T i * Q) M_bd N_bd := by
+    refine ⟨hM_nn, hN_nn, hwith, fun M' N' hM' hN' hMN' ↦ ?_⟩
+    have hM're := (Complex.nonneg_iff.mp hM').1
+    have hM'im : M'.im = 0 := (Complex.nonneg_iff.mp hM').2.symm
+    have hN're := (Complex.nonneg_iff.mp hN').1
+    have hN'im : N'.im = 0 := (Complex.nonneg_iff.mp hN').2.symm
+    have hM'_pos : 0 < M'.re := by
+      refine lt_of_le_of_ne hM're ?_
+      intro h0
+      exact hMN'.lower_ne_zero (Complex.ext h0.symm hM'im)
+    have hN'_pos : 0 < N'.re := by
+      refine lt_of_le_of_ne hN're ?_
+      intro h0
+      exact hMN'.upper_ne_zero (Complex.ext h0.symm hN'im)
+    have hM'_mem : M'.re ∈ S_low := by
+      refine ⟨hM'_pos, fun x ↦ ?_⟩
+      have hlow := (Complex.le_def.mp (hMN'.lower_le x)).1
+      have hrew : (M' * ⟪K.adjoint x, K.adjoint x⟫_ℂ * star M').re =
+          M'.re ^ 2 * (⟪K.adjoint x, K.adjoint x⟫_ℂ).re := by
+        simp [Complex.mul_re, hM'im, sq]; ring
+      rwa [← hrew]
+    have hN'_mem : N'.re ∈ S_upp := by
+      refine ⟨hN'_pos, fun x ↦ ?_⟩
+      have hup := (Complex.le_def.mp (hMN'.upper_le x)).1
+      have hrew : (N' * ⟪x, x⟫_ℂ * star N').re = N'.re ^ 2 * (⟪x, x⟫_ℂ).re := by
+        simp [Complex.mul_re, hN'im, sq]; ring
+      rwa [← hrew]
+    refine ⟨Complex.le_def.mpr ⟨le_csSup hS_low_bdd hM'_mem, hM'im⟩,
+      Complex.le_def.mpr ⟨csInf_le hS_upp_bdd hN'_mem, hN'im.symm⟩⟩
+  exact ⟨M_bd, N_bd, hTQ_best,
+    bestPosFrameBounds_comp_right_bounds hT_best hQ hQC hQC' hQinv_K hTQ_best⟩
+
+end ComplexTheorem2
 
 end Papers.arxiv_2302_07847

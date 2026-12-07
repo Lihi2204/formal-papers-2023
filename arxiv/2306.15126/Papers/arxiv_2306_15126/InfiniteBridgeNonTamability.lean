@@ -20,7 +20,7 @@ import Mathlib.Data.Finset.Card
 /-!
 # Non-Tamability of `Σ^∞ ∩ {y = 0}` by Polynomials (Remark 4)
 
-Formalizes Remark 4 (`bridge.tex` lines 309–311) of Arathoon–Kvalheim (`arXiv:2306.15126v1`):
+Formalizes Remark 4 (`bridge.tex` lines 309–311) of Arathoon–Kvalheim (`arXiv:2306.15126v2`):
 
 1. **Cross-section curve `bridgeInfSliceZero`**: parameterizes the `y = 0` cross-section
    `γ(t) = (bridgeEmbedInf ![t, 0] 0, bridgeEmbedInf ![t, 0] 2)` of the countably infinite stacked

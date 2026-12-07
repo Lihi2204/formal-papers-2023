@@ -1,5 +1,7 @@
 # Exponential Trichotomy and Global Linearization of Non-Autonomous Differential Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Chaofan Pan, Manuel Pinto, and Yonghui Xia, *Exponential trichotomy and global linearization of non-autonomous differential equations* (`arXiv:2303.00151v1`, 2023).
 
 ## Formalization Notes

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,9 +16,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_08306.BoundaryMultipliers
 public import Papers.arxiv_2309_08306.HalfPlanePowers
 
+import Papers.arxiv_2309_08306.BoundaryMultipliers
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Calculus.MeanValue
@@ -30,15 +30,15 @@ import TauCeti.MeasureTheory.Measure.AddCircle
 /-!
 # Cyclic Semigroup Spans of Circle-Zero Polynomials on $H^2(\mathbb{D})$
 
-Formalization of Proposition 4.1 (`\label{prop poly}`, `\label{pN}`) and Proposition 4.5
-(`\label{prop z+w}`) from Section 4 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
+Formalization of Proposition 4.1 and Proposition 4.6
+from Section 4 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
 subspaces for semigroups of isometries* (`main.tex`, lines 419–455,
-arXiv:2309.08306v1), including the codimension-one correction to Proposition 4.5 for $w \neq 1$,
+arXiv:2309.08306v2), including the codimension-one correction to Proposition 4.6 for $w \neq 1$,
 under standard Lean axioms.
 
-## Source correspondence & errata
-- `main.tex` (arXiv:2309.08306v1), Section 4 (lines 419–455).
-- **Erratum (Proposition 4.5, `main.tex:432–454`):** evaluating
+## Source correspondence & formalization notes
+- `main.tex` (arXiv:2309.08306v2), Section 4 (lines 419–455).
+- **Proposition 4.6 (`main.tex:432–454`):** evaluating
   $(\bar{z} + \bar{w}) f = \bar{\beta} \bar{z} - \alpha \phi^\delta$ at $z = 0$ treated
   $\bar{z} = 1/z$ as zero to conclude $f(0) = -\alpha w e^{-\delta}$; the actual value is
   $f(0) = \bar{\beta} = -\alpha w \phi^\delta(-w)$. For $w = 1$, $A(z + 1) = K_{z^2\phi^\delta}$;
@@ -631,7 +631,7 @@ private lemma propPoly_orth_eq_zero {n : ℕ} (w : Fin n → Circle) {δ : ℝ} 
   exact eq_zero_of_ae_conj_mul_zero hfg
     (by rw [hg_split, hc₀_zero, hh_zero, zero_smul, map_zero, add_zero])
 
-/-- **Proposition 4.1** (`\label{prop poly}`, `\label{pN}`, `main.tex:419–422`):
+/-- **Proposition 4.1** (`main.tex:419–422`):
 for every $n \in \mathbb{N}$, $w : \mathrm{Fin}\,n \to \mathbb{T}$, and $\delta > 0$,
 $$A(\widetilde{p}_n) \vee \phi^\delta K_{z^n} = K_{z^{n+1}\phi^\delta}.$$ -/
 theorem diskSpanA_diskCirclePoly_sup_toeplitz_diskExpInner_modelSpace
@@ -660,10 +660,10 @@ theorem diskSpanA_diskCirclePoly_sup_toeplitz_diskExpInner_modelSpace
   exact starProjection_apply_mem _ f
 
 end PropPoly
-/-! ### Proposition 4.5: $A(z + 1) = K_{z^2\phi^\delta}$ and Codimension-One Failure -/
+/-! ### Proposition 4.6: $A(z + 1) = K_{z^2\phi^\delta}$ and Codimension-One Failure -/
 section PropZPlusW
 
-/-- **Proposition 4.5 ($w = 1$ case)** (`\label{prop z+w}`, `main.tex:432`):
+/-- **Proposition 4.6 ($w = 1$ case)** (`main.tex:432`):
 for every $\delta > 0$, $A(z + 1) = K_{z^2 \phi^\delta}$. -/
 theorem diskSpanA_add_one_eq_modelSpace {δ : ℝ} (hδ : 0 < δ) :
     diskSpanA δ (diskCirclePoly ![1]) =
@@ -920,7 +920,7 @@ theorem finrank_modelSpace_inf_orthogonal_diskSpanA_add_circle_eq_one
   rw [← span_zPlusWOrthVec_eq_modelSpace_inf_orthogonal hδ hw]
   exact finrank_span_singleton (diskCircleZPlusWOrthVec_ne_zero hδ.le hw)
 
-/-- **Proposition 4.5 ($w \neq 1$ case)** (`\label{prop z+w}`, `main.tex:432–454`):
+/-- **Proposition 4.6 ($w \neq 1$ case)** (`main.tex:432–454`):
 for every $\delta > 0$ and $w \in \mathbb{T} \setminus \{1\}$,
 $$A(z + w) = K_{z^2 \phi^\delta} \ominus \mathbb{C} v_w.$$ -/
 theorem diskSpanA_add_circle_eq_modelSpace_inf_orthogonal
@@ -944,8 +944,8 @@ theorem diskSpanA_add_circle_eq_modelSpace_inf_orthogonal
     ⟨hy_eq ▸ K₂.sub_mem hxK (hA_le (starProjection_apply_mem _ x)), starProjection_apply_mem _ x⟩)
   rw [← hsplit, hy_zero, add_zero]; exact starProjection_apply_mem _ x
 
-/-- **Erratum #4 witness:** for every $\delta > 0$ and $w \in \mathbb{T} \setminus \{1\}$,
-$A(z + w) \neq K_{z^2 \phi^\delta}$. -/
+/-- **Counterexample to literal Proposition 4.6:** for every $\delta > 0$ and
+$w \in \mathbb{T} \setminus \{1\}$, $A(z + w) \neq K_{z^2 \phi^\delta}$. -/
 theorem diskSpanA_add_circle_ne_modelSpace_of_ne_one
     {δ : ℝ} (hδ : 0 < δ) {w : Circle} (hw : w ≠ 1) :
     diskSpanA δ (diskCirclePoly ![w]) ≠
@@ -954,7 +954,7 @@ theorem diskSpanA_add_circle_ne_modelSpace_of_ne_one
     (inner_diskSpanA_diskCircleZPlusWOrthVec hδ.le hw
       (heq ▸ diskCircleZPlusWOrthVec_mem_modelSpace hδ.le hw)))
 
-/-- Concrete Erratum #4 witness at $\delta = 1$ and $w = -1$:
+/-- Concrete counterexample to literal Proposition 4.6 at $\delta = 1$ and $w = -1$:
 $A(z - 1) \neq K_{z^2 \phi^1}$. -/
 theorem diskSpanA_add_neg_one_ne_modelSpace :
     diskSpanA 1 (diskCirclePoly ![(-1 : Circle)]) ≠

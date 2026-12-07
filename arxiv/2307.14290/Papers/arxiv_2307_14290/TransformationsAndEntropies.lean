@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Capaldo, Antonio Di Crescenzo,
    Alessandra Meoli, "Cumulative Information Generating Function and Generalized Gini
-   Functions", arXiv:2307.14290 (v1), https://arxiv.org/abs/2307.14290v1. Original paper copyright
+   Functions", arXiv:2307.14290 (v2), https://arxiv.org/abs/2307.14290v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 # Affine Transformations, Symmetry, Quantile Form, and Cumulative Entropies
 
 Formalizes Section 2 (Theorem 2.1, Remarks 2.1–2.4, and Propositions 2.1–2.3) of
-Capaldo–Di Crescenzo–Meoli (`arXiv:2307.14290v1`).
+Capaldo–Di Crescenzo–Meoli (`arXiv:2307.14290v2`).
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Capaldo–Di Crescenzo–Meoli (`arXiv:2307.14290v1`).
 
 ## Source correspondence
 
-Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v1`), lines 355–612:
+Formalizes `paper_arXiv.tex` (`arXiv:2307.14290v2`), lines 355–612:
 - Theorem 2.1 (`\label{theorematransformation}`, Eq. `\eqref{Glineartrasformation}`).
 - Remark 2.1 (Eq. `\eqref{CIGF in Remark 1}`).
 - Remark 2.2 (`\label{rem:Gini}`, Eq. `\eqref{eq:GiniX}`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Frangella, Pratik Rathore, Shipu
    Zhao, Madeleine Udell, "PROMISE: Preconditioned Stochastic Optimization Methods by
-   Incorporating Scalable Curvature Estimates", arXiv:2309.02014v1,
+   Incorporating Scalable Curvature Estimates", arXiv:2309.02014v3,
    https://arxiv.org/abs/2309.02014. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 Formalizes Section 2.2.1 (`def:RLS`, `def:EffDimRLSCoh`, `lemma:EffDimBnd`, `lem:deff_vs_kappa` in
 `preconditioners.tex`) and Appendix A.1–A.2 (`proofs_appendix.tex`, `\ifpreprint`-only proofs) of
-Frangella–Rathore–Zhao–Udell (*PROMISE*, `arXiv:2309.02014v1`) under standard Lean axioms
+Frangella–Rathore–Zhao–Udell (*PROMISE*, `arXiv:2309.02014v3`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -52,7 +52,7 @@ Frangella–Rathore–Zhao–Udell (*PROMISE*, `arXiv:2309.02014v1`) under stand
 ## Formalization notes
 
 * In `preconditioners.tex` (`\label{lemma:EffDimBnd}`, lines
-  724–727, `arXiv:2309.02014v1`), `d_eff^ν(Aᵀ Φ''(A w) A) = O(√n)` is stated assuming only
+  724–727, `arXiv:2309.02014v3`), `d_eff^ν(Aᵀ Φ''(A w) A) = O(√n)` is stated assuming only
   `ν = O(1 / n)`. As `ν → 0⁺`, `(C / (n * ν))^(1 / (2 * β))` diverges and `d_eff^ν` can grow as
   `Ω(n)` even with `σ_j(A) = (j + 1)⁻¹`; a lower bound `ν = Ω(1 / n)` (`C / (n * ν) ≤ K * n`
   with `1 ≤ K * n`) is required. `effectiveDim_glm_le_sqrt_samples` formalizes the repaired

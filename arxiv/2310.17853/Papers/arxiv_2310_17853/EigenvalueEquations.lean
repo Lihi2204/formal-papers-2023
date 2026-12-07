@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Rahman polynomials",
-   arXiv:2310.17853 (arXiv:2310.17853v1), https://arxiv.org/abs/2310.17853, DOI:
+   arXiv:2310.17853 (arXiv:2310.17853v2), https://arxiv.org/abs/2310.17853, DOI:
    https://doi.org/10.1007/s11139-024-00966-8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2310_17853.ReversibleMarkov
 # Rahman Polynomials: General Eigenvalues, Left Eigenvector Equations, and Eigenbasis Synthesis
 
 Formalization of Sections 3.2 and 3.3 and full synthesis with Section 2 of Ryu Sasaki, *Rahman
-polynomials*, `arXiv:2310.17853v1` (`main.tex`, lines 471--515 and
+polynomials*, `arXiv:2310.17853v2` (`main.tex`, lines 471--515 and
 803--1024), under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ polynomials*, `arXiv:2310.17853v1` (`main.tex`, lines 471--515 and
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2310.17853v1`):
+Source file: `main.tex` (`arXiv:2310.17853v2`):
 
 - Section 3.2, Proposition `\label{prop:emformula}`, `\label{emformula}`
   (`main.tex:816-872`): `rahmanKernel1_zero_right`, `rahmanKernel2_zero_right`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,15 +16,15 @@ public import Papers.arxiv_2309_06325.SignalAndRates
 import Mathlib.Tactic.Positivity
 
 /-!
-# Problem `P₁` Unit-Sphere Power Constraint Repair and Counterexample (`arXiv:2309.06325v1`)
+# Problem `P₁` Unit-Sphere Power Constraint Repair and Counterexample (`arXiv:2309.06325v4`)
 
-Sharp radial normalization repair and explicit counterexample for Section III-A (line 507) of
-`arXiv:2309.06325v1` under standard Lean axioms.
+Sharp radial normalization repair and explicit counterexample for Section III-A (line 614) of
+`arXiv:2309.06325v4` (relating to Problem `P₁`, lines 504–506) under standard Lean axioms.
 
-In Section III-A (line 507), the paper claims that enforcing both satellite and terrestrial BS
+In Section III-A (line 614), the paper claims that enforcing both satellite and terrestrial BS
 transmit power constraints with equality (`‖f̄‖² = 1 ∧ ‖v̄‖² = 1`) does not affect optimality of
-Problem `P₁`. Joint radial scaling `(f̄, v̄) ↦ (r f̄, r v̄)` (`r ≥ 1`) preserves feasibility while
-monotonically increasing `sumRateLbP1` until at least one constraint is active
+Problem `P₁` (lines 504–506). Joint radial scaling `(f̄, v̄) ↦ (r f̄, r v̄)` (`r ≥ 1`) preserves
+feasibility while monotonically increasing `sumRateLbP1` until at least one constraint is active
 (`max(‖f̄‖², ‖v̄‖²) = 1`, proved in `sumRateLbP1_exists_max_normSq_eq_one`), whereas enforcing
 both equalities simultaneously strictly decreases the optimal value whenever terrestrial BS
 interference/error dominates and the satellite common rate is bottlenecked by the satellite link
@@ -42,7 +42,8 @@ interference/error dominates and the satellite common rate is bottlenecked by th
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2309.06325v1`), Section III-A (line 507).
+- `main.tex` (`arXiv:2309.06325v4`), Section II-D.2 (Eq. (24), lines 504–506) and Section III-A
+  (line 614).
 -/
 
 public section
@@ -66,7 +67,7 @@ private lemma normSqVec_stackPrecoderBs_real_smul {N : Type*} [Fintype N] {K_t :
   simp only [normSqVec_stackPrecoderBs, normSqVec_smul, Complex.normSq_ofReal, ← sq,
     ← Finset.mul_sum]
 
-/-- Sharp radial normalization repair for Problem `P₁` (Section III-A, line 507): given standing
+/-- Sharp radial normalization repair for Problem `P₁` (Section III-A, line 614): given standing
 positivity and PSD covariance hypotheses and any feasible nonzero precoders `(f_c, f_p, v)` with
 `‖f̄‖² ≤ 1`, `‖v̄‖² ≤ 1`, and `0 < max(‖f̄‖², ‖v̄‖²)`, joint radial scaling by
 `r = (√max(‖f̄‖², ‖v̄‖²))⁻¹ ≥ 1` produces feasible precoders `(f_c', f_p', v')` attaining
@@ -183,13 +184,14 @@ private lemma ratePrivateTuLb_fin1_eval (f_p : Fin 1 → Fin 1 → ℂ) (v : Fin
   rw [h3, h90]
   ring_nf
 
-/-- Counterexample refuting `main.tex:507`: enforcing simultaneous
-equality `‖f̄‖² = 1 ∧ ‖v̄‖² = 1` does not preserve Problem `P₁` optimality. On `K_s = 1, K_t = 1`,
-`K_t^{int} = {0}`, `M = Fin 1`, `N = Fin 1`, `P_s = P_t = σ² = 1`, `g_hat = 3`, `z_hat = 90`,
-`h_hat = 3`, `Ψ_sat = 0`, `Φ_sat = 0`, `Φ_bs = 1000 • 1`, the feasible precoder tuple
-`f_c0 = 1`, `f_p0 = 0`, `v0 = 9/10` satisfies `‖f̄₀‖² = 1` and `‖v̄₀‖² = 81/100 ≤ 1` and
-achieves `sumRateLbP1 = log₂(81829/8110)`, strictly greater than `log₂(91100/9101)` which
-upper-bounds every `(f_c, f_p, v)` satisfying `‖f̄‖² = 1` and `‖v̄‖² = 1`. -/
+/-- Counterexample refuting `main.tex:614` (on Problem `P₁`, constraints at lines 505–506):
+enforcing simultaneous equality `‖f̄‖² = 1 ∧ ‖v̄‖² = 1` does not preserve Problem `P₁`
+optimality. On `K_s = 1`, `K_t = 1`, `K_t^{int} = {0}`, `M = Fin 1`, `N = Fin 1`,
+`P_s = P_t = σ² = 1`, `g_hat = 3`, `z_hat = 90`, `h_hat = 3`, `Ψ_sat = 0`, `Φ_sat = 0`,
+`Φ_bs = 1000 • 1`, the feasible precoder tuple `f_c0 = 1`, `f_p0 = 0`, `v0 = 9/10` satisfies
+`‖f̄₀‖² = 1` and `‖v̄₀‖² = 81/100 ≤ 1` and achieves `sumRateLbP1 = log₂(81829/8110)`, strictly
+greater than `log₂(91100/9101)` which upper-bounds every `(f_c, f_p, v)` satisfying
+`‖f̄‖² = 1` and `‖v̄‖² = 1`. -/
 theorem counterexample_p1_equality_constraints_not_optimal :
     let K_t_int : Finset (Fin 1) := {0};
     let hDec : (commonDecoderFinset (K_s := 1) K_t_int).Nonempty :=

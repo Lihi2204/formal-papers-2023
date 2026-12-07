@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ This module proves that every canonical policy `canonicalPolicy n hn x hx` on `b
 weak unichain, characterizes its exact Bellman values and reduced costs, and formalizes **Lemma 9**
 (`no_pointer_improving`) and **Lemma 10**
 (`bland_applies_even_can_phases`) together with the even cases of **Observation 15** and
-**Observation 16** from Disser and Mosis (`arXiv:2309.14034v1`, Section 3).
+**Observation 16** from Disser and Mosis (`arXiv:2309.14034v2`, Section 3).
 
 ## Main declarations
 

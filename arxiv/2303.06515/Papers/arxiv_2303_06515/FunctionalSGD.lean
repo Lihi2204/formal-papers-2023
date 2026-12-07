@@ -17,10 +17,10 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Functional Objectives and Stochastic Gradient Descent in Product RKHS
 
-Formalizes the functional objectives of Section 4 (`\eqref{expected_loss}`–`\eqref{stoc_reg_loss}`)
-and Appendix B (`\eqref{augmented_loss2}`–`\eqref{stoc_reg_loss2}`), together with the Fréchet
+Formalizes the functional objectives of Section 4 (Eq. (4)–Eq. (7))
+and Appendix B (Eq. (26)–Eq. (31)), together with the Fréchet
 gradient and Functional Stochastic Gradient Descent (FSGD) update formulas of Section 4.1
-(`\eqref{diff_kernel}`–`\eqref{update_rule}`) from Dimitris Bertsimas and Kimberly Villalobos
+(Eq. (8)–Eq. (11)) from Dimitris Bertsimas and Kimberly Villalobos
 Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations
@@ -35,17 +35,17 @@ Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v
   `Papers.arxiv_2303_06515.lossFuncGrad`,
   `Papers.arxiv_2303_06515.regStochasticGrad`,
   `Papers.arxiv_2303_06515.hasGradientAt_regStochasticLoss`: Fréchet gradients of reproducing
-  evaluation `\eqref{diff_kernel}` and stochastic regularized loss `\eqref{grad_computation}`.
+  evaluation Eq. (8) and stochastic regularized loss Eq. (9).
 * `Papers.arxiv_2303_06515.fsgdStep`, `Papers.arxiv_2303_06515.fsgdCoeffAppend`,
   `Papers.arxiv_2303_06515.fsgdStep_multistageKernelExpansion`: FSGD update rule
-  `\eqref{update_rule}` and corrected $-\eta$ matrix parameter update.
+  Eq. (11) and corrected $-\eta$ matrix parameter update.
 
 ## Source correspondence
 
-* Section 4 (`\eqref{expected_loss}`–`\eqref{stoc_reg_loss}`, lines 273–279) & Appendix B
-  (`\eqref{expected_cost2}`–`\eqref{stoc_reg_loss2}`, lines 831–837): `expectedLoss`,
+* Section 4 (Eq. (4)–Eq. (7), lines 273–279) & Appendix B
+  (Eq. (27)–Eq. (31), lines 831–837): `expectedLoss`,
   `regExpectedLoss`, `regEmpiricalLoss`, `regStochasticLoss`, `integral_regStochasticLoss_eq`.
-* Section 4.1 (`\eqref{diff_kernel}`–`\eqref{update_rule}`, lines 283–308):
+* Section 4.1 (Eq. (8)–Eq. (11), lines 283–308):
   `hasGradientAt_coordEval`, `hasGradientAt_lossEval`, `hasGradientAt_regStochasticLoss`,
   `fsgdStep`, `fsgdStep_multistageKernelExpansion`.
 
@@ -53,7 +53,7 @@ Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v
 
 * **Section 4.1, 4.2 & Algorithm 2 (`arXiv:2303.06515v1`, lines 306, 314, 371)**: the scalar
   parameter append writes $+\eta_n \nabla c$ instead of $-\eta_n \nabla c$ required by the
-  functional descent update `\eqref{update_rule}`.
+  functional descent update Eq. (11).
 -/
 
 public section
@@ -70,7 +70,7 @@ section Objectives
 variable {X : Type*} {T : ℕ} {W : Fin T → Type*}
 
 /-- Population expected loss $E(\mathbf{u}) = \mathbb{E}_{\mathbf{z}}[L(\mathbf{u}(\mathbf{z}),
-\mathbf{z})]$ (`\eqref{expected_loss}`, `\eqref{expected_cost2}`, `\eqref{expected_loss2}`). -/
+\mathbf{z})]$ (Eq. (4), Eq. (27), Eq. (28)). -/
 def expectedLoss (H : Fin T → Type*) [∀ t, FunLike (H t) (PrefixData X W t) ℝ] {r : Fin T → ℕ}
     [MeasurableSpace (FullData X W)] (L : DecisionVec T r → FullData X W → ℝ)
     (μ : Measure (FullData X W)) (u : ProductRKHS H r) : ℝ :=
@@ -86,7 +86,7 @@ variable (H : Fin T → Type*) [∀ t, NormedAddCommGroup (H t)]
   [∀ t, FunLike (H t) (PrefixData X W t) ℝ] {r : Fin T → ℕ}
 
 /-- Regularized population expected loss $E^\lambda(\mathbf{u}) = E(\mathbf{u}) +
-\frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$ (`\eqref{exp_reg_loss}`, `\eqref{exp_reg_loss2}`).
+\frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$ (Eq. (5), Eq. (29)).
 -/
 def regExpectedLoss [MeasurableSpace (FullData X W)]
     (L : DecisionVec T r → FullData X W → ℝ) (μ : Measure (FullData X W)) (lam : ℝ)
@@ -101,7 +101,7 @@ theorem regExpectedLoss_def [MeasurableSpace (FullData X W)]
 
 /-- Regularized empirical loss $E^\lambda_{\mathcal{S}}(\mathbf{u}) =
 \frac{1}{N} \sum_{n=1}^N L(\mathbf{u}(\mathbf{z}^n), \mathbf{z}^n) +
-\frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$ (`\eqref{emp_reg_loss}`, `\eqref{emp_reg_loss2}`).
+\frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$ (Eq. (6), Eq. (30)).
 -/
 def regEmpiricalLoss {N : ℕ} (L : DecisionVec T r → FullData X W → ℝ)
     (S : Fin N → FullData X W) (lam : ℝ) (u : ProductRKHS H r) : ℝ :=
@@ -115,7 +115,7 @@ theorem regEmpiricalLoss_def {N : ℕ} (L : DecisionVec T r → FullData X W →
 
 /-- Single-sample stochastic regularized loss $E^\lambda_n(\mathbf{u}) =
 L(\mathbf{u}(\mathbf{z}), \mathbf{z}) + \frac{\lambda}{2} \|\mathbf{u}\|_{\mathcal{H}}^2$
-(`\eqref{stoc_reg_loss}`, `\eqref{stoc_reg_loss2}`). -/
+(Eq. (7), Eq. (31)). -/
 def regStochasticLoss (L : DecisionVec T r → FullData X W → ℝ) (z : FullData X W) (lam : ℝ)
     (u : ProductRKHS H r) : ℝ :=
   L (evalDecision H u z) z + (lam / 2) * ‖u‖ ^ 2
@@ -145,7 +145,7 @@ variable {X : Type*} {T : ℕ} {W : Fin T → Type*}
 variable (H : Fin T → Type*) [∀ t, NormedAddCommGroup (H t)] [∀ t, InnerProductSpace ℝ (H t)]
   [∀ t, CompleteSpace (H t)] [∀ t, RKHS ℝ (H t) (PrefixData X W t) ℝ] {r : Fin T → ℕ}
 
-/-- **Reproducing kernel derivative `\eqref{diff_kernel}`**: the Fréchet gradient of coordinate
+/-- **Reproducing kernel derivative Eq. (8)**: the Fréchet gradient of coordinate
 evaluation $\mathbf{u} \mapsto u_{t,i}(\mathbf{z}_{0:t-1})$ on `ProductRKHS H r` is
 `productAtom H r t i zPref`. -/
 theorem hasGradientAt_coordEval (t : Fin T) (i : Fin (r t)) (zPref : PrefixData X W t)
@@ -160,7 +160,7 @@ theorem hasGradientAt_coordEval (t : Fin T) (i : Fin (r t)) (zPref : PrefixData 
   rw [heq]
   exact ContinuousLinearMap.hasFDerivAt _
 
-/-- **Chain rule for functional loss gradient `\eqref{grad_computation}`**: when $v \mapsto L(v, z)$
+/-- **Chain rule for functional loss gradient Eq. (9)**: when $v \mapsto L(v, z)$
 has Euclidean gradient $g$ at $\mathbf{u}(\mathbf{z})$, the functional map
 $\mathbf{u} \mapsto L(\mathbf{u}(\mathbf{z}), \mathbf{z})$ has Hilbert gradient
 `fullGradAtom H g z`. -/
@@ -185,7 +185,7 @@ theorem hasGradientAt_lossEval {L : DecisionVec T r → FullData X W → ℝ} {z
 
 /-- Functional loss gradient vector $\nabla_{\mathbf{u}} L(\mathbf{u}(\mathbf{z}), \mathbf{z}) =
 \sum_{t=1}^T \nabla_{\mathbf{u}_t(\mathbf{z}_{0:t-1})} L(\mathbf{u}(\mathbf{z}), \mathbf{z})
-K_t(\mathbf{z}_{0:t-1}, \cdot)$ (`\eqref{grad_computation}`). -/
+K_t(\mathbf{z}_{0:t-1}, \cdot)$ (Eq. (9)). -/
 def lossFuncGrad (L : DecisionVec T r → FullData X W → ℝ) (z : FullData X W)
     (u : ProductRKHS H r) : ProductRKHS H r :=
   fullGradAtom H (gradient (fun v ↦ L v z) (evalDecision H u z)) z
@@ -197,7 +197,7 @@ theorem lossFuncGrad_def (L : DecisionVec T r → FullData X W → ℝ) (z : Ful
 
 /-- Full stochastic regularized functional gradient $\nabla_{\mathbf{u}} E^\lambda_n(\mathbf{u}) =
 \nabla_{\mathbf{u}} L(\mathbf{u}(\mathbf{z}), \mathbf{z}) + \lambda \mathbf{u}$
-(`\eqref{grad_computation}`, line 292). -/
+(Eq. (9), line 292). -/
 def regStochasticGrad (L : DecisionVec T r → FullData X W → ℝ) (z : FullData X W) (lam : ℝ)
     (u : ProductRKHS H r) : ProductRKHS H r :=
   lossFuncGrad H L z u + lam • u
@@ -207,7 +207,7 @@ theorem regStochasticGrad_def (L : DecisionVec T r → FullData X W → ℝ) (z 
     regStochasticGrad H L z lam u = lossFuncGrad H L z u + lam • u := by
   rw [regStochasticGrad]
 
-/-- **Stochastic regularized Fréchet gradient theorem (`\eqref{grad_computation}`)**: if
+/-- **Stochastic regularized Fréchet gradient theorem (Eq. (9))**: if
 $v \mapsto L(v, z)$ is differentiable at $\mathbf{u}(\mathbf{z})$, then `regStochasticLoss` has
 Fréchet gradient `regStochasticGrad H L z lam u`, and `gradient` equals `regStochasticGrad`. -/
 theorem hasGradientAt_regStochasticLoss {L : DecisionVec T r → FullData X W → ℝ}
@@ -235,7 +235,7 @@ theorem gradient_regStochasticLoss_eq {L : DecisionVec T r → FullData X W → 
     gradient (regStochasticLoss H L z lam) u = regStochasticGrad H L z lam u :=
   (hasGradientAt_regStochasticLoss H lam hdiff).gradient
 
-/-- Unprojected Functional Stochastic Gradient Descent (FSGD) step `\eqref{update_rule}`:
+/-- Unprojected Functional Stochastic Gradient Descent (FSGD) step Eq. (11):
 $\tilde{\mathbf{u}}^{n+1} = \mathbf{u}^n - \eta \nabla_{\mathbf{u}} E^\lambda_n(\mathbf{u}^n) =
 (1 - \eta \lambda) \mathbf{u}^n - \eta \nabla_{\mathbf{u}} L(\mathbf{u}^n(\mathbf{z}^n),
 \mathbf{z}^n)$. -/
@@ -249,7 +249,7 @@ theorem fsgdStep_def (L : DecisionVec T r → FullData X W → ℝ) (lam η : �
   rw [fsgdStep]
 
 /-- Algebraic equivalence $\mathbf{u} - \eta \nabla_{\mathbf{u}} E^\lambda_n(\mathbf{u}) =
-\mathrm{fsgdStep}$ (`\eqref{update_rule}`). -/
+\mathrm{fsgdStep}$ (Eq. (11)). -/
 theorem sub_smul_regStochasticGrad_eq_fsgdStep (L : DecisionVec T r → FullData X W → ℝ)
     (lam η : ℝ) (u : ProductRKHS H r) (z : FullData X W) :
     u - η • regStochasticGrad H L z lam u = fsgdStep H L lam η u z := by

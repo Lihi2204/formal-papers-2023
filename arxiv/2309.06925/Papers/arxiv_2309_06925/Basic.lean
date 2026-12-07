@@ -18,11 +18,11 @@ import Mathlib.Tactic.NormNum
 
 
 /-!
-# Basic Coaction Cut Machinery and Shuffle-Shift Identities (`arXiv:2309.06925v1`)
+# Basic Coaction Cut Machinery and Shuffle-Shift Identities (`arXiv:2309.06925v3`)
 
 This module establishes the reusable Goncharov coaction cut-cancellation API and basic Section 2
 identities for Ce Xu and Jianqiang Zhao, *On some unramified families of motivic Euler sums*
-(`arXiv:2309.06925v1`).
+(`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -34,22 +34,23 @@ identities for Ce Xu and Jianqiang Zhao, *On some unramified families of motivic
   `cutTerm_add_eq_zero_of_negate_reverse`, `sum_range_eq_sum_survivors`).
 - `Papers.arxiv_2309_06925.motivicIterInt_zero_cons_zero_pair`,
   `Papers.arxiv_2309_06925.motivicMZV_one_two_eq`,
+  `Papers.arxiv_2309_06925.motivicProjLie_mzv_one_two_eq`,
   `Papers.arxiv_2309_06925.motivicEulerSum_one_neg_two_eq`: weight-$3$ shuffle-shift identities.
 - `Papers.arxiv_2309_06925.lem_D1`: vanishing $D_1 \zeta_a^{\mathfrak{m}}(s) = 0$ for
   $\overline{1}$-free compositions.
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2309.06925v1`):
-- Equation `(2.2)` (`\label{equ:coaction}`): `cutTerm`, `motivicDeriv_iterInt_eq_sum`
-- Lemma 2.2 (`\label{lem:D1}`): `lem_D1`
+Corresponds to Section 2 of `main.tex` (`arXiv:2309.06925v3`):
+- Equation `(2.2)`: `cutTerm`, `motivicDeriv_iterInt_eq_sum`
+- Lemma 2.2: `lem_D1`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -60,27 +61,27 @@ open Finset MultipleZeta PaperLib.MultipleZeta TensorProduct
 section CutMachinery
 
 /-- Left boundary endpoint $a_p$ of the $p$-th Goncharov cut of length $r$ on $(a_0; w; a_1)$. -/
-def cutLeft (a₀ : LevelTwoLetter) (w : List LevelTwoLetter) (a₁ : LevelTwoLetter)
+@[expose] def cutLeft (a₀ : LevelTwoLetter) (w : List LevelTwoLetter) (a₁ : LevelTwoLetter)
     (p : ℕ) : LevelTwoLetter :=
   (a₀ :: w ++ [a₁]).getD p .zero
 
 /-- Subsequence $(a_{p+1}, \dots, a_{p+r})$ extracted by the $p$-th cut of length $r$. -/
-def cutSub (w : List LevelTwoLetter) (r p : ℕ) : List LevelTwoLetter :=
+@[expose] def cutSub (w : List LevelTwoLetter) (r p : ℕ) : List LevelTwoLetter :=
   (w.drop p).take r
 
 /-- Right boundary endpoint $a_{p+r+1}$ of the $p$-th cut of length $r$ on $(a_0; w; a_1)$. -/
-def cutRight (a₀ : LevelTwoLetter) (w : List LevelTwoLetter) (a₁ : LevelTwoLetter)
+@[expose] def cutRight (a₀ : LevelTwoLetter) (w : List LevelTwoLetter) (a₁ : LevelTwoLetter)
     (r p : ℕ) : LevelTwoLetter :=
   (a₀ :: w ++ [a₁]).getD (p + r + 1) .zero
 
 /-- Quotient word $(a_1, \dots, a_p, a_{p+r+1}, \dots, a_{|w|})$ remaining after deleting the
 subsequence at position $p$ of length $r$. -/
-def cutQuot (w : List LevelTwoLetter) (r p : ℕ) : List LevelTwoLetter :=
+@[expose] def cutQuot (w : List LevelTwoLetter) (r p : ℕ) : List LevelTwoLetter :=
   w.take p ++ w.drop (p + r)
 
 /-- Pure tensor summand at index $p$ in Goncharov's coaction formula for
 $D_r I^{\mathfrak{m}}(a_0; w; a_1)$. -/
-noncomputable def cutTerm (r : ℕ) (a₀ : LevelTwoLetter) (w : List LevelTwoLetter)
+@[expose] noncomputable def cutTerm (r : ℕ) (a₀ : LevelTwoLetter) (w : List LevelTwoLetter)
     (a₁ : LevelTwoLetter) (p : ℕ) :
     TensorProduct ℚ (motivicLiePiece r) MotivicEulerSum :=
   motivicProjLie r (motivicIterInt (cutLeft a₀ w a₁ p) (cutSub w r p) (cutRight a₀ w a₁ r p))

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengminjie Chen, Donglei Du, Wenguo Yang,
    Dachuan Xu, Suixiang Gao, "Continuous Non-monotone DR-submodular Maximization with
-   Down-closed Convex Constraint", arXiv:2307.09616 (v1), https://arxiv.org/abs/2307.09616.
+   Down-closed Convex Constraint", arXiv:2307.09616 (v3), https://arxiv.org/abs/2307.09616.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Negative Result for Stationary Points of Non-Monotone DR-Submodular Functions
 
 Formalization of Section 3.1 (and the Section 2 multilinear-extension remark) of
-`arXiv:2307.09616v1` (*Continuous Non-monotone DR-submodular Maximization with Down-closed
+`arXiv:2307.09616v3` (*Continuous Non-monotone DR-submodular Maximization with Down-closed
 Convex Constraint*), proved under standard Lean axioms.
 
 We formalize the regular coverage set function, construct the explicit $(2k + 1)$-element

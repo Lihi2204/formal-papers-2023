@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aekta Aggarwal, Veerappa Gowda G. D., Sudarshan Kumar K, "A well-balanced second-order finite
-volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v1),
+volume approximation for a coupled system of granular flow", arXiv:2310.13971 (v2),
 https://arxiv.org/abs/2310.13971. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 Proves the stability properties of the one-dimensional second-order SSP-RK2 MUSCL scheme
 (`rkStep1U`, `rkStep1V`, `secondOrderStepU`, `secondOrderStepV`) for the Hadeler–Kuttler
-granular flow system (Aggarwal, Gowda, and Kumar, `arXiv:2310.13971v1`, Section 3, Theorem 1):
+granular flow system (Aggarwal, Gowda, and Kumar, `arXiv:2310.13971v2`, Section 3, Theorem 1):
 
 1. **Stage-1 and full-step slope bound and standing-layer monotonicity**:
    - Under `0 ≤ θ ≤ 1`, `dx > 0`, `dt ≥ 0`, `|α_i| ≤ 1`, `0 ≤ v_i`, and the CFL condition
@@ -29,10 +29,10 @@ granular flow system (Aggarwal, Gowda, and Kumar, `arXiv:2310.13971v1`, Section 
      (`rkStep1U_ge`).
 2. **Stage-1 rolling-layer nonnegativity**:
    - Under `0 ≤ θ ≤ 1`, `dx > 0`, `dt ≥ 0`, `Monotone B` (from $f \ge 0$), `|α_i| ≤ 1`, `0 ≤ v_i`,
-     and the CFL condition `dt / dx ≤ 1 / 2 - dt` (`\eqref{CFL2}`), the stage-1 update preserves
-     nonnegativity `v_i^{n,*} ≥ 0` (`rkStep1V_nonneg`).
+     and the second CFL condition `dt / dx ≤ 1 / 2 - dt` (Theorem 1, Section 3), the stage-1
+     update preserves nonnegativity `v_i^{n,*} ≥ 0` (`rkStep1V_nonneg`).
 3. **Full SSP-RK2 second-order stability theorem (`secondOrder_stability`)**:
-   - Combines both Runge–Kutta stages and the convex combination `\eqref{rkfalpha}` to prove
+   - Combines both Runge–Kutta stages and the SSP-RK2 convex average (Section 2.2) to prove
      for all $i \in \mathbb{Z}$:
      - (i) `|α_i^{n+1}| ≤ 1` and `u_{i+1/2}^{n+1} ≥ u_{i+1/2}^n ≥ 0`,
      - (ii) `v_i^{n+1} ≥ 0`.
@@ -48,22 +48,21 @@ granular flow system (Aggarwal, Gowda, and Kumar, `arXiv:2310.13971v1`, Section 
 
 ## Source correspondence
 
-- `arxive.tex` (`arXiv:2310.13971v1`):
-  - Section 3, Theorem 1, CFL conditions
-    `\eqref{CFL1}` and `\eqref{CFL2}`, conclusions `\eqref{P1}` and `\eqref{P0}`.
+- `arxive.tex` (`arXiv:2310.13971v2`):
+  - Section 3, Theorem 1 (lines 569–586), both CFL conditions and conclusions (i)–(ii).
 
 ## Formalization Notes
 
-- Theorem 1 states `\eqref{CFL1}` at time level $n$ (`λ max_i v_i^n ≤ 1/2`),
-  while the stage-2 proof invokes `\eqref{CFL1}` for the intermediate stage `v_i^{n,*}` as well
-  (`λ max_i v_i^{n,*} ≤ 1/2`). We document this intermediate-stage CFL condition in
-  `README.md#formalization-notes`
-  along with a compiling counterexample showing that `\eqref{CFL1}` at level $n$ alone does not
-  bound stage-2 `λ v_i^{n,*}` when the source $f$ is large, and prove `secondOrder_stability`
-  under the sharp condition holding for both `v^n` and `v^{n,*}`.
+- Theorem 1 states the first CFL condition at time level $n$ (`λ max_i v_i^n ≤ 1/2`),
+  while the stage-2 proof invokes the same CFL bound for the intermediate stage `v_i^{n,*}` as
+  well (`λ max_i v_i^{n,*} ≤ 1/2`, lines 626–633). We document this intermediate-stage CFL
+  condition in `README.md#formalization-notes` along with a compiling counterexample showing that
+  the level-$n$ CFL condition alone does not bound stage-2 `λ v_i^{n,*}` when the source $f$ is
+  large, and prove `secondOrder_stability` under the sharp condition holding for both `v^n` and
+  `v^{n,*}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13971
 
@@ -293,8 +292,8 @@ theorem secondOrder_stability {dx dt θ : ℝ} {B u v : ℤ → ℝ}
     (∀ i, |secondOrderStepAlpha dx dt θ B u v i| ≤ 1) ∧
     (∀ i, u i ≤ secondOrderStepU dx dt θ B u v i ∧ 0 ≤ secondOrderStepU dx dt θ B u v i) ∧
     (∀ i, 0 ≤ secondOrderStepV dx dt θ B u v i) := by
-  have hα_star : ∀ j, |discreteSlope dx (rkStep1U dx dt θ u v) j| ≤ 1 :=
-    fun j ↦ abs_rkStep1Alpha_le_one hdx hdt hθ0 hθ1 hα hv hcfl1 j
+  have hα_star : ∀ j, |discreteSlope dx (rkStep1U dx dt θ u v) j| ≤ 1 := fun j ↦ by
+    simpa only [rkStep1Alpha_def] using abs_rkStep1Alpha_le_one hdx hdt hθ0 hθ1 hα hv hcfl1 j
   have hv_star : ∀ j, 0 ≤ rkStep1V dx dt θ B u v j :=
     fun j ↦ rkStep1V_nonneg hdx hdt hθ0 hθ1 hB hα hv hcfl2 j
   have hα_sstar : ∀ j, |discreteSlope dx (rkStep2U dx dt θ B u v) j| ≤ 1 := fun j ↦ by
@@ -302,7 +301,8 @@ theorem secondOrder_stability {dx dt θ : ℝ} {B u v : ℤ → ℝ}
         rkStep1U dx dt θ (rkStep1U dx dt θ u v) (rkStep1V dx dt θ B u v) := by
       funext k; exact rkStep2U_def dx dt θ B u v k
     rw [hfun]
-    exact abs_rkStep1Alpha_le_one hdx hdt hθ0 hθ1 hα_star hv_star hcfl1_star j
+    simpa only [rkStep1Alpha_def] using
+      abs_rkStep1Alpha_le_one hdx hdt hθ0 hθ1 hα_star hv_star hcfl1_star j
   have hu_star : ∀ j, u j ≤ rkStep1U dx dt θ u v j :=
     fun j ↦ rkStep1U_ge hdt hθ0 hθ1 hα hv j
   have hu_sstar : ∀ j, rkStep1U dx dt θ u v j ≤ rkStep2U dx dt θ B u v j := fun j ↦ by
@@ -358,7 +358,8 @@ theorem secondOrder_stability_iter {dx dt θ : ℝ} {B u₀ v₀ : ℤ → ℝ}
       (fun j ↦ (hcfl_all m (Nat.lt_succ_self m) j).1)
       (fun j ↦ (hcfl_all m (Nat.lt_succ_self m) j).2)
       hcfl2
-    exact ⟨hα', fun i ↦ ⟨(hum i).1.trans (hu' i).1, (hu' i).2⟩, hv'⟩
+    exact ⟨by simpa only [secondOrderStepAlpha_def] using hα',
+      fun i ↦ ⟨(hum i).1.trans (hu' i).1, (hu' i).2⟩, hv'⟩
 
 end Theorem1
 

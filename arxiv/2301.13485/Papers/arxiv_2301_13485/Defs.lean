@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ayan Banerjee, Rimika Jaiswal, Madhusudan
    Manjunath, Awadhesh Narayan, "A Tropical Geometric Approach To Exceptional Points",
-   arXiv:2301.13485 (v1), https://arxiv.org/abs/2301.13485v1, DOI:
+   arXiv:2301.13485 (v3), https://arxiv.org/abs/2301.13485v3, DOI:
    https://doi.org/10.1073/pnas.2302572120. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 # Tropical Semiring, Puiseux Bridges, and Order of Exceptional Points
 
 This module formalizes the foundational algebraic structures and exceptional-point definitions of
-`arXiv:2301.13485v1` under standard Lean axioms:
+`arXiv:2301.13485v3` under standard Lean axioms:
 
 1. **Min-plus tropical semiring arithmetic** (`MinTropical (WithTop ℝ)`): tropical addition `min`,
    tropical multiplication `+`, commutativity, associativity, distributivity, additive identity `∞`
@@ -58,7 +58,7 @@ This module formalizes the foundational algebraic structures and exceptional-poi
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.13485v1`):
+* `main.tex` (`arXiv:2301.13485v3`):
   * Lines 83–90 and 299–318: min-plus tropical semiring identities (`tropical_add_eq_min`,
     `tropical_mul_eq_add`, `tropical_semiring_identities`, `tropical_no_additive_inverse`).
   * Lines 92–97 and 112–119: Puiseux embedding and definition of exceptional point order and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Dobes, Naihuan Jing, "Qubits as
-   Hypermatrices and Entanglement", arXiv:2312.06944 (v1), https://arxiv.org/abs/2312.06944,
+   Hypermatrices and Entanglement", arXiv:2312.06944 (v3), https://arxiv.org/abs/2312.06944,
    DOI: https://doi.org/10.1088/1402-4896/ad3989. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 # Qubits as Hypermatrices and Local Unitary Equivalence
 
 This module formalizes Section 3 of Isaac Dobes and Naihuan Jing, *"Qubits as Hypermatrices and
-Entanglement"* (`arXiv:2312.06944v1`), establishing the correspondence between pure $n$-qubit
+Entanglement"* (`arXiv:2312.06944v3`), establishing the correspondence between pure $n$-qubit
 quantum states and $2 \times \cdots \times 2$ complex cuboid hypermatrices, local unitary (LU)
 equivalence under $SU(2)^n$, HOSVD invariance under LU equivalence, the counterexample and sharp
 repairs to mode-permutation LU invariance, and the three-qubit classification example.
@@ -74,7 +74,7 @@ repairs to mode-permutation LU invariance, and the three-qubit classification ex
 
 ## Source correspondence
 
-Corresponds to Section 3 of `arXiv:2312.06944v1`:
+Corresponds to Section 3 of `arXiv:2312.06944v3`:
 * Equations (3.1)–(3.6): `QubitStateSpace`, `IsPureQubitState`, `isPureQubitState_permute`,
   `lexEquiv`, `ketLexEquiv`, `toHypermatrix`, `toHypermatrixEquiv`,
   `toHypermatrix_eq_sum_outerProd`, `sum_norm_sq_toHypermatrix_eq_one`,

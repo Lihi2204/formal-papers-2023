@@ -22,7 +22,7 @@ This module formalizes under standard Lean axioms the exact constrained quantiza
 optimal $n$-point configurations, intermediate case-split distortion formulas, and complete
 uniqueness/symmetry classifications for $1 \le n \le 5$ from Section 3 (and Figure 1) of Biteng,
 Caguiat, Deb, Roychowdhury, and Villanueva, *Constrained quantization for a uniform distribution*
-(`arXiv:2312.16615v1`).
+(`arXiv:2312.16615v2`).
 
 ## Main declarations
 

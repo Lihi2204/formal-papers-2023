@@ -1,15 +1,17 @@
-# On receding-horizon approximation in time-varying optimal control (`arXiv:2305.06010v1`)
+# On receding-horizon approximation in time-varying optimal control (`arXiv:2305.06010v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of all definitions, assumptions, lemmas, propositions, theorems, remarks, and
 corollaries from Jintao Sun and Michael Cantoni, *On receding-horizon approximation in
-time-varying optimal control* (`arXiv:2305.06010v1`).
+time-varying optimal control* (`arXiv:2305.06010v2`).
 
 ## Source & Attribution
 
 - **Title**: *On receding-horizon approximation in time-varying optimal control*
 - **Author(s)**: Jintao Sun, Michael Cantoni
 - **Copyright**: Copyright © 2023 Jintao Sun, Michael Cantoni (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.06010 (`arXiv:2305.06010v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2305.06010 (`arXiv:2305.06010v2`); arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,7 +78,7 @@ time-varying optimal control* (`arXiv:2305.06010v1`).
 
 This document records two minor, repairable discrepancies encountered in the compiled LaTeX source
 (`root.tex`) of Jintao Sun and Michael Cantoni, *On receding-horizon approximation in time-varying
-optimal control*, `arXiv:2305.06010v1`. Both discrepancies are repaired cleanly without affecting
+optimal control*, `arXiv:2305.06010v2`. Both discrepancies are repaired cleanly without affecting
 any downstream main theorem (`Theorem 1`–`Theorem 4`, `Corollary 1`), all of which hold verbatim.
 
 ---

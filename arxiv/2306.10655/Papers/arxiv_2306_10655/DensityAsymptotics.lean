@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,12 +19,12 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
 /-!
-# Small-`x` Density Asymptotics for the Second-Order Approximation (`arXiv:2306.10655v4`)
+# Small-`x` Density Asymptotics for the Second-Order Approximation (`arXiv:2306.10655v2`)
 
 Rigorous saddle-point proof of **Corollary 5.2 (Eq. (5.6))** and concrete sign-change, zero, and
 joint-inhabitation witnesses from Section 5 of N. S. Witte, *"An Infinite Product of the
 Incomplete Beta Function-type Hypergeometric Function and its Probabilistic Origins"*
-(`2f1_products_v-4.tex`, `arXiv:2306.10655v4`, lines 1554--1586).
+(`2f1_products_v-4.tex`, `arXiv:2306.10655v2`, lines 1554--1586).
 
 ## Main declarations
 

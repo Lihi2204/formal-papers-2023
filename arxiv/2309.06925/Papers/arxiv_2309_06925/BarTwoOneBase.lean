@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_06925.SingleEulerSum
+public import PaperLib.NumberTheory.MultipleZeta.MotivicDescent
 
+import Papers.arxiv_2309_06925.Basic
+import Papers.arxiv_2309_06925.SingleEulerSum
 import PaperLib.NumberTheory.MultipleZeta.Duality
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -20,10 +22,10 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Sections 5--6: Base Cases $\ell = 1$ for $\{1, \overline{2}\}$ Families (`arXiv:2309.06925v1`)
+# Sections 5--6: Base Cases $\ell = 1$ for $\{1, \overline{2}\}$ Families (`arXiv:2309.06925v3`)
 
 This module establishes the $\ell = 1$ base cases of Subsections 5.1 and 6.1 in Ce Xu and
-Jianqiang Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v1`).
+Jianqiang Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -46,20 +48,18 @@ Jianqiang Zhao, *On some unramified families of motivic Euler sums* (`arXiv:2309
 ## Source correspondence
 
 Corresponds to Subsections 5.1 and 6.1 of `main.tex`
-(`arXiv:2309.06925v1`):
-- Equation `(5.3)` (`\label{equ:ell=1bar21MotivicN}`): `ell_one_bar21_real`,
-  `ell_one_bar21_motivic`
-- Equation `(5.4)` (`\label{fig:bar21bar2Base}`): `deriv_three_bar21bar2`,
-  `deriv_three_three_two`, `deriv_three_two_three`, `ell_one_bar21bar2_motivic`
-- Equation `(6.2)` (`\label{equ:1bar21}`): `deriv_three_1_bar2_1`, `deriv_three_1_3`,
-  `ell_one_1_bar2_1_motivic`
+(`arXiv:2309.06925v3`):
+- Equation `(5.3)`: `ell_one_bar21_real`, `ell_one_bar21_motivic`
+- Equation `(5.4)`: `deriv_three_bar21bar2`, `deriv_three_three_two`, `deriv_three_two_three`,
+  `ell_one_bar21bar2_motivic`
+- Equation `(6.2)`: `deriv_three_1_bar2_1`, `deriv_three_1_3`, `ell_one_1_bar2_1_motivic`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

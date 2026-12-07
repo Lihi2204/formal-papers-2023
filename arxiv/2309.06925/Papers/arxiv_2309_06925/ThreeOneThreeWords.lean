@@ -10,8 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_06925.ThreeOneThreePeriod
-public import Papers.arxiv_2309_06925.ZhaoLift
+public import Papers.arxiv_2309_06925.Basic
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -20,11 +19,11 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 6 Words and Shuffle Identity for $\{3\}_a, 1, \{3\}_b$ (`arXiv:2309.06925v1`)
+# Section 6 Words and Shuffle Identity for $\{3\}_a, 1, \{3\}_b$ (`arXiv:2309.06925v3`)
 
 This module defines the word encodings, motivic sums, and shuffle identity needed for Section 6 of
 Ce Xu and Jianqiang Zhao, *On some unramified families of motivic Euler sums*
-(`arXiv:2309.06925v1`).
+(`arXiv:2309.06925v3`).
 
 ## Main declarations
 
@@ -41,9 +40,8 @@ Ce Xu and Jianqiang Zhao, *On some unramified families of motivic Euler sums*
 
 ## Source correspondence
 
-Corresponds to Section 6 (`\label{equ:12bar1MotivicN}`, `\label{equ:type(i)Contr313}`) of
-`main.tex` (`arXiv:2309.06925v1`):
-- Equations `(6.1)` (`\label{equ:12bar1MotivicN}`) and `(6.6)` (`\label{equ:type(i)Contr313}`):
+Corresponds to Section 6 of `main.tex` (`arXiv:2309.06925v3`):
+- Equations `(6.1)` and `(6.6)`:
   `sumMotivicThreeOneThree`, `sumMotivicThreeFourThree`, `motivicMZV_one_three_eq_neg_three_sum`
 
 ## Formalization notes
@@ -51,7 +49,7 @@ Corresponds to Section 6 (`\label{equ:12bar1MotivicN}`, `\label{equ:type(i)Contr
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 
@@ -60,11 +58,11 @@ open Finset MultipleZeta PaperLib.MultipleZeta TensorProduct
 section ThreeOneThreeWords
 
 /-- Composition $(3_\alpha, 4, 3_{m - 1 - \alpha})$. -/
-def threeFourThreeList (m α : ℕ) : List ℕ :=
+@[expose] def threeFourThreeList (m α : ℕ) : List ℕ :=
   List.replicate α 3 ++ [4] ++ List.replicate (m - 1 - α) 3
 
 /-- Composition $(3_a, 1, 3_{m - a})$. -/
-def threeOneThreeList (m a : ℕ) : List ℕ :=
+@[expose] def threeOneThreeList (m a : ℕ) : List ℕ :=
   List.replicate a 3 ++ [1] ++ List.replicate (m - a) 3
 
 theorem threeFourThreeList_def (m α : ℕ) :
@@ -89,12 +87,12 @@ theorem pos_threeOneThreeList (m a : ℕ) : ∀ c ∈ threeOneThreeList m a, 1 �
   rcases hc with (⟨_, rfl⟩ | rfl) | ⟨_, rfl⟩ <;> omega
 
 /-- Motivic sum $\sum_{\alpha=0}^{m-1} \zeta^{\mathfrak{m}}(3_\alpha, 4, 3_{m-1-\alpha})$. -/
-noncomputable def sumMotivicThreeFourThree (m : ℕ) : MotivicEulerSum :=
+@[expose] noncomputable def sumMotivicThreeFourThree (m : ℕ) : MotivicEulerSum :=
   ∑ α ∈ Finset.range m,
     motivicMZV 0 (threeFourThreeList m α) (pos_threeFourThreeList m α)
 
 /-- Motivic sum $\sum_{a+b=m,\, 2 \nmid b} \zeta^{\mathfrak{m}}(3_a, 1, 3_b)$. -/
-noncomputable def sumMotivicThreeOneThree (m : ℕ) : MotivicEulerSum :=
+@[expose] noncomputable def sumMotivicThreeOneThree (m : ℕ) : MotivicEulerSum :=
   ∑ a ∈ (Finset.range (m + 1)).filter (fun a ↦ ¬ 2 ∣ (m - a)),
     motivicMZV 0 (threeOneThreeList m a) (pos_threeOneThreeList m a)
 
@@ -216,15 +214,15 @@ theorem not_mem_neg_one_ofPosList (l : List ℕ) (hl : ∀ c ∈ l, 1 ≤ c) :
     · exact ih (fun c hc ↦ hl c (List.mem_cons_of_mem x hc)) h
 
 /-- Level-two word $(1, 0, 0)_m$ representing $\zeta(3_m)$. -/
-def word3 (m : ℕ) : List LevelTwoLetter :=
+@[expose] def word3 (m : ℕ) : List LevelTwoLetter :=
   List.flatten (List.replicate m [.pos, .zero, .zero])
 
 /-- Level-two word representing $\zeta(3_a, 4, 3_b)$. -/
-def word343 (a b : ℕ) : List LevelTwoLetter :=
+@[expose] def word343 (a b : ℕ) : List LevelTwoLetter :=
   word3 a ++ [.pos, .zero, .zero, .zero] ++ word3 b
 
 /-- Level-two word representing $\zeta(3_a, 1, 3_b)$. -/
-def word313 (a b : ℕ) : List LevelTwoLetter :=
+@[expose] def word313 (a b : ℕ) : List LevelTwoLetter :=
   word3 a ++ [.pos] ++ word3 b
 
 theorem word3_def (m : ℕ) : word3 m = List.flatten (List.replicate m [.pos, .zero, .zero]) := rfl

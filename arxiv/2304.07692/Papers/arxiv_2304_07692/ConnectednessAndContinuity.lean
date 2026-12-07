@@ -19,10 +19,8 @@ import Mathlib.Topology.Homeomorph.Defs
 /-!
 # Connectedness and Continuity of Structure Spaces (Subsections 2.3 and 2.4)
 
-This module formalizes Subsections 2.3 (`\label{th1}`,
-`main.tex:362-395`) and 2.4 (`\label{conmap}`,
-`main.tex:396-430`) of Amartya Goswami, *Topological properties of some classes of submodules*
-(`arXiv:2304.07692v1`).
+This module formalizes Subsections 2.3 (`main.tex:362-395`) and 2.4 (`main.tex:396-430`) of
+Amartya Goswami, *Topological properties of some classes of submodules* (`arXiv:2304.07692v1`).
 
 ## Main declarations
 
@@ -48,32 +46,40 @@ This module formalizes Subsections 2.3 (`\label{th1}`,
   `Papers.arxiv_2304_07692.pullbackMap`,
   `Papers.arxiv_2304_07692.continuous_pullbackMap`,
   `Papers.arxiv_2304_07692.isEmbedding_pullbackMap_of_surjective`,
-  `Papers.arxiv_2304_07692.homeomorphSubbasisClosedKer_of_surjective`,
+  `Papers.arxiv_2304_07692.homeomorphSubbasisClosedKerOfSurjective`,
+  `Papers.arxiv_2304_07692.closure_range_pullbackMap_of_bot_mem`,
   `Papers.arxiv_2304_07692.denseRange_pullbackMap_iff`, and
-  `Papers.arxiv_2304_07692.homeomorphSubbasisClosed_mkQ`: continuity, closed-embedding / quotient
+  `Papers.arxiv_2304_07692.homeomorphSubbasisClosedMkQ`: continuity, closed-embedding / quotient
   homeomorphism, and dense-range criteria for the contraction map $\phi_! : \mathcal{D}(M') \to
   \mathcal{D}(M)$ induced by a module homomorphism $\phi : M \to M'$ (Proposition 2.24 and
   Corollary 2.25).
 
 ## Source correspondence
 
-- Lemma 2.20 (`\label{th1}`, `main.tex:369-371`):
+- Lemma 2.20 (`main.tex:369-371`):
   `stronglyDisconnects_of_compactSpace_of_not_connectedSpace`,
   `StructureSpace.inter_mem_closedBasis`.
-- Theorem 2.21 (`\label{cor1}`, `main.tex:376-378`):
+- Theorem 2.21 (`main.tex:376-378`):
   `not_connectedSpace_iff_stronglyDisconnects_closedBasis`.
-- Theorem 2.22 (`\label{conis}`, `main.tex:383-385`): `connectedSpace_of_bot_mem`.
+- Theorem 2.22 (`main.tex:383-385`): `connectedSpace_of_bot_mem`.
 - Corollary 2.23 (`main.tex:392-394`): `connectedSpace_properClass`,
   `connectedSpace_fgProperClass`, `connectedSpace_cyclicProperClass`.
-- Proposition 2.24 (`\label{conmap}`, `main.tex:403-413`):
+- Proposition 2.24 (`main.tex:403-413`):
   `continuous_pullbackMap` (`(1)`), `isEmbedding_pullbackMap_of_surjective` and
-  `homeomorphSubbasisClosedKer_of_surjective` (`(2)`), `denseRange_pullbackMap_iff` (`(3)`).
-- Corollary 2.25 (`main.tex:426-429`): `homeomorphSubbasisClosed_mkQ`,
-  `homeomorphSubbasisClosed_properClass_mkQ`, `homeomorphSubbasisClosed_primeClass_mkQ`.
+  `homeomorphSubbasisClosedKerOfSurjective` (`(2)`),
+  `closure_range_pullbackMap_of_bot_mem` and `denseRange_pullbackMap_iff` (`(3)`).
+- Corollary 2.25 (`main.tex:426-429`): `homeomorphSubbasisClosedMkQ`,
+  `homeomorphSubbasisClosedProperClassMkQ`, `homeomorphSubbasisClosedPrimeClassMkQ`.
 
 ## Formalization notes
 
-- In `arXiv:2304.07692v1`, Proposition 2.24(2) (`\label{shcs}`, `main.tex:409-410`) states that
+- In Lemma 2.20 (`main.tex:369-371`) and Theorem 2.21 (`main.tex:376-378`), `[Nonempty X]` and
+  `[Nonempty (StructureSpace D)]` are included because Mathlib's `ConnectedSpace` requires
+  nonemptiness (so the empty space satisfies `¬ ConnectedSpace ∅` while admitting no nonempty
+  covering subsets $A, B$). Lemma 2.20 also weakens closure under finite intersections to closure
+  under binary intersections. Likewise, Corollary 2.23 (`main.tex:392-394`) includes
+  `[Nontrivial M]` so that `⊥ ≠ ⊤` and the structure spaces are nonempty.
+- In `arXiv:2304.07692v1`, Proposition 2.24(2) (`main.tex:409-410`) states that
   for a surjective homomorphism $\phi : M \to M'$ with the contraction property,
   $\mathcal{D}(M') \cong \mathcal{C}(\ker \phi)$ without assuming that submodules in
   $\mathcal{D}(M)$ containing $\ker \phi$ push forward into $\mathcal{D}(M')$; for
@@ -82,16 +88,19 @@ This module formalizes Subsections 2.3 (`\label{th1}`,
   $\mathcal{D}(M') = \mathrm{maximalClass}(\mathbb{Z}/4\mathbb{Z})$, $\phi$ satisfies the
   contraction property while $\mathcal{D}(M')$ has size $1$ and $\mathcal{C}(\ker \phi)$ has
   size $2$ (`Errata.lean`).
-- Similarly, Proposition 2.24(3) (`\label{imde}`, `main.tex:411-412`) states that
+- Similarly, Proposition 2.24(3) (`main.tex:411-412`) states that
   $\phi_!(\mathcal{D}(M'))$ is dense in $\mathcal{D}(M)$ iff $\ker \phi \subseteq \bigcap_{L \in
-  \mathcal{D}(M)} L$, implicitly assuming
-  $\bigcap_{L' \in \mathcal{D}(M')} \phi^{-1}(L') = \ker \phi$; for
-  $\phi = \mathrm{id}_{\mathbb{Z}}$, $\mathcal{D}(M) = \mathrm{properClass}(\mathbb{Z})$, and
-  $\mathcal{D}(M') = \{2\mathbb{Z}\}$, $\ker \phi = 0 \subseteq \bigcap_{L \in \mathcal{D}(M)} L$
-  while $\overline{\phi_!(\mathcal{D}(M'))} = \{2\mathbb{Z}\} \neq \mathcal{D}(M)$ (`Errata.lean`).
+  \mathcal{D}(M)} L$, using the closure formula $\overline{\phi_!(\mathcal{D}(M'))} =
+  \mathcal{C}(\ker \phi)$ (`main.tex:422`), which requires an additional hypothesis such as
+  $0 \in \mathcal{D}(M')$ (note that $\bigcap_{L' \in \mathcal{D}(M')} \phi^{-1}(L') = \ker \phi$
+  alone does not suffice when closed sets are intersections of finite unions of subbasis closed
+  sets). For $\phi = \mathrm{id}_{\mathbb{Z}}$, $\mathcal{D}(M) = \mathrm{properClass}(\mathbb{Z})$,
+  and $\mathcal{D}(M') = \{2\mathbb{Z}\}$, one has
+  $\ker \phi = 0 \subseteq \bigcap_{L \in \mathcal{D}(M)} L$ while
+  $\overline{\phi_!(\mathcal{D}(M'))} = \{2\mathbb{Z}\} \neq \mathcal{D}(M)$ (`Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07692
 
@@ -103,6 +112,7 @@ section Connectedness
 
 /-- A family $\mathcal{S}$ of subsets of a topological space $X$ **strongly disconnects** $X$ if
 there exist two nonempty disjoint members $A, B \in \mathcal{S}$ whose union is all of $X$. -/
+@[expose]
 def StronglyDisconnects {X : Type*} (S : Set (Set X)) : Prop :=
   ∃ A ∈ S, ∃ B ∈ S, A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ Disjoint A B
 
@@ -284,6 +294,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- The canonical closed basis of `StructureSpace D`, consisting of all finite unions of subbasis
 closed sets $\mathcal{C}(N)$. -/
+@[expose]
 def StructureSpace.closedBasis (D : Set (Submodule R M)) : Set (Set (StructureSpace D)) :=
   {K : Set (StructureSpace D) | ∃ s : Finset (Submodule R M),
     K = ⋃ N ∈ s, StructureSpace.subbasisClosed D N}
@@ -412,12 +423,14 @@ variable {R M M' : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- A module homomorphism $\phi : M \to M'$ has the **contraction property** from $D'$ to $D$
 when $\phi^{-1}(L') \in D$ for every $L' \in D'$. -/
+@[expose]
 def HasContractionProperty (D : Set (Submodule R M)) (D' : Set (Submodule R M'))
     (φ : M →ₗ[R] M') : Prop :=
   ∀ L' ∈ D', L'.comap φ ∈ D
 
 /-- The contraction map $\phi_! : \mathcal{D}(M') \to \mathcal{D}(M)$, $L' \mapsto \phi^{-1}(L')$,
 associated to a module homomorphism $\phi : M \to M'$ with the contraction property. -/
+@[expose]
 def pullbackMap (D : Set (Submodule R M)) (D' : Set (Submodule R M'))
     (φ : M →ₗ[R] M') (hφ : HasContractionProperty D D' φ) :
     StructureSpace D' → StructureSpace D :=
@@ -539,7 +552,7 @@ theorem range_pullbackMap_eq_subbasisClosed_ker
 surjective, has the contraction property from $D'$ to $D$, and sends every member of $D$
 containing $\ker \phi$ into $D'$, then $\phi_!$ induces a homeomorphism
 $\mathcal{D}(M') \simeq_t \mathcal{C}(\ker \phi)$. -/
-noncomputable def homeomorphSubbasisClosedKer_of_surjective
+noncomputable def homeomorphSubbasisClosedKerOfSurjective
     (D : Set (Submodule R M)) (D' : Set (Submodule R M'))
     (φ : M →ₗ[R] M') (hφ : HasContractionProperty D D' φ)
     (hsurj : Function.Surjective φ)
@@ -547,6 +560,16 @@ noncomputable def homeomorphSubbasisClosedKer_of_surjective
     StructureSpace D' ≃ₜ StructureSpace.subbasisClosed D (LinearMap.ker φ) :=
   (IsEmbedding.toHomeomorph (isEmbedding_pullbackMap_of_surjective D D' φ hφ hsurj)).trans
     (Homeomorph.setCongr (range_pullbackMap_eq_subbasisClosed_ker D D' φ hφ hmap))
+
+@[simp] theorem homeomorphSubbasisClosedKerOfSurjective_apply
+    (D : Set (Submodule R M)) (D' : Set (Submodule R M'))
+    (φ : M →ₗ[R] M') (hφ : HasContractionProperty D D' φ)
+    (hsurj : Function.Surjective φ)
+    (hmap : ∀ L ∈ D, LinearMap.ker φ ≤ L → L.map φ ∈ D') (L' : StructureSpace D') :
+    ((homeomorphSubbasisClosedKerOfSurjective D D' φ hφ hsurj hmap L' :
+        StructureSpace.subbasisClosed D (LinearMap.ker φ)) : StructureSpace D) =
+      pullbackMap D D' φ hφ L' := by
+  rfl
 
 /-- **Proposition 2.24(3) (repaired closure formula)**: when the zero submodule belongs to $D'$,
 the closure of the image $\phi_!(\mathcal{D}(M'))$ in $\mathcal{D}(M)$ equals
@@ -593,7 +616,7 @@ theorem denseRange_pullbackMap_iff
 $D \subseteq \mathcal{S}(M)$, $D' \subseteq \mathcal{S}(M / N)$ compatible under $N.\mathrm{mkQ}$,
 the structure space $\mathcal{D}(M / N)$ is homeomorphic to the closed subspace $\mathcal{C}(N)$
 of $\mathcal{D}(M)$. -/
-noncomputable def homeomorphSubbasisClosed_mkQ
+noncomputable def homeomorphSubbasisClosedMkQ
     (D : Set (Submodule R M)) (N : Submodule R M)
     (D' : Set (Submodule R (M ⧸ N)))
     (hφ : HasContractionProperty D D' N.mkQ)
@@ -602,29 +625,53 @@ noncomputable def homeomorphSubbasisClosed_mkQ
   have hker : LinearMap.ker N.mkQ = N := by
     ext x
     simp only [LinearMap.mem_ker, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  (homeomorphSubbasisClosedKer_of_surjective D D' N.mkQ hφ (Submodule.mkQ_surjective N)
+  (homeomorphSubbasisClosedKerOfSurjective D D' N.mkQ hφ (Submodule.mkQ_surjective N)
       fun L hLD hk ↦ hmap L hLD (hker ▸ hk)).trans
     (Homeomorph.setCongr (by rw [hker]))
+
+@[simp] theorem homeomorphSubbasisClosedMkQ_apply
+    (D : Set (Submodule R M)) (N : Submodule R M)
+    (D' : Set (Submodule R (M ⧸ N)))
+    (hφ : HasContractionProperty D D' N.mkQ)
+    (hmap : ∀ L ∈ D, N ≤ L → L.map N.mkQ ∈ D') (L' : StructureSpace D') :
+    ((homeomorphSubbasisClosedMkQ D N D' hφ hmap L' :
+        StructureSpace.subbasisClosed D N) : StructureSpace D) =
+      pullbackMap D D' N.mkQ hφ L' := by
+  rfl
 
 /-- **Corollary 2.25 (proper submodules)**: for any submodule $N \le M$, the structure space of
 proper submodules of $M / N$ is homeomorphic to $\mathcal{C}(N)$ in the structure space of
 proper submodules of $M$. -/
-noncomputable def homeomorphSubbasisClosed_properClass_mkQ (N : Submodule R M) :
+noncomputable def homeomorphSubbasisClosedProperClassMkQ (N : Submodule R M) :
     StructureSpace (properClass R (M ⧸ N)) ≃ₜ
       StructureSpace.subbasisClosed (properClass R M) N :=
-  homeomorphSubbasisClosed_mkQ (properClass R M) N (properClass R (M ⧸ N))
+  homeomorphSubbasisClosedMkQ (properClass R M) N (properClass R (M ⧸ N))
     (fun _ hL' ↦ mem_properClass_comap_mkQ_iff.mpr hL')
     (fun _ hL hNL ↦ (mem_properClass_map_mkQ_iff hNL).mpr hL)
+
+@[simp] theorem homeomorphSubbasisClosedProperClassMkQ_apply (N : Submodule R M)
+    (L' : StructureSpace (properClass R (M ⧸ N))) :
+    ((homeomorphSubbasisClosedProperClassMkQ N L' :
+        StructureSpace.subbasisClosed (properClass R M) N) :
+        StructureSpace (properClass R M)).val = L'.val.comap N.mkQ := by
+  rfl
 
 /-- **Corollary 2.25 (prime submodules)**: for any submodule $N \le M$, the structure space of
 prime submodules of $M / N$ is homeomorphic to $\mathcal{C}(N)$ in the structure space of
 prime submodules of $M$. -/
-noncomputable def homeomorphSubbasisClosed_primeClass_mkQ (N : Submodule R M) :
+noncomputable def homeomorphSubbasisClosedPrimeClassMkQ (N : Submodule R M) :
     StructureSpace (primeClass R (M ⧸ N)) ≃ₜ
       StructureSpace.subbasisClosed (primeClass R M) N :=
-  homeomorphSubbasisClosed_mkQ (primeClass R M) N (primeClass R (M ⧸ N))
+  homeomorphSubbasisClosedMkQ (primeClass R M) N (primeClass R (M ⧸ N))
     (fun _ hL' ↦ mem_primeClass_comap_mkQ_iff.mpr hL')
     (fun _ hL hNL ↦ (mem_primeClass_map_mkQ_iff hNL).mpr hL)
+
+@[simp] theorem homeomorphSubbasisClosedPrimeClassMkQ_apply (N : Submodule R M)
+    (L' : StructureSpace (primeClass R (M ⧸ N))) :
+    ((homeomorphSubbasisClosedPrimeClassMkQ N L' :
+        StructureSpace.subbasisClosed (primeClass R M) N) :
+        StructureSpace (primeClass R M)).val = L'.val.comap N.mkQ := by
+  rfl
 
 end Continuity
 

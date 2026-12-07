@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Kruglik, Son Hoang Dau, Han Mao
    Kiah, Huaxiong Wang, "Two-Server Private Information Retrieval with Optimized Download Rate
-   and Result Verification", arXiv:2301.11730 (v1), https://arxiv.org/abs/2301.11730v1. Original
+   and Result Verification", arXiv:2301.11730 (v3), https://arxiv.org/abs/2301.11730v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,13 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
-# Foundations for Two-Server Verifiable PIR (`arXiv:2301.11730v1`)
+# Foundations for Two-Server Verifiable PIR (`arXiv:2301.11730v3`)
 
 This module formalizes the PIR capacity formulas (Section 1), linear secret-sharing
 reconstruction algebra (Section 2.2), and the general two-server verifiable PIR model,
 correctness, privacy, security experiments, negligible functions, information-theoretic
 verifiability, and discrete logarithm advantage (Section 2.3) of
-Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v1`).
+Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v3`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v1`).
 
 ## Source correspondence
 
-- `full_version.tex`, Sections 1 and 2 (`arXiv:2301.11730v1`),
+- `full_version.tex`, Sections 1 and 2 (`arXiv:2301.11730v3`),
   lines 162–281.
 
 ## Formalization Notes

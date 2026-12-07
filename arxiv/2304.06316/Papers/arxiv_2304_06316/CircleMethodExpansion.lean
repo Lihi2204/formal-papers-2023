@@ -10,7 +10,9 @@ module
 -/
 
 public import Papers.arxiv_2304_06316.CircleMethodDecomposition
+public import Papers.arxiv_2304_06316.ParameterBounds
 
+import Papers.arxiv_2304_06316.Transformation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Data.ZMod.Units
@@ -1059,7 +1061,7 @@ theorem sigmaTwoErrIntegrand_eq_expansion (k : ℕ) {a c p h n : ℕ} (hc_odd : 
   dsimp only [h', z, τ₂, q₁, l, c₁, r₀Plus, r₀Minus, P, pre, w₀, w₁]
   ring
 
-/-- General-$k$ version of `errFunc3` matching $f(c)$ in Lemma `\ref{b-error-1}` (`L961`). -/
+/-- General-$k$ version of `errFunc3` matching $f(c)$ in Lemma 4.2 (`L961`). -/
 noncomputable def errFuncGen (k c : ℕ) : ℝ :=
   Real.exp ((k : ℝ) * Real.pi / 24) *
       (1 + constC1 k * Real.exp (Real.pi * deltaZero c k)) /

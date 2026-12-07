@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard A. Moser, Michael Lunglmayr,
    "Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error
-   Bounds", arXiv:2305.05772 (v1), https://arxiv.org/abs/2305.05772v1. Original paper copyright
+   Bounds", arXiv:2305.05772 (v2), https://arxiv.org/abs/2305.05772v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Alexiewicz Topology, Spike Train Quantization, Quasi-Isometry, and Decomposition
 
 Formalizes Sections 3.1 and 3.2 and Appendices A, B, C, D, and E of Moser & Lunglmayr
-(`arXiv:2305.05772v1`). The continuous-time first-hitting-time LIF quantization theory is formalized
+(`arXiv:2305.05772v2`). The continuous-time first-hitting-time LIF quantization theory is formalized
 in `Papers/arxiv_2305_05772/ContinuousLIF.lean` (`continuousLif`, `continuousLif_quantization`,
 `continuousLif_strict_quantization_counterexample`, `continuousLif_nonvacuity_two_spikes`,
 `exists_mean_value_impulse_on_Icc`, and `exists_mean_value_grid_discretization`), superseding

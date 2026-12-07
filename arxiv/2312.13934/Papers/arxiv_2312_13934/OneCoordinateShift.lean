@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # One-Coordinate Lattice Shifts and Diagonal Fiber Decompositions
 
-This module formalizes Section 5 of `arXiv:2312.13934v1`: Theorem `\label{onecoord}` establishing
+This module formalizes Section 5 of `arXiv:2312.13934v2`: Theorem `\label{onecoord}` establishing
 topological mixing (and hence weak mixing and hypercyclicity) for bounded backward shifts on
 $G_\infty$ ($\mathbb{N} \times \mathbb{N}$) and $\tilde{G}_\infty$ ($\mathbb{N} \times \mathbb{Z}$)
 whose weights depend on one coordinate only, all proved under standard Lean axioms. (The
@@ -51,7 +51,7 @@ formalized in `Papers/arxiv_2312_13934/OneCoordinateRemarks.lean`.)
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 2 Theorem
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 2 Theorem
 `\label{onecoord}` and Section 5 Proof of Theorem `\label{onecoord}`, lines 488–496 and 901–946).
 
 ## Formalization Notes

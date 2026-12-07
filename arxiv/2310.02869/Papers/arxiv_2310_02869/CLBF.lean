@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Ruikun Zhou, Haocheng
    Chang, Jun Liu, "Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control
-   with Reach-Avoid Specifications", arXiv:2310.02869 (v1), https://arxiv.org/abs/2310.02869.
+   with Reach-Avoid Specifications", arXiv:2310.02869 (v2), https://arxiv.org/abs/2310.02869.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Topology.Order.Interval
 
 Section 2 of Amartya Mukherjee, Ruikun Zhou, Haocheng Chang, and Jun Liu,
 *Harmonic Control Lyapunov Barrier Functions for Constrained Optimal Control with Reach-Avoid
-Specifications* (`arXiv:2310.02869v1`).
+Specifications* (`arXiv:2310.02869v2`).
 
 ## Main declarations
 
@@ -53,7 +53,8 @@ Specifications* (`arXiv:2310.02869v1`).
   `Papers.arxiv_2310_02869.sSup_closure_eq_sSup_frontier_of_harmonicOnNhd`: harmonic function
   properties on bounded open sets (`thm:mean_value`, `thm:strong_max`, `thm:weak_max`).
 * `Papers.arxiv_2310_02869.reachAvoid_not_enter_unsafe_before_goal`,
-  `Papers.arxiv_2310_02869.reachAvoid_exp_decay_before_exit`: forward invariance against
+  `Papers.arxiv_2310_02869.reachAvoid_exp_decay_on_safeRegion`,
+  `Papers.arxiv_2310_02869.reachAvoid_exp_decay_globalForwardODESol`: forward invariance against
   $\mathcal{S}_{\mathrm{unsafe}}$ and exponential decay of $V$ along closed-loop ODE trajectories.
 
 ## Source correspondence
@@ -68,7 +69,7 @@ Specifications* (`arXiv:2310.02869v1`).
   `sSup_closure_eq_sSup_frontier_of_harmonicOnNhd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_02869
 
@@ -82,13 +83,13 @@ variable {E : Type*}
 /-- Safe region of a reach-avoid specification:
 $\mathcal{S}_{\mathrm{safe}} = \mathcal{S} \setminus
 (\overline{\mathcal{S}_{\mathrm{goal}}} \cup \mathcal{S}_{\mathrm{unsafe}})$. -/
-def safeRegion [TopologicalSpace E] (S SGoal SUnsafe : Set E) : Set E :=
+@[expose] def safeRegion [TopologicalSpace E] (S SGoal SUnsafe : Set E) : Set E :=
   S \ (closure SGoal ∪ SUnsafe)
 
 /-- Open interior part of the safe region:
 $\mathrm{int}(\mathcal{S}) \setminus
 (\overline{\mathcal{S}_{\mathrm{goal}}} \cup \mathcal{S}_{\mathrm{unsafe}})$. -/
-def safeInterior [TopologicalSpace E] (S SGoal SUnsafe : Set E) : Set E :=
+@[expose] def safeInterior [TopologicalSpace E] (S SGoal SUnsafe : Set E) : Set E :=
   interior S \ (closure SGoal ∪ SUnsafe)
 
 /-- Defining equality for `safeRegion`. -/
@@ -99,12 +100,12 @@ lemma safeRegion_def [TopologicalSpace E] (S SGoal SUnsafe : Set E) :
 lemma safeInterior_def [TopologicalSpace E] (S SGoal SUnsafe : Set E) :
     safeInterior S SGoal SUnsafe = interior S \ (closure SGoal ∪ SUnsafe) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_safeRegion [TopologicalSpace E] {S SGoal SUnsafe : Set E} {x : E} :
     x ∈ safeRegion S SGoal SUnsafe ↔ x ∈ S ∧ x ∉ closure SGoal ∧ x ∉ SUnsafe := by
   simp [safeRegion_def, not_or]
 
-@[simp, grind =]
+@[grind =]
 lemma mem_safeInterior [TopologicalSpace E] {S SGoal SUnsafe : Set E} {x : E} :
     x ∈ safeInterior S SGoal SUnsafe ↔ x ∈ interior S ∧ x ∉ closure SGoal ∧ x ∉ SUnsafe := by
   simp [safeInterior_def, not_or]
@@ -231,7 +232,7 @@ structure IsCLBFWith (S SGoal SUnsafe : Set E) (f : E → F → E) (U : Set F)
     ∀ s ∈ safeRegion S SGoal SUnsafe, ⟪gradient V s, f s (π s)⟫_ℝ + lam * V s ≤ 0
 
 /-- Control Lyapunov Barrier Function (`def:clbf`) for some constants `c, lam > 0`. -/
-def IsCLBF (S SGoal SUnsafe : Set E) (f : E → F → E) (U : Set F) (V : E → ℝ) : Prop :=
+@[expose] def IsCLBF (S SGoal SUnsafe : Set E) (f : E → F → E) (U : Set F) (V : E → ℝ) : Prop :=
   ∃ c lam, IsCLBFWith S SGoal SUnsafe f U V c lam
 
 lemma isCLBF_def (S SGoal SUnsafe : Set E) (f : E → F → E) (U : Set F) (V : E → ℝ) :

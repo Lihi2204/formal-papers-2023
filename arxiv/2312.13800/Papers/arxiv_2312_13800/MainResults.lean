@@ -22,7 +22,7 @@ public import Papers.arxiv_2312_13800.RangeBounds
 
 This module synthesizes the main almost-sure Hausdorff dimension formulas for the graph and range
 of an isotropic $\alpha$-stable Lévy process with unbounded Borel measurable drift (Section 3 of
-Kern–Pleschberger, `arXiv:2312.13800v1`) together with the stochastic results and
+Kern–Pleschberger, `arXiv:2312.13800v2`) together with the stochastic results and
 Brownian-with-drift corollaries of Section 7, all proved under standard Lean axioms.
 
 ## Main declarations

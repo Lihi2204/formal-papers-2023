@@ -81,7 +81,7 @@ certificate and signal estimation from rank-one lifted recovery:
 ## Source correspondence
 
 Corresponds to `Adversarial_PhaseLift.tex`, Section 2
-(`\label{theorem2}` eigenvector error), Section 4, Sections 4.1–4.3, and
+(`Theorem 2`, `Adversarial_PhaseLift.tex:249` eigenvector error), Section 4, Sections 4.1–4.3, and
 Section 5.2 of `arXiv:2311.13219v1`.
 
 ## Formalization Notes
@@ -1301,12 +1301,12 @@ theorem min_vecNorm_sub_or_add_le_of_rankOneLift_sub {u v : Fin n → ℝ} {F : 
       ((sq_le_sq₀ (mul_nonneg hm_nn hb_pos.le) (by positivity)).mp hmb)
 
 /-- **Bounded-SNR leading-eigenvector recovery bound**: if `X_hat ⪰ 0`, `x₀ ≠ 0`,
-`0 ≤ noise_ratio ≤ ‖x₀‖₂²`, and `‖X_hat - x₀ x₀ᵀ‖_F ≤ K_err * noise_ratio`, then
+`0 ≤ noise_ratio ≤ max K_err 1 * ‖x₀‖₂²`, and `‖X_hat - x₀ x₀ᵀ‖_F ≤ K_err * noise_ratio`, then
 `min(‖x_hat - x₀‖₂, ‖x_hat + x₀‖₂) ≤ 4 max(K_err, 1) min(‖x₀‖₂, noise_ratio / ‖x₀‖₂)`. -/
 theorem leadingEigenvectorEstimate_error_le_min {X_hat : Matrix (Fin n) (Fin n) ℝ}
     (hX : X_hat.PosSemidef) {x₀ : Fin n → ℝ} (hx₀ : x₀ ≠ 0)
     {noise_ratio K_err : ℝ} (hnoise_nn : 0 ≤ noise_ratio)
-    (hSNR : noise_ratio ≤ (vecNorm x₀) ^ 2)
+    (hSNR : noise_ratio ≤ max K_err 1 * (vecNorm x₀) ^ 2)
     (hE : frobeniusNorm (X_hat - rankOneLift x₀) ≤ K_err * noise_ratio) :
     min (vecNorm (leadingEigenvectorEstimate X_hat - x₀))
         (vecNorm (leadingEigenvectorEstimate X_hat + x₀)) ≤
@@ -1314,16 +1314,47 @@ theorem leadingEigenvectorEstimate_error_le_min {X_hat : Matrix (Fin n) (Fin n) 
   have hx₀_pos : 0 < vecNorm x₀ := p_vecNorm_pos_of_ne_zero hx₀
   have hrank1 := (frobeniusNorm_rankOneLift_leadingEigenvectorEstimate_sub_le hX x₀).trans
     (mul_le_mul_of_nonneg_left hE (by positivity))
-  have hvec := (min_vecNorm_sub_or_add_le_of_rankOneLift_sub hrank1).2 hx₀
-  have hsimp : Real.sqrt 2 * (2 * Real.sqrt 2 * (K_err * noise_ratio)) / vecNorm x₀ =
-      4 * K_err * (noise_ratio / vecNorm x₀) := by
-    calc Real.sqrt 2 * (2 * Real.sqrt 2 * (K_err * noise_ratio)) / vecNorm x₀
-        = 2 * (Real.sqrt 2 * Real.sqrt 2) * K_err * (noise_ratio / vecNorm x₀) := by ring
-      _ = 4 * K_err * (noise_ratio / vecNorm x₀) := by rw [Real.mul_self_sqrt zero_le_two]; ring
-  rw [hsimp] at hvec; rw [min_eq_right ((div_le_iff₀ hx₀_pos).mpr (by rwa [sq] at hSNR))]
-  exact hvec.trans <| mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (le_max_left K_err 1) (by norm_num))
-    (div_nonneg hnoise_nn hx₀_pos.le)
+  have hvec := min_vecNorm_sub_or_add_le_of_rankOneLift_sub hrank1
+  by_cases hn0 : noise_ratio = 0
+  · subst hn0
+    simp only [mul_zero, Real.sqrt_zero] at hvec
+    rw [zero_div, min_eq_right hx₀_pos.le, mul_zero]
+    exact hvec.1
+  have hpn : 0 < noise_ratio := lt_of_le_of_ne hnoise_nn (Ne.symm hn0)
+  have hK_nn : 0 ≤ K_err := nonneg_of_mul_nonneg_left ((frobeniusNorm_nonneg _).trans hE) hpn
+  rcases le_or_gt noise_ratio ((vecNorm x₀) ^ 2) with hlo | hhi
+  · have hlin := hvec.2 hx₀
+    have hsimp : Real.sqrt 2 * (2 * Real.sqrt 2 * (K_err * noise_ratio)) / vecNorm x₀ =
+        4 * K_err * (noise_ratio / vecNorm x₀) := by
+      calc Real.sqrt 2 * (2 * Real.sqrt 2 * (K_err * noise_ratio)) / vecNorm x₀
+          = 2 * (Real.sqrt 2 * Real.sqrt 2) * K_err * (noise_ratio / vecNorm x₀) := by ring
+        _ = 4 * K_err * (noise_ratio / vecNorm x₀) := by
+            rw [Real.mul_self_sqrt zero_le_two]; ring
+    rw [hsimp] at hlin
+    rw [min_eq_right ((div_le_iff₀ hx₀_pos).mpr (by rwa [sq] at hlo))]
+    exact hlin.trans <| mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (le_max_left K_err 1) (by norm_num))
+      (div_nonneg hnoise_nn hx₀_pos.le)
+  · rw [min_eq_left ((le_div_iff₀ hx₀_pos).mpr (by rw [← sq]; exact hhi.le))]
+    have hsq_bound : Real.sqrt (2 * Real.sqrt 2 * (K_err * noise_ratio)) ≤
+        2 * max K_err 1 * vecNorm x₀ := by
+      have hK_max : K_err ≤ max K_err 1 := le_max_left K_err 1
+      have hK_pos : 0 < max K_err 1 := lt_of_lt_of_le zero_lt_one (le_max_right K_err 1)
+      have hs2 : Real.sqrt 2 ≤ 2 := by
+        rw [Real.sqrt_le_left (by norm_num)]; norm_num
+      have hprod : 2 * Real.sqrt 2 * (K_err * noise_ratio) ≤
+          (2 * max K_err 1 * vecNorm x₀) ^ 2 := by
+        calc 2 * Real.sqrt 2 * (K_err * noise_ratio)
+            ≤ 2 * 2 * (max K_err 1 * (max K_err 1 * (vecNorm x₀) ^ 2)) := by
+              refine mul_le_mul (by linarith) (mul_le_mul hK_max hSNR hnoise_nn hK_pos.le)
+                (mul_nonneg hK_nn hnoise_nn) (by norm_num)
+          _ = (2 * max K_err 1 * vecNorm x₀) ^ 2 := by ring
+      exact (Real.sqrt_le_iff.mpr ⟨by positivity, hprod⟩)
+    calc min (vecNorm (leadingEigenvectorEstimate X_hat - x₀))
+          (vecNorm (leadingEigenvectorEstimate X_hat + x₀))
+        ≤ 2 * Real.sqrt (2 * Real.sqrt 2 * (K_err * noise_ratio)) := hvec.1
+      _ ≤ 2 * (2 * max K_err 1 * vecNorm x₀) := by linarith
+      _ = 4 * max K_err 1 * vecNorm x₀ := by ring
 
 end Papers.arxiv_2311_13219
 end

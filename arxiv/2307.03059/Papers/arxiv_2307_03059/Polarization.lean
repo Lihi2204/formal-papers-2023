@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eben Blaisdell, Max I. Kanovich, Stepan L.
    Kuznetsov, Elaine Pimentel, Andre Scedrov, "Explorations in Subexponential non-associative
-   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v1),
-   https://arxiv.org/abs/2307.03059v1. Original paper copyright (c) 2023 the author(s), licensed
+   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v2),
+   https://arxiv.org/abs/2307.03059v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ $\mathsf{CacLL}_\Sigma \setminus \{\mathsf{cut}\}$, exact equality and polarizat
 $\top/\mathbf{0}$-free sequents, and canonical uniqueness modulo top-level structural
 equivalence, from Section 3 of Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine
 Pimentel, and Andre Scedrov, *"Explorations in Subexponential non-associative non-commutative
-Linear Logic (extended version)"* (`arXiv:2307.03059v1`). Proven under standard Lean axioms
+Linear Logic (extended version)"* (`arXiv:2307.03059v2`). Proven under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -83,7 +83,7 @@ Linear Logic (extended version)"* (`arXiv:2307.03059v1`). Proven under standard 
 
 ## Formalization Notes
 
-In `arXiv:2307.03059v1`, Section 3 (`classical-AMSLO23-arxiv.tex`, lines 998–1016) defines the
+In `arXiv:2307.03059v2`, Section 3 (`classical-AMSLO23-arxiv.tex`, lines 998–1016) defines the
 formula counter $\natural(A)$ on atoms, coatoms, $\mathbf{1}$, $\bot$, $\parr$, $\otimes$,
 $\oplus$, $\with$, $?^i$, and $!^i$, omitting explicit clauses for $\top$ and $\mathbf{0}$ even
 though $\top$ belongs to the grammar of both $\mathsf{CacLL}_\Sigma$ (line 146) and

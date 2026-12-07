@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module sets up the rational function field $K(a_0, \dots, a_{2N}, b, c, f_1, \dots, f_{2N})$,
 constructs the birational automorphisms $s_1, \dots, s_{2N}, w_1, r, \pi$ generating the extended
 affine Weyl group action of $\widetilde{W}((A_{2N} \rtimes A_1)^{(1)})$ in Section 3.3 of Nakazono
-(`arXiv:2304.03467v1`, Lemma `\label{lemma:n=odd_f_Weyl}`), and verifies the type-$A_{2N}$ Coxeter
+(`arXiv:2304.03467v5`, Lemma `\label{lemma:n=odd_f_Weyl}`), and verifies the type-$A_{2N}$ Coxeter
 relations and $w_1$-conjugation relations.
 
 ## Main declarations
@@ -42,7 +42,7 @@ relations and $w_1$-conjugation relations.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Section 3.3):
+- `main.tex` (`arXiv:2304.03467v5`, Section 3.3):
   - `\label{eqns:WA2N_para}`, `\label{eqns:WA2N_f}`: `oddBiratS`, `oddBiratW1`, `oddBiratR`,
     `oddBiratPi`, their coordinate-action lemmas, `oddBiratS_isLiftable`, and `oddBiratW1_conj_s`.
 

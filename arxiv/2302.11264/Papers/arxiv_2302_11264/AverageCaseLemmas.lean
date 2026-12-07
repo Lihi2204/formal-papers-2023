@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bodo Manthey, Jesse van Rhijn,
-   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v1),
+   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v3),
    https://arxiv.org/abs/2302.11264. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Probability.StochasticGeometry.EuclideanTour.RectangleNice
 
 Formalization of the six preliminary lemmas in Section 3 (`Average Case`, lines 576–752) of
 Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
-(`arXiv:2302.11264v1`), under standard Lean axioms:
+(`arXiv:2302.11264v3`), under standard Lean axioms:
 
 * `lemma_nonempty`: lower-tail Chernoff bound on the number of i.i.d.
   uniform points in $[0, 1]^2$ landing in a measurable subset $A \subseteq [0, 1]^2$.
@@ -56,7 +56,7 @@ Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Unta
 ## Source correspondence
 
 * `main.tex`, Section 3 (`Average Case`, lines 576–752,
-  `arXiv:2302.11264v1`):
+  `arXiv:2302.11264v3`):
   - Lemma 1 (lines 576–603): `lemma_nonempty`.
   - Observation 3.2 (lines 608–612): `observation_intersection`.
   - Lemma 2 (lines 614–639): `lemma_hamiltonian_path`.

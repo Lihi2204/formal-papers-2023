@@ -1,5 +1,7 @@
 # Real-Time Tube-Based Non-Gaussian Risk Bounded Motion Planning (`arXiv:2303.01631v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source of Weiqiao Han, Ashkan Jasour, and Brian Williams, *Real-Time Tube-Based Non-Gaussian Risk Bounded Motion Planning for Stochastic Nonlinear Systems in Uncertain Environments via Motion Primitives*, `arXiv:2303.01631v2` (`https://arxiv.org/abs/2303.01631`).

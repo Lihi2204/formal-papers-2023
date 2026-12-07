@@ -1,5 +1,7 @@
 # Permutations that Separate Close Elements, and Rectangle Packings in the Torus
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Simon R. Blackburn** and **Tuvi Etzion**,
 *"Permutations that Separate Close Elements, and Rectangle Packings in the Torus"*,
 [`arXiv:2306.03685`](https://arxiv.org/abs/2306.03685)
@@ -13,7 +15,7 @@ All definitions, lemmas, propositions, theorems, corollaries, concrete examples,
 - **Title**: *Permutations that Separate Close Elements, and Rectangle Packings in the Torus*
 - **Author(s)**: Simon R. Blackburn, Tuvi Etzion
 - **Copyright**: Copyright © 2024 Simon R. Blackburn, Tuvi Etzion (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.03685 (`arXiv:2306.03685`)
+- **Source**: https://arxiv.org/abs/2306.03685 (`arXiv:2306.03685v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

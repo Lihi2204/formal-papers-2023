@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the pointwise dual-to-primal (DtP) stationarity condition
 hardening-gradient repair, unit-ball counterexample to the omitted hardening derivative, and
 zero-jet uniqueness for Section 4 of Amit Acharya, *A Hidden Convexity in Continuum Mechanics,
 with application to classical, continuous-time, rate-(in)dependent plasticity*
-(`arXiv:2310.03201v1`), under standard Lean axioms.
+(`arXiv:2310.03201v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ with application to classical, continuous-time, rate-(in)dependent plasticity*
 
 ## Source notes
 
-In `arXiv:2310.03201v1`, line 346 omits $-\Gamma^\kappa (\partial h_{\kappa\beta}/
+In `arXiv:2310.03201v3`, line 346 omits $-\Gamma^\kappa (\partial h_{\kappa\beta}/
 \partial g^\alpha) r^\beta$ in $\partial \mathcal{L}_H / \partial g^\alpha = 0$ when
 $h_{\kappa\beta}$ depends on $g$. See `Papers/arxiv_2310_03201/README.md` (`## Formalization Notes`)
 and `rateDependent_line346_omitted_hardening_deriv_counterexample`.

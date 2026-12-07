@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Fabio V. Difonzo, "Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v1),
+Generalized Barycentric Coordinates and Their Geometric Properties", arXiv:2306.00710 (v2),
 https://arxiv.org/abs/2306.00710. Original paper copyright (c) 2023 Fabio V. Difonzo, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 # Simplicial Smoothness and Planar Polytope Examples
 
 Formalizes Section 3 (lines 254–295 and 310–311) of Fabio V. Difonzo, *Set-Valued Analysis of
-Generalized Barycentric Coordinates and Their Geometric Properties* (`arXiv:2306.00710v1`): global
+Generalized Barycentric Coordinates and Their Geometric Properties* (`arXiv:2306.00710v2`): global
 affinity, $C^\infty$ smoothness, and shared-face agreement of
 `Papers.arxiv_2306_00710.simplicialCoords`;
 codimension-one nullspace interval bounds $[a, b]$ and planar quadrilaterals
@@ -61,7 +61,7 @@ triangular blending.
 
 ## Source correspondence
 
-Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v1`,
+Source: `setValuedAnalysisBC_3.tex` (`arXiv:2306.00710v2`,
 Section 3, lines 254–295 and 310–311).
 
 - `\label{ex:quadR2}` (lines 254–271): `Papers.arxiv_2306_00710.posNullIdx`,
@@ -91,13 +91,13 @@ Section 3, lines 254–295 and 310–311).
 
 ## Formalization Notes
 
-- **Example 3.5 (`\label{ex:quadR2}`, lines 259–270, `arXiv:2306.00710v1`)**: Holds unconditionally
+- **Example 3.5 (`\label{ex:quadR2}`, lines 259–270, `arXiv:2306.00710v2`)**: Holds unconditionally
   when $[v_1, v_2]$ is a boundary edge
   (`Papers.arxiv_2306_00710.gbcSet_quad_eq_convexHull_of_edge_subset_frontier`)
   or when $p \notin \mathrm{conv}\{v_1, v_2\}$, whereas if $[v_1, v_2]$ is an interior diagonal
   then $\tau^3(p) = \tau^4(p)$ on the open diagonal while $\dim \Lambda(p) = 1$
   (`Papers.arxiv_2306_00710.gbcSet_diagQuadMatrix_center_ne_convexHull`).
-- **Example 3.6 (`\label{ex:pentaR2}`, lines 280–295, `arXiv:2306.00710v1`)**: Line 280 writes
+- **Example 3.6 (`\label{ex:pentaR2}`, lines 280–295, `arXiv:2306.00710v2`)**: Line 280 writes
   $\mathcal{P}_{124}, \mathcal{P}_{125}$ for $\mathcal{T}_{124}, \mathcal{T}_{125}$, line 294 writes
   $\tau_{234}, \tau_{345}$ for $\tau_{124}, \tau_{125}$, and index-$3$ nonnegativity yields
   $c + \bar{c} \le 1$ (`Papers.arxiv_2306_00710.existsUnique_pentagon_blending_coeffs`); linear

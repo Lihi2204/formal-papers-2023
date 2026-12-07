@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Theorem 3 and its periodic-reduction derivation from
 the $(2N + 1)$-dimensional CAC Lax system in Sections 4.1 and 4.2 of Nakazono
-(`arXiv:2304.03467v1`, `main.tex`, lines 376–408 and 1759–1925):
+(`arXiv:2304.03467v5`, `main.tex`, lines 376–408 and 1759–1925):
 - weights $c_i$ (`evenLaxWeight`) and $2 \times 2$ Lax matrices `evenLaxShiftMat`, `evenLaxLRaw`,
   `evenLaxL`, `evenLaxProdLPrefix`, `evenLaxProdL`, `evenLaxA`, `evenLaxB`;
 - direct algebraic compatibility `theorem_lax_n_even`, `theorem_lax_n_even_solution`, the $N = 1$

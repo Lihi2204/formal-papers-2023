@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claudio Bórquez, Byron Droguett, "Casimir
-   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v1),
+   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v2),
    https://arxiv.org/abs/2312.01997, DOI: https://doi.org/10.1140/epjc/s10052-024-12420-6.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Infinite-Length Asymptotics, Force Density, and Periodic Roughness
 
 Formalization of Section 3.2 (Eqs. 3.6–3.11) of Bórquez and Droguett,
-*Casimir effect of a rough membrane in 2+1 Hořava–Lifshitz theory* (`arXiv:2312.01997v1`):
+*Casimir effect of a rough membrane in 2+1 Hořava–Lifshitz theory* (`arXiv:2312.01997v2`):
 - Infinite-length energy density limit `E_C / L → ℰ_C` (`tendsto_casimirEnergyZeroT_div_length`,
   `tendsto_casimirEnergyZeroT_div_length_even`).
 - Casimir force density `ℱ_C = -∂_a ℰ_C` (`hasDerivAt_casimirEnergyDensity`).
@@ -42,7 +42,7 @@ Formalization of Section 3.2 (Eqs. 3.6–3.11) of Bórquez and Droguett,
 All results are proved under standard Lean axioms.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2312.01997v1`), Section 3.2,
+- `main.tex` (`arXiv:2312.01997v2`), Section 3.2,
   Eqs. (3.6)–(3.11).
 -/
 

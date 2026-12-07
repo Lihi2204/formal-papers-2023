@@ -17,11 +17,10 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Case 2 Overlap-Clique Matching and Maximal Core
-  (`arXiv:2303.18003`, `\label{clm:case2_3p+3}`–`\label{clm:case2_klcomplete}`)
+  (`arXiv:2303.18003`, Claims 17–20)
 
 Formalization under standard Lean axioms of Claims 17–20 and the conclusion of Case 2 of
-Theorem 8 (`\label{clm:case2_3p+3}`–`\label{clm:case2_klcomplete}`,
-`chromaticNumber_eq_cliqueNum_case2`)
+Theorem 8 (`chromaticNumber_eq_cliqueNum_case2`)
 from Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph Families*
 (`arXiv:2303.18003v2`, `main.tex` lines 542–596).
 
@@ -33,24 +32,24 @@ from Yiao Ju and Shenwei Huang, *Near Optimal Colourability on Hereditary Graph 
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- `\label{clm:case2_3p+3}` (lines 542–567): `clm_case2_3p_add_3`.
-- `\label{clm:case2_4p+2}` (lines 569–574): `clm_case2_4p_add_2`.
-- `\label{clm:case2_1diff}` (lines 578–585): `clm_case2_1diff`.
-- `\label{clm:case2_klcomplete}` (lines 587–593): `clm_case2_klcomplete`.
-- `\label{thm:c5}` Case 2 completion (lines 595–596): `chromaticNumber_eq_cliqueNum_case2`.
+- Claim 17 (lines 542–567): `clm_case2_3p_add_3`.
+- Claim 18 (lines 569–574): `clm_case2_4p_add_2`.
+- Claim 19 (lines 578–585): `clm_case2_1diff`.
+- Claim 20 (lines 587–593): `clm_case2_klcomplete`.
+- Theorem 8, Case 2 completion (lines 595–596): `chromaticNumber_eq_cliqueNum_case2`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
 open SimpleGraph
 
-/-! ### 3. Overlap-Clique Matching (`\label{clm:case2_3p+3}`, `\label{clm:case2_4p+2}`) -/
+/-! ### 3. Overlap-Clique Matching (Claims 17–18) -/
 
 section OverlapCliques
 
@@ -360,7 +359,7 @@ private lemma clm_case2_3p_add_3_one [DecidableRel G.Adj] [Finite V] {n : ℕ}
         hL₁ (Finset.mem_of_mem_erase hu₂) hwL₁ (fun h ↦ hna23 (h.symm ▸ h3w).symm),
         hL₁ hs₁ hwL₁ (fun h ↦ (Finset.mem_filter.mp hu₃M).2 (h.symm ▸ h3w).symm)]
 
-/-- **Claim 17 (`\label{clm:case2_3p+3}`)**: Suppose `L₁, L₂` are disjoint cliques in `G` with
+/-- **Claim 17**: Suppose `L₁, L₂` are disjoint cliques in `G` with
 `|L₁| = |L₂| = ω(L₁ ∪ L₂) ≥ 3n + 3`. Then every vertex in `L₁` (`L₂`) has exactly one
 non-neighbor in `L₂` (`L₁`). -/
 theorem clm_case2_3p_add_3 [DecidableRel G.Adj] [Finite V] {n : ℕ}
@@ -582,7 +581,7 @@ private lemma clm_case2_4p_add_2_one [DecidableEq V] [DecidableRel G.Adj] [Finit
       (fun x hx y hy hxy ↦ hL₂ (Finset.mem_sdiff.mp hx).1 (Finset.mem_sdiff.mp hy).1 hxy)
       hcard'_eq homega' hcard'_ge).1
 
-/-- **Claim 18 (`\label{clm:case2_4p+2}`)**: Suppose `L₁, L₂` are cliques in `G` with
+/-- **Claim 18**: Suppose `L₁, L₂` are cliques in `G` with
 `|L₁| = |L₂| = ω(L₁ ∪ L₂) ≥ 4n + 2`. Then every vertex in `L₁ \ L₂` (`L₂ \ L₁`) has
 exactly one non-neighbor in `L₂ \ L₁` (`L₁ \ L₂`). -/
 theorem clm_case2_4p_add_2 [DecidableEq V] [DecidableRel G.Adj] [Finite V] {n : ℕ}
@@ -608,7 +607,7 @@ section CaseTwoCompletion
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- Initial complete core `X₀ = {u ∈ B₀ | u is complete to H \ B₀}` in Case 2. -/
-def case2X0 (q : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def case2X0 (q : cycleGraph 5 ↪g G) : Set V :=
   {u ∈ partB q 0 | ∀ w ∈ case2H q \ partB q 0, G.Adj u w}
 
 lemma case2X0_def (q : cycleGraph 5 ↪g G) :
@@ -820,7 +819,7 @@ theorem case2_card_nonadj_in_X_clique_le_one [DecidableRel G.Adj] [Finite V] {n 
       exact hindep ⟨hX_sub (hL₁_sub haL₁), hnaa⟩ ⟨hX_sub (hL₁_sub hbL₁), hnab⟩ hab
         (hL₁.isClique haL₁ hbL₁ hab)
 
-/-- **Claim 19 (`\label{clm:case2_1diff}`)**: Let `L₁ ⊆ X` be a clique on `ω(X)` vertices and
+/-- **Claim 19**: Let `L₁ ⊆ X` be a clique on `ω(X)` vertices and
 `u ∈ Y ∩ B₀`. Then there is a clique `L₂ ⊆ N_X(u)` on `ω(X)` vertices with
 `|L₁ ∩ L₂| ≥ ω(X) - 1`. -/
 theorem clm_case2_1diff [DecidableEq V] [Finite V] {n : ℕ}
@@ -937,7 +936,7 @@ theorem clm_case2_1diff [DecidableEq V] [Finite V] {n : ℕ}
           = (L₁.erase a₁).card := by rw [Finset.card_erase_of_mem ha₁L₁, hL₁.card_eq]
         _ ≤ (L₁ ∩ L₂).card := Finset.card_le_card hsub
 
-/-- **Claim 20 (`\label{clm:case2_klcomplete}`)**: Let `L ⊆ Y` (`Y = H \ X`) be a clique. Then
+/-- **Claim 20**: Let `L ⊆ Y` (`Y = H \ X`) be a clique. Then
 there is a clique `K ⊆ X` on `ω(X)` vertices which is complete to `L`. -/
 theorem clm_case2_klcomplete [Finite V] {n : ℕ}
     (h2k2 : G.IsInducedSubgraphFree twoK2Graph)
@@ -1079,7 +1078,7 @@ theorem clm_case2_klcomplete [Finite V] {n : ℕ}
             exacts [hL₂.isClique hr₂L₂ hwL₂ hwr₂, (hL₂_sub hwL₂).2,
               (hL₁_comp w hwL₁ u₂ hu₂_rem).symm, hL₁.isClique hr₁'L₁ hwL₁ hwr₁]
 
-/-- **Case 2 of Theorem 8 (`\label{thm:c5}`)**: If `G` is finite and `(2K₂, P₄ ∨ Kₙ)`-free
+/-- **Case 2 of Theorem 8**: If `G` is finite and `(2K₂, P₄ ∨ Kₙ)`-free
 (`n ≥ 2`) with no comparable vertices and no antihole on `6` or more vertices, and
 `ω(B₀) ≥ n + 1` while `ω(B₁), ω(B₄) ≤ n` around an induced `5`-cycle `q`, then
 `χ(G) = ω(G)` whenever `ω(G) ≥ max g_{n-1} (4n + 2) + 10n`. -/

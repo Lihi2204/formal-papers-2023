@@ -327,16 +327,16 @@ private theorem comp_bounded_lipschitz_fderiv
     rw [hsplit]
     exact (norm_add_le _ _).trans (by linarith)
 
-private theorem cnnHiddenLayers_regularity {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
-    (hidden : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))) :
+private theorem cnnHiddenLayers_regularity {d₁ d₂ : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (hidden : CnnHidden d₁ d₂) :
     ∃ M L : ℝ, 0 ≤ M ∧ 0 ≤ L ∧
       Differentiable ℝ (cnnHiddenLayers δ hidden) ∧
       (∀ x, ‖fderiv ℝ (cnnHiddenLayers δ hidden) x‖ ≤ M) ∧
       (∀ x y, ‖fderiv ℝ (cnnHiddenLayers δ hidden) x - fderiv ℝ (cnnHiddenLayers δ hidden) y‖ ≤
         L * ‖x - y‖) := by
   induction hidden with
-  | nil =>
-    have h : cnnHiddenLayers (d := d) δ [] = id := funext (cnnHiddenLayers_nil (d := d) δ)
+  | @nil d =>
+    have h : cnnHiddenLayers δ (.nil (d := d)) = id := funext (cnnHiddenLayers_nil δ)
     rw [h]
     exact ⟨1, 0, zero_le_one, le_rfl, differentiable_id,
       fun _ ↦ by rw [fderiv_id]; exact ContinuousLinearMap.norm_id_le,
@@ -351,18 +351,19 @@ private theorem cnnHiddenLayers_regularity {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
       (norm_fderiv_smoothReluVec_le hδ) (norm_fderiv_smoothReluVec_sub_le hδ)
     have hcomp := comp_bounded_lipschitz_fderiv (by positivity) hM hL
       hstep.1 hstep.2.1 hstep.2.2 hdiff hbd hlip
-    rw [show cnnHiddenLayers δ (W :: layers) = cnnHiddenLayers δ layers ∘ (smoothReluVec δ ∘ W) from
+    rw [show cnnHiddenLayers δ (.cons W layers) =
+        cnnHiddenLayers δ layers ∘ (smoothReluVec δ ∘ W) from
       funext (cnnHiddenLayers_cons δ W layers)]
     exact ⟨_, _, by positivity, by positivity, hcomp⟩
 
-/-- Every bias-free vanilla CNN `vanillaCnn δ W_in hidden W_out` with smoothed ReLU (`δ > 0`)
-is everywhere Fréchet differentiable with uniformly bounded and globally Lipschitz Fréchet
-derivative (verifying assumptions `(a2)` and `(a3)` of Chapter 4). -/
+/-- Every bias-free vanilla CNN `vanillaCnn δ W_in hidden W_out` with arbitrary per-layer hidden
+widths and smoothed ReLU (`δ > 0`) is everywhere Fréchet differentiable with uniformly bounded and
+globally Lipschitz Fréchet derivative (verifying assumptions `(a2)` and `(a3)` of Chapter 4). -/
 theorem vanillaCnn_regularity {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
-    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hidden : List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (W_out : EuclideanSpace ℝ (Fin d) →L[ℝ] F) :
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {d_in d_out : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (W_in : E →L[ℝ] EuclideanSpace ℝ (Fin d_in))
+    (hidden : CnnHidden d_in d_out)
+    (W_out : EuclideanSpace ℝ (Fin d_out) →L[ℝ] F) :
     ∃ M L : ℝ, 0 < M ∧ 0 ≤ L ∧
       Differentiable ℝ (vanillaCnn δ W_in hidden W_out) ∧
       (∀ x, ‖fderiv ℝ (vanillaCnn δ W_in hidden W_out) x‖ ≤ M) ∧
@@ -1123,8 +1124,8 @@ variable {ι E F : Type*} [Fintype ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- **Smoothing-to-Clarke distance convergence** (shared by Chapter 4 Theorem 4.1 and Chapter 5
-Theorem 5.1): if `u_p → xhat` and `ε_p → 0⁺`, then
+/-- **Smoothing-to-Clarke distance convergence** (shared by Chapter 4 Theorem 2 and Chapter 5
+Theorem 3): if `u_p → xhat` and `ε_p → 0⁺`, then
 `infDist (∇ φ_{ε_p}(u_p)) (∂ φ(xhat)) → 0`. -/
 theorem tendsto_infDist_clarkeGradSubdiff_loaObjective
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F} {κ : ℝ} {xhat : E}
@@ -1249,8 +1250,8 @@ theorem tendsto_infDist_clarkeGradSubdiff_loaObjective
   refine squeeze_zero (fun _ ↦ Metric.infDist_nonneg) (fun p ↦ ?_) hdiff_zero
   simpa [dist_eq_norm] using Metric.infDist_le_dist_of_mem (hξ_mem p)
 
-/-- **Clarke stationarity limit theorem** (shared by Chapter 4 Theorem 4.1 and Chapter 5
-Theorem 5.1): if `u_p → xhat`, `ε_p → 0⁺`, and `∇ φ_{ε_p}(u_p) → 0`, then
+/-- **Clarke stationarity limit theorem** (shared by Chapter 4 Theorem 2 and Chapter 5
+Theorem 3): if `u_p → xhat`, `ε_p → 0⁺`, and `∇ φ_{ε_p}(u_p) → 0`, then
 `0 ∈ ∂ φ(xhat)`. -/
 theorem zero_mem_clarkeGradSubdiff_of_tendsto_loaSmoothedGrad
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F} {κ : ℝ} {xhat : E}

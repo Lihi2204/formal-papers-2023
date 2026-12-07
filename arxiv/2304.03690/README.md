@@ -1,5 +1,7 @@
 # Unified $hp$-HDG Frameworks for Friedrichs' PDE Systems (`arXiv:2304.03690v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jau-Uei Chen, Shinhoo Kang, Tan Bui-Thanh, and John N. Shadid, *"Unified
 $hp$-HDG Frameworks for Friedrichs' PDE systems"* (`arXiv:2304.03690v1`, 2023-04-07; published in
 *Computers & Mathematics with Applications*, 154 (2024), pp. 236–266).

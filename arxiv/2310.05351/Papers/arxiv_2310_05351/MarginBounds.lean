@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing
    Qu, Dustin Mixon, Chong You, Zhihui Zhu, "Generalized Neural Collapse for a Large Number of
-   Classes", arXiv:2310.05351 (v1), https://arxiv.org/abs/2310.05351v1. Original paper copyright
+   Classes", arXiv:2310.05351 (v3), https://arxiv.org/abs/2310.05351v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,12 +36,12 @@ import TauCeti.Probability.Distributions.Beta.Square
 import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
 /-!
-# Margin Equivalency and Asymptotic Margin Bounds (`arXiv:2310.05351v1`, Section 3.3 & Appendix C.8)
+# Margin Equivalency and Asymptotic Margin Bounds (`arXiv:2310.05351v3`, Section 3.3 & Appendix C.8)
 
 Formalization of the mutual comparison between one-vs-rest and one-vs-one spherical margins,
 Gautschi's inequality for Gamma function ratios, circular (`d = 2`) and general-dimension packing
 and covering bounds on the unit sphere `S^{d-1}`, and the resulting upper and lower bounds for
-optimal Softmax Codes (`arXiv:2310.05351v1`, Section 3.3 and Appendix C.8):
+optimal Softmax Codes (`arXiv:2310.05351v3`, Section 3.3 and Appendix C.8):
 
 1. **One-vs-rest vs. one-vs-one margin equivalency**: for every `W : OB d K` (`2 ≤ K`),
    `rhoOneVsOne W ^ 2 / 2 ≤ rhoOneVsRest W ≤ rhoOneVsOne W`.

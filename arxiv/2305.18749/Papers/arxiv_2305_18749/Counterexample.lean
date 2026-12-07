@@ -14,7 +14,7 @@ public import Papers.arxiv_2305_18749.EpigraphCalculus
 /-!
 # Section 3 Counterexample (Example 1) for the Reverse Farkas Lemma (arXiv:2305.18749v1)
 
-Formalization of `Example \ref{Example1}` (Section 3) and `Remark \ref{rem2}` (Section 4) from
+Formalization of Example 3.1 (Section 3) and Remark 4.4 (Section 4) from
 N. Dinh, M. A. Goberna, and M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`). The
 example constructs a Farkas–Minkowski system `\sigma = \{f_1(u, v) \le 0;\; (u, v) \in
 \mathbb{R}^2\}` and an objective `f \in \Gamma(\mathbb{R}^2)` with disjoint effective domain
@@ -47,28 +47,27 @@ w^\ast\text{-}\mathrm{cl}\,(\mathrm{epi}\, f^\star + K)` for every `\alpha \in \
   `Papers.arxiv_2305_18749.example1_support_values_at_110`,
   `Papers.arxiv_2305_18749.example1_eq2nw`,
   `Papers.arxiv_2305_18749.example1_not_mem_closure_epigraph_add_charCone`: verification of
-  Eq. at `(1, 1, 0)` and failure of Eq. for all
+  Eq. (3.2) at `(1, 1, 0)` and failure of Eq. (3.1) for all
   `\alpha \in \mathbb{R}` despite `A \neq \emptyset` and closed `K`.
 * `Papers.arxiv_2305_18749.example1_recession_witness`,
   `Papers.arxiv_2305_18749.example1_remark2`: recession direction `d = (1, 1) \in A^\infty` with
-  `f^\infty(1, 1) = -1 < 0` witnessing Remark 2.
+  `f^\infty(1, 1) = -1 < 0` witnessing Remark 4.4.
 
 ## Source correspondence
 
 `main.tex`:
-* Section 3, `Example \ref{Example1}`: `example1F1`, `example1F_`, `example1F`,
+* Section 3, Example 3.1: `example1F1`, `example1F_`, `example1F`,
   `example1F1_isLscConvexProper`, `example1F_isLscConvexProper`, `example1_solutionSet_eq`,
   `example1F1_eq_erealIndicator_solutionSet`,
   `example1_fenchelConjugate_erealIndicator_solutionSet`, `example1_charCone_eq`,
   `example1_isFarkasMinkowski`, `example1_solutionSet_inter_dom_empty`,
   `example1_ineq_forall_alpha`, `example1_fenchelConjugate_F`, `example1_support_values_at_110`,
-  Eq. `example1_eq2nw`, Eq.
-  `example1_not_mem_closure_epigraph_add_charCone`.
-* Section 4, `Remark \ref{rem2}`: `example1_recession_witness`, `example1_remark2`.
+  Eq. (3.2) (`example1_eq2nw`), Eq. (3.1) (`example1_not_mem_closure_epigraph_add_charCone`).
+* Section 4, Remark 4.4: `example1_recession_witness`, `example1_remark2`.
 
 ## Formalization Notes
 
-* In `main.tex` inside `Example \ref{Example1}`, the formula for
+* In `main.tex` inside Example 3.1 (lines 1527–1532), the formula for
   `\delta_A^\star(u', v')` writes the finiteness condition as `u', v' \le 0` instead of
   `u' + v' \le 0`. Since `A = \{(r, r + 1) \mid r \ge 0\}`, `\delta_A^\star(u', v') = v' +
   \sup_{r \ge 0} r(u' + v')` is finite (`= v'`) if and only if `u' + v' \le 0`; the subsequent
@@ -122,9 +121,12 @@ theorem example1F1_ne_bot (p : ℝ × ℝ) : example1F1 p ≠ ⊥ := by
 of Example 1. -/
 def example1F_ : Unit → (ℝ × ℝ) → EReal := fun _ ↦ example1F1
 
-/-- Defining formula for `example1F_`. -/
+/-- Evaluation formula for `example1F_`. -/
 @[simp, grind =]
 theorem example1F_eq (i : Unit) : example1F_ i = example1F1 := (rfl)
+
+/-- Defining formula for `example1F_`. -/
+theorem example1F_eq_const : example1F_ = fun _ ↦ example1F1 := funext example1F_eq
 
 /-- The objective functional `f` of Example 1 on `\mathbb{R} \times \mathbb{R}`: equal to `-u` on
 `\{(u, v) \in \mathbb{R}_+^2 \mid v = u\}` and `\top` elsewhere. -/
@@ -374,7 +376,7 @@ theorem example1_conj_erealIndicator_domain_false :
   rw [hval, ite_eq_right hnot] at hspec
   exact EReal.coe_ne_top 1 hspec
 
-/-! ### Characteristic cone, Farkas–Minkowski property, and failure of Eq. (`eq1nw`) -/
+/-! ### Characteristic cone, Farkas–Minkowski property, and failure of Eq. (3.1) -/
 
 /-- Exact description of the characteristic cone `K` in Example 1:
 `K = \{(\varphi, r) \mid \varphi(1, 1) \le 0 \land \varphi(0, 1) \le r\}`. -/
@@ -464,7 +466,7 @@ theorem example1_solutionSet_inter_dom_empty :
   · linarith [hxA.2, hmem.2.2]
   · exact hxf (example1F_of_notMem hmem)
 
-/-- Every `\alpha \in \mathbb{R}` satisfies Eq. (`3.1`): `\alpha \le f(x)` for all `x \in A` and
+/-- Every `\alpha \in \mathbb{R}` satisfies Eq. (2.10): `\alpha \le f(x)` for all `x \in A` and
 `(0, -\alpha) \in \mathrm{epi}\,(f + \delta_A)^\star`. -/
 theorem example1_ineq_forall_alpha :
     ∀ α : ℝ,
@@ -586,7 +588,7 @@ theorem example1_support_values_at_110 :
       simpa [erealIndicator_of_mem (zero_mem_charCone univ example1F_), LinearMap.flip_apply,
         prodPairing_apply, weakDualPairing_flip_apply] using hsub
 
-/-- Eq. (`eq2nw`) in Example 1 at `(1, 1, 0)`: for every `\alpha \in \mathbb{R}`,
+/-- Eq. (3.2) in Example 3.1 at `(1, 1, 0)`: for every `\alpha \in \mathbb{R}`,
 `\delta_{\mathrm{epi}\, f^\star + K}^\star(1, 1, 0) = -1 < 0 = -\alpha \cdot 0`. -/
 theorem example1_eq2nw (α : ℝ) :
     fenchelConjugate (prodPairing (weakDualPairing ℝ (ℝ × ℝ)).flip).flip
@@ -600,7 +602,7 @@ theorem example1_eq2nw (α : ℝ) :
     example1_support_values_at_110.2, add_zero, mul_zero, EReal.coe_zero]
   exact EReal.coe_lt_coe_iff.2 (by norm_num)
 
-/-- Eq. (`eq1nw`) in Example 1: for every `\alpha \in \mathbb{R}`,
+/-- Eq. (3.1) in Example 3.1: for every `\alpha \in \mathbb{R}`,
 `(0, -\alpha) \notin w^\ast\text{-}\mathrm{cl}\,(\mathrm{epi}\, f^\star + K)`. -/
 theorem example1_not_mem_closure_epigraph_add_charCone :
     ∀ α : ℝ,
@@ -632,7 +634,7 @@ theorem example1_not_mem_closure_epigraph_add_charCone :
 
 /-! ### Recession-cone witness for Remark 2 -/
 
-/-- Witness supporting `Remark \ref{rem2}`: `d = (1, 1)` belongs to the recession cone `A^\infty`
+/-- Witness supporting Remark 4.4: `d = (1, 1)` belongs to the recession cone `A^\infty`
 and satisfies `f^\infty(1, 1) = -1`. -/
 theorem example1_recession_witness :
     ((1 : ℝ), (1 : ℝ)) ∈ (Set.recessionCone ℝ (solutionSet univ example1F_) : Set (ℝ × ℝ)) ∧
@@ -667,7 +669,7 @@ theorem example1_recession_witness :
     rw [example1F_of_mem (p := ((0 : ℝ), (0 : ℝ))) ⟨le_rfl, le_rfl, rfl⟩] at hstep
     simpa [example1F_of_mem (p := ((1 : ℝ), (1 : ℝ))) ⟨zero_le_one, zero_le_one, rfl⟩] using hstep
 
-/-- Verification of `Remark \ref{rem2}`: condition `(v)` of Theorem 3 holds in Example 1 with
+/-- Verification of Remark 4.4: condition `(v)` of Theorem 4.10 holds in Example 3.1 with
 `x^\ast = 0` and `d = (1, 1)`. -/
 theorem example1_remark2 :
     ((1 : ℝ), (1 : ℝ)) ∈ (Set.recessionCone ℝ (solutionSet univ example1F_) : Set (ℝ × ℝ)) ∧

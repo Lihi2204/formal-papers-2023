@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Dobson, "Models, metrics, and their
-   formulas for typical electric power system resilience events", arXiv:2303.07930 (v1),
+   formulas for typical electric power system resilience events", arXiv:2303.07930 (v2),
    https://arxiv.org/abs/2303.07930, DOI: https://doi.org/10.1109/TPWRS.2023.3300125. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Topology.Compactness.Compact
 # General Area and Nadir Metrics for Resilience Processes
 
 Formalizes Section II (`\label{general}`) and the proportional scaling results of Section VI of
-Dobson (`arXiv:2303.07930v1`): area formulas via difference of cumulative curves, commutation of
+Dobson (`arXiv:2303.07930v2`): area formulas via difference of cumulative curves, commutation of
 area and stochastic expectation, the first-moment identity
 $\overline{A} = n_c(\overline{r} - \overline{o})$, nadir localization on $[o_b, r_a]$ when
 $r_a \ge o_b$ and on $[r_a, o_b]$ when $r_a < o_b$, and proportional area scaling.
@@ -42,7 +42,7 @@ $r_a \ge o_b$ and on $[r_a, o_b]$ when $r_a < o_b$, and proportional area scalin
 
 ## Source correspondence
 
-* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v1`), Section II,
+* `relatemetricsARXIV2.tex` (`arXiv:2303.07930v2`), Section II,
   Equations `(A)`, `(112)`, `(generalarea)`, `(126)`, and Section VI, lines 363–365.
 -/
 

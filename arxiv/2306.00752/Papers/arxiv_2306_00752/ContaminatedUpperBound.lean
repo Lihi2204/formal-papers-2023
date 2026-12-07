@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Karim Lounici, Grégoire Pacreau, "Robust covariance estimation with missing values and cell-wise
-contamination", arXiv:2306.00752 (v1), https://arxiv.org/abs/2306.00752. Original paper copyright
+contamination", arXiv:2306.00752 (v3), https://arxiv.org/abs/2306.00752. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Integration
 Completes the upper-bound concentration theory for the debiased covariance estimator
 `\widehat{\Sigma}` (`mcarCovEst δ`) under the cell-wise contamination model
 `\eqref{eqn:contaminated}` from Section 3.3 and Appendix F.3 of Lounici and Pacreau
-(`arXiv:2306.00752v1`) under standard Lean axioms:
+(`arXiv:2306.00752v3`) under standard Lean axioms:
 
 1. **Repaired isotropic noise sample-covariance concentration
    (`\eqref{eq:proof_contaminated_proof3}`, `main.tex:964-974`)**:

@@ -1,5 +1,7 @@
 # Expansivity and Periodicity in Algebraic Subshifts (`arXiv:2301.06868v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Jarkko Kari's paper *"Expansivity and periodicity in algebraic subshifts"* (`arXiv:2301.06868v1`, compiled source `DLT_arXiv.tex`). Every compiled mathematical definition, construction, lemma, theorem, corollary, example, and remark in the paper is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with two local statement discrepancies at `DLT_arXiv.tex:434` and `DLT_arXiv.tex:830` formally refuted, sharpened, and documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes

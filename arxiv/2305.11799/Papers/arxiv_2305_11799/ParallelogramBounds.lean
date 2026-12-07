@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Defines the cosinoidal and affine eigenvalue bound quantities `λ±(P)` and `η±(P)` from Theorem 3.1
 of Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann eigenvalues of
-parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), together with their basic
+parallelograms and domains of constant width"* (`arXiv:2305.11799v4`), together with their basic
 positivity, ordering, mean, and rectangular specialization identities, under standard Lean axioms.
 
 ## Main declarations
@@ -32,7 +32,7 @@ positivity, ordering, mean, and rectangular specialization identities, under sta
 ## Source correspondence
 
 Corresponds to the bound definitions in Theorem 3.1 (`\label{thm:parallel}`,
-`main.tex:443-451`) of `main.tex` (`arXiv:2305.11799v1`).
+`main.tex:443-451`) of `main.tex` (`arXiv:2305.11799v4`).
 -/
 
 public section

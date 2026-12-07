@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claudio Bórquez, Byron Droguett, "Casimir
-   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v1),
+   effect of a rough membrane in 2+1 Horava-Lifshitz theory", arXiv:2312.01997 (v2),
    https://arxiv.org/abs/2312.01997, DOI: https://doi.org/10.1140/epjc/s10052-024-12420-6.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 Shared mathematical definitions and basic API lemmas for the formalization of
 Bórquez and Droguett, *Casimir effect of a rough membrane in 2+1 Horava-Lifshitz theory*
-(`arXiv:2312.01997v1`, *Eur. Phys. J. C* 84, 62 (2024)).
+(`arXiv:2312.01997v2`, *Eur. Phys. J. C* 84, 62 (2024)).
 
 ## Main declarations
 - Coordinate flattening `flattenMap`, `flattenInv`, pullback metric `roughMetricMatrix`,
@@ -42,7 +42,7 @@ Bórquez and Droguett, *Casimir effect of a rough membrane in 2+1 Horava-Lifshit
   derivative `zetaODerivZero`, and thermal Casimir energy `casimirEnergyThermal`.
 
 ## Source correspondence
-- `main.tex` (`arXiv:2312.01997v1`), Sections 2–4.
+- `main.tex` (`arXiv:2312.01997v2`), Sections 2–4.
 
 ## Formalization notes
 - `main.tex:334` states that periodicity of `h` implies the `cos(2mπ u)` Fourier integral in

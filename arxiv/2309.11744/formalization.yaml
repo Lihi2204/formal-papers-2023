@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2309.11744"
     source_category: "arxiv"
     arxiv: "2309.11744"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1137/23m1603649"
     venue: "SIAM Journal on Control and Optimization"
 

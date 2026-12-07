@@ -1,5 +1,7 @@
 # Formalization of *Tetrationally Compact Entanglement Purification* (`arXiv:2311.10971`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Craig Gidney, *Tetrationally Compact Entanglement Purification*
 (`arXiv:2311.10971`), built on canonical `Mathlib` and `CslibFrontier` carriers under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
@@ -10,7 +12,7 @@ comparison with single-stage `[[4,1,2]]` Shor distillation, streaming-boosting l
 discard-sum bound (`< 1%`), and `O(log*(1/ε))` noiseless-storage bound
 (`4 * Nat.logStar ⌈1 / ε⌉₊ + 9` qubits) is formally proved. The paper's claimed `Õ(log(1/ε))` time
 complexity for the alternating Bias-Boosting + Bias-Busting construction is **formally refuted**
-under standard Lean axioms (see [Refuted Key Results](#refuted-key-results)) and complemented by a
+under standard Lean axioms (see [Formalization Notes](#formalization-notes)) and complemented by a
 proved sharp `Õ((log(1/ε))²)` expected-channel-uses upper bound.
 
 ## Source & Attribution
@@ -39,32 +41,6 @@ partialTraceRight}` (`CslibFrontier.Foundations.Quantum.{Pauli, Bell, DensityMat
 | `BiasStages.lean` | §§2.5–2.6 (`main.tex:408-593`) | Bias Boosting Stage (Eqs. 11–15, first-step maximum discard `main.tex:493`) and Bias Busting Stage (Eqs. 16–19, threshold `a < 1/8000` `main.tex:591`), proved directly on exact un-decayed iterates. |
 | `FullConstruction.lean` | Abstract, §1, §2.7 (`main.tex:114-155, 594-649`) | `Ω(log(1/ε))` channel-uses lower bound (`main.tex:143-145`), 6-stage bootstrap (`< 0.1%`), 10-stage / 11-qubit benchmark (`< 10^(-10^28) < 10^(-10^27)`, Fig. 4), one- and two-alternation tetration bounds (`main.tex:603-604`), uniform post-prefix discard sum `< 1/100` (`main.tex:610-611`), and `O(log*(1/ε))` space complexity (`4 * Nat.logStar ⌈1 / ε⌉₊ + 9` qubits). |
 | `TimeComplexity.lean` | Abstract, §1, §2.7, §3 (`main.tex:116, 150, 613-615, 655`) | Quadratic lower bound & refutations of `Õ(log(1/ε))` time complexity for alternating Bias-Boosting + Bias-Busting protocols (generally and unconditionally on the paper's schedule), plus the sharp true `Õ((log(1/ε))²)` expected-channel-uses upper bound paired with `O(log*(1/ε))` storage. |
-
-## Refuted Key Results
-
-- **Section 2.7 Time-Complexity Claim** (unnumbered prose claim in `\subsection{Full Construction}`, referenced by section as Theorem 2.7 (main.tex:613) since `arXiv:2311.10971` states its main results in prose rather than numbered theorem environments; also Abstract `main.tex:116`, Introduction `main.tex:150`, Conclusion `main.tex:655`) — Quasilinear time complexity `Õ(log(1/ε))` / `Θ̃(log(1/ε))` for alternating Bias Boosting and Bias Busting — **refuted** by `Papers.arxiv_2311_10971.alternating_boost_bust_quadratic_lower_bound`, `Papers.arxiv_2311_10971.refutation_quasilinear_time_alternating_boost_bust`, and `Papers.arxiv_2311_10971.refutation_paper_schedule_quasilinear_time` (with joint non-vacuity witness `Papers.arxiv_2311_10971.validAltRounds_nonvacuity_witness`).
-
-  **Why it fails:** the paper estimates total channel uses by multiplying per-stage cost factors
-  `log_{1/ε_in}(1/ε_out)` and assuming they telescope linearly across stages. In fact, a
-  Bias-Boosting stage with `m₁` boosts consumes `m₁ + 1` copies to suppress `X, Z` errors by
-  exponent `m₁ + 1` while increasing `Y` error to `O((m₁ + 1) a)`; the subsequent Bias-Busting
-  stage then consumes `2 m₂ + 1 = Θ(m₁)` copies to bring `Y` error down to match `X, Z`, so
-  each round multiplies raw channel uses by `(m₁ + 1)(2 m₂ + 1)` while multiplying
-  `log(1 / zRatio)` by at most `m₁ + 1` and `log(1 / yRatio)` by at most `2 m₂ + 1`.
-  Consequently, `(log(1/ε))²` is bounded by a constant times the discard-free channel uses (for
-  example, in Figure 4, Stages 9–10 consume `≈ 2 × 10^54 ≈ (log₁₀(1/ε))²` Stage-8 pairs to reach
-  `log₁₀(1/ε) ≈ 10^28`).
-
-  **Sharp replacement upper bound:** `Papers.arxiv_2311_10971.time_upper_bound_quadratic_polylog`
-  proves that the same construction (with a truncated final alternating round) achieves both
-  `storageQubits ≤ 4 * Nat.logStar ⌈1 / ε⌉₊ + 9` (`O(log*(1/ε))`) and
-  `expectedChannelUses ≤ C * (max 2 (log(1/ε)))² * (max 2 (log(max 2 (log(1/ε)))))²`
-  (`Õ((log(1/ε))²)`) for every `ε > 0`.
-
-  **Downstream results not formalized (depend on refuted Section 2.7 time-complexity claim):**
-  Zero downstream results are omitted — every other result in the paper (including the
-  `O(log*(1/ε))` space complexity, the 10-stage / 11-qubit benchmark, the uniform discard-sum
-  bound, and Equations 1–19) is independent of the time-complexity estimate and is formally proved.
 
 ## Formalization Notes
 
@@ -100,19 +76,37 @@ partialTraceRight}` (`CslibFrontier.Foundations.Quantum.{Pauli, Bell, DensityMat
      un-decayed iterates using `distill_{X,Y,Z}_ratio_bounds`, requiring no intermediate decay
      substitutions.
 
-3. **Time complexity `Õ(log(1/ε))` (`main.tex:116, 150, 613-615, 655`, `arXiv:2311.10971`)**:
-   As documented in [Refuted Key Results](#refuted-key-results), alternating Bias Boosting and Bias
-   Busting incurs quadratic rather than quasilinear channel uses:
-   `Papers.arxiv_2311_10971.alternating_boost_bust_quadratic_lower_bound` proves
-   `(log(1 / u_out.infidelity))² ≤ idealChannelUses * log(8 / u₀.zRatio) * log(4 / u₀.yRatio)` for
-   all valid alternating protocols (inhabited by the concrete witness
-   `Papers.arxiv_2311_10971.validAltRounds_nonvacuity_witness`), from which
-   `Papers.arxiv_2311_10971.refutation_quasilinear_time_alternating_boost_bust` and
-   `Papers.arxiv_2311_10971.refutation_paper_schedule_quasilinear_time` refute `Õ(log(1/ε))`
-   time complexity both generally and unconditionally on the paper's concrete schedule
-   `eightStagePrefix ++ altStagesSeq r`. Conversely,
-   `Papers.arxiv_2311_10971.time_upper_bound_quadratic_polylog` proves the matching sharp
-   `Õ((log(1/ε))²)` expected-channel-uses upper bound alongside `O(log*(1/ε))` storage.
+3. **Section 2.7 Time-Complexity Claim (`Õ(log(1/ε))` / `Θ̃(log(1/ε))`, `main.tex:116, 150, 613-615, 655`, `arXiv:2311.10971`)**:
+   The unnumbered prose claim in `\subsection{Full Construction}` (referenced by section as
+   Theorem 2.7 at `main.tex:613`, as well as Abstract `main.tex:116`, Introduction `main.tex:150`,
+   and Conclusion `main.tex:655`) asserts quasilinear time complexity `Õ(log(1/ε))` /
+   `Θ̃(log(1/ε))` for alternating Bias Boosting and Bias Busting. This literal claim admits a
+   counterexample and is negated in
+   `Papers.arxiv_2311_10971.alternating_boost_bust_quadratic_lower_bound`,
+   `Papers.arxiv_2311_10971.refutation_quasilinear_time_alternating_boost_bust`, and
+   `Papers.arxiv_2311_10971.refutation_paper_schedule_quasilinear_time` (with joint non-vacuity
+   witness `Papers.arxiv_2311_10971.validAltRounds_nonvacuity_witness`), both generally and
+   unconditionally on the paper's concrete schedule `eightStagePrefix ++ altStagesSeq r`.
+   - **Why it fails**: the paper estimates total channel uses by multiplying per-stage cost
+     factors `log_{1/ε_in}(1/ε_out)` and assuming they telescope linearly across stages. In fact,
+     a Bias-Boosting stage with `m₁` boosts consumes `m₁ + 1` copies to suppress `X, Z` errors by
+     exponent `m₁ + 1` while increasing `Y` error to `O((m₁ + 1) a)`; the subsequent Bias-Busting
+     stage then consumes `2 m₂ + 1 = Θ(m₁)` copies to bring `Y` error down to match `X, Z`, so
+     each round multiplies raw channel uses by `(m₁ + 1)(2 m₂ + 1)` while multiplying
+     `log(1 / zRatio)` by at most `m₁ + 1` and `log(1 / yRatio)` by at most `2 m₂ + 1`.
+     Specifically, `Papers.arxiv_2311_10971.alternating_boost_bust_quadratic_lower_bound` proves
+     `(log(1 / u_out.infidelity))² ≤ idealChannelUses * log(8 / u₀.zRatio) * log(4 / u₀.yRatio)`
+     for all valid alternating protocols (for example, in Figure 4, Stages 9–10 consume
+     `≈ 2 × 10^54 ≈ (log₁₀(1/ε))²` Stage-8 pairs to reach `log₁₀(1/ε) ≈ 10^28`).
+   - **Sharp replacement upper bound**: `Papers.arxiv_2311_10971.time_upper_bound_quadratic_polylog`
+     proves that the same construction (with a truncated final alternating round) achieves both
+     `storageQubits ≤ 4 * Nat.logStar ⌈1 / ε⌉₊ + 9` (`O(log*(1/ε))`) and
+     `expectedChannelUses ≤ C * (max 2 (log(1/ε)))² * (max 2 (log(max 2 (log(1/ε)))))²`
+     (`Õ((log(1/ε))²)`) for every `ε > 0`.
+   - **Downstream results**: zero downstream results are omitted — every other result in the
+     paper (including the `O(log*(1/ε))` space complexity, the 10-stage / 11-qubit benchmark, the
+     uniform discard-sum bound, and Equations 1–19) is independent of the time-complexity estimate
+     and is formally proved.
 
 4. **Minor typographic and numerical observations**:
    - In Equation (12) (`main.tex:436`), the displayed denominator reads `(1 + 3a)(1 + x + y + z)`

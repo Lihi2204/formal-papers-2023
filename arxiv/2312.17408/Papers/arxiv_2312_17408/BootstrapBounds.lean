@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_17408.EnergyAndBootstrap
 Formalization of Subsection 6.2 (`supersonic.tex:622-680`, `\eqref{boot1}`–`\eqref{boot7}`,
 `\eqref{boot:non1}`–`\eqref{boot:non3}`, repaired `\eqref{boot:lx}`, and repaired
 `\eqref{boot:non4}`) of Yannis Angelopoulos, *Supersonic flow past an airfoil*
-(`arXiv:2312.17408v1`, `supersonic.tex`):
+(`arXiv:2312.17408v2`, `supersonic.tex`):
 
 1. **Null-form bracket and volume-form gradient contraction identities**
    (`nullBracket_eq_nullFrame`, `dynInvMetric_grad_contract_eq_nullFrame`, `nullBracket_abs_le`,
@@ -46,7 +46,7 @@ Formalization of Subsection 6.2 (`supersonic.tex:622-680`, `\eqref{boot1}`–`\e
 
 - Subsection 6.2 (`supersonic.tex`, lines 622–680,
   `\eqref{boot1}`–`\eqref{boot7}`, `\eqref{boot:non1}`–`\eqref{boot:non3}`, repaired
-  `\eqref{boot:lx}`, and repaired `\eqref{boot:non4}`, `arXiv:2312.17408v1`):
+  `\eqref{boot:lx}`, and repaired `\eqref{boot:non4}`, `arXiv:2312.17408v2`):
   `nullBracket_eq_nullFrame`, `dynInvMetric_grad_contract_eq_nullFrame`, `nullBracket_abs_le`,
   `nullBracket_bootstrap_bound`, `dynInvMetric_grad_contract_abs_le`, `frameDerivL`,
   `frameDerivLBarCheck`, `acousticInvMetricA`, `acousticInvMetricB`, `omega1True_abs_le`,
@@ -55,12 +55,12 @@ Formalization of Subsection 6.2 (`supersonic.tex:622-680`, `\eqref{boot1}`–`\e
 
 ## Formalization Notes
 
-- In `supersonic.tex` (`arXiv:2312.17408v1`) line 665,
+- In `supersonic.tex` (`arXiv:2312.17408v2`) line 665,
   `\eqref{boot:non4}` fails at $O(\epsilon^2 |L\Psi_i|)$ ($O(\epsilon^3)$) around $K \ne 0$, where
   the true near-infinity scaling is $\Theta(\epsilon^2)$ (repaired in
   `waveNonlinearity2_near_infinity_repaired_bound`; see `ErrataCounterexamples.lean` and
   `README.md`, `## Formalization Notes`).
-- In `supersonic.tex` (`arXiv:2312.17408v1`) line 674,
+- In `supersonic.tex` (`arXiv:2312.17408v2`) line 674,
   `\eqref{boot:lx}` prints $|X^i| \le c_X$, whereas dividing by $2 X^1$ in `\eqref{xytotu}`
   requires a lower bound $|X^1| \ge c_X > 0$ (see `README.md`, `## Formalization Notes`).
 -/

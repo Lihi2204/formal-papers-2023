@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zahra Esmaeilbeig, Arian Eamaz, Kumar Vijay
    Mishra, Mojtaba Soltanalian, "Quantized Phase-Shift Design of Active IRS for Integrated
-   Sensing and Communications", arXiv:2303.05701 (v1), https://arxiv.org/abs/2303.05701, DOI:
+   Sensing and Communications", arXiv:2303.05701 (v2), https://arxiv.org/abs/2303.05701, DOI:
    https://doi.org/10.1109/ICASSPW59220.2023.10193039. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 
 This module formalizes Section 2 ("Signal model") of Esmaeilbeig, Eamaz, Mishra, and Soltanalian,
 *Quantized Phase-Shift Design of Active IRS for Integrated Sensing and Communications*
-(`arXiv:2303.05701v1`).
+(`arXiv:2303.05701v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ This module formalizes Section 2 ("Signal model") of Esmaeilbeig, Eamaz, Mishra,
 
 ## Source correspondence
 
-- `ICASSP_2023.tex` (`arXiv:2303.05701v1`):
+- `ICASSP_2023.tex` (`arXiv:2303.05701v2`):
   - Section 2 (`ICASSP_2023.tex:102-174`), Eq. (1) (`ICASSP_2023.tex:110-113`),
     Eqs. (5)–(6) (`ICASSP_2023.tex:164-170`), and weighted sum
     `SNR_T` (`ICASSP_2023.tex:250`).
@@ -177,7 +177,7 @@ theorem mem_polyphaseSet_iff {ι : Type*} {M : ℕ} {u : ι → ℂ} :
       ∀ l, ∃ ω ∈ quantizedPhaseSet M, u l = Complex.exp (Complex.I * (ω : ℂ)) := by
   rfl
 
-/-- Literal phase set `{1, 2π/M, ..., 2π(M-1)/M}` printed in `arXiv:2303.05701v1` Eq. (1). -/
+/-- Literal phase set `{1, 2π/M, ..., 2π(M-1)/M}` printed in `arXiv:2303.05701v2` Eq. (1). -/
 def quantizedPhaseSetLiteral (M : ℕ) : Set ℝ :=
   { ω | ω = 1 ∨ ∃ k : ℕ, 1 ≤ k ∧ k < M ∧ ω = 2 * Real.pi * (k : ℝ) / (M : ℝ) }
 

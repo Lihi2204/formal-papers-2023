@@ -1,5 +1,7 @@
 # Formalization of *"$L^2$-growth property for wave equations with higher derivative terms"* (`arXiv:2307.13329`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Cauchy problem for the wave equation with a higher derivative term,
 $$u_{tt} - \Delta u - \Delta u_{tt} = 0, \qquad (t, x) \in (0, \infty) \times \mathbb{R}^n,$$
 with initial data $(u_0, u_1) \in H^1(\mathbb{R}^n) \times H^1(\mathbb{R}^n)$, following the paper by Ryo Ikehata and Xiaoyan Li.
@@ -51,7 +53,7 @@ The following minor notation typos in `main.tex` (`arXiv:2307.13329`, 2023-07-25
 
 - **Title**: $L^2$-growth property for wave equations with higher derivative terms
 - **Authors / Creators**: Ryo Ikehata, Xiaoyan Li
-- **Source**: [https://arxiv.org/abs/2307.13329](https://arxiv.org/abs/2307.13329) (`arXiv:2307.13329`, publication date `2023-07-25`; local source `main.tex`)
+- **Source**: [https://arxiv.org/abs/2307.13329](https://arxiv.org/abs/2307.13329) (`arXiv:2307.13329v1`, publication date `2023-07-25`; local source `main.tex`)
 - **Copyright**: Copyright © 2023 Ryo Ikehata and Xiaoyan Li (retained under the Creative Commons Attribution 4.0 International license).
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Distributed without warranties (Section 5 of `CC BY 4.0`).

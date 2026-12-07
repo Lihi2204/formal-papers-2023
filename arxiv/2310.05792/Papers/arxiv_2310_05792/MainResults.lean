@@ -25,7 +25,7 @@ import Papers.arxiv_2310_05792.ModelAndExamples
 
 This module proves the main smooth-regime results of Haitong Liu, Qiang Li, and Hoi-To Wai,
 *Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data*
-(`arXiv:2310.05792v1`), all under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2310.05792v4`), all under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 * **Epoch-length schedule (`dfoTheoremTau`)**: formalizes
@@ -50,7 +50,7 @@ This module proves the main smooth-regime results of Haitong Liu, Qiang Li, and 
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `main_results.tex`, Theorem 3.1 (lines 45–66) and `appendix.tex` line 393:
   `dfoTheoremTau`, `dfo_convergence_of_lipschitzLoss`, `dfo_min_grad_norm_sq_le_of_lipschitzLoss`,

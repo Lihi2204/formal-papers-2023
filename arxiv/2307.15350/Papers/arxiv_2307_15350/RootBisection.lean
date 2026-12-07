@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import TauCeti.RingTheory.Polynomial.Resultant.Basic
 /-!
 # Lagrange Root Bounds, Mahler Separation, and Grid-Bisection Root Isolation
 
-Numerical polynomial root isolation for `arXiv:2307.15350v1`
+Numerical polynomial root isolation for `arXiv:2307.15350v3`
 (`arXiv_version.tex`, Section 4.2):
 
 ## Main declarations
@@ -59,7 +59,7 @@ Numerical polynomial root isolation for `arXiv:2307.15350v1`
    repaired in `realRootSepBound` and `gridRootApprox_spec`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ def lagrangeBound (P : ℝ[X]) : ℝ :=
 /-- Unfolding equation for `lagrangeBound`. -/
 theorem lagrangeBound_def (P : ℝ[X]) :
     lagrangeBound P =
-      max 1 (∑ u ∈ Finset.range P.natDegree, |P.coeff u / P.leadingCoeff|) := rfl
+      max 1 (∑ u ∈ Finset.range P.natDegree, |P.coeff u / P.leadingCoeff|) := (rfl)
 
 /-- `lagrangeBound` is at least `1`. -/
 theorem one_le_lagrangeBound (P : ℝ[X]) : 1 ≤ lagrangeBound P := le_max_left _ _
@@ -196,7 +196,7 @@ theorem realRootSepBound_def (P : ℝ[X]) :
       if P.natDegree ≤ 1 then 1
       else √3 * √|P.discr| /
         ((P.natDegree : ℝ) ^ (((P.natDegree : ℝ) + 2) / 2) * (P.l1Norm ^ (P.natDegree - 1))) :=
-  rfl
+  (rfl)
 
 /-- For a nonzero separable real polynomial, `realRootSepBound` is strictly positive. -/
 theorem realRootSepBound_pos {P : ℝ[X]} (hP : P ≠ 0) (hsep : P.Separable) :
@@ -389,14 +389,14 @@ def bisectStep (f : ℝ → ℝ) (ab : ℝ × ℝ) : ℝ × ℝ :=
 theorem bisectStep_def (f : ℝ → ℝ) (ab : ℝ × ℝ) :
     bisectStep f ab =
       let m := (ab.1 + ab.2) / 2
-      if f ab.1 * f m ≤ 0 then (ab.1, m) else (m, ab.2) := rfl
+      if f ab.1 * f m ≤ 0 then (ab.1, m) else (m, ab.2) := (rfl)
 
 /-- Evaluation lemma for `bisectStep` on an explicit pair `(a, b)`. -/
 @[simp, grind =]
 theorem bisectStep_apply (f : ℝ → ℝ) (a b : ℝ) :
     bisectStep f (a, b) =
       let m := (a + b) / 2
-      if f a * f m ≤ 0 then (a, m) else (m, b) := rfl
+      if f a * f m ≤ 0 then (a, m) else (m, b) := (rfl)
 
 /-- Bisection midpoint approximation after `c` steps starting from `[a, b]`. -/
 def bisectApprox (f : ℝ → ℝ) (a b : ℝ) (c : ℕ) : ℝ :=
@@ -407,11 +407,11 @@ def bisectApprox (f : ℝ → ℝ) (a b : ℝ) (c : ℕ) : ℝ :=
 theorem bisectApprox_def (f : ℝ → ℝ) (a b : ℝ) (c : ℕ) :
     bisectApprox f a b c =
       let p := (bisectStep f)^[c] (a, b)
-      (p.1 + p.2) / 2 := rfl
+      (p.1 + p.2) / 2 := (rfl)
 
 /-- Zero steps of `bisectApprox` return the initial midpoint `(a + b) / 2`. -/
 @[simp, grind =]
-theorem bisectApprox_zero (f : ℝ → ℝ) (a b : ℝ) : bisectApprox f a b 0 = (a + b) / 2 := rfl
+theorem bisectApprox_zero (f : ℝ → ℝ) (a b : ℝ) : bisectApprox f a b 0 = (a + b) / 2 := (rfl)
 
 /-- Step recurrence for `bisectApprox`. -/
 theorem bisectApprox_succ (f : ℝ → ℝ) (a b : ℝ) (c : ℕ) :
@@ -531,7 +531,7 @@ def gridPoint (R : ℝ) (M k : ℕ) : ℝ := -R + (k : ℝ) * (2 * R / M)
 
 /-- Unfolding equation for `gridPoint`. -/
 theorem gridPoint_def (R : ℝ) (M k : ℕ) :
-    gridPoint R M k = -R + (k : ℝ) * (2 * R / M) := rfl
+    gridPoint R M k = -R + (k : ℝ) * (2 * R / M) := (rfl)
 
 /-- The initial grid point `gridPoint R M 0` equals `-R`. -/
 @[simp, grind =]
@@ -570,7 +570,7 @@ theorem gridSubintervalApprox_def (P : ℝ[X]) (R : ℝ) (M c k : ℕ) :
       let b := gridPoint R M (k + 1)
       if P.eval a = 0 then some a
       else if P.eval a * P.eval b < 0 then some (bisectApprox P.eval a b c)
-      else none := rfl
+      else none := (rfl)
 
 /-- Ordered list of grid-bisection root approximations on `[-R, R]` with `M` subintervals and `c`
 bisection steps per sign-change interval. -/
@@ -582,7 +582,7 @@ def gridRootApprox (P : ℝ[X]) (R : ℝ) (M c : ℕ) : List ℝ :=
 theorem gridRootApprox_def (P : ℝ[X]) (R : ℝ) (M c : ℕ) :
     gridRootApprox P R M c =
       (List.range M).filterMap (gridSubintervalApprox P R M c) ++
-        if P.eval R = 0 then [R] else [] := rfl
+        if P.eval R = 0 then [R] else [] := (rfl)
 
 /-- Total number of bisection steps executed by `gridRootApprox P R M c` across all strict
 sign-change subintervals. -/
@@ -598,7 +598,7 @@ theorem gridBisectStepCount_def (P : ℝ[X]) (R : ℝ) (M c : ℕ) :
       ((List.range M).countP fun k ↦
         let a := gridPoint R M k
         let b := gridPoint R M (k + 1)
-        P.eval a ≠ 0 ∧ P.eval a * P.eval b < 0) * c := rfl
+        P.eval a ≠ 0 ∧ P.eval a * P.eval b < 0) * c := (rfl)
 
 private lemma eval_mul_eval_lt_zero_of_simple_unique_root {P : ℝ[X]} {a b r : ℝ}
     (hr_mem : r ∈ Set.Ioo a b) (hr : P.IsRoot r) (hderiv : P.derivative.eval r ≠ 0)

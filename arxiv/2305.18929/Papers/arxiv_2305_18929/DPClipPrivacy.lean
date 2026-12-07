@@ -14,18 +14,20 @@ module
 public import Papers.arxiv_2305_18929.DPClipComposition
 public import Papers.arxiv_2305_18929.DPClipUtility
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
+
 /-!
 # Differential Privacy Guarantees and Counterexamples for `DP-Clip21-GD`
 
-Formalization of Appendix L (`thm:DPclipEF21_privacy`) and Appendix O of *Clip21: Error Feedback
+Formalization of Appendix L (Theorem L.1) and Appendix O of *Clip21: Error Feedback
 for Gradient Clipping* (`arXiv:2305.18929v1`) under standard Lean axioms:
 
 1. Published constants `dpClip21PrivacyP1`, `dpClip21PrivacyP2`, and scale antitonicity of the
    optimal normalization ratio `ΔC(s, c⋆)` (`dpClip21BoxDeltaC_anti_scale`).
-2. Compile-verified counterexamples under **all** published hypotheses of `thm:DPclipEF21_privacy`:
+2. Compile-verified counterexamples under **all** published hypotheses of Theorem L.1:
    - `not_isDifferentiallyPrivate_dpClip21_literal_additive`: the literal additive `clip ν`
-     noise iterate law of `alg:DP-Clip21-GD` has disjoint supports on adjacent smooth strongly
-     convex client objectives and fails `(ε, δ)`-DP for every `δ < 1`.
+     noise iterate law of Algorithm 3 (`DP-Clip21-GD`) has disjoint supports on adjacent smooth
+     strongly convex client objectives and fails `(ε, δ)`-DP for every `δ < 1`.
    - `not_isDifferentiallyPrivate_dpClip21BoxTranscript_small_sigma_cap` and
      `not_isDifferentiallyPrivate_dpClip21BoxFinalIter_small_sigma_cap`: even after replacing
      additive clipped noise by the bounded Gaussian mechanism on `[-τ / √d, τ / √d]^d`, the
@@ -52,13 +54,13 @@ for Gradient Clipping* (`arXiv:2305.18929v1`) under standard Lean axioms:
 ## Source correspondence
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`), Appendix L
-(`thm:DPclipEF21_privacy`, `\eqref{eq:sigma_min}`, lines 1768–1783) and Appendix O (lines
-2178–2216, `\eqref{eqn:DP_guarantee_Clip21}`).
+(Theorem L.1, Eq. (65), lines 1768–1783) and Appendix O (lines
+2178–2216, Eq. (86)).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for full details on both verified discrepancies in
-`thm:DPclipEF21_privacy` (additive `clip_ν` noise vs. bounded Gaussian perturbation on `[a, b]`,
+Theorem L.1 (additive `clip_ν` noise vs. bounded Gaussian perturbation on `[a, b]`,
 and the conflicting variance cap `τ ≥ 6ν ≥ 6σ` / missing `δ ≤ exp(-ε / 8)` composition condition).
 -/
 
@@ -71,11 +73,11 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2305_18929
 
-/-! ### Published constants of `thm:DPclipEF21_privacy` and scale antitonicity of `ΔC(s, c⋆)` -/
+/-! ### Published constants of Theorem L.1 and scale antitonicity of `ΔC(s, c⋆)` -/
 
 section DPClipPrivacyConstants
 
-/-- Constant `P₁ = 2 * log (ΔC(τ / 6, c⋆)) / α` in `thm:DPclipEF21_privacy`. -/
+/-- Constant `P₁ = 2 * log (ΔC(τ / 6, c⋆)) / α` in Theorem L.1. -/
 def dpClip21PrivacyP1 (d : ℕ) (τ α : ℝ) : ℝ :=
   2 * Real.log (dpClip21BoxDeltaC d τ (τ / 6) (dpClip21BoxOptShift d τ)) / α
 
@@ -84,7 +86,7 @@ theorem dpClip21PrivacyP1_def (d : ℕ) (τ α : ℝ) :
     dpClip21PrivacyP1 d τ α =
       2 * Real.log (dpClip21BoxDeltaC d τ (τ / 6) (dpClip21BoxOptShift d τ)) / α := by rfl
 
-/-- Constant `P₂ = 72 * τ ^ 2 / ((1 - α) * τ)` in `thm:DPclipEF21_privacy`. -/
+/-- Constant `P₂ = 72 * τ ^ 2 / ((1 - α) * τ)` in Theorem L.1. -/
 def dpClip21PrivacyP2 (τ α : ℝ) : ℝ :=
   72 * τ ^ 2 / ((1 - α) * τ)
 
@@ -255,9 +257,68 @@ theorem log_dpClip21BoxDeltaC_anti_scale (d : ℕ) {τ s₁ s₂ : ℝ} (hτ : 0
   Real.log_le_log (lt_of_lt_of_le zero_lt_one (one_le_dpClip21BoxDeltaC_optShift d hτ s₂))
     (dpClip21BoxDeltaC_anti_scale d hτ.le hs₁ hs)
 
+private lemma one_lt_dpClip21BoxDeltaC_optShift {d : ℕ} (hd : 0 < d) {τ s : ℝ}
+    (hτ : 0 < τ) (hs : 0 < s) :
+    1 < dpClip21BoxDeltaC d τ s (dpClip21BoxOptShift d τ) := by
+  have hr : 0 < dpClip21BoxRadius d τ := dpClip21BoxRadius_pos hd hτ
+  set r := dpClip21BoxRadius d τ
+  set u := r / s
+  have hu : 0 < u := div_pos hr hs
+  have hf1 : ∀ a b, IntervalIntegrable (fun x : ℝ ↦ Real.exp (-x ^ 2)) volume a b := fun a b ↦
+    (by fun_prop : Continuous fun x : ℝ ↦ Real.exp (-x ^ 2)).intervalIntegrable a b
+  have hf4 : ∀ a b, IntervalIntegrable (fun x : ℝ ↦ Real.exp (-4 * x ^ 2)) volume a b := fun a b ↦
+    (by fun_prop : Continuous fun x : ℝ ↦ Real.exp (-4 * x ^ 2)).intervalIntegrable a b
+  have hm0 : ∫ x in (0 : ℝ)..(u / 2), Real.exp (-4 * x ^ 2) ≤
+      ∫ x in (0 : ℝ)..(u / 2), Real.exp (-x ^ 2) :=
+    intervalIntegral.integral_mono_on (by linarith) (hf4 0 (u / 2)) (hf1 0 (u / 2))
+      fun x _ ↦ Real.exp_le_exp.2 (by nlinarith [sq_nonneg x])
+  have hc : Real.exp (3 * (u / 2) ^ 2) * ∫ x in (u / 2)..u, Real.exp (-4 * x ^ 2) ≤
+      ∫ x in (u / 2)..u, Real.exp (-x ^ 2) := by
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_mono_on (by linarith)
+      ((by fun_prop : Continuous fun x : ℝ ↦
+        Real.exp (3 * (u / 2) ^ 2) * Real.exp (-4 * x ^ 2)).intervalIntegrable (u / 2) u)
+      (hf1 (u / 2) u) fun x hx ↦ by
+        rw [← Real.exp_add]
+        exact Real.exp_le_exp.2 (by nlinarith [pow_le_pow_left₀ (by linarith) hx.1 2])
+  have hb_pos : 0 < ∫ x in (u / 2)..u, Real.exp (-4 * x ^ 2) := by
+    have hlow : ∫ _x in (u / 2)..u, Real.exp (-4 * u ^ 2) ≤
+        ∫ x in (u / 2)..u, Real.exp (-4 * x ^ 2) :=
+      intervalIntegral.integral_mono_on (by linarith) intervalIntegrable_const (hf4 (u / 2) u)
+        fun x hx ↦ Real.exp_le_exp.2
+          (by nlinarith [pow_le_pow_left₀ (by linarith [hx.1]) hx.2 2])
+    rw [intervalIntegral.integral_const, smul_eq_mul] at hlow
+    exact lt_of_lt_of_le (mul_pos (by linarith) (Real.exp_pos _)) hlow
+  have hexp_gt : 1 < Real.exp (3 * (u / 2) ^ 2) :=
+    Real.one_lt_exp_iff.2 (mul_pos (by norm_num) (sq_pos_of_pos (by linarith)))
+  have hlt_int : ∫ x in (0 : ℝ)..u, Real.exp (-4 * x ^ 2) <
+      ∫ x in (0 : ℝ)..u, Real.exp (-x ^ 2) := by
+    have hA := (intervalIntegral.integral_add_adjacent_intervals (hf1 0 (u / 2)) (hf1 (u / 2) u))
+    have hB := (intervalIntegral.integral_add_adjacent_intervals (hf4 0 (u / 2)) (hf4 (u / 2) u))
+    nlinarith
+  have hB0_pos : 0 < ∫ x in (0 : ℝ)..u, Real.exp (-4 * x ^ 2) := by
+    have hlow : ∫ _x in (0 : ℝ)..u, Real.exp (-4 * u ^ 2) ≤
+        ∫ x in (0 : ℝ)..u, Real.exp (-4 * x ^ 2) :=
+      intervalIntegral.integral_mono_on hu.le intervalIntegrable_const (hf4 0 u)
+        fun x hx ↦ Real.exp_le_exp.2 (by nlinarith [pow_le_pow_left₀ hx.1 hx.2 2])
+    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hlow
+    exact lt_of_lt_of_le (mul_pos hu (Real.exp_pos _)) hlow
+  have hrat_gt : 1 < dpClip21CoordIntegral r s 0 / dpClip21CoordIntegral r s (-r) := by
+    rw [coordIntegral_ratio_eq_std hr hs]
+    exact (one_lt_div hB0_pos).2 hlt_int
+  rw [dpClip21BoxDeltaC_optShift_eq_pow d hτ s]
+  exact one_lt_pow₀ hrat_gt hd.ne'
+
+private lemma dpClip21PrivacyP1_pos {d : ℕ} (hd : 0 < d) {τ α : ℝ} (hτ : 0 < τ) (hα : 0 < α) :
+    0 < dpClip21PrivacyP1 d τ α := by
+  rw [dpClip21PrivacyP1_def]
+  have hlog : 0 < Real.log (dpClip21BoxDeltaC d τ (τ / 6) (dpClip21BoxOptShift d τ)) :=
+    Real.log_pos (one_lt_dpClip21BoxDeltaC_optShift hd hτ (by positivity))
+  positivity
+
 end DPClipPrivacyConstants
 
-/-! ### Counterexamples under 100% of the published hypotheses of `thm:DPclipEF21_privacy` -/
+/-! ### Counterexamples under 100% of the published hypotheses of Theorem L.1 -/
 
 section DPClipPrivacyCounterexamples
 
@@ -344,12 +405,12 @@ private lemma counterexample_params_satisfy_published_hypotheses :
         ((1 - 1 / 2) * (1 / 2)) ≤ 1 := by nlinarith
     simpa using hle1
 
-/-- Counterexample to the literal additive `clip ν` formulation of `thm:DPclipEF21_privacy`: there
+/-- Counterexample to the literal additive `clip ν` formulation of Theorem L.1: there
 exist parameters `(ε, δ, α, τ, ν, σ, K)` satisfying **every** published hypothesis of
-`thm:DPclipEF21_privacy` and `1`-Lipschitz-gradient strongly convex client objectives on
-`EuclideanSpace ℝ (Fin 1)` for which the final-iterate mechanism of `alg:DP-Clip21-GD` under
-`dpClip21GaussianTrajMeasure` is **not** `(ε, δ)`-differentially private (failing `(ε, δ')`-DP for
-every `δ' < 1`). -/
+Theorem L.1 and `1`-Lipschitz-gradient strongly convex client objectives on
+`EuclideanSpace ℝ (Fin 1)` for which the final-iterate mechanism of Algorithm 3 (`DP-Clip21-GD`)
+under `dpClip21GaussianTrajMeasure` is **not** `(ε, δ)`-differentially private (failing `(ε, δ')`-DP
+for every `δ' < 1`). -/
 theorem not_isDifferentiallyPrivate_dpClip21_literal_additive :
     ∃ (n d K : ℕ) (γ τ ν σ α ε δ : ℝ)
       (clientObj : Fin n → Bool → EuclideanSpace ℝ (Fin d) → ℝ),
@@ -656,9 +717,9 @@ private lemma boxFinalIter_one_one_eq_map_boxMeasure {Z : Type*}
           by simpa only [Set.mem_preimage] using hg)]
   rw [hEq, hmp.lintegral_comp_emb e.measurableEmbedding Φ, lintegral_indicator (hm_neg hE)]
 
-/-- Counterexample to `thm:DPclipEF21_privacy` even for the **bounded Gaussian mechanism**
+/-- Counterexample to Theorem L.1 even for the **bounded Gaussian mechanism**
 (`dpClip21BoxFinalIterMeasure` and hence `dpClip21BoxTranscriptMeasure`): under **all** published
-hypotheses of `thm:DPclipEF21_privacy` (including `τ ≥ 6 * ν ≥ 6 * σ` with `s = √(min(ν^2, σ^2))`),
+hypotheses of Theorem L.1 (including `τ ≥ 6 * ν ≥ 6 * σ` with `s = √(min(ν^2, σ^2))`),
 even the bounded-Gaussian final-iterate law fails `(ε, δ)`-differential privacy because `τ ≥ 6 * σ`
 caps `s ≤ τ / 6`, forcing `δ` into the invalid `δ > exp(-ε / 8)` composition regime. -/
 theorem not_isDifferentiallyPrivate_dpClip21BoxFinalIter_small_sigma_cap :
@@ -726,7 +787,7 @@ theorem not_isDifferentiallyPrivate_dpClip21BoxFinalIter_small_sigma_cap :
   exact not_approx_dp_from_tail_bounds hPos hNeg hineq
 
 /-- Transcript corollary of `not_isDifferentiallyPrivate_dpClip21BoxFinalIter_small_sigma_cap`:
-under **all** published hypotheses of `thm:DPclipEF21_privacy`, `dpClip21BoxTranscriptMeasure` also
+under **all** published hypotheses of Theorem L.1, `dpClip21BoxTranscriptMeasure` also
 fails `(ε, δ)`-differential privacy. -/
 theorem not_isDifferentiallyPrivate_dpClip21BoxTranscript_small_sigma_cap :
     ∃ (n d K : ℕ) (γ τ ν σ α ε δ : ℝ)
@@ -753,7 +814,7 @@ theorem not_isDifferentiallyPrivate_dpClip21BoxTranscript_small_sigma_cap :
 
 end DPClipPrivacyCounterexamples
 
-/-! ### Repaired `thm:DPclipEF21_privacy` differential privacy guarantees and non-vacuity -/
+/-! ### Repaired Theorem L.1 differential privacy guarantees and non-vacuity -/
 
 section DPClipPrivacyRepaired
 
@@ -849,7 +910,7 @@ private lemma step_budget_valid_of_sigmaMin {d K : ℕ} {τ s α ε δ : ℝ}
     linarith
   exact ⟨hδ1, hstep, hcomp⟩
 
-/-- Repaired `thm:DPclipEF21_privacy` (transcript form, `\eqref{eqn:DP_guarantee_Clip21}`): for
+/-- Repaired Theorem L.1 (transcript form, Eq. (86)): for
 `0 < τ`, `0 < ε`, `0 < δ ≤ exp(-ε / 8)`, `0 < α < 1`, `0 < K`, `0 < s`,
 `s ^ 2 ≥ dpClip21SigmaMinSq τ α ε δ K`, and
 `log ΔC(s, c⋆) ≤ α * ε / (2 * √(2 * K * log (1 / δ)))`, the `K`-round adaptive transcript law
@@ -869,7 +930,7 @@ theorem isDifferentiallyPrivate_dpClip21BoxTranscript_sigmaMin {Z : Type*} {n d 
   exact isDifferentiallyPrivate_dpClip21BoxTranscript_of_step clientObj γ hτ hs hε0.le hδ0 hδ1
     x₀ vInit K hstep hcomp
 
-/-- Repaired `thm:DPclipEF21_privacy` (final-iterate form): under the hypotheses of
+/-- Repaired Theorem L.1 (final-iterate form): under the hypotheses of
 `isDifferentiallyPrivate_dpClip21BoxTranscript_sigmaMin`, the final iterate law
 `dpClip21BoxFinalIterMeasure` is `(ε, δ)`-differentially private. -/
 theorem isDifferentiallyPrivate_dpClip21BoxFinalIter_sigmaMin {Z : Type*} {n d : ℕ}
@@ -887,7 +948,7 @@ theorem isDifferentiallyPrivate_dpClip21BoxFinalIter_sigmaMin {Z : Type*} {n d :
   exact isDifferentiallyPrivate_dpClip21BoxFinalIter_of_step clientObj γ hτ hs hε0.le hδ0 hδ1
     x₀ vInit K hstep hcomp
 
-private lemma log_deltaC_le_of_P1_lower_bound (d : ℕ) {τ s α ε δ : ℝ} {K : ℕ}
+private lemma log_deltaC_le_of_P1_lower_bound {d : ℕ} (hd : 0 < d) {τ s α ε δ : ℝ} {K : ℕ}
     (hτ : 0 < τ) (hs : 0 < s) (hα0 : 0 < α) (hα1 : α < 1)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ_le : δ ≤ Real.exp (-ε / 8)) (hK : 0 < K)
     (hs_min : dpClip21SigmaMinSq τ α ε δ K ≤ s ^ 2)
@@ -899,45 +960,41 @@ private lemma log_deltaC_le_of_P1_lower_bound (d : ℕ) {τ s α ε δ : ℝ} {K
   have hs_gt : τ / 6 ≤ s := by nlinarith [hτ, hs]
   have hanti := log_dpClip21BoxDeltaC_anti_scale d hτ (by positivity) hs_gt
   set L₆ := Real.log (dpClip21BoxDeltaC d τ (τ / 6) (dpClip21BoxOptShift d τ))
-  have hL₆_nn : 0 ≤ L₆ := Real.log_nonneg (one_le_dpClip21BoxDeltaC_optShift d hτ (τ / 6))
-  rcases eq_or_lt_of_le hL₆_nn with hL0 | hL_pos
-  · exact hanti.trans (by rw [← hL0]; positivity)
-  · have hP1_pos : 0 < dpClip21PrivacyP1 d τ α := by
-      rw [dpClip21PrivacyP1_def]; exact div_pos (by linarith) hα0
-    have hδ1 : δ < 1 := hδ_le.trans_lt (Real.exp_lt_one_iff.2 (by linarith))
-    have hlog_pos : 0 < Real.log (1 / δ) := Real.log_pos ((one_lt_div hδ0).2 hδ1)
-    have hK_pos : (0 : ℝ) < K := Nat.cast_pos.2 hK
-    have hlog_le : Real.log (1 / δ) ≤
-        (1 / (2 * (K : ℝ))) * (ε / dpClip21PrivacyP1 d τ α) ^ 2 := by
-      have hl := Real.log_le_log (Real.exp_pos _) hδ_P1
-      rw [Real.log_exp] at hl
-      rw [one_div, Real.log_inv]
-      linarith
-    have h2K_le : 2 * (K : ℝ) * Real.log (1 / δ) ≤ (ε / dpClip21PrivacyP1 d τ α) ^ 2 := by
-      have hm := mul_le_mul_of_nonneg_left hlog_le (by positivity : 0 ≤ 2 * (K : ℝ))
-      rwa [show 2 * (K : ℝ) * ((1 / (2 * (K : ℝ))) * (ε / dpClip21PrivacyP1 d τ α) ^ 2) =
-        (ε / dpClip21PrivacyP1 d τ α) ^ 2 by field_simp [hK_pos.ne']] at hm
-    have hS_le : Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ)) ≤ ε / dpClip21PrivacyP1 d τ α :=
-      (Real.sqrt_le_sqrt h2K_le).trans_eq (Real.sqrt_sq (by positivity))
-    have hL₆_le : L₆ ≤ α * ε / (2 * Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ))) := by
-      set S := Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ))
-      have hS_pos : 0 < S := Real.sqrt_pos.2 (by positivity)
-      rw [le_div_iff₀ (by positivity)]
-      have hm := (le_div_iff₀ hP1_pos).1 hS_le
-      rw [dpClip21PrivacyP1_def] at hm
-      have hm2 : S * (2 * L₆) ≤ α * ε := by
-        have := mul_le_mul_of_nonneg_right hm hα0.le
-        rwa [show S * (2 * L₆ / α) * α = S * (2 * L₆) by field_simp [hα0.ne'], mul_comm ε α] at this
-      linarith
-    exact hanti.trans hL₆_le
+  have hP1_pos : 0 < dpClip21PrivacyP1 d τ α := dpClip21PrivacyP1_pos hd hτ hα0
+  have hδ1 : δ < 1 := hδ_le.trans_lt (Real.exp_lt_one_iff.2 (by linarith))
+  have hlog_pos : 0 < Real.log (1 / δ) := Real.log_pos ((one_lt_div hδ0).2 hδ1)
+  have hK_pos : (0 : ℝ) < K := Nat.cast_pos.2 hK
+  have hlog_le : Real.log (1 / δ) ≤
+      (1 / (2 * (K : ℝ))) * (ε / dpClip21PrivacyP1 d τ α) ^ 2 := by
+    have hl := Real.log_le_log (Real.exp_pos _) hδ_P1
+    rw [Real.log_exp] at hl
+    rw [one_div, Real.log_inv]
+    linarith
+  have h2K_le : 2 * (K : ℝ) * Real.log (1 / δ) ≤ (ε / dpClip21PrivacyP1 d τ α) ^ 2 := by
+    have hm := mul_le_mul_of_nonneg_left hlog_le (by positivity : 0 ≤ 2 * (K : ℝ))
+    rwa [show 2 * (K : ℝ) * ((1 / (2 * (K : ℝ))) * (ε / dpClip21PrivacyP1 d τ α) ^ 2) =
+      (ε / dpClip21PrivacyP1 d τ α) ^ 2 by field_simp [hK_pos.ne']] at hm
+  have hS_le : Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ)) ≤ ε / dpClip21PrivacyP1 d τ α :=
+    (Real.sqrt_le_sqrt h2K_le).trans_eq (Real.sqrt_sq (by positivity))
+  have hL₆_le : L₆ ≤ α * ε / (2 * Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ))) := by
+    set S := Real.sqrt (2 * (K : ℝ) * Real.log (1 / δ))
+    have hS_pos : 0 < S := Real.sqrt_pos.2 (by positivity)
+    rw [le_div_iff₀ (by positivity)]
+    have hm := (le_div_iff₀ hP1_pos).1 hS_le
+    rw [dpClip21PrivacyP1_def] at hm
+    have hm2 : S * (2 * L₆) ≤ α * ε := by
+      have := mul_le_mul_of_nonneg_right hm hα0.le
+      rwa [show S * (2 * L₆ / α) * α = S * (2 * L₆) by field_simp [hα0.ne'], mul_comm ε α] at this
+    linarith
+  exact hanti.trans hL₆_le
 
-/-- Repaired `thm:DPclipEF21_privacy` in terms of `P₁` (transcript form): once the conflicting
+/-- Repaired Theorem L.1 in terms of `P₁` (transcript form): once the conflicting
 `τ ≥ 6 * ν ≥ 6 * σ` cap and `P₂` are removed and `δ ≤ exp(-ε / 8)` is imposed, `s > τ / 6` holds
-automatically and `dpClip21BoxDeltaC_anti_scale` yields `(ε, δ)`-DP whenever
+automatically and `dpClip21BoxDeltaC_anti_scale` yields `(ε, δ)`-DP whenever `0 < d` and
 `δ ≥ exp(-(1 / (2 * K)) * (ε / dpClip21PrivacyP1 d τ α) ^ 2)`. -/
 theorem isDifferentiallyPrivate_dpClip21BoxTranscript_of_P1 {Z : Type*} {n d : ℕ}
     (clientObj : Fin n → Z → EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) {τ s α ε δ : ℝ} {K : ℕ}
-    (hτ : 0 < τ) (hs : 0 < s) (hα0 : 0 < α) (hα1 : α < 1)
+    (hd : 0 < d) (hτ : 0 < τ) (hs : 0 < s) (hα0 : 0 < α) (hα1 : α < 1)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ_le : δ ≤ Real.exp (-ε / 8)) (hK : 0 < K)
     (x₀ : EuclideanSpace ℝ (Fin d)) (vInit : Fin n → EuclideanSpace ℝ (Fin d))
     (hs_min : dpClip21SigmaMinSq τ α ε δ K ≤ s ^ 2)
@@ -946,12 +1003,12 @@ theorem isDifferentiallyPrivate_dpClip21BoxTranscript_of_P1 {Z : Type*} {n d : �
       (dpClip21BoxTranscriptMeasure clientObj γ τ s x₀ vInit K) ε δ :=
   isDifferentiallyPrivate_dpClip21BoxTranscript_sigmaMin clientObj γ hτ hs hα1 hε0 hδ0 hδ_le hK
     x₀ vInit hs_min
-    (log_deltaC_le_of_P1_lower_bound d hτ hs hα0 hα1 hε0 hε1 hδ0 hδ_le hK hs_min hδ_P1)
+    (log_deltaC_le_of_P1_lower_bound hd hτ hs hα0 hα1 hε0 hε1 hδ0 hδ_le hK hs_min hδ_P1)
 
-/-- Repaired `thm:DPclipEF21_privacy` in terms of `P₁` (final-iterate form). -/
+/-- Repaired Theorem L.1 in terms of `P₁` (final-iterate form). -/
 theorem isDifferentiallyPrivate_dpClip21BoxFinalIter_of_P1 {Z : Type*} {n d : ℕ}
     (clientObj : Fin n → Z → EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) {τ s α ε δ : ℝ} {K : ℕ}
-    (hτ : 0 < τ) (hs : 0 < s) (hα0 : 0 < α) (hα1 : α < 1)
+    (hd : 0 < d) (hτ : 0 < τ) (hs : 0 < s) (hα0 : 0 < α) (hα1 : α < 1)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ) (hδ_le : δ ≤ Real.exp (-ε / 8)) (hK : 0 < K)
     (x₀ : EuclideanSpace ℝ (Fin d)) (vInit : Fin n → EuclideanSpace ℝ (Fin d))
     (hs_min : dpClip21SigmaMinSq τ α ε δ K ≤ s ^ 2)
@@ -960,7 +1017,7 @@ theorem isDifferentiallyPrivate_dpClip21BoxFinalIter_of_P1 {Z : Type*} {n d : �
       (dpClip21BoxFinalIterMeasure clientObj γ τ s x₀ vInit K) ε δ :=
   isDifferentiallyPrivate_dpClip21BoxFinalIter_sigmaMin clientObj γ hτ hs hα1 hε0 hδ0 hδ_le hK
     x₀ vInit hs_min
-    (log_deltaC_le_of_P1_lower_bound d hτ hs hα0 hα1 hε0 hε1 hδ0 hδ_le hK hs_min hδ_P1)
+    (log_deltaC_le_of_P1_lower_bound hd hτ hs hα0 hα1 hε0 hε1 hδ0 hδ_le hK hs_min hδ_P1)
 
 private lemma log_deltaC_le_of_one_third_le_alpha {d : ℕ} (hd : 0 < d) {τ s α ε δ : ℝ} {K : ℕ}
     (hτ : 0 < τ) (hs : 0 < s) (hα_low : 1 / 3 ≤ α) (hα1 : α < 1)
@@ -988,7 +1045,7 @@ private lemma log_deltaC_le_of_one_third_le_alpha {d : ℕ} (hd : 0 < d) {τ s �
       _ = α * ε * s ^ 2 := by ring
   exact hlogD.trans h3_le
 
-/-- Dimension-free repaired `thm:DPclipEF21_privacy` (transcript form): for any `1 / 3 ≤ α < 1`
+/-- Dimension-free repaired Theorem L.1 (transcript form): for any `1 / 3 ≤ α < 1`
 (such as `α = 1 / 2`), `0 < d`, `0 < τ`, `0 < ε`, `0 < δ ≤ exp(-ε / 8)`, `0 < K`, `0 < s`, and
 `s ^ 2 ≥ dpClip21SigmaMinSq τ α ε δ K`, `dpClip21BoxTranscriptMeasure` is `(ε, δ)`-differentially
 private **with no lower bound on `δ` and no dimension constraint**. -/
@@ -1004,7 +1061,7 @@ theorem isDifferentiallyPrivate_dpClip21BoxTranscript_sigmaMin_unconditional {Z 
     x₀ vInit hs_min
     (log_deltaC_le_of_one_third_le_alpha hd hτ hs hα_low hα1 hε0 hδ0 hδ_le hK hs_min)
 
-/-- Dimension-free repaired `thm:DPclipEF21_privacy` (final-iterate form): for any `1 / 3 ≤ α < 1`,
+/-- Dimension-free repaired Theorem L.1 (final-iterate form): for any `1 / 3 ≤ α < 1`,
 `0 < d`, `0 < τ`, `0 < ε`, `0 < δ ≤ exp(-ε / 8)`, `0 < K`, `0 < s`, and
 `s ^ 2 ≥ dpClip21SigmaMinSq τ α ε δ K`, `dpClip21BoxFinalIterMeasure` is `(ε, δ)`-differentially
 private with no lower bound on `δ`. -/
@@ -1174,9 +1231,9 @@ theorem dpClip21_privacy_nonvacuity_witness :
         push_cast
         linarith
     refine ⟨clientObj1, s1, δ1, hδ1_pos, le_rfl, hP1_bound,
-      isDifferentiallyPrivate_dpClip21BoxFinalIter_of_P1 clientObj1 (1 / 8) (by norm_num)
-        hs1_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num) hδ1_pos le_rfl
-        (by decide) 0 0 hs1_sq hP1_bound⟩
+      isDifferentiallyPrivate_dpClip21BoxFinalIter_of_P1 clientObj1 (1 / 8) (by decide)
+        (by norm_num) hs1_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num) hδ1_pos
+        le_rfl (by decide) 0 0 hs1_sq hP1_bound⟩
 
 end DPClipPrivacyRepaired
 

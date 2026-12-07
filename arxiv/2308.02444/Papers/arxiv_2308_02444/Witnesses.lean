@@ -24,63 +24,63 @@ verifying joint inhabitation and sharpness of the smoothness-cutoff regimes and 
 domains in C. L. Stewart, *On sequences of integers with small prime factors*
 (`main.tex`):
 
-* `Real.slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$): a nondecreasing, genuinely unbounded
+* `slowSmoothBound` ($y(x) = \max(3, \sqrt{\log_2 x})$): a nondecreasing, genuinely unbounded
   smoothness threshold on $(0, \infty)$ taking values in $[3, \infty)$ that simultaneously satisfies
   both $y(n) = o(\log_2 n \log_3 n / \log_4 n)$ and $y(n) = o(\log n)$
-  (`Real.exists_unbounded_smoothBound_iterClipLog_regime`);
-* `Real.sqrtLogSmoothBound` ($y(x) = \max(3, \sqrt{\max(0, \log x)})$): an intermediate
+  (`exists_unbounded_smoothBound_iterClipLog_regime`);
+* `sqrtLogSmoothBound` ($y(x) = \max(3, \sqrt{\max(0, \log x)})$): an intermediate
   nondecreasing, unbounded smoothness threshold on $(0, \infty)$ taking values in $[3, \infty)$
   that satisfies $y(n) = o(\log n)$ while violating $y(n) = o(\log_2 n \log_3 n / \log_4 n)$,
   demonstrating that the conditional hypothesis regime is strictly broader than the unconditional
-  iterated-logarithm regime (`Real.exists_smoothBound_log_not_iterClipLog_regime`);
-* `Rat.exists_linearForm_log_hypotheses_witness`: an explicit $2$-tuple of distinct positive
+  iterated-logarithm regime (`exists_smoothBound_log_not_iterClipLog_regime`);
+* `exists_linearForm_log_hypotheses_witness`: an explicit $2$-tuple of distinct positive
   rationals $\alpha = (2, 3)$ with heights bounded by $A = (3, 3)$, $\mathbb{Q}$-linearly
   independent logarithms, and nonzero integer coefficients $b = (2, -1)$ bounded by $B = 3$;
-* `Nat.exists_ennola_regime_witness`: an explicit pair $(x, y) = (e^9, 3)$ in the small-prime
+* `exists_ennola_regime_witness`: an explicit pair $(x, y) = (e^9, 3)$ in the small-prime
   domain $0 < x$, $3 \le y \le (\log x)^{1 / 2}$ with $|\mathcal{S}(x, y)| \ge 2$.
 
 ## Main declarations
 
-- `Real.slowSmoothBound`, `Real.three_le_slowSmoothBound`, `Real.monotoneOn_slowSmoothBound`,
-  `Real.tendsto_slowSmoothBound_atTop`, `Real.isLittleO_slowSmoothBound_iterClipLog`,
-  `Real.isLittleO_slowSmoothBound_log`, `Real.exists_unbounded_smoothBound_iterClipLog_regime`:
+- `slowSmoothBound`, `three_le_slowSmoothBound`, `monotoneOn_slowSmoothBound`,
+  `tendsto_slowSmoothBound_atTop`, `isLittleO_slowSmoothBound_iterClipLog`,
+  `isLittleO_slowSmoothBound_log`, `exists_unbounded_smoothBound_iterClipLog_regime`:
   unbounded smoothness growth witness inhabiting the unconditional iterated-logarithm regime.
-- `Real.sqrtLogSmoothBound`, `Real.three_le_sqrtLogSmoothBound`,
-  `Real.monotoneOn_sqrtLogSmoothBound`, `Real.tendsto_sqrtLogSmoothBound_atTop`,
-  `Real.isLittleO_sqrtLogSmoothBound_log`, `Real.not_isLittleO_sqrtLogSmoothBound_iterClipLog`,
-  `Real.exists_smoothBound_log_not_iterClipLog_regime`: intermediate smoothness growth witness
+- `sqrtLogSmoothBound`, `three_le_sqrtLogSmoothBound`,
+  `monotoneOn_sqrtLogSmoothBound`, `tendsto_sqrtLogSmoothBound_atTop`,
+  `isLittleO_sqrtLogSmoothBound_log`, `not_isLittleO_sqrtLogSmoothBound_iterClipLog`,
+  `exists_smoothBound_log_not_iterClipLog_regime`: intermediate smoothness growth witness
   separating $y(n) = o(\log n)$ from $y(n) = o(\log_2 n \log_3 n / \log_4 n)$.
-- `Rat.exists_linearForm_log_hypotheses_witness`: concrete $2$-dimensional rational linear-form
+- `exists_linearForm_log_hypotheses_witness`: concrete $2$-dimensional rational linear-form
   witness with $\mathbb{Q}$-linearly independent logarithms.
-- `Nat.exists_ennola_regime_witness`: concrete witness in the small-prime smooth-counting regime
+- `exists_ennola_regime_witness`: concrete witness in the small-prime smooth-counting regime
   $3 \le y \le (\log x)^{1 / 2}$.
 
 ## Source correspondence
 
-- Section 1, unconditional smoothness regime Eq. `\label{4}` (lines 131–138 & 152–157):
-  `Real.slowSmoothBound`, `Real.slowSmoothBound_def`, `Real.three_le_slowSmoothBound`,
-  `Real.monotoneOn_slowSmoothBound`, `Real.tendsto_slowSmoothBound_atTop`,
-  `Real.isLittleO_slowSmoothBound_iterClipLog`, `Real.isLittleO_slowSmoothBound_log`,
-  `Real.exists_unbounded_smoothBound_iterClipLog_regime`.
-- Section 1, conditional smoothness regime Eq. `\label{5}` vs. Eq. `\label{4}` (lines 136–142 &
-  176–183): `Real.sqrtLogSmoothBound`, `Real.sqrtLogSmoothBound_def`,
-  `Real.three_le_sqrtLogSmoothBound`, `Real.monotoneOn_sqrtLogSmoothBound`,
-  `Real.tendsto_sqrtLogSmoothBound_atTop`, `Real.isLittleO_sqrtLogSmoothBound_log`,
-  `Real.not_isLittleO_sqrtLogSmoothBound_iterClipLog`,
-  `Real.exists_smoothBound_log_not_iterClipLog_regime`.
-- Section 2, Lemma 3 hypotheses (`\label{lem 1}`, lines 195–204):
-  `Rat.exists_linearForm_log_hypotheses_witness`.
-- Section 2, Lemma 4 domain (`\label{lem 2}`, lines 211–216):
-  `Nat.exists_ennola_regime_witness`.
+- Section 1, unconditional smoothness regime Eq. `(4)` (lines 131–138 & 152–157):
+  `slowSmoothBound`, `slowSmoothBound_def`, `three_le_slowSmoothBound`,
+  `monotoneOn_slowSmoothBound`, `tendsto_slowSmoothBound_atTop`,
+  `isLittleO_slowSmoothBound_iterClipLog`, `isLittleO_slowSmoothBound_log`,
+  `exists_unbounded_smoothBound_iterClipLog_regime`.
+- Section 1, conditional smoothness regime Eq. `(5)` vs. Eq. `(4)` (lines 136–142 &
+  176–183): `sqrtLogSmoothBound`, `sqrtLogSmoothBound_def`,
+  `three_le_sqrtLogSmoothBound`, `monotoneOn_sqrtLogSmoothBound`,
+  `tendsto_sqrtLogSmoothBound_atTop`, `isLittleO_sqrtLogSmoothBound_log`,
+  `not_isLittleO_sqrtLogSmoothBound_iterClipLog`,
+  `exists_smoothBound_log_not_iterClipLog_regime`.
+- Section 2, Lemma 3 hypotheses (lines 195–204):
+  `exists_linearForm_log_hypotheses_witness`.
+- Section 2, Lemma 4 domain (lines 211–216):
+  `exists_ennola_regime_witness`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace Real
+namespace Papers.arxiv_2308_02444
 
 private lemma isLittleO_max_three_sqrt_of_tendsto_atTop {f : ℕ → ℝ}
     (hf : Filter.Tendsto f Filter.atTop Filter.atTop) :
@@ -137,13 +137,13 @@ private lemma one_le_log_natCast_of_three_le {n : ℕ} (hn : 3 ≤ n) : 1 ≤ Re
   simpa [Real.log_exp] using (Real.log_lt_log (Real.exp_pos 1) hlt).le
 
 /-- Unbounded slow smoothness cutoff $y(x) = \max(3, \sqrt{\log_2 x})$, where $\log_2$ denotes
-`Real.iterClipLog 2`. -/
-noncomputable def slowSmoothBound (x : ℝ) : ℝ :=
-  max 3 (Real.sqrt (Real.iterClipLog 2 x))
+`iterClipLog 2`. -/
+@[expose] noncomputable def slowSmoothBound (x : ℝ) : ℝ :=
+  max 3 (Real.sqrt (iterClipLog 2 x))
 
-/-- Definitional expansion of `Real.slowSmoothBound`. -/
+/-- Definitional expansion of `slowSmoothBound`. -/
 lemma slowSmoothBound_def (x : ℝ) :
-    slowSmoothBound x = max 3 (Real.sqrt (Real.iterClipLog 2 x)) :=
+    slowSmoothBound x = max 3 (Real.sqrt (iterClipLog 2 x)) :=
   rfl
 
 /-- For every real $x$, `slowSmoothBound x` is at least $3$. -/
@@ -154,47 +154,47 @@ theorem three_le_slowSmoothBound (x : ℝ) : 3 ≤ slowSmoothBound x :=
 theorem monotoneOn_slowSmoothBound : MonotoneOn slowSmoothBound (Set.Ioi 0) := by
   intro a ha b hb hab
   rw [slowSmoothBound_def, slowSmoothBound_def]
-  exact max_le_max_left 3 (Real.sqrt_le_sqrt (Real.monotoneOn_iterClipLog 2 ha hb hab))
+  exact max_le_max_left 3 (Real.sqrt_le_sqrt (monotoneOn_iterClipLog 2 ha hb hab))
 
 /-- The smoothness cutoff `slowSmoothBound` tends to $+\infty$ along `Filter.atTop`. -/
 theorem tendsto_slowSmoothBound_atTop :
     Filter.Tendsto slowSmoothBound Filter.atTop Filter.atTop := by
-  have hcomp : Filter.Tendsto (fun x ↦ Real.sqrt (Real.iterClipLog 2 x))
+  have hcomp : Filter.Tendsto (fun x ↦ Real.sqrt (iterClipLog 2 x))
       Filter.atTop Filter.atTop :=
-    tendsto_sqrt_atTop.comp (Real.tendsto_iterClipLog_atTop 2)
+    Real.tendsto_sqrt_atTop.comp (tendsto_iterClipLog_atTop 2)
   exact Filter.tendsto_atTop_mono (fun x ↦ le_max_right 3 _) hcomp
 
 /-- Along natural numbers, `slowSmoothBound n` is $o(\log_2 n \log_3 n / \log_4 n)$ as
 $n \to \infty$. -/
 theorem isLittleO_slowSmoothBound_iterClipLog :
     (fun n : ℕ ↦ slowSmoothBound n) =o[Filter.atTop]
-      fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n := by
-  have htend : Filter.Tendsto (fun n : ℕ ↦ Real.iterClipLog 2 n) Filter.atTop Filter.atTop :=
-    (Real.tendsto_iterClipLog_atTop 2).comp tendsto_natCast_atTop_atTop
+      fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n := by
+  have htend : Filter.Tendsto (fun n : ℕ ↦ iterClipLog 2 n) Filter.atTop Filter.atTop :=
+    (tendsto_iterClipLog_atTop 2).comp tendsto_natCast_atTop_atTop
   have ho2 : (fun n : ℕ ↦ slowSmoothBound n) =o[Filter.atTop]
-      fun n : ℕ ↦ Real.iterClipLog 2 n :=
+      fun n : ℕ ↦ iterClipLog 2 n :=
     isLittleO_max_three_sqrt_of_tendsto_atTop htend
   have hev4 : ∀ᶠ n : ℕ in Filter.atTop,
-      Real.iterClipLog 4 n = Real.log (Real.iterClipLog 3 n) :=
-    tendsto_natCast_atTop_atTop.eventually (Real.eventually_iterClipLog_succ_eq_log 3)
+      iterClipLog 4 n = Real.log (iterClipLog 3 n) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_iterClipLog_succ_eq_log 3)
   rw [Asymptotics.isLittleO_iff]
   intro ε hε
   filter_upwards [ho2.bound hε, hev4] with n hn_o hn_eq4
-  have h2_pos : 0 < Real.iterClipLog 2 n := Real.iterClipLog_pos (by omega) n
-  have h3_pos : 0 < Real.iterClipLog 3 n := Real.iterClipLog_pos (by omega) n
-  have h4_pos : 0 < Real.iterClipLog 4 n := Real.iterClipLog_pos (by omega) n
-  have h4_le_3 : Real.iterClipLog 4 n ≤ Real.iterClipLog 3 n := by
+  have h2_pos : 0 < iterClipLog 2 n := iterClipLog_pos (by omega) n
+  have h3_pos : 0 < iterClipLog 3 n := iterClipLog_pos (by omega) n
+  have h4_pos : 0 < iterClipLog 4 n := iterClipLog_pos (by omega) n
+  have h4_le_3 : iterClipLog 4 n ≤ iterClipLog 3 n := by
     rw [hn_eq4]
     have h := Real.log_le_sub_one_of_pos h3_pos
     linarith
-  have h1_le_div : 1 ≤ Real.iterClipLog 3 n / Real.iterClipLog 4 n :=
+  have h1_le_div : 1 ≤ iterClipLog 3 n / iterClipLog 4 n :=
     (one_le_div h4_pos).mpr h4_le_3
   have h2_le_rhs :
-      Real.iterClipLog 2 n ≤
-        Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n := by
+      iterClipLog 2 n ≤
+        iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n := by
     rw [mul_div_assoc]
     exact le_mul_of_one_le_right h2_pos.le h1_le_div
-  have hrhs_nn : 0 ≤ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n :=
+  have hrhs_nn : 0 ≤ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n :=
     le_trans h2_pos.le h2_le_rhs
   rw [Real.norm_of_nonneg h2_pos.le] at hn_o
   rw [Real.norm_of_nonneg hrhs_nn]
@@ -203,18 +203,18 @@ theorem isLittleO_slowSmoothBound_iterClipLog :
 /-- Along natural numbers, `slowSmoothBound n` is $o(\log n)$ as $n \to \infty$. -/
 theorem isLittleO_slowSmoothBound_log :
     (fun n : ℕ ↦ slowSmoothBound n) =o[Filter.atTop] fun n : ℕ ↦ Real.log n := by
-  have htend : Filter.Tendsto (fun n : ℕ ↦ Real.iterClipLog 2 n) Filter.atTop Filter.atTop :=
-    (Real.tendsto_iterClipLog_atTop 2).comp tendsto_natCast_atTop_atTop
+  have htend : Filter.Tendsto (fun n : ℕ ↦ iterClipLog 2 n) Filter.atTop Filter.atTop :=
+    (tendsto_iterClipLog_atTop 2).comp tendsto_natCast_atTop_atTop
   have ho2 : (fun n : ℕ ↦ slowSmoothBound n) =o[Filter.atTop]
-      fun n : ℕ ↦ Real.iterClipLog 2 n :=
+      fun n : ℕ ↦ iterClipLog 2 n :=
     isLittleO_max_three_sqrt_of_tendsto_atTop htend
   rw [Asymptotics.isLittleO_iff]
   intro ε hε
   filter_upwards [ho2.bound hε, Filter.eventually_ge_atTop 3] with n hn_o hn3
   have hlog_ge1 : 1 ≤ Real.log n := one_le_log_natCast_of_three_le hn3
-  have h2_pos : 0 < Real.iterClipLog 2 n := Real.iterClipLog_pos (by omega) n
-  have h2_le_log : Real.iterClipLog 2 n ≤ Real.log n := by
-    rw [Real.iterClipLog_two, max_eq_right hlog_ge1]
+  have h2_pos : 0 < iterClipLog 2 n := iterClipLog_pos (by omega) n
+  have h2_le_log : iterClipLog 2 n ≤ Real.log n := by
+    rw [iterClipLog_two, max_eq_right hlog_ge1]
     exact max_one_log_le_self hlog_ge1
   rw [Real.norm_of_nonneg h2_pos.le] at hn_o
   rw [Real.norm_of_nonneg (zero_le_one.trans hlog_ge1)]
@@ -229,17 +229,17 @@ theorem exists_unbounded_smoothBound_iterClipLog_regime :
       (∀ x > 0, 3 ≤ y x) ∧
       Filter.Tendsto y Filter.atTop Filter.atTop ∧
       ((fun n : ℕ ↦ y n) =o[Filter.atTop]
-        fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n) ∧
+        fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n) ∧
       ((fun n : ℕ ↦ y n) =o[Filter.atTop] fun n : ℕ ↦ Real.log n) :=
   ⟨slowSmoothBound, monotoneOn_slowSmoothBound, fun x _ ↦ three_le_slowSmoothBound x,
     tendsto_slowSmoothBound_atTop, isLittleO_slowSmoothBound_iterClipLog,
     isLittleO_slowSmoothBound_log⟩
 
 /-- Intermediate smoothness cutoff $y(x) = \max(3, \sqrt{\max(0, \log x)})$. -/
-noncomputable def sqrtLogSmoothBound (x : ℝ) : ℝ :=
+@[expose] noncomputable def sqrtLogSmoothBound (x : ℝ) : ℝ :=
   max 3 (Real.sqrt (max 0 (Real.log x)))
 
-/-- Definitional expansion of `Real.sqrtLogSmoothBound`. -/
+/-- Definitional expansion of `sqrtLogSmoothBound`. -/
 lemma sqrtLogSmoothBound_def (x : ℝ) :
     sqrtLogSmoothBound x = max 3 (Real.sqrt (max 0 (Real.log x))) :=
   rfl
@@ -260,7 +260,7 @@ theorem tendsto_sqrtLogSmoothBound_atTop :
   have hmax_log : Filter.Tendsto (fun x ↦ max 0 (Real.log x)) Filter.atTop Filter.atTop :=
     Filter.tendsto_atTop_mono (fun x ↦ le_max_right 0 (Real.log x)) Real.tendsto_log_atTop
   have hsqrt : Filter.Tendsto (fun x ↦ Real.sqrt (max 0 (Real.log x))) Filter.atTop Filter.atTop :=
-    tendsto_sqrt_atTop.comp hmax_log
+    Real.tendsto_sqrt_atTop.comp hmax_log
   exact Filter.tendsto_atTop_mono (fun x ↦ le_max_right 3 _) hsqrt
 
 /-- Along natural numbers, `sqrtLogSmoothBound n` is $o(\log n)$ as $n \to \infty$. -/
@@ -277,7 +277,7 @@ theorem isLittleO_sqrtLogSmoothBound_log :
 $n \to \infty$. -/
 theorem not_isLittleO_sqrtLogSmoothBound_iterClipLog :
     ¬ ((fun n : ℕ ↦ sqrtLogSmoothBound n) =o[Filter.atTop]
-        fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n) := by
+        fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n) := by
   intro ho
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (ho.bound (by norm_num : (0 : ℝ) < 1 / 32))
   let n : ℕ := max N 3
@@ -300,34 +300,34 @@ theorem not_isLittleO_sqrtLogSmoothBound_iterClipLog :
     rw [← hw4, Real.log_pow, Nat.cast_ofNat]
     have hlogw : Real.log w ≤ w - 1 := Real.log_le_sub_one_of_pos hw_pos
     linarith
-  have h2_le : Real.iterClipLog 2 n ≤ 4 * w := by
-    rw [Real.iterClipLog_two, max_eq_right hL1]
+  have h2_le : iterClipLog 2 n ≤ 4 * w := by
+    rw [iterClipLog_two, max_eq_right hL1]
     exact max_le (by linarith) hlogL_le
-  have h2_ge1 : 1 ≤ Real.iterClipLog 2 n := Real.one_le_iterClipLog (by omega) n
-  have h3_le : Real.iterClipLog 3 n ≤ 4 * w := by
-    rw [Real.iterClipLog_succ]
+  have h2_ge1 : 1 ≤ iterClipLog 2 n := one_le_iterClipLog (by omega) n
+  have h3_le : iterClipLog 3 n ≤ 4 * w := by
+    rw [iterClipLog_succ]
     exact (max_one_log_le_self h2_ge1).trans h2_le
-  have h3_nn : 0 ≤ Real.iterClipLog 3 n := (Real.iterClipLog_pos (by omega) n).le
-  have hprod_le : Real.iterClipLog 2 n * Real.iterClipLog 3 n ≤ 16 * s := by
-    calc Real.iterClipLog 2 n * Real.iterClipLog 3 n
+  have h3_nn : 0 ≤ iterClipLog 3 n := (iterClipLog_pos (by omega) n).le
+  have hprod_le : iterClipLog 2 n * iterClipLog 3 n ≤ 16 * s := by
+    calc iterClipLog 2 n * iterClipLog 3 n
         ≤ (4 * w) * (4 * w) := mul_le_mul h2_le h3_le h3_nn (by positivity)
       _ = 16 * w ^ 2 := by ring
       _ = 16 * s := by rw [Real.sq_sqrt (zero_le_one.trans hs1)]
-  have h4_ge1 : 1 ≤ Real.iterClipLog 4 n := Real.one_le_iterClipLog (by omega) n
-  have hprod_nn : 0 ≤ Real.iterClipLog 2 n * Real.iterClipLog 3 n :=
+  have h4_ge1 : 1 ≤ iterClipLog 4 n := one_le_iterClipLog (by omega) n
+  have hprod_nn : 0 ≤ iterClipLog 2 n * iterClipLog 3 n :=
     mul_nonneg (zero_le_one.trans h2_ge1) h3_nn
   have hquot_le :
-      Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n ≤
+      iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n ≤
         16 * sqrtLogSmoothBound n := by
     have hdiv :
-        Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n ≤
-          Real.iterClipLog 2 n * Real.iterClipLog 3 n :=
+        iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n ≤
+          iterClipLog 2 n * iterClipLog 3 n :=
       div_le_self hprod_nn h4_ge1
     have hs_le_bound : s ≤ sqrtLogSmoothBound n := by
       rw [sqrtLogSmoothBound_def, max_eq_right hL0]
       exact le_max_right 3 s
     linarith
-  have hquot_nn : 0 ≤ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n :=
+  have hquot_nn : 0 ≤ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n :=
     div_nonneg hprod_nn (zero_le_one.trans h4_ge1)
   have hbound_ge3 : 3 ≤ sqrtLogSmoothBound n := three_le_sqrtLogSmoothBound n
   rw [Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg hquot_nn] at hbound
@@ -343,14 +343,10 @@ theorem exists_smoothBound_log_not_iterClipLog_regime :
       Filter.Tendsto y Filter.atTop Filter.atTop ∧
       ((fun n : ℕ ↦ y n) =o[Filter.atTop] fun n : ℕ ↦ Real.log n) ∧
       ¬ ((fun n : ℕ ↦ y n) =o[Filter.atTop]
-          fun n : ℕ ↦ Real.iterClipLog 2 n * Real.iterClipLog 3 n / Real.iterClipLog 4 n) :=
+          fun n : ℕ ↦ iterClipLog 2 n * iterClipLog 3 n / iterClipLog 4 n) :=
   ⟨sqrtLogSmoothBound, monotoneOn_sqrtLogSmoothBound, fun x _ ↦ three_le_sqrtLogSmoothBound x,
     tendsto_sqrtLogSmoothBound_atTop, isLittleO_sqrtLogSmoothBound_log,
     not_isLittleO_sqrtLogSmoothBound_iterClipLog⟩
-
-end Real
-
-namespace Rat
 
 /-- Concrete $2$-dimensional rational tuple witness $(\alpha_1, \alpha_2) = (2, 3)$,
 $(A_1, A_2) = (3, 3)$, $(b_1, b_2) = (2, -1)$, $B = 3$ simultaneously satisfying all hypotheses of
@@ -392,15 +388,11 @@ theorem exists_linearForm_log_hypotheses_witness :
     · have h3 : α i = ((3 : ℤ) : ℚ) / (1 : ℤ) := by simp [α, p, hi]
       rw [h3, mulHeight₁_eq_max_of_coprime isCoprime_one_right zero_lt_one]
       norm_num [A]
-  · simpa [α] using Nat.linearIndependent_rat_log_prime hp_prime hp_inj
+  · simpa [α] using linearIndependent_rat_log_prime hp_prime hp_inj
   · intro i
     by_cases hi : i = 0 <;> simp [b, hi]
   · intro i
     by_cases hi : i = 0 <;> norm_num [b, hi]
-
-end Rat
-
-namespace Nat
 
 /-- Concrete domain witness $(x, y) = (e^9, 3)$ in the small-prime smooth-counting regime
 $0 < x$, $3 \le y \le (\log x)^{1 / 2}$ containing at least two $y$-smooth positive integers up to
@@ -433,4 +425,4 @@ theorem exists_ennola_regime_witness :
     have hcard : ({1, 2} : Finset ℕ).card = 2 := by decide
     exact hcard.symm.trans_le (Finset.card_le_card hsub)
 
-end Nat
+end Papers.arxiv_2308_02444

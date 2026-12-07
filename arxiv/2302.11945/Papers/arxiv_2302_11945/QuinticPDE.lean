@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ import Papers.arxiv_2302_11945.QuinticPDEAlgebra
 # 2D PDE Realization and Whittaker Separation for the Quintic Algebra $\mathfrak{Q}(5)$
 
 Formalizes Section 4 (`\label{eq:i}`, lines 737–808) of
-Marquette–Zhang–Zhang (`arXiv:2302.11945v1`):
+Marquette–Zhang–Zhang (`arXiv:2302.11945v2`):
 
 * `quinticDomain`, `ham5`, `pdeY₁`, `pdeY₂Fix`, `pdeKFix`: smooth 2D differential-operator
   realization on `SmoothSection (quinticDomain c₁ c₂)`.
@@ -148,12 +148,12 @@ noncomputable def pdeY₂Fix (c₀ c₁ c₂ : ℝ) :
     (1 / 2 : ℝ) • anticomm (mulOp (quinticB c₀ c₁ c₂) * H) (pdeL₃ c₁ c₂) +
     mulOp (quinticB₁ c₀ c₁ c₂) * H * Y₁
 
-/-- Literal operator on line 745 of `arXiv:2302.11945v1`, called $\hat{Y}_2$ in the paper. -/
+/-- Literal operator on line 745 of `arXiv:2302.11945v2`, called $\hat{Y}_2$ in the paper. -/
 noncomputable def pdeY₂Paper (c₀ c₁ c₂ : ℝ) :
     Module.End ℝ (SmoothSection (quinticDomain c₁ c₂)) :=
   pdeKFix c₀ c₁ c₂
 
-/-- Literal operator on line 746 of `arXiv:2302.11945v1` with misprinted `y` for `y^2`. -/
+/-- Literal operator on line 746 of `arXiv:2302.11945v2` with misprinted `y` for `y^2`. -/
 noncomputable def pdeKPaperLine746 (c₀ c₁ c₂ : ℝ) :
     Module.End ℝ (SmoothSection (quinticDomain c₁ c₂)) :=
   let U := quinticDomain c₁ c₂; let H := ham5 c₀ c₁ c₂; let Y₁ := pdeY₁ c₁ c₂
@@ -360,7 +360,7 @@ section SeparationAndWhittaker
 
 open Complex Filter
 
-/-- Separation of variables for the quintic Schrödinger PDE (`arXiv:2302.11945v1`, lines 766–769):
+/-- Separation of variables for the quintic Schrödinger PDE (`arXiv:2302.11945v2`, lines 766–769):
 if `V''(y) = λ V(y)` and `X''(x) + (λ - E / (c₀² (x + c₂ / c₁)²)) X(x) = 0`, then
 `(c₀² / c₁²) (c₂ + c₁ x)² (∂_x² + ∂_y²)(X(x) V(y)) = E X(x) V(y)`. -/
 theorem quintic_separation_pde {c₀ c₁ c₂ E lam : ℂ} {X V : ℂ → ℂ} {x y : ℂ}
@@ -431,7 +431,7 @@ private lemma differentiableAt_whittakerW_zero_and_deriv {μ : ℂ}
     ((dM1.2.const_mul c₁).add (dM2.2.const_mul c₂)).congr_of_eventuallyEq hev1⟩
 
 /-- Exact Whittaker `W_{0, ±μ}` solution to the separated radial ODE
-`X''(x) + (λ - E / (c₀² (x + c₂ / c₁)²)) X(x) = 0` (`arXiv:2302.11945v1`, lines 766–769),
+`X''(x) + (λ - E / (c₀² (x + c₂ / c₁)²)) X(x) = 0` (`arXiv:2302.11945v2`, lines 766–769),
 with `k² = -λ`, `μ² = 1 / 4 + E / c₀²`, and `2 μ ∉ ℤ`. -/
 theorem quintic_whittaker_ode {c₀ c₁ c₂ E lam k μ b₁ b₂ x : ℂ}
     (hc₀ : c₀ ≠ 0) (hc₁ : c₁ ≠ 0) (hk : k ^ 2 = -lam) (hμ : μ ^ 2 = 1 / 4 + E / c₀ ^ 2)
@@ -520,7 +520,7 @@ theorem quintic_whittaker_pde_solution {c₀ c₁ c₂ E lam k r μ b₁ b₂ b�
     (quintic_whittaker_ode hc₀ hc₁ hk hμ hμInt hdom hx)
 
 /-- Single-exponential eigenfunction $\Psi_\lambda(x, y) = X(x) b_3 \exp(r y)$ satisfies
-$\hat{Y}_1 \Psi_\lambda = r \Psi_\lambda$ (`arXiv:2302.11945v1`, line 769). -/
+$\hat{Y}_1 \Psi_\lambda = r \Psi_\lambda$ (`arXiv:2302.11945v2`, line 769). -/
 theorem quintic_whittaker_psi_eigen {c₁ c₂ k μ b₁ b₂ b₃ r x y : ℂ} :
     let X : ℂ → ℂ := fun t ↦
       b₁ * whittakerW 0 μ (2 * k * (t + c₂ / c₁)) +

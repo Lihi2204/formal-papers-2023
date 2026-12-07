@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 # Power Product Expansions and Lambert Series
 
 Formalization of Section 3 of N. S. Witte, *An Infinite Product of the Incomplete
-Beta Function-type Hypergeometric Function and its Probabilistic Origins* (`arXiv:2306.10655v4`,
+Beta Function-type Hypergeometric Function and its Probabilistic Origins* (`arXiv:2306.10655v2`,
 `2f1_products_v-4.tex`, lines 630–1046) on `PowerSeries R`.
 
 ## Main declarations

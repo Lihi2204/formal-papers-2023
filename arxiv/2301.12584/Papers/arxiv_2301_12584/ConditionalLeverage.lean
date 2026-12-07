@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 # Conditional Khatri-Rao Leverage Distributions and Two-Stage Spectral Mixture
 
 This module formalizes Section 3, Section 3.2, Appendix A.4, and the
-conditional mixture identity of Appendix A.6 (`\eqref{eq:corr_condition}`) from Bharadwaj,
+conditional mixture identity of Appendix A.6 (Eq. (19), `neurips_2023.tex:1496`) from Bharadwaj,
 Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms:
 
 1. **Gram matrices and positive semidefiniteness (`krpFactorGram`, `krpTotalGram`,
@@ -36,9 +36,9 @@ Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Le
    positive semidefiniteness and backward Hadamard recurrence `G_{>k} = G_{k+1} ⊙ G_{>k+1}`.
 3. **Conditional leverage score distribution and sequential PMF (`malik2022_conditional_leverage`,
    `krpPrefixPMF`, `krpSequentialPMF`, `krpSequentialPMF_eq_rowLeveragePMF`)**: complete
-   derivation of Theorem 3.1 (Appendix A.4 Eqs. `\eqref{eq:malik_deriv_1}`,
-   `\eqref{eq:malik_thm_deriv2}`, (1215)–(1244)), positivity of `C`, and equivalence between the
-   `N`-step `PMF.bindOnSupport` sequential sampler and `rowLeveragePMF`.
+   derivation of Theorem 3.1 (Appendix A.4 Eqs. (13) and (15), `neurips_2023.tex:1154–1244`),
+   positivity of `C`, and equivalence between the `N`-step `PMF.bindOnSupport` sequential sampler
+   and `rowLeveragePMF`.
 4. **Two-stage spectral mixture (`psdEigenvectorMatrix`, `psdEigenvalues`,
    `psdScaledEigTranspose`, `mixtureMatrix`, `mixtureWeightVec`,
    `mixtureWeightVec_eq_firstStage_rowDist`, `secondStage_conditional_eq_rowDist`,
@@ -70,11 +70,10 @@ Malik, Murray, Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Le
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 3 (`\eqref{eq:h_leq_k_defn}`, `\eqref{eq:G_geq_k_defn}`, Theorem 3.1
-  `\label{thm:malik2022}`, `\eqref{eq:malik_equation}`) & Appendix A.4
-  (`\label{appendix:malik_reproof}`, `\eqref{eq:malik_deriv_1}`, `\eqref{eq:malik_thm_deriv2}`).
-- `neurips_2023.tex`, Section 3.2 (Eqs. (618)–(632), `\eqref{eq:first_dist}`,
-  `\eqref{eq:second_conditional_dist}`) & Appendix A.6 (`\eqref{eq:corr_condition}`).
+- `neurips_2023.tex`, Section 3 (Eqs. (3)–(4), Theorem 3.1, Eq. (5), lines 463–487) &
+  Appendix A.4 (lines 1141–1245, Eqs. (13) and (15)).
+- `neurips_2023.tex`, Section 3.2 (lines 618–665, Eqs. (9) and (11)) & Appendix A.6
+  (Eq. (19), line 1496).
 
 ## Formalization Notes
 
@@ -90,7 +89,7 @@ namespace Papers.arxiv_2301_12584
 
 /-! ### 1. Bridge identities and Gram positive semidefiniteness -/
 
-private lemma vecMulVec_self_posSemidef {n : Type*} [Finite n] (v : n → ℝ) :
+private lemma vecMulVec_self_posSemidef {n : Type*} (v : n → ℝ) :
     (Matrix.vecMulVec v v).PosSemidef := by
   let M : Matrix (Fin 1) n ℝ := Matrix.of fun _ ↦ v
   have heq : Matrix.vecMulVec v v = Mᴴ * M := by

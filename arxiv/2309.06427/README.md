@@ -1,5 +1,7 @@
 # Symmetric Stair Preconditioning of Linear Systems for Parallel Trajectory Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xueyi Bu and Brian Plancher, *Symmetric Stair Preconditioning of Linear
 Systems for Parallel Trajectory Optimization* (`arXiv:2309.06427v2`), in **Lean with standard axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) — no external axiomatized pillars or open-conjecture

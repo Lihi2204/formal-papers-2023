@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex J. Best, Christopher Birkbeck,
    Riccardo Brasca, Eric Rodriguez Boidi, "Fermat's Last Theorem for regular primes",
-   arXiv:2305.08955 (v1), https://arxiv.org/abs/2305.08955v1. Original paper copyright (c) 2023
+   arXiv:2305.08955 (v2), https://arxiv.org/abs/2305.08955v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.FieldTheory.Kummer.Cyclic
 
 This module formalizes Section 5 (*Future work*, Theorem 4) of Best,
 Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes (short paper)*
-(`arXiv:2305.08955v1`), proved under standard Lean axioms.
+(`arXiv:2305.08955v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes
 
 ## Source correspondence
 
-Citing `main.tex` (`arXiv:2305.08955v1`):
+Citing `main.tex` (`arXiv:2305.08955v2`):
 
 - Section 5, Theorem 4 (lines 239–241):
   `kummers_lemma` (repaired with `hp2 : p ≠ 2`), `not_kummers_lemma_two`, and

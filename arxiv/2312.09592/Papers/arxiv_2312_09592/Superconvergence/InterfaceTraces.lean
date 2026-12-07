@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ This module proves unconditionally under standard Lean axioms the $O(h^{p+1/2})$
 interface trace sum bound (`linearAdvection_dg_traces_sq_le`) for periodic linear advection
 semi-discrete DG solutions supporting Theorem 3.1 (`\label{thm:pp}`) of Xiaozhou Li,
 *Efficient Time Discretization for Exploring Spatial Superconvergence of Discontinuous Galerkin
-Methods* (`arXiv:2312.09592v1`).
+Methods* (`arXiv:2312.09592v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Methods* (`arXiv:2312.09592v1`).
 
 ## Source correspondence
 
-- `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Section 3
+- `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Section 3
   `\label{thm:pp}`).
 -/
 

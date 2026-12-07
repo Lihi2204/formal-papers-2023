@@ -10,6 +10,7 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import Papers.arxiv_2307_16175.Defs
+public import Papers.arxiv_2307_16175.MultiplicationModule
 
 /-!
 # Closure Properties and Ideal/Multiplication-Module Characterizations
@@ -47,17 +48,17 @@ and `MultiplicationModule.lean`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2307.16175v1`, Section 2, lines 231--316):
-  - Proposition 2.11 (, `main.tex:231-235`):
+  - Proposition 2.11 (`main.tex:231-235`):
     `IsPhiDeltaSPrimary.iSup_of_directed`.
   - Proposition 2.12 (`main.tex:240-245`): `IsPhiDeltaSPrimary.finset_inf`,
     `IsPhiDeltaSPrimary.inf`.
-  - Proposition 2.14 (, `main.tex:260-265`): `IsPhiDeltaSPrimary.colonElem`.
+  - Proposition 2.14 (`main.tex:260-265`): `IsPhiDeltaSPrimary.colonElem`.
   - Proposition 2.15 (`main.tex:268-273`): `IsPhiDeltaSPrimary.colonIdeal`.
-  - Theorem 2.16 (, `main.tex:275-288`): `isPhiDeltaSPrimary_tfae`,
+  - Theorem 2.16 (`main.tex:275-288`): `isPhiDeltaSPrimary_tfae`,
     `isPhiDeltaSPrimary_iff_forall_ideal_mul_submodule` (with repaired clause `(2')`).
   - Theorem 2.17 (`main.tex:290-293`): `isPhiDeltaSPrimary_iff_mulMod_of_isMultiplication`
     (with fixed $s \in S$ across both sides).
-  - Theorem 2.18 (, `main.tex:296-302`): `IsPhiDeltaSPrimary.colonElem_mul_eq_or_eq`.
+  - Theorem 2.18 (`main.tex:296-302`): `IsPhiDeltaSPrimary.colonElem_mul_eq_or_eq`.
   - Proposition 2.19 (`main.tex:304-309`): `IsPhiDeltaSPrimary.colonElem_mul_eq_union`.
   - Proposition 2.20 (`main.tex:310-316`): `IsPhiDeltaSPrimary.inf_comap_subtype`.
 
@@ -389,7 +390,7 @@ end CommSemiringClosure
 
 end ClosureProperties
 
-/-! ### Characterization theorem , ideal residual, and multiplication modules -/
+/-! ### Characterization Theorem 2.16, ideal residual, and multiplication modules -/
 
 section Characterizations
 
@@ -505,7 +506,7 @@ private lemma ideal_mul_imp_isPhiDeltaSPrimary {φ : SubmoduleReduction R M}
   · exact Or.inl (hI a (Ideal.mem_span_singleton_self a))
   · exact Or.inr (hK m (Submodule.mem_span_singleton_self m))
 
-/-- **Theorem  (repaired `(2')`)**: Characterization of $\phi$-$\delta$-$S$-primarity
+/-- **Theorem 2.16 (repaired `(2')`)**: Characterization of $\phi$-$\delta$-$S$-primarity
 in terms of scalar residuals `(colonElem N a)` for $a \in R \setminus (\delta(N :_R M) : s)$ and
 ideal-submodule products `I • K ≤ N`. -/
 theorem isPhiDeltaSPrimary_tfae {φ : SubmoduleReduction R M} {δ : IdealExpansion R}
@@ -524,7 +525,7 @@ theorem isPhiDeltaSPrimary_tfae {φ : SubmoduleReduction R M} {δ : IdealExpansi
   tfae_have 3 → 1 := fun h ↦ ideal_mul_imp_isPhiDeltaSPrimary hN hdisj h
   tfae_finish
 
-/-- Equivalence `(1) ↔ (3)` from Theorem : characterization of
+/-- Equivalence `(1) ↔ (3)` from Theorem 2.16: characterization of
 $\phi$-$\delta$-$S$-primarity via ideal-submodule products `I • K ≤ N`. -/
 theorem isPhiDeltaSPrimary_iff_forall_ideal_mul_submodule {φ : SubmoduleReduction R M}
     {δ : IdealExpansion R} {S : Submonoid R} {N : Submodule R M} {s : S} (hN : N ≠ ⊤)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Torsion.Finite
 # Shifts of Finite Type, Co-Tile Subshifts, and Periodic Point Lifting
 
 Formalizes Section 2.1 (Shifts of finite type) of Tom Meyerovitch, Shrey Sanadhya, and Yaar
-Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13) on top of the canonical carrier `SymbolicDynamics.FullShift.Subshift`.
 
 ## Main declarations
@@ -37,21 +37,20 @@ Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 2.1**: `\label{def:SFT}` (`ofWindowForbidden`,
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 2.1**: Definition 2.9 (`main.tex:473-476`, `ofWindowForbidden`,
   `isOfFiniteType_iff_exists_ofWindowForbidden`), co-tile and joint co-tile SFTs
-  (`coTileSubshift`, `jointCoTileSubshift`), `\label{lem:Z_shift_periodic}`
-  (`exists_periodic_of_isOfFiniteType_int`), `\label{lem:stab_SFT}` and `\eqref{eq:X_Gamma_0}`
-  (`stabilizerSubshift`, `isOfFiniteType_stabilizerSubshift`), and
-  `\label{lem:Zd_SFT_periodic_points_from_d_minus_1}` (`exists_isKPeriodicFunc_of_pred`,
-  `exists_isKPeriodicFunc_of_rank_eq_pred`).
+  (`coTileSubshift`, `jointCoTileSubshift`), Lemma 2.10 (`main.tex:492-493`,
+  `exists_periodic_of_isOfFiniteType_int`), Lemma 2.11 and Eq. (7) (`main.tex:514-520`,
+  `stabilizerSubshift`, `isOfFiniteType_stabilizerSubshift`), and Lemma 2.12 (`main.tex:557-560`,
+  `exists_isKPeriodicFunc_of_pred`, `exists_isKPeriodicFunc_of_rank_eq_pred`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -86,10 +85,10 @@ def ofWindowForbidden (W : Finset Γ) (𝓕 : Set (W → A)) : Subshift A Γ whe
 
 theorem ofWindowForbidden_def (W : Finset Γ) (𝓕 : Set (W → A)) :
     (ofWindowForbidden W 𝓕 : Set (Γ → A)) =
-      {x : Γ → A | ∀ v : Γ, (fun w : W ↦ shift v x w.1) ∉ 𝓕} := rfl
+      {x : Γ → A | ∀ v : Γ, (fun w : W ↦ shift v x w.1) ∉ 𝓕} := by rfl
 @[simp, grind =]
 theorem mem_ofWindowForbidden_iff {W : Finset Γ} {𝓕 : Set (W → A)} {x : Γ → A} :
-    x ∈ ofWindowForbidden W 𝓕 ↔ ∀ v : Γ, (fun w : W ↦ shift v x w.1) ∉ 𝓕 := Iff.rfl
+    x ∈ ofWindowForbidden W 𝓕 ↔ ∀ v : Γ, (fun w : W ↦ shift v x w.1) ∉ 𝓕 := by exact Iff.rfl
 
 /-- Over a finite inhabited discrete alphabet `A`, a subshift `X : Subshift A Γ` is of finite type
 if and only if `X = ofWindowForbidden W 𝓕` for some finite window `W : Finset Γ` and forbidden
@@ -122,7 +121,7 @@ theorem isOfFiniteType_iff_exists_ofWindowForbidden [Finite A] [Inhabited A] {X 
 
 end WindowPresentation
 
-/-! ### 2. Periodic points in `ℤ`-SFTs (`lem:Z_shift_periodic`) -/
+/-! ### 2. Periodic points in `ℤ`-SFTs (Lemma 2.10) -/
 
 section IntSFTPeriodic
 
@@ -224,10 +223,10 @@ def stabilizerSubshift (X : Subshift A Γ) (Γ₀ : AddSubgroup Γ) : Subshift A
 
 theorem stabilizerSubshift_def (X : Subshift A Γ) (Γ₀ : AddSubgroup Γ) :
     (stabilizerSubshift X Γ₀ : Set (Γ → A)) =
-      {x : Γ → A | x ∈ X ∧ Γ₀ ≤ funcStabilizer x} := rfl
+      {x : Γ → A | x ∈ X ∧ Γ₀ ≤ funcStabilizer x} := by rfl
 @[simp, grind =]
 theorem mem_stabilizerSubshift_iff {X : Subshift A Γ} {Γ₀ : AddSubgroup Γ} {x : Γ → A} :
-    x ∈ stabilizerSubshift X Γ₀ ↔ x ∈ X ∧ Γ₀ ≤ funcStabilizer x := Iff.rfl
+    x ∈ stabilizerSubshift X Γ₀ ↔ x ∈ X ∧ Γ₀ ≤ funcStabilizer x := by exact Iff.rfl
 
 /-- Over a finitely generated abelian group `Γ` and finite discrete alphabet `A`, if `X` is a
 subshift of finite type then so is `stabilizerSubshift X Γ₀` for every subgroup `Γ₀ ≤ Γ`. -/
@@ -439,7 +438,7 @@ theorem coTileSubshift_def (F : Finset Γ) :
     coTileSubshift F =
       ofWindowForbidden (F.map ⟨Neg.neg, neg_injective⟩)
         {q : (F.map ⟨Neg.neg, neg_injective⟩) → Bool |
-          ∑ w : F.map ⟨Neg.neg, neg_injective⟩, (if q w then (1 : ℤ) else 0) ≠ 1} := rfl
+          ∑ w : F.map ⟨Neg.neg, neg_injective⟩, (if q w then (1 : ℤ) else 0) ≠ 1} := by rfl
 @[simp, grind =]
 theorem mem_coTileSubshift_iff {F : Finset Γ} {x : Γ → Bool} :
     x ∈ coTileSubshift F ↔ IsCoTile (F : Set Γ) {g : Γ | x g = true} := by
@@ -466,7 +465,7 @@ a joint co-tile for an indexed family `F : ι → Finset Γ`. -/
 def jointCoTileSubshift {ι : Type*} (F : ι → Finset Γ) : Subshift Bool Γ :=
   ⨅ i : ι, coTileSubshift (F i)
 theorem jointCoTileSubshift_def {ι : Type*} (F : ι → Finset Γ) :
-    jointCoTileSubshift F = ⨅ i : ι, coTileSubshift (F i) := rfl
+    jointCoTileSubshift F = ⨅ i : ι, coTileSubshift (F i) := by rfl
 @[simp, grind =]
 theorem mem_jointCoTileSubshift_iff {ι : Type*} {F : ι → Finset Γ} {x : Γ → Bool} :
     x ∈ jointCoTileSubshift F ↔

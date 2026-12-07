@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ public import Papers.arxiv_2306_06667.Orbifold
 # Orbifold Equivariance, Chiral Ring Generators, and the Section 4 Key Equation
 
 Formalization of the orbifold equivariance framework and Section 4 of Belavin and Gepner
-(`arXiv:2306.06667v1`, Sections 1 and 4):
+(`arXiv:2306.06667v2`, Sections 1 and 4):
 1. The canonical cyclic Gorenstein grading action $\mathbb{Z}/d\mathbb{Z} \to (K^\times)^n$,
    its admissibility for every Calabi--Yau weighted hypersurface (including strict Calabi--Yau
    Berglund--Hübsch invertible polynomials), strict equivariance of all graded polynomial
@@ -64,7 +64,7 @@ Formalization of the orbifold equivariance framework and Section 4 of Belavin an
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`):
+- `main.tex` (`arXiv:2306.06667v2`):
   - Lines 109--114, 134--145: admissible orbifold symmetry groups containing $j_w$ and the
     relation between two Calabi--Yau orbifolds $(W_1^0, G)$ and $(W_2^0, G)$.
   - Lines 404--452: Section 4 Key equation hypothesis modulo the Jacobian

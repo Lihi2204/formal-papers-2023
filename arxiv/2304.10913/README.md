@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2304.10913v2`
+# Formalization of `arXiv:2304.10913v1`
 
-Lean 4 formalization of Elizabeth L. Mansfield, *On discrete analogues of potential vorticity for variational shallow water systems* (`arXiv:2304.10913v2`), compiled from `PotVortPrePr-FEMv2.tex` (lines 1–604, up to `\end{document}`). All declarations are inside `namespace Papers.arxiv_2304_10913` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Elizabeth L. Mansfield, *On discrete analogues of potential vorticity for variational shallow water systems* (`arXiv:2304.10913v1`), compiled from `PotVortPrePr-FEMv2.tex` (lines 1–604, up to `\end{document}`). All declarations are inside `namespace Papers.arxiv_2304_10913` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
@@ -29,7 +31,7 @@ All theorems, propositions, lemmas, and corollaries in the compiled source `PotV
 
 * **Title**: *On discrete analogues of potential vorticity for variational shallow water systems*
 * **Author**: Elizabeth L. Mansfield
-* **Source**: `arXiv:2304.10913v2` (<https://arxiv.org/abs/2304.10913>)
+* **Source**: `arXiv:2304.10913v1` (<https://arxiv.org/abs/2304.10913>)
 * **Copyright**: Copyright © 2023 Elizabeth L. Mansfield
 * **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL <https://creativecommons.org/licenses/by/4.0/>, legal code <https://creativecommons.org/licenses/by/4.0/legalcode>
 * **Disclaimer of Warranties**: Provided without warranties of any kind in accordance with `CC BY 4.0` Section 5 (Disclaimer of Warranties and Limitation of Liability; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
@@ -38,7 +40,7 @@ All theorems, propositions, lemmas, and corollaries in the compiled source `PotV
 
 ## Formalization Notes
 
-This file documents mathematical discrepancies identified in the compiled LaTeX source (`PotVortPrePr-FEMv2.tex`, lines 1–604, up to `\end{document}`) of Elizabeth L. Mansfield, *On discrete analogues of potential vorticity for variational shallow water systems* (`arXiv:2304.10913v2`). Each entry is backed by a compiling counterexample and sharp repair in [`Papers/arxiv_2304_10913/Errata.lean`](Papers/arxiv_2304_10913/Errata.lean).
+This file documents mathematical discrepancies identified in the compiled LaTeX source (`PotVortPrePr-FEMv2.tex`, lines 1–604, up to `\end{document}`) of Elizabeth L. Mansfield, *On discrete analogues of potential vorticity for variational shallow water systems* (`arXiv:2304.10913v1`). Each entry is backed by a compiling counterexample and sharp repair in [`Papers/arxiv_2304_10913/Errata.lean`](Papers/arxiv_2304_10913/Errata.lean).
 
 ---
 

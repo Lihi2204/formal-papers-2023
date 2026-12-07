@@ -1,5 +1,7 @@
 # Two Curious $q$-Supercongruences and Their Extensions (`arXiv:2304.00960`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Haihong He and Xiaoxia Wang, *"Two curious $q$-supercongruences and their extensions"*, proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Haihong He and Xiaoxia Wang, *"Two curious $q$-supercong
 - **Title**: *Two curious q-supercongruences and their extensions*
 - **Author(s)**: Haihong He, Xiaoxia Wang
 - **Copyright**: Copyright © 2024 Haihong He, Xiaoxia Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.00960 (`arXiv:2304.00960`); DOI: https://doi.org/10.1515/forum-2023-0164; *Forum Mathematicum* (2024)
+- **Source**: https://arxiv.org/abs/2304.00960 (`arXiv:2304.00960v1`); DOI: https://doi.org/10.1515/forum-2023-0164; *Forum Mathematicum* (2024)
 - **Staged Source Provenance**: `main.tex` (`\end{document}` at line 593; unversioned `arXiv:2304.00960`, reflecting the published *Forum Mathematicum* (2024) source).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

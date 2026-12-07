@@ -40,21 +40,21 @@ positive temperature to the 1d thermoelasticity* (`arXiv:2303.12522`).
   $u_0 \in H^2(a, b) \cap H^1_0(a, b)$, $v_0 \in H^1_0(a, b)$, $\theta_0 \in H^1(a, b)$ with uniform
   strict positivity $\theta_0(x) \ge \tilde{\theta} > 0$ on $[a, b]$.
 * `Papers.«arxiv-2303.12522».IsWeakSolution1D`: weak/strong-regularity global-in-time solution
-  concept (Definition 1.2, `\label{weakdef}`).
+  concept (Definition 1.2).
 * `Papers.«arxiv-2303.12522».IsApproxSolution1D`: half-Galerkin approximate solution concept
-  (Definition 4.1, `\label{apdef}`).
+  (Definition 4.1).
 * `Papers.«arxiv-2303.12522».IsClassicalSolutionND`: higher-dimensional smooth regular solution
-  concept for Section 6 (`\label{eq_dim}`).
+  concept for Section 6 (System (43)).
 
 ## Source correspondence
 
 * `main.tex`:
-  * System `\label{eq}`: `IsClassicalSolution1D`.
-  * Proposition `\label{energy_cons}`: `totalEnergy1D`.
-  * Definition `\label{weakdef}`: `IsInitialDataRegular1D`, `IsWeakSolution1D`.
-  * Lemma `\label{estlem}`: `fisherEnergy1D`.
-  * Definition `\label{apdef}`: `IsApproxSolution1D`.
-  * System `\label{eq_dim}`: `IsClassicalSolutionND`.
+  * System (1): `IsClassicalSolution1D`.
+  * Proposition 1.1: `totalEnergy1D`.
+  * Definition 1.2: `IsInitialDataRegular1D`, `IsWeakSolution1D`.
+  * Lemma 3.1: `fisherEnergy1D`.
+  * Definition 4.1: `IsApproxSolution1D`.
+  * System (43): `IsClassicalSolutionND`.
 
 -/
 
@@ -114,63 +114,80 @@ theorem deriv_sqrt_sq_eq {ψ : ℝ → ℝ} {x : ℝ} (hψ : DifferentiableAt �
 /-- Integral identity `∫_a^b (∂_x θ)^2 / θ dx = 4 ∫_a^b (∂_x(√θ))^2 dx` for positive `C¹`
 functions on `[a, b]`. -/
 theorem integral_deriv_sq_div_eq_four_mul_integral_deriv_sqrt_sq {a b : ℝ} (hab : a ≤ b)
-    {θ : ℝ → ℝ} (hθ : ContDiff ℝ 1 θ) (hpos : ∀ x ∈ Icc a b, 0 < θ x) :
+    {θ : ℝ → ℝ} (hθ : ContDiffOn ℝ 1 θ (Icc a b)) (hpos : ∀ x ∈ Icc a b, 0 < θ x) :
     (∫ x in a..b, deriv θ x ^ 2 / θ x) =
       4 * ∫ x in a..b, deriv (fun y ↦ Real.sqrt (θ y)) x ^ 2 := by
-  have hcongr : EqOn (fun x ↦ deriv θ x ^ 2 / θ x)
-      (fun x ↦ 4 * deriv (fun y ↦ Real.sqrt (θ y)) x ^ 2) (Icc a b) := by
-    intro x hx
-    dsimp only
-    rw [deriv_sqrt_sq_eq (hθ.differentiable (by norm_num) x) (hpos x hx)]
-    ring
-  rw [← intervalIntegral.integral_const_mul]
-  exact intervalIntegral.integral_congr (uIcc_of_le hab ▸ hcongr)
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · simp
+  · rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [volume.ae_ne b] with x hxb hxI
+    rw [uIoc_of_le hab] at hxI
+    have hx_ioo : x ∈ Ioo a b := ⟨hxI.1, lt_of_le_of_ne hxI.2 hxb⟩
+    have hθ_at : DifferentiableAt ℝ θ x :=
+      ((hθ x (Ioo_subset_Icc_self hx_ioo)).contDiffAt
+        (Filter.mem_of_superset (Ioo_mem_nhds hx_ioo.1 hx_ioo.2)
+          Ioo_subset_Icc_self)).differentiableAt one_ne_zero
+    rw [deriv_sqrt_sq_eq hθ_at (hpos x (Ioo_subset_Icc_self hx_ioo))]
+    have hne : θ x ≠ 0 := (hpos x (Ioo_subset_Icc_self hx_ioo)).ne'
+    field_simp
 
 /-! ### Section 2: Classical Regular Solutions to System (1) -/
 
 /-- Classical regular solution `(u, θ)` to the 1D minimal thermoelasticity system on
 `[0, T] × [a, b]`:
-* `u` is `C³` and `θ` is `C²` in `(t, x)` with `θ(t, x) > 0` everywhere on `[0, T] × [a, b]`,
+* `u` is `C³` and `θ` is `C²` in `(t, x)` on `[0, T] × [a, b]` with `θ(t, x) > 0` everywhere on
+  `[0, T] × [a, b]`,
 * `u_{tt} - u_{xx} = μ θ_x` and `θ_t - θ_{xx} = μ θ u_{tx}` hold pointwise on `[0, T] × [a, b]`,
 * `u(t, a) = u(t, b) = 0` and `θ_x(t, a) = θ_x(t, b) = 0` for all `t ∈ [0, T]`. -/
 @[expose] def IsClassicalSolution1D (a b T μ : ℝ) (u θ : ℝ → ℝ → ℝ) : Prop :=
-  ContDiff ℝ 3 (Function.uncurry u) ∧
-    ContDiff ℝ 2 (Function.uncurry θ) ∧
+  ContDiffOn ℝ 3 (Function.uncurry u) (Icc 0 T ×ˢ Icc a b) ∧
+    ContDiffOn ℝ 2 (Function.uncurry θ) (Icc 0 T ×ˢ Icc a b) ∧
     (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b, 0 < θ t x) ∧
     (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b,
-      iteratedDeriv 2 (fun s ↦ u s x) t - iteratedDeriv 2 (fun y ↦ u t y) x =
-        μ * deriv (fun y ↦ θ t y) x) ∧
+      iteratedDerivWithin 2 (fun s ↦ u s x) (Icc 0 T) t -
+        iteratedDerivWithin 2 (fun y ↦ u t y) (Icc a b) x =
+        μ * derivWithin (fun y ↦ θ t y) (Icc a b) x) ∧
     (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b,
-      deriv (fun s ↦ θ s x) t - iteratedDeriv 2 (fun y ↦ θ t y) x =
-        μ * θ t x * deriv (fun y ↦ deriv (fun s ↦ u s y) t) x) ∧
+      derivWithin (fun s ↦ θ s x) (Icc 0 T) t -
+        iteratedDerivWithin 2 (fun y ↦ θ t y) (Icc a b) x =
+        μ * θ t x *
+          derivWithin (fun y ↦ derivWithin (fun s ↦ u s y) (Icc 0 T) t) (Icc a b) x) ∧
     (∀ t ∈ Icc 0 T, u t a = 0 ∧ u t b = 0) ∧
-    (∀ t ∈ Icc 0 T, deriv (fun y ↦ θ t y) a = 0 ∧ deriv (fun y ↦ θ t y) b = 0)
+    (∀ t ∈ Icc 0 T,
+      derivWithin (fun y ↦ θ t y) (Icc a b) a = 0 ∧
+      derivWithin (fun y ↦ θ t y) (Icc a b) b = 0)
 
 /-- Unfolding lemma for `IsClassicalSolution1D`. -/
 theorem isClassicalSolution1D_def (a b T μ : ℝ) (u θ : ℝ → ℝ → ℝ) :
     IsClassicalSolution1D a b T μ u θ =
-      (ContDiff ℝ 3 (Function.uncurry u) ∧
-        ContDiff ℝ 2 (Function.uncurry θ) ∧
+      (ContDiffOn ℝ 3 (Function.uncurry u) (Icc 0 T ×ˢ Icc a b) ∧
+        ContDiffOn ℝ 2 (Function.uncurry θ) (Icc 0 T ×ˢ Icc a b) ∧
         (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b, 0 < θ t x) ∧
         (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b,
-          iteratedDeriv 2 (fun s ↦ u s x) t - iteratedDeriv 2 (fun y ↦ u t y) x =
-            μ * deriv (fun y ↦ θ t y) x) ∧
+          iteratedDerivWithin 2 (fun s ↦ u s x) (Icc 0 T) t -
+            iteratedDerivWithin 2 (fun y ↦ u t y) (Icc a b) x =
+            μ * derivWithin (fun y ↦ θ t y) (Icc a b) x) ∧
         (∀ t ∈ Icc 0 T, ∀ x ∈ Icc a b,
-          deriv (fun s ↦ θ s x) t - iteratedDeriv 2 (fun y ↦ θ t y) x =
-            μ * θ t x * deriv (fun y ↦ deriv (fun s ↦ u s y) t) x) ∧
+          derivWithin (fun s ↦ θ s x) (Icc 0 T) t -
+            iteratedDerivWithin 2 (fun y ↦ θ t y) (Icc a b) x =
+            μ * θ t x *
+              derivWithin (fun y ↦ derivWithin (fun s ↦ u s y) (Icc 0 T) t) (Icc a b) x) ∧
         (∀ t ∈ Icc 0 T, u t a = 0 ∧ u t b = 0) ∧
-        (∀ t ∈ Icc 0 T, deriv (fun y ↦ θ t y) a = 0 ∧ deriv (fun y ↦ θ t y) b = 0)) :=
+        (∀ t ∈ Icc 0 T,
+          derivWithin (fun y ↦ θ t y) (Icc a b) a = 0 ∧
+          derivWithin (fun y ↦ θ t y) (Icc a b) b = 0)) :=
   rfl
 
 /-- Trivial uniform-temperature equilibrium `u ≡ 0`, `θ ≡ θ_c > 0` satisfies
 `IsClassicalSolution1D` for every `a, b, T, μ`. -/
 theorem isClassicalSolution1D_const_temp (a b T μ θc : ℝ) (hθ : 0 < θc) :
     IsClassicalSolution1D a b T μ (fun _ _ ↦ 0) (fun _ _ ↦ θc) := by
-  refine ⟨contDiff_const, contDiff_const, fun _ _ _ _ ↦ hθ, ?_, ?_, ?_, ?_⟩
+  refine ⟨contDiff_const.contDiffOn, contDiff_const.contDiffOn, fun _ _ _ _ ↦ hθ, ?_, ?_, ?_, ?_⟩
   · intro t _ x _
     simp
   · intro t _ x _
-    simp [iteratedDeriv_const]
+    simp [iteratedDerivWithin_const]
   · intro t _
     exact ⟨rfl, rfl⟩
   · intro t _
@@ -178,8 +195,7 @@ theorem isClassicalSolution1D_const_temp (a b T μ θc : ℝ) (hθ : 0 < θc) :
 
 /-! ### Section 3: Weak / Strong-Regularity Solutions (Definition 1.2) -/
 
-/-- Initial data regularity and uniform strict positivity required in Definition 1.2
-(`\label{weakdef}`):
+/-- Initial data regularity and uniform strict positivity required in Definition 1.2:
 * `u₀ ∈ H²(a, b) ∩ H¹₀(a, b)` (encoded by `Wkp.firstOrder 1 u₀ ∈ W1p0`),
 * `θ₀ ∈ H¹(a, b)`, and
 * there exists `θ̃ > 0` such that the continuous representative of `θ₀` satisfies
@@ -202,7 +218,7 @@ theorem isInitialDataRegular1D_def (a b : ℝ) (hab : a < b)
   rfl
 
 /-- Weak/strong-regularity solution `(u, θ)` to the 1D minimal thermoelasticity system on
-`[0, T] × [a, b]` in the sense of Definition 1.2 (`\label{weakdef}`):
+`[0, T] × [a, b]` in the sense of Definition 1.2:
 1. Initial data `(u₀, v₀, θ₀)` satisfy `u₀ ∈ H²(a, b) ∩ H¹₀(a, b)`, `v₀ ∈ H¹₀(a, b)`,
    `θ₀ ∈ H¹(a, b)` with `θ₀ ≥ θ̃ > 0` on `[a, b]`.
 2. `u ∈ L^∞(0, T; H²(a, b))`, `u_t ∈ L^∞(0, T; H¹₀(a, b))`, `u_{tt} ∈ L^∞(0, T; L²(a, b))`,
@@ -293,8 +309,8 @@ theorem isWeakSolution1D_def (a b T μ : ℝ) (hab : a < b)
 
 /-! ### Section 4: Half-Galerkin Approximate Solutions (Definition 4.1) -/
 
-/-- Half-Galerkin approximate solution `(u_n, θ_n)` at truncation order `n` (Definition 4.1,
-`\label{apdef}`), where `u_n(t) = ∑_{k < n} c_n(t, k) e_k^D` lies in the `n`-dimensional sine
+/-- Half-Galerkin approximate solution `(u_n, θ_n)` at truncation order `n` (Definition 4.1),
+where `u_n(t) = ∑_{k < n} c_n(t, k) e_k^D` lies in the `n`-dimensional sine
 Galerkin subspace `V_n ⊂ H¹₀(a, b)` with initial projections `P_{V_n} u₀`, `P_{V_n} v₀`, and
 `θ_n ∈ C([0, T]; H¹(a, b))` solves the weak Neumann heat equation with `θ_n(0) = θ₀`. -/
 @[expose] def IsApproxSolution1D (a b T μ : ℝ) (hab : a < b) (n : ℕ)
@@ -385,7 +401,7 @@ theorem spatialLaplacian_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
   rfl
 
 /-- Smooth regular solution `(u, θ)` to the higher-dimensional minimal thermoelasticity system
-(`Section 6`, `\label{eq_dim}`): `u_{tt} - Δ u = μ ∇ θ` and `θ_t - Δ θ = μ θ div(u_t)` on
+(Section 6, System (43)): `u_{tt} - Δ u = μ ∇ θ` and `θ_t - Δ θ = μ θ div(u_t)` on
 `[0, T] × Ω` with `θ > 0`. -/
 @[expose] def IsClassicalSolutionND {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (T μ : ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))

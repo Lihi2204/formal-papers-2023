@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2303.04414v1`: Unified Semi-Blind Detection for Sourced and Unsourced Random Access
+# Formalization of `arXiv:2303.04414v2`: Unified Semi-Blind Detection for Sourced and Unsourced Random Access
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical system model, rank-selection
 theory, Bayesian MMSE posterior derivations, BiG-AMP and EM update equations, cyclic redundancy
 check (CRC) coding, successive interference cancellation (SIC) ambiguity elimination, SRA-URA
 coexistence mode dispatch, computational complexity expressions, URLLC enhancements, and evaluation
 metrics in *Next-Generation URLLC with Massive Devices: A Unified Semi-Blind Detection Framework
-for Sourced and Unsourced Random Access* (`arXiv:2303.04414v1`).
+for Sourced and Unsourced Random Access* (`arXiv:2303.04414v2`).
 
 All declarations live in `namespace Papers.arxiv_2303_04414` and are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Five compiled formula discrepancies in
@@ -18,7 +20,7 @@ repaired expressions in [Formalization Notes](#formalization-notes).
 - **Title**: *Next-Generation URLLC with Massive Devices: A Unified Semi-Blind Detection Framework for Sourced and Unsourced Random Access*
 - **Author(s)**: Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi Zheng, Derrick Wing Kwan Ng, H. Vincent Poor
 - **Copyright**: Copyright © 2023 Malong Ke, Zhen Gao, Mingyu Zhou, Dezhi Zheng, Derrick Wing Kwan Ng, H. Vincent Poor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.04414 (`arXiv:2303.04414v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2303.04414 (`arXiv:2303.04414v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -91,7 +93,7 @@ repaired expressions in [Formalization Notes](#formalization-notes).
 This section documents mathematical statement discrepancies observed while formalizing Malong Ke,
 Zhen Gao, Mingyu Zhou, Dezhi Zheng, Derrick Wing Kwan Ng, and H. Vincent Poor, *Next-Generation
 URLLC with Massive Devices: A Unified Semi-Blind Detection Framework for Sourced and Unsourced
-Random Access* (`manuscript.tex`, `arXiv:2303.04414v1`). Each
+Random Access* (`manuscript.tex`, `arXiv:2303.04414v2`). Each
 entry below is backed by a compiling counterexample and a repaired statement inside
 `namespace Papers.arxiv_2303_04414` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

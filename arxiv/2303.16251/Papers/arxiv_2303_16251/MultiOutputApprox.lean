@@ -36,9 +36,8 @@ under Lipschitz and bounded-oscillation activation assumptions for `arXiv:2303.1
 
 ## Source correspondence
 
-* `\label{sec:apx:LMRAC}` (`application.tex:113–191`, `arXiv:2303.16251v1`):
-  `neuralFeatureVec` (`\label{eq:pe:Psi}`), `mracResidual`,
-  `norm_mracResidual_le_on_closedBall` (`\label{eq:apx:epsf}`),
+* Section VI.B (`application.tex:113–191`, `arXiv:2303.16251v1`):
+  `neuralFeatureVec` (Eq. (29)), `mracResidual`, `norm_mracResidual_le_on_closedBall` (Eq. (28)),
   `one_sub_lt_prob_mracResidual_le_of_isLipschitzActOn`,
   `one_sub_lt_prob_mracResidual_le_of_isBoundedOscOn`.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,13 +12,13 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Coordinate Decomposition and Partial-Localization Norms (`arXiv:2310.17285v1`)
+# Coordinate Decomposition and Partial-Localization Norms (`arXiv:2310.17285v3`)
 
 This module formalizes the coordinate decomposition into real- and integer-constrained variables,
 the continuous-subspace $\ell_\infty$ and $\ell_1$ seminorms, partial-localization norms
 $\|\cdot\|_{\mathrm{PL}}$, norm equivalence constants, and the projected-gradient trust-region
 step bound from Section 2.1 of Alberto De Marchi, *Mixed-integer linearity in nonlinear
-optimization: a trust region approach* (`arXiv:2310.17285v1`):
+optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - Coordinate projections `realPart` and `intPart` on `EuclideanSpace ℝ (Fin n)` relative to an
   integer-constrained index set `I : Finset (Fin n)`, orthogonality, Pythagorean inner product
@@ -49,7 +49,7 @@ optimization: a trust region approach* (`arXiv:2310.17285v1`):
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 2.1 (partial localization $\normlp{\cdot}$, $\ell_1$ and $\ell_\infty$ specializations,
 norm equivalence constant $c_{\mathrm{PL}}$, and projected-gradient step bound).
 

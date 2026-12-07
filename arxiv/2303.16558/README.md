@@ -1,5 +1,7 @@
 # On the Number of Equilibria of the Replicator-Mutator Dynamics for Noisy Social Dilemmas
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results in L. Chen, C. Deng, M. H. Duong, and T. A. Han, *"On the number of equilibria of the replicator-mutator dynamics for noisy social dilemmas"* (`arXiv:2303.16558v1`).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Simple Proofs for Lattice Coverings and Sparse Tensors (`arXiv:2311.03344v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Thomas Karam's paper *"Simple proofs for lattice coverings and sparse tensors"* (`arXiv:2311.03344v1`, *European Journal of Combinatorics*, DOI `10.1016/j.ejc.2024.103975`), built on reusable slice-rank and coordinate-box covering infrastructure in `PaperLib.Combinatorics.SliceRank.{Basic,Covering,SawinTao}` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yann Disser, Nils Mosis, "A unified worst
-   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v1),
+   case for classical simplex and policy iteration pivot rules", arXiv:2309.14034 (v2),
    https://arxiv.org/abs/2309.14034. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2309_14034.BlandOddBound
 /-!
 # Exponential Bland Bound on `\mathcal{B}_n` and Observations 15–16
 
-This module completes Section 3 of Disser and Mosis (`arXiv:2309.14034v1`) on `blandMDP n hn`:
+This module completes Section 3 of Disser and Mosis (`arXiv:2309.14034v2`) on `blandMDP n hn`:
 * **Canonical phase concatenation**: `canPhaseSwitches`, `blandPrefixSwitches`, `blandFullSwitches`,
   and `blandFullTrace`, tracking the complete execution of Bland's rule from `π_0` through every
   canonical policy `π_x` (`x < 2 ^ n`) to `optBlandPolicy n hn`.

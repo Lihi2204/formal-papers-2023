@@ -21,27 +21,27 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Proposition 4.5 Errata Counterexamples
+# Section 4.1 Proposition 1.4 Counterexamples
 
-Counterexamples to literal inaccuracies in Proposition 4.5 of `arXiv:2312.02805v1`, proved under
-standard Lean axioms.
+Counterexamples to literal inaccuracies in Section 4.1 Proposition 1.4 of `arXiv:2312.02805v1`,
+proved under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.«arxiv-2312.02805».analyticStep1_missing_iu_counterexample`: refutes the literal
-  Eq. `(4.14)` missing the `i u` factor in `exp(r^N_{jj})`.
+  Eq. `(4.7)` missing the `i u` factor in `exp(r^N_{jj})`.
 * `Papers.«arxiv-2312.02805».analyticStep1_slow_scaling_rate_counterexample`: refutes the
   literal `O(λ √u / (η^{5/2} √N))` remainder under general `IsSparseScaling ε lam` (`N ε_N → λ`).
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`), Section 4.1:
-* Proposition 4.4 (`\label{pap1-analyticstep1}`, `\label{pap1-expBesselinterpolated}`).
-* `analyticStep1_missing_iu_counterexample`: Eq. `(4.14)` (`main.tex:1660`) literally writes
+* Proposition 1.4 (`main.tex:1649–1663`, Eq. `(4.7)`).
+* `analyticStep1_missing_iu_counterexample`: Eq. `(4.7)` (`main.tex:1660`) literally writes
   `E[exp(r^N_{jj})]` without `i u`; at `u = 0` on the Erdős–Rényi ensemble `f ≡ 1`, `λ = 1`,
   `ε_N = 1 / N`, `z = 2 i`, the RHS is `1` while `‖E[exp(r^N_{00})] - 1‖` stays uniformly
   bounded away from `0`.
-* `analyticStep1_slow_scaling_rate_counterexample`: Proposition 4.4 (`main.tex:1662`) states a
+* `analyticStep1_slow_scaling_rate_counterexample`: Proposition 1.4 (`main.tex:1662`) states a
   remainder `O(λ √u / (η^{5/2} √N))` under `N ε_N → λ`, which fails when `N ε_N = 1 + N^{-1/4}`
   (exact gap is `Θ(N^{-1/4})`).
 -/
@@ -173,7 +173,7 @@ private lemma integral_pow_mul_exp_neg_100 (k : ℕ) :
   refine ⟨hint, ?_⟩
   rw [hint_eq, Real.rpow_natCast, _root_.one_div_pow, hgam]; ring
 
-/-! ### Section 1: Proposition 4.5 Errata Counterexamples -/
+/-! ### Section 1: Section 4.1 Proposition 1.4 Counterexamples -/
 
 /-- Counterexample refuting the literal diagonal resolvent equation without the `i u` factor in
 the exponential: on the canonical sparse Erdős–Rényi ensemble (`f ≡ 1`, `w ≡ 0`, `λ = 1`,

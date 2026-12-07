@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,17 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2301_12543.CatSuspension
-public import Papers.arxiv_2301_12543.Counterexamples
 public import Papers.arxiv_2301_12543.FoliationCompactConverse
-public import Papers.arxiv_2301_12543.FoliationMeasureCounterexamples
 
 import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+import Papers.arxiv_2301_12543.Counterexamples
+import Papers.arxiv_2301_12543.FoliationMeasureCounterexamples
+import Papers.arxiv_2301_12543.NormalizedField
 
 /-!
 # Joint Non-Vacuity Witness on the 3D Anosov Cat-Map Suspension Torus
 
 This module verifies that all hypotheses of the main theorems of Massimo Marino and Doriano
-Brogioli, `arXiv:2301.12543v2` (`lyapunov.tex`), are jointly
+Brogioli, `arXiv:2301.12543v3` (`lyapunov.tex`), are jointly
 satisfied on the compact connected smooth three-dimensional Anosov Riemannian manifold
 `CatSuspension` equipped with the suspension flow `catVectorField`, ergodic Haar probability
 measure `catMeasure`, global orthonormal CLF frame `(catVectorField, catUnstableField,
@@ -49,8 +50,8 @@ rank-two foliations `catWeakUnstableFoliation` and `catWeakStableFoliation`.
   `Papers.arxiv_2301_12543.catWeakStableFoliation_prop72_prop73_witness`: Proposition 7.2 and
   Proposition 7.3 converse witnesses recovering `i₀ = 0` (`catUnstableField`) and `i₀ = 1`
   (`catStableField`).
-* `Papers.arxiv_2301_12543.catSuspension_eq_foliation_ci_witness`: `\label{eq:foliation_ci}`
-  logarithmic coefficient witnesses.
+* `Papers.arxiv_2301_12543.catSuspension_eq_foliation_ci_witness`: Section 7
+  logarithmic coefficient identity witnesses.
 * `Papers.arxiv_2301_12543.catSuspension_anosov_joint_witness`: combined joint witness on
   `CatSuspension`.
 -/

@@ -1,7 +1,9 @@
 # Ehresmann–Schein–Nambooripad Theorems for Classes of Biunary Semigroups
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Tim Stokes**, *"Ehresmann-Schein-Nambooripad theorems for classes of
-biunary semigroups"*, `arXiv:2305.08064v1`.
+biunary semigroups"*, `arXiv:2305.08064v2`.
 
 ## Formalization Notes
 
@@ -13,7 +15,7 @@ $PT(\mathrm{Bool})$.
 
 ### 1. Typographical Transposition in the Printed Right Match-Up Law (Section 2.1, Definition 2.2)
 
-- **Source location (`arXiv:2305.08064v1`)**: Section 2.1, Definition 2.2, fifth bullet (`main.tex`,
+- **Source location (`arXiv:2305.08064v2`)**: Section 2.1, Definition 2.2, fifth bullet (`main.tex`,
   line 170), and Section 2.4, Proposition 2.8 (`main.tex`, lines 246–254).
 - **Printed statement**: Definition 2.2 defines the *right match-up condition* on a precat-semigroup
   $S$ as the identity
@@ -55,7 +57,7 @@ $PT(\mathrm{Bool})$.
 
 - **Title**: *Ehresmann-Schein-Nambooripad theorems for classes of biunary semigroups*
 - **Author**: Tim Stokes (Department of Mathematics, University of Waikato)
-- **Source**: https://arxiv.org/abs/2305.08064 (`arXiv:2305.08064v1`, May 2023)
+- **Source**: https://arxiv.org/abs/2305.08064 (`arXiv:2305.08064v2`, May 2023)
 - **Copyright**: Copyright © 2023 Tim Stokes (retained under the Creative Commons license below)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -64,14 +66,14 @@ $PT(\mathrm{Bool})$.
   without warranties or representations of any kind, as set forth in Section 5 of `CC BY 4.0`.
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2305_08064/`, together
   with `Papers/arxiv_2305_08064.lean`, and `README.md`, constitute an AI-generated
-  formalization in Lean 4 adapted from the preprint `arXiv:2305.08064v1`.
+  formalization in Lean 4 adapted from the preprint `arXiv:2305.08064v2`.
 - **Non-Endorsement**: Nothing in this formalization implies any endorsement by, or affiliation
   with, the original author.
 
 ## Scope & Summary
 
 This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and
-canonical or separating examples in Sections 1–4 of `arXiv:2305.08064v1` inside
+canonical or separating examples in Sections 1–4 of `arXiv:2305.08064v2` inside
 `namespace Papers.arxiv_2305_08064`. Every declaration is verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`); no additional axioms, external pillar postulates, or
 conditional open-conjecture hypotheses are used, and no sections of the preprint are omitted.
@@ -109,7 +111,7 @@ whose morphisms are biaction functors:
 
 All declarations in the modules below live inside `namespace Papers.arxiv_2305_08064`:
 
-| Module | Paper Sections (`arXiv:2305.08064v1`) | Principal Contents |
+| Module | Paper Sections (`arXiv:2305.08064v2`) | Principal Contents |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2305_08064/PrecatSemigroup.lean` | Sections 1, 2.1–2.7 | `BiunarySemigroup`, `BiunaryHom`, `BiunaryEquiv`, `BiunarySubsemigroup`, `BiunaryCon`, universal-algebraic `BiunaryVariety` & `BiunaryQuasivariety`, `IsPrecatSemigroup` and all subclass mixins (`IsCatSemigroup`, `IsLeftCongruence`, `IsRightCongruence`, `IsWeakCongruence`, `IsLeftMatchUp`, `IsRightMatchUp`, `IsMatchUp`, `IsStrongMatchUp`, `IsLeftSemiLocalisable`, `IsLocalisable`, `IsEhresmann`, `IsDAmple`, `IsLeftRestrictionWithRange`), and $PT(X)$ (`PartialFnBiunary`) |
 | `Papers/arxiv_2305_08064/VarietiesAndExamples.lean` | Sections 1, 2.2–2.7 | Proper-quasivariety proof for cat-semigroups (`CatQvCarrier`, `isProperQuasivariety_isCatSemigroup`, Corollary 2.6), variety characterizations (Propositions 2.7–2.9, Corollary 2.10, Lemma 2.11, Corollary 2.12, Proposition 2.15, Corollary 2.16, Proposition 2.17, Theorem 2.18), `IsDRCSemigroup`, non-localisable strong-match-up band (`StrongNotLocCarrier`), and canonical models $Rel(X)$ (`RelBiunary`), $I(X)$ (`PartialBijBiunary`), and demonic relations $Rel^d(X)$ (`DemonicRelBiunary`) |

@@ -1,5 +1,7 @@
 # Classifying Linear Matrix Inequalities via Abstract Operator Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Classifying Linear Matrix Inequalities via Abstract Operator Systems*
 by Martin Berger, Tom Drescher, and Tim Netzer (`arXiv:2301.11054v1`, *Linear Algebra and its Applications* 682, 2024, DOI: `https://doi.org/10.1016/j.laa.2023.10.027`).
 

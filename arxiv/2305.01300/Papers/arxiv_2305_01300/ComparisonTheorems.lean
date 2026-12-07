@@ -977,7 +977,7 @@ theorem not_isStochasticallyComplete_of_hasStrongerCurvatureOutside [Infinite X]
   exact not_isStochasticallyComplete_of_hasStrongerCurvatureFrom hb hfin hconn hm hb' hfin' hconn'
     hm' hmod hfrom hnot
 
-/-- **Theorem 4.5 (`\label{comp_stoc}`, global stronger curvature)**: if $G$ has stronger curvature
+/-- **Theorem 4.5 (Theorem 6 in [KLW], global stronger curvature)**: if $G$ has stronger curvature
 growth than a stochastically incomplete model graph $\tilde{G}$, then $G$ is stochastically
 incomplete. -/
 theorem not_isStochasticallyComplete_of_hasStrongerCurvature
@@ -1145,7 +1145,7 @@ theorem isStochasticallyComplete_of_hasWeakerCurvatureOutside
   exact isStochasticallyComplete_of_hasWeakerCurvatureFrom hb hfin hconn hm hb' hfin' hconn' hm'
     hmod hfrom hsc
 
-/-- **Theorem 4.5 (`\label{comp_stoc}`, global weaker curvature)**: if $G$ has weaker curvature
+/-- **Theorem 4.5 (Theorem 6 in [KLW], global weaker curvature)**: if $G$ has weaker curvature
 growth than a stochastically complete model graph $\tilde{G}$, then $G$ is stochastically
 complete. -/
 theorem isStochasticallyComplete_of_hasWeakerCurvature

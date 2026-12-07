@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the Gaiotto pole-order structure $p_i(Y)$ of a regular puncture
 partition $[Y]$ and the Coulomb branch operator scaling-dimension spectrum algorithm (Newton
 polygon method) for untwisted type-$A$ Argyres--Douglas theories $D_p^b(\mathfrak{sl}_N, [Y])$
-from Section 2.2 of Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`).
+from Section 2.2 of Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ from Section 2.2 of Beem--Martone--Sacchi--Singh--Stedman (`arXiv:2311.12123v1`)
   `Papers.arxiv_2311_12123.coulombSpectrum_pos`,
   `Papers.arxiv_2311_12123.coulombSpectrum_le_of_dominates`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:CBspecCM`, `spectral`, `eq:xzscaling`, `eq:vijscalingbasic`, `eq:phizpower`
   (Section 2.2, lines 301--362).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueqi Sheng, Qiang Wu, "Central limit
-   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v1),
+   theorem of overlap for the mean field Ghatak–Sherrington model", arXiv:2312.15774 (v2),
    https://arxiv.org/abs/2312.15774, DOI: https://doi.org/10.1063/5.0213436. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 This module formalizes Appendix A.2 (`\label{lem: symmetry constant T1S1}`, lines 2293–2486)
 and the decoupled pair correlations `nu0_basisLastSpinFactor_{tk,sk}_mul` from Section 4.2
-of Sheng–Wu (`arXiv:2312.15774v1`).
+of Sheng–Wu (`arXiv:2312.15774v2`).
 -/
 
 public section

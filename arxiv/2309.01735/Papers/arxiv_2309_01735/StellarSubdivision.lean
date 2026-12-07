@@ -38,8 +38,7 @@ method"* (`arXiv:2309.01735`).
 
 ## Source correspondence
 
-- `\label{sec:main}`, `\label{fig:Pachner2}`
-  (`DW-photography-3.tex`, lines 574--616):
+- Section 3, Fig. 2 (`DW-photography-3.tex`, lines 574--616):
   `stellarSubdivisionComplex`, `stellarSubdivisionChain`, `isPachnerOneSuccMove_stellarSubdivision`,
   `isPachner14Move_stellarSubdivision`.
 
@@ -478,6 +477,21 @@ private lemma subset_pair_image_v_of_card_le_two {ι : Type u} [DecidableEq ι] 
       · have hxb : x = v j := Finset.mem_singleton.mp (hbe ▸ Finset.mem_erase.mpr ⟨hxi, hx⟩)
         simp [hxb]
 
+/-- Canonical order embedding `WithTop.some : ι ↪o WithTop ι`. -/
+def withTopSomeOrderEmb (ι : Type u) [LinearOrder ι] : ι ↪o WithTop ι :=
+  OrderEmbedding.ofStrictMono WithTop.some WithTop.coe_strictMono
+
+/-- Evaluation of `withTopSomeOrderEmb` is coercion `WithTop.some`. -/
+@[simp]
+theorem withTopSomeOrderEmb_apply {ι : Type u} [LinearOrder ι] (x : ι) :
+    withTopSomeOrderEmb ι x = (x : WithTop ι) := by rfl
+
+private lemma stellarSubSimplexSetIn_withTop {ι : Type u} [DecidableEq ι] [LinearOrder ι]
+    {m : ℕ} (v : Fin (m + 2) ↪o ι) (k : Fin (m + 2)) :
+    stellarSubSimplexSetIn (withTopSomeOrderEmb ι) v ⊤ k = stellarSubSimplexSet v k := by
+  rw [stellarSubSimplexSetIn_def, stellarSubSimplexSet_def]
+  simp [withTopSomeOrderEmb_apply]
+
 /-- A stellar subdivision at a simplex `Finset.univ.image v` in a pure `(m + 1)`-dimensional
 complex (`1 ≤ m`) with chain value `ε` (`ε ^ 2 = 1`) realizes `IsPachnerOneSuccMove`. -/
 theorem isPachnerOneSuccMove_stellarSubdivision {ι : Type u} [Fintype ι] [DecidableEq ι]
@@ -487,14 +501,26 @@ theorem isPachnerOneSuccMove_stellarSubdivision {ι : Type u} [Fintype ι] [Deci
     (hσ₀ : (Finset.univ.image v : Finset ι) ∈ K₁) (hε : ε ^ 2 = 1)
     (hc₀ : ∀ σ : RealizationCell K₁ (m + 1), σ.1.1 = Finset.univ.image v → c₁ σ = ε) :
     IsPachnerOneSuccMove K₁ c₁ (stellarSubdivisionComplex K₁ v hσ₀)
-      (stellarSubdivisionChain K₁ c₁ v hσ₀) v ε where
+      (stellarSubdivisionChain K₁ c₁ v hσ₀) (withTopSomeOrderEmb ι) ⊤ v ε where
   one_le_m := hm
   eps_sq := hε
+  new_notMem_range := by
+    rintro ⟨x, hx⟩
+    exact WithTop.coe_ne_top hx
+  univ_eq_insert_new y := by
+    induction y using WithTop.recTopCoe with
+    | top => exact Or.inl rfl
+    | coe x => exact Or.inr ⟨x, rfl⟩
   old_mem := hσ₀
-  sub_mem := stellarSubSimplexSet_mem_stellarSubdivisionComplex K₁ v hσ₀
+  sub_mem k := by
+    rw [stellarSubSimplexSetIn_withTop]
+    exact stellarSubSimplexSet_mem_stellarSubdivisionComplex K₁ v hσ₀ k
   cells_iff σ hcard := by
     rw [mem_stellarSubdivisionComplex_card_iff hPure hcard]
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, stellarSubSimplexSetIn_withTop]
+    change (∃ σ₀ ∈ K₁, σ₀ ≠ Finset.univ.image v ∧ σ = σ₀.image WithTop.some) ↔
+      ((∃ σ₀ ∈ K₁, σ₀ ≠ Finset.univ.image v ∧ σ = σ₀.image WithTop.some) ∨
+        ∃ k, σ = stellarSubSimplexSet v k) ∧ ¬ ∃ a, stellarSubSimplexSet v a = σ
     constructor
     · rintro ⟨σ₀, hσ₀K, hσ₀ne, rfl⟩
       refine ⟨Or.inl ⟨σ₀, hσ₀K, hσ₀ne, rfl⟩, fun ⟨k, hk⟩ ↦ ?_⟩
@@ -504,11 +530,19 @@ theorem isPachnerOneSuccMove_stellarSubdivision {ι : Type u} [Fintype ι] [Deci
     · rintro ⟨⟨σ₀, hσ₀K, hσ₀ne, rfl⟩ | ⟨k, rfl⟩, hnot⟩
       · exact ⟨σ₀, hσ₀K, hσ₀ne, rfl⟩
       · exact absurd ⟨k, rfl⟩ hnot
-  chain_ext σ₁ σ₂ himg hne := (stellarSubdivisionChain_apply_ext K₁ c₁ v hσ₀ σ₁ σ₂ himg hne).symm
+  chain_ext σ₁ σ₂ himg hne := by
+    have himg' : σ₂.1.1 = σ₁.1.1.image WithTop.some := himg
+    exact (stellarSubdivisionChain_apply_ext K₁ c₁ v hσ₀ σ₁ σ₂ himg' hne).symm
   chain_old := hc₀
-  chain_sub σ₂ k hsub :=
-    (stellarSubdivisionChain_apply_sub K₁ c₁ v hσ₀ σ₂ k hsub).trans
-      (by rw [hc₀ (stellarOldCell K₁ v hσ₀) rfl])
+  chain_sub σ₂ k hsub := by
+    rw [stellarSubSimplexSetIn_withTop] at hsub
+    rw [stellarSubdivisionChain_apply_sub K₁ c₁ v hσ₀ σ₂ k hsub,
+      hc₀ (stellarOldCell K₁ v hσ₀) rfl]
+    rw [stellarNewVertexRank_withTop _ (fun _ ↦ rfl), Fin.val_last, Fin.succAbove_last,
+      Fin.val_castSucc]
+    congr 1
+    rw [show (m + 2) + (k : ℕ) = ((k : ℕ) + m + 1) + 1 by omega, pow_succ]
+    ring
   edges_iff x y := by
     induction x using WithTop.recTopCoe <;> induction y using WithTop.recTopCoe
     · constructor
@@ -689,7 +723,7 @@ theorem isPachner14Move_stellarSubdivision {ι : Type u} [Fintype ι] [Decidable
     (hσ₀ : (Finset.univ.image v : Finset ι) ∈ K₁) (hε : ε ^ 2 = 1)
     (hc₀ : ∀ σ : RealizationCell K₁ 3, σ.1.1 = Finset.univ.image v → c₁ σ = ε) :
     IsPachner14Move K₁ c₁ (stellarSubdivisionComplex K₁ v hσ₀)
-      (stellarSubdivisionChain K₁ c₁ v hσ₀) v ε :=
+      (stellarSubdivisionChain K₁ c₁ v hσ₀) (withTopSomeOrderEmb ι) ⊤ v ε :=
   isPachnerOneSuccMove_stellarSubdivision (by omega) hPure hσ₀ hε hc₀
 
 end PachnerMoveBridge

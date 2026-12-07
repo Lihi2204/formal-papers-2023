@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Higher-order
    generalizations of the $A_6^{(1)}$- and $A_4^{(1)}$-surface type $q$-Painlev\'e equations",
-   arXiv:2304.03467 (v1), https://arxiv.org/abs/2304.03467v1. Original paper copyright (c) 2023
+   arXiv:2304.03467 (v5), https://arxiv.org/abs/2304.03467v5. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import TauCeti.LinearAlgebra.RootSystem.Coxeter.Matrix
 # Extended Affine Weyl Groups of Types $(A_1 \times A_1)^{(1)}$ and $(A_{n-1} \rtimes A_1)^{(1)}$
 
 This module constructs the abstract Coxeter groups and extended affine Weyl groups used as
-symmetry groups in Nakazono (`arXiv:2304.03467v1`), and proves their defining presentations,
+symmetry groups in Nakazono (`arXiv:2304.03467v5`), and proves their defining presentations,
 reduced-generator presentations, internal semidirect-product decompositions, and universal mapping
 properties under standard Lean axioms.
 
@@ -59,7 +59,7 @@ properties under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.03467v1`, Section 2.1 & Section 3):
+- `main.tex` (`arXiv:2304.03467v5`, Section 2.1 & Section 3):
   - `\label{eqn:s0w0w1rdef}`: `piGen_def`, `sGen_zero_eq`, `wGen_zero_eq`, `rGen_eq`.
   - `\label{lemma:lattice_Weyl}` and `\label{lemma:lattice_Weyl_2}`: generator relations,
     `closure_sGen_wGen_rGen`, `closure_reduced_gens`, and subgroup complement decompositions.
@@ -70,7 +70,7 @@ properties under standard Lean axioms.
 
 ## Formalization notes
 
-- In `arXiv:2304.03467v1` (`main.tex`, Equation
+- In `arXiv:2304.03467v5` (`main.tex`, Equation
   `\eqref{eqn:rels_s_pi_io_n=2}` in the proof of Lemma `\ref{lemma:lattice_Weyl}`), the final
   relation among $\{s_1, w_1, \pi\}$ at $n = 2$ is printed as $(\pi^2 s_1)^2 = 1$. Since
   $\pi s_1 \pi^{-1} = s_0$ and $\pi s_0 \pi^{-1} = s_1$ at $n = 2$, $\pi^2$ commutes with $s_1$
@@ -954,7 +954,7 @@ theorem piGen_sq_mul_wGen_one_mul_sGen_one_sq : (piGen 2 ^ 2 * wGen 1 * sGen 1) 
     ← mul_assoc (wGen 0), ← mul_assoc (wGen 0), wGen_mul_self, one_mul, sGen_mul_self]
 
 /-- Counterexample in $\widetilde{W}((A_1 \rtimes A_1)^{(1)})$ to the printed relation
-$(\pi^2 s_1)^2 = 1$ in Equation `\eqref{eqn:rels_s_pi_io_n=2}` of `arXiv:2304.03467v1`:
+$(\pi^2 s_1)^2 = 1$ in Equation `\eqref{eqn:rels_s_pi_io_n=2}` of `arXiv:2304.03467v5`:
 $(\pi^2 s_1)^2 = \pi^4 \neq 1$. -/
 theorem erratum_rels_s_pi_io_n2_false : (piGen 2 ^ 2 * sGen 1) ^ 2 ≠ 1 := by
   have hsq : (piGen 2 ^ 2 * sGen 1) ^ 2 = piGen 2 ^ 4 := by

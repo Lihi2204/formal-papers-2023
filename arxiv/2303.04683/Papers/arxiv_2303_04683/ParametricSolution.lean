@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Zhao, Xinyu Zhou, Yang Li, Liangxin
    Qian, "Optimizing Utility-Energy Efficiency for the Metaverse over Wireless Networks under
-   Physical Layer Security", arXiv:2303.04683 (v1), https://arxiv.org/abs/2303.04683. Original
+   Physical Layer Security", arXiv:2303.04683 (v2), https://arxiv.org/abs/2303.04683. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Parametric Closed-Form Solution of Problem $\mathbb{P}_3(\bm{\beta}, \bm{\nu})$ (§5.3, App. B)
 
 Formalizes Section 5.3 (Eqs. 24–28, Theorem 2 `\label{thmsolveP3}`) and Appendix B (Lemma B.1
-`\label{lemb.1}`, Appendix B.2 `\label{applambdastar}`) of `arXiv:2303.04683v1`, together with
+`\label{lemb.1}`, Appendix B.2 `\label{applambdastar}`) of `arXiv:2303.04683v2`, together with
 two counterexamples on genuine `FDMANetwork` instances showing necessity of the repaired hypotheses.
 
 ## Main declarations

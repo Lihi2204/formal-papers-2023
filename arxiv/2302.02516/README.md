@@ -1,5 +1,7 @@
 # Improved Bounds for Cross-Sperner Systems (`arXiv:2302.02516`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Natalie Behague, Akina Kuperus, Natasha Morrison, and Ashna Wright,
 *"Improved Bounds for Cross-Sperner Systems"* (*The Electronic Journal of Combinatorics*,
 DOI `https://doi.org/10.37236/11860`, 2024; source file `sperner20230201.tex`, `arXiv:2302.02516`).
@@ -74,7 +76,7 @@ formal Lean 4 counterexamples and amended statements proved under standard Lean 
 - **Title**: *Improved Bounds for Cross-Sperner Systems*
 - **Author(s)**: Natalie Behague, Akina Kuperus, Natasha Morrison, Ashna Wright
 - **Copyright**: Copyright © 2024 Natalie Behague, Akina Kuperus, Natasha Morrison, Ashna Wright (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.02516 (`arXiv:2302.02516`); DOI: https://doi.org/10.37236/11860; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2302.02516 (`arXiv:2302.02516v1`); DOI: https://doi.org/10.37236/11860; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

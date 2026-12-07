@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ousmane Ndiaye, Peter Arnaud Kidoudou, and Hervé Tale Kalachi, "Generalized Subspace Subcodes in
-the Rank Metric", arXiv:2301.12523 (v1), https://arxiv.org/abs/2301.12523. Original paper
+the Rank Metric", arXiv:2301.12523 (v2), https://arxiv.org/abs/2301.12523. Original paper
 copyright (c) 2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 
 This module formalizes the second half of Section 3 of
 Ndiaye--Kidoudou--Kalachi (*Generalized Subspace Subcodes in the Rank Metric*,
-`arXiv:2301.12523v1`):
+`arXiv:2301.12523v2`):
 
 1. **Shortened and punctured expanded codes (`\label{short}`, Corollaries 1 & 2)**:
    - `shortenExpanded`, `punctureExpanded`, `finrank_span_basis_lt`, `subBasisOfSpanLt`,
@@ -57,7 +57,7 @@ Ndiaye--Kidoudou--Kalachi (*Generalized Subspace Subcodes in the Rank Metric*,
 
 ## Source correspondence
 
-* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v1`),
+* `Geralized_suspace_subcode.tex` (`arXiv:2301.12523v2`),
   Section 3, lines 406–429 and 453–518 (`\label{short}`, Corollaries 1 & 2).
 
 ## Formalization Notes

@@ -98,7 +98,7 @@ concrete quadratic, Softplus, exponential, and polynomial instances.
   (`deriv_deriv_softplus`, `deriv_deriv_softplus_pos`, `deriv_deriv_softplus_le_quarter`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,6 +115,7 @@ variable {d : ℕ}
 
 /-- Section 2.1 convexifier hypotheses on `K ⊆ ℝ` for `c : ℝ → ℝ`: `0 < L`, `K` is connected, `c`
 is convex and strictly increasing on `K`, `(0, ∞) ⊆ c '' K`, and `IsLSmoothOn1D L K c`. -/
+@[expose]
 def IsIECConvexifierOn (L : ℝ) (K : Set ℝ) (c : ℝ → ℝ) : Prop :=
   0 < L ∧ IsConnected K ∧ ConvexOn ℝ K c ∧ StrictMonoOn c K ∧
     Ioi (0 : ℝ) ⊆ c '' K ∧ IsLSmoothOn1D L K c
@@ -126,6 +127,7 @@ theorem isIECConvexifierOn_def (L : ℝ) (K : Set ℝ) (c : ℝ → ℝ) :
       Ioi (0 : ℝ) ⊆ c '' K ∧ IsLSmoothOn1D L K c := Iff.rfl
 
 /-- Global (`K = Set.univ`) IEC convexifier predicate `IsIECConvexifierOn L Set.univ c`. -/
+@[expose]
 def IsIECConvexifier (L : ℝ) (c : ℝ → ℝ) : Prop := IsIECConvexifierOn L univ c
 theorem isIECConvexifier_def (L : ℝ) (c : ℝ → ℝ) :
     IsIECConvexifier L c = IsIECConvexifierOn L univ c := rfl
@@ -141,6 +143,7 @@ theorem IsIECConvexifierOn.existsUnique_mem_of_pos {L : ℝ} {K : Set ℝ} {c : 
   exact ⟨r, ⟨hrK, hcr⟩, fun r' ⟨hr'K, hcr'⟩ ↦ hc.2.2.2.1.injOn hr'K hrK (hcr'.trans hcr.symm)⟩
 
 /-- IEC modified energy `(1 / 2) * ∫ ‖spatialGrad φ x‖² + ∫ c (r x)` on `euclideanBox a b`. -/
+@[expose]
 def iecModifiedEnergy (a b : EuclideanSpace ℝ (Fin d)) (c : ℝ → ℝ)
     (φ r : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + ∫ x in euclideanBox a b, c (r x)
@@ -180,6 +183,7 @@ theorem iecModifiedEnergy_nonneg_of_nonneg (a b : EuclideanSpace ℝ (Fin d)) {c
 
 /-- Continuous IEC reformulated gradient-flow system at time `t`:
 `∂_t φ = G μ`, `μ = -Δ φ + c'(r) * dr_dφ`, and `∂_t r = dr_dφ * ∂_t φ`. -/
+@[expose]
 def IsIECFlowSolution (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (c : ℝ → ℝ) (φ μ r dr_dφ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) : Prop :=
   ∀ x, deriv (fun s ↦ φ s x) t = G (μ t) x ∧
@@ -332,6 +336,7 @@ variable {d : ℕ}
 `(φ_new - φ_old) / Δt = G μ_new`,
 `μ_new = -Δ φ_new + (deriv c r_old + α * L * (r_new - r_old)) * P_old`, and
 `r_new - r_old = P_old * (φ_new - φ_old)`. -/
+@[expose]
 def IsIECStep (Δt α L : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ)) (c : ℝ → ℝ)
     (P_old φ_old r_old φ_new μ_new r_new : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -609,6 +614,7 @@ theorem iecModifiedEnergy_le_of_concave
     integral_nonneg fun _ ↦ sq_nonneg _]
 
 /-- An `N`-step semi-discrete IEC trajectory `(φ n, μ n, r n)` on `euclideanBox a b`. -/
+@[expose]
 def IsIECTrajectory (a b : EuclideanSpace ℝ (Fin d)) (Δt α L : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (c : ℝ → ℝ) (P φ μ r : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) (N : ℕ) : Prop :=
@@ -801,6 +807,7 @@ theorem isIECConvexifier_softplus : IsIECConvexifier (1 / 4) Real.softplus := by
     Real.range_softplus.symm.subset, isLSmooth1D_softplus⟩
 
 /-- Softplus IEC auxiliary variable `softplusAux F A₁ φ = log (exp (F φ + A₁) - 1)`. -/
+@[expose]
 def softplusAux (F : ℝ → ℝ) (A₁ φ : ℝ) : ℝ := Real.log (Real.exp (F φ + A₁) - 1)
 theorem softplusAux_def (F : ℝ → ℝ) (A₁ : ℝ) :
     softplusAux F A₁ = fun φ ↦ Real.log (Real.exp (F φ + A₁) - 1) := rfl
@@ -809,6 +816,7 @@ theorem softplusAux_def (F : ℝ → ℝ) (A₁ : ℝ) :
 
 /-- Softplus IEC chain-rule weight
 `softplusWeight F f A₁ φ = (exp (F φ + A₁) / (exp (F φ + A₁) - 1)) * f φ`. -/
+@[expose]
 def softplusWeight (F f : ℝ → ℝ) (A₁ φ : ℝ) : ℝ :=
   (Real.exp (F φ + A₁) / (Real.exp (F φ + A₁) - 1)) * f φ
 theorem softplusWeight_def (F f : ℝ → ℝ) (A₁ : ℝ) :
@@ -1023,6 +1031,7 @@ theorem iec_cor24_unshifted_index_counterexample :
 
 /-- Smooth strictly convex `(1 / 4)`-smooth signed convexifier
 `signedSoftplus r = r + Real.softplus r` whose range is all of `ℝ`. -/
+@[expose]
 def signedSoftplus (r : ℝ) : ℝ := r + Real.softplus r
 theorem signedSoftplus_def (r : ℝ) : signedSoftplus r = r + Real.softplus r := rfl
 @[simp, grind =] theorem signedSoftplus_apply (r : ℝ) :

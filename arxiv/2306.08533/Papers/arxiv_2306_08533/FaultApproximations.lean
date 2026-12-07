@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong-fu Chou, "Early-Stopped Technique for
-   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v1),
+   BCH Decoding Algorithm Under Tolerant Fault Probability", arXiv:2306.08533 (v4),
    https://arxiv.org/abs/2306.08533. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ This module formalizes the binomial-tail and base-2 relative-entropy approximati
 undetected error and early-stop decoding malfunction probabilities over a memoryless binary
 symmetric channel $\mathrm{BSC}(\varepsilon)$ from Section 2.2 (Equations (2)–(6)) of Hong-fu
 Chou, *Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault Probability*
-(`arXiv:2306.08533v1`), under standard Lean axioms.
+(`arXiv:2306.08533v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Chou, *Early-Stopped Technique for BCH Decoding Algorithm Under Tolerant Fault P
 ## Source correspondence
 
 Formalizes Equations (2)–(6) of `esbm010821.tex`
-(`arXiv:2306.08533v1`), Section 2.2 (lines 116–138).
+(`arXiv:2306.08533v4`), Section 2.2 (lines 116–138).
 
 ## Formalization Notes
 

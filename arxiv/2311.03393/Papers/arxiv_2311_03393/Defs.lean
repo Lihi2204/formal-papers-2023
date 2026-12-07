@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Chin-Chia Michael Yeh, Yan Zheng, Menghai
    Pan, Huiyuan Chen, Zhongfang Zhuang, Junpeng Wang, Liang Wang, Wei Zhang, Jeff M. Phillips,
    Eamonn Keogh, "Sketching Multidimensional Time Series for Fast Discord Mining",
-   arXiv:2311.03393, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
+   arXiv:2311.03393v3, https://arxiv.org/abs/2311.03393. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,36 +26,36 @@ This module formalizes Definitions 1–6 (Section 2.2, `main.tex:188-261`), the 
 projection of multidimensional time series (Section 3.1, `main.tex:279-291`), the two-phase
 sketched discord detection specification (Section 3.2, `main.tex:330-346`), and the dynamic
 linearity identities for dimension addition, deletion, and point updates (Section 3.3,
-`main.tex:397-402`) of Yeh et al. (`arXiv:2311.03393`).
+`main.tex:397-402`) of Yeh et al. (`arXiv:2311.03393v3`).
 
 ## Main definitions
 
-* `Papers.«arxiv-2311.03393».TimeSeries`, `MultiTimeSeries`: single- and multi-dimensional
+* `Papers.arxiv_2311_03393.TimeSeries`, `MultiTimeSeries`: single- and multi-dimensional
   real-valued time series (Definition 1, `main.tex:188-191`).
-* `Papers.«arxiv-2311.03393».subsequence`, `multiSubsequence`: length-`m` contiguous
+* `Papers.arxiv_2311_03393.subsequence`, `multiSubsequence`: length-`m` contiguous
   subsequences (Definition 2, `main.tex:195-199`).
-* `Papers.«arxiv-2311.03393».euclideanDist`, `zNormalize`, `zNormDist`, `IsZNormalized`:
+* `Papers.arxiv_2311_03393.euclideanDist`, `zNormalize`, `zNormDist`, `IsZNormalized`:
   Euclidean and `z`-normalized Euclidean distances on subsequences (`main.tex:134-135, 207-213`).
-* `Papers.«arxiv-2311.03393».oneNNDistWith`, `oneNNDist`, `oneNNDistEuclid`: nearest-neighbor
+* `Papers.arxiv_2311_03393.oneNNDistWith`, `oneNNDist`, `oneNNDistEuclid`: nearest-neighbor
   subsequence distance `1NN_dist` (Definition 3, `main.tex:205-208`).
-* `Papers.«arxiv-2311.03393».IsTimeSeriesDiscord`, `IsMultiDiscord`, `IsBasicMultiDiscord`:
+* `Papers.arxiv_2311_03393.IsTimeSeriesDiscord`, `IsMultiDiscord`, `IsBasicMultiDiscord`:
   single-dimensional and multidimensional time series discords (Definitions 4–5,
   `main.tex:223-242`).
-* `Papers.«arxiv-2311.03393».abJoinMatrixProfile`, `selfJoinMatrixProfile`: ab-join and
+* `Papers.arxiv_2311_03393.abJoinMatrixProfile`, `selfJoinMatrixProfile`: ab-join and
   self-join matrix profiles (Definition 6, `main.tex:257-261`).
-* `Papers.«arxiv-2311.03393».sketchGroup`, `sketchSeries`, `sketchEstimate`: Count-Sketch
+* `Papers.arxiv_2311_03393.sketchGroup`, `sketchSeries`, `sketchEstimate`: Count-Sketch
   projection of a multidimensional time series (Section 3.1, `main.tex:279-291`).
-* `Papers.«arxiv-2311.03393».IsSketchedDiscordTime`, `IsSketchedDiscordDim`: two-phase
+* `Papers.arxiv_2311_03393.IsSketchedDiscordTime`, `IsSketchedDiscordDim`: two-phase
   sketched discord detection (Section 3.2, `main.tex:330-346`).
 
 ## Main results
 
-* `Papers.«arxiv-2311.03393».exists_timeSeriesDiscordWith`,
-  `Papers.«arxiv-2311.03393».exists_multiDiscordWith`: existence of discords on valid lengths.
-* `Papers.«arxiv-2311.03393».isTimeSeriesDiscordWith_iff_isMax_abJoinMatrixProfileWith`,
-  `Papers.«arxiv-2311.03393».isMultiDiscordWith_iff_isMax_abJoinMatrixProfiles`: exact
+* `Papers.arxiv_2311_03393.exists_timeSeriesDiscordWith`,
+  `Papers.arxiv_2311_03393.exists_multiDiscordWith`: existence of discords on valid lengths.
+* `Papers.arxiv_2311_03393.isTimeSeriesDiscordWith_iff_isMax_abJoinMatrixProfileWith`,
+  `Papers.arxiv_2311_03393.isMultiDiscordWith_iff_isMax_abJoinMatrixProfiles`: exact
   correspondence between matrix profile maxima and discords (`main.tex:262-269`).
-* `Papers.«arxiv-2311.03393».sketchSeries_add`, `sketchSeries_smul`,
+* `Papers.arxiv_2311_03393.sketchSeries_add`, `sketchSeries_smul`,
   `sketchSeries_deleteDim`, `sketchSeries_updatePoint`, `sketchSeries_addDim`: dynamic
   linearity and update formulas for the Count-Sketch (Section 3.3, `main.tex:397-402`).
 -/
@@ -209,6 +209,11 @@ theorem seriesVar_eq_sum_div {n : ℕ} (T : TimeSeries n) :
 noncomputable def seriesStd {n : ℕ} (T : TimeSeries n) : ℝ :=
   √(seriesVar T)
 
+/-- Explicit formula for `seriesStd`. -/
+theorem seriesStd_eq_sqrt_seriesVar {n : ℕ} (T : TimeSeries n) :
+    seriesStd T = √(seriesVar T) := by
+  rfl
+
 /-- Population variance is nonnegative. -/
 theorem seriesVar_nonneg {n : ℕ} (T : TimeSeries n) : 0 ≤ seriesVar T :=
   div_nonneg (sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg n)
@@ -221,6 +226,11 @@ theorem seriesStd_nonneg {n : ℕ} (T : TimeSeries n) : 0 ≤ seriesStd T :=
 whenever `0 < seriesVar T` (`main.tex:134-135, 290, 365-369`). -/
 noncomputable def zNormalize {n : ℕ} (T : TimeSeries n) : TimeSeries n :=
   fun i ↦ (T i - seriesMean T) / seriesStd T
+
+/-- Pointwise evaluation of `zNormalize`. -/
+theorem zNormalize_apply {n : ℕ} (T : TimeSeries n) (i : Fin n) :
+    zNormalize T i = (T i - seriesMean T) / seriesStd T := by
+  rfl
 
 /-- Predicate asserting that a time series `T` is `z`-normalized: zero mean and unit population
 variance (`main.tex:290, 692`). -/
@@ -236,6 +246,11 @@ theorem isZNormalized_iff {n : ℕ} (T : TimeSeries n) :
 (Definition 3, `main.tex:207-213`). -/
 noncomputable def zNormDist {m : ℕ} (x y : TimeSeries m) : ℝ :=
   euclideanDist (zNormalize x) (zNormalize y)
+
+/-- Explicit formula for `zNormDist` via `euclideanDist`. -/
+theorem zNormDist_eq_euclideanDist {m : ℕ} (x y : TimeSeries m) :
+    zNormDist x y = euclideanDist (zNormalize x) (zNormalize y) := by
+  rfl
 
 /-- A `z`-normalized time series of length `n` has sum of squares equal to `n`. -/
 theorem isZNormalized_sum_sq {n : ℕ} (hn : 0 < n) {T : TimeSeries n} (hT : IsZNormalized T) :
@@ -339,6 +354,11 @@ noncomputable def oneNNDistWith {n m : ℕ} (distFn : TimeSeries m → TimeSerie
 noncomputable def oneNNDist {n m : ℕ} (hm : m ≤ n) (q : TimeSeries m) (T : TimeSeries n) : ℝ :=
   oneNNDistWith zNormDist hm q T
 
+/-- Evaluation of `oneNNDist` via `oneNNDistWith`. -/
+theorem oneNNDist_eq {n m : ℕ} (hm : m ≤ n) (q : TimeSeries m) (T : TimeSeries n) :
+    oneNNDist hm q T = oneNNDistWith zNormDist hm q T := by
+  rfl
+
 /-- The raw Euclidean `1NN_dist(q, T)` used in the Appendix analysis of pre-standardized time
 series (`main.tex:692-813`). -/
 noncomputable def oneNNDistEuclid {n m : ℕ} (hm : m ≤ n) (q : TimeSeries m)
@@ -419,6 +439,14 @@ def IsTimeSeriesDiscord {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain) (hmTest 
     (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest) (iStar : Fin (nTest + 1 - m)) : Prop :=
   IsTimeSeriesDiscordWith zNormDist hmTrain hmTest Ttrain Ttest iStar
 
+/-- Characterization of `IsTimeSeriesDiscord` via `IsTimeSeriesDiscordWith`. -/
+theorem isTimeSeriesDiscord_iff {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
+    (hmTest : m ≤ nTest) (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest)
+    (iStar : Fin (nTest + 1 - m)) :
+    IsTimeSeriesDiscord hmTrain hmTest Ttrain Ttest iStar ↔
+      IsTimeSeriesDiscordWith zNormDist hmTrain hmTest Ttrain Ttest iStar := by
+  rfl
+
 /-- Single-dimensional time series discord using Euclidean distance on pre-standardized series. -/
 def IsTimeSeriesDiscordEuclid {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain) (hmTest : m ≤ nTest)
     (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest) (iStar : Fin (nTest + 1 - m)) : Prop :=
@@ -461,6 +489,14 @@ def IsMultiDiscord {d nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain) (hmTest : m
     (jStar : Fin d) (iStar : Fin (nTest + 1 - m)) : Prop :=
   IsMultiDiscordWith zNormDist hmTrain hmTest Ttrain Ttest jStar iStar
 
+/-- Characterization of `IsMultiDiscord` via `IsMultiDiscordWith`. -/
+theorem isMultiDiscord_iff {d nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
+    (hmTest : m ≤ nTest) (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
+    (jStar : Fin d) (iStar : Fin (nTest + 1 - m)) :
+    IsMultiDiscord hmTrain hmTest Ttrain Ttest jStar iStar ↔
+      IsMultiDiscordWith zNormDist hmTrain hmTest Ttrain Ttest jStar iStar := by
+  rfl
+
 /-- Dimensional multidimensional time series discord using Euclidean distance. -/
 def IsMultiDiscordEuclid {d nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain) (hmTest : m ≤ nTest)
     (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
@@ -482,12 +518,29 @@ def IsBasicMultiDiscordWith {d nTrain nTest m : ℕ} (distFn : TimeSeries m → 
     (Ttest : MultiTimeSeries d nTest) (iStar : Fin (nTest + 1 - m)) : Prop :=
   ∃ jStar : Fin d, IsMultiDiscordWith distFn hmTrain hmTest Ttrain Ttest jStar iStar
 
+/-- Characterization of `IsBasicMultiDiscordWith`. -/
+theorem isBasicMultiDiscordWith_iff {d nTrain nTest m : ℕ}
+    (distFn : TimeSeries m → TimeSeries m → ℝ) (hmTrain : m ≤ nTrain) (hmTest : m ≤ nTest)
+    (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
+    (iStar : Fin (nTest + 1 - m)) :
+    IsBasicMultiDiscordWith distFn hmTrain hmTest Ttrain Ttest iStar ↔
+      ∃ jStar : Fin d, IsMultiDiscordWith distFn hmTrain hmTest Ttrain Ttest jStar iStar := by
+  rfl
+
 /-- Basic multidimensional time series discord using `z`-normalized Euclidean distance
 (Definition 5, `main.tex:241`). -/
 def IsBasicMultiDiscord {d nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain) (hmTest : m ≤ nTest)
     (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
     (iStar : Fin (nTest + 1 - m)) : Prop :=
   IsBasicMultiDiscordWith zNormDist hmTrain hmTest Ttrain Ttest iStar
+
+/-- Characterization of `IsBasicMultiDiscord` via `IsBasicMultiDiscordWith`. -/
+theorem isBasicMultiDiscord_iff {d nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
+    (hmTest : m ≤ nTest) (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
+    (iStar : Fin (nTest + 1 - m)) :
+    IsBasicMultiDiscord hmTrain hmTest Ttrain Ttest iStar ↔
+      IsBasicMultiDiscordWith zNormDist hmTrain hmTest Ttrain Ttest iStar := by
+  rfl
 
 /-- Every nonempty multidimensional time series pair of valid lengths admits a multidimensional
 time series discord. -/
@@ -516,16 +569,35 @@ noncomputable def abJoinMatrixProfile {nTrain nTest m : ℕ} (hmTrain : m ≤ nT
     TimeSeries (nTest + 1 - m) :=
   abJoinMatrixProfileWith zNormDist hmTrain hmTest Ttrain Ttest
 
+/-- Explicit formula for `abJoinMatrixProfile`. -/
+theorem abJoinMatrixProfile_eq {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
+    (hmTest : m ≤ nTest) (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest) :
+    abJoinMatrixProfile hmTrain hmTest Ttrain Ttest =
+      abJoinMatrixProfileWith zNormDist hmTrain hmTest Ttrain Ttest := by
+  rfl
+
 /-- The Euclidean ab-join matrix profile. -/
 noncomputable def abJoinMatrixProfileEuclid {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
     (hmTest : m ≤ nTest) (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest) :
     TimeSeries (nTest + 1 - m) :=
   abJoinMatrixProfileWith euclideanDist hmTrain hmTest Ttrain Ttest
 
+/-- Explicit formula for `abJoinMatrixProfileEuclid`. -/
+theorem abJoinMatrixProfileEuclid_eq {nTrain nTest m : ℕ} (hmTrain : m ≤ nTrain)
+    (hmTest : m ≤ nTest) (Ttrain : TimeSeries nTrain) (Ttest : TimeSeries nTest) :
+    abJoinMatrixProfileEuclid hmTrain hmTest Ttrain Ttest =
+      abJoinMatrixProfileWith euclideanDist hmTrain hmTest Ttrain Ttest := by
+  rfl
+
 /-- The self-join matrix profile (`T_test = T_train`, Definition 6, `main.tex:259`). -/
 noncomputable def selfJoinMatrixProfile {n m : ℕ} (hm : m ≤ n) (T : TimeSeries n) :
     TimeSeries (n + 1 - m) :=
   abJoinMatrixProfile hm hm T T
+
+/-- Explicit formula for `selfJoinMatrixProfile`. -/
+theorem selfJoinMatrixProfile_eq {n m : ℕ} (hm : m ≤ n) (T : TimeSeries n) :
+    selfJoinMatrixProfile hm T = abJoinMatrixProfile hm hm T T := by
+  rfl
 
 /-- The entries of the ab-join matrix profile are the 1NN distances of each test subsequence. -/
 theorem abJoinMatrixProfileWith_apply {nTrain nTest m : ℕ}
@@ -763,6 +835,19 @@ def IsSketchedDiscordDim {d k nTrain nTest m : ℕ}
     ∀ j ∈ sketchGroup h gStar,
       oneNNDistWith distFn hmTrain (multiSubsequence hmTest Ttest j iStar) (Ttrain j) ≤
         oneNNDistWith distFn hmTrain (multiSubsequence hmTest Ttest jStar iStar) (Ttrain jStar)
+
+/-- Characterization of `IsSketchedDiscordDim`. -/
+theorem isSketchedDiscordDim_iff {d k nTrain nTest m : ℕ}
+    (distFn : TimeSeries m → TimeSeries m → ℝ) (hmTrain : m ≤ nTrain) (hmTest : m ≤ nTest)
+    (h : Fin d → Fin k) (Ttrain : MultiTimeSeries d nTrain) (Ttest : MultiTimeSeries d nTest)
+    (gStar : Fin k) (iStar : Fin (nTest + 1 - m)) (jStar : Fin d) :
+    IsSketchedDiscordDim distFn hmTrain hmTest h Ttrain Ttest gStar iStar jStar ↔
+      jStar ∈ sketchGroup h gStar ∧
+        ∀ j ∈ sketchGroup h gStar,
+          oneNNDistWith distFn hmTrain (multiSubsequence hmTest Ttest j iStar) (Ttrain j) ≤
+            oneNNDistWith distFn hmTrain (multiSubsequence hmTest Ttest jStar iStar)
+              (Ttrain jStar) := by
+  rfl
 
 /-- When `d = 1`, `k = 1`, and `s(0) ∈ {-1, +1}`, Phase-1 sketched Euclidean discord detection is
 identical to exact single-dimensional Euclidean discord detection. -/

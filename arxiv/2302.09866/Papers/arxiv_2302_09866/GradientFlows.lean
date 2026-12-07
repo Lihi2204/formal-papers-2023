@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florent Barret, Niccolò Torri,
    "Hydrodynamic limit of the Schelling model with spontaneous Glauber and Kawasaki dynamics",
-   arXiv:2302.09866v2, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
+   arXiv:2302.09866v4, https://arxiv.org/abs/2302.09866, DOI: https://doi.org/10.1214/24-ejp1078.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 Formalizes the gradient-form PDE identity and the two gradient-flow formulations of the Schelling
 hydrodynamic limit PDE on $\mathbb{T}^d$ in Section 3.2 (lines 461–465 and Remark 3.3, lines
-493–531) of `arXiv:2302.09866v2` under standard Lean axioms:
+493–531) of `arXiv:2302.09866v4` under standard Lean axioms:
 
 1. **Gradient-form drift identity**: $\gamma'_{\infty, \beta}(p) = -\beta(1 - 2p) - g_\infty(p)$.
 2. **Classical $L^2(\mathbb{T}^d)$ free energy $\mathcal{F}(u)$**: periodic gradient, divergence,

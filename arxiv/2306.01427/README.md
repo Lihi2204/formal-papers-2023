@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2306.01427v1` in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 formalization of the mathematical model, well-posedness, existence theory, and Pontryagin optimal control characterization of Dinesh Nayak, A. V. Sangeetha, and D. K. K. Vamsi, *A Study of Qualitative Correlations Between Crucial Bio-markers and the Optimal Drug Regimen of Type-I Lepra Reaction: A Deterministic Approach* (`arXiv:2306.01427v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms. In particular, Section 4 Theorem 1 is formalized with explicit repairs (under nonnegative population state constraints or the bacterial replication cap $D_{23}\max^2 + D_{33}\max \le \alpha$; see `## Formalization Notes`), and Sections 3 and 5.2 are formalized via their analytical and qualitative ODE properties rather than external MATLAB numerical simulations.
 
 ## Formalization Notes

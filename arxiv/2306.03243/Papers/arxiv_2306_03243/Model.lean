@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Hasheminejad, Pouria Ramazi,
-   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v1),
-   https://arxiv.org/abs/2306.03243v1, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
+   "Equilibration of Coordinating Imitation and Best-Response Dynamics", arXiv:2306.03243 (v3),
+   https://arxiv.org/abs/2306.03243v3, DOI: https://doi.org/10.1109/LCSYS.2023.3292049. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ This file formalizes the network game-theoretic model, opponent-coordination pay
 accumulated neighbor utilities, imitation and myopic best-response update rules, asynchronous
 trajectories, equilibrium and persistence notions, eventual periodicity, and sparse-tree graph
 predicate (`IsSparseTree`) using canonical `SimpleGraph.IsBranchVertex` and `SimpleGraph.IsStarlike`
-from `arXiv:2306.03243v1`.
+from `arXiv:2306.03243v3`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ from `arXiv:2306.03243v1`.
 
 Formalizes Section 2 (`sec_model`), Section 3 graph definitions (`main.tex:231-234,437`), and
 Definition `def_eventuallyPeriodicActivationSequence` (`main.tex:452-461`) of
-`arXiv:2306.03243v1`.
+`arXiv:2306.03243v3`.
 
 ## Formalization Notes
 

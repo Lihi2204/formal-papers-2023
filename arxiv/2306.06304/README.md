@@ -1,16 +1,18 @@
-# Formalization of *Finite Element Interpolated Neural Networks for Solving Forward and Inverse Problems* (`arXiv:2306.06304v2`)
+# Formalization of *Finite Element Interpolated Neural Networks for Solving Forward and Inverse Problems* (`arXiv:2306.06304v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 * **Umbrella module**: `Papers.arxiv_2306_06304` (`Papers/arxiv_2306_06304.lean`)
 
 ## Formalization Notes
 
-**Paper**: Santiago Badia, Wei Li, and Alberto F. Martín, *Finite element interpolated neural networks for solving forward and inverse problems*, `arXiv:2306.06304v2` (*Computer Methods in Applied Mechanics and Engineering* 418 (2024), 116505, DOI: `10.1016/j.cma.2023.116505`).
+**Paper**: Santiago Badia, Wei Li, and Alberto F. Martín, *Finite element interpolated neural networks for solving forward and inverse problems*, `arXiv:2306.06304v4` (*Computer Methods in Applied Mechanics and Engineering* 418 (2024), 116505, DOI: `10.1016/j.cma.2023.116505`).
 
 ---
 
 ### 1. Statement Discrepancy in Proposition 3.1 (`\label{prop:differentiable}`, `method-forward.tex:112–124`)
 
-### Source Statement (`arXiv:2306.06304v2`, `method-forward.tex:112–124`)
+### Source Statement (`arXiv:2306.06304v4`, `method-forward.tex:112–124`)
 
 Proposition 3.1 states:
 
@@ -58,14 +60,14 @@ Both obstructions occur on the concrete two-dimensional convection-diffusion-rea
 - **Title**: *Finite element interpolated neural networks for solving forward and inverse problems*
 - **Author(s)**: Santiago Badia, Wei Li, Alberto F. Martín
 - **Copyright**: Copyright © 2023 Santiago Badia, Wei Li, Alberto F. Martín (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.06304 (`arXiv:2306.06304v2`); DOI: https://doi.org/10.1016/j.cma.2023.116505; *Computer Methods in Applied Mechanics and Engineering* 418 (2024), 116505
+- **Source**: https://arxiv.org/abs/2306.06304 (`arXiv:2306.06304v4`); DOI: https://doi.org/10.1016/j.cma.2023.116505; *Computer Methods in Applied Mechanics and Engineering* 418 (2024), 116505
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical framework, variational formulations, discrete residual norms, neural network emulation results, differentiability and global optimality analysis, PDE-constrained inverse penalty theory, and matrix-free cell-wise vector-Jacobian product (VJP) gradient assembly of `arXiv:2306.06304v2` in **Lean with standard axioms** (`propext`, `Classical.choice`, `Quot.sound`), with `0` `sorry`s, zero external axioms, and zero open-conjecture hypotheses.
+This directory formalizes the mathematical framework, variational formulations, discrete residual norms, neural network emulation results, differentiability and global optimality analysis, PDE-constrained inverse penalty theory, and matrix-free cell-wise vector-Jacobian product (VJP) gradient assembly of `arXiv:2306.06304v4` in **Lean with standard axioms** (`propext`, `Classical.choice`, `Quot.sound`), with `0` `sorry`s, zero external axioms, and zero open-conjecture hypotheses.
 
 * **Covered mathematical content**: All definitions, equations, propositions, remarks, and analytical reductions in Sections 2, 3, 4, 5, and 6 — modeled on weak Sobolev spaces $H^1(\Omega)$ and $H^1_0(\Omega)$ (`TauCeti.W1p`, `TauCeti.W1p0`), divergence-form convection-diffusion-reaction bilinear forms (`TauCeti.PDE.energyFormH1L`), conforming nodal Lagrangian finite element spaces (`Papers.arxiv_2306_06304.FiniteElement.NodalLagrangeSpace`, instantiated on $d$-dimensional tensor-product $Q_1$ spaces in `SobolevLagrange.lean`), and parameterized feedforward neural networks (`NeuralNetwork.ANNChain`, `NeuralNetwork.ANN`).
 * **Computational content outside deductive scope**: Julia software library integration notes (`Flux.jl`, `Gridap.jl`, `ChainRules.jl`) in Section 5 and empirical GPU/CPU BFGS numerical training benchmarks (Figures 1–12 across random parameter initializations) in Section 6 are experimental studies rather than formal theorems; every mathematical definition, preconditioned algebraic reduction, error metric, and benchmark PDE operator introduced in Sections 5–6 is formalized.

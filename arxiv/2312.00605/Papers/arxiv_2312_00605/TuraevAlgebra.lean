@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Wong, "Edge modes, extended TQFT,
-   and measurement based quantum computation", arXiv:2312.00605 (v1),
-   https://arxiv.org/abs/2312.00605v1, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
+   and measurement based quantum computation", arXiv:2312.00605 (v4),
+   https://arxiv.org/abs/2312.00605v4, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 # Section 3: Global Equivariant Closed TQFT and Turaev Algebras
 
 Formalization of Section 3 (`sec:global`) of Gabriel Wong's *"Edge modes, extended TQFT, and
-measurement based quantum computation"* (`arXiv:2312.00605v1`) under standard Lean axioms:
+measurement based quantum computation"* (`arXiv:2312.00605v4`) under standard Lean axioms:
 1. **Sec. 3.1**: $\mathbb{Z}_n$ matter-field commutative Frobenius algebra on
    `AddMonoidAlgebra ℂ (ZMod n)`, pairing/copairing, adjoint, and $n=2$ vs. $n\ge 3$ comul.
 2. **Sec. 3.2**: Closed $G$-equivariant TQFT as a Turaev algebra (`twistedMonoidAlgebra`,

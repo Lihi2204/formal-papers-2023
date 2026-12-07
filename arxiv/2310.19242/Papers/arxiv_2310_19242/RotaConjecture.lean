@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anant Asthana, Shreev Goyal, "Rainbow Stars
    and Rota's Basis Conjecture for Graphic Matroids", arXiv:2310.19242,
-   https://arxiv.org/abs/2310.19242v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2310.19242v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2310_19242.Decompositions
 
 Formalization of Conjectures `\label{conj:main}` and `\label{conj:full}`, the exact equivalence
 between graphic `TreesToTrees`, matroid transversal bases, and matrix basis arrangements, and the
-4-vertex motivating example from Section 2 of Asthana and Goyal (`arXiv:2310.19242v1`).
+4-vertex motivating example from Section 2 of Asthana and Goyal (`arXiv:2310.19242v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ between graphic `TreesToTrees`, matroid transversal bases, and matrix basis arra
 
 ## Source correspondence
 
-Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v1` (`main.tex`):
+Source paper: Anant Asthana and Shreev Goyal, `arXiv:2310.19242v2` (`main.tex`):
 
 * Section 1: `RotaBasisConjectureGraphic`,
   `rotaBasisConjectureGraphic_iff_forall_fintype`.

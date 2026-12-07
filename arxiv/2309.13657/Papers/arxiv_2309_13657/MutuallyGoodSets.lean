@@ -22,7 +22,8 @@ Ghurumuruhan Ganesan, *"A Probabilistic Model for Data Redundancy in the Feature
 1. **Goodness functions (`Definition 1`)**: empty-set image, antitonicity,
    singleton symmetry, `IsGoodnessFunction.mem_iff_forall_singleton`, and disjointness under
    `IsIrreflexiveGoodness`.
-2. **Mutually good subsets & extension (`\label{xla}`–`\label{xld}`)**: hereditary closure,
+2. **Mutually good subsets & extension (displays `(2.16)`–`(2.19)`, `main.tex`, lines 413–434)**:
+   hereditary closure,
    pairwise characterization `IsGoodnessFunction.isMutuallyGood_iff_pairwise`, and insertion lemma
    `IsGoodnessFunction.isMutuallyGood_insert`.
 3. **Constraint and exteriority helpers**: singleton constraint characterization and sufficient
@@ -92,7 +93,7 @@ lemma IsGoodnessFunction.disjoint_of_isIrreflexiveGoodness [DecidableEq U]
   Finset.disjoint_left.mpr fun x hxS hxfS ↦
     ((isIrreflexiveGoodness_def f).mp hirr x) ((hf.mem_iff_forall_singleton.mp hxfS) x hxS)
 
-/-! ### Section 2: Mutually Good Sets and Inductive Extension (`\label{xla}`–`\label{xld}`) -/
+/-! ### Section 2: Mutually Good Sets and Inductive Extension (displays `(2.16)`–`(2.19)`) -/
 
 /-- Every singleton subset `{x}` is mutually good with respect to any goodness function `f`. -/
 lemma IsGoodnessFunction.isMutuallyGood_singleton [DecidableEq U]

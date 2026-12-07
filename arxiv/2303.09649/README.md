@@ -1,18 +1,20 @@
-# Preserving Derivative Information while Transforming Neuronal Curves (`arXiv:2303.09649v1`)
+# Preserving Derivative Information while Transforming Neuronal Curves (`arXiv:2303.09649v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Preserving Derivative Information while Transforming Neuronal Curves*
 - **Author(s)**: Thomas L. Athey, Daniel J. Tward, Ulrich Mueller, Laurent Younes, Joshua T. Vogelstein, Michael I. Miller
 - **Copyright**: Copyright © 2023 Thomas L. Athey, Daniel J. Tward, Ulrich Mueller, Laurent Younes, Joshua T. Vogelstein, Michael I. Miller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.09649 (`arXiv:2303.09649v1`); arXiv q-bio.NC (2023)
+- **Source**: https://arxiv.org/abs/2303.09649 (`arXiv:2303.09649v2`); arXiv q-bio.NC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory formalizes the mathematical definitions, statements, propositions, and proofs of Athey et al., *Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical definitions, statements, propositions, and proofs of Athey et al., *Preserving Derivative Information while Transforming Neuronal Curves* (`arXiv:2303.09649v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All mathematical results in the main text (Results and Methods) and the mathematical supplement (Mathematical Proofs) are formalized unconditionally on Euclidean 3-space `Vec3 := EuclideanSpace ℝ (Fin 3)` (equipped with the Euclidean $L^2$ norm and the operator/spectral norm on continuous linear maps `Vec3 →L[ℝ] Vec3`) and the $C^k$ self-diffeomorphism group `Diff3 k`. Empirical benchmarks on MouseLight SWC datasets and `brainlit`/`SciPy` software experiments (Sections "Software Implementation" and "Application to Real Neurons") are experimental and outside the mathematical theorem scope.
 

@@ -1,5 +1,7 @@
 # Hooke and Coulomb Energy of Tripod Spiders (`arXiv:2301.09314v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giorgi Khimshiashvili and Dirk Siersma, *"Hooke and Coulomb energy of tripod spiders"* (`Spider3Leg_Jan12.tex`, `arXiv:2301.09314v1`; arXiv metadata title *"Hooke and Coulomn Energy of Tripod Spiders"*).
 
 All declarations live in `namespace Papers.arxiv_2301_09314`, built on canonical Euclidean, calculus, smooth manifold, Morse-theoretic, and singular homology carriers from `Mathlib`, `TauCeti`, and `PaperLib`, and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axiomatized theorems.

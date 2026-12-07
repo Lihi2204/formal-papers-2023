@@ -69,7 +69,7 @@ standard Lean axioms.
 
 Formalizes Section 3 introduction (`main.tex` lines 353–364) and Subsection 3.3 (`main.tex` lines
 515–607) of David Kurniadi Angdinata and Junyan Xu, *An Elementary Formal Proof of the Group Law
-on Weierstrass Elliptic Curves in any Characteristic*, `arXiv:2302.10640v1`:
+on Weierstrass Elliptic Curves in any Characteristic*, `arXiv:2302.10640v2`:
 
 * Point cancellation (`main.tex` lines 363, 517): `point_add_eq_zero_iff`,
   `point_neg_add_eq_zero_iff`.

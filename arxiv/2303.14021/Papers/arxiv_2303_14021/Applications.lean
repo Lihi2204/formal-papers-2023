@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2303_14021.ProximalMapping
 
 Formalizes Section 8, Subsection 8.1, and Appendix D of
 Bednarczuk, Bruccola, Scrivanti, and Tran, *Forward-Backward algorithms for weakly convex problems*
-(`arXiv:2303.14021v1`, `13_arxiv.tex`), together with a
+(`arXiv:2303.14021v3`, `13_arxiv.tex`), together with a
 non-degenerate Discrete Tomography Forward-Backward witness on `EuclideanSpace ℝ (Fin 2)` under
 standard Lean axioms.
 
@@ -51,7 +51,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `\label{app:proof_of_lemma_sharp}` (`13_arxiv.tex:2467`) and `\label{fig:comparisons}`
   (`13_arxiv.tex:2037`): `spherePenalty`, `spherePenalty_add_norm_sq_eq_max`,
@@ -86,7 +86,7 @@ Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
 
 ## Formalization notes
 
-* Theorem 2 (`\label{theo:sharpness 1}`, `13_arxiv.tex:2105–2114`, `arXiv:2303.14021v1`): global
+* Theorem 2 (`\label{theo:sharpness 1}`, `13_arxiv.tex:2105–2114`, `arXiv:2303.14021v3`): global
   sharpness of `h₁ + h₂` fails under local nonnegativity `(iii)` alone when `S ⊆ S₁` and `S₂ = ∅`
   (`not_theo_sharpness_1_global_of_local_nonneg`); global sharpness holds under global `h₂ ≥ 0`
   (`theo_sharpness_1_global`) or `S ⊆ S₂` (`theo_sharpness_1_global_of_subset_inter`), and holds

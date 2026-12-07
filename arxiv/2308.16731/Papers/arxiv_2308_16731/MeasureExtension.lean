@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pierre-David Letourneau, Dalton Jones, Matthew Morse, M. Harper Langston, "An Efficient Framework
 for Global Non-Convex Polynomial Optimization over the Hypercube", arXiv:2308.16731
-(arXiv:2308.16731v1), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
+(arXiv:2308.16731v2), https://arxiv.org/abs/2308.16731. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.RieszMarkovKakutani.Compact
 
 Measure-extension theory, surjectivity of the truncated moment map under total variation, and
 global-value / minimizer equivalence between polynomial optimization over `[-1, 1]^D` and the
-semidefinite product-moment reformulation (`arXiv:2308.16731v1`,
+semidefinite product-moment reformulation (`arXiv:2308.16731v2`,
 `main.tex`):
 
 1. **Powers–Reznick / Fekete univariate representation on `[-1, 1]`**: every polynomial `p : ℝ[X]`
@@ -87,7 +87,7 @@ semidefinite product-moment reformulation (`arXiv:2308.16731v1`,
 
 ## Source correspondence
 
-- `\label{thm:fekete}` (`arXiv:2308.16731v1`):
+- `\label{thm:fekete}` (`arXiv:2308.16731v2`):
   `Papers.«arxiv-2308.16731».exists_fekete_sq_add_one_sub_X_sq_mul_sq`.
 - `\label{thm:rieszextension}`:
   `Papers.«arxiv-2308.16731».riesz_extension_cone_subspace`.

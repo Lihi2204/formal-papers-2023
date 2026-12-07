@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Swati
 Bhattacharya, K. V. S. Hari, and Yonina C. Eldar, "Unfolding for Joint Channel Estimation and Symbol
-Detection in MIMO Communication Systems", arXiv:2308.08917 (v1), https://arxiv.org/abs/2308.08917v1.
+Detection in MIMO Communication Systems", arXiv:2308.08917 (v2), https://arxiv.org/abs/2308.08917v2.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Deep-Unfolded JED-U-ADMM Architecture, Training Loss, and Parameter Sharing
 
-Formalizes Section V and Section VI-B (Experiment 2) of `arXiv:2308.08917v1` (Bhattacharya, Hari,
+Formalizes Section V and Section VI-B (Experiment 2) of `arXiv:2308.08917v2` (Bhattacharya, Hari,
 and Eldar):
 
 1. **Real-valued MIMO system model
@@ -63,7 +63,7 @@ and Eldar):
 
 ## Source correspondence
 
-- `arXiv:2308.08917v1` (`doubleColumn_finalJournal_ver1.tex`), Section V
+- `arXiv:2308.08917v2` (`doubleColumn_finalJournal_ver1.tex`), Section V
   (`\label{unfolded_proposed_approach}` and `\label{unfolded_JED_ADMM}`, lines 401–518) and
   Section VI-B Experiment 2 (`\label{sim_unfolded}`, lines 626–635):
   - Real-valued MIMO system model Eq. (20) (`\label{eq: real_systemModel}`, lines 409–428).

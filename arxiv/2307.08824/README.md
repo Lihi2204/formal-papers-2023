@@ -1,5 +1,7 @@
 # Packing and Covering Triangles in Bilaterally-Complete Tripartite Graphs (`arXiv:2307.08824`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Amarnani, De Burgos, and Broughton's proof that in every finite bilaterally-complete tripartite graph $G$, the minimum triangle transversal number equals the maximum edge-disjoint triangle packing number: $\tau_\triangle(G) = \nu_\triangle(G)$.
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None. All formalizable definitions, examples, figures, lemmas, and theorems in t
 - **Title**: *Packing and Covering Triangles in Bilaterally-Complete Tripartite Graphs*
 - **Author(s)**: Naivedya Amarnani, Amaury De Burgos, Wayne Broughton
 - **Copyright**: Copyright © 2024 Naivedya Amarnani, Amaury De Burgos, Wayne Broughton (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.08824 (`arXiv:2307.08824`); DOI: https://doi.org/10.1007/s00373-024-02845-x; Graphs and Combinatorics (Rank #209)
+- **Source**: https://arxiv.org/abs/2307.08824 (`arXiv:2307.08824v1`); DOI: https://doi.org/10.1007/s00373-024-02845-x; Graphs and Combinatorics (Rank #209)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

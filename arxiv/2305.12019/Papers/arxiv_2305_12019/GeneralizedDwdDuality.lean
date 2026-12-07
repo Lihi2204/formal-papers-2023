@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Srivathsan Amruth, Xin Yee Lam, "A Foray
    into Parallel Optimisation Algorithms for High Dimension Low Sample Space Generalized
-   Distance Weighted Discrimination problems", arXiv:2305.12019,
+   Distance Weighted Discrimination problems", arXiv:2305.12019v1,
    https://arxiv.org/abs/2305.12019. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Generalized DWD: Minimax Dual Derivation, KKT Necessity, Strong Duality, and Proposition 2
 
 This module completes the duality and optimality theory of Section 2
-of Amruth and Lam (`arXiv:2305.12019`), building on `GeneralizedDwdModel.lean`:
+of Amruth and Lam (`arXiv:2305.12019v1`), building on `GeneralizedDwdModel.lean`:
 
 1. **Proposition 1 full Lagrangian minimax derivation**: exact extended-real coordinatewise
    infima over `(r, w, β, ξ)` of `dwdLagrangianEReal`, yielding `dualObj q Z α` on `F_D` and `⊥`
@@ -44,8 +44,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Main declarations
 
-* `dwdLagrangianEReal`, `iInf_dwdBarrierPlusLin_of_nonneg`, `iInf_dwdBarrierPlusLin_of_neg`,
-  `iInf_wLagrangianTerm_of_pos`, `iInf_wLagrangianTerm_zero_zero`, `iInf_wLagrangianTerm_zero_ne`,
+* `dwdLagrangianEReal`, `iInf_dwdBarrierPlusLin_*`, `iInf_wLagrangianTerm_*`,
   `iInf_xiLagrangianTerm_eq`, `iInf_betaLagrangianTerm_eq`, `iInf_dwdLagrangianEReal_pos`,
   `iInf_dwdLagrangianEReal_zero_zero`, `iInf_dwdLagrangianEReal_bot`,
   `iSup_iInf_dwdLagrangianEReal_eq_dualObj`,
@@ -59,18 +58,21 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Source correspondence
 
-Read against `HDLSS_DWD.tex` (`arXiv:2305.12019`, Section 2):
-* `\label{eq-dual}` (Proposition 1 derivation): `dwdLagrangianEReal`,
+Read against `HDLSS_DWD.tex` (`arXiv:2305.12019v1`, Section 2):
+* Eq. (5) (Proposition 1 derivation, lines 420–483): `dwdLagrangianEReal`,
   `iSup_iInf_dwdLagrangianEReal_eq_dualObj`.
-* `\label{eq-optimality}`: `exists_dual_optimal`, `exists_primal_optimal`,
+* Eq. (6) (lines 489–500): `exists_dual_optimal`, `exists_primal_optimal`,
   `exists_isDwdKKT_of_primal_optimal`, `strong_duality_of_optimal`,
   `isDwdKKT_of_primal_dual_optimal`.
-* Proposition 2: `dualBoundRho`, `dualBoundK`, `dualLowerBoundDelta`,
+* Proposition 2 (lines 523–574): `dualBoundRho`, `dualBoundK`, `dualLowerBoundDelta`,
   `IsDwdKKT.alpha_lower_bound`, `proposition2_alpha_lower_bound`.
 
 ## Formalization Notes
 
-None.
+In Section 2, the standing non-degeneracy hypotheses `0 < n`, `0 < q`, `0 < C`, `∀ i, 0 < e i`,
+and nonempty binary classes `∃ i, y i = 1` and `∃ j, y j = -1` are made explicit in
+`exists_primal_optimal`, `exists_dwdKKT_optimal`, and Proposition 2 (`HDLSS_DWD.tex`,
+lines 549–560).
 -/
 
 public section
@@ -1014,7 +1016,7 @@ private lemma convexOn_rpow_neg {q : ℝ} (hq : 0 < q) :
     have hcoeff : 0 < (-q) * (-q - 1) := by nlinarith
     nlinarith
 
-/-- **Slater KKT necessity**: any global primal minimizer of `\eqref{eq-primal}` with `q > 0`
+/-- **Slater KKT necessity**: any global primal minimizer of Eq. (4) with `q > 0`
 admits dual variables `α` satisfying `IsDwdKKT q C e Z y r w β ξ α` (via
 `Optimization.exists_isStdKKT_of_isOpen_of_isMinOn_of_hasStdSlater`). -/
 theorem exists_isDwdKKT_of_primal_optimal {d n : ℕ} {q C : ℝ} (hq : 0 < q)
@@ -1460,8 +1462,8 @@ theorem IsDwdKKT.alpha_lower_bound {d n : ℕ} (hn : 0 < n) {q C : ℝ} (hq : 0 
   rw [dualLowerBoundDelta_def, hkkt.2.2.2.2.2.2.2.1 i]
   exact div_le_div_of_nonneg_left hq.le (Real.rpow_pos_of_pos hri_pos _) hpow_le
 
-/-- **Proposition 2**: for any primal optimal `(r, ξ, w, β)` of `\eqref{eq-primal}` and dual
-optimal `α` of `\eqref{eq-dual}`, there exists `δ > 0` such that `δ ≤ α_i` for all `i`. -/
+/-- **Proposition 2**: for any primal optimal `(r, ξ, w, β)` of Eq. (4) and dual
+optimal `α` of Eq. (5), there exists `δ > 0` such that `δ ≤ α_i` for all `i`. -/
 theorem proposition2_alpha_lower_bound {d n : ℕ} (hn : 0 < n) {q C : ℝ} (hq : 0 < q) (hC : 0 < C)
     {e y : Fin n → ℝ} (he : ∀ i : Fin n, 0 < e i) (hy : IsBinaryLabels y)
     (hpos : ∃ i : Fin n, y i = 1) (hneg : ∃ j : Fin n, y j = -1)

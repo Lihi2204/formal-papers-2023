@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Parzer, Peter Filzmoser, Laura
    Vana-Gür, "Sparse Data-Driven Random Projection in Regression for High-Dimensional Data",
-   arXiv:2312.00130 (v1), https://arxiv.org/abs/2312.00130, DOI:
+   arXiv:2312.00130 (v2), https://arxiv.org/abs/2312.00130, DOI:
    https://doi.org/10.52933/jdssv.v5i5.138. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2312_00130.RidgeAndProjection
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Expected CW Random-Sign Projection Error and Theorem 1 Sharpness (`arXiv:2312.00130v1`)
+# Expected CW Random-Sign Projection Error and Theorem 1 Sharpness (`arXiv:2312.00130v2`)
 
 This module computes the first and second moments of the Clarkson--Woodruff orthogonal projection
 under Rademacher diagonal signs (`Matrix.countSketchSignMeasure p`) for both the surjective
@@ -47,7 +47,7 @@ positivity bounds comparing `cTh1Sharp`, `cTh1Main`, and the `O(p⁻²)` remaind
 
 ## Source correspondence
 
-From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v1`):
+From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v2`):
 
 - Proof of `Theorem 1` (`\label{proof:Th1}`, `L1039-1072`): Rademacher first/second moments,
   `integral_sq_sub_cwProjMatrix_surjective`, `integral_sq_sub_cwProjMatrix_iid`.

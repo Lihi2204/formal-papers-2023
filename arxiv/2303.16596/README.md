@@ -1,5 +1,7 @@
 # Connectivity of Random Graphs After Centrality-Based Vertex Removal (`arXiv:2303.16596`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Remco van der Hofstad and Manish Pandey, *"Connectivity of random graphs after centrality-based vertex removal"*, `arXiv:2303.16596v1` (*Journal of Applied Probability*, DOI: `10.1017/jpr.2023.106`).
 
 ## Formalization Notes
@@ -45,9 +47,9 @@ This document records mathematical discrepancies and omitted boundary hypotheses
   $$\rho(\boldsymbol{r}) = \beta_{\boldsymbol{r}}(1 - g_{\boldsymbol{r}}(\eta_{\boldsymbol{r}})) - (1 - \eta_{\boldsymbol{r}})\mathbb{E}[D r_D].$$
   When substituting $\beta_{\boldsymbol{r}} g_{\boldsymbol{r}}(\eta_{\boldsymbol{r}}) = \sum_{i \ge 1}(1 - r_i)p_i \eta_{\boldsymbol{r}}^i + \eta_{\boldsymbol{r}}\mathbb{E}[D r_D]$ on line 770, the two $\pm \eta_{\boldsymbol{r}}\mathbb{E}[D r_D]$ terms cancel:
   $$\rho(\boldsymbol{r}) = 1 - \alpha - \sum_{i \ge 1}(1 - r_i)p_i \eta_{\boldsymbol{r}}^i$$
-  (which is the exact formula used later by the authors in Section 3.3, `new.tex` line 1013). In line 770 and Theorem A.2 (eq. (1.11)), a sign slip wrote $-2\mathbb{E}[D r_D]\eta_{\boldsymbol{r}}$, and propagating that term into Theorem A.3 (eqs. (1.17)–(1.18)) subtracted $2\mathbb{E}[D r_D]\frac{\mathbb{E}[D r_D]}{\mathbb{E}[D]}$ (and $2\alpha^2 \mathbb{E}[D]$), which can make the right-hand sides strictly negative.
+  (which is the exact formula used later in `new.tex` line 1013). In line 770 and Theorem A.2 (Eq. (A.9)), a sign slip wrote $-2\mathbb{E}[D r_D]\eta_{\boldsymbol{r}}$, and propagating that term into Theorem A.3 (Eqs. (A.19)–(A.20)) subtracted $2\mathbb{E}[D r_D]\frac{\mathbb{E}[D r_D]}{\mathbb{E}[D]}$ (and $2\alpha^2 \mathbb{E}[D]$), which can make the right-hand sides strictly negative.
 - **Counterexample (standard Lean axioms)**:
-  - `Papers.arxiv_2303_16596.pure3_errata_counterexample`: for the $3$-regular law $p = \delta_3$ at $\alpha = 2/5$ ($r_3 = 2/5$), the true giant vertex proportion is $\rho(\boldsymbol{r}) = 19/45 > 0$, whereas the literal eq. (1.11) expression evaluates to $-53/45 < 0$ and the literal eqs. (1.17)–(1.18) upper bounds evaluate to $-9/25 < 0$.
+  - `Papers.arxiv_2303_16596.pure3_errata_counterexample`: for the $3$-regular law $p = \delta_3$ at $\alpha = 2/5$ ($r_3 = 2/5$), the true giant vertex proportion is $\rho(\boldsymbol{r}) = 19/45 > 0$, whereas the literal Eq. (A.9) expression evaluates to $-53/45 < 0$ and the literal Eqs. (A.19)–(A.20) upper bounds evaluate to $-9/25 < 0$.
 - **Amended formalization**:
   - Exact cancelled formula: `giantVertexProp`, `giantVertexProp_eq_genFun`, `giantVertexProp_eq_pmfPGF_explodedPMF`, and `giant_vertices_after_removal_supercritical`.
   - Sharp $\eta$-free upper bounds: `IsAlphaSeq.giantVertexProp_lt_one_sub_alpha`, `IsAlphaSeq.giantVertexProp_le_of_positivelyCorrelated`, and `giantVertexProp_topRemovalSeq_le` ($\rho(\boldsymbol{r}) \le \min(1 - \alpha, (1 - \alpha)^2 \mathbb{E}[D])$ under positive correlation with degree).
@@ -104,7 +106,8 @@ This document records mathematical discrepancies and omitted boundary hypotheses
 - **Counterexample (standard Lean axioms)**:
   - `Papers.arxiv_2303_16596.erratum_stochDomPMF_zero_deg_counterexample`: for $p = \frac{7}{10}\delta_0 + \frac{1}{10}\delta_1 + \frac{2}{10}\delta_3 \preccurlyeq_{\mathrm{st}} q = \frac{8}{10}\delta_1 + \frac{2}{10}\delta_3$, $p$ is supercritical with $\rho_{\mathrm{CM}}(p) = 61/216 > 0$ whereas $q$ is subcritical with $\rho_{\mathrm{CM}}(q) = 0$.
 - **Amended formalization**:
-  - `rhoCM_le_of_stochDomPMF` and `stochastic_ordering_configuration_model` under explicit `p 0 = 0` and `q 0 = 0`.
+  - `rhoCM_le_of_stochDomPMF` proves the literal inequality $\rho_{\mathrm{CM}}(\boldsymbol{p}) \le \rho_{\mathrm{CM}}(\boldsymbol{q})$ (`new.tex` lines 502–504) under `p 0 = 0`, `q 0 = 0`, and finite first moment for $\boldsymbol{q}$ (without assuming `0 < p 1` or `0 < q 1`).
+  - `stochastic_ordering_configuration_model` additionally deduces configuration-model giant-proportion convergence in probability (`TendstoInConfigProb`) via Janson–Łuczak (`new.tex` lines 482–494), retaining the standing positive-atom hypotheses `0 < p 1` and `0 < q 1` from `new.tex` line 483 (without which, e.g. at $\boldsymbol{p} = \delta_2$, $\rho_{\mathrm{CM}}(\delta_2) = 0$ whereas the largest cycle of a random $2$-regular configuration model has linear size $\Theta(n)$ with positive limiting probability).
 
 ## Source & Attribution
 
@@ -118,7 +121,7 @@ This document records mathematical discrepancies and omitted boundary hypotheses
 
 ## Architecture & Reusable `PaperLib` Infrastructure
 
-The formalization separates general reusable random-graph infrastructure (`PaperLib/`) from paper-specific definitions, theorems, counterexamples, and non-vacuity witnesses (`Papers/arxiv_2303_16596/`), exported via the umbrella module `Papers/arxiv_2303_16596.lean` in `namespace Papers.arxiv_2303_16596`.
+The formalization separates general reusable random-graph infrastructure (`PaperLib/`) from paper-specific definitions, theorems, counterexamples, and non-vacuity witnesses, organized across 18 leaf modules under `Papers/arxiv_2303_16596/` in `namespace Papers.arxiv_2303_16596`.
 
 ### Reusable `PaperLib` Modules (4 modules)
 
@@ -127,9 +130,9 @@ The formalization separates general reusable random-graph infrastructure (`Paper
 | `PaperLib.Combinatorics.Graph.RootedMultigraph` | Quotient carrier `RootedMultigraphClass` ($\mathscr{G}_\star$) of connected locally finite rooted multigraphs (`TauCeti.Combinatorics.Graph` preserving self-loops and parallel-edge multiplicities), ultrametric $d_{\mathscr{G}_\star}(x,y) = (R+1)^{-1}$, Polish topology, König's lemma (`forall_ballSubgraph_isRootedMultigraphIso_iff`), ball indicators, component size `componentENCard`, and `invComponentCardBCF`. | Standard Lean axioms |
 | `PaperLib.Probability.Combinatorics.LocalWeakConvergence` | Empirical rooted neighborhood law, `TendstoLocallyWeakly`, `TendstoLocallyInProb`, characterization via ball proportions (`tendstoLocallyWeakly_iff_forall_ball`, `tendstoLocallyInProb_iff_forall_bcf`), and implication `TendstoLocallyInProb.tendstoLocallyWeakly_of_countable`. | Standard Lean axioms |
 | `PaperLib.Probability.Combinatorics.LocalComponentAsymptotics` | `Graph.maxComponentCard`, `Graph.componentCount`, Euler/handshaking component-count identity `sum_inv_ncard_connectedComponentOf`, expectation and probability giant-component upper bounds (`limsup_expected_maxComponentCard_div_le`, `tendsto_prob_maxComponentCard_div_le_one`), and normalized component-count convergence (`tendsto_expected_componentCount_div`, `tendsto_inProb_componentCount_div`). | Standard Lean axioms |
-| `PaperLib.Probability.ConfigurationModel.GiantComponent` | Canonical half-edge pairing space `Configuration d`, induced multigraph `Configuration.toGraph`, uniform configuration-model law `configProb`, regularity predicate `IsRegularDegreeSeq`, generating functions `pmfPGF`/`pmfPGFDeriv`, extinction fixed point `halfEdgeExtinction`, `rhoCM`, and the registered Janson–Łuczak (2009) giant-component megatheorem `janson_luczak_giant_component`. | Standard Lean axioms + `janson_luczak_giant_component` |
+| `PaperLib.Probability.ConfigurationModel.GiantComponent` | Canonical half-edge pairing space `Configuration d`, induced multigraph `Configuration.toGraph`, uniform configuration-model law `configProb`, regularity predicate `IsRegularDegreeSeq`, generating functions `pmfPGF`/`pmfPGFDeriv`, extinction fixed point `halfEdgeExtinction`, `rhoCM`, and the Janson–Łuczak (2009) giant-component theorem `janson_luczak_giant_component`. | Standard Lean axioms |
 
-### Paper-Specific Modules (`Papers/arxiv-2303.16596/`, 18 leaf modules + 1 umbrella)
+### Paper-Specific Modules (`Papers/arxiv_2303_16596/`, 18 leaf modules)
 
 | Module | Source Sections | Summary |
 | --- | --- | --- |
@@ -170,12 +173,12 @@ The formalization separates general reusable random-graph infrastructure (`Paper
 | Giant after vertex removal | Theorem A.2, L258–281 | `giant_vertices_after_removal_supercritical`, `giant_vertices_after_removal_subcritical`, `giant_edges_after_removal_supercritical`, `giant_edges_after_removal_subcritical` |
 | Top/bottom quantiles & $\alpha$-sequences | L289–321 | `topAlphaQuantile`, `bottomAlphaQuantile`, `topRemovalSeq`, `bottomRemovalSeq` |
 | Highest/lowest $\alpha$-removal & $\bar{\alpha}_c, \underline{\alpha}_c$ | Corollary A.3, L327–396, L788–795 | `barAlphaCrit`, `underAlphaCrit`, `empiricalTopRemovalSeq_mem_rSetWeak`, `empiricalBottomRemovalSeq_mem_rSetWeak`, `top_alpha_removal_giant_supercritical`, `top_alpha_removal_giant_subcritical`, `bottom_alpha_removal_giant_supercritical`, `bottom_alpha_removal_giant_subcritical`, `empirical_top_alpha_removal_giant_supercritical`, `empirical_top_alpha_removal_giant_subcritical`, `empirical_bottom_alpha_removal_giant_supercritical`, `empirical_bottom_alpha_removal_giant_subcritical` |
-| Bounds for proportion of giant | Theorem A.3, L404–427 | `giantVertexProp_ge_mvt`, `giantVertexProp_le_mvt`, `giantVertexProp_le_sq_div_pmfMean`, `giantEdgeProp_le_sq_div_two_pmfMean`, `IsPositivelyCorrelatedWithDeg`, `IsAlphaSeq.giantVertexProp_lt_one_sub_alpha`, `IsAlphaSeq.giantVertexProp_le_of_positivelyCorrelated`, `giantVertexProp_topRemovalSeq_le` |
+| Bounds for proportion of giant | Theorem A.3, L404–427 | `giantVertexProp_ge_mvt`, `giantVertexProp_le_mvt`, `giantVertexProp_le_sq_div_pmfMean`, `giantEdgeProp_le_sq_div_two_pmfMean`, `IsPositivelyCorrelatedWithDeg`, `isPositivelyCorrelatedWithDeg_topRemovalSeq`, `IsAlphaSeq.giantVertexProp_lt_one_sub_alpha`, `IsAlphaSeq.giantVertexProp_le_of_positivelyCorrelated`, `giantVertexProp_topRemovalSeq_le` |
 | Stochastically dominant sequences | L431–433 | `StochDomAlpha` |
 | Comparison between $\alpha$-sequences | Theorem A.4, L435–442 | `stochastic_comparison_alphaSeq`, `barAlphaCrit_lt_underAlphaCrit` |
 | General comparison on $[0, 1]^{\mathbb{N}}$ | Corollary A.4, L445–447 | `giantVertexProp_le_of_stochDomAlpha_general`, `giantEdgeProp_le_of_stochDomAlpha_general` |
 | Exploded configuration model | Lemma A.1, L472–474 | `explodeConfigEquiv`, `configProb_explodeConfigEquiv` |
-| Stochastic ordering in CM | Theorem A.6, L502–504 | `stochastic_ordering_configuration_model`, `rhoCM_le_of_stochDomPMF` |
+| Stochastic ordering in CM | Theorem A.6, L502–504 | `rhoCM_le_of_stochDomPMF`, `stochastic_ordering_configuration_model` |
 | Continuity of centrality removal | Lemma B.1, L603–609 | `isRootedMultigraphIso_killedGraph_ballSubgraph`, `continuous_killedClassSurv`, `continuous_killedClassOpt` |
 | Lower bound for $\eta_{\boldsymbol{r}}$ | Lemma C.1, L820–842 | `expectedDegRemoval_div_pmfMean_le_etaParam`, `IsAlphaSeq.expectedDegRemoval_div_pmfMean_lt_etaParam`, `IsAlphaSeq.alpha_div_pmfMean_bounds` |
 | $\varepsilon$-transformation | Definition C.1, L940–949 | `epsTransform`, `epsMax` |

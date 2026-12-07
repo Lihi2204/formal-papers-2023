@@ -21,7 +21,7 @@ import Papers.arxiv_2312_14881.Defs
 /-!
 # Interval Coloring Impropriety of `2`-Trees and `2`-Paths (`arXiv:2312.14881`, Section 4.1)
 
-Formalizes Section 4.1 (`May_30_Interval_Coloring.tex:434-705`) of `arXiv:2312.14881v1`:
+Formalizes Section 4.1 (`May_30_Interval_Coloring.tex:434-705`) of `arXiv:2312.14881v2`:
 - Explicit proper interval `3`-coloring of `SimpleGraph.diamondGraph`,
 - Upper bound `μ_int(G) ≤ ⌈Δ(G) / 3⌉` for every `2`-tree with `Δ(G) ≥ 3`,
 - Sharpness at `Δ(G) = 2` (`K_3` has `μ_int = 2 > ⌈2 / 3⌉`) and the `2`-tree conjecture,
@@ -31,7 +31,7 @@ Formalizes Section 4.1 (`May_30_Interval_Coloring.tex:434-705`) of `arXiv:2312.1
 
 ## Source correspondence
 
-Corresponds to Section 4.1 (`May_30_Interval_Coloring.tex:434-705`) of `arXiv:2312.14881v1`:
+Corresponds to Section 4.1 (`May_30_Interval_Coloring.tex:434-705`) of `arXiv:2312.14881v2`:
 - `\label{fig:diamond}` (`May_30_Interval_Coloring.tex:456-475`):
   `isIntervalColorable_diamondGraph`, `intervalColoringImpropriety_diamondGraph`.
 - `\label{thm:2-tree}` (`May_30_Interval_Coloring.tex:448-499`):

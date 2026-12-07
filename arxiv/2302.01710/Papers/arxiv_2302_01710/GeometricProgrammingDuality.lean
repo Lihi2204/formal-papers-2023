@@ -25,7 +25,7 @@ This module formalizes under standard Lean axioms the deterministic posynomial g
 programming duality theory and the closed-form parametric solution of the three-variable benchmark
 geometric program studied in Tapas Mondal, Akshay Kumar Ojha, and Sabyasachi Pani,
 *Geometric Programming Problems with Triangular and Trapezoidal Two-fold Uncertainty Distributions*
-(`arXiv:2302.01710v1`):
+(`arXiv:2302.01710v2`):
 
 1. **Posynomial dual geometric program**: constraint weight sums `gpDualConstraintSum`, dual
    feasibility `IsGPDualFeasible` (nonnegativity, normality, and exponent orthogonality), the
@@ -63,23 +63,23 @@ geometric program studied in Tapas Mondal, Akshay Kumar Ojha, and Sabyasachi Pan
 
 ## Source correspondence
 
-* `\label{eq.5}`, `\label{eq.6}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{eq.5}`, `\label{eq.6}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `gpDualConstraintSum`, `IsGPDualFeasible`, `gpDualObj`, `gpDualConstraintFactor_eq_prod`,
   `gpDualObj_eq_grouped_prod`, `IsGPDualOpt`, `IsGPSlater`.
-* `\label{eq.7}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* `\label{eq.7}` (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `gpDualObj_le_primalObj`, `exists_gpDualOpt_and_primalDualRel_of_isPrimalOpt`,
   `isPrimalOpt_and_isGPDualOpt_of_primalDualRel`.
-* Section 4 Remark, lines 1015–1021 (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+* Section 4 Remark, lines 1015–1021 (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `exists_gp_inconsistent_dual_of_ge` and `exists_gp_consistent_dual_of_lt`.
 * `\label{eq.8}`–`\label{eq.12}`, `\label{table.2}`
-  (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`):
+  (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`):
   `benchmarkGP`, `isGPDualFeasible_benchmarkGP_iff`, `benchmarkOptVal`, `benchmarkPrimalSol`,
   `isPrimalOpt_benchmarkPrimalSol`, `isGPDualOpt_benchmarkDualSol`, `isPrimalOpt_benchmarkGP_iff`,
   `benchmarkOptVal_lt_of_lt_right`.
 
 ## Formalization Notes
 
-In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`, Section 4 Remark, lines 1015–1021),
+In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`, Section 4 Remark, lines 1015–1021),
 comparing the total number of monomial terms $N$ against $n + 1$ (where $n$ is the number of primal
 variables) is stated unconditionally to guarantee dual feasibility when $N \ge n + 1$ and dual
 inconsistency when $N < n + 1$:

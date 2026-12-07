@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Universal Quintic Algebra $\mathfrak{Q}(5)$, Casimir, and Proposition 4.1 (`arXiv:2302.11945`)
 
 Formalization of the universal quintic algebra $\mathfrak{Q}(5)$ from Section 4 of
-`arXiv:2302.11945v1`: central element `H`, generators `Y₁`, `Y₂`, `K`, exact central Casimir
+`arXiv:2302.11945v2`: central element `H`, generators `Y₁`, `Y₂`, `K`, exact central Casimir
 `casimir`, functional identity `two_mul_Y₂_mul_cubic_eq`, repaired Proposition 4.1,
 and Corollary 4.2 (`submodule_monomials_eq_cyclic`, $V_{m,n} = W$).
 -/

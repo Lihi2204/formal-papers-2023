@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.MvPolynomial
 
 Formalization of the algebraic and polynomial machinery underlying reluctant synchrony-breaking
 in augmented hypernetworks from Sören von der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 Given $k + 1$ core node variables $x = (x_0, \dots, x_k)$, the $(k + 1)!$ augmenting hyperedges of
 order $k$ are indexed by the symmetric group $S_{k + 1}$, partitioned into even permutations

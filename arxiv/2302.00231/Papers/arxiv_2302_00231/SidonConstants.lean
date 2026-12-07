@@ -23,7 +23,7 @@ public import Papers.arxiv_2302_00231.DirichletPolynomials
 /-!
 # Comparing Sidon Constants and Projection Constants
 
-Section 4 (`\label{sidon}`, lines 1641–1778) of Defant, Galicer, Mansilla, Mastyło, and Muro,
+Section 4 (lines 1641–1778) of Defant, Galicer, Mansilla, Mastyło, and Muro,
 *Projection constants for spaces of Dirichlet polynomials*
 (`main.tex`, `arXiv:2302.00231`), formalized directly on
 `PaperLib.Analysis.CompactAbelianProjection.*` and
@@ -50,25 +50,25 @@ Section 4 (`\label{sidon}`, lines 1641–1778) of Defant, Galicer, Mansilla, Mas
 
 ## Source correspondence (`main.tex`, L1641–1778)
 
-- `\eqref{sidony}`, `\label{unconditionality}` (L1643–1663):
+- Eq. (27) and unconditionality display (L1643–1663):
   `sidonConstant_eq_monomialBasisConstant_trigPoly`, `sidonConstant_eq_iSup_unimodular_trigPoly`,
   `sum_norm_le_sidonConstant_mul_norm`, `sidonConstant_le_iff_forall_sum_norm_le`,
   `sidonConstant_polytorus_eq_unconditional`.
-- `\label{exo1}`, 1D contrast (L1674–1698):
+- Univariate analytic Sidon displays and 1D contrast (L1674–1698):
   `sidonConstant_analyticCircle_one_to_d_bounds`,
   `sidonConstant_analyticCircle_zero_to_d_bounds`,
   `projectionConstant_analyticCircle_one_to_d`,
   `projectionConstant_analyticCircle_one_to_d_vs_zero_to_d`.
-- `\eqref{morgenU}`, Bohr transfer (L1703–1739): `smoothBoundedSumExpFinset_one_two_witness`,
+- Eq. (28) and Bohr transfer (L1703–1739): `smoothBoundedSumExpFinset_one_two_witness`,
   `sidon_polytorus_m_eq_one_refutation`, `sidon_vs_pred_projection_polytorus_hypercontractive`,
   `monomialBasisConstant_ordinary_boundedSumExp_equiv_pred`.
-- `\eqref{annals}`, homogeneous shells (L1591–1594, L1742–1776):
+- Full-interval DFOOS asymptotic display and homogeneous shells (L1591–1594, L1742–1776):
   `monomialBasisConstant_ordinary_eq_dirichletSidonConstant`,
   `ordinaryLe_sidon_asymptotic_vs_projection`, `ordinaryOmegaShell_sidon_vs_projection`.
 
 ## Formalization Notes
 
-5. **Hypercontractive binomial shift (`\eqref{morgenU}`, L1706–1717 & L1734–1738; Erratum 5 in
+5. **Hypercontractive binomial shift (Eq. (28), L1706–1717 & L1734–1738; Note 5 in
    `README.md#formalization-notes`)**: L1706 claims
    $\chi_{\mathrm{mon}}(\mathrm{Trig}_{\le m}(\mathbb{T}^n)) \sim_{C^m} \sqrt{\binom{n+m}{m}}$
    and L1736–1737 repeats $\sqrt{\binom{n+m}{m}}$ (writing $N_1(m,n)$ for $N_1(\le m,n)$); both

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruchira Ray, Marco Avella Medina, Cynthia
-   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v1),
+   Rush, "Asymptotics for power posterior mean estimation", arXiv:2310.07900 (v2),
    https://arxiv.org/abs/2310.07900, DOI: https://doi.org/10.1109/Allerton58177.2023.10313460.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,29 +25,29 @@ Formalizes the local asymptotic normality (LAN) likelihood-ratio cancellation an
 concentration (`[MORV22, Lemma 5]`), shifted Gaussian moment and tail bounds (Eqs. 16–20),
 and tightness of $\Delta_{n,\theta^*} = \sqrt{n}(\hat{\theta}^{ML}_n - \theta^*)$ under `(A0)`
 for Ruchira Ray, Marco Avella Medina, and Cynthia Rush, *Asymptotics for power posterior mean
-estimation* (`arXiv:2310.07900v1`, Section IV-A).
+estimation* (`arXiv:2310.07900v2`, Section IV-A).
 
 ## Main declarations
 
-* `Papers.«arxiv-2310.07900».scaledRatio_eq_exp_lanRemainder`: algebraic LAN cancellation identity
+* `Papers.arxiv_2310_07900.scaledRatio_eq_exp_lanRemainder`: algebraic LAN cancellation identity
   for $\frac{\phi_n(h)\pi_{n,\alpha}^{LAN}(g \mid X^n)}{\pi_{n,\alpha}^{LAN}(h \mid X^n)\phi_n(g)}$.
-* `Papers.«arxiv-2310.07900».exists_ball_radius_tendsto_and_lrRatio_small`: `[MORV22, Lemma 5]`
+* `Papers.arxiv_2310_07900.exists_ball_radius_tendsto_and_lrRatio_small`: `[MORV22, Lemma 5]`
   uniform smallness of $f_n^+(g, h)$ and $f_n^-(g, h)$ on growing balls $\overline{B_0(r_n)}$ with
   $r_n \to \infty$ and $r_n / \sqrt{n} \to 0$ under `(A1)` and `(A2)`.
-* `Papers.«arxiv-2310.07900».integral_norm_rpow_mul_scaledLimitingGaussianDensity_le`: uniform
+* `Papers.arxiv_2310_07900.integral_norm_rpow_mul_scaledLimitingGaussianDensity_le`: uniform
   moment bound for $\int \|h\|_2^m \phi_n(h)\,dh$ when $\|\Delta_{n,\theta^*}\|_2 \le C$
   (Eqs. 16–19).
-* `Papers.«arxiv-2310.07900».tendsto_tail_integral_scaledLimitingGaussianDensity`: tail decay
+* `Papers.arxiv_2310_07900.tendsto_tail_integral_scaledLimitingGaussianDensity`: tail decay
   $\int_{\|h\|_2 > r_n} \|h\|_2^m \phi_n(h)\,dh \to 0$ uniformly on
   $\{\|\Delta_{n,\theta^*}\|_2 \le C\}$ as $r_n \to \infty$ (Eq. 20).
-* `Papers.«arxiv-2310.07900».exists_bound_eventually_measureReal_norm_gt_lt`: tightness
+* `Papers.arxiv_2310_07900.exists_bound_eventually_measureReal_norm_gt_lt`: tightness
   $\Delta_{n,\theta^*} = O_{P_{0,n}}(1)$ derived from Assumption `(A0)`.
 
 ## Source correspondence
 
-From `conference_101719.tex` (`arXiv:2310.07900v1`, Section IV-A):
+From `conference_101719.tex` (`arXiv:2310.07900v2`, Section IV-A):
 
-* Eqs. (10)–(12) (`\label{fn+}`, `\label{fn-}`, `\label{eq:events}`) and `[MORV22, Lemma 5]`:
+* Eqs. (10)–(12) (lines 227–233) and `[MORV22, Lemma 5]`:
   `scaledRatio_eq_exp_lanRemainder`, `exists_ball_radius_tendsto_and_lrRatio_small`.
 * Eqs. (16)–(20) and `(A0)` tightness:
   `integral_norm_rpow_mul_scaledLimitingGaussianDensity_le`,
@@ -344,8 +344,10 @@ under Assumptions `(A1)` and `(A2)` and model regularity, there exists a sequenc
 $r_n \to \infty$ with $r_n / \sqrt{n} \to 0$ such that for every $\eta > 0$,
 $P_{0,n}(\{\sup_{g,h \in \overline{B_0(r_n)}} f_n^+(g,h) > \eta\}) \to 0$ and
 $P_{0,n}(\{\sup_{g,h \in \overline{B_0(r_n)}} f_n^-(g,h) > \eta\}) \to 0$ as $n \to \infty$,
-while eventually $\overline{B_{\theta^*}(r_n/\sqrt{n})} \subseteq \Theta$ and $\pi, f_n > 0$ on
-$\overline{B_{\theta^*}(r_n/\sqrt{n})}$. -/
+while eventually $\overline{B_{\theta^*}(r_n/\sqrt{n})} \subseteq \Theta$ and $\pi > 0$ on
+$\overline{B_{\theta^*}(r_n/\sqrt{n})}$, and $f_n > 0$ on
+$\{\theta^*\} \cup \overline{B_{\theta^*}(r_n/\sqrt{n})}$ with $P_{0,n}$-probability tending
+to $1$. -/
 theorem exists_ball_radius_tendsto_and_lrRatio_small
     {P₀ : (n : ℕ) → Measure (Ω n)} [∀ n, IsProbabilityMeasure (P₀ n)]
     {f : (n : ℕ) → Ω n → EuclideanSpace ℝ ι → ℝ}
@@ -361,10 +363,12 @@ theorem exists_ball_radius_tendsto_and_lrRatio_small
       Tendsto (fun n ↦ r n / Real.sqrt n) atTop (𝓝 0) ∧
       (∀ᶠ n in atTop,
         Metric.closedBall θStar (r n / Real.sqrt n) ⊆ Θ ∧
-        (∀ θ ∈ Metric.closedBall θStar (r n / Real.sqrt n), 0 < π θ) ∧
-        (∀ ω, 0 < f n ω θStar ∧
+        (∀ θ ∈ Metric.closedBall θStar (r n / Real.sqrt n), 0 < π θ)) ∧
+      Tendsto (fun n ↦ (P₀ n).real
+        {ω | ¬ (0 < f n ω θStar ∧
           ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
-            0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h))) ∧
+            0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h))})
+        atTop (𝓝 0) ∧
       (∀ η > 0,
         Tendsto (fun n ↦ (P₀ n).real
           {ω | η < sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
@@ -385,23 +389,29 @@ theorem exists_ball_radius_tendsto_and_lrRatio_small
   rw [assumptionA2_def] at hA2
   rcases hReg with ⟨hα, _, _, hπ_nn, _, _, _, hZ_pos⟩
   rcases hA2 with ⟨hV, hf_pos_ball, hA2_rem⟩
-  have hM_exists : ∀ k : ℕ, ∃ M : ℕ, ∀ n ≥ M, ∀ ω,
-      0 < f n ω θStar ∧
+  let goodBall : ℕ → (n : ℕ) → Ω n → Prop := fun k n ω ↦
+    0 < f n ω θStar ∧
       (∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (k + 1 : ℕ),
         0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) ∧
       BddAbove ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) ''
-        Metric.closedBall (0 : EuclideanSpace ℝ ι) (k + 1 : ℕ)) := fun k ↦
-    eventually_atTop.mp (hf_pos_ball (Metric.closedBall 0 (k + 1 : ℕ)) (isCompact_closedBall 0 _))
-  choose M hM using hM_exists
-  let a : ℕ → ℕ → ℝ := fun k n ↦
+        Metric.closedBall (0 : EuclideanSpace ℝ ι) (k + 1 : ℕ))
+  let a₁ : ℕ → ℕ → ℝ := fun k n ↦
     (P₀ n).real {ω | (1 : ℝ) / ((k : ℝ) + 1) <
       sSup ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) ''
         Metric.closedBall (0 : EuclideanSpace ℝ ι) (k + 1 : ℕ))}
-  have ha_tendsto : ∀ k, Tendsto (a k) atTop (𝓝 (0 : ℝ)) := fun k ↦
-    hA2_rem (Metric.closedBall 0 (k + 1 : ℕ)) (isCompact_closedBall 0 _)
-      ((1 : ℝ) / ((k : ℝ) + 1)) (by positivity)
-  obtain ⟨R, hR_tendsto, hMR_ev, haR_tendsto⟩ :=
-    exists_seq_tendsto_of_forall_tendsto (fun _ _ ↦ measureReal_nonneg) ha_tendsto M
+  let a₂ : ℕ → ℕ → ℝ := fun k n ↦ (P₀ n).real {ω | ¬ goodBall k n ω}
+  let a : ℕ → ℕ → ℝ := fun k n ↦ a₁ k n + a₂ k n
+  have ha_tendsto : ∀ k, Tendsto (a k) atTop (𝓝 (0 : ℝ)) := by
+    intro k
+    have h1 : Tendsto (a₁ k) atTop (𝓝 (0 : ℝ)) :=
+      hA2_rem (Metric.closedBall 0 (k + 1 : ℕ)) (isCompact_closedBall 0 _)
+        ((1 : ℝ) / ((k : ℝ) + 1)) (by positivity)
+    have h2 : Tendsto (a₂ k) atTop (𝓝 (0 : ℝ)) :=
+      hf_pos_ball (Metric.closedBall 0 (k + 1 : ℕ)) (isCompact_closedBall 0 _)
+    simpa only [a, add_zero] using h1.add h2
+  obtain ⟨R, hR_tendsto, _, haR_tendsto⟩ :=
+    exists_seq_tendsto_of_forall_tendsto
+      (fun _ _ ↦ add_nonneg measureReal_nonneg measureReal_nonneg) ha_tendsto (fun _ ↦ 1)
   let r : ℕ → ℝ := fun n ↦ min ((R n + 1 : ℕ) : ℝ) ((n : ℝ) ^ (1 / 4 : ℝ) + 1)
   have hr_ge_one : ∀ n, 1 ≤ r n := fun n ↦
     le_min (by exact_mod_cast Nat.succ_pos (R n))
@@ -441,15 +451,26 @@ theorem exists_ball_radius_tendsto_and_lrRatio_small
   have h_prior_ev := tendsto_prior_ratio_ball hA1 hr_div (by norm_num : (0 : ℝ) < 1 / 2)
   have h_ball_ev : ∀ᶠ n in atTop,
       Metric.closedBall θStar (r n / Real.sqrt n) ⊆ Θ ∧
-      (∀ θ ∈ Metric.closedBall θStar (r n / Real.sqrt n), 0 < π θ) ∧
-      (∀ ω, 0 < f n ω θStar ∧
+      (∀ θ ∈ Metric.closedBall θStar (r n / Real.sqrt n), 0 < π θ) := by
+    filter_upwards [h_prior_ev] with n ⟨hΘ, hπ, _⟩
+    exact ⟨hΘ, hπ⟩
+  have h_f_pos_tendsto : Tendsto (fun n ↦ (P₀ n).real
+      {ω | ¬ (0 < f n ω θStar ∧
         ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
-          0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h)) := by
-    filter_upwards [h_prior_ev, hMR_ev] with n ⟨hΘ, hπ, _⟩ hMn
-    refine ⟨hΘ, hπ, fun ω ↦ ⟨(hM (R n) n hMn ω).1, fun h hh ↦ ?_⟩⟩
-    have hh_R : h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (R n + 1 : ℕ) :=
-      Metric.closedBall_subset_closedBall (min_le_left _ _) hh
-    exact (hM (R n) n hMn ω).2.1 h hh_R
+          0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h))})
+      atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds haR_tendsto
+      (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_
+    refine Eventually.of_forall fun n ↦ ?_
+    have h_sub : {ω | ¬ (0 < f n ω θStar ∧
+        ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+          0 < f n ω (θStar + (Real.sqrt n)⁻¹ • h))} ⊆
+        {ω | ¬ goodBall (R n) n ω} := by
+      intro ω hω hgood
+      apply hω
+      refine ⟨hgood.1, fun h hh ↦ hgood.2.1 h ?_⟩
+      exact Metric.closedBall_subset_closedBall (min_le_left _ _) hh
+    exact (measureReal_mono h_sub).trans (le_add_of_nonneg_left measureReal_nonneg)
   have h_pos_tendsto : ∀ η > 0,
       Tendsto (fun n ↦ (P₀ n).real
         {ω | η < sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
@@ -467,108 +488,124 @@ theorem exists_ball_radius_tendsto_and_lrRatio_small
       (tendsto_one_div_add_atTop_nhds_zero_nat.comp hR_tendsto).eventually (eventually_le_nhds hη')
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds haR_tendsto
       (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_
-    filter_upwards [eventually_ge_atTop 1, hMR_ev, h_ball_ev, h_prior_η', hR_small] with
-      n hn hMn ⟨hΘ_sub, _, hf_pos⟩ ⟨_, _, hπ_ratio⟩ hR_le
+    filter_upwards [eventually_ge_atTop 1, h_ball_ev, h_prior_η', hR_small] with
+      n hn ⟨hΘ_sub, _⟩ ⟨_, _, hπ_ratio⟩ hR_le
     have hsqrt_pos : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by positivity)
-    refine measureReal_mono ?_
-    intro ω hω
-    rw [mem_ofPred_eq] at hω ⊢
-    by_contra h_not_gt
-    push Not at h_not_gt
-    have h_rem_le : ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
-        |lanRemainder (f n ω) (θHat n ω) θStar V n u| ≤ η' := by
-      intro u hu
-      have hu_R : u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (R n + 1 : ℕ) :=
-        Metric.closedBall_subset_closedBall (min_le_left _ _) hu
-      have h_bdd := (hM (R n) n hMn ω).2.2
-      exact le_trans (le_csSup h_bdd ⟨u, hu_R, rfl⟩) (le_trans h_not_gt hR_le)
-    have h_mem_Θ : ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
-        θStar + (Real.sqrt n)⁻¹ • u ∈ Θ := by
-      intro u hu
-      apply hΘ_sub
-      rw [Metric.mem_closedBall, dist_zero_right] at hu
-      rw [Metric.mem_closedBall, dist_self_add_left, norm_smul,
-        Real.norm_of_nonneg (inv_nonneg.mpr hsqrt_pos.le), inv_mul_eq_div]
-      exact div_le_div_of_nonneg_right hu hsqrt_pos.le
-    have h_pt_le : ∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
-        Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
-        lrRatioPos (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar)
-          (scaledLimitingGaussianDensity α n (θHat n ω) θStar V) p.1 p.2 ≤ η / 2 := by
-      rintro ⟨g, h⟩ ⟨hg, hh⟩
-      dsimp only
-      rw [lrRatioPos_def, posPart_apply, max_le_iff]
-      refine ⟨by positivity, ?_⟩
-      have h_ratio := scaledRatio_eq_exp_lanRemainder (π := π) (θHat := θHat n ω) hα hn hV
-        (hZ_pos n ω) (h_mem_Θ h hh) (h_mem_Θ g hg) (hf_pos ω).1
-        ((hf_pos ω).2 h hh) ((hf_pos ω).2 g hg)
-      have h_rem_diff : -(2 * η') ≤
-          lanRemainder (f n ω) (θHat n ω) θStar V n h -
-            lanRemainder (f n ω) (θHat n ω) θStar V n g := by
-        have h1 := (abs_le.mp (h_rem_le h hh)).1
-        have h2 := (abs_le.mp (h_rem_le g hg)).2
-        linarith
-      have hη'_le_half_one : η' ≤ 1 / 2 := min_le_left _ _
-      have hη'_le_quarter_eta : η' ≤ η / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
-      have h_exp_ge : 1 - η / 4 ≤
-          Real.exp (α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
-            lanRemainder (f n ω) (θHat n ω) θStar V n g)) := by
-        have hη'_bound : η' ≤ η / (8 * α) := le_trans (min_le_right _ _) (min_le_right _ _)
-        have h2α : 2 * α * η' ≤ η / 4 := by
-          have h8 := (le_div_iff₀ (by positivity : 0 < 8 * α)).mp hη'_bound
-          have h28 : 2 * α * η' ≤ η' * (8 * α) := by nlinarith [hα.le, hη'.le]
-          linarith
-        have hmul : -(2 * α * η') ≤
-            α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
-              lanRemainder (f n ω) (θHat n ω) θStar V n g) := by
-          have h1 := mul_le_mul_of_nonneg_left h_rem_diff hα.le
-          have h2 : α * -(2 * η') = -(2 * α * η') := by ring
-          linarith
-        have hlin : 1 - η / 4 ≤
-            α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
-              lanRemainder (f n ω) (θHat n ω) θStar V n g) + 1 := by
-          linarith
-        exact le_trans hlin (Real.add_one_le_exp _)
-      have h_pi_ge : 1 - η / 4 ≤
-          π (θStar + (Real.sqrt n)⁻¹ • h) / π (θStar + (Real.sqrt n)⁻¹ • g) := by
-        linarith [hπ_ratio h hh g hg]
-      have h_comm :
-          (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
-            scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
-          (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
-            scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) =
-          (scaledLimitingGaussianDensity α n (θHat n ω) θStar V g *
-            scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h) /
-          (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g *
-            scaledLimitingGaussianDensity α n (θHat n ω) θStar V h) := by ring
-      rcases le_total 0 (1 - η / 4) with hq | hq
-      · have h_prod_ge : (1 - η / 4) * (1 - η / 4) ≤
-            (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
-              scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
-            (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
-              scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) := by
-          rw [h_comm, h_ratio]
-          exact mul_le_mul h_exp_ge h_pi_ge hq (by positivity)
-        nlinarith [sq_nonneg (η / 4)]
-      · have h_nonneg : 0 ≤
-            (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
-              scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
-            (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
-              scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) := by
-          rw [h_comm, h_ratio]
-          exact mul_nonneg (Real.exp_pos _).le
-            (div_nonneg (hπ_nn _ (h_mem_Θ h hh)) (hπ_nn _ (h_mem_Θ g hg)))
-        linarith
-    have h_ne : ((Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
-        Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n))).Nonempty :=
-      ⟨(0, 0), ⟨Metric.mem_closedBall_self (hr_nonneg n), Metric.mem_closedBall_self (hr_nonneg n)⟩⟩
-    have h_sup_le : sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
+    have h_sub_union : {ω | η < sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
         lrRatioPos (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar)
           (scaledLimitingGaussianDensity α n (θHat n ω) θStar V) p.1 p.2) ''
         (Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
-          Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n))) ≤ η / 2 :=
-      csSup_le (h_ne.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h_pt_le p hp)
-    linarith
-  refine ⟨r, hr_ge_one, hr_tendsto, hr_div, h_ball_ev, h_pos_tendsto, ?_⟩
+          Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n)))} ⊆
+        {ω | (1 : ℝ) / ((R n : ℝ) + 1) <
+          sSup ((fun h ↦ |lanRemainder (f n ω) (θHat n ω) θStar V n h|) ''
+            Metric.closedBall (0 : EuclideanSpace ℝ ι) (R n + 1 : ℕ))} ∪
+        {ω | ¬ goodBall (R n) n ω} := by
+      intro ω hω
+      rw [mem_ofPred_eq] at hω
+      by_cases hgood : goodBall (R n) n ω
+      · left
+        rw [mem_ofPred_eq]
+        by_contra h_not_gt
+        push Not at h_not_gt
+        have h_rem_le : ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+            |lanRemainder (f n ω) (θHat n ω) θStar V n u| ≤ η' := by
+          intro u hu
+          have hu_R : u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (R n + 1 : ℕ) :=
+            Metric.closedBall_subset_closedBall (min_le_left _ _) hu
+          exact le_trans (le_csSup hgood.2.2 ⟨u, hu_R, rfl⟩) (le_trans h_not_gt hR_le)
+        have h_mem_Θ : ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+            θStar + (Real.sqrt n)⁻¹ • u ∈ Θ := by
+          intro u hu
+          apply hΘ_sub
+          rw [Metric.mem_closedBall, dist_zero_right] at hu
+          rw [Metric.mem_closedBall, dist_self_add_left, norm_smul,
+            Real.norm_of_nonneg (inv_nonneg.mpr hsqrt_pos.le), inv_mul_eq_div]
+          exact div_le_div_of_nonneg_right hu hsqrt_pos.le
+        have hf_pos_ball_rn : ∀ u ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+            0 < f n ω (θStar + (Real.sqrt n)⁻¹ • u) := fun u hu ↦
+          hgood.2.1 u (Metric.closedBall_subset_closedBall (min_le_left _ _) hu)
+        have h_pt_le : ∀ p ∈ Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
+            Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n),
+            lrRatioPos (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar)
+              (scaledLimitingGaussianDensity α n (θHat n ω) θStar V) p.1 p.2 ≤ η / 2 := by
+          rintro ⟨g, h⟩ ⟨hg, hh⟩
+          dsimp only
+          rw [lrRatioPos_def, posPart_apply, max_le_iff]
+          refine ⟨by positivity, ?_⟩
+          have h_ratio := scaledRatio_eq_exp_lanRemainder (π := π) (θHat := θHat n ω) hα hn hV
+            (hZ_pos n ω) (h_mem_Θ h hh) (h_mem_Θ g hg) hgood.1
+            (hf_pos_ball_rn h hh) (hf_pos_ball_rn g hg)
+          have h_rem_diff : -(2 * η') ≤
+              lanRemainder (f n ω) (θHat n ω) θStar V n h -
+                lanRemainder (f n ω) (θHat n ω) θStar V n g := by
+            have h1 := (abs_le.mp (h_rem_le h hh)).1
+            have h2 := (abs_le.mp (h_rem_le g hg)).2
+            linarith
+          have hη'_le_half_one : η' ≤ 1 / 2 := min_le_left _ _
+          have hη'_le_quarter_eta : η' ≤ η / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
+          have h_exp_ge : 1 - η / 4 ≤
+              Real.exp (α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
+                lanRemainder (f n ω) (θHat n ω) θStar V n g)) := by
+            have hη'_bound : η' ≤ η / (8 * α) := le_trans (min_le_right _ _) (min_le_right _ _)
+            have h2α : 2 * α * η' ≤ η / 4 := by
+              have h8 := (le_div_iff₀ (by positivity : 0 < 8 * α)).mp hη'_bound
+              have h28 : 2 * α * η' ≤ η' * (8 * α) := by nlinarith [hα.le, hη'.le]
+              linarith
+            have hmul : -(2 * α * η') ≤
+                α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
+                  lanRemainder (f n ω) (θHat n ω) θStar V n g) := by
+              have h1 := mul_le_mul_of_nonneg_left h_rem_diff hα.le
+              have h2 : α * -(2 * η') = -(2 * α * η') := by ring
+              linarith
+            have hlin : 1 - η / 4 ≤
+                α * (lanRemainder (f n ω) (θHat n ω) θStar V n h -
+                  lanRemainder (f n ω) (θHat n ω) θStar V n g) + 1 := by
+              linarith
+            exact le_trans hlin (Real.add_one_le_exp _)
+          have h_pi_ge : 1 - η / 4 ≤
+              π (θStar + (Real.sqrt n)⁻¹ • h) / π (θStar + (Real.sqrt n)⁻¹ • g) := by
+            linarith [hπ_ratio h hh g hg]
+          have h_comm :
+              (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
+                scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
+              (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
+                scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) =
+              (scaledLimitingGaussianDensity α n (θHat n ω) θStar V g *
+                scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h) /
+              (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g *
+                scaledLimitingGaussianDensity α n (θHat n ω) θStar V h) := by ring
+          rcases le_total 0 (1 - η / 4) with hq | hq
+          · have h_prod_ge : (1 - η / 4) * (1 - η / 4) ≤
+                (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
+                  scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
+                (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
+                  scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) := by
+              rw [h_comm, h_ratio]
+              exact mul_le_mul h_exp_ge h_pi_ge hq (by positivity)
+            nlinarith [sq_nonneg (η / 4)]
+          · have h_nonneg : 0 ≤
+                (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar h *
+                  scaledLimitingGaussianDensity α n (θHat n ω) θStar V g) /
+                (scaledLimitingGaussianDensity α n (θHat n ω) θStar V h *
+                  scaledPowerPosteriorDensity (f n ω) π Θ α n θStar g) := by
+              rw [h_comm, h_ratio]
+              exact mul_nonneg (Real.exp_pos _).le
+                (div_nonneg (hπ_nn _ (h_mem_Θ h hh)) (hπ_nn _ (h_mem_Θ g hg)))
+            linarith
+        have h_ne : ((Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
+            Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n))).Nonempty :=
+          ⟨(0, 0), ⟨Metric.mem_closedBall_self (hr_nonneg n),
+            Metric.mem_closedBall_self (hr_nonneg n)⟩⟩
+        have h_sup_le : sSup ((fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
+            lrRatioPos (scaledPowerPosteriorDensity (f n ω) π Θ α n θStar)
+              (scaledLimitingGaussianDensity α n (θHat n ω) θStar V) p.1 p.2) ''
+            (Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n) ×ˢ
+              Metric.closedBall (0 : EuclideanSpace ℝ ι) (r n))) ≤ η / 2 :=
+          csSup_le (h_ne.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h_pt_le p hp)
+        linarith
+      · exact Or.inr hgood
+    exact (measureReal_mono h_sub_union).trans (measureReal_union_le _ _)
+  refine ⟨r, hr_ge_one, hr_tendsto, hr_div, h_ball_ev, h_f_pos_tendsto, h_pos_tendsto, ?_⟩
   intro η hη
   simpa only [sSup_lrRatioNeg_eq_sSup_lrRatioPos] using h_pos_tendsto η hη
 

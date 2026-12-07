@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Normed.Module.Basic
 # Repeated Global Richardson Extrapolation (RGRE) Definitions and Error Cancellation
 
 Core definitions for repeated global Richardson extrapolation (RGRE) applied to linear multistep
-methods (`arXiv:2307.01345v1`, Sections 1–2): the recursive extrapolation operator
+methods (`arXiv:2307.01345v2`, Sections 1–2): the recursive extrapolation operator
 $r_n^{[\ell]}(h)$, the closed-form formulas for $\ell = 1, 2, 3$, equivalence with multiple
 Richardson extrapolation for $\ell = 2$, and algebraic order acceleration from $p$ to $p + \ell$
 given an asymptotic global error expansion.
@@ -41,7 +41,7 @@ given an asymptotic global error expansion.
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`):
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`):
   - Equations `\eqref{egyszeresRE}`–`\eqref{haromszorosRE}`: `rgreOne`, `rgreTwo`, `rgreThree`,
     `rgreSeq_one`, `rgreSeq_two`, `rgreSeq_three`.
   - Remark `\label{rem:ismeteltRE}`: `multipleRE`, `multipleRE_eq_rgreTwo`.

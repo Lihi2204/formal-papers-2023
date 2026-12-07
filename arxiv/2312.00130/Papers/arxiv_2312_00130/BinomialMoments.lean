@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Parzer, Peter Filzmoser, Laura
    Vana-Gür, "Sparse Data-Driven Random Projection in Regression for High-Dimensional Data",
-   arXiv:2312.00130 (v1), https://arxiv.org/abs/2312.00130, DOI:
+   arXiv:2312.00130 (v2), https://arxiv.org/abs/2312.00130, DOI:
    https://doi.org/10.52933/jdssv.v5i5.138. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Binomial Inverse Moments and Random-Sign CW Projection Errors (`arXiv:2312.00130v1`)
+# Binomial Inverse Moments and Random-Sign CW Projection Errors (`arXiv:2312.00130v2`)
 
 This module develops finite-probability expectations for `Matrix.countSketchHashMeasure`,
 `surjectiveHashMeasure`, and `Matrix.countSketchSignMeasure`, exact and asymptotic inverse binomial
@@ -29,7 +29,7 @@ moments (`Lemma 4`), and remainder decay bounds for Theorem 1.
 
 ## Source correspondence
 
-From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v1`):
+From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v2`):
 
 - `Definition 1`: `countSketchHashMeasure_eq_uniformOn`,
   `ae_surjective_surjectiveHashMeasure`, `ae_mem_pmOne_countSketchSignMeasure`,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos,
    Vasilis K. Papanikolaou, Yue Xiao, Prodromos-Vasileios Mekikis, Panagiotis D. Diamantoulakis,
    Sotiris Ioannidis, Christos K. Liaskos, George K. Karagiannidis, "Zero-Energy Reconfigurable
-   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v1), https://arxiv.org/abs/2305.07686.
+   Intelligent Surfaces (zeRIS)", arXiv:2305.07686 (v3), https://arxiv.org/abs/2305.07686.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ intelligent surfaces (zeRIS) under standard Lean axioms.
   (`table1UELink`) numerical link configurations.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators Real
@@ -72,6 +72,7 @@ namespace Papers.arxiv_2305_07686
 
 /-- Reference path loss `C₀ = λ² / (16 π²)` at the reference distance for carrier wavelength
 `lam`. -/
+@[expose]
 noncomputable def refPathLoss (lam : ℝ) : ℝ :=
   lam ^ 2 / (16 * π ^ 2)
 
@@ -85,6 +86,7 @@ theorem refPathLoss_pos {lam : ℝ} (hlam : 0 < lam) : 0 < refPathLoss lam :=
 
 /-- Distance-dependent link path loss `ℓ_u = C₀ d_u^(-a_u)` for reference path loss `C0`,
 propagation distance `d`, and path-loss exponent `a`. -/
+@[expose]
 noncomputable def linkPathLoss (C0 d a : ℝ) : ℝ :=
   C0 * d ^ (-a)
 
@@ -98,6 +100,7 @@ theorem linkPathLoss_pos {C0 d a : ℝ} (hC0 : 0 < C0) (hd : 0 < d) :
   mul_pos hC0 (Real.rpow_pos_of_pos hd (-a))
 
 /-- End-to-end cascaded link path loss `ℓ = ℓ₁ ℓ₂` across the BS-zeRIS and zeRIS-UE hops. -/
+@[expose]
 def endToEndPathLoss (l1 l2 : ℝ) : ℝ :=
   l1 * l2
 
@@ -106,6 +109,7 @@ theorem endToEndPathLoss_def (l1 l2 : ℝ) : endToEndPathLoss l1 l2 = l1 * l2 :=
   rfl
 
 /-- Total antenna gain product `G = G_t G_r` of transmit and receive antenna gains. -/
+@[expose]
 def totalAntennaGain (Gt Gr : ℝ) : ℝ :=
   Gt * Gr
 
@@ -114,6 +118,7 @@ theorem totalAntennaGain_def (Gt Gr : ℝ) : totalAntennaGain Gt Gr = Gt * Gr :=
   rfl
 
 /-- Transmit signal-to-noise ratio `γ_t = P_t / σ²`. -/
+@[expose]
 noncomputable def transmitSNR (Pt sigma2 : ℝ) : ℝ :=
   Pt / sigma2
 
@@ -123,6 +128,7 @@ theorem transmitSNR_def (Pt sigma2 : ℝ) : transmitSNR Pt sigma2 = Pt / sigma2 
 
 /-- Cascaded phase residual `φ_i = ω_i + arg(h₁ᵢ) + arg(h₂ᵢ)` at reflecting element `i` under
 induced phase-shift vector `omega` and hop channel vectors `h1`, `h2`. -/
+@[expose]
 noncomputable def phaseResidual {N : ℕ} (omega : Fin N → ℝ) (h1 h2 : Fin N → ℂ)
     (i : Fin N) : ℝ :=
   omega i + Complex.arg (h1 i) + Complex.arg (h2 i)
@@ -134,6 +140,7 @@ theorem phaseResidual_def {N : ℕ} (omega : Fin N → ℝ) (h1 h2 : Fin N → �
 
 /-- Beam-steering phase shift `ω_i = -arg(h₁ᵢ) - arg(h₂ᵢ)` aligning the cascaded BS-zeRIS-UE
 link at reflecting element `i`. -/
+@[expose]
 noncomputable def beamSteeringPhase {N : ℕ} (h1 h2 : Fin N → ℂ) (i : Fin N) : ℝ :=
   -Complex.arg (h1 i) - Complex.arg (h2 i)
 
@@ -144,6 +151,7 @@ theorem beamSteeringPhase_def {N : ℕ} (h1 h2 : Fin N → ℂ) (i : Fin N) :
 
 /-- Energy-harvesting optimal phase shift `ω_i = -arg(h₁ᵢ)` maximizing incident RF power
 combining on the BS-zeRIS hop at reflecting element `i`. -/
+@[expose]
 noncomputable def ehOptimalPhase {N : ℕ} (h1 : Fin N → ℂ) (i : Fin N) : ℝ :=
   -Complex.arg (h1 i)
 
@@ -196,6 +204,7 @@ structure ZeRISLink where
   T : ℝ
 
 /-- Transmit signal-to-noise ratio `γ_t = P_t / σ²` of a `ZeRISLink`. -/
+@[expose]
 noncomputable def ZeRISLink.snr (link : ZeRISLink) : ℝ :=
   transmitSNR link.Pt link.sigma2
 
@@ -204,6 +213,7 @@ theorem ZeRISLink.snr_def (link : ZeRISLink) : link.snr = link.Pt / link.sigma2 
   rfl
 
 /-- Total end-to-end antenna gain `G = G_t G_r` of a `ZeRISLink`. -/
+@[expose]
 def ZeRISLink.gain (link : ZeRISLink) : ℝ :=
   totalAntennaGain link.Gt link.Gr
 
@@ -212,6 +222,7 @@ theorem ZeRISLink.gain_def (link : ZeRISLink) : link.gain = link.Gt * link.Gr :=
   rfl
 
 /-- End-to-end cascaded path loss `ℓ = ℓ₁ ℓ₂` of a `ZeRISLink`. -/
+@[expose]
 def ZeRISLink.pathLoss (link : ZeRISLink) : ℝ :=
   endToEndPathLoss link.l1 link.l2
 
@@ -222,6 +233,7 @@ theorem ZeRISLink.pathLoss_def (link : ZeRISLink) : link.pathLoss = link.l1 * li
 /-- Physical admissibility predicate for a `ZeRISLink`: positive element count, transmit power,
 antenna gains, noise variance, hop path losses, positive efficiency in `(0, 1]`, positive slot
 duration, and nonnegative circuit/element power consumptions. -/
+@[expose]
 def AdmissibleLink (link : ZeRISLink) : Prop :=
   0 < link.N ∧ 0 < link.Pt ∧ 0 < link.Gt ∧ 0 < link.Gr ∧ 0 < link.sigma2 ∧
     0 < link.l1 ∧ 0 < link.l2 ∧ 0 ≤ link.Pe ∧ 0 ≤ link.Pcirc ∧
@@ -232,8 +244,8 @@ theorem AdmissibleLink_def (link : ZeRISLink) :
     AdmissibleLink link ↔
       0 < link.N ∧ 0 < link.Pt ∧ 0 < link.Gt ∧ 0 < link.Gr ∧ 0 < link.sigma2 ∧
         0 < link.l1 ∧ 0 < link.l2 ∧ 0 ≤ link.Pe ∧ 0 ≤ link.Pcirc ∧
-        0 < link.zeta ∧ link.zeta ≤ 1 ∧ 0 < link.T :=
-  Iff.rfl
+        0 < link.zeta ∧ link.zeta ≤ 1 ∧ 0 < link.T := by
+  exact (Iff.rfl : AdmissibleLink link ↔ _)
 
 /-- Positive reflecting-element count `0 < link.N` for an admissible link. -/
 theorem AdmissibleLink.N_pos {link : ZeRISLink} (h : AdmissibleLink link) : 0 < link.N :=
@@ -310,6 +322,7 @@ private theorem norm_sum_ofReal_of_nonneg {ι : Type*} (s : Finset ι) (f : ι �
 
 /-- Instantaneous achievable rate `R_PS` (bit/s/Hz) under Power Splitting (PS) with splitting
 factor `rho` and beam-steering phase alignment across all `N` elements. -/
+@[expose]
 noncomputable def psRate (link : ZeRISLink) (rho : ℝ) (h1 h2 : Fin link.N → ℂ) : ℝ :=
   Real.logb 2 (1 + link.snr * link.gain * link.pathLoss * (1 - rho) *
     ‖∑ i : Fin link.N, ((‖h1 i‖ * ‖h2 i‖ : ℝ) : ℂ)‖ ^ 2)
@@ -327,11 +340,12 @@ theorem psRate_eq_logb_sum (link : ZeRISLink) (rho : ℝ) (h1 h2 : Fin link.N �
     psRate link rho h1 h2 =
       Real.logb 2 (1 + link.snr * link.gain * link.pathLoss * (1 - rho) *
         (∑ i : Fin link.N, ‖h1 i‖ * ‖h2 i‖) ^ 2) := by
-  rw [psRate_def, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖ * ‖h2 i‖)
+  rw [psRate_def link, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖ * ‖h2 i‖)
     (fun i _ ↦ mul_nonneg (norm_nonneg (h1 i)) (norm_nonneg (h2 i)))]
 
 /-- Required operating energy `E_PS = T (N P_e + P_circ)` under Power Splitting (PS), where all
 `N` elements participate simultaneously in beam-steering and energy absorption. -/
+@[expose]
 def psEnergyReq (link : ZeRISLink) : ℝ :=
   link.T * ((link.N : ℝ) * link.Pe + link.Pcirc)
 
@@ -342,6 +356,7 @@ theorem psEnergyReq_def (link : ZeRISLink) :
 
 /-- Harvested energy `Q_PS` under Power Splitting (PS) for an arbitrary element phase-shift
 profile `omega`. -/
+@[expose]
 noncomputable def psEnergyHarvestedGen (link : ZeRISLink) (rho : ℝ)
     (omega : Fin link.N → ℝ) (h1 : Fin link.N → ℂ) : ℝ :=
   link.T * rho * link.zeta * link.Pt * link.Gt * link.l1 *
@@ -359,6 +374,7 @@ theorem psEnergyHarvestedGen_def (link : ZeRISLink) (rho : ℝ)
 
 /-- Harvested energy `Q_PS` under Power Splitting (PS) when the zeRIS is configured for
 beam-steering (`ω_i = -arg(h₁ᵢ) - arg(h₂ᵢ)`). -/
+@[expose]
 noncomputable def psEnergyHarvested (link : ZeRISLink) (rho : ℝ)
     (h1 h2 : Fin link.N → ℂ) : ℝ :=
   link.T * rho * link.zeta * link.Pt * link.Gt * link.l1 *
@@ -440,6 +456,7 @@ theorem psEnergyHarvestedGen_ehOptimal_max (link : ZeRISLink) (rho : ℝ)
 
 /-- Instantaneous achievable rate `R_TS` (bit/s/Hz) under Time Switching (TS) with energy
 harvesting time fraction `tau`. -/
+@[expose]
 noncomputable def tsRate (link : ZeRISLink) (tau : ℝ) (h1 h2 : Fin link.N → ℂ) : ℝ :=
   (1 - tau) * Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
     ‖∑ i : Fin link.N, ((‖h1 i‖ * ‖h2 i‖ : ℝ) : ℂ)‖ ^ 2)
@@ -456,10 +473,11 @@ theorem tsRate_eq_logb_sum (link : ZeRISLink) (tau : ℝ) (h1 h2 : Fin link.N �
     tsRate link tau h1 h2 =
       (1 - tau) * Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
         (∑ i : Fin link.N, ‖h1 i‖ * ‖h2 i‖) ^ 2) := by
-  rw [tsRate_def, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖ * ‖h2 i‖)
+  rw [tsRate_def link, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖ * ‖h2 i‖)
     (fun i _ ↦ mul_nonneg (norm_nonneg (h1 i)) (norm_nonneg (h2 i)))]
 
 /-- Required operating energy `E_TS = T ((1 - τ) N P_e + P_circ)` under Time Switching (TS). -/
+@[expose]
 def tsEnergyReq (link : ZeRISLink) (tau : ℝ) : ℝ :=
   link.T * ((1 - tau) * (link.N : ℝ) * link.Pe + link.Pcirc)
 
@@ -470,6 +488,7 @@ theorem tsEnergyReq_def (link : ZeRISLink) (tau : ℝ) :
 
 /-- Harvested energy `Q_TS` under Time Switching (TS) with energy-harvesting phase configuration
 `ω_i = -arg(h₁ᵢ)` during the fraction `τ T`. -/
+@[expose]
 noncomputable def tsEnergyHarvested (link : ZeRISLink) (tau : ℝ) (h1 : Fin link.N → ℂ) : ℝ :=
   link.T * (tau * link.zeta * link.Pt * link.Gt * link.l1 *
     ‖∑ i : Fin link.N, ((‖h1 i‖ : ℝ) : ℂ)‖ ^ 2)
@@ -486,30 +505,31 @@ theorem tsEnergyHarvested_eq_sum (link : ZeRISLink) (tau : ℝ) (h1 : Fin link.N
     tsEnergyHarvested link tau h1 =
       link.T * (tau * link.zeta * link.Pt * link.Gt * link.l1 *
         (∑ i : Fin link.N, ‖h1 i‖) ^ 2) := by
-  rw [tsEnergyHarvested_def, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖)
+  rw [tsEnergyHarvested_def link, norm_sum_ofReal_of_nonneg Finset.univ (fun i ↦ ‖h1 i‖)
     (fun i _ ↦ norm_nonneg (h1 i))]
 
-/-- Instantaneous achievable rate `R_ES` (bit/s/Hz, normalized bandwidth `B = 1`) under Element
-Splitting (ES), where the first `N1` elements harvest energy and the remaining elements
-(`N1 ≤ i.1`) perform beam-steering. -/
-noncomputable def esRate (link : ZeRISLink) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) : ℝ :=
-  Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
+/-- Instantaneous achievable rate `R_ES = B log₂(1 + γ_t G ℓ |∑_{i ≥ N₁} |h₁ᵢ| |h₂ᵢ||²)` under
+Element Splitting (ES) with bandwidth `B` (Hz), where the first `N1` elements harvest energy and
+the remaining elements (`N1 ≤ i.1`) perform beam-steering. -/
+@[expose]
+noncomputable def esRate (link : ZeRISLink) (B : ℝ) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) : ℝ :=
+  B * Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
     ‖∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1),
       ((‖h1 i‖ * ‖h2 i‖ : ℝ) : ℂ)‖ ^ 2)
 
 /-- Definitional unfolding lemma for `esRate`. -/
-theorem esRate_def (link : ZeRISLink) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) :
-    esRate link N1 h1 h2 =
-      Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
+theorem esRate_def (link : ZeRISLink) (B : ℝ) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) :
+    esRate link B N1 h1 h2 =
+      B * Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
         ‖∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1),
           ((‖h1 i‖ * ‖h2 i‖ : ℝ) : ℂ)‖ ^ 2) :=
   rfl
 
 /-- Simplification of `esRate` using the filtered real sum over reflecting elements
 `N1 ≤ i.1`. -/
-theorem esRate_eq_logb_sum (link : ZeRISLink) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) :
-    esRate link N1 h1 h2 =
-      Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
+theorem esRate_eq_logb_sum (link : ZeRISLink) (B : ℝ) (N1 : ℕ) (h1 h2 : Fin link.N → ℂ) :
+    esRate link B N1 h1 h2 =
+      B * Real.logb 2 (1 + link.snr * link.gain * link.pathLoss *
         (∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ N1 ≤ i.1),
           ‖h1 i‖ * ‖h2 i‖) ^ 2) := by
   rw [esRate_def, norm_sum_ofReal_of_nonneg
@@ -519,6 +539,7 @@ theorem esRate_eq_logb_sum (link : ZeRISLink) (N1 : ℕ) (h1 h2 : Fin link.N →
 
 /-- Required operating energy `E_ES = T (N₂ P_e + P_circ)` under Element Splitting (ES) when `N2`
 elements are configured for beam-steering. -/
+@[expose]
 def esEnergyReq (link : ZeRISLink) (N2 : ℕ) : ℝ :=
   link.T * ((N2 : ℝ) * link.Pe + link.Pcirc)
 
@@ -529,6 +550,7 @@ theorem esEnergyReq_def (link : ZeRISLink) (N2 : ℕ) :
 
 /-- Harvested energy `Q_ES` under Element Splitting (ES), summing over the `N1` absorbing
 elements (`i.1 < N1`) configured with `ω_i = -arg(h₁ᵢ)`. -/
+@[expose]
 noncomputable def esEnergyHarvested (link : ZeRISLink) (N1 : ℕ) (h1 : Fin link.N → ℂ) : ℝ :=
   link.T * link.zeta * link.Pt * link.Gt * link.l1 *
     ‖∑ i ∈ Finset.univ.filter (fun i : Fin link.N ↦ i.1 < N1),
@@ -557,6 +579,7 @@ theorem esEnergyHarvested_eq_sum (link : ZeRISLink) (N1 : ℕ) (h1 : Fin link.N 
 
 /-- Joint energy-data rate outage probability `P_{q₁}^{q₂} = Pr(Q ≤ E ∪ R ≤ R_thr)` for
 harvested energy `Q`, required energy `E`, instantaneous rate `R`, and target rate `Rthr`. -/
+@[expose]
 noncomputable def jointOutageProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Q E R : Ω → ℝ) (Rthr : ℝ) : ℝ :=
   P.real {ω | Q ω ≤ E ω ∨ R ω ≤ Rthr}
@@ -581,6 +604,7 @@ theorem jointOutageProb_le_one {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
 
 /-- Network energy efficiency `ℰ = (R_thr / P_t) (1 - P_out)` (bit/J/Hz) for transmit power
 `Pt`, target rate `Rthr`, and joint outage probability `Pout`. -/
+@[expose]
 noncomputable def energyEfficiency (Pt Rthr Pout : ℝ) : ℝ :=
   (Rthr / Pt) * (1 - Pout)
 
@@ -615,6 +639,7 @@ theorem energyEfficiency_anti_outage {Pt Rthr Pout1 Pout2 : ℝ} (hPt : 0 ≤ Pt
 exponent `2`, `d₂ = 40 m` fading hop with path-loss exponent `2.5`, `C₀ = -30 dB`, `P_t = 0.5 W`,
 `G_t = 4 dB`, `G_r = 0 dB`, `σ² = -100 dB`, `P_e = 2 μW`, `P_circ = 50 mW`, `ζ = 0.65`,
 `T = 1 s`). -/
+@[expose]
 noncomputable def table1BSLink : ZeRISLink where
   N := 275
   Pt := (1 : ℝ) / 2
@@ -643,6 +668,7 @@ theorem table1BSLink_def :
 exponent `2.5`, `d₂ = 20 m` LoS hop with path-loss exponent `2`, `C₀ = -30 dB`, `P_t = 0.5 W`,
 `G_t = 4 dB`, `G_r = 0 dB`, `σ² = -100 dB`, `P_e = 2 μW`, `P_circ = 50 mW`, `ζ = 0.65`,
 `T = 1 s`). -/
+@[expose]
 noncomputable def table1UELink : ZeRISLink where
   N := 1100
   Pt := (1 : ℝ) / 2

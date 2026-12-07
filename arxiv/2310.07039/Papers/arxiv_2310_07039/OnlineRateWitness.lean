@@ -45,7 +45,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Joint intended-domain witnesses verifying that every hypothesis of
 `online_convergence_rate`, `limsup_online_convergence_rate`,
 `altLipschitzCeiling_online_convergence_rate`, `altLipschitzFloor_online_convergence_rate`, and
-`cor_online_conv_rate_narx` (`Corollary \ref{cor:online conv rate}`) is jointly consistent and
+`cor_online_conv_rate_narx` (Corollary 4.3) is jointly consistent and
 satisfied on genuinely non-constant snowflaked Lipschitz functions and non-degenerate regular
 sampling processes.
 
@@ -60,7 +60,7 @@ sampling processes.
   on `[-3/2, 3/2] × [-3, 3]` with Doeblin stride `M = 2` and minorization constant `C = 1 / 144`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking ofSnowflaking)
@@ -322,6 +322,12 @@ theorem onlineRate_unitCube_nonvacuity (d : ℕ) (hd : 1 ≤ d) (p : ℝ≥0∞)
         ∀ (g : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ),
           LipschitzOnWith (1 : ℝ≥0) (g ∘ ofSnowflaking)
             (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁)) →
+          Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq d α 1 n)⁻¹ *
+            ∫ ω, |g (x (n + 1) ω) -
+              lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+                (Finset.range (n + 1)) (rangeSucc_nonempty n)
+                (fun i ↦ toSnowflaking (x i ω)) (fun i ↦ g (x i ω) + e i ω) 1
+                (toSnowflaking (x (n + 1) ω))| ∂P) ∧
           Filter.limsup (fun n ↦ (convRateSeq d α 1 n)⁻¹ * ∫ ω, |g (x (n + 1) ω) -
             lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
               (Finset.range (n + 1)) (rangeSucc_nonempty n)
@@ -774,6 +780,13 @@ theorem cor_online_conv_rate_narx_nonvacuity (p : ℝ≥0∞) [Fact (1 ≤ p)] {
       IsRegularSampling ℱ
         (fun k ω ↦ narxPiLpEquiv 1 0 1 p (narxState f y_init u e k ω)) P 𝓧bar ∧
       (∃ C : ℝ, 0 ≤ C ∧
+        Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq (1 + (0 + 1) * 1) α 1 n)⁻¹ *
+          ∫ ω, |f (narxState f y_init u e (n + 1) ω) -
+            lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+              (Finset.range (n + 1)) (rangeSucc_nonempty n)
+              (fun i ↦ toSnowflaking (narxPiLpEquiv 1 0 1 p (narxState f y_init u e i ω)))
+              (fun i ↦ narxOutput f y_init u e i ω) 1
+              (toSnowflaking (narxPiLpEquiv 1 0 1 p (narxState f y_init u e (n + 1) ω)))| ∂P) ∧
         Filter.limsup (fun n ↦ (convRateSeq (1 + (0 + 1) * 1) α 1 n)⁻¹ *
           ∫ ω, |f (narxState f y_init u e (n + 1) ω) -
             lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)

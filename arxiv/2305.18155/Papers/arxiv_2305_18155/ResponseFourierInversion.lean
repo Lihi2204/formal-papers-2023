@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Direct-Space Response Fourier Inversions & Eq. (22) Repair (`arXiv:2305.18155v1`, Sec. 3.1)
+# Direct-Space Response Fourier Inversions & Eq. (22) Repair (`arXiv:2305.18155v2`, Sec. 3.1)
 
 Formalization of the direct-space Schwartz Fourier inversions and Case-1 erratum from Section 3
 (`sec:reponse-corr`) of Henkel and Stoimenov, *Dynamical symmetries in the non-equilibrium dynamics
-of the directed spherical model* (`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+of the directed spherical model* (`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Direct-space Schwartz pairing and coordinate-rescaling Jacobian for `mcRespFourier` (`eq. (20)`).
 2. Transverse Gaussian integral and full Schwartz pairing for `msRespFourier` (`eq. (22)`).
 3. Case-1 erratum in eq. (22) (L492) proving the printed prefactor $\pi^{1/2}/v$ should be

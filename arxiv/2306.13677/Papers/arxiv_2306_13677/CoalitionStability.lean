@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_13677.PricingPolicy
 This module formalizes Section IV-D Theorem 2 (`\label{thm:GroupRationality}`,
 and `DNEM1_v2.tex` line 124 core allocation statement) and its complete nine-case proof in
 Appendix C (`AppProofs/GrpRationality_Proof.tex`) of Ahmed S. Alahmed and Lang Tong,
-*Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v1`), under standard Lean axioms:
+*Dynamic Net Metering for Energy Communities* (`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Coalition Surplus Gain and Master Lower Bound (`coalitionSurplusGain`,
    `coalitionSurplusGain_ge`)**: for any sub-coalition `\mathcal{H} \subseteq \mathcal{S}`, the

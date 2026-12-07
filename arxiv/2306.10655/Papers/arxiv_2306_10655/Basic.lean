@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 N. S. Witte, "An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function and
-its Probabilistic Origins", arXiv:2306.10655v4, https://arxiv.org/abs/2306.10655. Original
+its Probabilistic Origins", arXiv:2306.10655v2, https://arxiv.org/abs/2306.10655. Original
 paper copyright (c) 2023 N. S. Witte, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,13 +17,13 @@ import PaperLib.Combinatorics.Enumerative.Stirling
 import TauCeti.RingTheory.Polynomial.Pochhammer
 
 /-!
-# Hypergeometric Factors, `tCoeff` Expansion, and Strict-Partition Sums (`arXiv:2306.10655v4`)
+# Hypergeometric Factors, `tCoeff` Expansion, and Strict-Partition Sums (`arXiv:2306.10655v2`)
 
 Foundational hypergeometric factors $F_j(\alpha, \gamma)$, partial-fraction representation,
 Stirling power-sum identity, large-$j$ asymptotic `tCoeff` expansion, and strict-partition sums
 from N. S. Witte, *An Infinite Product of the Incomplete Beta Function-type Hypergeometric Function
 and its Probabilistic Origins* (`2f1_products_v-4.tex`,
-`arXiv:2306.10655v4`).
+`arXiv:2306.10655v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ and its Probabilistic Origins* (`2f1_products_v-4.tex`,
 
 ## Source correspondence
 
-Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v4`):
+Source file: `2f1_products_v-4.tex` (`arXiv:2306.10655v2`):
 - `\label{F-defn}`, `\label{F-ParFrac}`: `hypergeomFactor`,
   `hasSum_hypergeomFactor`, `hypergeomFactor_eq_tsum_parFrac`,
   `hypergeomFactor_pos`, `strictMono_hypergeomFactor`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "A Probabilistic Perspective on Feller, Pollard and the Complete
-Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v1,
+Monotonicity of the Mittag-Leffler Function", arXiv:2301.01466v2,
 https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 Nomvelo Karabo Sibisi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 This module provides the analytic Laplace-domain ingredients for Section 6
 (`\label{sec:alternative}`, `eq:LaplaceSabg`) of Nomvelo Karabo Sibisi, *A Probabilistic
 Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function*
-(`arXiv:2301.01466v1`), across the full subordinator parameter range $0 < \alpha < 1$:
+(`arXiv:2301.01466v2`), across the full subordinator parameter range $0 < \alpha < 1$:
 
 * Exponential-weighted integrability of $u \mapsto e^{-x u} s_{\alpha, \beta}^\gamma(u \mid t)$
   on $(0, \infty)$ for all $0 < \alpha < 1$, $\beta < \alpha \gamma + 1$, $t > 0$, and $x > 0$
@@ -55,7 +55,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 6):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 6):
 * `\label{eq:LaplaceSabg}` (analytic Laplace-inversion prerequisites for `HybridSpectral.lean`):
   `integrableOn_exp_neg_mul_spectralDensityS`, `integrable_bromwichKernel_re_one`,
   `bromwich_integral_causalConv_rhoThree_one`.

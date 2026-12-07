@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_00196.DiscreteOptimality
 This module formalizes the heterogeneous joint state-action Markov chain under `FTVA({π_k})`,
 sample-path disagreement-period survival, survival domination against the type-specific
 leader-and-follower chains, and stationary Little's Law for disagreement periods in Appendix H.2
-(`\eqref{eq:disagree-littles-law-het}`) of `arXiv:2306.00196v1`:
+(Eq. (49)) of `arXiv:2306.00196v3`:
 
 1. **Joint state-action Markov chain**: `hetFTVAStateActionDist`,
    `isProbDist_hetFTVAStateActionDist`, `hetFTVAStateActionMatrix`,
@@ -41,9 +41,9 @@ leader-and-follower chains, and stationary Little's Law for disagreement periods
 ## Source correspondence
 
 * `heterogeneous-proof-neurips23f.tex`: Appendix H.2
-  (`\eqref{eq:disagree-littles-law-het}` and disagreement-period length bound).
+  (Eq. (49) and disagreement-period length bound).
 * `DT-proof-neurips23f.tex`:
-  Definition 1, `\label{lem:disagree-period-length}`.
+  Definition 1, Lemma 4.
 
 ## Formalization notes
 
@@ -51,7 +51,7 @@ See `Papers/arxiv_2306_00196/README.md` (`## Formalization Notes`) regarding joi
 synchronization time (`HasFiniteSyncTime`) in Assumption 1.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -73,6 +73,7 @@ section HetDistDefs
 variable {S : Type*}
 
 /-- Stationary joint state-action distribution on `FTVAStateAction N S` under `FTVA({π_k})`. -/
+@[expose]
 def hetFTVAStateActionDist {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) (z : FTVAStateAction N S) : ℝ :=
@@ -142,7 +143,8 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Expected number of bad arms
 $\mathbb{E}[\sum_{i=1}^N \mathbf{1}\{(\widehat{S}_i(\infty), \widehat{A}_i(\infty)) \neq
-(S_i(\infty), A_i(\infty))\}]$ in steady state (`\eqref{eq:bound-by-disagreement-number-het}`). -/
+(S_i(\infty), A_i(\infty))\}]$ in steady state (Eq. (48)). -/
+@[expose]
 def hetExpectedBadArms {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
     (μ : (Fin N → S) × (Fin N → S) → ℝ) : ℝ :=
@@ -176,6 +178,7 @@ section HetMatrixAndSurv
 variable {S : Type*} [DecidableEq S]
 
 /-- One-step transition matrix of the joint $N$-arm state-action chain under `FTVA({π_k})`. -/
+@[expose]
 def hetFTVAStateActionMatrix {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2)) :
@@ -297,6 +300,7 @@ theorem isStationaryMeasure_hetFTVAStateActionDist {N K : ℕ} {P : Fin K → S 
   rw [hpull, hjoint, hetFTVAStateActionDist_apply]; dsimp only [s', a', sHat', aHat', c]; ring
 
 /-- Post-start `k`-step disagreement-period survival probability of arm `i` from `z`. -/
+@[expose]
 def hetArmDisagreeSurv {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -354,6 +358,7 @@ theorem hetArmDisagreeSurv_succ_eq_zero_of_mem_syncSet {N K : ℕ}
 
 /-- Stationary expected sum of lengths of disagreement periods initiated per step across all `N`
 heterogeneous arms. -/
+@[expose]
 noncomputable def hetTotalDisagreePeriodWork {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -382,7 +387,8 @@ theorem hetTotalDisagreePeriodWork_nonneg {N K : ℕ} {P : Fin K → S → Fin 2
   split_ifs; exacts [hetArmDisagreeSurv_nonneg hP hπ armType sel i k z, le_rfl]
 
 /-- Palm/excursion long-run average length $D_{\mathrm{avg}}$ of disagreement periods under
-heterogeneous `FTVA({π_k})` (`\eqref{eq:disagree-littles-law-het}`). -/
+heterogeneous `FTVA({π_k})` (Eq. (49)). -/
+@[expose]
 noncomputable def hetAvgDisagreePeriodLen {N K : ℕ} (P : Fin K → S → Fin 2 → S → ℝ)
     (π : Fin K → Matrix S (Fin 2) ℝ) (ν : Fin K → S → ℝ) (armType : Fin N → Fin K) (B : ℕ)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -426,6 +432,7 @@ variable {S : Type*} [Fintype S] [MeasurableSpace S]
 
 /-- Discrete measure on `FTVAStateAction N S` associated with
 `hetFTVAStateActionDist π armType sel μ`. -/
+@[expose]
 noncomputable def hetFTVAStateActionMeasure {N K : ℕ} (π : Fin K → Matrix S (Fin 2) ℝ)
     (armType : Fin N → Fin K)
     (sel : (Fin N → S) → (Fin N → S) → (Fin N → Fin 2) → (Fin N → Fin 2))
@@ -443,6 +450,7 @@ lemma hetFTVAStateActionMeasure_def {N K : ℕ} (π : Fin K → Matrix S (Fin 2)
 variable [DecidableEq S] [DiscreteMeasurableSpace S]
 
 /-- Canonical Markov kernel associated with `hetFTVAStateActionMatrix P π armType sel`. -/
+@[expose]
 noncomputable def hetFTVAStateActionKernel {N K : ℕ} {P : Fin K → S → Fin 2 → S → ℝ}
     {π : Fin K → Matrix S (Fin 2) ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
     (hπ : ∀ k : Fin K, IsStochasticMatrix (π k)) (armType : Fin N → Fin K)
@@ -672,7 +680,8 @@ theorem hetArmDisagreeSurv_le_lfSyncSurv {N K : ℕ} {P : Fin K → S → Fin 2 
 variable [MeasurableSpace S] [DiscreteMeasurableSpace S]
 
 /-- Worst-case expected synchronization time across all $K$ arm types
-$\overline{\tau}^{\mathrm{sync}}_{\max}$ (Theorem 3 `\label{thm:main-alg-het}`). -/
+$\overline{\tau}^{\mathrm{sync}}_{\max}$ (Theorem 3). -/
+@[expose]
 noncomputable def hetMaxMeanSyncTime {K : ℕ} {P : Fin K → S → Fin 2 → S → ℝ}
     {π : Fin K → Matrix S (Fin 2) ℝ} (hP : ∀ k : Fin K, IsMDPTransitionKernel (P k))
     (hπ : ∀ k : Fin K, IsStochasticMatrix (π k)) : ℝ :=
@@ -1022,7 +1031,7 @@ theorem hetTotalDisagreePeriodWork_eq_hetExpectedBadArms {N K : ℕ}
       rw [not_ne_iff] at hbad; exact ⟨congrArg Prod.fst hbad, congrArg Prod.snd hbad⟩
     simp [hmem, hbad]
 
-/-- **Heterogeneous Little's Law (`\eqref{eq:disagree-littles-law-het}`, Appendix H.2):**
+/-- **Heterogeneous Little's Law (Eq. (49), Appendix H.2):**
 $\mathbb{E}[\text{\# bad arms}] = \mathbb{E}[d(\widehat{\mathbf{S}}(\infty))] \cdot
 D_{\mathrm{avg}}$. -/
 theorem hetExpectedBadArms_eq_hetAvgDisagreeRate_mul_hetAvgDisagreePeriodLen {N K B : ℕ}

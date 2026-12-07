@@ -30,7 +30,7 @@ coefficient rational function $f_k(x) = \frac{x - 1}{2 + (k + 1)(x - 2)}$, toget
 elementary inequalities in Section 2.1 of Batte and Luca (`arXiv:2311.13047`).
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset
 
@@ -40,7 +40,7 @@ namespace Papers.arxiv_2311_13047
 
 /-- Natural-number $k$-generalized Lucas sequence $L_n^{(k)}$ for $n \ge 0$, with $L_0^{(k)} = 2$,
 $L_1^{(k)} = 1$, and $L_{m+2}^{(k)} = \sum_{j=0}^{\min(k-1, m+1)} L_{m+1-j}^{(k)}$. -/
-def genLucasNat (k n : ℕ) : ℕ :=
+@[expose] def genLucasNat (k n : ℕ) : ℕ :=
   match n with
   | 0 => 2
   | 1 => 1
@@ -70,7 +70,7 @@ theorem genLucasNat_eq_sum_of_le {k n : ℕ} (hk : 1 ≤ k) (hn : k + 1 ≤ n) :
 
 /-- Integer-indexed $k$-generalized Lucas numbers $(L_n^{(k)})_{n \ge 2 - k}$, extended by $0$
 for negative indices $2 - k \le n \le -1$ (and $n < 2 - k$). -/
-def genLucas (k : ℕ) (n : ℤ) : ℤ :=
+@[expose] def genLucas (k : ℕ) (n : ℤ) : ℤ :=
   if 0 ≤ n then (genLucasNat k n.toNat : ℤ) else 0
 
 @[simp]
@@ -184,7 +184,7 @@ theorem genLucasNat_succ_eq_two_mul_sub {k : ℕ} (hk : 1 ≤ k) {n : ℕ} (hn :
     rw [genLucasNat_succ_succ (k' + 1) m, hsplit2]
     ring
 
-/-- Explicit formula `\eqref{eq2.2}`: $L_n^{(k)} = 3 \cdot 2^{n - 2}$ for all $2 \le n \le k$. -/
+/-- Explicit formula Eq. (2.1): $L_n^{(k)} = 3 \cdot 2^{n - 2}$ for all $2 \le n \le k$. -/
 theorem genLucasNat_eq_three_mul_two_pow {k n : ℕ} (hn2 : 2 ≤ n) (hnk : n ≤ k) :
     genLucasNat k n = 3 * 2 ^ (n - 2) := by
   induction n using Nat.strong_induction_on with
@@ -226,7 +226,7 @@ theorem genLucasNat_succ_self {k : ℕ} (hk : 2 ≤ k) :
     ring
   omega
 
-/-- Strict upper bound `\eqref{eq:32}`: $L_n^{(k)} < 3 \cdot 2^{n - 2}$ for all $k \ge 2$ and
+/-- Strict upper bound Eq. (2.2): $L_n^{(k)} < 3 \cdot 2^{n - 2}$ for all $k \ge 2$ and
 $n \ge k + 1$. -/
 theorem genLucasNat_lt_three_mul_two_pow {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) :
     genLucasNat k n < 3 * 2 ^ (n - 2) := by
@@ -261,11 +261,11 @@ theorem genLucas_lt_three_mul_two_pow {k : ℕ} {n : ℤ} (hk : 2 ≤ k) (hn : (
 /-! ### Largest Prime Factor -/
 
 /-- Largest prime factor $P(n)$ of a natural number $n$, with $P(0) = P(1) = 1$. -/
-def largestPrimeFactorNat (n : ℕ) : ℕ :=
+@[expose] def largestPrimeFactorNat (n : ℕ) : ℕ :=
   if h : n.primeFactors.Nonempty then n.primeFactors.max' h else 1
 
 /-- Largest prime factor $P(m)$ of an integer $m$, with $P(0) = P(\pm 1) = 1$. -/
-def largestPrimeFactor (m : ℤ) : ℕ :=
+@[expose] def largestPrimeFactor (m : ℤ) : ℕ :=
   largestPrimeFactorNat m.natAbs
 
 @[simp]
@@ -355,7 +355,7 @@ theorem largestPrimeFactor_genLucas_of_le {k : ℕ} {n : ℤ} (hn2 : 2 ≤ n) (h
 /-! ### Characteristic Polynomial $\Psi_k$, Dominant Root $\alpha(k)$, and $f_k$ -/
 
 /-- Characteristic polynomial $\Psi_k(X) = X^k - \sum_{j=0}^{k-1} X^j \in \mathbb{Z}[X]$. -/
-noncomputable def charPoly (k : ℕ) : ℤ[X] :=
+@[expose] noncomputable def charPoly (k : ℕ) : ℤ[X] :=
   X ^ k - ∑ j ∈ range k, X ^ j
 
 theorem charPoly_def (k : ℕ) : charPoly k = X ^ k - ∑ j ∈ range k, X ^ j := rfl
@@ -490,10 +490,10 @@ lemma exists_root_charPoly_Ioo {k : ℕ} (hk : 2 ≤ k) :
   simpa [P, aeval_def, eval₂_eq_eval_map] using hα_eval
 
 /-- Dominant real root $\alpha(k)$ of $\Psi_k(X)$ for $k \ge 2$ (defaulting to `2` for $k < 2$). -/
-noncomputable def dominantRoot (k : ℕ) : ℝ :=
+@[expose] noncomputable def dominantRoot (k : ℕ) : ℝ :=
   if hk : 2 ≤ k then Classical.choose (exists_root_charPoly_Ioo hk) else 2
 
-/-- Interval bound `\eqref{eq2.3}`: $2(1 - 2^{-k}) < \alpha(k) < 2$ for all $k \ge 2$. -/
+/-- Interval bound Eq. (2.3): $2(1 - 2^{-k}) < \alpha(k) < 2$ for all $k \ge 2$. -/
 theorem dominantRoot_mem_Ioo {k : ℕ} (hk : 2 ≤ k) :
     dominantRoot k ∈ Set.Ioo (2 * (1 - (2 : ℝ)⁻¹ ^ k)) 2 := by
   rw [dominantRoot, dite_eq_left hk]
@@ -576,7 +576,7 @@ theorem eq_dominantRoot_of_pos {k : ℕ} (hk : 2 ≤ k) {x : ℝ} (hx : 0 < x)
       · simpa using inv_strictAnti₀ ha_pos hgt
     linarith
 
-/-! ### Growth Bounds `\eqref{eq2.4}`, `\eqref{eq2.5}`, `\eqref{eq2.7}`, and `\eqref{eq2.8}` -/
+/-! ### Growth Bounds Eq. (2.4), Eq. (2.6), Eq. (2.9), and Eq. (2.10) -/
 
 private lemma three_mul_two_pow_le_two_mul_dominantRoot_pow {k n : ℕ} (hk : 2 ≤ k)
     (hn2 : 2 ≤ n) (hnk : n ≤ k) :
@@ -629,7 +629,7 @@ private lemma three_mul_two_pow_le_two_mul_dominantRoot_pow {k n : ℕ} (hk : 2 
       simp only [add_tsub_cancel_right]
       linarith
 
-/-- Growth lower bound `\eqref{eq2.4}`: $\alpha(k)^{n - 1} \le L_n^{(k)}$ for all $k \ge 2$ and
+/-- Growth lower bound Eq. (2.4): $\alpha(k)^{n - 1} \le L_n^{(k)}$ for all $k \ge 2$ and
 $n \ge 1$. -/
 theorem dominantRoot_pow_le_genLucas {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) :
     dominantRoot k ^ (n - 1) ≤ (genLucasNat k n : ℝ) := by
@@ -672,7 +672,7 @@ theorem dominantRoot_pow_le_genLucas {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) :
           omega
         linarith
 
-/-- Growth upper bound `\eqref{eq2.4}`: $L_n^{(k)} \le 2 \alpha(k)^n$ for all $k \ge 2$ and
+/-- Growth upper bound Eq. (2.4): $L_n^{(k)} \le 2 \alpha(k)^n$ for all $k \ge 2$ and
 $n \ge 1$. -/
 theorem genLucasNat_le_two_mul_dominantRoot_pow {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) :
     (genLucasNat k n : ℝ) ≤ 2 * dominantRoot k ^ n := by
@@ -712,11 +712,11 @@ theorem genLucas_le_two_mul_dominantRoot_pow {k n : ℕ} (hk : 2 ≤ k) (hn : 1 
   rw [genLucas_natCast]
   exact genLucasNat_le_two_mul_dominantRoot_pow hk hn
 
-/-! ### Coefficient Function $f_k(x)$ and Bounds `\eqref{eq2.5}`, `\eqref{eq2.7}` -/
+/-! ### Coefficient Function $f_k(x)$ and Bounds Eq. (2.6), Eq. (2.9) -/
 
 /-- Coefficient rational function $f_k(x) = \frac{x - 1}{2 + (k + 1)(x - 2)}$
-from `\eqref{eq:fk}`. -/
-def binetCoeff (k : ℕ) {R : Type*} [Field R] (x : R) : R :=
+from Eq. (2.5). -/
+@[expose] def binetCoeff (k : ℕ) {R : Type*} [Field R] (x : R) : R :=
   (x - 1) / (2 + (k + 1 : R) * (x - 2))
 
 theorem binetCoeff_def (k : ℕ) {R : Type*} [Field R] (x : R) :
@@ -767,7 +767,7 @@ private lemma three_mul_sub_one_le_two_pow {k : ℕ} (hk : 3 ≤ k) : 3 * k - 1 
       _ ≤ 2 ^ m + 2 ^ m := Nat.add_le_add_left (by omega) _
       _ = 2 ^ (m + 1) := by rw [pow_succ']; ring
 
-/-- Bounds `\eqref{eq2.5}`: $\frac{1}{2} < f_k(\alpha(k)) < \frac{3}{4}$ for all $k \ge 2$. -/
+/-- Bounds Eq. (2.6): $\frac{1}{2} < f_k(\alpha(k)) < \frac{3}{4}$ for all $k \ge 2$. -/
 theorem binetCoeff_bounds {k : ℕ} (hk : 2 ≤ k) :
     (1 : ℝ) / 2 < binetCoeff k (dominantRoot k) ∧ binetCoeff k (dominantRoot k) < 3 / 4 := by
   rw [binetCoeff_def]
@@ -824,7 +824,7 @@ theorem binetCoeff_bounds {k : ℕ} (hk : 2 ≤ k) :
 theorem binetCoeff_pos {k : ℕ} (hk : 2 ≤ k) : 0 < binetCoeff k (dominantRoot k) :=
   lt_trans (by norm_num) (binetCoeff_bounds hk).1
 
-/-- Prime exponent bound `\eqref{eq2.7}`: if $p^e \mid L_n^{(k)}$ with $p$ prime and $n \ge 3$,
+/-- Prime exponent bound Eq. (2.9): if $p^e \mid L_n^{(k)}$ with $p$ prime and $n \ge 3$,
 then $e < n + 1$. -/
 theorem prime_pow_exponent_lt {k n p e : ℕ} (hk : 2 ≤ k) (hn : 3 ≤ n) (hp : p.Prime)
     (hdvd : p ^ e ∣ genLucasNat k n) : e < n + 1 := by
@@ -842,7 +842,7 @@ theorem prime_pow_exponent_lt {k n p e : ℕ} (hk : 2 ≤ k) (hn : 3 ≤ n) (hp 
   have h2_nat : 2 ^ e < 2 ^ (n + 1) := by exact_mod_cast h2_lt
   exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp h2_nat
 
-/-- Reciprocal logarithm bound `\eqref{eq2.8}`: $\frac{1}{\log \alpha(k)} < 2.1$
+/-- Reciprocal logarithm bound Eq. (2.10): $\frac{1}{\log \alpha(k)} < 2.1$
 for all $k \ge 2$. -/
 theorem inv_log_dominantRoot_lt {k : ℕ} (hk : 2 ≤ k) :
     (Real.log (dominantRoot k))⁻¹ < 21 / 10 := by

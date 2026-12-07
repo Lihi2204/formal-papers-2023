@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Parzer, Peter Filzmoser, Laura
    Vana-Gür, "Sparse Data-Driven Random Projection in Regression for High-Dimensional Data",
-   arXiv:2312.00130 (v1), https://arxiv.org/abs/2312.00130, DOI:
+   arXiv:2312.00130 (v2), https://arxiv.org/abs/2312.00130, DOI:
    https://doi.org/10.52933/jdssv.v5i5.138. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,10 +21,10 @@ import Papers.arxiv_2312_00130.BinomialMoments
 import Papers.arxiv_2312_00130.RidgeAndProjection
 
 /-!
-# Main Theorem 1, Intercept Invariance, Non-Vacuity, and Errata Witnesses (`arXiv:2312.00130v1`)
+# Main Theorem 1, Intercept Invariance, Non-Vacuity, and Errata Witnesses (`arXiv:2312.00130v2`)
 
 This module proves Theorem 1 of *Sparse Data-Driven Random Projection in Regression for
-High-Dimensional Data* (Parzer, Filzmoser, Vana-Gür, `arXiv:2312.00130v1`) over the full joint
+High-Dimensional Data* (Parzer, Filzmoser, Vana-Gür, `arXiv:2312.00130v2`) over the full joint
 probability space of random projections and Gaussian regression data, both under Definition 1's
 conditional surjective hash law (`surjectiveHashMeasure`) and under the unconditional i.i.d. hash
 law (`Matrix.countSketchHashMeasure`) with empty rows discarded (`effectiveCWMatrix`). It also
@@ -54,7 +54,7 @@ of `cTh1Main` requires `2 * m < p` (whereas `cTh1Sharp` is positive unconditiona
 
 ## Source correspondence
 
-From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v1`):
+From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v2`):
 
 - `Theorem 1` (`\label{theorem:1}`, `L340-362`, proof `\label{proof:Th1}`, `L997-1101`):
   `theorem1_surjective_sharp`, `theorem1_surjective`, `theorem1_surjective_asymptotic`,

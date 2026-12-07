@@ -1,5 +1,7 @@
 # Dynamic Compact Data Structure for Temporal Reachability with Unsorted Contact Insertions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Luiz Fernando Afra Brito, Marcelo Keese Albertini, Bruno Augusto Nassif Travençolo, and Gonzalo Navarro, *"Dynamic Compact Data Structure for Temporal Reachability with Unsorted Contact Insertions"* (`arXiv:2308.11734v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with explicit worst-case and potential-based amortized time accounting via `Cslib.Algorithms.Lean.TimeM`.
 
 ## Source & Attribution

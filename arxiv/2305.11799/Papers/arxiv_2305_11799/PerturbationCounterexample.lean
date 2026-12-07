@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Formalizes the full Section 5 perturbation theorem
 (`eventually_nonconvex_perturbedSquareOpen_exceeds_square_bound`) for arbitrary smooth boundary
 perturbations `f, η`, constructs explicit smooth bump functions `f` and `η` satisfying all
 Section 5 hypotheses of Corentin Léna and Jonathan Rohleder, *"Estimates for the lowest Neumann
-eigenvalues of parallelograms and domains of constant width"* (`arXiv:2305.11799v1`), and proves
+eigenvalues of parallelograms and domains of constant width"* (`arXiv:2305.11799v4`), and proves
 unconditionally (`nonconvex_perturbation_exceeds_square_bound`) that for all sufficiently small
 `t < 0`, the `C^∞`-diffeomorphic, connected, bounded non-convex Lipschitz domain `Ω_t = Φ_t(Q)`
 satisfies `L(Ω_t)² μ₂(Ω_t) > 16 π²`, under standard Lean axioms.
@@ -45,7 +45,7 @@ satisfies `L(Ω_t)² μ₂(Ω_t) > 16 π²`, under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 1 (`main.tex:267,314,322`) and Section 5 (`main.tex:944-1003`) of
-`main.tex` (`arXiv:2305.11799v1`).
+`main.tex` (`arXiv:2305.11799v4`).
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Hall.Finite
 
 /-!
-# Weighted Restoration & Multiplicative Upper Bound (`arXiv:2309.07964v1`, Section 1.2 & 5)
+# Weighted Restoration & Multiplicative Upper Bound (`arXiv:2309.07964v2`, Section 1.2 & 5)
 
 Formalization of Afek et al.'s Weighted Restoration Lemma (`weighted_baseline_restoration`,
 `weighted_additive_restoration`) and Bodwin–Wang's weighted `(8k + 1, f / k)` multiplicative
@@ -246,7 +246,7 @@ private lemma weighted_baseline_restoration_zero {V : Type*} (G : SimpleGraph V)
     InterleavedWalkPartition.allSubpaths_ofChain π m c hc0 hcm hstrict _
       (fun ha hb _ ↦ isWeightedShortestWalk_copy ha hb _) hmid hlast⟩
 
-/-- **Weighted Restoration Lemma (`arXiv:2309.07964v1`, Section 1.2)**: Every `f`-fault weighted
+/-- **Weighted Restoration Lemma (`arXiv:2309.07964v2`, Section 1.2)**: Every `f`-fault weighted
 replacement walk `π` admits an alternating interleaved partition into at most `f + 1` subpaths and
 `f` single edges where every subpath is a weighted shortest walk in `G`. -/
 theorem weighted_baseline_restoration {V : Type*} (G : SimpleGraph V) {w : V → V → ℝ}
@@ -261,7 +261,7 @@ theorem weighted_baseline_restoration {V : Type*} (G : SimpleGraph V) {w : V →
   exact ⟨ipart, hsub.trans (by omega), hedge.trans hF_card,
     hall.mono fun sub hsub ↦ (isWeightedFaultReplacementPath_zero_iff sub).mpr hsub⟩
 
-/-- **Additive Weighted Restoration Lemma (`arXiv:2309.07964v1`, Section 1.2)**: For `k ≤ f`,
+/-- **Additive Weighted Restoration Lemma (`arXiv:2309.07964v2`, Section 1.2)**: For `k ≤ f`,
 every `f`-fault weighted replacement walk `π` admits an alternating interleaved partition into at
 most `k + 1` subpaths and `k` single edges where every subpath is an `(f - k)`-fault weighted
 replacement walk in `G`. -/

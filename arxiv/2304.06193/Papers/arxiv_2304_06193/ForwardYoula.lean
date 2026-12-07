@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas H. Barbara, Ruigang Wang, Ian R.
    Manchester, "Learning Over Contracting and Lipschitz Closed-Loops for Partially-Observed
-   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v1),
+   Nonlinear Systems (Extended Version)", arXiv:2304.06193 (v2),
    https://arxiv.org/abs/2304.06193. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_2304_06193.ClosedLoopTrajectories
 public import Papers.arxiv_2304_06193.ExpConvergence
 
 /-!
-# Theorem 1: Forward Nonlinear Youla Parameterization (`arXiv:2304.06193v1`)
+# Theorem 1: Forward Nonlinear Youla Parameterization (`arXiv:2304.06193v2`)
 
 This module formalizes **Theorem 1 (`thm:forward`, Section III-C)** and its two-part proof from
-the Appendix (`proof.tex` lines 121–179) of `arXiv:2304.06193v1` under standard Lean axioms:
+the Appendix (`proof.tex` lines 121–179) of `arXiv:2304.06193v2` under standard Lean axioms:
 * `clInnovation_and_clYoulaOutput_isBounded`: Under a bounded reference input `r`, the closed-loop
   innovation signal `ỹ` and Youla output `ũ` are bounded (via Lemma 4).
 * `youlaClosedLoop_isContractingWithTransients`: Under Assumptions A1–A4 and a contracting Youla

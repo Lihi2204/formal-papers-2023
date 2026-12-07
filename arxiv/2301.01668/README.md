@@ -1,14 +1,16 @@
 # Construction of Storage Codes of Rate Approaching One on Triangle-Free Graphs
 
-Formalization in Lean 4 of Hexiang Huang and Qing Xiang, *Construction of storage codes of rate approaching one on triangle-free graphs* (`arXiv:2301.01668v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Hexiang Huang and Qing Xiang, *Construction of storage codes of rate approaching one on triangle-free graphs* (`arXiv:2301.01668v2`).
 
 ## Formalization Notes
 
-This file records statement discrepancies observed in the compiled source manuscript `main.tex` (`arXiv:2301.01668v1`, dated December 29, 2022) of Hexiang Huang and Qing Xiang, *Construction of storage codes of rate approaching one on triangle-free graphs*. Each entry cites the exact compiled source location, describes the discrepancy, identifies the formal Lean counterexample, and links the amended theorem proved in the formalization.
+This file records statement discrepancies observed in the compiled source manuscript `main.tex` (`arXiv:2301.01668v2`, dated December 29, 2022) of Hexiang Huang and Qing Xiang, *Construction of storage codes of rate approaching one on triangle-free graphs*. Each entry cites the exact compiled source location, describes the discrepancy, identifies the formal Lean counterexample, and links the amended theorem proved in the formalization.
 
 ### 1. Index misprint in the rate-$7/8$ lower-bound ideal (`main.tex` line 334)
 
-- **Source location:** `main.tex`, Section 2, proof of Theorem 2.4, line 334 (`arXiv:2301.01668v1`).
+- **Source location:** `main.tex`, Section 2, proof of Theorem 2.4, line 334 (`arXiv:2301.01668v2`).
 - **Discrepancy:** Line 334 writes the first factor of the lower-bound ideal as
   $$\langle x_{3k}+1\rangle + \langle x_{3k+2}+1\rangle + \langle x_{3k+3}+1\rangle$$
   instead of $\langle x_{3k+1}+1\rangle + \langle x_{3k+2}+1\rangle + \langle x_{3k+3}+1\rangle$. Here $x_{3k}$ belongs to the third long block $\{x_{2k+1},\dots,x_{3k}\}$ rather than the short-term variables $\{x_{3k+1}, x_{3k+2}, x_{3k+3}\}$. When $k \ge 2$, the variable $x_{3k}$ is distinct from $x_1, x_{k+1}, x_{2k+1}$ (at $k = 1$, $x_{3k} = x_3 = x_{2k+1}$, so the product already annihilates the third long term and the inclusion holds accidentally, whereas for every $k \ge 2$ the element $(x_{3k}+1)(x_1+1)(x_{k+1}+1)(x_{2k+1}+1)$ lies in the literal ideal product without annihilating $f_k$).
@@ -17,7 +19,7 @@ This file records statement discrepancies observed in the compiled source manusc
 
 ### 2. Generator set cardinality and edge count (`main.tex` lines 375 and 385)
 
-- **Source location:** `main.tex`, Section 2 ("The Sparsity of the Constructed Graphs"), lines 375 and 385 (`arXiv:2301.01668v1`).
+- **Source location:** `main.tex`, Section 2 ("The Sparsity of the Constructed Graphs"), lines 375 and 385 (`arXiv:2301.01668v2`).
 - **Discrepancy:** Line 375 writes the degree of $\Gamma = \mathrm{Cay}(\mathbb{F}_2^n, S)$ as $|S| = 2^{r-1} + (2^{r-1}-1)2^k$, and line 385 substitutes this expression into $|E| = N |S| / 2$. In the expansion of $f_{r,k}$, the short term $(x_{mk+1}+1)\cdots(x_{mk+r}+1)$ has $2^{r-1}$ even-weight top vectors (namely $1$ and the $m = 2^{r-1}-1$ monomials $h_i$), which cancel against the all-zero long-block monomials $h_i \cdot 1$ from the long terms $h_i \prod_{j=1}^k (x_{ik+j}+1)$ (with $1$ corresponding to the ambient zero vertex excluded from $S = \mathrm{supp}(f_{r,k}) \setminus \{0\}$). Consequently, $S$ consists of the $2^{r-1}$ odd-weight top vectors (with all long blocks zero) together with the $2^k - 1$ nonzero choices in each of the $m = 2^{r-1}-1$ long blocks. Hence the exact generator set size is
   $$|S_{r,k}| = 2^{r-1} + (2^{r-1}-1)(2^k - 1) = 1 + (2^{r-1}-1)2^k,$$
   which is strictly smaller by $2^{r-1} - 1$ than $2^{r-1} + (2^{r-1}-1)2^k$ for every $r \ge 2$ and $k \ge 0$, and is odd whenever $k \ge 1$ (consistent with the Barg–Zémor odd-degree requirement for rate $> 1/2$).
@@ -26,7 +28,7 @@ This file records statement discrepancies observed in the compiled source manusc
 
 ### 3. Sign in the asymptotic edge-count leading denominator (`main.tex` line 386)
 
-- **Source location:** `main.tex`, Section 2 ("The Sparsity of the Constructed Graphs"), line 386 (`arXiv:2301.01668v1`).
+- **Source location:** `main.tex`, Section 2 ("The Sparsity of the Constructed Graphs"), line 386 (`arXiv:2301.01668v2`).
 - **Discrepancy:** From $|E| = \frac{N}{2}\bigl(2^{r-1} + (2^{r-1}-1)(N/2^r)^{1/(2^{r-1}-1)}\bigr)$ (or with the corrected constant term $1$), expanding $\frac{1}{2}(2^r)^{-1/(2^{r-1}-1)}$ gives a denominator exponent $1 + \frac{r}{2^{r-1}-1}$, i.e.
   $$|E| \sim \frac{2^{r-1}-1}{2^{1 + r/(2^{r-1}-1)}} N^{1 + \frac{1}{2^{r-1}-1}}.$$
   Line 386 instead prints a minus sign in the denominator exponent, writing $\frac{2^{r-1}-1}{2^{1 - r/(2^{r-1}-1)}} N^{1 + \frac{1}{2^{r-1}-1}}$, which exceeds the true asymptotic formula by a factor of $2^{2r/(2^{r-1}-1)} > 1$ for every fixed $r \ge 2$.
@@ -38,7 +40,7 @@ This file records statement discrepancies observed in the compiled source manusc
 - **Title:** Construction of storage codes of rate approaching one on triangle-free graphs
 - **Authors:** Hexiang Huang, Qing Xiang
 - **Copyright:** Copyright © 2023 Hexiang Huang and Qing Xiang (retained by the authors under the source license)
-- **Source:** [arXiv:2301.01668v1](https://arxiv.org/abs/2301.01668v1) (`arXiv:2301.01668v1`, dated December 29, 2022 / arXiv submission 2023-01-04; compiled source `main.tex`)
+- **Source:** [arXiv:2301.01668v2](https://arxiv.org/abs/2301.01668v2) (`arXiv:2301.01668v2`, dated December 29, 2022 / arXiv submission 2023-01-04; compiled source `main.tex`)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties:** The original preprint is licensed as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice:** The Lean 4 modules in `Papers/arxiv-2301.01668.lean` and `Papers/arxiv-2301.01668/*.lean`, together with `Papers/arxiv-2301.01668/README.md`, are an AI-generated Lean 4 formalization adapted from the source preprint. Mathematical definitions, theorems, proofs, and statement-discrepancy analyses were translated and formalized into Lean 4. No endorsement by or affiliation with the original authors or licensors is implied.

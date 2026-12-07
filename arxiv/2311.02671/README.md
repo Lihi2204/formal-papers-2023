@@ -1,10 +1,12 @@
-# Extension of Convex Functions from a Hyperplane to a Half-Space (`arXiv:2311.02671v1`)
+# Extension of Convex Functions from a Hyperplane to a Half-Space (`arXiv:2311.02671v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of John M. Ball and Christopher L. Horner, *"Extension of convex functions from a hyperplane to a half-space"*, proving that every proper lower semicontinuous convex function $\Phi : \mathbb{R}^n \to (-\infty, \infty]$ extends to a lower semicontinuous convex function $\varphi : [0, \infty) \times \mathbb{R}^n \to (-\infty, \infty]$ that is finite and $C^\infty$ on $(0, \infty) \times \mathbb{R}^n$, converges to $\Phi(y)$ as $x \to 0+$, and preserves nonnegativity, continuity on $[0, \infty) \times \mathbb{R}^n$, and strict convexity, together with applications to polyconvexity in 3D nonlinear elasticity.
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source of John M. Ball and Christopher L. Horner, *"Extension of convex functions from a hyperplane to a half-space"*, `arXiv:2311.02671v1` (`main.tex`).
+All notes below refer to the compiled LaTeX source of John M. Ball and Christopher L. Horner, *"Extension of convex functions from a hyperplane to a half-space"*, `arXiv:2311.02671v2` (`main.tex`).
 
 ### 1. Lower Semicontinuity of the Piecewise Representation in Example 3
 
@@ -30,7 +32,7 @@ All notes below refer to the compiled LaTeX source of John M. Ball and Christoph
 - **Authors**: John M. Ball and Christopher L. Horner
 - **Copyright**: Copyright © 2023–2024 John M. Ball and Christopher L. Horner
 - **Preprint & Publication**:
-  - arXiv: `arXiv:2311.02671v1`, <https://arxiv.org/abs/2311.02671v1>
+  - arXiv: `arXiv:2311.02671v2`, <https://arxiv.org/abs/2311.02671v2>
   - Journal: *Calculus of Variations and Partial Differential Equations* (2024), <https://doi.org/10.1007/s00526-024-02719-3>
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided without warranties (Section 5 of CC BY 4.0).
@@ -39,7 +41,7 @@ All notes below refer to the compiled LaTeX source of John M. Ball and Christoph
 
 ## Mathematical Scope
 
-All formalizable definitions, propositions, lemmas, theorems, corollaries, remarks, and explicit examples in `arXiv:2311.02671v1` are formalized in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
+All formalizable definitions, propositions, lemmas, theorems, corollaries, remarks, and explicit examples in `arXiv:2311.02671v2` are formalized in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms:
 
 1. **Quadratic perspective function & finite half-space extensions (Section 2)**:
    - Explicit quadratic perspective kernel $\theta(x, y) = \|y\|^2 / x$ (`Papers.arxiv_2311_02671.benamouBrenierQuad`), its algebraic convexity identity (`Papers.arxiv_2311_02671.benamouBrenierQuad_convex_identity`), epigraph convexity, and lower semicontinuity.

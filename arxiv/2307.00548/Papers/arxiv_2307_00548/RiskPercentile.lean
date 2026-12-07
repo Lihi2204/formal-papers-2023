@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: João Domingos, João Xavier, "Robust Target
-   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v1),
+   Localization in 2D: A Value-at-Risk Approach", arXiv:2307.00548 (v2),
    https://arxiv.org/abs/2307.00548. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Quantile.Finite
 /-!
 # Empirical Value-at-Risk and Percentile Target Localization Objective
 
-Section 2 of Domingos and Xavier (`arXiv:2307.00548v1`): the `L`-th descending
+Section 2 of Domingos and Xavier (`arXiv:2307.00548v2`): the `L`-th descending
 percentile function `p_L(z)` on `Fin M → ℝ`, its equivalence to the empirical Value-at-Risk
 `rvValueAtRisk` at confidence level `β = 1 - L / M` on `empiricalMeasureOfFintype`, the
 range-deviation loss `rangeDeviationLoss`, and the Value-at-Risk target localization problem.
@@ -38,7 +38,7 @@ range-deviation loss `rangeDeviationLoss`, and the Value-at-Risk target localiza
 
 ## Source correspondence
 
-* `arXiv:2307.00548v1`:
+* `arXiv:2307.00548v2`:
   - Section 1, Eqs. (1)–(3):
     `percentile`, `percentile_zero`, `percentile_last`, `percentile_mem_range`,
     `percentile_eq_iff_exists_outlierSet`.

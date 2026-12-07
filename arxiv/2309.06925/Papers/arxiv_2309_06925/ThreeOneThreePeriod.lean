@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_06925.Basic
+public import PaperLib.NumberTheory.MultipleZeta.HarmonicRegularization
 
+import Papers.arxiv_2309_06925.Basic
 import PaperLib.NumberTheory.MultipleZeta.HoffmanSeries
 import PaperLib.NumberTheory.MultipleZeta.ShuffleRegularization
 import Mathlib.Tactic.Abel
@@ -21,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-# Section 6 Period Identity: $\{3\}_a, 4, \{3\}_b$ and $\{3\}_a, 1, \{3\}_b$ (`arXiv:2309.06925v1`)
+# Section 6 Period Identity: $\{3\}_a, 4, \{3\}_b$ and $\{3\}_a, 1, \{3\}_b$ (`arXiv:2309.06925v3`)
 
 This module proves the real multiple zeta value identity under standard Lean axioms needed for the
 motivic lift of $\zeta_1^{\mathfrak{m}}(3_m)$ in Section 6 (`ThreeOneThree.lean`):
@@ -37,17 +38,15 @@ for all $m \in \mathbb{N}$, via formal power-series double shuffle in `PowerSeri
 
 ## Source correspondence
 
-Corresponds to Section 6 (Subsubsection 6.2.1, `\label{equ:type(i)Contr313}`) of
-`main.tex` (`arXiv:2309.06925v1`):
-- Real period comparison for `(6.6)` (`\label{equ:type(i)Contr313}`):
-  `sum_mzv_three_four_three_eq`
+Corresponds to Section 6 (Subsubsection 6.2.1) of `main.tex` (`arXiv:2309.06925v3`):
+- Real period comparison for `(6.6)`: `sum_mzv_three_four_three_eq`
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

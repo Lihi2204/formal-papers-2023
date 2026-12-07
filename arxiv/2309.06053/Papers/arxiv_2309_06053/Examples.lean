@@ -22,7 +22,7 @@ public import Papers.arxiv_2309_06053.GraphExpansionTheorems
 # Worked Example: Section 6 (`fig:warmup`)
 
 This module formalizes the 13-vertex warm-up exercise vs. injury DAG example from Section 6 of
-`arXiv:2309.06053v2` (*Confounder selection via iterative graph expansion* by F. Richard Guo and
+`arXiv:2309.06053v3` (*Confounder selection via iterative graph expansion* by F. Richard Guo and
 Qingyuan Zhao) on `Statistics.DirectedMixedGraph` under standard Lean axioms (see
 `Papers.arxiv_2309_06053.UnobservedExample` for Appendix D, `fig:unobserved`):
 

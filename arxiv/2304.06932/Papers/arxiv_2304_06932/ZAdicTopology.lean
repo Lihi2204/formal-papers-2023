@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module constructs the `Z`-adic filtration and `Z`-adic linear topology on t
 Laurent series ring `BDFSeries Q` (`ℤ[[Q]]{Γ}`) as a module over its cone power series subring
 `ConeSeries Q` (`ℤ[[Q]]`), proves Hausdorffness and uniqueness of net and series limits, and
 establishes series convergence criteria and the monomial expansion of generating series of BDF
-families from `arXiv:2304.06932v1` under standard Lean axioms.
+families from `arXiv:2304.06932v2` under standard Lean axioms.
 
 ## Main declarations
 

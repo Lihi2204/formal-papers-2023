@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Upper Bound on Critical Thresholds for Even Progression Lengths
 
 Formalizes the even progression length case (`k = 2 * r`, `r ≥ 2`, `k ≥ 4`) from Section 3
-(Footnote 1) of Briët–Castro-Silva (`arXiv:2304.03234v2`) under standard Lean axioms:
+(Footnote 1) of Briët–Castro-Silva (`arXiv:2304.03234v3`) under standard Lean axioms:
 
 1. **Progressions and sign lift**: `evenProg` for `(2 * r)`-term progressions with coprime
    cardinality formula `card_evenProg_eq`, and lifted sign product `evenLiftSign` with symmetric
@@ -68,7 +68,7 @@ Formalizes the even progression length case (`k = 2 * r`, `r ≥ 2`, `k ≥ 4`) 
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`): Section 3, Footnote 1 and
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`): Section 3, Footnote 1 and
   Sections 3.1, 3.3–3.5 (pp. 8–13, lines 582–594, 637, 710–982).
 
 ## Formalization Notes

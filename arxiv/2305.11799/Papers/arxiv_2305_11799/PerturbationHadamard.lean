@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Papers.arxiv_2305_11799.ConstantWidthPullback
 Formalizes the `2 × 2` Hadamard shape-derivative matrix `M` (`\eqref{eq:matrix}`), the
 first-order Hadamard bilinear form `hadamardBilin` on `W^{1,2}(Q)`, its evaluation on the
 eigenbasis `{u₁, u₂}` of `μ₂(Q) = μ₃(Q) = π²`, and the linear expansion and uniform bounds for
-the pullback `L²` bilinear form `b_t`, for Section 5 of `arXiv:2305.11799v1` under standard
+the pullback `L²` bilinear form `b_t`, for Section 5 of `arXiv:2305.11799v4` under standard
 Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 5 (`\eqref{eq:matrix}`, `main.tex:966-995`) of
-`main.tex` (`arXiv:2305.11799v1`).
+`main.tex` (`arXiv:2305.11799v4`).
 
 ## Formalization Notes
 

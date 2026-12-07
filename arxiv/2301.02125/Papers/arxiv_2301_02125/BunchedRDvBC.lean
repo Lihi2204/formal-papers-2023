@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_02125.ConstraintSystems
 
 This module formalizes the Boolean-annotated reduction calculus `LBI_B`, Harland–Pym faithfulness,
 and worked evaluation examples from Section 2 of Gheorghiu and Pym,
-*"Defining Logical Systems via Algebraic Constraints on Proofs"* (`arXiv:2301.02125v1`).
+*"Defining Logical Systems via Algebraic Constraints on Proofs"* (`arXiv:2301.02125v3`).
 Harland–Pym adequacy and the Figure 2 / exchange boundary witnesses live in `BunchedRDvBCAdequacy`
 and `BunchedRDvBCWitnesses`.
 

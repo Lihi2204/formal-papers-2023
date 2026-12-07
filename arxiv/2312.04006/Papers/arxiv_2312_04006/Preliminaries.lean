@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luc Tri Tuyen, Vu Thai Luan, "A
-   representation theorem for set-valued submartingales", arXiv:2312.04006v1,
+   representation theorem for set-valued submartingales", arXiv:2312.04006v2,
    https://arxiv.org/abs/2312.04006. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import PaperLib.Probability.SetValuedMartingale.Decomposable
 import Mathlib.Analysis.PSeries
 
 /-!
-# Section 2: Notations and Preliminaries (`arXiv:2312.04006v1`)
+# Section 2: Notations and Preliminaries (`arXiv:2312.04006v2`)
 
 This module formalizes Section 2 of Luc T. Tuyen and Vu T. Luan,
-*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v1`), on canonical
+*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v2`), on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 * Set families $\mathbf{K}(\mathfrak{X})$, $\mathbf{K}_c(\mathfrak{X})$,

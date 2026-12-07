@@ -14,39 +14,39 @@ public import Papers.arxiv_2301_06207.Defs
 /-!
 # Generalized `(N, R)` Bernasconi / LABS Model and Standard IP Formulation
 
-This module formalizes Sections 3.1–3.2 (up to `\eqref{ip_bernasconi_standard}` and the
+This module formalizes Section 3 (up to the standard monomial IP (9) and the
 multilinear degree-$4$ monomial characterization) of Matthias Walter,
 *The Binary Linearization Complexity of Pseudo-Boolean Functions* (`arXiv:2301.06207v3`),
 verified under standard Lean axioms:
 
 1. **Spin encoding and pairwise correlations**: `boolToSpin`, `pairCorrFn`, and `IsSpinVector`.
-2. **Generalized `(N, R)` Bernasconi / LABS models (`\eqref{model_bernasconi}`,
-   `\eqref{minlp_bernasconi}`)**: `domainID`, index bounds `add_lt_of_mem_Ico` and
+2. **Generalized `(N, R)` Bernasconi / LABS models (spin model (7),
+   binary model (8))**: `domainID`, index bounds `add_lt_of_mem_Ico` and
    `add_lt_of_mem_domainID`, `bernasconiSpinLagSum`, `bernasconiSpinObj`, `bernasconiFnInt`,
    `bernasconiFn`, `bernasconiSpinObj_image_eq_range_bernasconiFn`, and the $R = N$ specialization
    `bernasconiFn_self_eq`.
-3. **Multilinear degree bound, degree-$4$ characterization, and standard IP
-   `\eqref{ip_bernasconi_standard}`**: `mobiusCoeff_pairCorrFn_mul_of_four_le`,
-   `mobiusCoeff_pairCorrFn_mul_subset`, `polyDegree_bernasconiFn_le_four`,
-   `mobiusCoeff_bernasconiFn_charVec_four_ne_zero_iff` ($p + s = q + r \land s - p < R$),
-   `mobiusCoeff_bernasconiFn_charVec_four_pos`, `mobiusCoeff_bernasconiFn_charVec_four_self_eq`,
-   and the standard IP (`StandardBernasconiIPFeasible`, `standardBernasconiIPObj`,
+3. **Multilinear degree bound, degree-$4$ characterization, and standard monomial IP (9)**:
+   `mobiusCoeff_pairCorrFn_mul_of_four_le`, `mobiusCoeff_pairCorrFn_mul_subset`,
+   `polyDegree_bernasconiFn_le_four`, `mobiusCoeff_bernasconiFn_charVec_four_ne_zero_iff`
+   ($p + s = q + r \land s - p < R$), `mobiusCoeff_bernasconiFn_charVec_four_pos`,
+   `mobiusCoeff_bernasconiFn_charVec_four_self_eq`, and the standard IP
+   (`StandardBernasconiIPFeasible`, `standardBernasconiIPObj`,
    `standardBernasconiIPNumVars`, `standardBernasconiIPNumConstraints`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_06207
 
 open scoped BigOperators
-open Optimization.PseudoBoolean
+open PaperLib.Optimization.PseudoBoolean
 
 /-! ### Section 3.1: Spin Encoding and Pairwise Correlations -/
 
 section SpinEncoding
 
 /-- The affine spin encoding $b \mapsto 2b - 1 \in \{-1, +1\}$ (Section 3.1). -/
-def boolToSpin (b : Bool) : ℝ := 2 * b.toReal - 1
+@[expose] def boolToSpin (b : Bool) : ℝ := 2 * b.toReal - 1
 
 /-- Definitional unfolding of `boolToSpin`. -/
 lemma boolToSpin_def (b : Bool) : boolToSpin b = 2 * b.toReal - 1 := rfl
@@ -72,8 +72,8 @@ lemma boolToSpin_mul_eq_ite (b₁ b₂ : Bool) :
   cases b₁ <;> cases b₂ <;> norm_num
 
 /-- Pairwise binary correlation term $4 x_i x_j - 2 x_i - 2 x_j + 1 = (2 x_i - 1)(2 x_j - 1)$
-appearing in `\eqref{minlp_bernasconi}`. -/
-def pairCorrFn {N : ℕ} (i j : Fin N) (x : Fin N → Bool) : ℝ :=
+appearing in the binary model (8). -/
+@[expose] def pairCorrFn {N : ℕ} (i j : Fin N) (x : Fin N → Bool) : ℝ :=
   4 * (x i).toReal * (x j).toReal - 2 * (x i).toReal - 2 * (x j).toReal + 1
 
 /-- Definitional unfolding of `pairCorrFn`. -/
@@ -89,7 +89,7 @@ lemma pairCorrFn_eq_ite {N : ℕ} (i j : Fin N) (x : Fin N → Bool) :
     pairCorrFn i j x = if x i = x j then 1 else -1 := by
   rw [pairCorrFn_eq_boolToSpin_mul, boolToSpin_mul_eq_ite]
 
-/-- Spin constraint $s \in \{-1, +1\}^N$ of `\eqref{model_bernasconi}`. -/
+/-- Spin constraint $s \in \{-1, +1\}^N$ of the spin model (7). -/
 def IsSpinVector (N : ℕ) (s : Fin N → ℝ) : Prop := ∀ i : Fin N, s i = -1 ∨ s i = 1
 
 lemma isSpinVector_boolToSpin (N : ℕ) (x : Fin N → Bool) :
@@ -116,13 +116,14 @@ def bernasconiSpinPairAt (N j d : ℕ) (s : Fin N → ℝ) : ℝ :=
   if h : j + d < N then s ⟨j, by omega⟩ * s ⟨j + d, h⟩ else 0
 
 /-- Guarded integer-valued pairwise binary correlation term at 0-based start `j` and lag `d`. -/
-def bernasconiPairIntAt (N j d : ℕ) (x : Fin N → Bool) : ℤ :=
+@[expose] def bernasconiPairIntAt (N j d : ℕ) (x : Fin N → Bool) : ℤ :=
   if h : j + d < N then (if x ⟨j, by omega⟩ == x ⟨j + d, h⟩ then (1 : ℤ) else -1) else 0
 
 /-- Windowed index-lag domain $\mathcal{ID} = \{0, \dots, N - R\} \times \{1, \dots, R - 1\}$
-matching `\eqref{model_bernasconi}`, `\eqref{minlp_bernasconi}`, and `\eqref{ip_indicators}`
-(avoiding the `d = 0` typographical slip in the informal prose of Section 3.2). -/
-def domainID (N R : ℕ) : Finset (ℕ × ℕ) := Finset.Ico 0 (N + 1 - R) ×ˢ Finset.Ico 1 R
+matching the spin model (7), binary model (8), and VIQ IP (11)
+(avoiding the `d = 0` typographical slip in the informal prose of Section 3,
+`Binary-Linearizations.tex:422`). -/
+@[expose] def domainID (N R : ℕ) : Finset (ℕ × ℕ) := Finset.Ico 0 (N + 1 - R) ×ˢ Finset.Ico 1 R
 
 /-- Definitional unfolding of `domainID`. -/
 lemma domainID_def (N R : ℕ) :
@@ -156,16 +157,16 @@ lemma bernasconiPairIntAt_of_lt {N j d : ℕ} (h : j + d < N) (x : Fin N → Boo
   simp [bernasconiPairIntAt, h]
 
 /-- Inner spin autocorrelation sum $\sum_{j=i+1}^{i+R-d} s_j s_{j+d}$ in 0-based coordinates
-(`j ∈ Ico i (i + (R - d))`) for `\eqref{model_bernasconi}`. -/
+(`j ∈ Ico i (i + (R - d))`) for the spin model (7). -/
 def bernasconiSpinLagSum (N R i d : ℕ) (s : Fin N → ℝ) : ℝ :=
   ∑ j ∈ Finset.Ico i (i + (R - d)), bernasconiSpinPairAt N j d s
 
-/-- Generalized `(N, R)` Bernasconi / LABS spin objective `\eqref{model_bernasconi}`. -/
+/-- Generalized `(N, R)` Bernasconi / LABS spin objective (7). -/
 def bernasconiSpinObj (N R : ℕ) (s : Fin N → ℝ) : ℝ :=
   ∑ i ∈ Finset.Ico 0 (N + 1 - R), ∑ d ∈ Finset.Ico 1 R, (bernasconiSpinLagSum N R i d s) ^ 2
 
 /-- Integer-valued binary lag correlation sum in 0-based coordinates. -/
-def bernasconiLagInt (N R i d : ℕ) (x : Fin N → Bool) : ℤ :=
+@[expose] def bernasconiLagInt (N R i d : ℕ) (x : Fin N → Bool) : ℤ :=
   ∑ j ∈ Finset.Ico i (i + (R - d)), bernasconiPairIntAt N j d x
 
 /-- Definitional unfolding of `bernasconiLagInt`. -/
@@ -174,11 +175,11 @@ lemma bernasconiLagInt_def (N R i d : ℕ) (x : Fin N → Bool) :
       ∑ j ∈ Finset.Ico i (i + (R - d)), bernasconiPairIntAt N j d x := rfl
 
 /-- Integer-valued generalized `(N, R)` Bernasconi / LABS binary objective. -/
-def bernasconiFnInt (N R : ℕ) (x : Fin N → Bool) : ℤ :=
+@[expose] def bernasconiFnInt (N R : ℕ) (x : Fin N → Bool) : ℤ :=
   ∑ i ∈ Finset.Ico 0 (N + 1 - R), ∑ d ∈ Finset.Ico 1 R, (bernasconiLagInt N R i d x) ^ 2
 
-/-- Real-valued binary lag correlation sum in `\eqref{minlp_bernasconi}`. -/
-def bernasconiLagSum (N R i d : ℕ) (x : Fin N → Bool) : ℝ :=
+/-- Real-valued binary lag correlation sum in the binary model (8). -/
+@[expose] def bernasconiLagSum (N R i d : ℕ) (x : Fin N → Bool) : ℝ :=
   ∑ j ∈ Finset.Ico i (i + (R - d)), bernasconiPairAt N j d x
 
 /-- Definitional unfolding of `bernasconiLagSum`. -/
@@ -187,8 +188,8 @@ lemma bernasconiLagSum_def (N R i d : ℕ) (x : Fin N → Bool) :
       ∑ j ∈ Finset.Ico i (i + (R - d)), bernasconiPairAt N j d x := rfl
 
 /-- Generalized `(N, R)` Bernasconi / LABS binary objective $f^{\text{bern}}_{N,R}$ of
-`\eqref{minlp_bernasconi}`. -/
-def bernasconiFn (N R : ℕ) (x : Fin N → Bool) : ℝ :=
+the binary model (8). -/
+@[expose] def bernasconiFn (N R : ℕ) (x : Fin N → Bool) : ℝ :=
   ∑ i ∈ Finset.Ico 0 (N + 1 - R), ∑ d ∈ Finset.Ico 1 R, (bernasconiLagSum N R i d x) ^ 2
 
 /-- Definitional unfolding of `bernasconiFn`. -/
@@ -238,8 +239,8 @@ lemma bernasconiSpinObj_boolToSpin (N R : ℕ) (x : Fin N → Bool) :
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun d _ ↦ by
     rw [bernasconiSpinLagSum_boolToSpin]
 
-/-- Exact equivalence of objective values between `\eqref{model_bernasconi}` and
-`\eqref{minlp_bernasconi}` for general `(N, R)`. -/
+/-- Exact equivalence of objective values between the spin model (7) and
+binary model (8) for general `(N, R)`. -/
 theorem bernasconiSpinObj_image_eq_range_bernasconiFn (N R : ℕ) :
     {v : ℝ | ∃ s : Fin N → ℝ, IsSpinVector N s ∧ bernasconiSpinObj N R s = v} =
       Set.range (bernasconiFn N R) := by
@@ -731,18 +732,18 @@ theorem bernasconiFn_eq_sum_bernasconiAllMonomials (N R : ℕ) (x : Fin N → Bo
   refine Finset.sum_subset (Finset.subset_univ (bernasconiAllMonomials N R)) fun α _ hnot ↦ ?_
   rw [mem_bernasconiAllMonomials_iff, not_not] at hnot; rw [hnot, zero_mul]
 
-/-- Objective function $\sum_{m=1}^t a_m z_{I_m}$ of `\eqref{ip_bernasconi_standard}`. -/
+/-- Objective function $\sum_{m=1}^t a_m z_{I_m}$ of the standard monomial IP (9). -/
 noncomputable def standardBernasconiIPObj (N R : ℕ) (z : (Fin N → Bool) → ℝ) : ℝ :=
   ∑ α ∈ bernasconiAllMonomials N R, mobiusCoeff (bernasconiFn N R) α * z α
 
-/-- Feasibility predicate for `\eqref{ip_bernasconi_standard}` for general `(N, R)`. -/
+/-- Feasibility predicate for the standard monomial IP (9) for general `(N, R)`. -/
 def StandardBernasconiIPFeasible (N R : ℕ) (x : Fin N → Bool) (z : (Fin N → Bool) → ℝ) : Prop :=
   (∀ α ∈ bernasconiAllMonomials N R, ∀ i ∈ BooleanFunction.boolSupport α, z α ≤ (x i).toReal) ∧
   (∀ α ∈ bernasconiAllMonomials N R,
     1 - z α ≤ ∑ i ∈ BooleanFunction.boolSupport α, (1 - (x i).toReal)) ∧
   (∀ α ∈ bernasconiAllMonomials N R, z α = 0 ∨ z α = 1)
 
-/-- Exactness of `\eqref{ip_bernasconi_standard}`: $(x, z)$ is feasible iff
+/-- Exactness of the standard monomial IP (9): $(x, z)$ is feasible iff
 $z_\alpha = g_{\mathrm{supp}(\alpha), \varnothing}(x)$ for every
 $\alpha \in \mathrm{bernasconiAllMonomials}\,N\,R$. -/
 theorem standardBernasconiIPFeasible_iff (N R : ℕ) (x : Fin N → Bool)
@@ -764,7 +765,7 @@ theorem standardBernasconiIPFeasible_iff (N R : ℕ) (x : Fin N → Bool)
     · rw [heq α hα]; simpa using ((satisfiesFortet_toReal_iff _ ∅ x (hm1 α)).mpr rfl).2.2.1
     · rw [heq α hα, monomialFn_eq_ite]; split_ifs <;> simp
 
-/-- For every feasible point $(x, z)$ of `\eqref{ip_bernasconi_standard}`, the IP objective
+/-- For every feasible point $(x, z)$ of the standard monomial IP (9), the IP objective
 equals $f^{\text{bern}}_{N,R}(x)$. -/
 theorem standardBernasconiIPObj_eq_bernasconiFn_of_feasible {N R : ℕ}
     {x : Fin N → Bool} {z : (Fin N → Bool) → ℝ} (h : StandardBernasconiIPFeasible N R x z) :
@@ -774,14 +775,14 @@ theorem standardBernasconiIPObj_eq_bernasconiFn_of_feasible {N R : ℕ}
   exact Finset.sum_congr rfl fun α hα ↦ by rw [heq α hα]
 
 /-- Every binary vector $x \in \{0, 1\}^N$ lifts canonically to a feasible solution of
-`\eqref{ip_bernasconi_standard}`. -/
+the standard monomial IP (9). -/
 theorem standardBernasconiIPFeasible_canonical (N R : ℕ) (x : Fin N → Bool) :
     StandardBernasconiIPFeasible N R x
       (fun α ↦ monomialFn (BooleanFunction.boolSupport α) x) :=
   (standardBernasconiIPFeasible_iff N R x _).mpr fun _ _ ↦ rfl
 
-/-- Exact equivalence of objective value sets between `\eqref{ip_bernasconi_standard}` and
-`\eqref{minlp_bernasconi}` for general `(N, R)`. -/
+/-- Exact equivalence of objective value sets between the standard monomial IP (9) and
+the binary model (8) for general `(N, R)`. -/
 theorem standardBernasconiIPObj_image_eq_range_bernasconiFn (N R : ℕ) :
     {v : ℝ | ∃ (x : Fin N → Bool) (z : (Fin N → Bool) → ℝ),
       StandardBernasconiIPFeasible N R x z ∧ standardBernasconiIPObj N R z = v} =
@@ -793,8 +794,8 @@ theorem standardBernasconiIPObj_image_eq_range_bernasconiFn (N R : ℕ) :
       hv ▸ standardBernasconiIPObj_eq_bernasconiFn_of_feasible
         (standardBernasconiIPFeasible_canonical N R x)⟩⟩
 
-/-- Exact equivalence of objective value sets between `\eqref{ip_bernasconi_standard}` and the
-spin problem `\eqref{model_bernasconi}` for general `(N, R)`. -/
+/-- Exact equivalence of objective value sets between the standard monomial IP (9) and the
+spin problem (7) for general `(N, R)`. -/
 theorem standardBernasconiIPObj_image_eq_spinObj (N R : ℕ) :
     {v : ℝ | ∃ (x : Fin N → Bool) (z : (Fin N → Bool) → ℝ),
       StandardBernasconiIPFeasible N R x z ∧ standardBernasconiIPObj N R z = v} =
@@ -802,13 +803,13 @@ theorem standardBernasconiIPObj_image_eq_spinObj (N R : ℕ) :
   (standardBernasconiIPObj_image_eq_range_bernasconiFn N R).trans
     (bernasconiSpinObj_image_eq_range_bernasconiFn N R).symm
 
-/-- Number of binary variables $N + t$ in `\eqref{ip_bernasconi_standard}`. -/
-noncomputable def standardBernasconiIPNumVars (N R : ℕ) : ℕ :=
+/-- Number of binary variables $N + t$ in the standard monomial IP (9). -/
+@[expose] noncomputable def standardBernasconiIPNumVars (N R : ℕ) : ℕ :=
   N + (bernasconiAllMonomials N R).card
 
 /-- Number of linear inequality constraints $\sum_{m=1}^t (|I_m| + 1)$ in the standard monomial
-IP `\eqref{ip_bernasconi_standard}`. -/
-noncomputable def standardBernasconiIPNumConstraints (N R : ℕ) : ℕ :=
+IP (9). -/
+@[expose] noncomputable def standardBernasconiIPNumConstraints (N R : ℕ) : ℕ :=
   ∑ α ∈ bernasconiAllMonomials N R, (monomialDeg α + 1)
 
 end MonomialsAndStandardIP

@@ -41,15 +41,15 @@ and the $40 \times 40$ two-dimensional periodic benchmark instantiation on $[0, 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2306.06586v1`):
-  * `\label{thm:IEC_energy_stability}`, `\label{alg:IEC_softplus}`:
+  * Theorem 2.2, Algorithm 1 (`main.tex:300–309, 361–390`):
     `gridIECModifiedEnergy`, `gridIECModifiedEnergy_step_le`, `Alg1GridState`,
     `alg1SoftplusStep`, `alg1SoftplusTrajectory`, `alg1SoftplusTrajectory_step_spec`,
     `alg1SoftplusTrajectory_energy_antitone`, `alg1SoftplusTrajectory_cahnHilliard_mass_conserved`.
-  * `\label{thm:IEF_energy_stability}`, `\label{alg:IEF_monomial}`:
+  * Theorem 3.1, Algorithm 2 (`main.tex:488–498, 564–594`):
     `gridIEFModifiedEnergy`, `gridIEFModifiedEnergy_step_le`, `Alg2GridState`,
     `alg2MonomialStep`, `alg2MonomialTrajectory`, `alg2MonomialTrajectory_step_spec`,
     `alg2MonomialTrajectory_energy_antitone`, `alg2MonomialTrajectory_cahnHilliard_mass_conserved`.
-  * `\eqref{eq:energy_stability_example_initial_condition}`, Section 4 (`main.tex:637, 748–751`):
+  * Section 4, eq. (4.5) (`main.tex:637, 748–751`):
     `sec4InitialPhi40`, `sec4InitialPhi40_nonconstant`, `sec4_benchmark_grid40_instantiation`.
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ and the $40 \times 40$ two-dimensional periodic benchmark instantiation on $[0, 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,6 +73,7 @@ section TrajectoriesAndStability
 /-- Discrete IEC modified energy
 $E_h(\phi, r) = \frac{\varepsilon^2}{2}\langle -\Delta_h \phi, \phi \rangle_h +
 h^2 \sum_p c(r_p)$ on `Grid2D N`. -/
+@[expose]
 def gridIECModifiedEnergy {N : ℕ} [NeZero N] (h ε : ℝ) (c : ℝ → ℝ)
     (φ r : Grid2D N → ℝ) : ℝ :=
   (ε ^ 2 / 2) * gridInner h (-(scaledPeriodicLaplacian2D N h *ᵥ φ)) φ +
@@ -87,6 +88,7 @@ theorem gridIECModifiedEnergy_def {N : ℕ} [NeZero N] (h ε : ℝ) (c : ℝ →
 /-- Discrete IEF modified energy
 $\hat{E}_h(\phi, r, g) = \frac{\varepsilon^2}{2}\langle -\Delta_h \phi, \phi \rangle_h +
 h^2 \sum_p g_p r_p$ on `Grid2D N`. -/
+@[expose]
 def gridIEFModifiedEnergy {N : ℕ} [NeZero N] (h ε : ℝ) (φ r g : Grid2D N → ℝ) : ℝ :=
   (ε ^ 2 / 2) * gridInner h (-(scaledPeriodicLaplacian2D N h *ᵥ φ)) φ +
     h ^ 2 * ∑ p : Grid2D N, g p * r p
@@ -279,6 +281,7 @@ theorem gridIEFModifiedEnergy_step_le {N : ℕ} [NeZero N] {Δt h ε : ℝ} (hΔ
   P : Grid2D N → ℝ
 
 /-- Canonical single-step linear solver update for Algorithm 1 (Softplus IEC, $L = 1/4$). -/
+@[expose]
 def alg1SoftplusStep {N : ℕ} [NeZero N] (Δt h ε α : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (F f : ℝ → ℝ) (A₁ : ℝ)
     (st : Alg1GridState N) : Alg1GridState N :=
@@ -289,6 +292,7 @@ def alg1SoftplusStep {N : ℕ} [NeZero N] (Δt h ε α : ℝ)
     P := fun p ↦ softplusWeight F f A₁ (φ_new p) }
 
 /-- Total executable trajectory `ℕ → Alg1GridState N` for Algorithm 1 (Softplus IEC). -/
+@[expose]
 def alg1SoftplusTrajectory {N : ℕ} [NeZero N] (Δt h ε α : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (F f : ℝ → ℝ) (A₁ : ℝ)
     (φ₀ : Grid2D N → ℝ) : ℕ → Alg1GridState N
@@ -393,6 +397,7 @@ theorem alg1SoftplusTrajectory_cahnHilliard_mass_conserved {N : ℕ} [NeZero N] 
   P : Grid2D N → ℝ
 
 /-- Canonical single-step linear solver update for Algorithm 2 (Odd-Monomial IEF). -/
+@[expose]
 def alg2MonomialStep {N : ℕ} [NeZero N] (k : ℕ) (Δt h ε : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (F f : ℝ → ℝ) (A₁ : ℝ)
     (st : Alg2GridState N) : Alg2GridState N :=
@@ -404,6 +409,7 @@ def alg2MonomialStep {N : ℕ} [NeZero N] (k : ℕ) (Δt h ε : ℝ)
     P := fun p ↦ iefMonomialWeight k F f A₁ (φ_new p) }
 
 /-- Total executable trajectory `ℕ → Alg2GridState N` for Algorithm 2 (Odd-Monomial IEF). -/
+@[expose]
 def alg2MonomialTrajectory {N : ℕ} [NeZero N] (k : ℕ) (Δt h ε : ℝ)
     (G : Matrix (Grid2D N) (Grid2D N) ℝ) (F f : ℝ → ℝ) (A₁ : ℝ)
     (φ₀ : Grid2D N → ℝ) : ℕ → Alg2GridState N
@@ -495,6 +501,7 @@ theorem alg2MonomialTrajectory_cahnHilliard_mass_conserved {N : ℕ} [NeZero N] 
 
 /-- Exact $40 \times 40$ periodic initial condition
 $\phi_0(i, j) = \sin(2\pi i / 40) \cos(2\pi j / 40)$. -/
+@[expose]
 def sec4InitialPhi40 : Grid2D 40 → ℝ := fun (i, j) ↦
   Real.sin (2 * Real.pi * (i.val : ℝ) / 40) * Real.cos (2 * Real.pi * (j.val : ℝ) / 40)
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Lang Tong, "Dynamic Net
-   Metering for Energy Communities", arXiv:2306.13677 (v1), https://arxiv.org/abs/2306.13677v1,
+   Metering for Energy Communities", arXiv:2306.13677 (v3), https://arxiv.org/abs/2306.13677v3,
    DOI: https://doi.org/10.1109/TEMPR.2024.3354162. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes the foundational definitions and structural lemmas from Sections I-C and
 II-A–C of Ahmed S. Alahmed and Lang Tong, *Dynamic Net Metering for Energy Communities*
-(`arXiv:2306.13677v1`), under standard Lean axioms:
+(`arXiv:2306.13677v3`), under standard Lean axioms:
 
 1. **Section I-C Notations (`intro_v2.tex`)**: real-number characterizations of Mathlib's canonical
    positive and negative part operators `x⁺` (`PosPart.posPart`) and `x⁻` (`NegPart.negPart`),

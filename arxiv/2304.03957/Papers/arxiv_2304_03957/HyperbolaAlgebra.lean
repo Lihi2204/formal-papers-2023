@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gilda Rech Bansimba, Regis Freguin
    Babindamana, Basile Guy R. Bossoto, "A Continued Fraction-Hyperbola based Attack on RSA
-   cryptosystem", arXiv:2304.03957 (v1), https://arxiv.org/abs/2304.03957v1. Original paper
+   cryptosystem", arXiv:2304.03957 (v2), https://arxiv.org/abs/2304.03957v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -72,7 +72,7 @@ reduced-fraction sum identities are proved in `Papers.arxiv_2304_03957.Hyperbola
 
 ## Source correspondence
 
-* `Attack_Hyperbola_RSA.tex`, Section 1 (lines 112–179 and 216–252) of `arXiv:2304.03957v1`:
+* `Attack_Hyperbola_RSA.tex`, Section 1 (lines 112–179 and 216–252) of `arXiv:2304.03957v2`:
   Theorem 1.1 (lines 116–147), Theorem 1.2 (lines 148–163), and Theorem 1.3 items (1)–(4)
   (lines 165–179 and 218–252).
 

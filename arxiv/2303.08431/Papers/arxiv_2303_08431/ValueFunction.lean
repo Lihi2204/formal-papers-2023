@@ -40,7 +40,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * `arxiv.tex`, Lemma 6.3 and
-  Equation `\label{eq:C_max}`, `arXiv:2303.08431v1`.
+  Equation `\label{eq:C_max}`, `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

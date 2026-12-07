@@ -40,8 +40,7 @@ vertex removal* (`arXiv:2303.16596v1`), proved under standard Lean axioms.
 
 - `ExplodedVert`, `isRedVert`, `explodedDeg`, `redCount`, `explodeStubEquiv`, `explodeConfigEquiv`,
   `configProb_explodeConfigEquiv`: vertex-explosion construction and configuration-model
-  distribution invariance (`\label{still a configuration model after vertex explosion with respect
-  to degree}`).
+  distribution invariance (Lemma A.1, `new.tex` lines 472--474).
 - `removedGraph`, `redVertSet`, `explodedDeleteRedIso`, `removedGraph_reachable_iff`,
   `redInComp`, `survivingInComp`, `card_componentVertFinset_le_two_of_empty`,
   `survivingInComp_eq_component_and_edges`, `componentEdgeCount_survivingInComp`,
@@ -50,11 +49,8 @@ vertex removal* (`arXiv:2303.16596v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`):
-  `\label{Intermediate construction}`,
-  `\label{still a configuration model after vertex explosion with respect to degree}`,
-  `\label{n_k tilde}`, `\label{n +}`, `\label{n tilde}`, `\label{equation comparison}`
-  (lines 460–478, 680–812).
+- `new.tex` (`arXiv:2303.16596v1`): Section A.3.2 (`new.tex` lines 460--478), Lemma A.1, and
+  Eqs. (C.1)--(C.3) and Eq. (C.10) (lines 680--812).
 -/
 
 public section
@@ -261,7 +257,7 @@ def explodeConfigEquiv [DecidableEq V] (d : V → ℕ) (S : Finset V) :
       explodeStubEquiv d S (C ((explodeStubEquiv d S).symm s')) := by
   unfold explodeConfigEquiv; rfl
 
-/-- **Lemma 1.19**: the vertex-exploded configuration `explodeConfigEquiv d S C` of $C \sim
+/-- **Lemma A.1**: the vertex-exploded configuration `explodeConfigEquiv d S C` of $C \sim
 \mathrm{CM}_n(\boldsymbol{d})$ has the exact distribution
 $\mathrm{CM}_{\tilde{n}}(\tilde{\boldsymbol{d}})$. -/
 theorem configProb_explodeConfigEquiv [Fintype V] [DecidableEq V] (d : V → ℕ) (S : Finset V)

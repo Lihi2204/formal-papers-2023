@@ -1,5 +1,7 @@
 # Õptimal Fault-Tolerant Reachability Labeling in Planar Graphs (`arXiv:2307.07222`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of the single-vertex fault-tolerant reachability labeling scheme for directed planar graphs by Shiri Chechik, Shay Mozes, and Oren Weimann (*"Õptimal Fault-Tolerant Reachability Labeling in Planar Graphs"*, `arXiv:2307.07222`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms.
 
 ## Overview
@@ -11,7 +13,7 @@ Every finite directed planar graph $G = (V, E)$ admits a universal single-vertex
 - **Title**: *Õptimal Fault-Tolerant Reachability Labeling in Planar Graphs*
 - **Author(s)**: Shiri Chechik, Shay Mozes, Oren Weimann
 - **Copyright**: Copyright © 2023 Shiri Chechik, Shay Mozes, Oren Weimann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.07222 (`arXiv:2307.07222`)
+- **Source**: https://arxiv.org/abs/2307.07222 (`arXiv:2307.07222v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

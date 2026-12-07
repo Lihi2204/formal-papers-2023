@@ -1,5 +1,7 @@
 # When Should the FDA Inspect Pharmaceutical Manufacturing Facilities to Better Mitigate Drug Shortages?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, closed-form value representations, optimal-stopping
 structural theorems, penalty-parameter sensitivity inequalities, inspection-outcome extensions, and
 deterministic benchmark hitting-time and optimal-inspection results of `arXiv:2310.15146v1` under

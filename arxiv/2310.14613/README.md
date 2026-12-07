@@ -1,6 +1,8 @@
-# Optimal Modulation Current for Gain-Switching Lasers (`arXiv:2310.14613v1`)
+# Optimal Modulation Current for Gain-Switching Lasers (`arXiv:2310.14613v2`)
 
-Lean 4 formalization of Alex Borisevich, *Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v1`, `eess.SY`, 2023). All definitions, lemmas, propositions, and theorems are formalized inside `namespace Papers.arxiv_2310_14613` and proved unconditionally from Mathlib under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alex Borisevich, *Optimal Modulation Current for Gain-Switching Lasers* (`arXiv:2310.14613v2`, `eess.SY`, 2023). All definitions, lemmas, propositions, and theorems are formalized inside `namespace Papers.arxiv_2310_14613` and proved unconditionally from Mathlib under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -31,14 +33,14 @@ Lean 4 formalization of Alex Borisevich, *Optimal Modulation Current for Gain-Sw
 - **Title**: *Optimal Modulation Current for Gain-Switching Lasers*
 - **Author(s)**: Alex Borisevich
 - **Copyright**: Copyright © 2023 Alex Borisevich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.14613 (`arXiv:2310.14613v1`); arXiv eess.SY (2023)
+- **Source**: https://arxiv.org/abs/2310.14613 (`arXiv:2310.14613v2`); arXiv eess.SY (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Notes
 
-- **Mathematical content covered**: All analytical models, variational derivations, asymptotic limits, slew-rate bounds, pulse-shape metric theorems, and circuit differential equations in `Notes_2023.tex` (`arXiv:2310.14613v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Mathematical content covered**: All analytical models, variational derivations, asymptotic limits, slew-rate bounds, pulse-shape metric theorems, and circuit differential equations in `Notes_2023.tex` (`arXiv:2310.14613v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Non-formalized empirical/numerical parts**: SPICE circuit simulation plots, numerical ODE integration plots, PCB photographs, and empirical oscilloscope measurements (Section 5, Table 1) are physical/experimental data rather than mathematical theorems and are not formalized.
 - **Slew-rate pulse-duration formula**: `Notes_2023.tex:292` prints the slew-rate minimum duration bound with a square root rather than a logarithm; `Papers.arxiv_2310_14613.PulseDuration` proves the exact equivalence `slewRate_iff_pulseDuration_ge_half_log`, proves that the printed square-root bound remains a valid sufficient condition (`slewRate_of_pulseDuration_ge_paper_sqrt`), and provides a counterexample (`slewRate_paper_sqrt_not_necessary`) showing it is not necessary (see `## Formalization Notes`).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Ciszewski, Jakob Söhl, Ton Leenen,
    Bart van Trigt, Geurt Jongbloed, "Testing for no effect in regression problems: a permutation
-   approach", arXiv:2305.02685 (v1), https://arxiv.org/abs/2305.02685v1. Original paper copyright
+   approach", arXiv:2305.02685 (v3), https://arxiv.org/abs/2305.02685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 Formalizes the regression hypothesis classes $\mathcal{F}_{\mathrm{LR}}$ and
 $\mathcal{F}_{\mathrm{NN}}(d_1, \dots, d_k)$ of Section 2.2 (`lines 342–345`), Section 3.1, and
 Appendix A (`lines 518–812`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed
-(`arXiv:2305.02685v1`) on canonical `NeuralNetwork.ANN` architectures:
+(`arXiv:2305.02685v3`) on canonical `NeuralNetwork.ANN` architectures:
 
 - **Linear regression classes $\mathcal{F}_{\mathrm{LR}}$**: Affine predictors
   $x \mapsto \langle \beta, x \rangle + \alpha$ (`linearRegressionClass`) and homogeneous linear
@@ -69,7 +69,7 @@ Appendix A (`lines 518–812`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongb
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.02685v1`):
+- `main.tex` (`arXiv:2305.02685v3`):
   - Section 2.2 (`lines 342–345`), Section 3.1, and Appendix A (`lines 518–812`):
     `linearRegressionClass`, `homogeneousLinearRegressionClass`,
     `exists_linearRegression_empiricalRiskMinimizer`, `feedforwardNetClass`,
@@ -95,7 +95,7 @@ section LinearRegressionClass
 
 /-- Linear regression function class $\mathcal{F}_{\mathrm{LR}}$ on $\mathbb{R}^d$ with
 intercept: $\{x \mapsto \langle \beta, x \rangle + \alpha : \beta \in \mathbb{R}^d, \alpha \in
-\mathbb{R}\}$ (Section 2.2 & Appendix A of `arXiv:2305.02685v1`). -/
+\mathbb{R}\}$ (Section 2.2 & Appendix A of `arXiv:2305.02685v3`). -/
 @[expose, nolint defsWithUnderscore]
 def linearRegressionClass (d : ℕ) : Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ (β : EuclideanSpace ℝ (Fin d)) (α : ℝ), f = fun x ↦ ⟪β, x⟫ + α}
@@ -142,7 +142,7 @@ theorem const_mem_linearRegressionClass (d : ℕ) (c : ℝ) :
   ⟨0, c, by ext x; simp⟩
 
 /-- For any empirical quadratic risk minimizer $\hat{f}$ in `linearRegressionClass d`, the
-resulting $R^2$ is nonnegative ($0 \le R^2 \le 1$, Section 2.2 of `arXiv:2305.02685v1`). -/
+resulting $R^2$ is nonnegative ($0 \le R^2 \le 1$, Section 2.2 of `arXiv:2305.02685v3`). -/
 theorem linearRegression_sampleRSquared_nonneg {d n : ℕ}
     {x : Fin n → EuclideanSpace ℝ (Fin d)} {y : Fin n → ℝ}
     {fHat : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -204,7 +204,7 @@ section FeedforwardNeuralNetworkClass
 
 /-- Scalar-output feedforward neural network class $\mathcal{F}_{\mathrm{NN}}(d_1, \dots, d_k)$ on
 coordinate space `Fin dIn → ℝ` realized by `NeuralNetwork.ANN` networks with activation `σ` and
-hidden layer widths `hiddenWidths` (Section 3.1 & Appendix A of `arXiv:2305.02685v1`). -/
+hidden layer widths `hiddenWidths` (Section 3.1 & Appendix A of `arXiv:2305.02685v3`). -/
 @[expose, nolint defsWithUnderscore]
 def feedforwardNetClass (σ : ℝ → ℝ) (dIn : ℕ) (hiddenWidths : List ℕ) :
     Set ((Fin dIn → ℝ) → ℝ) :=
@@ -517,7 +517,7 @@ section NoBiasFeedforwardNetClass
 
 /-- Function class of bias-free feedforward neural networks (`(Φ.layerAt k).bias = 0` at every
 layer `k < Φ.length`), where $R^2$ can become strictly negative (Section 2.2, `lines 342–345` of
-`arXiv:2305.02685v1`). -/
+`arXiv:2305.02685v3`). -/
 @[expose, nolint defsWithUnderscore]
 def noBiasFeedforwardNetClass (σ : ℝ → ℝ) (dIn : ℕ) (hiddenWidths : List ℕ) :
     Set ((Fin dIn → ℝ) → ℝ) :=
@@ -547,7 +547,7 @@ lemma mem_noBiasFeedforwardNetClass_iff {σ : ℝ → ℝ} {dIn : ℕ} {hiddenWi
 /-- Witness showing that for bias-free neural networks (specifically the single-unit ReLU network
 `noBiasFeedforwardNetClass relu 1 [1]`), the empirical quadratic risk minimizer can achieve
 strictly negative $R^2$ (Section 2.2, `lines 342–345`, and Figure 1 (`example.jpg`) of
-`arXiv:2305.02685v1`). -/
+`arXiv:2305.02685v3`). -/
 theorem exists_noBiasFeedforwardNet_sampleRSquared_neg :
     ∃ (x : Fin 2 → (Fin 1 → ℝ)) (y : Fin 2 → ℝ) (fHat : (Fin 1 → ℝ) → ℝ),
       IsEmpiricalRiskMinimizer (noBiasFeedforwardNetClass relu 1 [1]) quadraticLoss x y fHat ∧

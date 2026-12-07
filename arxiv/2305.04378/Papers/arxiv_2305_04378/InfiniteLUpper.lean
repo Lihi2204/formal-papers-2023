@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blanquicett, Janko Gravner, David
    Sivakoff, Luke Wilson, "Two-dimensional supercritical growth dynamics with one-dimensional
-   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v1, DOI:
+   nucleation", arXiv:2305.04378, https://arxiv.org/abs/2305.04378v2, DOI:
    https://doi.org/10.1214/25-aap2198. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,12 +43,12 @@ necessity of the horizontal range condition `s₁ ≤ ρ`:
 
 ## Source correspondence
 
-`lng2.tex` (`arXiv:2305.04378v1`):
+`lng2.tex` (`arXiv:2305.04378v2`):
 - `\label{sec-L-infinite}`, `\label{lemma-L-inf-ub}` (lines 2907–3012).
 
 ## Formalization Notes
 
-1. `lng2.tex` (`arXiv:2305.04378v1`), `\label{thm-L-infinite}`
+1. `lng2.tex` (`arXiv:2305.04378v2`), `\label{thm-L-infinite}`
    (lines 546–552) and `\label{lemma-L-inf-ub}` (lines 2909–3012): the standing range condition
    for infinite-width zero-sets only requires `r ≤ ρ` and omits an upper bound on `s₁`. When
    `2 * ρ < s₁` (for example `r = 2, s₁ = 5, s₂ = 1, ρ = 2`), `crossHorizCount ρ x A ≤ 2 * ρ < s₁`

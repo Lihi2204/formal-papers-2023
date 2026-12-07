@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ and the reduction of the integrable autonomous second-order ODE class $w = F_{zG
 autonomous first-order ODE $K r_1 \frac{\mathrm{d}r_1}{\mathrm{d}s_1} = F_{zG}(r_1) - (Kp + 1)r_1^2$
 via the inverse function theorem (`HasStrictDerivAt.localInverse`) from Section 3.2,
 Supplementary Material Section 2.2, and Supplementary Material Section 6.2 of Borgqvist, Ohlsson,
-Zhou, and Baker (`arXiv:2310.08296v1`).
+Zhou, and Baker (`arXiv:2310.08296v2`).
 
 ## Main declarations
 

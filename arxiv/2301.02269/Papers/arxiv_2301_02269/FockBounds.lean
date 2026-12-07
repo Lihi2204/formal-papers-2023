@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Burgarth, Paolo Facchi, Robin
-   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v1),
-   https://arxiv.org/abs/2301.02269v1, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
+   Hillier, Marilena Ligabò, "Taming the Rotating Wave Approximation", arXiv:2301.02269 (v2),
+   https://arxiv.org/abs/2301.02269v2, DOI: https://doi.org/10.22331/q-2024-02-21-1262. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Orthonormal
 Formalizes the interaction-picture trigonometric form of `H₁(t)`, Section 2.3 (Fock-state error
 upper/lower bounds, optimal time `t_*`, exact evaluation `fockLowerAtOpt`, simplified asymptotic
 bounds, and two-sided error sandwich), and the main-text `1 / 6` operator-norm lower bound (`lb`)
-of Burgarth–Facchi–Hillier–Ligabò (`arXiv:2301.02269v1`), under standard Lean axioms.
+of Burgarth–Facchi–Hillier–Ligabò (`arXiv:2301.02269v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ of Burgarth–Facchi–Hillier–Ligabò (`arXiv:2301.02269v1`), under standard 
 
 ## Source correspondence
 
-Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v1`):
+Formalizes `RWA_22_12_31_arXiv7.tex` (`arXiv:2301.02269v2`):
 - Main text, Eq. `lb` (`lines 308–310`) and Eq. `lowerbound2` (`lines 318–322`): short-time
   operator-norm lower bound `‖e^{-itH} - e^{-itH_RWA}‖ ≥ 1 / 6` and Fock-state error sandwich.
 - Appendix, Section 1.1 (`line 394`): trigonometric expansion of `H₁(t)`.

@@ -32,12 +32,19 @@ of $\rho_{\mathrm{CM}}$ under stochastic dominance, and the `p 0 = 0` counterexa
 van der Hofstad and Manish Pandey, *Connectivity of random graphs after centrality-based vertex
 removal* (`arXiv:2303.16596v1`).
 
-## Source correspondence & errata
+## Source correspondence
 
-- `new.tex` (`arXiv:2303.16596v1`): Def 1.17, Thm 1.20
-  (`\label{Th: stochastic ordering in congiguration model}`), Lemmas A.2–A.3 (lines 430–442,
-  501–505, 1422–1716, 1832–1849). `erratum_stochDomPMF_zero_deg_counterexample` shows Thm 1.20
-  requires `p 0 = q 0 = 0`.
+- `new.tex` (`arXiv:2303.16596v1`): Definition A.10 (lines 431–433), Theorem A.6 (lines 501–505),
+  and Appendix A (Lemmas A.1–A.2, lines 1422–1716).
+
+## Formalization notes
+
+- `erratum_stochDomPMF_zero_deg_counterexample` shows that `rhoCM_le_of_stochDomPMF` and
+  `stochastic_ordering_configuration_model` require `p 0 = q 0 = 0`.
+- `rhoCM_le_of_stochDomPMF` proves the literal inequality $\rho_{\mathrm{CM}}(\boldsymbol{p}) \le
+  \rho_{\mathrm{CM}}(\boldsymbol{q})$ (`new.tex` lines 502–504) without assuming `0 < p 1` or
+  `0 < q 1`; `stochastic_ordering_configuration_model` adds the standing Janson–Łuczak hypotheses
+  `0 < p 1` and `0 < q 1` (`new.tex` line 483) to deduce `TendstoInConfigProb` convergence.
 -/
 
 public section
@@ -923,7 +930,7 @@ private lemma pmfEpsChain_toReal {p : PMF ℕ} {steps : List (ℕ × ℕ × ℝ)
     simp only [List.map_cons, List.sum_cons, show (i = k) ↔ (k = i) from eq_comm,
       show (j = k) ↔ (k = j) from eq_comm]; ring
 
-/-! ### 4. Lemma A.3 and Theorem 1.20 (Stochastic Ordering in the Configuration Model) -/
+/-! ### 4. Lemma A.2 and Theorem A.6 (Stochastic Ordering in the Configuration Model) -/
 
 private noncomputable def greedyChain (p q : PMF ℕ) (M : ℕ) : List (ℕ × ℕ × ℝ) :=
   (List.range M).flatMap fun i ↦ (List.range M).flatMap fun j ↦
@@ -1016,8 +1023,9 @@ private lemma rhoCM_pos_of_supercritical {p : PMF ℕ}
         (mul_lt_of_lt_one_right hpk (pow_lt_one₀ hηp.1.le hηp.2 (by omega))) (summable_pmf_toReal p)
     rw [rhoCM_def]; linarith
 
-/-- **Lemma A.3** & **Theorem 1.20 (analytic part)**: stochastic dominance `StochDomPMF p q`
-with `p 0 = 0` and `q 0 = 0` implies `rhoCM p ≤ rhoCM q`. -/
+/-- **Theorem A.6** (`new.tex` lines 502–504, analytic inequality): stochastic dominance
+`StochDomPMF p q` with `p 0 = 0`, `q 0 = 0`, and finite mean for `q` implies `rhoCM p ≤ rhoCM q`
+(without requiring `0 < p 1` or `0 < q 1`). -/
 theorem rhoCM_le_of_stochDomPMF {p q : PMF ℕ} (hp0 : p 0 = 0) (hq0 : q 0 = 0)
     (hmean_q : Summable (fun j : ℕ ↦ (j : ℝ) * (q j).toReal)) (hdom : StochDomPMF p q) :
     rhoCM p ≤ rhoCM q := by
@@ -1178,9 +1186,11 @@ theorem tendsto_largestComponentVertices_rhoCM {V : ℕ → Type u} [∀ n, Fint
   · rw [rhoCM_eq_zero_of_not_supercritical hreg.summable_mean hsup]
     exact (janson_luczak_giant_component hreg hp1).2 hsup
 
-/-- **Theorem 1.20** (`\label{Th: stochastic ordering in congiguration model}`): regular
-configuration models with positive-degree limiting laws `p ≼_st q` (`p 0 = q 0 = 0`,
-`0 < p 1`, `0 < q 1`) have giant proportions converging in probability to `rhoCM p ≤ rhoCM q`. -/
+/-- **Theorem A.6** (`new.tex` lines 502–504) combined with Janson–Łuczak (`new.tex` lines 482–494):
+for regular configuration models with positive-degree limiting laws `p ≼_st q` (`p 0 = q 0 = 0`,
+and the Janson–Łuczak `p₁ > 0` hypotheses `0 < p 1`, `0 < q 1` from `new.tex` line 483), giant
+proportions converge in probability to `rhoCM p ≤ rhoCM q`. (For `rhoCM p ≤ rhoCM q` without
+`0 < p 1` or `0 < q 1`, see `rhoCM_le_of_stochDomPMF`.) -/
 theorem stochastic_ordering_configuration_model
     {V₁ : ℕ → Type u} [∀ n, Fintype (V₁ n)] [∀ n, DecidableEq (V₁ n)] {d₁ : ∀ n, V₁ n → ℕ}
     {V₂ : ℕ → Type v} [∀ n, Fintype (V₂ n)] [∀ n, DecidableEq (V₂ n)] {d₂ : ∀ n, V₂ n → ℕ}
@@ -1230,7 +1240,7 @@ private lemma threePointPMF_ge4 {w0 w1 w3 : ℝ} (h0 : 0 ≤ w0) (h1 : 0 ≤ w1)
   rw [threePointPMF_apply, threePointRaw]
   simp [show j ≠ 0 by omega, show j ≠ 1 by omega, show j ≠ 3 by omega]
 
-/-- Counterexample showing Theorem 1.20 fails if `p 0 = 0` is omitted:
+/-- Counterexample showing Theorem A.6 fails if `p 0 = 0` is omitted:
 `p = (7/10)δ_0 + (1/10)δ_1 + (2/10)δ_3 ≼_st q = (8/10)δ_1 + (2/10)δ_3`, yet `p` is supercritical
 (`halfEdgeExtinction p = 1/6`, `rhoCM p = 61/216 > 0`) while `q` is subcritical (`rhoCM q = 0`). -/
 theorem erratum_stochDomPMF_zero_deg_counterexample :

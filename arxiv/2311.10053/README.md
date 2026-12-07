@@ -1,10 +1,12 @@
 # Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization
 
-Lean 4 formalization of `arXiv:2311.10053v1` by Severin Maier, Camille Castera, and Peter Ochs.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2311.10053v2` by Severin Maier, Camille Castera, and Peter Ochs.
 
 ## Formalization Notes
 
-Two benchmark formulas in Section 5.2 of `arXiv:2311.10053v1` (`arxiv.tex`, lines 750–762 and 770–771) contain statement discrepancies when interpreted literally over all of $\mathbb{R}$:
+Two benchmark formulas in Section 5.2 of `arXiv:2311.10053v2` (`arxiv.tex`, lines 750–762 and 770–771) contain statement discrepancies when interpreted literally over all of $\mathbb{R}$:
 
 1. **Piecewise branch bound in $f_{\mathrm{contmin}}$ (Section 5.2, lines 758–762 and 771)**:
    The second case of $f_{\mathrm{contmin}}(x)$ is printed as $(x+\varepsilon)^2$ if $x < \varepsilon$, rather than $x < -\varepsilon$. For $\varepsilon > 0$ (required for the non-singleton minimizer set $[-\varepsilon, \varepsilon]$ described on line 771), the literal formula evaluates to $\varepsilon^2 > 0$ at $x = 0$, has a jump discontinuity at $x = \varepsilon$, fails global convexity on $\mathbb{R}$, and has two-point minimizer set $\{-\varepsilon, \varepsilon\}$ (excluding $0$) instead of $[-\varepsilon, \varepsilon]$.
@@ -21,14 +23,14 @@ Two benchmark formulas in Section 5.2 of `arXiv:2311.10053v1` (`arxiv.tex`, line
 - **Title**: Near-optimal Closed-loop Method via Lyapunov Damping for Convex Optimization
 - **Authors**: Severin Maier, Camille Castera, and Peter Ochs
 - **Copyright**: Copyright © 2023 Severin Maier, Camille Castera, and Peter Ochs (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2311.10053 (`arXiv:2311.10053v1`, submitted 16 November 2023)
+- **Source**: https://arxiv.org/abs/2311.10053 (`arXiv:2311.10053v2`, submitted 16 November 2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2311_10053.lean` and `Papers/arxiv_2311_10053/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2311.10053v1`, translating and formalizing its mathematical definitions, theorems, algorithms, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2311_10053.lean` and `Papers/arxiv_2311_10053/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from `arXiv:2311.10053v2`, translating and formalizing its mathematical definitions, theorems, algorithms, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every mathematical definition, lemma, proposition, theorem, algorithmic convergence guarantee, and appendix result in `arXiv:2311.10053v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero auxiliary or megatheorem axioms.
+Every mathematical definition, lemma, proposition, theorem, algorithmic convergence guarantee, and appendix result in `arXiv:2311.10053v2` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero auxiliary or megatheorem axioms.
 
 For a real Hilbert space $\mathcal{H}$ (`[NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]`) and a continuously differentiable convex lower-bounded function $f : \mathcal{H} \to \mathbb{R}$ with global infimum $f^\star = \inf_{\mathcal{H}} f$, the closed-loop **Lyapunov Damping** (`LD`) autonomous second-order system is
 
@@ -44,7 +46,7 @@ Key formalized results include:
 
 ## Module Structure & Source Correspondence
 
-| Paper Section (`arXiv:2311.10053v1`) | Lean Module | Principal Declarations |
+| Paper Section (`arXiv:2311.10053v2`) | Lean Module | Principal Declarations |
 |:--- |:--- |:--- |
 | §1 (`eq::AVD`, `eq::IDG`, `LD`), §3 (`ass::f`, `def::biglittleo`), §4.1–4.2 (`lem::derEanddamping`, `ass::minsol`), §4.4 (`eq::notfasterCalc`) | `Papers/arxiv_2311_10053/Defs.lean` | `Papers.arxiv_2311_10053.fStar`, `Papers.arxiv_2311_10053.argminSet`, `Papers.arxiv_2311_10053.IsSmoothConvexLowerBounded`, `Papers.arxiv_2311_10053.IsBoundedMinSolution`, `Papers.arxiv_2311_10053.IsIDGSolution`, `Papers.arxiv_2311_10053.IsAVDSolution`, `Papers.arxiv_2311_10053.ldEnergy`, `Papers.arxiv_2311_10053.IsLDSolution`, `Papers.arxiv_2311_10053.isLittleO_one_div_rpow_iff`, `Papers.arxiv_2311_10053.IsLDSolution.lyapunov_ldEnergy`, `Papers.arxiv_2311_10053.IsLDSolution.ldEnergy_ge_exp_mul` |
 | §3 (`thm::existence`), Appendix A (`thm::piclind`, `def::maxtime`, `thm::maxtime`, `eq::firstorder`) | `Papers/arxiv_2311_10053/Existence.lean` | `Papers.arxiv_2311_10053.IsRightLocalIVPSol`, `Papers.arxiv_2311_10053.existsUnique_localIVPSol_picardLindelof`, `Papers.arxiv_2311_10053.IsOpenIntervalODESol`, `Papers.arxiv_2311_10053.IsMaximalODESol`, `Papers.arxiv_2311_10053.exists_isMaximalODESol_extension`, `Papers.arxiv_2311_10053.ldVectorField`, `Papers.arxiv_2311_10053.IsLDSolution.eqOn_Ici`, `Papers.arxiv_2311_10053.exists_isLDSolution`, `Papers.arxiv_2311_10053.existsUnique_isLDSolution`, `Papers.arxiv_2311_10053.ldTrajectory` |

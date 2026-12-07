@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,14 +25,14 @@ import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Equilibrium Ellipse and Coexistence Curve Regularity (`arXiv:2308.01364v1`, Section 4)
+# Equilibrium Ellipse and Coexistence Curve Regularity (`arXiv:2308.01364v2`, Section 4)
 
 This module formalizes the equilibrium ellipse geometry, continuity, `C^∞` smoothness,
 explicit derivative formulas, and perfect-mixing limit `D → +∞` of the coexistence equilibrium
 curve `P₃(D)` and total metapopulation `Ω(D) = x̄₁(D) + x̄₂(D)` from Section 4 (`lem:rh`,
 `lem:equieli`, `lem:eliequi`, `rmk:lc`) of Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga, Josep
 Sardanyés, and Daniel Pérez-Palau, *Optimal dispersal and diffusion-enhanced robustness in
-two-patch metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v1`). All
+two-patch metapopulations: origin's saddle-source nature matters* (`arXiv:2308.01364v2`). All
 results are proved under standard Lean axioms.
 
 ## Main declarations

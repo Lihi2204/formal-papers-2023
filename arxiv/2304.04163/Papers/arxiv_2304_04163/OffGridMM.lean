@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Puguang An, Peng Yang, Xianbin Cao, Kun Guo,
 Yue Gao, and Tony Q. S. Quek, "Energy-Efficient URLLC Service Provision via a Near-Space
-Information Network", arXiv:2304.04163 (v1), https://arxiv.org/abs/2304.04163. Original paper
+Information Network", arXiv:2304.04163 (v6), https://arxiv.org/abs/2304.04163. Original paper
 copyright (c) 2023-2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 
 This module formalizes Theorem 1 (Section III.D, Eq. (21)) and Appendix B Eqs. (46)–(52) of
 *Energy-Efficient URLLC Service Provision via a Near-Space Information Network*
-(`arXiv:2304.04163v1`), covering:
+(`arXiv:2304.04163v6`), covering:
 
 1. **Measure-theoretic EM/MM surrogate and Kullback-Leibler minorization** (Section III.D &
    Appendix B, Eqs. (46)–(51)): the marginal likelihood

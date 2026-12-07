@@ -1,10 +1,12 @@
-# Stabilized Finite Element Methods for the Time-Spectral Convection-Diffusion Equation (`arXiv:2305.12038v1`)
+# Stabilized Finite Element Methods for the Time-Spectral Convection-Diffusion Equation (`arXiv:2305.12038v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Stabilized finite element methods for the time-spectral convection-diffusion equation*
 - **Authors / Creators**: Mahdi Esmaily, Dongjie Jia
-- **Source**: `arXiv:2305.12038v1` (`2023-05-19`), [https://arxiv.org/abs/2305.12038](https://arxiv.org/abs/2305.12038); compiled TeX `main.tex`
+- **Source**: `arXiv:2305.12038v4` (`2023-05-19`), [https://arxiv.org/abs/2305.12038](https://arxiv.org/abs/2305.12038); compiled TeX `main.tex`
 - **Copyright**: Copyright © 2023 Mahdi Esmaily, Dongjie Jia (retained under CC BY 4.0)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind under Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
@@ -15,7 +17,7 @@
 
 ## Scope and Architecture
 
-All analytical partial differential equations, exact 1D/2D/3D analytical and series solutions, piecewise linear (`P₁`) finite element spaces, stabilized weak forms, tangent-matrix and energy stability identities, algebraic and asymptotic derivations, reconstructed diffusive flux projections, and truncation and `P₁` $L^2$ interpolation convergence analyses across Sections 2–3 and Appendices A–F of `arXiv:2305.12038v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero imported `megatheorem`s, and zero open-conjecture hypotheses.
+All analytical partial differential equations, exact 1D/2D/3D analytical and series solutions, piecewise linear (`P₁`) finite element spaces, stabilized weak forms, tangent-matrix and energy stability identities, algebraic and asymptotic derivations, reconstructed diffusive flux projections, and truncation and `P₁` $L^2$ interpolation convergence analyses across Sections 2–3 and Appendices A–F of `arXiv:2305.12038v4` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero imported `megatheorem`s, and zero open-conjecture hypotheses.
 
 - **Empirical computational benchmarks**: Floating-point error curves and GMRES linear-solver iteration/wall-clock tables (Figures 1–10 and Tables 2–4, including the unstructured 3D patient-specific Fontan mesh simulation in Section 3.5) are numerical CFD benchmarks rather than mathematical theorems. Their underlying continuous boundary value problems, exact analytical reference solutions (Sections 2.2, 3.2, 3.3, and Appendix F), discrete weak formulations, temporal-SUPG harmonic equivalence (`supg-time`, `res-time` in Section 3.5), and $O(h^2)$ consistency and `P₁` $L^2$ interpolation convergence of `exactSol1D` (`consistency_exactSol1D_p1_l2_convergence`, Section 3.4 and Appendix E) are formalized in full.
 - **Namespace**: All declarations reside in `namespace Papers.arxiv_2305_12038` and are exported via [`Papers.arxiv_2305_12038`](Papers/arxiv_2305_12038/).
@@ -44,27 +46,27 @@ All analytical partial differential equations, exact 1D/2D/3D analytical and ser
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2305.12038v1`), five minor statement discrepancies and typographic slips were encountered. In each mathematical case, the printed formula is checked with a compiling standard-Lean-axioms counterexample and the sharp repaired statement and all downstream results are proved in full inside `namespace Papers.arxiv_2305_12038`:
+During formalization of `main.tex` (`arXiv:2305.12038v4`), five minor statement discrepancies and typographic slips were encountered. In each mathematical case, the printed formula is checked with a compiling standard-Lean-axioms counterexample and the sharp repaired statement and all downstream results are proved in full inside `namespace Papers.arxiv_2305_12038`:
 
-1. **Table 1 (`main.tex:435`, `arXiv:2305.12038v1`, ) — Factor of $\kappa$ in ASU effective diffusivity**:
+1. **Table 1 (`main.tex:435`, `arXiv:2305.12038v4`, ) — Factor of $\kappa$ in ASU effective diffusivity**:
    - Line 435 prints the 1D ASU effective diffusivity in baseline Galerkin form as $\hat{\kappa} = \kappa + 2i\hat{\omega}\tau_{\mathrm{diff}} + a^2\tau$, omitting the factor $\kappa$ present in Section 2.8 Eqs. `\eqref{kappah}`, `\eqref{kasu}`, and `\eqref{1D-ASU}` (`main.tex:345,350,395`), where $\kappa_{\mathrm{ASU}} = 2i\hat{\omega}\tau_{\mathrm{diff}}\kappa$ yields $\hat{\kappa} = \kappa + 2i\hat{\omega}\tau_{\mathrm{diff}}\kappa + a^2\tau$.
    - **Counterexamples**: `Papers.arxiv_2305_12038.table1_asu_kappa_printed_discrepancy` and `Papers.arxiv_2305_12038.table1_asu_weakForm_printed_discrepancy` ([`Table1Comparison.lean`](Papers/arxiv_2305_12038/Table1Comparison.lean)) at $a = 0$, $\omega = 1$, $\kappa = 2$, $h = 1$.
    - **Repaired theorem**: `Papers.arxiv_2305_12038.table1_asu_reduction` ([`Table1Comparison.lean`](Papers/arxiv_2305_12038/Table1Comparison.lean)) proves the exact reduction with $\hat{\kappa} = \kappa + 2i\hat{\omega}\tau_{\mathrm{diff}}\kappa + a^2\tau$.
 
-2. **Section 3 (`main.tex:491`, `arXiv:2305.12038v1`, ) — Domain notation $\mathbb{Z}$ vs. $\mathbb{C}$**:
+2. **Section 3 (`main.tex:491`, `arXiv:2305.12038v4`, ) — Domain notation $\mathbb{Z}$ vs. $\mathbb{C}$**:
    - Line 491 writes $q(\mathbf{x}), g(\mathbf{x}), h(\mathbf{x}) \in \mathbb{Z}$, whereas Eq. `\eqref{qgh_decom}` (`main.tex:511-515`) decomposes them into real and imaginary parts $q = q_r + iq_i$, $g = g_r + ig_i$, $h = h_r + ih_i$. The formalization models $q, g, h$ as $\mathbb{C}$-valued functions in [`MultiDim.lean`](Papers/arxiv_2305_12038/MultiDim.lean) (`complexStrongResidualMD`, `complexStrongPDE_iff_real_imag`, `galerkinRHSMD`).
 
-3. **Section 3.1, Eq. `\eqref{cv-asu}` (`main.tex:685-689`, `arXiv:2305.12038v1`) — Sign of the $\hat{\omega}_i$ mass term in $E_{\mathrm{A}}$**:
+3. **Section 3.1, Eq. `\eqref{cv-asu}` (`main.tex:685-689`, `arXiv:2305.12038v4`) — Sign of the $\hat{\omega}_i$ mass term in $E_{\mathrm{A}}$**:
    - Evaluating Eq. `\eqref{asu}` (`main.tex:606-607`, which has minus signs on both $\hat{\omega}_i$ terms from $\mathrm{Re}((w^h)^* i\hat{\omega}\phi^h)$) at $\phi^h = w^h$ yields $-\hat{\omega}_i \|w^h\|^2$ under the integral rather than the $+\hat{\omega}_i \|w^h\|^2$ printed in Eq. `\eqref{cv-asu}` (`main.tex:685-689`). For $0 < \omega\tau < \pi$, both $-\hat{\omega}_i \|w^h\|^2$ and $\kappa_{r_{\mathrm{ASU}}}\|\nabla w^h\|^2$ are nonpositive, reinforcing the paper's $\tau_{\max}$ stability analysis (`main.tex:694-714`).
    - **Counterexample**: `Papers.arxiv_2305_12038.cv_asu_sign_discrepancy_counterexample` ([`MultiDimStabilityNegWitnesses.lean`](Papers/arxiv_2305_12038/MultiDimStabilityNegWitnesses.lean)) on $\Omega = (0, 1) \subset \mathbb{R}^1$ with $w_r(x) = \sin(\pi x_0)$, $w_i = 0$, $\mathbf{a} = 0$, $\kappa = 1$, $\omega = 1$, $\tau = \pi/6$, demonstrating a signed difference of $-1/2 \neq 0$.
    - **Repaired theorem**: `Papers.arxiv_2305_12038.asuFormMD_self_eq` ([`MultiDimStability.lean`](Papers/arxiv_2305_12038/MultiDimStability.lean)) proves $B_{\mathrm{A}}(w^h, w^h) = \int_\Omega [-\hat{\omega}_i \|w^h\|^2 + (\kappa + \kappa_{r_{\mathrm{ASU}}})\|\nabla w^h\|^2 + \tau\|\mathbf{a}\cdot\nabla w^h\|^2]\,\mathrm{d}\Omega$.
 
-4. **Appendix D, Eqs. `\eqref{C5}` and `\eqref{C7}` (`main.tex:1290-1312`, `arXiv:2305.12038v1`) — Cross-term $\frac{i}{2}\alpha^2\beta$ in $\cosh\gamma$ and positive-$\alpha$ branch in $\hat{\omega}_{\mathrm{fit}}$**:
+4. **Appendix D, Eqs. `\eqref{C5}` and `\eqref{C7}` (`main.tex:1290-1312`, `arXiv:2305.12038v4`) — Cross-term $\frac{i}{2}\alpha^2\beta$ in $\cosh\gamma$ and positive-$\alpha$ branch in $\hat{\omega}_{\mathrm{fit}}$**:
    - In $\cosh(\sqrt{\alpha^2 + 6i\beta}) = \sum_{n=0}^\infty (\alpha^2 + 6i\beta)^n / (2n)!$, the $n = 2$ term contains $\frac{i}{2}\alpha^2\beta$, omitted from Eq. `\eqref{C5}` (`main.tex:1297`). As an unconditional bound on $|\alpha|, |\beta| \le 1$, $\frac{i}{2}\alpha^2\beta$ is not $O(\alpha^4 + \beta^4)$ along $\alpha = \beta \to 0^+$ (though it is absorbed under the quantitative regime $\alpha^2 \le |\beta|^3$ and cancels cleanly in Eq. `\eqref{C6}`). In Eq. `\eqref{C7}` (`main.tex:1310`), $\alpha\sqrt{1 + 9\alpha^{-2}} = \mathrm{sgn}(\alpha)\sqrt{\alpha^2 + 9}$ matches Eq. `\eqref{C6}` along the positive Péclet branch $\alpha \to 0^+$ (`𝓝[>] 0`).
    - **Counterexample**: `Papers.arxiv_2305_12038.cosh_asympGamma_c5_cross_term_counterexample` ([`Asymptotics1DDiffusive.lean`](Papers/arxiv_2305_12038/Asymptotics1DDiffusive.lean)).
    - **Repaired theorems**: `Papers.arxiv_2305_12038.cosh_asympGamma_joint_bound`, `cosh_asympGamma_joint_bound_sub_cross`, `cosh_asympGamma_joint_bound_of_sq_le_cube` ([`Asymptotics1DDiffusive.lean`](Papers/arxiv_2305_12038/Asymptotics1DDiffusive.lean)), and `asympOmegaHatFitC7_asymptotic_nhdsWithin_zero` ([`Asymptotics1D.lean`](Papers/arxiv_2305_12038/Asymptotics1D.lean)).
 
-5. **Appendices A & E, Eqs. `\eqref{A9}`, `\eqref{E1}`, and `\eqref{E3}` (`main.tex:1121,1354,1365`, `arXiv:2305.12038v1`) — Off-diagonal $-\kappa/h$ notation and coefficient of $i\omega\phi_{,xx}$ in the fourth-order modified equation**:
+5. **Appendices A & E, Eqs. `\eqref{A9}`, `\eqref{E1}`, and `\eqref{E3}` (`main.tex:1121,1354,1365`, `arXiv:2305.12038v4`) — Off-diagonal $-\kappa/h$ notation and coefficient of $i\omega\phi_{,xx}$ in the fourth-order modified equation**:
    - Eqs. `\eqref{A9}` (`main.tex:1121`) and `\eqref{E1}` (`main.tex:1354`) print $-k/h$ for $-\kappa/h$. Expanding Eq. `\eqref{E1}` via Eq. `\eqref{E2}` gives $\frac{i\omega h^2}{6}\phi_{,xx} = \frac{h^2}{12}(2i\omega\phi_{,xx})$, so the fourth-order modified equation carries coefficient $2$ (not $1$, as printed in Eq. `\eqref{E3}`, `main.tex:1365`) on $i\omega\phi$ inside $\frac{h^2}{12}(\cdots)_{,xx}$. The paper's $O(h^2)$ consistency conclusion (`main.tex:1368-1383`) is unaffected.
    - **Counterexamples**: `Papers.arxiv_2305_12038.e3_printed_discrepancy_quadratic` and `Papers.arxiv_2305_12038.e3_printed_discrepancy_exactSol1D` ([`Consistency1DTruncation.lean`](Papers/arxiv_2305_12038/Consistency1DTruncation.lean)).
    - **Repaired theorems**: `Papers.arxiv_2305_12038.galerkinWeakForm1D_eq_zero_iff_stencil` ([`Galerkin1D.lean`](Papers/arxiv_2305_12038/Galerkin1D.lean)), `Papers.arxiv_2305_12038.consistency_galerkinStencilOp_fourth_order` ([`Consistency1DTruncation.lean`](Papers/arxiv_2305_12038/Consistency1DTruncation.lean)), and `consistency_galerkin_second_order` through `consistency_asu_lim_second_order` ([`Consistency1D.lean`](Papers/arxiv_2305_12038/Consistency1D.lean)).

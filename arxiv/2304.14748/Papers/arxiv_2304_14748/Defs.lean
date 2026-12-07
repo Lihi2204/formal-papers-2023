@@ -42,8 +42,7 @@ systems, and the Nikolskii / Christoffel constant $N_{\varrho_d}(m)$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 2, Subsection 2.1,
-`\label{2.1}`–`\label{2.6}`):
+From `main.tex` (`arXiv:2304.14748v1`, Section 2, Subsection 2.1, Eqs. (2.1)–(2.6)):
 * `kernelSupNorm`, `rkhs_norm_apply_le_kernelSupNorm`, `rkhs_integral_diag_le`, `InfoClass`,
   `IsAdmFunctional`, `worstCaseErr`, `eMinWorstCaseErr`, `minWorstCaseErr`, `samplingNumber`,
   `initialErr`, `approxNumber`, `minWorstCaseErr_all_eq_approxNumber`, `SingularSystem`,

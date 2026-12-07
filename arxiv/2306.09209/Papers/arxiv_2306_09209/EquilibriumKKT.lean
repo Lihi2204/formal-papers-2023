@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basharat Rashid, Majed Haddad, Shahid
    Mehraj Shah, "Bayesian Game Formulation of Power Allocation in Multiple Access Wiretap
-   Channel with Incomplete CSI", arXiv:2306.09209 (v1), https://arxiv.org/abs/2306.09209.
+   Channel with Incomplete CSI", arXiv:2306.09209 (v2), https://arxiv.org/abs/2306.09209.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the single-player best-response convex optimization problem
 (`\label{eq:23}`), its Karush–Kuhn–Tucker optimality characterization
 (`\label{eq:24}`–`\label{eq:26}`), and the Section IV KKT/subscript statement discrepancies of
-Rashid, Haddad, and Shah (`arXiv:2306.09209v1`), under standard Lean axioms:
+Rashid, Haddad, and Shah (`arXiv:2306.09209v2`), under standard Lean axioms:
 
 1. **Corrected KKT conditions and `TauCeti` Slater bridge (`\label{eq:23}`–`\label{eq:26}`)**:
    `lpNonnegSet`, `IsBestResponseKKT`, `productBudgetConstraint`,
@@ -67,7 +67,7 @@ Rashid, Haddad, and Shah (`arXiv:2306.09209v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2306.09209v1`):
+Anchored to `main.tex` (`arXiv:2306.09209v2`):
 - `\label{eq:23}` (lines 244–250) and `\label{eq:24}`–`\label{eq:26}` (lines 252–275).
 
 ## Formalization notes

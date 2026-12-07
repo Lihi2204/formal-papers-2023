@@ -1,8 +1,10 @@
 # Digital signature schemes using non-square matrices or scrap automorphisms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the algebraic constructions, correctness proofs, key-generation algorithms,
 forgery analysis, and parameter bounds from Jiale Chen, Dima Grigoriev, and Vladimir Shpilrain,
-*Digital signature schemes using non-square matrices or scrap automorphisms* (`arXiv:2306.08927v1`).
+*Digital signature schemes using non-square matrices or scrap automorphisms* (`arXiv:2306.08927v2`).
 
 ## Formalization Notes
 
@@ -26,7 +28,7 @@ forgery analysis, and parameter bounds from Jiale Chen, Dima Grigoriev, and Vlad
 - **Title**: *Digital signature schemes using non-square matrices or scrap automorphisms*
 - **Author(s)**: Jiale Chen, Dima Grigoriev, Vladimir Shpilrain
 - **Copyright**: Copyright © 2023 Jiale Chen, Dima Grigoriev, Vladimir Shpilrain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.08927 (`arXiv:2306.08927v1`); arXiv cs.CR (2023)
+- **Source**: https://arxiv.org/abs/2306.08927 (`arXiv:2306.08927v2`); arXiv cs.CR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,4 +56,4 @@ All declarations live inside `namespace Papers.arxiv_2306_08927` and are proved 
 
 ## Scope Notes
 
-All algebraic and combinatorial constructions, correctness theorems, key-generation and inversion identities, linearity forgery guarantees, and parameter inequalities from `arXiv:2306.08927v1` are formalized under standard Lean axioms. Informal security heuristics, computational complexity conjectures (such as post-quantum hardness and Gr\"obner-basis or Quillen–Suslin algorithmic complexity remarks in Sections 1, 5, 8, and 9), and experimental timing/memory measurements (Section 6) are prose commentary rather than proved mathematical theorems and are not asserted as axioms.
+All algebraic and combinatorial constructions, correctness theorems, key-generation and inversion identities, linearity forgery guarantees, and parameter inequalities from `arXiv:2306.08927v2` are formalized under standard Lean axioms. Informal security heuristics, computational complexity conjectures (such as post-quantum hardness and Gr\"obner-basis or Quillen–Suslin algorithmic complexity remarks in Sections 1, 5, 8, and 9), and experimental timing/memory measurements (Section 6) are prose commentary rather than proved mathematical theorems and are not asserted as axioms.

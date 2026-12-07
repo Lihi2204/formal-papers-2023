@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 
 This module provides finite-support probability measures on `[0, 1]`, their integrals, continuity
 of convex combinations under the weak topology, and barycentric `M_φ`-preserving finite
-approximations converging weakly to any `μ ∈ M_φ` (`arXiv:2305.19338v1`, Section 3).
+approximations converging weakly to any `μ ∈ M_φ` (`arXiv:2305.19338v2`, Section 3).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ approximations converging weakly to any `μ ∈ M_φ` (`arXiv:2305.19338v1`, Sec
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2305.19338v1`, lines 438–548): finite-support approximation infrastructure
+* Section 3 (`arXiv:2305.19338v2`, lines 438–548): finite-support approximation infrastructure
   for Proposition `\ref{concavity}`.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,11 +16,11 @@ public import Papers.arxiv_2306_06159.FiveDimCerts
 import Mathlib.Data.Int.Interval
 
 /-!
-# Five-Dimensional Coordinate Slices and Master Certificates for `arXiv:2306.06159v1`
+# Five-Dimensional Coordinate Slices and Master Certificates for `arXiv:2306.06159v2`
 
 Computable reflexivity/polarity master certificates, coordinatewise box-bound checkers,
 five-dimensional lattice box slicing, facet relative-interior predicates, and slice-counting
-theorems for Appendix D of Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v1`)
+theorems for Appendix D of Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v2`)
 under standard Lean axioms.
 
 ## Main declarations

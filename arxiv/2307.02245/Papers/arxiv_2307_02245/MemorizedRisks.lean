@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lukas Muttenthaler, Robert A. Vandermeulen,
    Qiuyi Zhang, Thomas Unterthiner, Klaus-Robert Müller, "Set Learning for Accurate and
-   Calibrated Models", arXiv:2307.02245 (v1), https://arxiv.org/abs/2307.02245v1. Original paper
+   Calibrated Models", arXiv:2307.02245 (v4), https://arxiv.org/abs/2307.02245v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 Formalizes the memorized logit-matrix OKO risks from Appendix C and
 their exact derivation in Muttenthaler et al., *Set Learning
-for Accurate and Calibrated Models* (`arXiv:2307.02245v1`):
+for Accurate and Calibrated Models* (`arXiv:2307.02245v4`):
 
 1. Odd-label set family `oddLabelSets` (`𝒴_i`) and aggregated set logits `okoMatrixSetLogits`.
 2. Memorized soft and hard OKO matrix risks `okoMatrixSoftRisk` (`ℛ_soft(F)`, Equation `(6)`) and

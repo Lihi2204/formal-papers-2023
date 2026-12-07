@@ -19,7 +19,7 @@ Formalizes the exact level-cardinality formulas, exact burning numbers, and Burn
 Conjecture corollaries for perfect binary trees and complete binary trees from Sections 3 and 4
 (`main.tex:248-311`) of Sandip Das, Sk Samim
 Islam, Ritam M Mitra, and Sanchita Paul, *Burning a binary tree and its generalization*
-(`arXiv:2308.02825v1`), under standard Lean axioms.
+(`arXiv:2308.02825v2`), under standard Lean axioms.
 
 ## Main declarations
 

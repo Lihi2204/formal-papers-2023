@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Dolce, "A note on some Diophantine
-   inequalities over adelic curves", arXiv:2308.02998, https://arxiv.org/abs/2308.02998.
+   inequalities over adelic curves", arXiv:2308.02998v1, https://arxiv.org/abs/2308.02998.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,44 +56,45 @@ adelic curves* (`Dioph_Inequalities.tex`).
 ## Source correspondence
 
 * `Dioph_Inequalities.tex`:
-  * `\label{eq:main_system}`: `Papers.arxiv_2308_02998.IsApproxSol`,
+  * Eq. (1): `Papers.arxiv_2308_02998.IsApproxSol`,
     `Papers.arxiv_2308_02998.approxSolSet`, `Papers.arxiv_2308_02998.bigApproxSolSet`,
     `Papers.arxiv_2308_02998.mainThreshold`, `Papers.arxiv_2308_02998.sharpGap1Threshold`,
     `Papers.arxiv_2308_02998.mainThreshold_nonpos_of_le_one`,
     `Papers.arxiv_2308_02998.bigApproxSolSet_mainThreshold_eq_approxSolSet_of_le_one`,
     `Papers.arxiv_2308_02998.integrableOn_of_isApproxSol`,
     `Papers.arxiv_2308_02998.exists_mem_bigApproxSolSet_rat`.
-  * `\label{eq:main_and_roth}`:
+  * Eq. (2):
     `Papers.arxiv_2308_02998.integrable_log_absVal_sub_choice`,
     `Papers.arxiv_2308_02998.integrableOn_log_absVal_sub_choice`,
     `Papers.arxiv_2308_02998.integral_div_le_neg_integral_of_isApproxSol`,
     `Papers.arxiv_2308_02998.integral_div_le_neg_integral_of_isApproxSol'`.
-  * `\label{sec:prel}`, `\label{AdCu}`, `\label{eq:pr_for}`: `AdelicCurve`,
+  * Section 2, Definitions 2.1–2.2, Eq. (3), Definition 2.6: `AdelicCurve`,
     `AdelicCurve.archSet`, `AdelicCurve.nonarchSet`, `AdelicCurve.archExponent`,
     `AdelicCurve.IsProper`, `AdelicCurve.logHeight`, `AdelicCurve.mulHeight`,
     `AdelicCurve.IsNormalized`.
-  * `\label{counting}`: `Papers.arxiv_2308_02998.example_numberField_adelicCurve`,
+  * Example 2.3 and Example 2.5 (`d = 1`):
+    `Papers.arxiv_2308_02998.example_numberField_adelicCurve`,
     `Papers.arxiv_2308_02998.example_numberField_adelicCurve_rat`,
     `Papers.arxiv_2308_02998.example_ratFunc_adelicCurve`.
-  * `\label{prop:liou}`: `Papers.arxiv_2308_02998.integral_liouville_inequality`.
-  * `\label{defn:north}`: `AdelicCurve.HasNorthcott`,
+  * Proposition 2.7: `Papers.arxiv_2308_02998.integral_liouville_inequality`.
+  * Definition 2.8: `AdelicCurve.HasNorthcott`,
     `Papers.arxiv_2308_02998.example_numberField_adelicCurve`,
     `Papers.arxiv_2308_02998.example_ratFunc_adelicCurve`.
 
 ## Formalization notes
 
-* In Section 2, the displayed definition of the logarithmic height writes
+* In Section 2 (Definition 2.6), the displayed definition of the logarithmic height writes
   `\int_S \log^+ |\beta|_\omega \, d\mu(\omega)` in place of
   `\int_\Omega \log^+ |\beta|_\omega \, d\mu(\omega)` (integration over the full parameter space
   `\Omega`, as used throughout the paper and formalized in `AdelicCurve.logHeight`).
-* In `\label{prop:liou}`, `\alpha \ne \beta` is required so that `\alpha - \beta \ne 0` and
+* In Proposition 2.7, `\alpha \ne \beta` is required so that `\alpha - \beta \ne 0` and
   `\omega \mapsto \log |\alpha - \beta|_\omega` is integrable (matching `[dz, Proposition 1.13]`).
-* In `\label{defn:north}`, `\{\alpha \in \mathbb{K} : h(a)\} \le C` has a typographical brace and
+* In Definition 2.8, `\{\alpha \in \mathbb{K} : h(a)\} \le C` has a typographical brace and
   variable placement for `\{\alpha \in \mathbb{K} : h(\alpha) \le C\}` (formalized in
   `AdelicCurve.HasNorthcott`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal
@@ -110,7 +111,7 @@ variable {K Ω : Type*} [Field K] [MeasurableSpace Ω]
 on an adelic curve `X` relative to centers `α : Fin n → K`, scale `A : ℝ`, place subset
 `S : Set Ω`, and exponent function `θ : Ω → ℝ` if `β ≠ 0` and
 `X.absVal ω (β - α i) ≤ (A * X.mulHeight β) ^ (-θ ω)` for all `i : Fin n` and `ω ∈ S`. -/
-def IsApproxSol (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
+@[expose] def IsApproxSol (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
     (θ : Ω → ℝ) (β : K) : Prop :=
   β ≠ 0 ∧ ∀ (i : Fin n), ∀ ω ∈ S, X.absVal ω (β - α i) ≤ (A * X.mulHeight β) ^ (-θ ω)
 
@@ -164,7 +165,7 @@ theorem IsApproxSol.log_absVal_sub_le {X : AdelicCurve K Ω} {n : ℕ} {α : Fin
       rw [Real.log_mul hA.ne' hH_pos.ne', X.log_mulHeight]
 
 /-- The set of all solutions `β : K` to the Diophantine inequality system `(1)`. -/
-def approxSolSet (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
+@[expose] def approxSolSet (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
     (θ : Ω → ℝ) : Set K :=
   {β : K | IsApproxSol X α A S θ β}
 
@@ -182,7 +183,7 @@ theorem mem_approxSolSet_iff (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K)
   Iff.rfl
 
 /-- The set of solutions `β : K` to system `(1)` whose logarithmic height is at least `L`. -/
-def bigApproxSolSet (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
+@[expose] def bigApproxSolSet (X : AdelicCurve K Ω) {n : ℕ} (α : Fin n → K) (A : ℝ) (S : Set Ω)
     (θ : Ω → ℝ) (L : ℝ) : Set K :=
   {β : K | IsApproxSol X α A S θ β ∧ L ≤ X.logHeight β}
 
@@ -221,7 +222,7 @@ theorem bigApproxSolSet_eq_approxSolSet_of_nonpos (X : AdelicCurve K Ω) {n : �
 
 /-- The logarithmic height lower-bound threshold displayed in the paper's main theorem:
 `max (Real.log A) (2 * Real.log A + (4 * Real.log A - 2 * X.logHeight 2 - Real.log 4) / ε)`. -/
-noncomputable def mainThreshold (X : AdelicCurve K Ω) (A ε : ℝ) : ℝ :=
+@[expose] noncomputable def mainThreshold (X : AdelicCurve K Ω) (A ε : ℝ) : ℝ :=
   max (Real.log A) (2 * Real.log A + (4 * Real.log A - 2 * X.logHeight (2 : K) - Real.log 4) / ε)
 
 /-- Defining equation of `Papers.arxiv_2308_02998.mainThreshold`. -/
@@ -233,7 +234,7 @@ theorem mainThreshold_def (X : AdelicCurve K Ω) (A ε : ℝ) :
 
 /-- The sharp logarithmic height threshold for the first gap principle:
 `-2 * Real.log A + (2 * X.logHeight 2 + Real.log 4 - 4 * Real.log A) / ε`. -/
-noncomputable def sharpGap1Threshold (X : AdelicCurve K Ω) (A ε : ℝ) : ℝ :=
+@[expose] noncomputable def sharpGap1Threshold (X : AdelicCurve K Ω) (A ε : ℝ) : ℝ :=
   -2 * Real.log A + (2 * X.logHeight (2 : K) + Real.log 4 - 4 * Real.log A) / ε
 
 /-- Defining equation of `Papers.arxiv_2308_02998.sharpGap1Threshold`. -/

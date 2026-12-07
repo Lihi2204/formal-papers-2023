@@ -456,7 +456,8 @@ theorem exists_kurtosisCone_witness_error (t : ℝ) (ht : 1 < t) (ε : ℝ) (hε
   have hδt : δ ≤ (1 - t⁻¹ ^ 2) / 2 := min_le_right _ _
   have hx : ∀ k : Fin (A.info.cost 0), ∃ x : Set.Icc (0 : ℝ) 1,
       A.info.nextMeas (evalStream A.info.nextMeas 0 k.1) = fun f ↦ f x := fun k ↦
-    (mem_standardInfoIcc_iff _).mp (A.info.mem_pool _)
+    (mem_standardInfoIcc_iff _).mp
+      (A.info.mem_pool _ (A.info.stop_evalStream_lt_cost (zero_mem_kurtosisCone t) k.2))
   choose nodes hnodes using hx
   let X : Finset ℝ := Finset.univ.image fun k : Fin (A.info.cost 0) ↦ (nodes k).1
   obtain ⟨f, _, hfX, hSf, hf4, hf2⟩ :=
@@ -514,10 +515,10 @@ theorem boundedKurtosis_inflationCone_not_weaklySolvable (t : ℝ) (ht : 1 < t) 
     intro g n; induction n with | zero => rfl | succ n ih => simp [evalStream_succ, ih]
   let N : VarInfoMapping ℝ C(Set.Icc (0 : ℝ) 1, ℝ) standardInfoIcc (kurtosisCone t) := {
     nextMeas := fun y f ↦ A.info.nextMeas y ⟨f⟩
-    mem_pool := fun y ↦ by
-      rcases (mem_standardInfoL4_iff _).mp (A.info.mem_pool y) with ⟨x, hx⟩
-      exact ⟨x, funext fun f ↦ congrFun hx ⟨f⟩⟩
     stop := A.info.stop
+    mem_pool := fun y hy ↦ by
+      rcases (mem_standardInfoL4_iff _).mp (A.info.mem_pool y hy) with ⟨x, hx⟩
+      exact ⟨x, funext fun f ↦ congrFun hx ⟨f⟩⟩
     terminates := fun f hf ↦ by
       obtain ⟨n, hn⟩ := A.info.terminates ⟨f⟩ ((mem_kurtosisCone_iff_mem_inflationCone t ⟨f⟩).mp hf)
       exact ⟨n, by rw [hstream f n]; exact hn⟩ }

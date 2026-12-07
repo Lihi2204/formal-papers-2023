@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing
    Qu, Dustin Mixon, Chong You, Zhihui Zhu, "Generalized Neural Collapse for a Large Number of
-   Classes", arXiv:2310.05351 (v1), https://arxiv.org/abs/2310.05351v1. Original paper copyright
+   Classes", arXiv:2310.05351 (v3), https://arxiv.org/abs/2310.05351v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,10 +26,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.UniformSpace.Compact
 
 /-!
-# Planar (`d = 2`) Softmax Codes, Tammes Codes, and Rattler Absence (`arXiv:2310.05351v1`)
+# Planar (`d = 2`) Softmax Codes, Tammes Codes, and Rattler Absence (`arXiv:2310.05351v3`)
 
 Characterization of optimal configurations on the unit circle `S¹ ⊆ ℝ²` (`d = 2`, `2 ≤ K`,
-`arXiv:2310.05351v1`, Theorems 3.3, 3.6, and 3.8):
+`arXiv:2310.05351v3`, Theorems 3.3, 3.6, and 3.8):
 
 1. **Regular `K`-gon configuration (`regularPolygonOB`)**: explicit one-vs-rest distance
    `2 * sin(π / K)^2` and one-vs-one distance `2 * sin(π / K)` at every vertex.

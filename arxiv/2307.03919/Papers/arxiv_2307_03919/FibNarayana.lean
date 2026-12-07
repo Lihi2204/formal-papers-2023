@@ -16,11 +16,11 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Papers.arxiv_2307_03919.KPellTheory
 public import Papers.arxiv_2307_03919.LogBounds
 public import Papers.arxiv_2307_03919.Narayana
-public import Papers.arxiv_2307_03919.ReductionLemmas
 
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
+import Papers.arxiv_2307_03919.ReductionLemmas
 
 /-!
 # Odd-Index Fibonacci vs. Narayana Terms and the Number Field $\mathbb{Q}(\varphi, \alpha)$
@@ -54,13 +54,13 @@ namespace Papers.arxiv_2307_03919
 open Finset NumberField Polynomial Real
 open scoped IntermediateField
 
-@[expose] public section
+public section
 
 /-! ### 1. The Number Field $\mathbb{Q}(\varphi, \alpha)$, Degree, Heights, and Galois Embedding -/
 
 /-- The degree-$6$ real number field $\mathbb{Q}(\varphi, \alpha) \subseteq \mathbb{R}$ generated
 over $\mathbb{Q}$ by `Real.goldenRatio` ($\varphi$) and `Real.supergoldenRatio` ($\alpha$). -/
-noncomputable def phiAlphaField : IntermediateField ℚ ℝ :=
+@[expose] noncomputable def phiAlphaField : IntermediateField ℚ ℝ :=
   IntermediateField.adjoin ℚ ({Real.goldenRatio, Real.supergoldenRatio} : Set ℝ)
 
 /-- Definitional unfolding of `phiAlphaField`. -/

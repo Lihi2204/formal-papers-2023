@@ -22,7 +22,7 @@ uncorrected backward integral limit in `tildeS2Source` (`PaperStabGMP.tex:1359`,
 `tildeS2_source_terminal_disproof`), the $k = 5 \to k = 3$ operator bound
 `tildeS_weightedFourierNorm_le` (`PaperStabGMP.tex:1383-1385`), pointwise $k = 5$ convolution
 upgrades, and radius-parameterized well-posedness helpers for Theorem 1.3 under standard Lean
-axioms (`arXiv:2310.06449v1`).
+axioms (`arXiv:2310.06449v2`).
 -/
 
 public section
@@ -587,7 +587,7 @@ theorem nl_slice_congr_van (ρm ρbar cPsiSq : ℝ) {ψ₁ ψ₂ : Plane → ℝ
 
 /-! ### Radius-parameterized viscous and inviscid well-posedness helpers -/
 
-/-- Radius-parameterized viscous well-posedness and `\eqref{viscoNL2}`/`\eqref{viscoNLinf}` decay
+/-- Radius-parameterized viscous well-posedness and Eqs. (1.30)–(1.31) decay
 from a viscous contraction fixed point in `R_visc ≤ R_fp_v`. -/
 theorem viscous_gen_wellposed_at_radius {ρm ρbar cPsiSq K_sp_v R_fp_v R_visc K σ T : ℝ}
     (hρ₀ : 0 < ρbar) (hρ : ρbar < ρm / 2) (hKsp_v : 0 < K_sp_v) (hR_visc : 0 < R_visc)
@@ -910,7 +910,7 @@ theorem viscous_gen_wellposed_at_radius {ρm ρbar cPsiSq K_sp_v R_fp_v R_visc K
       · rw [(hzero' x t ht).2]; exact (ite_eq_right_iff.mpr fun h ↦ absurd h ht).symm
     exact Prod.ext heq_f.1 heq_f.2
 
-/-- Radius-parameterized inviscid well-posedness and `\eqref{NL2}`/`\eqref{NLinf}` decay from an
+/-- Radius-parameterized inviscid well-posedness and Eqs. (1.28)–(1.29) decay from an
 inviscid contraction fixed point in `R_inv ≤ R_inv_u`. -/
 theorem inviscid_gen_wellposed_at_radius {ρm ρbar cPsiSq K_sp_i R_inv_u R_inv K T : ℝ}
     (hρ₀ : 0 < ρbar) (hρ : ρbar < ρm / 2) (hKsp_i : 0 < K_sp_i) (hR_inv : 0 < R_inv)

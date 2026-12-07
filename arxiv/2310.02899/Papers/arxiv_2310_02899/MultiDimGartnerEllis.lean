@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kalle Koskinen, "Infinite volume Gibbs
-   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v1),
-   https://arxiv.org/abs/2310.02899v1. Original paper copyright (c) 2023 the author(s), licensed
+   states of the generalized mean-field orthoplicial model", arXiv:2310.02899 (v2),
+   https://arxiv.org/abs/2310.02899v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.Data.EReal.Operations
 
 Formalization of the finite-dimensional Gärtner–Ellis large deviation principle for essentially
 smooth cumulant generating functions, following Section 3.3 (`sec:Large deviations and weak
-convergence`, `main.tex:911-975`) of `arXiv:2310.02899v1`.
+convergence`, `main.tex:911-975`) of `arXiv:2310.02899v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -46,7 +46,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2310.02899v1`):
+Read against `main.tex` (`arXiv:2310.02899v2`):
 
 - `sec:Large deviations and weak convergence` (`main.tex:915-974`): canonical LDP structures
   (`TauCeti.Probability.IsGoodRateFunction`, `TauCeti.Probability.HasLDP`), Legendre transform

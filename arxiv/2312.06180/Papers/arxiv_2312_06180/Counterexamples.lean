@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2312_06180.Preliminaries
 
+import Papers.arxiv_2312_06180.MatrixMeasure
+
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -27,15 +29,16 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Real-Carrier Counterexamples for Statement and Formula Discrepancies
 
 Provides self-contained counterexamples and algebraic identities on canonical `TimeVaryingDAE`,
-`auxiliaryODEMatrix`, `weightedAuxiliaryJacobian`, and `Matrix.lpLogNorm` carriers for the four
-statement and formula discrepancies in `arXiv:2312.06180v1`, proved under standard Lean axioms:
+`auxiliaryODEMatrix`, `weightedAuxiliaryJacobian`, `TimeVaryingObserver`, and `Matrix.lpLogNorm`
+carriers for the five statement and formula discrepancies in `arXiv:2312.06180v1`, proved under
+standard Lean axioms:
 
 1. **Converse of contraction vs. variational UGES**: smooth index-1 DAE
    `prop1CounterexampleDAE` with unique global solutions and variational UGES
    (`exists_isSolution_prop1CounterexampleDAE`, `isVariationalUGES_prop1CounterexampleDAE`), yet
    not globally contracting (`not_isContracting_prop1CounterexampleDAE`).
 2. **Chain-rule formula for $\frac{\mathrm{d}}{\mathrm{d}t}(\partial g / \partial z)$**: smooth
-index-1 DAE `auxDerivSignCounterexampleDAE` ($\dot{w} = 0$,
+   index-1 DAE `auxDerivSignCounterexampleDAE` ($\dot{w} = 0$,
    $0 = e^z - e^{-t}$) separating true derivative $-e^{-t}$ from $+e^{-t}$ on line 596
    (`deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE`,
    `not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE`).
@@ -49,6 +52,13 @@ index-1 DAE `auxDerivSignCounterexampleDAE` ($\dot{w} = 0$,
    (`riccati_congruence_weightedAuxiliaryJacobian`) and gives a $1 \oplus 1$ example
    (`riccati_factor_counterexample`) with $A_{\mathrm{aux}}^\top P + P A_{\mathrm{aux}} \le -P$
    while $\mu_2(J_M) = -3/4 > -1$.
+5. **Initial output-sensitivity bound in Corollary IV.4**:
+   `cor4CounterexampleObserver` ($\dot{w}_1 = -2 w_1$, $\dot{w}_2 = -2 w_2$, $z = w_2^3$,
+   innovation $l = (\hat{z} - z, 0)$) has $C^\infty$ global flow, constant weighted auxiliary
+   Jacobian at $\gamma = 6, M = I_3$ with $\mu_1(J_M) = -2$
+   (`cor4CounterexampleObserver_weightedJacobian_lpLogNorm`), and globally $\ell^1$-contracting
+   observer DAE (`isContracting_cor4CounterexampleObserver`), yet fails exponential state tracking
+   from $w(t_0)$ alone (`not_isObserver_cor4CounterexampleObserver`).
 
 ## Main declarations
 
@@ -75,46 +85,60 @@ index-1 DAE `auxDerivSignCounterexampleDAE` ($\dot{w} = 0$,
   `Papers.arxiv_2312_06180.not_isContracting_thm1WeightCounterexampleDAE`.
 * `Papers.arxiv_2312_06180.riccati_congruence_weightedAuxiliaryJacobian`,
   `Papers.arxiv_2312_06180.riccati_factor_counterexample`.
+* `Papers.arxiv_2312_06180.cor4CounterexamplePlant`,
+  `Papers.arxiv_2312_06180.cor4CounterexampleObserver`,
+  `Papers.arxiv_2312_06180.contDiff_cor4CounterexampleObserver`,
+  `Papers.arxiv_2312_06180.cor4CounterexampleObserver_weightedJacobian_lpLogNorm`,
+  `Papers.arxiv_2312_06180.isContracting_cor4CounterexampleObserver`,
+  `Papers.arxiv_2312_06180.not_isObserver_cor4CounterexampleObserver`.
 
 ## Source correspondence
 
 * `ieeecolor.tex` (`arXiv:2312.06180v1`):
-  - Proposition III.1 (`\label{proposition1}`, lines 232–234; proof lines 236–553) ↔
+  - Proposition III.1 (lines 232–234; proof lines 236–553) ↔
     `prop1Psi0`, `prop1Psi1`, `prop1CounterexampleDAE`, `contDiff_prop1CounterexampleDAE`,
     `isIndexOne_prop1CounterexampleDAE`, `isSolution_prop1CounterexampleDAE`,
     `isSolution_prop1CounterexampleDAE_iff`, `exists_isSolution_prop1CounterexampleDAE`,
     `isVariationalUGES_prop1CounterexampleDAE`, `not_isContracting_prop1CounterexampleDAE`.
-  - Auxiliary ODE chain-rule (`\label{auxode}`, lines 588–615, line 596) ↔
+  - Auxiliary ODE chain-rule (Eq. (28), lines 588–615, line 596) ↔
     `auxDerivSignCounterexampleDAE`, `contDiff_auxDerivSignCounterexampleDAE`,
     `isIndexOne_auxDerivSignCounterexampleDAE`, `isSolution_auxDerivSignCounterexampleDAE_iff`,
     `deriv_jacGz_ne_printed_auxDerivSignCounterexampleDAE`,
     `not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE`.
-  - Theorem III.4 and Coppel back-transformation (`\label{theorem1}`, lines 772–888) ↔
+  - Theorem III.4 and Coppel back-transformation (lines 772–888) ↔
     `thm1WeightCounterexampleDAE`, `contDiff_thm1WeightCounterexampleDAE`,
     `isIndexOne_thm1WeightCounterexampleDAE`, `isSolution_thm1WeightCounterexampleDAE_iff`,
     `thm1WeightCounterexample_weightedJacobian_lpLogNorm`,
     `not_isContracting_thm1WeightCounterexampleDAE`.
-  - Remark III.5 (`\label{remark2}`, lines 891–911; `\label{ex10}`, 1188–1200) ↔
+  - Remark III.5 (lines 891–911; Example IV.5, lines 1188–1200) ↔
     `riccati_congruence_weightedAuxiliaryJacobian`, `riccati_factor_counterexample`.
+  - Corollary IV.4 (lines 1135–1137) ↔
+    `cor4CounterexamplePlant`, `cor4CounterexampleObserver`, `contDiff_cor4CounterexampleObserver`,
+    `cor4CounterexampleObserver_weightedJacobian_lpLogNorm`,
+    `isContracting_cor4CounterexampleObserver`, `not_isObserver_cor4CounterexampleObserver`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for full details on
 `ieeecolor.tex` (`arXiv:2312.06180v1`):
-1. Proposition III.1 (`\label{proposition1}`, lines 232–234): recovering global contraction from
+1. Proposition III.1 (lines 232–234): recovering global contraction from
    variational UGES requires a uniform initial Lipschitz bound on $w_0 \mapsto z_0(w_0)$ at $t_0$
    (e.g. uniform boundedness of $(\partial g / \partial z)^{-1}(\partial g / \partial w)$).
-2. Auxiliary ODE display (`\label{auxode}`, line 596): differentiating $g(t, w(t), z(t)) = 0$ gives
+2. Auxiliary ODE display (Eq. (28), line 596): differentiating $g(t, w(t), z(t)) = 0$ gives
    $\dot{z} = -g_z^{-1}(g_t + g_w f)$, so the third term of
    $\frac{\mathrm{d}}{\mathrm{d}t}(\partial g / \partial z)$ is $-g_{zz} g_z^{-1}(g_t + g_w f)$
    rather than $+g_{zz} g_z^{-1}(g_t - g_w f)$.
-3. Theorem III.4 (`\label{theorem1}`, line 783) and `\label{dini21}` (lines 856–875): pulling Coppel
+3. Theorem III.4 (line 783) and Eq. (43) (lines 856–875): pulling Coppel
    decay back through $p(t) = M(t)\mathrm{col}(\xi_\gamma(t), \nu_\gamma(t))$ involves the two-time
    ratio $\|M(t)^{-1}\|_q \|M(t_0)\|_q$ rather than the same-time product
    $\|M(t)^{-1}\|_q \|M(t)\|_q$.
-4. Remark III.5 (`\label{ric}`, lines 896–906): the lower blocks of $A_{\mathrm{aux}}$ carry minus
+4. Remark III.5 (Eq. (44), lines 896–906): the lower blocks of $A_{\mathrm{aux}}$ carry minus
    signs ($-F^{-1}C$, $-F^{-1}D$), and $\mu_2(J_M(t)) \le -\beta$ corresponds under congruence by
    $M(t)$ to right-hand side $-2\beta P(t)$ rather than $-\beta P(t)$.
+5. Corollary IV.4 (lines 1135–1137): converting joint observer DAE
+   contraction into pure state tracking $\|\hat{w}(t) - w(t)\|_q \le c e^{-\alpha t}
+   \|\hat{w}(t_0) - w(t_0)\|_q$ requires a uniform initial output sensitivity bound on
+   $\partial h / \partial w(t_0, \cdot)$.
 -/
 
 public section
@@ -542,7 +566,7 @@ theorem not_isContracting_prop1CounterexampleDAE (p : ℝ≥0∞) [Fact (1 ≤ p
   nlinarith [(div_lt_iff₀ hδ_pos).mp hk, Nat.cast_nonneg (α := ℝ) k, hcoord.trans hle]
 
 /-! ### 2. Discrepancy 2: Auxiliary ODE total derivative of $\partial g / \partial z$
-(`\label{auxode}`, line 596) -/
+(Eq. (28), line 596) -/
 
 /-- Smooth scalar index-1 time-varying DAE $\dot{w} = 0$, $0 = e^z - e^{-t}$, separating the true
 trajectory time derivative $\frac{\mathrm{d}}{\mathrm{d}t}\bigl(\frac{\partial g}{\partial z}\bigr)$
@@ -744,7 +768,7 @@ theorem not_residual_ode_of_printed_dF_auxDerivSignCounterexampleDAE :
     rw [hrhs] at hbad0
     linarith [htrue0.unique hbad0, Real.exp_pos (-3 * t)]
 
-/-! ### 3. Discrepancy 3: Theorem III.4 (`\label{theorem1}`, line 783 & eq. `\label{dini21}`) -/
+/-! ### 3. Discrepancy 3: Theorem III.4 (line 783 & Eq. (43)) -/
 
 /-- Smooth scalar index-1 time-varying DAE $\dot{w} = 0$, $0 = -z$, showing that boundedness of the
 same-time condition number $\|M(t)^{-1}\|_q \|M(t)\|_q$ together with $\mu_q(J_M(t)) \le -\beta < 0$
@@ -1041,5 +1065,428 @@ theorem riccati_factor_counterexample :
   rw [hAaux, hRic, Matrix.toLpCLM_smul, Matrix.toLpCLM_one]
   simp only [smul_apply, one_apply_eq_self, real_inner_smul_right, real_inner_self_eq_norm_sq]
   nlinarith [sq_nonneg ‖x‖]
+
+/-! ### 5. Discrepancy 5: Corollary IV.4 (lines 1135–1137) -/
+
+/-- Plant $\dot{w}_1 = -2 w_1$, $\dot{w}_2 = -2 w_2$, $z = w_2^3$ with unbounded initial output
+sensitivity $\frac{\partial h}{\partial w}(0, w) = [0, 3 w_2^2]$. -/
+def cor4CounterexamplePlant : TimeVaryingPlant (Fin 2) (Fin 1) where
+  k _ w i := -2 * w i
+  h _ w _ := (w 1) ^ 3
+
+/-- Definitional unfolding of `cor4CounterexamplePlant`. -/
+theorem cor4CounterexamplePlant_def :
+    cor4CounterexamplePlant =
+      { k := fun _ w i ↦ -2 * w i, h := fun _ w _ ↦ (w 1) ^ 3 } := by rfl
+
+@[simp, grind =]
+theorem cor4CounterexamplePlant_k (t : ℝ) (w : Fin 2 → ℝ) (i : Fin 2) :
+    cor4CounterexamplePlant.k t w i = -2 * w i := by rfl
+
+@[simp, grind =]
+theorem cor4CounterexamplePlant_h (t : ℝ) (w : Fin 2 → ℝ) (i : Fin 1) :
+    cor4CounterexamplePlant.h t w i = (w 1) ^ 3 := by rfl
+
+/-- Luenberger-style observer for `cor4CounterexamplePlant` with innovation
+$l(t, \hat{z}, z) = (\hat{z}_0 - z_0, 0)$. -/
+def cor4CounterexampleObserver : TimeVaryingObserver (Fin 2) (Fin 1) where
+  toTimeVaryingPlant := cor4CounterexamplePlant
+  l _ z_hat z i := if i = 0 then z_hat 0 - z 0 else 0
+  l_diag_zero := fun _ _ ↦ by ext i; split_ifs <;> simp
+
+/-- Definitional unfolding of `cor4CounterexampleObserver`. -/
+theorem cor4CounterexampleObserver_def :
+    cor4CounterexampleObserver.toTimeVaryingPlant = cor4CounterexamplePlant ∧
+    ∀ t z_hat z i, cor4CounterexampleObserver.l t z_hat z i =
+      if i = 0 then z_hat 0 - z 0 else 0 := ⟨rfl, fun _ _ _ _ ↦ rfl⟩
+
+@[simp, grind =]
+theorem cor4CounterexampleObserver_k (t : ℝ) (w : Fin 2 → ℝ) :
+    cor4CounterexampleObserver.k t w = cor4CounterexamplePlant.k t w := by rfl
+
+@[simp, grind =]
+theorem cor4CounterexampleObserver_h (t : ℝ) (w : Fin 2 → ℝ) :
+    cor4CounterexampleObserver.h t w = cor4CounterexamplePlant.h t w := by rfl
+
+@[simp, grind =]
+theorem cor4CounterexampleObserver_l (t : ℝ) (z_hat z : Fin 1 → ℝ) (i : Fin 2) :
+    cor4CounterexampleObserver.l t z_hat z i = if i = 0 then z_hat 0 - z 0 else 0 := by rfl
+
+/-- For any $C^\infty$ output signal $z_{\mathrm{out}}$, `cor4CounterexampleObserver.toDAE z_out`
+is $C^\infty$ smooth on $\mathbb{R} \times \mathbb{R}^2 \times \mathbb{R}^1$. -/
+theorem contDiff_cor4CounterexampleObserver {z_out : ℝ → Fin 1 → ℝ}
+    (hz : ContDiff ℝ (⊤ : ℕ∞) z_out) :
+    ContDiff ℝ (⊤ : ℕ∞)
+      (fun x : ℝ × (Fin 2 → ℝ) × (Fin 1 → ℝ) ↦
+        ((cor4CounterexampleObserver.toDAE z_out).f x.1 x.2.1 x.2.2,
+          (cor4CounterexampleObserver.toDAE z_out).g x.1 x.2.1 x.2.2)) := by
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  refine ContDiff.prodMk (contDiff_pi.mpr fun i ↦ ?_) (contDiff_pi.mpr fun _ ↦ ?_)
+  · fin_cases i
+    · have hf : (fun x : ℝ × (Fin 2 → ℝ) × (Fin 1 → ℝ) ↦
+          (cor4CounterexampleObserver.toDAE z_out).f x.1 x.2.1 x.2.2 0) =
+          fun x ↦ -2 * x.2.1 0 + (x.2.2 0 - z_out x.1 0) := by funext x; simp
+      change ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ × (Fin 2 → ℝ) × (Fin 1 → ℝ) ↦
+        (cor4CounterexampleObserver.toDAE z_out).f x.1 x.2.1 x.2.2 0)
+      rw [hf]; fun_prop
+    · have hf : (fun x : ℝ × (Fin 2 → ℝ) × (Fin 1 → ℝ) ↦
+          (cor4CounterexampleObserver.toDAE z_out).f x.1 x.2.1 x.2.2 1) =
+          fun x ↦ -2 * x.2.1 1 := by funext x; simp [h10]
+      change ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ × (Fin 2 → ℝ) × (Fin 1 → ℝ) ↦
+        (cor4CounterexampleObserver.toDAE z_out).f x.1 x.2.1 x.2.2 1)
+      rw [hf]; fun_prop
+  · simp only [TimeVaryingObserver.toDAE_g, Pi.sub_apply, cor4CounterexampleObserver_h,
+      cor4CounterexamplePlant_h]
+    fun_prop
+
+private lemma cor4_hasDerivAt_exp (a c t : ℝ) :
+    HasDerivAt (fun s ↦ c * Real.exp (a * s)) (a * (c * Real.exp (a * t))) t :=
+  (((hasDerivAt_id t).const_mul a).exp.const_mul c).congr_deriv (by simp; ring)
+
+private lemma jacFw_cor4CounterexampleObserver (z_out : ℝ → Fin 1 → ℝ) (t : ℝ)
+    (w : Fin 2 → ℝ) (z : Fin 1 → ℝ) :
+    (cor4CounterexampleObserver.toDAE z_out).jacFw t w z =
+      (-2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  rw [TimeVaryingDAE.jacFw_def]
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  refine toMatrix'_fderiv_eq fun i ↦ ?_
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue]
+    rw [show (fun y : Fin 2 → ℝ ↦ (cor4CounterexampleObserver.toDAE z_out).f t y z 0) =
+        fun y ↦ (-2 : ℝ) * y 0 + (z 0 - z_out t 0) by funext y; simp]
+    have h0 := hasFDerivAt_comp_proj (0 : Fin 2)
+      (((hasDerivAt_id' (w 0)).const_mul (-2 : ℝ)).congr_deriv (mul_one (-2)))
+    exact (h0.add (hasFDerivAt_const (z 0 - z_out t 0) w)).congr_fderiv
+      (by ext v; simp [Fin.sum_univ_two])
+  · simp only [Fin.mk_one, Fin.isValue]
+    rw [show (fun y : Fin 2 → ℝ ↦ (cor4CounterexampleObserver.toDAE z_out).f t y z 1) =
+        fun y ↦ (-2 : ℝ) * y 1 by funext y; simp [h10]]
+    exact (hasFDerivAt_comp_proj (1 : Fin 2)
+      (((hasDerivAt_id' (w 1)).const_mul (-2 : ℝ)).congr_deriv (mul_one (-2)))).congr_fderiv
+      (by ext v; simp [Fin.sum_univ_two, h10])
+
+private lemma jacFz_cor4CounterexampleObserver (z_out : ℝ → Fin 1 → ℝ) (t : ℝ)
+    (w : Fin 2 → ℝ) (z : Fin 1 → ℝ) :
+    (cor4CounterexampleObserver.toDAE z_out).jacFz t w z =
+      Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0 := by
+  rw [TimeVaryingDAE.jacFz_def]
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  refine toMatrix'_fderiv_eq fun i ↦ ?_
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue]
+    rw [show (fun y : Fin 1 → ℝ ↦ (cor4CounterexampleObserver.toDAE z_out).f t w y 0) =
+        fun y ↦ y 0 + (-2 * w 0 - z_out t 0) by funext y; simp; ring]
+    exact ((hasFDerivAt_comp_proj (0 : Fin 1) (hasDerivAt_id' (z 0))).add
+      (hasFDerivAt_const (-2 * w 0 - z_out t 0) z)).congr_fderiv (by ext v; simp)
+  · simp only [Fin.mk_one, Fin.isValue]
+    rw [show (fun y : Fin 1 → ℝ ↦ (cor4CounterexampleObserver.toDAE z_out).f t w y 1) =
+        fun _ ↦ -2 * w 1 by funext y; simp [h10]]
+    exact (hasFDerivAt_const (-2 * w 1) z).congr_fderiv (by ext v; simp [h10])
+
+private lemma jacGw_cor4CounterexampleObserver (z_out : ℝ → Fin 1 → ℝ) (t : ℝ)
+    (w : Fin 2 → ℝ) (z : Fin 1 → ℝ) :
+    (cor4CounterexampleObserver.toDAE z_out).jacGw t w z =
+      Matrix.of fun _ j ↦ if j = 0 then (0 : ℝ) else 3 * w 1 ^ 2 := by
+  rw [TimeVaryingDAE.jacGw_def]
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  refine toMatrix'_fderiv_eq fun i ↦ ?_
+  rw [Subsingleton.elim i 0,
+    show (fun y : Fin 2 → ℝ ↦ (cor4CounterexampleObserver.toDAE z_out).g t y z 0) =
+      fun y ↦ y 1 ^ 3 - z 0 by funext y; simp]
+  have hpow : HasDerivAt (fun x : ℝ ↦ x ^ 3) (3 * w 1 ^ 2) (w 1) := by
+    simpa using (hasDerivAt_pow 3 (w 1))
+  exact ((hasFDerivAt_comp_proj (1 : Fin 2) hpow).sub
+    (hasFDerivAt_const (z 0) w)).congr_fderiv (by ext v; simp [Fin.sum_univ_two, h10])
+
+private lemma jacGz_cor4CounterexampleObserver (z_out : ℝ → Fin 1 → ℝ) (t : ℝ)
+    (w : Fin 2 → ℝ) (z : Fin 1 → ℝ) :
+    (cor4CounterexampleObserver.toDAE z_out).jacGz t w z = Matrix.of fun _ _ ↦ (-1 : ℝ) := by
+  rw [TimeVaryingDAE.jacGz_def]
+  refine toMatrix'_fderiv_eq fun i ↦ ?_
+  rw [Subsingleton.elim i 0]
+  refine hasFDerivAt_fin1 (φ := fun s ↦ (w 1) ^ 3 + -s) (fun y ↦ by simp [sub_eq_add_neg]) ?_
+  exact (hasDerivAt_id' (z 0)).fun_neg.const_add ((w 1) ^ 3)
+
+/-- Along every solution $(w, z)$ of `cor4CounterexampleObserver.toDAE z_out` on $[t_0, \infty)$,
+with $\gamma = 6$ and $M = I_3$:
+1. $M$ is invertible with $\|M(t)^{-1}\|_1 \|M(t_0)\|_1 = 1$;
+2. the weighted auxiliary Jacobian $J_M(t)$ equals the constant matrix
+   $\begin{bmatrix} -2 & 0 & 1 \\ 0 & -2 & 0 \\ 0 & 0 & -6 \end{bmatrix}$ everywhere;
+3. its $\ell^1$ matrix measure is $\mu_1(J_M(t)) = -2 \le -2 < 0$. -/
+theorem cor4CounterexampleObserver_weightedJacobian_lpLogNorm (z_out : ℝ → Fin 1 → ℝ)
+    {t₀ : ℝ} {w : ℝ → Fin 2 → ℝ} {z : ℝ → Fin 1 → ℝ}
+    (hsol : (cor4CounterexampleObserver.toDAE z_out).IsSolution t₀ w z) {t : ℝ} (ht : t ≥ t₀) :
+    let obsDAE := cor4CounterexampleObserver.toDAE z_out
+    let A := fun s ↦ obsDAE.jacFw s (w s) (z s)
+    let B := fun s ↦ obsDAE.jacFz s (w s) (z s)
+    let E := fun s ↦ obsDAE.jacGw s (w s) (z s)
+    let F := fun s ↦ obsDAE.jacGz s (w s) (z s)
+    let dE : ℝ → Matrix (Fin 1) (Fin 2) ℝ :=
+      fun s ↦ Matrix.of fun _ j ↦ if j = 0 then 0 else -12 * w s 1 ^ 2
+    let M : ℝ → Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ := fun _ ↦ 1
+    let J_M := weightedAuxiliaryJacobian A B E F dE 0 6 M 0 t
+    IsUnit (F t).det ∧ HasDerivAt E (dE t) t ∧ HasDerivAt F 0 t ∧
+    ‖Matrix.toLpCLM 1 (M t)⁻¹‖ * ‖Matrix.toLpCLM 1 (M t₀)‖ = 1 ∧
+    J_M = Matrix.fromBlocks
+      ((-2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0)
+      0 ((-6 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) ∧
+    Matrix.lpLogNorm 1 J_M = -2 := by
+  dsimp only
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hw1_deriv : ∀ s ≥ t₀, HasDerivAt (fun r ↦ w r 1) (-2 * w s 1) s := fun s hs ↦ by
+    have hds := (hasDerivAt_pi.mp ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp hsol s hs).1) 1
+    simpa [TimeVaryingObserver.toDAE_f, cor4CounterexampleObserver_k,
+      cor4CounterexamplePlant_k, cor4CounterexampleObserver_l, h10] using hds
+  have hdE_at : HasDerivAt (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacGw s (w s) (z s))
+      (Matrix.of fun _ j ↦ if j = 0 then (0 : ℝ) else -12 * w t 1 ^ 2) t := by
+    refine hasDerivAt_pi.mpr fun _ ↦ hasDerivAt_pi.mpr fun j ↦ ?_
+    simp_rw [jacGw_cor4CounterexampleObserver, Matrix.of_apply]
+    by_cases hj : j = 0
+    · simp [hj, hasDerivAt_const]
+    · simp only [hj, ↓reduceIte]
+      exact (((hw1_deriv t ht).pow 2).const_mul 3).congr_deriv (by ring)
+  have hdF_at : HasDerivAt (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacGz s (w s) (z s))
+      0 t := by
+    refine hasDerivAt_pi.mpr fun _ ↦ hasDerivAt_pi.mpr fun _ ↦ ?_
+    simp_rw [jacGz_cor4CounterexampleObserver, Matrix.of_apply]
+    exact hasDerivAt_const t (-1 : ℝ)
+  have hF_det : IsUnit ((cor4CounterexampleObserver.toDAE z_out).jacGz t (w t) (z t)).det := by
+    rw [jacGz_cor4CounterexampleObserver]; simp
+  let Jtgt : Matrix (Fin 2 ⊕ Fin 1) (Fin 2 ⊕ Fin 1) ℝ :=
+    Matrix.fromBlocks ((-2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))
+      (Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0)
+      0 ((-6 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+  have hJ_eq :
+      weightedAuxiliaryJacobian
+        (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacFw s (w s) (z s))
+        (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacFz s (w s) (z s))
+        (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacGw s (w s) (z s))
+        (fun s ↦ (cor4CounterexampleObserver.toDAE z_out).jacGz s (w s) (z s))
+        (fun s ↦ Matrix.of fun _ j ↦ if j = 0 then 0 else -12 * w s 1 ^ 2)
+        0 6 (fun _ ↦ 1) 0 t = Jtgt := by
+    rw [weightedAuxiliaryJacobian_apply, Pi.zero_apply, inv_one_matrix, zero_mul, zero_add,
+      one_mul, mul_one, auxiliaryODEMatrix_apply]
+    simp_rw [jacFw_cor4CounterexampleObserver, jacFz_cor4CounterexampleObserver,
+      jacGw_cor4CounterexampleObserver, jacGz_cor4CounterexampleObserver]
+    rw [inv_matrix_fin_one (by norm_num : (-1 : ℝ) ≠ 0)]
+    congr 1
+    · ext i j
+      simp only [Matrix.neg_apply, Matrix.mul_apply, auxiliaryBlockC_apply, Matrix.add_apply,
+        Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Fin.sum_univ_one, Fin.sum_univ_two,
+        Matrix.one_apply, Matrix.zero_apply]
+      fin_cases j
+      · simp [h10]
+      · simp [h10]; ring
+    · ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
+      simp only [Matrix.neg_apply, Matrix.mul_apply, auxiliaryBlockD_apply, Matrix.add_apply,
+        Matrix.smul_apply, Matrix.of_apply, Pi.zero_apply, smul_eq_mul, Fin.sum_univ_one,
+        Fin.sum_univ_two, Matrix.one_apply_eq]
+      norm_num
+  have hlog : Matrix.lpLogNorm 1 Jtgt = -2 := by
+    rw [lpLogNorm_one_eq_sup']
+    apply le_antisymm
+    · refine Finset.sup'_le _ _ fun j _ ↦ ?_
+      rw [Finset.sum_erase_eq_sub (Finset.mem_univ j)]
+      rcases j with (j | j)
+      · fin_cases j <;> simp [Jtgt, Fintype.sum_sum_type, Fin.sum_univ_two, h10]
+      · rw [Subsingleton.elim j 0]
+        simp [Jtgt, Fintype.sum_sum_type, Fin.sum_univ_two, h10]; norm_num
+    · refine le_trans ?_ (Finset.le_sup' (fun j : Fin 2 ⊕ Fin 1 ↦
+        Jtgt j j + ∑ i ∈ Finset.univ.erase j, |Jtgt i j|) (Finset.mem_univ (Sum.inl 0)))
+      rw [Finset.sum_erase_eq_sub (Finset.mem_univ (Sum.inl 0))]
+      simp [Jtgt, Fintype.sum_sum_type, Fin.sum_univ_two, h10]
+  refine ⟨hF_det, hdE_at, hdF_at, ?_, hJ_eq, by rw [hJ_eq, hlog]⟩
+  rw [inv_one_matrix, Matrix.toLpCLM_one, norm_one, mul_one]
+
+/-- For every measured signal $z_{\mathrm{out}}$ and initial time $t_0$, the observer DAE
+`cor4CounterexampleObserver.toDAE z_out` is globally $\ell^1$-contracting on $[t_0, \infty)$. -/
+theorem isContracting_cor4CounterexampleObserver (z_out : ℝ → Fin 1 → ℝ) (t₀ : ℝ) :
+    (cor4CounterexampleObserver.toDAE z_out).IsContracting 1 t₀ := by
+  rw [TimeVaryingDAE.isContracting_iff]
+  refine ⟨Real.exp (2 * t₀), Real.exp_pos _, 2, by norm_num, fun w₁ z₁ w₂ z₂ h1 h2 t ht ↦ ?_⟩
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hw2 : ∀ w' z', (cor4CounterexampleObserver.toDAE z_out).IsSolution t₀ w' z' →
+      ∀ s ≥ t₀, w' s 1 = w' t₀ 1 * Real.exp (-2 * (s - t₀)) := fun w' z' hsol s hs ↦ by
+    have hu : ∀ r ≥ t₀, HasDerivAt (fun q ↦ Real.exp (2 * q) * w' q 1) 0 r := fun r hr ↦ by
+      have hd1 : HasDerivAt (fun q ↦ w' q 1) (-2 * w' r 1) r := by
+        simpa [TimeVaryingObserver.toDAE_f, cor4CounterexampleObserver_k,
+          cor4CounterexamplePlant_k, cor4CounterexampleObserver_l, h10] using
+          (hasDerivAt_pi.mp ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp hsol r hr).1) 1
+      have hd_exp : HasDerivAt (fun q ↦ Real.exp (2 * q)) (2 * Real.exp (2 * r)) r := by
+        simpa using (((hasDerivAt_id r).const_mul (2 : ℝ)).exp).congr_deriv (by simp; ring)
+      exact (hd_exp.mul hd1).congr_deriv (by ring)
+    have hconst := eq_const_of_hasDerivAt_zero_Ici hu hs
+    have hmul := congrArg (Real.exp (-2 * s) * ·) hconst
+    have hexp_l : Real.exp (-2 * s) * (Real.exp (2 * s) * w' s 1) = w' s 1 := by
+      rw [← mul_assoc, ← Real.exp_add]; simp
+    have hexp_r : Real.exp (-2 * s) * (Real.exp (2 * t₀) * w' t₀ 1) =
+        w' t₀ 1 * Real.exp (-2 * (s - t₀)) := by
+      rw [← mul_assoc, ← Real.exp_add]; ring_nf
+    linarith
+  have hz_eq : ∀ s ≥ t₀, z₁ s 0 - z₂ s 0 = (z₁ t₀ 0 - z₂ t₀ 0) * Real.exp (-6 * (s - t₀)) := by
+    intro s hs
+    have hg1s := congrFun ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h1 s hs).2 0
+    have hg2s := congrFun ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h2 s hs).2 0
+    have hg10 := congrFun ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h1 t₀ le_rfl).2 0
+    have hg20 := congrFun ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h2 t₀ le_rfl).2 0
+    simp only [TimeVaryingObserver.toDAE_g, Pi.sub_apply, cor4CounterexampleObserver_h,
+      cor4CounterexamplePlant_h, Pi.zero_apply, sub_eq_zero] at hg1s hg2s hg10 hg20
+    rw [← hg1s, ← hg2s, ← hg10, ← hg20, hw2 w₁ z₁ h1 s hs, hw2 w₂ z₂ h2 s hs]
+    have hcube : Real.exp (-2 * (s - t₀)) ^ 3 = Real.exp (-6 * (s - t₀)) := by
+      rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [mul_pow, mul_pow, hcube]; ring
+  have he1_eq : w₁ t 0 - w₂ t 0 = (w₁ t₀ 0 - w₂ t₀ 0) * Real.exp (-2 * (t - t₀)) +
+      ((z₁ t₀ 0 - z₂ t₀ 0) / 4) * (Real.exp (-2 * (t - t₀)) - Real.exp (-6 * (t - t₀))) := by
+    let d₀ := (z₁ t₀ 0 - z₂ t₀ 0) / 4
+    let v : ℝ → ℝ := fun s ↦
+      Real.exp (2 * s) * ((w₁ s 0 - w₂ s 0) + d₀ * Real.exp (-6 * (s - t₀)))
+    have hv : ∀ s ≥ t₀, HasDerivAt v 0 s := fun s hs ↦ by
+      have hd1 := (hasDerivAt_pi.mp ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h1 s hs).1) 0
+      have hd2 := (hasDerivAt_pi.mp ((TimeVaryingDAE.isSolution_iff _ _ _ _).mp h2 s hs).1) 0
+      have hsub : HasDerivAt (fun q ↦ w₁ q 0 - w₂ q 0)
+          (-2 * (w₁ s 0 - w₂ s 0) + (z₁ s 0 - z₂ s 0)) s := (hd1.sub hd2).congr_deriv (by
+        simp only [TimeVaryingObserver.toDAE_f, Pi.add_apply, cor4CounterexampleObserver_k,
+          cor4CounterexamplePlant_k, cor4CounterexampleObserver_l, ↓reduceIte]; ring)
+      have hrem : HasDerivAt (fun q ↦ d₀ * Real.exp (-6 * (q - t₀)))
+          (-6 * (d₀ * Real.exp (-6 * (s - t₀)))) s :=
+        ((((hasDerivAt_id s).sub_const t₀).const_mul (-6 : ℝ)).exp.const_mul d₀).congr_deriv
+          (by simp; ring)
+      have hd_exp : HasDerivAt (fun q ↦ Real.exp (2 * q)) (2 * Real.exp (2 * s)) s := by
+        simpa using (((hasDerivAt_id s).const_mul (2 : ℝ)).exp).congr_deriv (by simp; ring)
+      refine (hd_exp.mul (hsub.add hrem)).congr_deriv ?_
+      change 2 * Real.exp (2 * s) * ((w₁ s 0 - w₂ s 0) + d₀ * Real.exp (-6 * (s - t₀))) +
+        Real.exp (2 * s) * ((-2 * (w₁ s 0 - w₂ s 0) + (z₁ s 0 - z₂ s 0)) +
+          -6 * (d₀ * Real.exp (-6 * (s - t₀)))) = 0
+      rw [hz_eq s hs]; dsimp only [d₀]; ring
+    have hconst := eq_const_of_hasDerivAt_zero_Ici hv ht
+    have hmul := congrArg (Real.exp (-2 * t) * ·) hconst
+    have hl : Real.exp (-2 * t) * (Real.exp (2 * t) * ((w₁ t 0 - w₂ t 0) +
+        d₀ * Real.exp (-6 * (t - t₀)))) = (w₁ t 0 - w₂ t 0) + d₀ * Real.exp (-6 * (t - t₀)) := by
+      rw [← mul_assoc, ← Real.exp_add]; simp
+    have hr : Real.exp (-2 * t) * (Real.exp (2 * t₀) * ((w₁ t₀ 0 - w₂ t₀ 0) +
+        d₀ * Real.exp (-6 * (t₀ - t₀)))) =
+        Real.exp (-2 * (t - t₀)) * ((w₁ t₀ 0 - w₂ t₀ 0) + d₀) := by
+      have he : Real.exp (-2 * t) * Real.exp (2 * t₀) = Real.exp (-2 * (t - t₀)) := by
+        rw [← Real.exp_add]; congr 1; ring
+      rw [← mul_assoc, he]; simp
+    dsimp only [v] at hmul
+    rw [hl, hr] at hmul
+    dsimp only [d₀] at hmul
+    linear_combination hmul
+  have hnorm_eq : ∀ (x : Fin 2 → ℝ) (y : Fin 1 → ℝ),
+      ‖WithLp.toLp 1 (Sum.elim x y)‖ = |x 0| + |x 1| + |y 0| := fun x y ↦ by
+    rw [PiLp.norm_eq_sum (p := 1) (by simp)]
+    simp [Fintype.sum_sum_type, Fin.sum_univ_two, Real.norm_eq_abs, add_assoc]
+  rw [hnorm_eq, hnorm_eq]
+  have he2_pos : 0 ≤ Real.exp (-2 * (t - t₀)) := Real.exp_nonneg _
+  have he6_pos : 0 ≤ Real.exp (-6 * (t - t₀)) := Real.exp_nonneg _
+  have he6_le : Real.exp (-6 * (t - t₀)) ≤ Real.exp (-2 * (t - t₀)) :=
+    Real.exp_le_exp.mpr (by linarith)
+  have he1_bd : |w₁ t 0 - w₂ t 0| ≤ Real.exp (-2 * (t - t₀)) * |w₁ t₀ 0 - w₂ t₀ 0| +
+      ((Real.exp (-2 * (t - t₀)) - Real.exp (-6 * (t - t₀))) / 4) * |z₁ t₀ 0 - z₂ t₀ 0| := by
+    rw [he1_eq]
+    refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_mul, abs_of_nonneg he2_pos, mul_comm]
+    · rw [show ((z₁ t₀ 0 - z₂ t₀ 0) / 4) * (Real.exp (-2 * (t - t₀)) - Real.exp (-6 * (t - t₀))) =
+        ((Real.exp (-2 * (t - t₀)) - Real.exp (-6 * (t - t₀))) / 4) * (z₁ t₀ 0 - z₂ t₀ 0) by ring,
+        abs_mul, abs_of_nonneg (by linarith)]
+  have he2_bd : |w₁ t 1 - w₂ t 1| = Real.exp (-2 * (t - t₀)) * |w₁ t₀ 1 - w₂ t₀ 1| := by
+    rw [hw2 w₁ z₁ h1 t ht, hw2 w₂ z₂ h2 t ht, ← sub_mul, abs_mul, abs_of_nonneg he2_pos, mul_comm]
+  have hez_bd : |z₁ t 0 - z₂ t 0| = Real.exp (-6 * (t - t₀)) * |z₁ t₀ 0 - z₂ t₀ 0| := by
+    rw [hz_eq t ht, abs_mul, abs_of_nonneg he6_pos, mul_comm]
+  have hexp_split : Real.exp (2 * t₀) * Real.exp (-2 * t) = Real.exp (-2 * (t - t₀)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have h12 : |w₁ t 0 - w₂ t 0| + |w₁ t 1 - w₂ t 1| + |z₁ t 0 - z₂ t 0| ≤
+      Real.exp (-2 * (t - t₀)) *
+        (|w₁ t₀ 0 - w₂ t₀ 0| + |w₁ t₀ 1 - w₂ t₀ 1| + |z₁ t₀ 0 - z₂ t₀ 0|) := by
+    nlinarith [abs_nonneg (z₁ t₀ 0 - z₂ t₀ 0)]
+  simpa only [Pi.sub_apply, mul_assoc, hexp_split] using h12
+
+/-- **Refutation of Corollary IV.4 without an initial output-sensitivity bound**:
+although `cor4CounterexampleObserver` satisfies $\mu_1(J_M(t)) = -2 \le -2$ with $M = I_3$,
+$\|M(t)^{-1}\|_1 \|M(t_0)\|_1 = 1$, and globally $\ell^1$-contracting observer DAE dynamics,
+no uniform state-tracking bound $\|\hat{w}(t) - w(t)\|_1 \le c e^{-\alpha t}
+\|\hat{w}(0) - w(0)\|_1$ can hold across all plant and observer trajectories. -/
+theorem not_isObserver_cor4CounterexampleObserver :
+    ¬ ∃ c > 0, ∃ α > 0, ∀ w z,
+      cor4CounterexamplePlant.IsSolution 0 w z →
+      ∀ w_hat z_hat, (cor4CounterexampleObserver.toDAE z).IsSolution 0 w_hat z_hat →
+      ∀ t ≥ 0, ‖WithLp.toLp 1 (w_hat t - w t)‖ ≤
+        c * Real.exp (-α * t) * ‖WithLp.toLp 1 (w_hat 0 - w 0)‖ := by
+  rintro ⟨c, hc, α, hα, htrack⟩
+  let η : ℝ := Real.exp (-2) - Real.exp (-6)
+  have hη : 0 < η := sub_pos.mpr (Real.exp_lt_exp.mpr (by norm_num))
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 * c * Real.exp (-α) / η)
+  let R : ℝ := N
+  have hR_nn : 0 ≤ R := Nat.cast_nonneg N
+  have hbig : c * Real.exp (-α) < ((3 * R ^ 2 + 3 * R + 1) / 4) * η := by
+    have hR_gt : 4 * c * Real.exp (-α) / η < R := hN
+    have hmul : 4 * c * Real.exp (-α) < R * η := (div_lt_iff₀ hη).mp hR_gt
+    have hle : R ≤ 3 * R ^ 2 + 3 * R + 1 := by nlinarith
+    have hmul2 : R * η ≤ (3 * R ^ 2 + 3 * R + 1) * η := mul_le_mul_of_nonneg_right hle hη.le
+    linarith
+  let w : ℝ → Fin 2 → ℝ := fun t i ↦ if i = 0 then 0 else R * Real.exp (-2 * t)
+  let z : ℝ → Fin 1 → ℝ := fun t _ ↦ R ^ 3 * Real.exp (-6 * t)
+  let w_hat : ℝ → Fin 2 → ℝ := fun t i ↦
+    if i = 0 then (((R + 1) ^ 3 - R ^ 3) / 4) * (Real.exp (-2 * t) - Real.exp (-6 * t))
+    else (R + 1) * Real.exp (-2 * t)
+  let z_hat : ℝ → Fin 1 → ℝ := fun t _ ↦ (R + 1) ^ 3 * Real.exp (-6 * t)
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  have hplant : cor4CounterexamplePlant.IsSolution 0 w z := by
+    rw [TimeVaryingPlant.isSolution_iff]; intro t _
+    refine ⟨hasDerivAt_pi.mpr fun i ↦ ?_, ?_⟩
+    · fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, cor4CounterexamplePlant_k, w, mul_zero]
+        exact hasDerivAt_const t (0 : ℝ)
+      · simp only [Fin.mk_one, Fin.isValue, h10, ↓reduceIte, cor4CounterexamplePlant_k, w]
+        exact cor4_hasDerivAt_exp (-2) R t
+    · ext _; simp only [w, z, cor4CounterexamplePlant_h, h10, ↓reduceIte, mul_pow]
+      have hcube : Real.exp (-2 * t) ^ 3 = Real.exp (-6 * t) := by
+        rw [← Real.exp_nat_mul]; congr 1; ring
+      rw [hcube]
+  have hobs : (cor4CounterexampleObserver.toDAE z).IsSolution 0 w_hat z_hat := by
+    rw [TimeVaryingDAE.isSolution_iff]; intro t _
+    refine ⟨hasDerivAt_pi.mpr fun i ↦ ?_, ?_⟩
+    · fin_cases i
+      · simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, TimeVaryingObserver.toDAE_f,
+          Pi.add_apply, cor4CounterexampleObserver_k, cor4CounterexamplePlant_k,
+          cor4CounterexampleObserver_l, w_hat, z_hat, z]
+        have hder : HasDerivAt
+            (fun s ↦ (((R + 1) ^ 3 - R ^ 3) / 4) * (Real.exp (-2 * s) - Real.exp (-6 * s)))
+            ((((R + 1) ^ 3 - R ^ 3) / 4) * (-2 * Real.exp (-2 * t) - -6 * Real.exp (-6 * t)))
+            t := by
+          have h1 := ((hasDerivAt_id t).const_mul (-2 : ℝ)).exp
+          have h2 := ((hasDerivAt_id t).const_mul (-6 : ℝ)).exp
+          exact ((h1.sub h2).const_mul (((R + 1) ^ 3 - R ^ 3) / 4)).congr_deriv
+            (by simp only [id_eq, mul_one]; ring)
+        exact hder.congr_deriv (by ring)
+      · simp only [Fin.mk_one, Fin.isValue, h10, ↓reduceIte, TimeVaryingObserver.toDAE_f,
+          Pi.add_apply, cor4CounterexampleObserver_k, cor4CounterexamplePlant_k,
+          cor4CounterexampleObserver_l, add_zero, w_hat]
+        exact cor4_hasDerivAt_exp (-2) (R + 1) t
+    · ext _; simp only [TimeVaryingObserver.toDAE_g, Pi.sub_apply, cor4CounterexampleObserver_h,
+        cor4CounterexamplePlant_h, w_hat, z_hat, h10, ↓reduceIte, Pi.zero_apply, sub_eq_zero,
+        mul_pow]
+      have hcube : Real.exp (-2 * t) ^ 3 = Real.exp (-6 * t) := by
+        rw [← Real.exp_nat_mul]; congr 1; ring
+      rw [hcube]
+  have hbd := htrack w z hplant w_hat z_hat hobs 1 (by norm_num)
+  have h0_norm : ‖WithLp.toLp 1 (w_hat 0 - w 0)‖ = 1 := by
+    rw [PiLp.norm_eq_sum (p := 1) (by simp), Fin.sum_univ_two]
+    simp [w_hat, w, h10]
+  have h1_norm_ge : ((3 * R ^ 2 + 3 * R + 1) / 4) * η ≤ ‖WithLp.toLp 1 (w_hat 1 - w 1)‖ := by
+    rw [PiLp.norm_eq_sum (p := 1) (by simp), Fin.sum_univ_two]
+    simp only [Fin.isValue, Pi.sub_apply, ENNReal.toReal_one, Real.rpow_one, one_div, inv_one,
+      Real.norm_eq_abs, w_hat, w, ↓reduceIte, h10, sub_zero, mul_one]
+    have hpoly : (R + 1) ^ 3 - R ^ 3 = 3 * R ^ 2 + 3 * R + 1 := by ring
+    have hnn1 : 0 ≤ ((3 * R ^ 2 + 3 * R + 1) / 4) * η := mul_nonneg (by positivity) hη.le
+    have heq : (((R + 1) ^ 3 - R ^ 3) / 4) * (Real.exp (-2) - Real.exp (-6)) =
+        ((3 * R ^ 2 + 3 * R + 1) / 4) * η := by rw [hpoly]
+    rw [heq, abs_of_nonneg hnn1]
+    linarith [abs_nonneg ((R + 1) * Real.exp (-2) - R * Real.exp (-2))]
+  rw [h0_norm, mul_one] at hbd
+  simp only [mul_one] at hbd
+  linarith
 
 end Papers.arxiv_2312_06180

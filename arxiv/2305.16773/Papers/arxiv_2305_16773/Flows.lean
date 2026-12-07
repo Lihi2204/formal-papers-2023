@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Lledó, Ignacio Sevillano,
-   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v1),
+   "Geometric and spectral analysis on weighted digraphs", arXiv:2305.16773 (v2),
    https://arxiv.org/abs/2305.16773, DOI: https://doi.org/10.1016/j.laa.2024.01.016. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Circulations, Flows, Cut Capacities, and Flow Values
 
 Geometrical interpretation of circulations and flows in weighted multidigraphs and transportation
-networks (`arXiv:2305.16773v1`, Section 4 `\label{sec:flows}`):
+networks (`arXiv:2305.16773v2`, Section 4 `\label{sec:flows}`):
 
 1. Circulations as divergenceless arc functions: `C = ker d* = ran(d)ᗮ`,
    equivalently `(d⁺)* η = -(d⁻)* η`.

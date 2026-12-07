@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2312_08516.Defs
 
 Establishes bidirectional equivalence on `[0, T]` between Caputo fractional initial value problems
 (and matrix variational equations) and second-kind Abel–Volterra Riemann–Liouville integral
-equations for `arXiv:2312.08516v1` under standard Lean axioms, accommodating weakly singular
+equations for `arXiv:2312.08516v5` under standard Lean axioms, accommodating weakly singular
 trajectories whose first derivatives are integrable on `(0, T)`.
 
 ## Main declarations
@@ -38,7 +38,7 @@ trajectories whose first derivatives are integrable on `(0, T)`.
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - `\label{Dalfa}`, `\label{Ialfa}`, `\label{ivp}`, `\label{sol0}` (Section 1, lines 211–227):
     `riemannLiouvilleIntegral_caputoDeriv_of_integrableOn_deriv`,
     `isNonautoVolterraIVPSolution_of_isNonautoCaputoIVPSolution`,

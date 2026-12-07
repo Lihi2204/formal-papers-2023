@@ -36,9 +36,9 @@ witnessing general non-orthogonality in Lemma 1.
   `Papers.«arxiv-2312.04183».witnessPilotMat_conjTranspose_mul`,
   `Papers.«arxiv-2312.04183».pilotQuantizedCorrMat_witnessPilotMat`,
   `Papers.«arxiv-2312.04183».expectedChannelEstNormSq_offDiag_counterexample`: off-diagonal index
-  counterexample for `\eqref{eq:Eh~M}`.
+  counterexample for Eq. (69).
 * `Papers.«arxiv-2312.04183».bussgangExpansion_missingRho_counterexample`: omitted $\rho$ factor
-  counterexample for `\eqref{eq:h'h (1)}`.
+  counterexample for Eq. (67).
 * `Papers.«arxiv-2312.04183».circulantGramPilot`,
   `Papers.«arxiv-2312.04183».circulantGramPilot_asymptoticOrthogonality_counterexample`:
   $3 \times 2$ orthogonal pilots with circulant $\mathbf{P}\mathbf{P}^{\mathrm{H}}$.
@@ -48,12 +48,12 @@ witnessing general non-orthogonality in Lemma 1.
 
 ## Source correspondence
 
-* Section III-B (`\label{lemma1}`, `\eqref{eq:as_orth}`):
+* Section III-B (Eq. (23)):
   `ae_not_tendsto_normalizedChannelEstInner_zero`,
   `not_ae_tendsto_normalizedChannelEstInner_zero`,
   `circulantGramPilot_asymptoticOrthogonality_counterexample`,
   `nonCirculantUnitPilot_asymptoticOrthogonality_counterexample`.
-* Appendix B (`\label{sec:App B}`, `\eqref{eq:Eh~M}`, `\eqref{eq:h'h (2)}`, `\eqref{eq:h'h (6)}`):
+* Appendix B (Eqs. (69), (67), (75)):
   `expectedChannelEstNormSq_offDiag_counterexample`, `bussgangExpansion_missingRho_counterexample`,
   `pilotCorrBilin_circulantGramPilot_ne_zero`.
 -/
@@ -207,7 +207,7 @@ private lemma arcsin_bounds_on_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 5 / 14
         1 < (1 + 4 / 7 * t ^ 2) * √(1 - t ^ 2))]⟩) hx0 hx1
   exact ⟨by linarith, by linarith⟩
 
-/-! ### Discrepancy 1: Off-Diagonal Index in `\eqref{eq:Eh~M}` -/
+/-! ### Discrepancy 1: Off-Diagonal Index in Eq. (69) -/
 
 /-- The $2 \times 2$ Hadamard pilot matrix `witnessPilotMat` has orthogonal rows:
 $\mathbf{P}\mathbf{P}^{\mathrm{H}} = 2\mathbf{I}_2$. -/
@@ -289,7 +289,7 @@ theorem expectedChannelEstNormSq_offDiag_counterexample :
   exact ⟨by norm_num, by decide, witnessPilotMat_normSq_eq_one, hΦ, hΦ_pos, hΦ_det, hinv.1,
     htrue, hint, htrue.symm ▸ hne0, hfalse, htrue.symm ▸ hfalse.symm ▸ hne0⟩
 
-/-! ### Discrepancy 2: Missing Factor $\rho$ on the Fourth Term of `\eqref{eq:h'h (1)}` -/
+/-! ### Discrepancy 2: Missing Factor $\rho$ on the Fourth Term of Eq. (67) -/
 
 /-- Counterexample demonstrating that omitting the factor $\rho$ from the fourth quadratic term
 $\rho\,\bar{\mathbf{n}}^{\mathrm{H}}\mathbf{C}_{\mathbf{n}}^{1/2}\mathbf{X}_k^{\mathrm{H}}

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Deepak Gouda, Hassan Naveed, Salil Kamath, "Parameter-free version of Adaptive Gradient Methods
-for Strongly-Convex Functions", arXiv:2306.06613 (v1), https://arxiv.org/abs/2306.06613. Original
+for Strongly-Convex Functions", arXiv:2306.06613 (v2), https://arxiv.org/abs/2306.06613. Original
 paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,9 +17,9 @@ public import PaperLib.Optimization.FirstOrder.WeightedProjection.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
-# Core Definitions for Parameter-Free SC-AdaGrad (`arXiv:2306.06613v1`)
+# Core Definitions for Parameter-Free SC-AdaGrad (`arXiv:2306.06613v2`)
 
-Defines the mathematical objects of Gouda, Naveed, and Kamath (`arXiv:2306.06613v1`):
+Defines the mathematical objects of Gouda, Naveed, and Kamath (`arXiv:2306.06613v2`):
 
 - `Papers.«arxiv-2306.06613».IsFirstOrderStrongConvex`: Definition 1 (`main.tex` §3.2).
 - `surrogateLoss`, `surrogateGrad`: quadratic surrogate loss Eq. (1) and gradient (Algorithm 2).

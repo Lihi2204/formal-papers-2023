@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2304.04499"
     source_category: "arxiv"
     arxiv: "2304.04499"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1007/s10231-025-01553-4"
     venue: "Annali di Matematica Pura ed Applicata"
 

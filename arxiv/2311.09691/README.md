@@ -1,14 +1,16 @@
-# Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment (`arXiv:2311.09691v1`)
+# Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment (`arXiv:2311.09691v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Authors:** Julia Kalosha, Yevgeniia Yevgenieva, Alexander Zuyev
 - **Title:** *Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment*
-- **arXiv:** [`arXiv:2311.09691v1`](https://arxiv.org/abs/2311.09691) (source file `satellite.tex`)
+- **arXiv:** [`arXiv:2311.09691v2`](https://arxiv.org/abs/2311.09691) (source file `satellite.tex`)
 - **Journal / DOI:** *Journal of Mathematical Sciences*, Vol. 291, No. 6, pp. 991–999 (2025), [`10.1007/s10958-025-07875-1`](https://doi.org/10.1007/s10958-025-07875-1)
 - **Namespace:** `Papers.arxiv_2311_09691`
 
 ## Overview & Scope
 
-This formalization covers all mathematical definitions, derivations, feedback-control identities, operator-theoretic state-space constructions, and the main partial-stability theorem (`Theorem 1`) of `arXiv:2311.09691v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all mathematical definitions, derivations, feedback-control identities, operator-theoretic state-space constructions, and the main partial-stability theorem (`Theorem 1`) of `arXiv:2311.09691v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Rigid-carrier attitude kinematics and dynamics (Section 2):** Unit quaternion parameterization $(q, q_4) \in S^3 \subset \mathbb{R}^4$, orbital-to-body coordinate transformation vectors $(\mathbf{i}, \mathbf{j}, \mathbf{k})$, relative angular velocity $\bm{\omega}_{\mathrm{rel}} = \bm{\omega} + \omega_0 \mathbf{i}$, equivalence between the 4-component and reduced 3-component quaternion kinematics on $S^3$, gravity-gradient torque $\bm{\tau}_g$, magnetic control torque $\bm{u} = \bm{\mu} \times \bm{B}$ (including orthogonality $\langle \bm{u}, \bm{B}\rangle = 0$ and equatorial controllability singularity), Euler's rigid-body equations, and the circular-orbit equilibrium $\hat{\bm{\omega}} = (-\omega_0, 0, 0)^T$, $\hat{q} = (0, 0, 0)^T$, $\hat{q}_4 = 1$.
 2. **Euler--Bernoulli cantilever boom PDEs and truncation (Section 2):** Kinetic energy $K$, bending potential energy $U$, Lagrangian $L = K - U$, fourth-order variational integration by parts on the cantilever domain $H^4_{\mathrm{cant}}(0, \ell)$, Euler/Coriolis/centrifugal inertial forces in the rotating body frame, and the second-order truncated partial differential equations for transverse beam deflections $(w_1, w_2)$.
@@ -35,14 +37,14 @@ This formalization covers all mathematical definitions, derivations, feedback-co
 - **Title:** Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment
 - **Authors:** Julia Kalosha, Yevgeniia Yevgenieva, Alexander Zuyev
 - **Original copyright:** Copyright © 2024 Julia Kalosha, Yevgeniia Yevgenieva, Alexander Zuyev
-- **arXiv URL & version:** <https://arxiv.org/abs/2311.09691> (`arXiv:2311.09691v1`)
+- **arXiv URL & version:** <https://arxiv.org/abs/2311.09691> (`arXiv:2311.09691v2`)
 - **Published DOI:** <https://doi.org/10.1007/s10958-025-07875-1>
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties as set forth in Section 5 of the CC BY 4.0 legal code.
-- **Adaptation notice:** This Lean 4 formalization is an adapted work translating the mathematical definitions, proofs, and theorem statements of `arXiv:2311.09691v1` into machine-checked Lean 4 code. No endorsement by the original authors or publisher is implied.
+- **Adaptation notice:** This Lean 4 formalization is an adapted work translating the mathematical definitions, proofs, and theorem statements of `arXiv:2311.09691v2` into machine-checked Lean 4 code. No endorsement by the original authors or publisher is implied.
 
 ## Formalization Notes
 
-All errata below refer to the compiled LaTeX source `satellite.tex` (`arXiv:2311.09691v1`, *Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment* by Julia Kalosha, Yevgeniia Yevgenieva, and Alexander Zuyev).
+All errata below refer to the compiled LaTeX source `satellite.tex` (`arXiv:2311.09691v2`, *Partial Stabilization of an Orbiting Satellite Model with a Flexible Attachment* by Julia Kalosha, Yevgeniia Yevgenieva, and Alexander Zuyev).
 
 1. **Sign slip in the cubic cross-coupling term of the second transverse inertial force (`satellite.tex`, Section 2, lines 180–182, `\eqref{eq:ext_forces2}`):**
    - **Compiled source statement:** In `\eqref{eq:ext_forces2}` (lines 180–182, with macros `\ra = \rho A`, `\dxx = d\zeta`, and `\xx = (\zeta + \ell_0)`), the second line of $\tfrac{1}{\rho A\, d\zeta}\langle \bm{F}, \delta \bm{w}\rangle$ is printed as

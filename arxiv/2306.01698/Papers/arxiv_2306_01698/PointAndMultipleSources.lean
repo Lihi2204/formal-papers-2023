@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Point-Source and Multiple-Source Universality Formulations for Activated Random Walk
 
 Formalization of Sections 2 and 3 of Lionel Levine and Vittoria Silvestri,
-*Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v1`,
+*Universality Conjectures for Activated Random Walk* (`arXiv:2306.01698v2`,
 `universality-conjectures-ARW_arxiv_v1.tex`), on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` carriers under standard Lean axioms.
 
@@ -56,24 +56,24 @@ Formalization of Sections 2 and 3 of Lionel Levine and Vittoria Silvestri,
 ## Source correspondence
 
 - **Section 2**:
-  - `\label{c.agg}`: `IsAggregateDensity`, `PointSourceAggregateDensityProp`, and uniqueness
+  - Conjecture 1: `IsAggregateDensity`, `PointSourceAggregateDensityProp`, and uniqueness
     `IsAggregateDensity.unique`.
-  - `\label{c.uniform}`: `rescaledAggregate`, `WeakStarTendsto`, `HasUniformRescaledAggregate`,
+  - Conjecture 2: `rescaledAggregate`, `WeakStarTendsto`, `HasUniformRescaledAggregate`,
     `UniformAggregateScalingProp`, and uniqueness `HasUniformRescaledAggregate.unique`.
-  - `\label{c.micro}` and Kolmogorov extension: `pointSourceAggregateLaw`, `configMarginal`,
+  - Conjecture 3 and Kolmogorov extension: `pointSourceAggregateLaw`, `configMarginal`,
     `PointSourceMicroscopicLimitProp`, `IsPointSourceMicroscopicLimit`, and
     `existsUnique_pointSourceMicroscopicLimit`.
-  - `\label{c.translation}`: `PointSourceTranslationInvarianceProp`.
-  - `\label{c.bulkaggdensity}`: `HasAsymptoticSiteDensity`, `PointSourceBulkDensityProp`,
+  - Conjecture 4: `PointSourceTranslationInvarianceProp`.
+  - Conjecture 5: `HasAsymptoticSiteDensity`, `PointSourceBulkDensityProp`,
     `origin_sleepProb_eq_of_shiftInvariant_of_ae_density`, and
     `pointSource_origin_sleepProb_eq_aggregateDensity`.
 - **Section 3**:
-  - `\label{c.quadrature}` and `\label{eq:quadrature}`: `IsAdmissibleSourceDomain`,
+  - Conjecture 6 (and the quadrature domain inequality): `IsAdmissibleSourceDomain`,
     `multiSourceInit`, `rescaledMultiSourceAggregate`, `IsQuadratureDomain`,
     `volume_eq_of_isQuadratureDomain`, `volume_of_isQuadratureDomain`,
     `volume_sdiff_eq_zero_of_isQuadratureDomain`, `HasQuadratureScalingLimit`, and
     `MultipleSourceQuadratureProp`.
-  - `\label{c.microsame}`: `multiSourceAggregateLaw`, `HasMultiSourceMicrostructureLimit`, and
+  - Conjecture 7: `multiSourceAggregateLaw`, `HasMultiSourceMicrostructureLimit`, and
     `MultipleSourceMicrostructureProp`.
 
 ## Formalization Notes

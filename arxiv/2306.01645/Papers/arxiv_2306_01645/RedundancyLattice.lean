@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea I. Luppi, Eckehard Olbrich, Conor
    Finn, Laura E. Suárez, Fernando E. Rosas, Pedro A. M. Mediano, Jürgen Jost, "Quantifying
-   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v1),
+   synergy and redundancy in multiplex networks", arXiv:2306.01645 (v2),
    https://arxiv.org/abs/2306.01645. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.Tactic.Ring
 This module formalizes the Williams–Beer / Luppi et al. redundancy lattice $\mathcal{A}$ of
 nonempty antichains of nonempty layer subsets (`RedundancyLattice ι`), together with the
 order-theoretic and combinatorial identities required for Partial Network Decomposition
-(`arXiv:2306.01645v1`):
+(`arXiv:2306.01645v2`):
 
 - **Carrier and partial order** (`RedundancyLattice ι`): nonempty antichains $\alpha$ of nonempty
   subsets $a \subseteq \iota$, ordered by $\alpha \preceq \beta \iff \forall b \in \beta,\,
@@ -33,7 +33,7 @@ order-theoretic and combinatorial identities required for Partial Network Decomp
   `(Order.Antichain {a : Finset ι // a.Nonempty}ᵒᵈ)ᵒᵈ`.
 - **Bounded distributive lattice structure**: least element $\bot = \{\{i\} \mid i \in \iota\}$,
   greatest element $\top = \{\iota\}$, meet $\alpha \wedge \beta = \underline{\alpha \cup \beta}$
-  (Eq. (12) of `arXiv:2306.01645v1`, `inf_eq_minimalsFinset_union`), and join
+  (Eq. (12) of `arXiv:2306.01645v2`, `inf_eq_minimalsFinset_union`), and join
   $\alpha \vee \beta = \underline{\{a \cup b \mid a \in \alpha,\, b \in \beta\}}$.
 - **Finite meets and lower covers**: characterization of finite meets $\bigwedge \mathcal{B}$
   (`carrier_finsetInf`), lower covers
@@ -62,7 +62,7 @@ order-theoretic and combinatorial identities required for Partial Network Decomp
 
 ## Source correspondence
 
-- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v1`):
+- `arXiv_version_UPDATED.tex` (`arXiv:2306.01645v2`):
   - Materials and Methods, General framework of Partial Network Decomposition: `RedundancyLattice`,
     `RedundancyLattice.instPartialOrder`, `RedundancyLattice.instDistribLattice`,
     `RedundancyLattice.instBoundedOrder`.

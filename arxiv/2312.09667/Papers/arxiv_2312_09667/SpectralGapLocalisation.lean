@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Habib Ammari, Silvio Barandun, Bryn Davies,
    Erik Orvehed Hiltunen, Thea Kosche, Ping Liu, "Exponentially localised interface eigenmodes
-   in finite chains of resonators", arXiv:2312.09667 (v1), https://arxiv.org/abs/2312.09667.
+   in finite chains of resonators", arXiv:2312.09667 (v2), https://arxiv.org/abs/2312.09667.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 /-!
 # Asymptotic Spectral Gap and Localised Interface Modes
 
-Section 4 of arXiv:2312.09667v1 under standard Lean axioms: Floquet–Bloch dimer spectrum,
+Section 4 of arXiv:2312.09667v2 under standard Lean axioms: Floquet–Bloch dimer spectrum,
 explicit bulk/gap intervals, finite periodic dimer eigenvalues and Hausdorff convergence,
 Gershgorin enclosure and Chebyshev parameter regimes for `defectCapacitanceMatrix`, closed-form
 eigenvector trichotomy, uniform interface localisation, and `README.md#formalization-notes`

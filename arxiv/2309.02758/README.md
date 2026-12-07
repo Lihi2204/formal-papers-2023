@@ -1,5 +1,7 @@
 # Pumping Lemmata for Recognizable Weighted Languages over Artinian Semirings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Pumping Lemmata for Recognizable Weighted Languages over Artinian
 Semirings* by Andreas Maletti and Nils Oskar Nuernbergk (`arXiv:2309.02758v1`). Every compiled
 definition, example, lemma, theorem, and corollary from `main.tex` (`arXiv:2309.02758v1`,

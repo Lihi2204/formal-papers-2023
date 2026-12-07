@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,6 +16,7 @@ module
 -/
 
 public import Papers.arxiv_2310_04471.InitialHeuristics.BestFit
+public import Mathlib.Order.Prod.Lex.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -24,7 +25,7 @@ import Mathlib.Tactic.Linarith
 # Hard BFD Heuristic for the Colored Bin Packing Problem
 
 Formalization of Section 5.4 (Algorithm 2, `alg:HardBFD`) of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **Temporary-Bin Color Theorem (`hardBfd_temporaryBin_color`)**: inserting an item `i ∉ B` into
    a pattern `B` whose tight color is `c_i` clears the tight color (`tightColor = none`), so

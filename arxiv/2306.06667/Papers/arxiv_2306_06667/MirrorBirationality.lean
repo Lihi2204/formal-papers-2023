@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Doron Gepner,
    "Relationship between two Calabi--Yau orbifolds arising as hyper--surfaces in a quotient of
-   the same weighted projective space", arXiv:2306.06667 (v1), https://arxiv.org/abs/2306.06667v1,
+   the same weighted projective space", arXiv:2306.06667 (v2), https://arxiv.org/abs/2306.06667v2,
    DOI: https://doi.org/10.1016/j.nuclphysb.2023.116313. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -49,7 +49,7 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Circle.Basic
 /-!
 # Torus-Chart Invariant Rings, Density, and Birationality of Multiple Mirrors
 
-Completion of Section 3 of Belavin and Gepner (`arXiv:2306.06667v1`, `main.tex:353-401`) and
+Completion of Section 3 of Belavin and Gepner (`arXiv:2306.06667v2`, `main.tex:353-401`) and
 concrete specialization on Section 5's Chain--Loop Calabi--Yau pair:
 
 1. **Torus-chart coordinate rings and $\tilde{G}$-actions**: identification of the sections
@@ -71,7 +71,7 @@ concrete specialization on Section 5's Chain--Loop Calabi--Yau pair:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.06667v1`):
+- `main.tex` (`arXiv:2306.06667v2`):
   - Lines 353--401: dual hypersurfaces $\tilde{W}_{1,2}^0$, torus coordinate change, coordinate
     product preservation $\prod_j x_j = \prod_j y_j$, and birationality of Calabi--Yau orbifolds.
   - Lines 459--467: Section 5 Chain--Loop pair `(chainMatrix1, loopMatrix1)`.

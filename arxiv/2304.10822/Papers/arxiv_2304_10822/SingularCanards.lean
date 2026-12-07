@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Bonetto and Hildeberto Jardón-Kojakhmetov, "A topological perspective on singular canards
-for critical sets with transverse intersections", arXiv:2304.10822 (v2),
-https://arxiv.org/abs/2304.10822v2. Original paper copyright (c) 2023 the authors, licensed under
+for critical sets with transverse intersections", arXiv:2304.10822 (v1),
+https://arxiv.org/abs/2304.10822v1. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 Formalization of the oblique fast-foliation projection, stratified
 vector fields and singular canards,
 canard existence on relaxed stratifications, sharp repaired
-forms of `\label{lm:condition}` and `\label{prop:mult}` incorporating fast-foliation
+forms of Lemma 2.11 and Proposition 2.15 incorporating fast-foliation
 transversality, counterexamples to the unguarded claims, and bridges to
 `DegenerateTranscritical` and `DegeneratePitchfork`.
 
@@ -47,8 +47,8 @@ transversality, counterexamples to the unguarded claims, and bridges to
 
 ## Formalization Notes
 
-- In `\label{lm:condition}` and `\label{prop:mult}` (`sections/stratification.tex`,
-  `arXiv:2304.10822v2`), tangency `X₁(p_s) ∧ T_{p_s} V(F_i) = 0` with `X₁(p_s) ≠ 0` and pairwise
+- In Lemma 2.11 and Proposition 2.15 (`sections/stratification.tex`,
+  `arXiv:2304.10822v1`), tangency `X₁(p_s) ∧ T_{p_s} V(F_i) = 0` with `X₁(p_s) ≠ 0` and pairwise
   transversality does not alone imply continuity of `ρ ∘ X₁` at `p_s` or a singular canard when
   fast-foliation transversality fails (`erratum_fig_connection2_blowup`,
   `erratum_lm_condition_fold_vanishing`, `pitchfork_exists_singularCanard_parabola`).
@@ -177,8 +177,8 @@ private lemma contDiff_evalPlaneDeriv_apply (F_i : MvPolynomial (Fin 2) ℝ) {n 
   exact ((contDiff_evalPlane _ n).contDiffOn.mul (contDiffOn_fst.comp hf (mapsTo_univ _ _))).add
     ((contDiff_evalPlane _ n).contDiffOn.mul (contDiffOn_snd.comp hf (mapsTo_univ _ _)))
 
-/-- Regularity (`C^n` for any `n : ℕ∞ω`, including `n = ⊤`) of `fastFiberProj` on any set `U`
-where `w` and `X₁` are `C^n` and `w` is nowhere tangent to `V(F_i)`. -/
+/-- Regularity (`C^n` for any `n : ℕ∞ω`, including `n = ∞` and `n = ⊤`) of `fastFiberProj` on
+any set `U` where `w` and `X₁` are `C^n` and `w` is nowhere tangent to `V(F_i)`. -/
 theorem fastFiberProj_contDiffOn (F_i : MvPolynomial (Fin 2) ℝ) {n : ℕ∞ω}
     {w X₁ : (ℝ × ℝ) → ℝ × ℝ} {U : Set (ℝ × ℝ)}
     (hw : ContDiffOn ℝ n w U) (hX₁ : ContDiffOn ℝ n X₁ U)
@@ -210,23 +210,23 @@ theorem not_exists_obliqueProj_of_tangent {F_i : MvPolynomial (Fin 2) ℝ} {w q 
 `C^∞` tangent vector field `v a` on `S a`. -/
 def IsStratifiedVectorField {α : Type*} (S : α → Set (ℝ × ℝ)) (dim : α → ℕ)
     (v : α → (ℝ × ℝ) → ℝ × ℝ) : Prop :=
-  ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a) ∧
-    (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ⊤ (v a) (S a)
+  ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a) ∧
+    (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ∞ (v a) (S a)
 
 /-- Defining characterization of `IsStratifiedVectorField`. -/
 theorem isStratifiedVectorField_def {α : Type*} (S : α → Set (ℝ × ℝ)) (dim : α → ℕ)
     (v : α → (ℝ × ℝ) → ℝ × ℝ) :
     IsStratifiedVectorField S dim v =
-      ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a) ∧
-        (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ⊤ (v a) (S a) := by rfl
+      ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a) ∧
+        (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ∞ (v a) (S a) := by rfl
 
 /-- Unfolding `IsStratifiedVectorField`. -/
 @[simp]
 theorem isStratifiedVectorField_iff {α : Type*} (S : α → Set (ℝ × ℝ)) (dim : α → ℕ)
     (v : α → (ℝ × ℝ) → ℝ × ℝ) :
     IsStratifiedVectorField S dim v ↔
-      ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ⊤ (dim a) (S a) ∧
-        (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ⊤ (v a) (S a) := by rfl
+      ∀ a, Manifold.IsEmbeddedSubmanifold 𝓘(ℝ, ℝ × ℝ) ∞ (dim a) (S a) ∧
+        (∀ q ∈ S a, v a q ∈ tangentSubspace2 (S a) q) ∧ ContDiffOn ℝ ∞ (v a) (S a) := by rfl
 
 /-- A singular canard along `S ⊆ ℝ²` through `p_s` for `v` is an
 integral curve of `v` remaining in `S` on `(-δ, δ)` with `γ 0 = p_s` and `v p_s ≠ 0`. -/
@@ -362,7 +362,7 @@ private lemma tangent_smul_deriv_eq {f : MvPolynomial (Fin 2) ℝ} {q d v : ℝ 
   have hsq := prod_sq_add_sq_ne_zero hτ
   apply Prod.ext <;> simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> field_simp [ha, hsq]
 
-/-- Localized core of `\label{prop:singular_canards}`: if `v` is continuous and tangent to
+/-- Localized core of Proposition 2.9: if `v` is continuous and tangent to
 `V(F i₀)` along `V ∩ C.curveSet i₀` for an open neighborhood `V` of `p_s`, and `v p_s ≠ 0`, then
 `v` admits a singular canard in `V ∩ C.curveSet i₀`. -/
 theorem prop_singular_canards_local {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
@@ -424,7 +424,7 @@ theorem prop_singular_canards_local {N : ℕ} {F : Fin N → MvPolynomial (Fin 2
       (hv_tan (C.param i₀ (α t)) hmem_V)] at hcomp
     exact hcomp.hasDerivWithinAt
 
-/-- Global-branch version of `\label{prop:singular_canards}`: if `v` is continuous and tangent to
+/-- Global-branch version of Proposition 2.9: if `v` is continuous and tangent to
 `V(F i₀)` along `C.curveSet i₀` with `v p_s ≠ 0`, then `IsSingularCanard (C.curveSet i₀) p_s v`. -/
 theorem prop_singular_canards_of_tangent_continuousOn {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ}
     {p_s : ℝ × ℝ} (C : LocalTransverseChart F p_s) (i₀ : Fin N) {v : (ℝ × ℝ) → ℝ × ℝ}
@@ -433,7 +433,7 @@ theorem prop_singular_canards_of_tangent_continuousOn {N : ℕ} {F : Fin N → M
   (prop_singular_canards_local C i₀ isOpen_univ (Set.mem_univ p_s) hv_ne
     (fun q hq ↦ hv_tan q hq.2) (by simpa using hv_cont)).mono Set.inter_subset_right
 
-/-- **Proposition `\label{prop:singular_canards}`**: if `v` is a stratified vector field on
+/-- **Proposition 2.9**: if `v` is a stratified vector field on
 `C.relaxedStrata i₀` with `v (Sum.inr ()) p_s ≠ 0`, then `v (Sum.inr ())` admits a singular
 canard along `C.curveSet i₀`. -/
 theorem prop_singular_canards {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
@@ -459,9 +459,9 @@ theorem prop_singular_canards_reducedStratifiedVF {N : ℕ} {F : Fin N → MvPol
 /-! ### 3. Sharp `prop_mult_sharp`, `lm_condition_sharp`, and counterexamples -/
 
 private lemma exists_open_nhd_contDiffOn_nat {n : ℕ} {f : (ℝ × ℝ) → ℝ × ℝ} {p_s : ℝ × ℝ}
-    (hf : ContDiffAt ℝ ⊤ f p_s) : ∃ U : Set (ℝ × ℝ), IsOpen U ∧ p_s ∈ U ∧ ContDiffOn ℝ n f U := by
+    (hf : ContDiffAt ℝ ∞ f p_s) : ∃ U : Set (ℝ × ℝ), IsOpen U ∧ p_s ∈ U ∧ ContDiffOn ℝ n f U := by
   obtain ⟨u, hu_nhds, hu_cd⟩ :=
-    (hf.of_le (mod_cast le_top : (n : ℕ∞ω) ≤ ⊤)).contDiffOn le_rfl (by simp)
+    (hf.of_le (by simp : (n : ℕ∞ω) ≤ ∞)).contDiffOn le_rfl (by simp)
   obtain ⟨U, hUu, hU_open, hpU⟩ := mem_nhds_iff.mp hu_nhds
   exact ⟨U, hU_open, hpU, hu_cd.mono hUu⟩
 
@@ -523,20 +523,20 @@ private lemma prop_mult_sharp_core {N : ℕ} {F : Fin N → MvPolynomial (Fin 2)
   exact sub_fastFiberProj_mem_fderiv_range X₀ (F i₀) A₁ B₁ hA hB hq.1.2.1
     (C.polyGrad_ne_zero_of_mem_curveSet hq.1.2) (X₁ q)
 
-/-- **Sharp `\label{prop:mult}` (`ContDiffOn ℝ ⊤` version)**: assuming fast-foliation
+/-- **Sharp Proposition 2.15 (`ContDiffOn ℝ ∞` version)**: assuming fast-foliation
 transversality at `p_s` along `w` proportional to `(A₁, B₁)` along `C.curveSet i₀ \ {p_s}`, the
 reduced field agrees on `V ∩ C.curveSet i₀` with a `C^∞` field on `V` and yields a canard. -/
 theorem prop_mult_sharp {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
     (C : LocalTransverseChart F p_s) (i₀ : Fin N) (X₀ : PlanarPolyVF)
     (A₁ B₁ : MvPolynomial (Fin 2) ℝ) (hA : X₀.A = F i₀ * A₁) (hB : X₀.B = F i₀ * B₁)
     (w X₁ : (ℝ × ℝ) → ℝ × ℝ) {U₀ : Set (ℝ × ℝ)} (hU₀ : IsOpen U₀) (hpU₀ : p_s ∈ U₀)
-    (hw_cd : ContDiffOn ℝ ⊤ w U₀) (hX₁_cd : ContDiffOn ℝ ⊤ X₁ U₀)
+    (hw_cd : ContDiffOn ℝ ∞ w U₀) (hX₁_cd : ContDiffOn ℝ ∞ X₁ U₀)
     (hw_trans : evalPlaneDeriv (F i₀) p_s (w p_s) ≠ 0) (hX₁_ne : X₁ p_s ≠ 0)
     (hX₁_tan : wedge2 (X₁ p_s) (polyTangentVec (F i₀) p_s) = 0)
     (halign : ∀ q ∈ ((U₀ ∩ C.curveSet i₀) \ {p_s}),
       ∃ c : ℝ, c ≠ 0 ∧ (evalPlane q A₁, evalPlane q B₁) = c • w q) :
     ∃ V : Set (ℝ × ℝ), V ⊆ U₀ ∩ C.branchOpen i₀ ∧ IsOpen V ∧ p_s ∈ V ∧
-      ContDiffOn ℝ ⊤ (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) V ∧
+      ContDiffOn ℝ ∞ (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) V ∧
       (let v := reducedBranchVF (F i₀) (fun q ↦ (evalPlane q A₁, evalPlane q B₁)) X₁ p_s
       Set.EqOn v (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) (V ∩ C.curveSet i₀) ∧
       (∀ q ∈ ((V ∩ C.curveSet i₀) \ {p_s}),
@@ -550,13 +550,13 @@ theorem prop_mult_sharp {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s 
     (hw_cd.mono fun q hq ↦ (hV_sub hq).1) (hX₁_cd.mono fun q hq ↦ (hV_sub hq).1) hV_trans,
     hv_eq, hv_range, hv_tan, hcan⟩
 
-/-- **Sharp `\label{prop:mult}` (`ContDiffAt ℝ ⊤` version)**: yields an open neighborhood `V` of
+/-- **Sharp Proposition 2.15 (`ContDiffAt ℝ ∞` version)**: yields an open neighborhood `V` of
 `p_s`, `C^n` regularity on `V_n ⊆ V` for every `n : ℕ`, and `IsSingularCanard`. -/
 theorem prop_mult_sharp_of_contDiffAt {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
     (C : LocalTransverseChart F p_s) (i₀ : Fin N) (X₀ : PlanarPolyVF)
     (A₁ B₁ : MvPolynomial (Fin 2) ℝ) (hA : X₀.A = F i₀ * A₁) (hB : X₀.B = F i₀ * B₁)
     (w X₁ : (ℝ × ℝ) → ℝ × ℝ) {U₀ : Set (ℝ × ℝ)} (hU₀ : IsOpen U₀) (hpU₀ : p_s ∈ U₀)
-    (hw_cd : ContDiffAt ℝ ⊤ w p_s) (hX₁_cd : ContDiffAt ℝ ⊤ X₁ p_s)
+    (hw_cd : ContDiffAt ℝ ∞ w p_s) (hX₁_cd : ContDiffAt ℝ ∞ X₁ p_s)
     (hw_trans : evalPlaneDeriv (F i₀) p_s (w p_s) ≠ 0) (hX₁_ne : X₁ p_s ≠ 0)
     (hX₁_tan : wedge2 (X₁ p_s) (polyTangentVec (F i₀) p_s) = 0)
     (halign : ∀ q ∈ ((U₀ ∩ C.curveSet i₀) \ {p_s}),
@@ -585,7 +585,7 @@ theorem prop_mult_sharp_of_contDiffAt {N : ℕ} {F : Fin N → MvPolynomial (Fin
     ⟨⟨hpV, hpUwn⟩, hpUXn⟩, fastFiberProj_contDiffOn (F i₀) (hw_cdn.mono fun q hq ↦ hq.1.2)
       (hX₁_cdn.mono fun q hq ↦ hq.2) (fun q hq ↦ hV_trans q hq.1.1)⟩
 
-/-- **Sharp `\label{lm:condition}` (`ContDiffAt ℝ ⊤` version)**: if `X₀ = (F i₀ * A₁, F i₀ * B₁)`
+/-- **Sharp Lemma 2.11 (`ContDiffAt ℝ ∞` version)**: if `X₀ = (F i₀ * A₁, F i₀ * B₁)`
 has a smooth local fast-direction normalization `w` near `p_s` (`(A₁(q), B₁(q)) = c(q) • w(q)` with
 `c(q) ≠ 0` along `(U₀ ∩ C.curveSet i₀) \ {p_s}`) that is transverse to `V(F i₀)` at `p_s`, `X₁`
 is `C^∞` at `p_s` with `X₁ p_s ≠ 0`, and `X₁ p_s ∧ T_{p_s} V(F i₀) = 0`, then on an open
@@ -596,7 +596,7 @@ theorem lm_condition_sharp {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p
     (C : LocalTransverseChart F p_s) (i₀ : Fin N) (X₀ : PlanarPolyVF)
     (A₁ B₁ : MvPolynomial (Fin 2) ℝ) (hA : X₀.A = F i₀ * A₁) (hB : X₀.B = F i₀ * B₁)
     (w X₁ : (ℝ × ℝ) → ℝ × ℝ) {U₀ : Set (ℝ × ℝ)} (hU₀ : IsOpen U₀) (hpU₀ : p_s ∈ U₀)
-    (hw_cd : ContDiffAt ℝ ⊤ w p_s) (hX₁_cd : ContDiffAt ℝ ⊤ X₁ p_s)
+    (hw_cd : ContDiffAt ℝ ∞ w p_s) (hX₁_cd : ContDiffAt ℝ ∞ X₁ p_s)
     (hw_trans : evalPlaneDeriv (F i₀) p_s (w p_s) ≠ 0)
     (hX₁_ne : X₁ p_s ≠ 0) (hX₁_tan : wedge2 (X₁ p_s) (polyTangentVec (F i₀) p_s) = 0)
     (halign : ∀ q ∈ ((U₀ ∩ C.curveSet i₀) \ {p_s}),
@@ -613,18 +613,18 @@ theorem lm_condition_sharp {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p
   prop_mult_sharp_of_contDiffAt C i₀ X₀ A₁ B₁ hA hB w X₁ hU₀ hpU₀ hw_cd hX₁_cd
     hw_trans hX₁_ne hX₁_tan halign
 
-/-- `ContDiffOn ℝ ⊤` version of `lm_condition_sharp`. -/
+/-- `ContDiffOn ℝ ∞` version of `lm_condition_sharp`. -/
 theorem lm_condition_sharp_contDiffOn {N : ℕ} {F : Fin N → MvPolynomial (Fin 2) ℝ} {p_s : ℝ × ℝ}
     (C : LocalTransverseChart F p_s) (i₀ : Fin N) (X₀ : PlanarPolyVF)
     (A₁ B₁ : MvPolynomial (Fin 2) ℝ) (hA : X₀.A = F i₀ * A₁) (hB : X₀.B = F i₀ * B₁)
     (w X₁ : (ℝ × ℝ) → ℝ × ℝ) {U₀ : Set (ℝ × ℝ)} (hU₀ : IsOpen U₀) (hpU₀ : p_s ∈ U₀)
-    (hw_cd : ContDiffOn ℝ ⊤ w U₀) (hX₁_cd : ContDiffOn ℝ ⊤ X₁ U₀)
+    (hw_cd : ContDiffOn ℝ ∞ w U₀) (hX₁_cd : ContDiffOn ℝ ∞ X₁ U₀)
     (hw_trans : evalPlaneDeriv (F i₀) p_s (w p_s) ≠ 0)
     (hX₁_ne : X₁ p_s ≠ 0) (hX₁_tan : wedge2 (X₁ p_s) (polyTangentVec (F i₀) p_s) = 0)
     (halign : ∀ q ∈ ((U₀ ∩ C.curveSet i₀) \ {p_s}),
       ∃ c : ℝ, c ≠ 0 ∧ (evalPlane q A₁, evalPlane q B₁) = c • w q) :
     ∃ V : Set (ℝ × ℝ), V ⊆ U₀ ∩ C.branchOpen i₀ ∧ IsOpen V ∧ p_s ∈ V ∧
-      ContDiffOn ℝ ⊤ (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) V ∧
+      ContDiffOn ℝ ∞ (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) V ∧
       (let v := reducedBranchVF (F i₀) (fun q ↦ (evalPlane q A₁, evalPlane q B₁)) X₁ p_s
       Set.EqOn v (fun q ↦ fastFiberProj (F i₀) (w q) q (X₁ q)) (V ∩ C.curveSet i₀) ∧
       (∀ q ∈ ((V ∩ C.curveSet i₀) \ {p_s}),
@@ -730,7 +730,7 @@ theorem erratum_fig_connection2_blowup :
       (by simpa using (hlim.congr hval).neg)
 
 /-- Fold-vanishing counterexample showing necessity of fast-foliation transversality in
-`\label{lm:condition}` and `\label{prop:mult}`: for `X₀(x, y) = (x (y - x²), 0)` and
+Lemma 2.11 and Proposition 2.15: for `X₀(x, y) = (x (y - x²), 0)` and
 `X₁(x, y) = (1, x² + y)` along `V(y - x²)`, `ρ ∘ X₁` equals `(x, 2 x²) ≠ 0` for `x ≠ 0` and jumps
 to `(1, 0)` at `(0, 0)`, so `ρ ∘ X₁` is discontinuous and `(x, 2 x²)` admits no canard at
 `(0, 0)`. -/
@@ -840,7 +840,7 @@ theorem transcritical_isSingularCanard_of_chart
   let A₁ : MvPolynomial (Fin 2) ℝ := DegenerateTranscritical.branchPoly 0 *
     DegenerateTranscritical.branchPoly 1 * DegenerateTranscritical.branchPoly 3
   let X₀ : PlanarPolyVF := ⟨DegenerateTranscritical.branchPoly 2 * A₁, 0⟩
-  have hX₁_cd : ContDiffOn ℝ ⊤ DegenerateTranscritical.X1 Set.univ := by
+  have hX₁_cd : ContDiffOn ℝ ∞ DegenerateTranscritical.X1 Set.univ := by
     rw [show DegenerateTranscritical.X1 = fun _ : ℝ × ℝ ↦ ((1 : ℝ), (1 / 2 : ℝ)) from
       funext DegenerateTranscritical.X1_def]
     exact contDiff_const.contDiffOn
@@ -1128,7 +1128,7 @@ theorem transcritical_exists_stratified_canard :
     intro i q
     rw [evalPlaneDeriv_apply, polyGrad_transcritical_branch]
     fin_cases i <;> norm_num
-  have hX₁_cd : ContDiff ℝ ⊤ DegenerateTranscritical.X1 := by
+  have hX₁_cd : ContDiff ℝ ∞ DegenerateTranscritical.X1 := by
     rw [show DegenerateTranscritical.X1 = fun _ : ℝ × ℝ ↦ ((1 : ℝ), (1 / 2 : ℝ)) from
       funext DegenerateTranscritical.X1_def]
     exact contDiff_const
@@ -1178,7 +1178,7 @@ theorem transcritical_exists_stratified_canard :
         · rw [reducedBranchVF_ne _ _ _ hqp]
           exact fastFiberProj_mem_polyTangentLine (htrans 2 q) (DegenerateTranscritical.X1 q)
     · rcases a with ⟨⟨i, b⟩, hi⟩ | ⟨⟩
-      · have hcd : ContDiffOn ℝ ⊤ (fun q ↦
+      · have hcd : ContDiffOn ℝ ∞ (fun q ↦
             fastFiberProj (DegenerateTranscritical.branchPoly i) (1, 0) q
               (DegenerateTranscritical.X1 q)) Set.univ :=
           fastFiberProj_contDiffOn (DegenerateTranscritical.branchPoly i)
@@ -1199,7 +1199,7 @@ theorem transcritical_exists_stratified_canard :
               polyGrad_transcritical_branch]
             simp [DegenerateTranscritical.X1_def]
           · rw [reducedBranchVF_ne _ _ _ hqp]
-        have hcd : ContDiffOn ℝ ⊤ (fun q ↦
+        have hcd : ContDiffOn ℝ ∞ (fun q ↦
             fastFiberProj (DegenerateTranscritical.branchPoly 2) (1, 0) q
               (DegenerateTranscritical.X1 q)) (C.curveSet 2) :=
           fastFiberProj_contDiffOn (DegenerateTranscritical.branchPoly 2)
@@ -1219,7 +1219,7 @@ theorem twoBranch_exists_lm_condition_sharp :
     IsPairwiseTransverseAt F (0, 0) ∧
     ∃ (C : LocalTransverseChart F (0, 0)) (V : Set (ℝ × ℝ)),
       V ⊆ Set.univ ∩ C.branchOpen 0 ∧ IsOpen V ∧ (0, 0) ∈ V ∧
-      ContDiffOn ℝ ⊤ (fun q ↦ fastFiberProj (F 0) (w q) q (X₁ q)) V ∧
+      ContDiffOn ℝ ∞ (fun q ↦ fastFiberProj (F 0) (w q) q (X₁ q)) V ∧
       (∀ q ∈ V ∩ C.curveSet 0,
         reducedBranchVF (F 0) (fun p ↦ (evalPlane p (F 1), 0)) X₁ (0, 0) q = (0, 1)) ∧
       IsSingularCanard (C.curveSet 0) (0, 0)
@@ -1272,7 +1272,7 @@ theorem twoBranch_exists_lm_condition_sharp :
   obtain ⟨V, hV_sub, hV_open, hpV, _, hv_eq, _, _, hcan⟩ :=
     lm_condition_sharp C 0 X₀ (F 1) 0 rfl (by simp [X₀]) w X₁ isOpen_univ (Set.mem_univ (0, 0))
       contDiffAt_const contDiffAt_const hw_trans (by simp [X₁]) hX₁_tan halign
-  have hcd_V : ContDiffOn ℝ ⊤ (fun q ↦ fastFiberProj (F 0) (w q) q (X₁ q)) V := by
+  have hcd_V : ContDiffOn ℝ ∞ (fun q ↦ fastFiberProj (F 0) (w q) q (X₁ q)) V := by
     have hfun : (fun q ↦ fastFiberProj (F 0) (w q) q (X₁ q)) = fun _ : ℝ × ℝ ↦ (0, 1) := by
       ext q <;> simp [F, w, X₁, fastFiberProj_apply, evalPlaneDeriv_apply]
     rw [hfun]

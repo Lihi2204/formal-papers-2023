@@ -15,35 +15,35 @@ public import Papers.arxiv_2311_05248.RandomWalkStep1
 /-!
 # Random Walk Step 2(a): Module Merging and Well-Definedness
 
-This module formalizes Definition 6 Step 2(a) (`\label{randomwalk}`, `main.tex:369-375`) and the
-merge half of Proposition `\label{decisionwelldefined}` (`main.tex:399-401, 417`) of Tianjin Li,
+This module formalizes Definition 6 Step 2(a) (`main.tex:369-375`) and the
+merge half of Proposition 5 (`main.tex:399-401, 417`) of Tianjin Li,
 *A General Space of Belief Updates for Model Misspecification in Bayesian Networks*
 (`arXiv:2311.05248v1`). Module splitting (Step 2(b)) is formalized in
-`Papers.«arxiv-2311.05248».RandomWalk`.
+`Papers.arxiv_2311_05248.RandomWalk`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».mkParamDecision`,
-  `Papers.«arxiv-2311.05248».paramModuleAt_eq_of_bij_strictMono`: decision builder and strict
+- `Papers.arxiv_2311_05248.mkParamDecision`,
+  `Papers.arxiv_2311_05248.paramModuleAt_eq_of_bij_strictMono`: decision builder and strict
   order characterization for `paramModuleAt`.
-- `Papers.«arxiv-2311.05248».mergePartition`, `Papers.«arxiv-2311.05248».mergeMap`,
-  `Papers.«arxiv-2311.05248».contractDigraph`,
-  `Papers.«arxiv-2311.05248».isDirectedModuleGraph_contractDigraph`: merging two adjacent modules
+- `Papers.arxiv_2311_05248.mergePartition`, `Papers.arxiv_2311_05248.mergeMap`,
+  `Papers.arxiv_2311_05248.contractDigraph`,
+  `Papers.arxiv_2311_05248.isDirectedModuleGraph_contractDigraph`: merging two adjacent modules
   and contracting the directed module graph `G_M`.
-- `Papers.«arxiv-2311.05248».merge_ranks_adjacent_of_both_mem`,
-  `Papers.«arxiv-2311.05248».merge_ranks_preserved_of_not_both`: rank adjacency (`r, r+1`) and
+- `Papers.arxiv_2311_05248.merge_ranks_adjacent_of_both_mem`,
+  `Papers.arxiv_2311_05248.merge_ranks_preserved_of_not_both`: rank adjacency (`r, r+1`) and
   single-module rank preservation (`main.tex:417`).
-- `Papers.«arxiv-2311.05248».mergeParamDecision`,
-  `Papers.«arxiv-2311.05248».mergeCutWalkPoint`,
-  `Papers.«arxiv-2311.05248».decisionwelldefined_merge`,
-  `Papers.«arxiv-2311.05248».step2a_literal_keepIdx_counterexample`.
+- `Papers.arxiv_2311_05248.mergeParamDecision`,
+  `Papers.arxiv_2311_05248.mergeCutWalkPoint`,
+  `Papers.arxiv_2311_05248.decisionwelldefined_merge`,
+  `Papers.arxiv_2311_05248.step2a_literal_keepIdx_counterexample`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
   - Definition 6 Step 2(a) (`main.tex:369-375`): `mergePartition`, `contractDigraph`,
     `mergeParamDecision`
-  - Proposition (`\label{decisionwelldefined}`, `main.tex:399-401, 417`):
+  - Proposition 5 (`main.tex:399-401, 417`):
     `decisionwelldefined_merge`
 
 ## Formalization notes
@@ -946,7 +946,7 @@ noncomputable def mergeCutWalkPoint {D : Digraph V} {X : Finset V} (s : CutWalkP
     (mergeCutWalkPoint s hne hacyc S' hS' keepFirst).partition =
       mergePartition s.partition hne := by rfl
 
-/-- **Proposition (`\label{decisionwelldefined}`, Step 2(a) part)** (`main.tex:399-401, 417`):
+/-- **Proposition 5 (Step 2(a) part)** (`main.tex:399-401, 417`):
 merging two adjacent modules with an acyclic contracted module graph yields a valid posterior in
 `CutPosteriorSpace D X (mergePartition P hne) (contractDigraph G_M hne)`. -/
 theorem decisionwelldefined_merge {D : Digraph V} {X : Finset V} (s : CutWalkPoint D X)

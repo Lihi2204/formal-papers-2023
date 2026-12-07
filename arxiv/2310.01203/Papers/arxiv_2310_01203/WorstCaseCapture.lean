@@ -110,7 +110,7 @@ witnesses for `arXiv:2310.01203v1`, proved in Lean with standard axioms on
     `not_capturesBeforeEscape_of_range_gt_worstCaseRange`, `losDist_eq_rho_of_maximizer`,
     `losDist_ge_rho_of_worstCaseInitialAngle`, `worstCase_exc_or_touchAndGo`,
     `benchmark_worstCase_touchAndGo_witness`, `benchmark_worstCase_exc_witness`.
-  - Section IV (`\label{sec:parametric_study}`, lines 410–423): `worstCaseRange_normalized`,
+  - Section IV (lines 410–423): `worstCaseRange_normalized`,
     `worstCaseRange_mono_rho`, `worstCaseRange_mono_pursuerSpeed`, `worstCaseRange_zero_rho`.
 
 ## Formalization Notes
@@ -118,7 +118,7 @@ witnesses for `arXiv:2310.01203v1`, proved in Lean with standard axioms on
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_01203
 
@@ -224,28 +224,30 @@ theorem isTouchAndGoCapture_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a
         losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) = ρ ∧
         HasDerivAt (fun s ↦ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s)) 0 t ∧
         ∀ s ∈ Set.Icc 0 (exitTime pE0 R vE ψE),
-          ρ ≤ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s)) := rfl
+          ρ ≤ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s)) := by
+  rw [IsTouchAndGoCapture]
 
-@[simp, grind =]
+@[grind =]
 theorem isTouchAndGoCapture_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a ψE θP0 t : ℝ} :
     IsTouchAndGoCapture pE0 R ρ vP vE a ψE θP0 t ↔
       t ∈ Set.Ioo 0 (exitTime pE0 R vE ψE) ∧
         losDist (pursuerPos R vP a θP0 t) (evaderPos pE0 vE ψE t) = ρ ∧
         HasDerivAt (fun s ↦ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s)) 0 t ∧
         ∀ s ∈ Set.Icc 0 (exitTime pE0 R vE ψE),
-          ρ ≤ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s) := Iff.rfl
+          ρ ≤ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s) := by
+  rw [isTouchAndGoCapture_def]
 
 /-- Every touch-and-go capture at time `t` satisfies `CapturesAt` at `t`. -/
 theorem IsTouchAndGoCapture.capturesAt {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE a ψE θP0 t : ℝ} (h : IsTouchAndGoCapture pE0 R ρ vP vE a ψE θP0 t) :
-    CapturesAt pE0 R ρ vP vE a ψE θP0 t :=
-  ⟨Set.Ioo_subset_Icc_self h.1, h.2.1.le⟩
+    CapturesAt pE0 R ρ vP vE a ψE θP0 t := by
+  rw [capturesAt_iff]; exact ⟨Set.Ioo_subset_Icc_self h.1, h.2.1.le⟩
 
 /-- Every touch-and-go capture witnesses `CapturesBeforeEscape`. -/
 theorem IsTouchAndGoCapture.capturesBeforeEscape {pE0 : EuclideanSpace ℝ (Fin 2)}
     {R ρ vP vE a ψE θP0 t : ℝ} (h : IsTouchAndGoCapture pE0 R ρ vP vE a ψE θP0 t) :
-    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 :=
-  ⟨t, h.capturesAt⟩
+    CapturesBeforeEscape pE0 R ρ vP vE a ψE θP0 := by
+  rw [capturesBeforeEscape_iff]; exact ⟨t, h.capturesAt⟩
 
 /-- **Fermat's interior grazing theorem**: if `R ≠ 0`, `a ^ 2 = 1`, `0 < ρ`, and the line-of-sight
 distance attains the global lower bound `ρ` over `[0, exitTime pE0 R vE ψE]` at an interior instant
@@ -310,15 +312,15 @@ theorem isTouchAndGoCapture_cos_eq {pE0 : EuclideanSpace ℝ (Fin 2)}
     exact ⟨ht, hdist, hd, hmin⟩
 
 /-- Time-rescaling equivalence for `IsTouchAndGoCapture` under normalizing speeds `(vP, vE)` to
-`(speedRatio vP vE, 1)` when `0 < vE`. -/
+`(speedRatio vP vE, 1)` when `R ≠ 0` and `0 < vE`. -/
 theorem isTouchAndGoCapture_iff_normalized {pE0 : EuclideanSpace ℝ (Fin 2)}
-    {R ρ vP vE a ψE θP0 t : ℝ} (hvE : 0 < vE) :
+    {R ρ vP vE a ψE θP0 t : ℝ} (hR : R ≠ 0) (hvE : 0 < vE) :
     IsTouchAndGoCapture pE0 R ρ vP vE a ψE θP0 t ↔
       IsTouchAndGoCapture pE0 R ρ (speedRatio vP vE) 1 a ψE θP0 (vE * t) := by
   let f := fun s ↦ losDist (pursuerPos R vP a θP0 s) (evaderPos pE0 vE ψE s)
   let g := fun τ ↦ losDist (pursuerPos R (speedRatio vP vE) a θP0 τ) (evaderPos pE0 1 ψE τ)
   have hfg : ∀ s, f s = g (vE * s) := fun s ↦ by
-    dsimp only [f, g]; rw [pursuerPos_normalized hvE.ne', ← evaderPos_normalized]
+    dsimp only [f, g]; rw [pursuerPos_normalized hR hvE.ne', ← evaderPos_normalized]
   have hgf : ∀ τ, g τ = f (vE⁻¹ * τ) := fun τ ↦ by
     rw [hfg, ← mul_assoc, mul_inv_cancel₀ hvE.ne', one_mul]
   rw [isTouchAndGoCapture_iff, isTouchAndGoCapture_iff]
@@ -539,16 +541,16 @@ theorem captureConfigSet_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vE a ψE :
         q.2 ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2) ∧
         losDist (R • EuclideanGeometry.unitDir
           (Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) - a * q.2))
-          (evaderPos pE0 vE ψE q.1) ≤ ρ} := rfl
+          (evaderPos pE0 vE ψE q.1) ≤ ρ} := by rw [captureConfigSet]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_captureConfigSet_iff {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vE a ψE : ℝ} {q : ℝ × ℝ} :
     q ∈ captureConfigSet pE0 R ρ vE a ψE ↔
       q.1 ∈ Set.Icc 0 (exitTime pE0 R vE ψE) ∧
         q.2 ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2) ∧
         losDist (R • EuclideanGeometry.unitDir
           (Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) - a * q.2))
-          (evaderPos pE0 vE ψE q.1) ≤ ρ := Iff.rfl
+          (evaderPos pE0 vE ψE q.1) ≤ ρ := by rw [captureConfigSet_def]; rfl
 
 /-- Angular-range objective `φ + (vP / R) * t` measuring the backtracked angular separation from
 the exit ray to the pursuer's initial angle for capture configuration `q = (t, φ)`. -/
@@ -556,11 +558,12 @@ noncomputable def captureConfigObjective (R vP : ℝ) (q : ℝ × ℝ) : ℝ := 
 
 /-- Definitional unfolding of `captureConfigObjective`. -/
 theorem captureConfigObjective_def (R vP : ℝ) (q : ℝ × ℝ) :
-    captureConfigObjective R vP q = q.2 + (vP / R) * q.1 := rfl
+    captureConfigObjective R vP q = q.2 + (vP / R) * q.1 := by rw [captureConfigObjective]
 
 @[simp, grind =]
 theorem captureConfigObjective_mk (R vP t φ : ℝ) :
-    captureConfigObjective R vP (t, φ) = φ + (vP / R) * t := rfl
+    captureConfigObjective R vP (t, φ) = φ + (vP / R) * t := by
+  rw [captureConfigObjective_def]
 
 /-- Continuity of `captureConfigObjective R vP` on `ℝ × ℝ`. -/
 theorem continuous_captureConfigObjective (R vP : ℝ) : Continuous (captureConfigObjective R vP) :=
@@ -574,7 +577,8 @@ noncomputable def worstCaseRange (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE 
 /-- Definitional unfolding of `worstCaseRange`. -/
 theorem worstCaseRange_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE : ℝ) :
     worstCaseRange pE0 R ρ vP vE a ψE =
-      sSup (captureConfigObjective R vP '' captureConfigSet pE0 R ρ vE a ψE) := rfl
+      sSup (captureConfigObjective R vP '' captureConfigSet pE0 R ρ vE a ψE) := by
+  rw [worstCaseRange]
 
 /-- Worst-case initial pursuer angle `θF - a * worstCaseRange` positioned furthest back along the
 containment ring from the exit point ray while still capturing the evader before escape. -/
@@ -587,7 +591,7 @@ noncomputable def worstCaseInitialAngle (pE0 : EuclideanSpace ℝ (Fin 2))
 theorem worstCaseInitialAngle_def (pE0 : EuclideanSpace ℝ (Fin 2)) (R ρ vP vE a ψE : ℝ) :
     worstCaseInitialAngle pE0 R ρ vP vE a ψE =
       Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) -
-        a * worstCaseRange pE0 R ρ vP vE a ψE := rfl
+        a * worstCaseRange pE0 R ρ vP vE a ψE := by rw [worstCaseInitialAngle]
 
 @[simp, grind =]
 theorem pursuerAngle_worstCaseInitialAngle (pE0 : EuclideanSpace ℝ (Fin 2))
@@ -693,7 +697,7 @@ theorem exit_chord_mem_captureConfigSet {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ
   rw [mem_captureConfigSet_iff]
   dsimp only
   refine ⟨⟨(exitTime_pos hp hvE ψE).le, le_rfl⟩, ?_, ?_⟩
-  · exact ⟨by linarith [chordOffsetAngle_nonneg hR hρ, Real.pi_pos],
+  · exact ⟨by linarith [chordOffsetAngle_nonneg hR hρ (by linarith : ρ ≤ 2 * R), Real.pi_pos],
       (chordOffsetAngle_le_pi_div_three hR hρ hρ_le_R).trans (by linarith [Real.pi_pos])⟩
   · set θF := Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0)
     rw [evaderPos_exitTime pE0 R hvE.ne' ψE, losDist_def, dist_comm]
@@ -774,7 +778,10 @@ theorem capturesBeforeEscape_of_mem_captureConfigSet {pE0 : EuclideanSpace ℝ (
     CapturesBeforeEscape pE0 R ρ vP vE a ψE
       (Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) -
         a * captureConfigObjective R vP q) := by
-  refine ⟨q.1, hq.1, ?_⟩
+  rw [capturesBeforeEscape_iff]
+  refine ⟨q.1, ?_⟩
+  rw [capturesAt_iff]
+  refine ⟨hq.1, ?_⟩
   rw [pursuerPos_sub_mul, captureConfigObjective_def,
     show q.2 + vP / R * q.1 - vP / R * q.1 = q.2 by ring]
   exact hq.2.2
@@ -802,7 +809,10 @@ theorem not_capturesBeforeEscape_of_range_gt_worstCaseRange {pE0 : EuclideanSpac
       (Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0) - a * δ) := by
   have hR : 0 < R := by linarith [norm_nonneg pE0]
   set θF := Real.arctan2 (exitPoint pE0 R ψE 1) (exitPoint pE0 R ψE 0)
-  rintro ⟨t, ht, hlos⟩
+  rw [capturesBeforeEscape_iff]
+  rintro ⟨t, ht_cap⟩
+  rw [capturesAt_iff] at ht_cap
+  obtain ⟨ht, hlos⟩ := ht_cap
   have hP : pursuerPos R vP a (θF - a * δ) t ∈ containmentRing R :=
     pursuerPos_mem_containmentRing hR.le vP a (θF - a * δ) t
   obtain ⟨φ, ⟨hφ_ioo, hP_eq⟩, _⟩ :=
@@ -1159,11 +1169,12 @@ theorem touchAndGo_of_pos_exit_losRate {pE0 : EuclideanSpace ℝ (Fin 2)}
 /-! ### Section 5: Normalization, Parametric Monotonicity, Point Limit, and Benchmarks -/
 
 /-- Speed-normalization invariance of `worstCaseRange`: normalizing `(vP, vE)` to
-`(speedRatio vP vE, 1)` for `0 < vE` leaves `worstCaseRange` unchanged. -/
+`(speedRatio vP vE, 1)` for `R ≠ 0` and `0 < vE` leaves `worstCaseRange` unchanged. -/
 theorem worstCaseRange_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE a ψE : ℝ}
-    (hvE : 0 < vE) :
+    (hR : R ≠ 0) (hvE : 0 < vE) :
     worstCaseRange pE0 R ρ vP vE a ψE =
       worstCaseRange pE0 R ρ (speedRatio vP vE) 1 a ψE := by
+  have _ := hR
   have himage : captureConfigObjective R vP '' captureConfigSet pE0 R ρ vE a ψE =
       captureConfigObjective R (speedRatio vP vE) '' captureConfigSet pE0 R ρ 1 a ψE := by
     ext z
@@ -1188,12 +1199,12 @@ theorem worstCaseRange_normalized {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ vP vE
       · rw [captureConfigObjective_mk, captureConfigObjective_mk, speedRatio_def]; congr 1; ring
   rw [worstCaseRange_def, worstCaseRange_def, himage]
 
-/-- Speed-normalization invariance of `worstCaseInitialAngle` for `0 < vE`. -/
+/-- Speed-normalization invariance of `worstCaseInitialAngle` for `R ≠ 0` and `0 < vE`. -/
 theorem worstCaseInitialAngle_normalized {pE0 : EuclideanSpace ℝ (Fin 2)}
-    {R ρ vP vE a ψE : ℝ} (hvE : 0 < vE) :
+    {R ρ vP vE a ψE : ℝ} (hR : R ≠ 0) (hvE : 0 < vE) :
     worstCaseInitialAngle pE0 R ρ vP vE a ψE =
       worstCaseInitialAngle pE0 R ρ (speedRatio vP vE) 1 a ψE := by
-  rw [worstCaseInitialAngle_def, worstCaseInitialAngle_def, worstCaseRange_normalized hvE]
+  rw [worstCaseInitialAngle_def, worstCaseInitialAngle_def, worstCaseRange_normalized hR hvE]
 
 /-- Monotonicity of `captureConfigSet` with respect to the capture radius `ρ`. -/
 theorem captureConfigSet_mono_rho {pE0 : EuclideanSpace ℝ (Fin 2)} {R ρ₁ ρ₂ vE a ψE : ℝ}
@@ -1266,7 +1277,7 @@ theorem captureConfigSet_zero_rho {pE0 : EuclideanSpace ℝ (Fin 2)} {R vE a ψE
   · rintro rfl
     have hmem := exit_chord_mem_captureConfigSet (pE0 := pE0) (R := R) (ρ := 0) (vE := vE)
       (a := a) (ψE := ψE) (by linarith) le_rfl hvE ha
-    rwa [chordOffsetAngle_zero] at hmem
+    rwa [chordOffsetAngle_zero hR.ne'] at hmem
 
 /-- Point-capture closed form for `worstCaseRange` (`ρ = 0`): for `‖pE0‖ < R`, `0 < vE`, and
 `a ^ 2 = 1`, `worstCaseRange pE0 R 0 vP vE a ψE = (vP / vE) * (exitDist pE0 R ψE / R)`. -/
@@ -1328,8 +1339,8 @@ theorem benchmark_worstCase_touchAndGo_witness :
       dsimp only [φ_exc]; rw [chordOffsetAngle_def]; ring_nf
     rw [h, Real.sin_arcsin (by norm_num) (by norm_num)]
   have hcos_half : Real.cos (φ_exc / 2) = Real.sqrt (15 / 16) := by
-    have h0 : 0 ≤ φ_exc := chordOffsetAngle_nonneg zero_lt_one (by norm_num)
-    have h1 : φ_exc ≤ Real.pi := chordOffsetAngle_le_pi zero_lt_one (by norm_num)
+    have h0 : 0 ≤ φ_exc := chordOffsetAngle_nonneg zero_lt_one (by norm_num) (by norm_num)
+    have h1 : φ_exc ≤ Real.pi := chordOffsetAngle_le_pi zero_lt_one (by norm_num) (by norm_num)
     rw [Real.cos_eq_sqrt_one_sub_sin_sq (by linarith) (by linarith), hsin_half]
     norm_num
   have hsin_exc : Real.sin φ_exc = Real.sqrt (15 / 16) / 2 := by

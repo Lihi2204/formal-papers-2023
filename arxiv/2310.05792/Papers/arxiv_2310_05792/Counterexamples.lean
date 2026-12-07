@@ -29,7 +29,7 @@ This module constructs concrete Markovian performative prediction models `(ℓ, 
 `EuclideanSpace ℝ (Fin 1)` and genuine sample spaces (`ℝ`, `ℕ`, and `Bool`) witnessing the
 sharpness of the repaired hypotheses and index ranges in Haitong Liu, Qiang Li, and Hoi-To Wai,
 *Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data*
-(`arXiv:2310.05792v1`), all proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2310.05792v4`), all proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -56,7 +56,7 @@ sharpness of the repaired hypotheses and index ranges in Haitong Liu, Qiang Li, 
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `proof_outline.tex`, Lemma 4.1 (lines 5–26):
   `counterexample_decomposition_k_from_one`.

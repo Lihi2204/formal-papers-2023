@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Open Neighborhood $\mathscr{U}$ and Critical-Point Density (Step 2)
 
 This module formalizes Step 2 of the proof of Theorem 2.2 in Shunsuke
-Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
+Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v2`),
 building the $2$-jet open neighborhood $\mathscr{U} \subseteq C^\infty(N, P)$ (`openU`) of $f$
 and proving Lemma 3.1 (`lemma_3_1`).
 

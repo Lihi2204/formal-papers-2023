@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,10 +20,10 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import TauCeti.Analysis.Convex.Exposed
 
 /-!
-# Appendix D Example 4 (`h^{1,1}=331, h^{1,2}=9, h^{1,3}=6`) for `arXiv:2306.06159v1`
+# Appendix D Example 4 (`h^{1,1}=331, h^{1,2}=9, h^{1,3}=6`) for `arXiv:2306.06159v2`
 
 Formalizes the third 5D reflexive polytope example from Appendix D (`ex4V`, `5 × 8`) of
-Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v1`), proving reflexivity, polar
+Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v2`), proving reflexivity, polar
 duality, lattice counts (`12`, `364`, `27` dual facet-interior), Batyrev--Dais invariants
 `(331, 9, 6, 1374, 2016)`, and `24, 224, 504 ∣ 2016` (`fluxFitness w₁ w₂ w₅ ex4Δ = 0`) under
 standard Lean axioms (`appendices.tex:254-266`, `main.tex:380-393`).

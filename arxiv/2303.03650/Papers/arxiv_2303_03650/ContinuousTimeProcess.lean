@@ -59,14 +59,14 @@ and Geoffrey Wolfer, *Systematic Approaches to Generate Reversiblizations of Mar
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2303.03650v4`), Section 3.5
-  (`\label{subsec:MCAMGMHM}`), continuous-time Markov chain $(X_t)_{t \ge 0}$ with generator $L$,
+* `paper.tex` (`arXiv:2303.03650v4`), Section 3.5 (lines 1063–1217),
+  continuous-time Markov chain $(X_t)_{t \ge 0}$ with generator $L$,
   first hitting time $\tau_A(L) = \inf\{t \ge 0 : X_t \in A\}$, Laplace transform
   $\mathbb{E}_\mu[e^{-\lambda \tau_A(L)}]$, expected hitting time $\mathbb{E}_\mu[\tau_A(L)]$, and
   average hitting time $t_{\mathrm{av}}(L, \pi)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
 def ctmcClockRate (L : Matrix X X ℝ) : ℝ := L.maxDepartureRate + 1
 
 /-- Definitional expansion of `ctmcClockRate`. -/
-theorem ctmcClockRate_def (L : Matrix X X ℝ) : ctmcClockRate L = L.maxDepartureRate + 1 := rfl
+theorem ctmcClockRate_def (L : Matrix X X ℝ) : ctmcClockRate L = L.maxDepartureRate + 1 := by rfl
 
 /-- Every Markov generator has strictly positive canonical uniformization clock rate. -/
 theorem ctmcClockRate_pos {L : Matrix X X ℝ} (hL : L.IsMarkovGenerator) : 0 < ctmcClockRate L := by
@@ -114,7 +114,7 @@ def ctmcJumpLaw (r : ℝ≥0) : Measure (ℕ → ℝ≥0) :=
 
 /-- Definitional expansion of `ctmcJumpLaw`. -/
 theorem ctmcJumpLaw_def (r : ℝ≥0) :
-    ctmcJumpLaw r = Measure.infinitePi (fun _ : ℕ ↦ (expMeasure r).map Real.toNNReal) := rfl
+    ctmcJumpLaw r = Measure.infinitePi (fun _ : ℕ ↦ (expMeasure r).map Real.toNNReal) := by rfl
 
 private lemma isProb_map_toNNReal_expMeasure {r : ℝ≥0} (hr : 0 < r) :
     IsProbabilityMeasure ((expMeasure (r : ℝ)).map Real.toNNReal) :=
@@ -140,7 +140,7 @@ theorem hasLaw_eval_ctmcJumpLaw {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
     HasLaw (fun ξ : ℕ → ℝ≥0 ↦ (ξ n : ℝ)) (expMeasure r) (ctmcJumpLaw r) := by
   let _ := isProb_map_toNNReal_expMeasure hr
   refine ⟨(measurable_coe_nnreal_real.comp (measurable_pi_apply n)).aemeasurable, ?_⟩
-  have hcomp : (fun ξ : ℕ → ℝ≥0 ↦ (ξ n : ℝ)) = (fun x : ℝ≥0 ↦ (x : ℝ)) ∘ (fun ξ ↦ ξ n) := rfl
+  have hcomp : (fun ξ : ℕ → ℝ≥0 ↦ (ξ n : ℝ)) = (fun x : ℝ≥0 ↦ (x : ℝ)) ∘ (fun ξ ↦ ξ n) := by rfl
   rw [hcomp, ← Measure.map_map measurable_coe_nnreal_real (measurable_pi_apply n),
     ctmcJumpLaw_def, Measure.infinitePi_map_eval,
     Measure.map_map measurable_coe_nnreal_real measurable_real_toNNReal]
@@ -262,13 +262,13 @@ theorem ctmcLaw_def (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X ℝ)
             (departureRate_le_ctmcClockRate L)).nonneg
           (Matrix.isStochasticMatrix_uniformizedChain hL (ctmcClockRate_pos hL)
             (departureRate_le_ctmcClockRate L)).row_sum)).prod
-        (ctmcJumpLaw ⟨ctmcClockRate L, (ctmcClockRate_pos hL).le⟩) := rfl
+        (ctmcJumpLaw ⟨ctmcClockRate L, (ctmcClockRate_pos hL).le⟩) := by rfl
 
 private lemma ctmcLaw_eq_prod (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X ℝ)
     (hL : L.IsMarkovGenerator) :
     ctmcLaw μ hμ L hL =
       (TauCeti.Probability.markovChainLaw (probVecMeasure μ hμ.nonneg hμ.sum_eq_one)
-        (ctmcUniformizedKernel L hL)).prod (ctmcJumpLaw (ctmcRateNNReal L hL)) := rfl
+        (ctmcUniformizedKernel L hL)).prod (ctmcJumpLaw (ctmcRateNNReal L hL)) := by rfl
 
 /-- `ctmcLaw μ hμ L hL` is a probability measure on `CTMCSpace X`. -/
 instance isProbabilityMeasure_ctmcLaw (μ : X → ℝ) (hμ : IsProbDist μ)
@@ -283,7 +283,7 @@ def ctmcPointLaw (x : X) (L : Matrix X X ℝ) (hL : L.IsMarkovGenerator) : Measu
 
 /-- Definitional expansion of `ctmcPointLaw`. -/
 theorem ctmcPointLaw_def (x : X) (L : Matrix X X ℝ) (hL : L.IsMarkovGenerator) :
-    ctmcPointLaw x L hL = ctmcLaw (Pi.single x 1) (diracProbDist x) L hL := rfl
+    ctmcPointLaw x L hL = ctmcLaw (Pi.single x 1) (diracProbDist x) L hL := by rfl
 
 /-- `ctmcPointLaw x L hL` is a probability measure on `CTMCSpace X`. -/
 instance isProbabilityMeasure_ctmcPointLaw (x : X) (L : Matrix X X ℝ)
@@ -343,7 +343,7 @@ def ctmcPath {X : Type*} (ω : CTMCSpace X) (t : ℝ≥0) : X :=
 /-- Definitional expansion of `ctmcPath`. -/
 theorem ctmcPath_def {X : Type*} (ω : CTMCSpace X) (t : ℝ≥0) :
     ctmcPath ω t =
-      ω.1 (TauCeti.Probability.renewalCountNat (fun n (p : CTMCSpace X) ↦ p.2 n) t ω) := rfl
+      ω.1 (TauCeti.Probability.renewalCountNat (fun n (p : CTMCSpace X) ↦ p.2 n) t ω) := by rfl
 
 private lemma ctmcPath_eq_snd_count {X : Type*} (ω : CTMCSpace X) (t : ℝ≥0) :
     ctmcPath ω t =
@@ -547,7 +547,7 @@ theorem ctmcLaw_path_eq (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X �
     rw [measureReal_markovChainLaw_eval_eq_vecMul_pow hμ hP_stoch n y,
       TauCeti.Probability.measureReal_renewalCountNat_eq_of_expMeasure
         (iIndepFun_eval_ctmcJumpLaw hr_nn) (hasLaw_eval_ctmcJumpLaw hr_nn) t n]
-    have hr_coe : ((ctmcRateNNReal L hL : ℝ≥0) : ℝ) = r := rfl
+    have hr_coe : ((ctmcRateNNReal L hL : ℝ≥0) : ℝ) = r := by rfl
     rw [hr_coe]; ring
   rw [hE_union, ctmcLaw_eq_prod]
   change (MC.prod J).real (⋃ n : ℕ, E n) = _
@@ -624,7 +624,7 @@ theorem ctmcLaw_path_pair_eq (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix 
     have hJ_inter : J {ξ | Ns ξ = m ∧ Δ ξ = k} = J {ξ | Ns ξ = m} * J {ξ | Δ ξ = k} :=
       indepFun_iff_measure_inter_preimage_eq_mul.mp hindep_Δ_Ns.symm
         {m} {k} (measurableSet_singleton m) (measurableSet_singleton k)
-    have hr_coe : ((ctmcRateNNReal L hL : ℝ≥0) : ℝ) = r := rfl
+    have hr_coe : ((ctmcRateNNReal L hL : ℝ≥0) : ℝ) = r := by rfl
     have hJ_Δ : J.real {ξ | Δ ξ = k} =
         Real.exp (-(r * (d : ℝ))) * ((r * (d : ℝ)) ^ k / (k.factorial : ℝ)) := by
       rw [hΔ_law.measureReal_eq (p := fun j ↦ j = k) .of_discrete, ofPred_eq_eq_singleton,
@@ -666,7 +666,8 @@ def ctmcHittingTime {X : Type*} (A : Set X) (ω : CTMCSpace X) : ℝ≥0∞ :=
 
 /-- Definitional expansion of `ctmcHittingTime`. -/
 theorem ctmcHittingTime_def {X : Type*} (A : Set X) (ω : CTMCSpace X) :
-    ctmcHittingTime A ω = sInf ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)) '' {t : ℝ≥0 | ctmcPath ω t ∈ A}) := rfl
+    ctmcHittingTime A ω =
+      sInf ((fun t : ℝ≥0 ↦ (t : ℝ≥0∞)) '' {t : ℝ≥0 | ctmcPath ω t ∈ A}) := by rfl
 
 /-- The pathwise hitting time of the empty set is `⊤` on every sample path. -/
 @[simp, grind =]
@@ -831,7 +832,7 @@ def expNegENNReal (lam : ℝ) (z : ℝ≥0∞) : ℝ :=
 
 /-- Definitional expansion of `expNegENNReal`. -/
 theorem expNegENNReal_def (lam : ℝ) (z : ℝ≥0∞) :
-    expNegENNReal lam z = if z = ⊤ then 0 else Real.exp (-lam * z.toReal) := rfl
+    expNegENNReal lam z = if z = ⊤ then 0 else Real.exp (-lam * z.toReal) := by rfl
 
 /-- At `⊤`, `expNegENNReal lam ⊤` evaluates to `0`. -/
 @[simp, grind =]
@@ -885,7 +886,7 @@ def ctmcHittingLaplace (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X �
 theorem ctmcHittingLaplace_def (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X ℝ)
     (hL : L.IsMarkovGenerator) (A : Set X) (lam : ℝ) :
     ctmcHittingLaplace μ hμ L hL A lam =
-      ∫ ω, expNegENNReal lam (ctmcHittingTime A ω) ∂(ctmcLaw μ hμ L hL) := rfl
+      ∫ ω, expNegENNReal lam (ctmcHittingTime A ω) ∂(ctmcLaw μ hμ L hL) := by rfl
 
 /-- Expected first hitting time `𝔼_μ[τ_A(L)] ∈ ℝ≥0∞` of `A : Set X` under `ctmcLaw μ hμ L hL`. -/
 def ctmcExpectedHittingTime (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X ℝ)
@@ -895,7 +896,7 @@ def ctmcExpectedHittingTime (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X
 /-- Definitional expansion of `ctmcExpectedHittingTime`. -/
 theorem ctmcExpectedHittingTime_def (μ : X → ℝ) (hμ : IsProbDist μ) (L : Matrix X X ℝ)
     (hL : L.IsMarkovGenerator) (A : Set X) :
-    ctmcExpectedHittingTime μ hμ L hL A = ∫⁻ ω, ctmcHittingTime A ω ∂(ctmcLaw μ hμ L hL) := rfl
+    ctmcExpectedHittingTime μ hμ L hL A = ∫⁻ ω, ctmcHittingTime A ω ∂(ctmcLaw μ hμ L hL) := by rfl
 
 /-- Stationary-weighted average hitting time `t_av(L, π) = ∑_{x, y} π(x) π(y) 𝔼_x[τ_{y}(L)]`. -/
 def ctmcAvgHittingTime (π : X → ℝ) (hπ : IsProbDist π) (L : Matrix X X ℝ)

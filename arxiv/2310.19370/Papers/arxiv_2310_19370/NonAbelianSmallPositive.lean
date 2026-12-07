@@ -51,7 +51,7 @@ All declarations below reside in `namespace Papers.«arxiv-2310.19370»`:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4:
+`arXiv:2310.19370v2`, Section 4:
 
 * Section 4, Lemma 4.8 (`\label{lem4.14}`, case $n = 2$) and Theorem 4.10, Case 2 ($D_8$):
   `exists_cubic_genCayleyGraph_dihedralGroup_four`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aniruddha Biswas, Palash Sarkar, "Counting
-   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v1),
+   unate and balanced monotone Boolean functions", arXiv:2304.14069 (v3),
    https://arxiv.org/abs/2304.14069. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.SetTheory.Cardinal.NatCard
 # Variable-Permutation Equivalence Classes and Equivalence Filtering
 
 Formalizes variable-permutation equivalence results from Subsections 2.1, 4.1, and 4.2 of Biswas
-and Sarkar (`arXiv:2304.14069v1`):
+and Sarkar (`arXiv:2304.14069v3`):
 
 1. **Pivotal-coordinate partition**: Quotient bijection
    `equivPropQuotientEquiv` proving $[P]_n = \sum_{i=0}^n \mathsf{nd}\text{-}[P]_i$
@@ -65,7 +65,7 @@ and Sarkar (`arXiv:2304.14069v1`):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2304.14069v1`):
+`main.tex` (`arXiv:2304.14069v3`):
 
 - Section 2 (`main.tex:318-319`): `isUnate_xorShift_iff`, `isUnate_of_monotone_xorShift`.
 - Subsection 2.1 (`main.tex:427-446`): `equivPropQuotientEquiv`,

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -20,11 +20,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Papers.arxiv_2303_06265.C11Boundary
 
 /-!
-# Non-Degenerate Intended-Domain Witnesses (`arXiv:2303.06265v1`)
+# Non-Degenerate Intended-Domain Witnesses (`arXiv:2303.06265v2`)
 
 This file provides unconditional, non-degenerate joint-hypothesis witnesses on
 `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms for the headline theorems of
-Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`) that carry local geometric or analytic predicates:
+Azagra–Cappello–Hajłasz (`arXiv:2303.06265v2`) that carry local geometric or analytic predicates:
 
 1. **Unit closed ball** (`Papers.arxiv_2303_06265.witness_unitClosedBall_c11`):
    `K = Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1` is a compact and closed convex body
@@ -56,7 +56,7 @@ Azagra–Cappello–Hajłasz (`arXiv:2303.06265v1`) that carry local geometric o
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`):
+Corresponds to `main.tex` (`arXiv:2303.06265v2`):
 
 * Theorem `\label{T1}`, Lemma `\label{T3}`, and Remark `\label{R2}`:
   `Papers.arxiv_2303_06265.witness_unitClosedBall_c11`.

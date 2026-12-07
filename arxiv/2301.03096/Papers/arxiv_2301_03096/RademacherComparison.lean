@@ -33,8 +33,7 @@ This module formalizes Remark 2.3 of Bartłomiej Polaczyk,
 
 ## Source correspondence
 
-* `sampling.tex`, Remark 2.3 (`\label{R:TBK-comparision}`,
-  lines 245–298).
+* `sampling.tex`, Remark 2.3 (lines 245–298).
 -/
 
 public section

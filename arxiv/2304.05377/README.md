@@ -1,5 +1,7 @@
 # Data-Driven Distributionally Robust Optimization over Time (`arXiv:2304.05377v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, ambiguity sets, dual reformulations, online robust optimization algorithm, asymptotic convergence guarantees, dynamic regret bounds, and optimization application models from *Data-driven Distributionally Robust Optimization over Time* (`arXiv:2304.05377v1`).
 
 ## Formalization Notes

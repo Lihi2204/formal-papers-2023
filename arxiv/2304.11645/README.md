@@ -1,7 +1,9 @@
-# `arXiv:2304.11645v1`: Turán Problems for Linear Forests and Cliques
+# `arXiv:2304.11645v2`: Turán Problems for Linear Forests and Cliques
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Tao Fang and Xiying Yuan, *"Turán problems for linear forests and
-cliques"* (`arXiv:2304.11645v1`), proved under **standard Lean axioms** (`propext`,
+cliques"* (`arXiv:2304.11645v2`), proved under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 ## Summary & Scope
@@ -11,44 +13,15 @@ Section 2 (Lemmas 2.1, 2.3, 2.4, and 2.5, edge preservation of shifting and stro
 $k$-closure stability), and the full Section 3 lower bound on
 $\mathrm{ex}(n, \{K_{r+1}, \mathcal{L}_{n,s}\})$.
 
-Two central compiled claims of `arXiv:2304.11645v1`—**Lemma 2.2 (`KLfree`)** and **Theorem 1.5
+Two central compiled claims of `arXiv:2304.11645v2`—**Lemma 2.2 (`KLfree`)** and **Theorem 1.5
 (`MainThm`)**—do not hold as stated under all standing and local hypotheses of the paper. Rather
 than weakening or conditioning those statements, this formalization proves constructive disproofs
 and standing-hypothesis non-vacuity witnesses for both claims under standard Lean axioms, and
-omits the broken upper-bound half of Theorem 1.5 (see `## Refuted Key Results` below and
-`## Formalization Notes`).
+omits the broken upper-bound half of Theorem 1.5 (see `## Formalization Notes`).
 
 The four historical-context theorems quoted from prior literature in Section 1 (Theorems 1.1–1.4,
 citing Alon–Frankl, Wang, Zhang–Wang–Zhou, and Ma–Hou) are not proved or used in the paper's
 arguments and are not re-formalized here.
-
-## Refuted Key Results
-
-- **Lemma 2.2 (`KLfree`, `main.tex:169-176`, `arXiv:2304.11645v1`)** — formally disproved by
-  `Papers.arxiv_2304_11645.not_lemma_KLfree` (with concrete witness
-  `Papers.arxiv_2304_11645.klFreeCounterexample_free` and
-  `Papers.arxiv_2304_11645.not_linearForestFree_strongShift_klFreeCounterexample`, and
-  standing-hypothesis non-vacuity in `Papers.arxiv_2304_11645.lemma_KLfree_hypotheses_nonvacuous`;
-  see `## Formalization Notes` §2). Even for a properly $r$-colored
-  $\{K_{r+1}, \mathcal{L}_{n,s}\}$-free graph, strong-shifting $S'_{ij}$ does not preserve
-  $\mathcal{L}_{n,s}$-freeness for $r \ge 3$ ($K_{1,3} \cup K_1$ on $5$ vertices with $r = 3$,
-  $s = 3$, $i = 0 < j = 1$ shifts to $P_3 \cup P_2 \in \mathcal{L}_{5,3}$).
-  Downstream results excluded (depend on refuted Lemma 2.2): the upper-bound half of
-  Theorem 1.5 (`MainThm`, `main.tex:127-132`, proof at `main.tex:220-316`), which is itself
-  directly refuted below.
-
-- **Theorem 1.5 (`MainThm`, `main.tex:127-132`, `arXiv:2304.11645v1`)** — formally disproved by
-  `Papers.arxiv_2304_11645.not_mainThm` and `Papers.arxiv_2304_11645.not_mainThm_pos` (with
-  minimal counterexample `Papers.arxiv_2304_11645.mainThm_counterexample_9_3_4` at
-  $(n, r, s) = (9, 3, 4)$, infinite counterexample family
-  `Papers.arxiv_2304_11645.mainThm_counterexample_family` for all even $s = 2m \ge 4$,
-  $r \ge m + 1$, $n \ge 2s + 1$, and standing-hypothesis non-vacuity in
-  `Papers.arxiv_2304_11645.mainThm_hypotheses_nonvacuous`; see
-  `## Formalization Notes` §1). Although the Section 3 lower bound holds
-  (`Papers.arxiv_2304_11645.mainThm_lower_bound`), $K_{m-1} \vee (K_2 \cup E_{n-m-1})$ is
-  $\{K_{r+1}, \mathcal{L}_{n,2m}\}$-free with strictly more edges than the claimed maximum (e.g.
-  $9 > 8$ at $(9, 3, 4)$). Downstream results excluded (depend on refuted Theorem 1.5): none
-  (Theorem 1.5 is the final theorem of the paper).
 
 ## Module Map
 
@@ -78,12 +51,12 @@ arguments and are not re-formalized here.
 ## Formalization Notes
 
 This document records mathematical discrepancies identified in the compiled LaTeX source
-(`main.tex`, `arXiv:2304.11645v1`) of Tao Fang and Xiying Yuan,
+(`main.tex`, `arXiv:2304.11645v2`) of Tao Fang and Xiying Yuan,
 *"Turán problems for linear forests and cliques"*. Every disproof and non-vacuity witness below
 is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-### 1. Theorem 1.5 (`\label{MainThm}`, `main.tex:127-132`, `arXiv:2304.11645v1`)
+### 1. Theorem 1.5 (`\label{MainThm}`, `main.tex:127-132`, `arXiv:2304.11645v2`)
 
 - **Compiled statement**: For $n \ge 2s + 1$ and $r \ge 2$,
   $$\mathrm{ex}(n, \{K_{r+1}, \mathcal{L}_{n, s}\}) = \max\left\{ t(s, r),\; t\!\left(\left\lfloor \frac{s-1}{2} \right\rfloor, r - 1\right) + \left(n - \left\lfloor \frac{s-1}{2} \right\rfloor\right)\left\lfloor \frac{s-1}{2} \right\rfloor \right\}.$$
@@ -101,11 +74,12 @@ is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical
   $K_1 \vee (K_2 \cup E_6)$ is $\{K_4, \mathcal{L}_{9,4}\}$-free with $9$ edges, giving
   $\mathrm{ex}(9, \{K_4, \mathcal{L}_{9,4}\}) \ge 9 > 8$.
 - **Proof gap in Section 3 (`main.tex:220-316`)**: The upper-bound argument relies on Lemma 2.2
-  (refuted below) and additionally asserts in Case 2 ($\ell \ge 3$ with edges between $A$ and $B$,
+  (see §2 below) and additionally asserts in Case 2 ($\ell \ge 3$ with edges between $A$ and $B$,
   `main.tex:264-265`) that adding a missing edge $\{x, y\}$ between $x \in B$ and $y \in A$
   preserves $\{K_{r+1}, \mathcal{L}_{n,s}\}$-freeness. On the counterexample
   $K_1 \vee (K_2 \cup E_6)$, $D = A = K_3$ ($\ell = 3$) and $B = B_1$ has edges to $A$, yet
   adding any missing edge between $B$ and $A$ creates a $P_5 \in \mathcal{L}_{9,4}$.
+- **Downstream results excluded**: None (Theorem 1.5 is the final theorem of the paper).
 - **Formal Lean 4 disproofs and non-vacuity**:
   - `Papers.arxiv_2304_11645.not_mainThm` (and `Papers.arxiv_2304_11645.not_mainThm_pos` with
     explicit `1 ≤ s`)
@@ -116,7 +90,7 @@ is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical
     $r \ge m + 1$, $n \ge 4m + 1$)
   - `Papers.arxiv_2304_11645.mainThm_hypotheses_nonvacuous` (standing-hypothesis non-vacuity)
 
-### 2. Lemma 2.2 (`\label{KLfree}`, `main.tex:169-176`, `arXiv:2304.11645v1`)
+### 2. Lemma 2.2 (`\label{KLfree}`, `main.tex:169-176`, `arXiv:2304.11645v2`)
 
 - **Compiled statement**: Suppose $G$ is a graph on vertex set $[n]$. For any
   $1 \le i < j \le n$, if $G$ is $\{K_{r+1}, \mathcal{L}_{n,s}\}$-free, then the strong-shifted
@@ -138,6 +112,9 @@ is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical
   (every edge is incident to vertex $1$, so any linear forest in $G$ has at most $2$ edges).
   Applying $S'_{0,1}$ ($0 < 1$) moves $\{1, 4\}$ to $\{0, 4\}$ while leaving $\{1, 2\}$ and
   $\{1, 3\}$ fixed, producing $P_3 \cup P_2 \in \mathcal{L}_{5,3}$.
+- **Downstream results excluded** (depend on Lemma 2.2): The upper-bound half of Theorem 1.5
+  (`MainThm`, `main.tex:127-132`, proof at `main.tex:220-316`), which is itself directly
+  negated in `Papers.arxiv_2304_11645.not_mainThm`.
 - **Formal Lean 4 disproof and non-vacuity**:
   - `Papers.arxiv_2304_11645.not_lemma_KLfree`
   - `Papers.arxiv_2304_11645.klFreeCounterexample_free` and
@@ -150,7 +127,7 @@ is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical
 - **Title**: *Turán problems for linear forests and cliques*
 - **Author(s)**: Tao Fang and Xiying Yuan
 - **Copyright**: Copyright © 2023 Tao Fang and Xiying Yuan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.11645 (`arXiv:2304.11645v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2304.11645 (`arXiv:2304.11645v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

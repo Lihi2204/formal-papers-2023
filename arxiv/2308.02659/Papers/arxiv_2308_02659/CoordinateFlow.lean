@@ -13,7 +13,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Geometry.Manifold.Diffeomorph
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -22,25 +21,25 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Coordinate Flows and Convective-Derivative PDE Formulation
 
-Formalization of the Section 2 preamble (equations `\eqref{nonlinear_IBVP}`--`\eqref{Qdef}`) of
+Formalization of the Section 2 preamble (Eq. (1)--Eq. (9)) of
 Dektor and Venturi, *Coordinate-adaptive integration of PDEs on tensor manifolds*
 (`arXiv:2308.02659`), under standard Lean axioms.
 
 ## Mathematical Scope
 
-Given an initial/boundary value problem `\eqref{nonlinear_IBVP}` for a scalar field $u(\bm{x}, t)$
+Given an initial/boundary value problem Eq. (1) for a scalar field $u(\bm{x}, t)$
 on a spatial domain $\Omega \subseteq \mathbb{R}^d$ over $t \in [0, T]$, we formalize:
 - Time-dependent curvilinear coordinate flows $\bm{y}(\bm{x}, t)$ with $\bm{y}(\bm{x}, 0) = \bm{x}$
   and smooth inverse flows $\bm{x}(\bm{y}, t)$ (`IsCoordFlow`), together with the transported
   spatial domain $\Omega_y(t) = \{\bm{y}(\bm{x}, t) : \bm{x} \in \Omega\}$ (`flowDomain`).
 - Spatial gradients (`spatialGrad`), fixed-coordinate partial time derivatives (`timeDerivScalar`,
   `timeDerivFlow`), and the material / convective derivative (`convectiveDeriv`), proving the
-  chain-rule identity `\eqref{total_derivative}` (`hasDerivAt_comp_flow`,
+  chain-rule identity Eq. (6) (`hasDerivAt_comp_flow`,
   `convectiveDeriv_eq_deriv`).
-- The transformed PDE operator $Q_{\bm{y}}(v, \dot{\bm{y}})$ (`coordFlowOperator`, `\eqref{Qdef}`)
-  and the two-way equivalence between the original initial value problem `\eqref{nonlinear_IBVP}`
+- The transformed PDE operator $Q_{\bm{y}}(v, \dot{\bm{y}})$ (`coordFlowOperator`, Eq. (9))
+  and the two-way equivalence between the original initial value problem Eq. (1)
   and the coordinate-flow evolution equation
-  `\eqref{nonlinear_IBVP_y}`--`\eqref{total_derivative_PDE}`
+  Eq. (7)--Eq. (8)
   (`pde_along_coordinateFlow`, `pde_from_coordinateFlow`, `isSolutionIBVP_iff_isSolutionFlowPDE`).
 - A concrete non-trivial instantiation on a smooth translation coordinate flow
   $\bm{y}(\bm{z}, t) = \bm{z} + t\bm{a}$ and a nonlinear advection-reaction PDE, jointly verifying
@@ -58,32 +57,32 @@ on a spatial domain $\Omega \subseteq \mathbb{R}^d$ over $t \in [0, T]$, we form
 - `Papers.arxiv_2308_02659.spatialGrad`, `timeDerivScalar`, `timeDerivFlow`, `convectiveDeriv`:
   differential operators along a coordinate flow.
 - `Papers.arxiv_2308_02659.hasDerivAt_comp_flow`, `convectiveDeriv_eq_deriv`: material derivative
-  identity `\eqref{total_derivative}`.
+  identity Eq. (6).
 - `Papers.arxiv_2308_02659.coordFlowOperator`: coordinate-flow PDE right-hand side $Q_{\bm{y}}$
-  (`\eqref{Qdef}`).
+  (Eq. (9)).
 - `Papers.arxiv_2308_02659.pde_along_coordinateFlow`, `pde_from_coordinateFlow`: equivalence
-  between `\eqref{nonlinear_IBVP}` and `\eqref{nonlinear_IBVP_y}`--`\eqref{total_derivative_PDE}`.
+  between Eq. (1) and Eq. (7)--Eq. (8).
 - `Papers.arxiv_2308_02659.translationDiffeomorph`, `isCoordFlow_translation`: concrete
   diffeomorphic coordinate flow instantiation.
 
 ## Source Correspondence
 
-- `\eqref{nonlinear_IBVP}` (`main.tex` lines 88--95): `IsSolutionIBVP`
-- `\eqref{coordinate_flow_function}` (`main.tex` lines 232--247): `IsCoordFlow`,
+- Eq. (1) (`main.tex` lines 88--95): `IsSolutionIBVP`
+- Eq. (5) (`main.tex` lines 232--247): `IsCoordFlow`,
   `IsCoordFlow.ofDiffeomorph`
-- `\eqref{total_derivative}` (`main.tex` lines 276--279): `convectiveDeriv`,
+- Eq. (6) (`main.tex` lines 276--279): `convectiveDeriv`,
   `hasDerivAt_comp_flow`, `convectiveDeriv_eq_deriv`
-- `\eqref{nonlinear_IBVP_y}` (`main.tex` lines 285--292): `pde_along_coordinateFlow`
-- `\eqref{total_derivative_PDE}` (`main.tex` lines 304--323): `flowDomain`, `IsSolutionFlowPDE`,
+- Eq. (7) (`main.tex` lines 285--292): `pde_along_coordinateFlow`
+- Eq. (8) (`main.tex` lines 304--323): `flowDomain`, `IsSolutionFlowPDE`,
   `pde_along_coordinateFlow`, `pde_from_coordinateFlow`
-- `\eqref{Qdef}` (`main.tex` lines 313--318): `coordFlowOperator`
+- Eq. (9) (`main.tex` lines 313--318): `coordFlowOperator`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_02659
 
@@ -95,14 +94,14 @@ open scoped Manifold InnerProductSpace
 abbrev EuclidSpace (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 /-- The transported spatial domain $\Omega_y(t) = \{\bm{y}(\bm{x}, t) : \bm{x} \in \Omega\}$
-from `\eqref{total_derivative_PDE}`. -/
+from Eq. (8). -/
 def flowDomain {d : ℕ} (y : EuclidSpace d → ℝ → EuclidSpace d)
     (Ω : Set (EuclidSpace d)) (t : ℝ) : Set (EuclidSpace d) :=
   (fun z ↦ y z t) '' Ω
 
 theorem flowDomain_def {d : ℕ} (y : EuclidSpace d → ℝ → EuclidSpace d)
     (Ω : Set (EuclidSpace d)) (t : ℝ) :
-    flowDomain y Ω t = (fun z ↦ y z t) '' Ω :=
+    flowDomain y Ω t = (fun z ↦ y z t) '' Ω := by
   rfl
 
 @[simp]
@@ -173,7 +172,7 @@ theorem flowDomain_isCompact {d : ℕ} {y : EuclidSpace d → ℝ → EuclidSpac
 /-! ### Time-Dependent Diffeomorphic Coordinate Flows -/
 
 /-- A time-dependent diffeomorphic coordinate flow $\bm{y}(\bm{x}, t)$ with inverse flow
-$\bm{x}(\bm{y}, t)$ on $\Omega \times [0, T]$ (`\eqref{coordinate_flow_function}`). -/
+$\bm{x}(\bm{y}, t)$ on $\Omega \times [0, T]$ (Eq. (5)). -/
 def IsCoordFlow {d : ℕ} (y x : EuclidSpace d → ℝ → EuclidSpace d)
     (Ω : Set (EuclidSpace d)) (T : ℝ) : Prop :=
   (∀ z, y z 0 = z) ∧
@@ -277,7 +276,7 @@ noncomputable def spatialGrad {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
 
 theorem spatialGrad_def {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
     (z : EuclidSpace d) (t : ℝ) :
-    spatialGrad v z t = gradient (fun w ↦ v w t) z :=
+    spatialGrad v z t = gradient (fun w ↦ v w t) z := by
   rfl
 
 /-- Partial time derivative $\partial v(\bm{z}, t)/\partial t$ at fixed spatial point $\bm{z}$. -/
@@ -287,7 +286,7 @@ noncomputable def timeDerivScalar {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
 
 theorem timeDerivScalar_def {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
     (z : EuclidSpace d) (t : ℝ) :
-    timeDerivScalar v z t = deriv (fun s ↦ v z s) t :=
+    timeDerivScalar v z t = deriv (fun s ↦ v z s) t := by
   rfl
 
 /-- Flow velocity $\dot{\bm{y}}(\bm{z}, t) = \partial \bm{y}(\bm{z}, t)/\partial t$ at fixed
@@ -298,11 +297,11 @@ noncomputable def timeDerivFlow {d : ℕ} (y : EuclidSpace d → ℝ → EuclidS
 
 theorem timeDerivFlow_def {d : ℕ} (y : EuclidSpace d → ℝ → EuclidSpace d)
     (z : EuclidSpace d) (t : ℝ) :
-    timeDerivFlow y z t = deriv (fun s ↦ y z s) t :=
+    timeDerivFlow y z t = deriv (fun s ↦ y z s) t := by
   rfl
 
 /-- Material / convective derivative along the coordinate flow $\bm{y}$
-(`\eqref{total_derivative}`):
+(Eq. (6)):
 $$\frac{D v(\bm{y}(\bm{z}, t), t)}{D t}
   = \frac{\partial v(\bm{y}(\bm{z}, t), t)}{\partial t}
     + \frac{\partial \bm{y}(\bm{z}, t)}{\partial t}
@@ -314,10 +313,10 @@ noncomputable def convectiveDeriv {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
 theorem convectiveDeriv_def {d : ℕ} (v : EuclidSpace d → ℝ → ℝ)
     (y : EuclidSpace d → ℝ → EuclidSpace d) (z : EuclidSpace d) (t : ℝ) :
     convectiveDeriv v y z t =
-      timeDerivScalar v (y z t) t + ⟪timeDerivFlow y z t, spatialGrad v (y z t) t⟫_ℝ :=
+      timeDerivScalar v (y z t) t + ⟪timeDerivFlow y z t, spatialGrad v (y z t) t⟫_ℝ := by
   rfl
 
-/-- Chain-rule identity for the material derivative (`\eqref{total_derivative}`): if $v$ is
+/-- Chain-rule identity for the material derivative (Eq. (6)): if $v$ is
 differentiable at $(\bm{y}(\bm{z}, t), t)$ and $s \mapsto \bm{y}(\bm{z}, s)$ is differentiable at
 $t$, then $s \mapsto v(\bm{y}(\bm{z}, s), s)$ has derivative `convectiveDeriv v y z t` at $t$. -/
 theorem hasDerivAt_comp_flow {d : ℕ} {v : EuclidSpace d → ℝ → ℝ}
@@ -374,7 +373,7 @@ theorem hasDerivAt_comp_flow {d : ℕ} {v : EuclidSpace d → ℝ → ℝ}
     rw [hpair, map_add, h_inl, h_inr, convectiveDeriv, add_comm]
   rwa [hL_split] at hcomp
 
-/-- Equation `\eqref{total_derivative}` in `deriv` form. -/
+/-- Eq. (6) in `deriv` form. -/
 theorem convectiveDeriv_eq_deriv {d : ℕ} {v : EuclidSpace d → ℝ → ℝ}
     {y : EuclidSpace d → ℝ → EuclidSpace d} {z : EuclidSpace d} {t : ℝ}
     (hv : DifferentiableAt ℝ (fun p : EuclidSpace d × ℝ ↦ v p.1 p.2) (y z t, t))
@@ -382,7 +381,7 @@ theorem convectiveDeriv_eq_deriv {d : ℕ} {v : EuclidSpace d → ℝ → ℝ}
     convectiveDeriv v y z t = deriv (fun s ↦ v (y z s) s) t :=
   (hasDerivAt_comp_flow hv hy).deriv.symm
 
-/-- When $u(\bm{z}, s) = v(\bm{y}(\bm{z}, s), s)$ (`\eqref{coordinate_flow_function}`), the
+/-- When $u(\bm{z}, s) = v(\bm{y}(\bm{z}, s), s)$ (Eq. (5)), the
 fixed-$\bm{z}$ time derivative $\partial u(\bm{z}, t)/\partial t$ equals the convective derivative
 $D v(\bm{y}(\bm{z}, t), t)/D t$. -/
 theorem timeDerivScalar_eq_convectiveDeriv {d : ℕ}
@@ -397,7 +396,7 @@ theorem timeDerivScalar_eq_convectiveDeriv {d : ℕ}
 
 /-! ### Coordinate-Flow PDE Operator and Equivalence Theorems -/
 
-/-- The coordinate-flow PDE operator $Q_{\bm{y}}$ defined in `\eqref{Qdef}`:
+/-- The coordinate-flow PDE operator $Q_{\bm{y}}$ defined in Eq. (9):
 $$Q_{\bm{y}}(v(\bm{y}, t), \dot{\bm{y}})
   = G_{\bm{y}}(v(\bm{y}, t))
     - \dot{\bm{y}}(\bm{x}(\bm{y}, t), t) \cdot \nabla_{\bm{y}} v(\bm{y}, t).$$ -/
@@ -414,10 +413,10 @@ theorem coordFlowOperator_def {d : ℕ}
     (ydot : EuclidSpace d → ℝ → EuclidSpace d)
     (v : EuclidSpace d → ℝ → ℝ) (w : EuclidSpace d) (t : ℝ) :
     coordFlowOperator G_y x ydot v w t =
-      G_y v w t - ⟪ydot (x w t) t, spatialGrad v w t⟫_ℝ :=
+      G_y v w t - ⟪ydot (x w t) t, spatialGrad v w t⟫_ℝ := by
   rfl
 
-/-- Solution predicate for the original initial value problem `\eqref{nonlinear_IBVP}` on
+/-- Solution predicate for the original initial value problem Eq. (1) on
 $\Omega \times [0, T]$. -/
 def IsSolutionIBVP {d : ℕ}
     (G_x : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ)
@@ -426,7 +425,16 @@ def IsSolutionIBVP {d : ℕ}
   (∀ z ∈ Ω, ∀ t ∈ Set.Icc (0 : ℝ) T, timeDerivScalar u z t = G_x u z t) ∧
   (∀ z ∈ Ω, u z 0 = u₀ z)
 
-/-- Solution predicate for the coordinate-flow evolution PDE `\eqref{total_derivative_PDE}` on
+theorem isSolutionIBVP_iff {d : ℕ}
+    {G_x : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ}
+    {u₀ : EuclidSpace d → ℝ} {Ω : Set (EuclidSpace d)} {T : ℝ}
+    {u : EuclidSpace d → ℝ → ℝ} :
+    IsSolutionIBVP G_x u₀ Ω T u ↔
+      (∀ z ∈ Ω, ∀ t ∈ Set.Icc (0 : ℝ) T, timeDerivScalar u z t = G_x u z t) ∧
+        (∀ z ∈ Ω, u z 0 = u₀ z) := by
+  rfl
+
+/-- Solution predicate for the coordinate-flow evolution PDE Eq. (8) on
 $\Omega_y(t)$ for $t \in [0, T]$. -/
 def IsSolutionFlowPDE {d : ℕ}
     (G_y : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ)
@@ -437,11 +445,22 @@ def IsSolutionFlowPDE {d : ℕ}
     timeDerivScalar v w t = coordFlowOperator G_y x (timeDerivFlow y) v w t) ∧
   (∀ w ∈ Ω, v w 0 = u₀ w)
 
-/-- Forward transformation (`\eqref{nonlinear_IBVP}` $\implies$ `\eqref{nonlinear_IBVP_y}` and
-`\eqref{total_derivative_PDE}`): if $u(\bm{z}, t) = v(\bm{y}(\bm{z}, t), t)$ solves
-`\eqref{nonlinear_IBVP}` on $\Omega \times [0, T]$ and $G_{\bm{y}}$ represents $G_{\bm{x}}$ in
-$\bm{y}$-coordinates, then $v$ satisfies both the material-derivative PDE `\eqref{nonlinear_IBVP_y}`
-and the Eulerian coordinate-flow PDE `\eqref{total_derivative_PDE}` on $\Omega_y(t)$. -/
+theorem isSolutionFlowPDE_iff {d : ℕ}
+    {G_y : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ}
+    {y x : EuclidSpace d → ℝ → EuclidSpace d}
+    {u₀ : EuclidSpace d → ℝ} {Ω : Set (EuclidSpace d)} {T : ℝ}
+    {v : EuclidSpace d → ℝ → ℝ} :
+    IsSolutionFlowPDE G_y y x u₀ Ω T v ↔
+      (∀ t ∈ Set.Icc (0 : ℝ) T, ∀ w ∈ flowDomain y Ω t,
+        timeDerivScalar v w t = coordFlowOperator G_y x (timeDerivFlow y) v w t) ∧
+        (∀ w ∈ Ω, v w 0 = u₀ w) := by
+  rfl
+
+/-- Forward transformation (Eq. (1) $\implies$ Eq. (7) and
+Eq. (8)): if $u(\bm{z}, t) = v(\bm{y}(\bm{z}, t), t)$ solves
+Eq. (1) on $\Omega \times [0, T]$ and $G_{\bm{y}}$ represents $G_{\bm{x}}$ in
+$\bm{y}$-coordinates, then $v$ satisfies both the material-derivative PDE Eq. (7)
+and the Eulerian coordinate-flow PDE Eq. (8) on $\Omega_y(t)$. -/
 theorem pde_along_coordinateFlow {d : ℕ}
     {G_x G_y : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ}
     {u v : EuclidSpace d → ℝ → ℝ}
@@ -480,10 +499,10 @@ theorem pde_along_coordinateFlow {d : ℕ}
       _ = u w 0 := (huv w hw 0).symm
       _ = u₀ w := hu_init w hw
 
-/-- Converse transformation (`\eqref{total_derivative_PDE}` $\implies$ `\eqref{nonlinear_IBVP}`):
-if $v$ solves `\eqref{total_derivative_PDE}` on $\Omega_y(t)$ for $t \in [0, T]$ with
+/-- Converse transformation (Eq. (8) $\implies$ Eq. (1)):
+if $v$ solves Eq. (8) on $\Omega_y(t)$ for $t \in [0, T]$ with
 $v(\bm{w}, 0) = u_0(\bm{w})$ on $\Omega$, then $u(\bm{z}, t) := v(\bm{y}(\bm{z}, t), t)$ solves
-`\eqref{nonlinear_IBVP}` on $\Omega \times [0, T]$. -/
+Eq. (1) on $\Omega \times [0, T]$. -/
 theorem pde_from_coordinateFlow {d : ℕ}
     {G_x G_y : (EuclidSpace d → ℝ → ℝ) → EuclidSpace d → ℝ → ℝ}
     {u v : EuclidSpace d → ℝ → ℝ}
@@ -597,39 +616,25 @@ theorem timeDerivFlow_translation {d : ℕ} (a z : EuclidSpace d) (t : ℝ) :
 /-- Spatial gradient invariance under translation: if $u(\bm{z}, t) = v(\bm{z} + t\bm{a}, t)$, then
 $\nabla_{\bm{z}} u(\bm{z}, t) = \nabla_{\bm{w}} v(\bm{z} + t\bm{a}, t)$. -/
 theorem spatialGrad_translation_comp {d : ℕ} (a : EuclidSpace d)
-    (v : EuclidSpace d → ℝ → ℝ) (z : EuclidSpace d) (t : ℝ) :
+    {v : EuclidSpace d → ℝ → ℝ} {z : EuclidSpace d} {t : ℝ}
+    (hv : DifferentiableAt ℝ (fun w ↦ v w t) (translationFlow a z t)) :
     spatialGrad (fun z' s ↦ v (translationFlow a z' s) s) z t =
       spatialGrad v (translationFlow a z t) t := by
   have hcomp : (fun w ↦ v (translationFlow a w t) t) =
       (fun w ↦ v w t) ∘ (fun w ↦ w + t • a) := rfl
   rw [spatialGrad, hcomp, spatialGrad, translationFlow]
-  by_cases hv : DifferentiableAt ℝ (fun w ↦ v w t) (z + t • a)
-  · have htr : HasFDerivAt (fun w ↦ w + t • a) (ContinuousLinearMap.id ℝ (EuclidSpace d)) z :=
-      (hasFDerivAt_id z).add_const (t • a)
-    have hgrad : HasGradientAt ((fun w ↦ v w t) ∘ (fun w ↦ w + t • a))
-        (gradient (fun w ↦ v w t) (z + t • a)) z := by
-      rw [hasGradientAt_iff_hasFDerivAt]
-      simpa using hv.hasGradientAt.hasFDerivAt.comp z htr
-    exact hgrad.gradient
-  · have hnot : ¬DifferentiableAt ℝ ((fun w ↦ v w t) ∘ (fun w ↦ w + t • a)) z := by
-      intro hdiff
-      have hsub : HasFDerivAt (fun w ↦ w - t • a)
-          (ContinuousLinearMap.id ℝ (EuclidSpace d)) (z + t • a) :=
-        (hasFDerivAt_id (z + t • a)).sub_const (t • a)
-      have hdiff' : DifferentiableAt ℝ ((fun w ↦ v w t) ∘ (fun w ↦ w + t • a))
-          (z + t • a - t • a) := by
-        simpa [add_sub_cancel_right] using hdiff
-      have hcomp_diff := hdiff'.comp (z + t • a) hsub.differentiableAt
-      have hv' : DifferentiableAt ℝ (fun w ↦ v w t) (z + t • a) := by
-        convert hcomp_diff using 1
-        ext w
-        simp [sub_add_cancel]
-      exact hv hv'
-    rw [gradient_eq_zero_of_not_differentiableAt hnot, gradient_eq_zero_of_not_differentiableAt hv]
+  dsimp only [translationFlow] at hv
+  have htr : HasFDerivAt (fun w ↦ w + t • a) (ContinuousLinearMap.id ℝ (EuclidSpace d)) z :=
+    (hasFDerivAt_id z).add_const (t • a)
+  have hgrad : HasGradientAt ((fun w ↦ v w t) ∘ (fun w ↦ w + t • a))
+      (gradient (fun w ↦ v w t) (z + t • a)) z := by
+    rw [hasGradientAt_iff_hasFDerivAt]
+    simpa using hv.hasGradientAt.hasFDerivAt.comp z htr
+  exact hgrad.gradient
 
 /-- Nonlinear advection-reaction operator
 $G_{\bm{x}}(u)(\bm{z}, t) = \langle \bm{a}, \nabla_{\bm{z}} u(\bm{z}, t) \rangle + u(\bm{z}, t)^2$
-(`\eqref{nonlinear_IBVP}`). -/
+(Eq. (1)). -/
 noncomputable def nonlinearAdvectionReactionOp {d : ℕ} (a : EuclidSpace d)
     (u : EuclidSpace d → ℝ → ℝ) (z : EuclidSpace d) (t : ℝ) : ℝ :=
   ⟪a, spatialGrad u z t⟫_ℝ + (u z t) ^ 2
@@ -697,17 +702,22 @@ theorem travelingWave_joint_verification {d : ℕ} (a : EuclidSpace d) (Ω : Set
     rw [coordFlowOperator, nonlinearAdvectionReactionOp, timeDerivFlow_translation,
       travelingProfileFlow_timeDeriv w ht.2]
     ring
-  have hG_equiv : ∀ z ∈ Ω, ∀ t ∈ Set.Icc (0 : ℝ) (1 / 2),
-      nonlinearAdvectionReactionOp a travelingProfileFlow (translationFlow a z t) t =
-        nonlinearAdvectionReactionOp a (travelingWaveSol a) z t := by
-    intro z _ t _
-    rw [nonlinearAdvectionReactionOp, nonlinearAdvectionReactionOp, travelingWaveSol]
-    exact congrArg (fun g ↦ ⟪a, g⟫_ℝ + travelingProfileFlow (translationFlow a z t) t ^ 2)
-      (spatialGrad_translation_comp a travelingProfileFlow z t).symm
   have hv_diff : ∀ z ∈ Ω, ∀ t ∈ Set.Icc (0 : ℝ) (1 / 2),
       DifferentiableAt ℝ (fun p : EuclidSpace d × ℝ ↦ travelingProfileFlow p.1 p.2)
         (translationFlow a z t, t) :=
     fun z _ t ht ↦ travelingProfileFlow_differentiableAt (translationFlow a z t) ht.2
+  have hG_equiv : ∀ z ∈ Ω, ∀ t ∈ Set.Icc (0 : ℝ) (1 / 2),
+      nonlinearAdvectionReactionOp a travelingProfileFlow (translationFlow a z t) t =
+        nonlinearAdvectionReactionOp a (travelingWaveSol a) z t := by
+    intro z hz t ht
+    rw [nonlinearAdvectionReactionOp, nonlinearAdvectionReactionOp, travelingWaveSol]
+    have hvd : DifferentiableAt ℝ (fun w ↦ travelingProfileFlow w t) (translationFlow a z t) := by
+      have hp : DifferentiableAt ℝ (fun w ↦ (w, t)) (translationFlow a z t) :=
+        differentiableAt_id.prodMk (differentiableAt_const t)
+      exact ((hv_diff z hz t ht).hasFDerivAt.comp (translationFlow a z t)
+        hp.hasFDerivAt).differentiableAt
+    exact congrArg (fun g ↦ ⟪a, g⟫_ℝ + travelingProfileFlow (translationFlow a z t) t ^ 2)
+      (spatialGrad_translation_comp a hvd).symm
   have hibvp : IsSolutionIBVP (nonlinearAdvectionReactionOp a)
       (fun w ↦ travelingProfileFlow w 0) Ω (1 / 2) (travelingWaveSol a) :=
     (isSolutionIBVP_iff_isSolutionFlowPDE hflow (fun _ _ _ ↦ rfl) hG_equiv hv_diff).mpr hflow_sol

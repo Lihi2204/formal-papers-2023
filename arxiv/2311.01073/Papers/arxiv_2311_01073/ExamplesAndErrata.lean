@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ljubisa Stankovic, Milos Dakovic, Ali
    Bagheri Bardi, Milos Brajovic, Isidora Stankovic, "Fourier Analysis of Signals on Directed
-   Acyclic Graphs (DAG) Using Graph Zero-Padding", arXiv:2311.01073 (v1),
+   Acyclic Graphs (DAG) Using Graph Zero-Padding", arXiv:2311.01073 (v3),
    https://arxiv.org/abs/2311.01073. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the worked 8-vertex DAG examples from Sections 5 and 6.2 of Stankovic et al.,
 "Fourier Analysis of Signals on Directed Acyclic Graphs (DAG) Using Graph Zero-Padding"
-(`arXiv:2311.01073v1`), together with machine-checked counterexamples witnessing two statement
+(`arXiv:2311.01073v3`), together with machine-checked counterexamples witnessing two statement
 discrepancies in the compiled source:
 
 1. **Algorithm 1 (`\label{alg-dag-connecting}`, lines 420–428)**: when `1 < s.card`, the literal

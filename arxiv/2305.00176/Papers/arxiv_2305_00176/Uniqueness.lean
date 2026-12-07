@@ -17,10 +17,12 @@ module
 
 public import Papers.arxiv_2305_00176.CanonicalForm
 
+import Mathlib.Tactic.LinearCombination
+
 /-!
 # Uniqueness of Canonical Forms and Full Theorem 3.1 (arXiv:2305.00176v1)
 
-This module proves the uniqueness half of Theorem 3.1 (`\label{thm can}`, `main.tex:309-343`) from
+This module proves the uniqueness half of Theorem 3.1 (`main.tex:309-343`) from
 Jiuzhao Hua, *Canonical forms for a class of pairs of commuting nilpotent matrices under
 simultaneous similarity* (`arXiv:2305.00176v1`), and combines existence and uniqueness into the
 complete classification theorem (`existsUnique_similar_canonicalFormPair`).
@@ -43,7 +45,7 @@ complete classification theorem (`existsUnique_similar_canonicalFormPair`).
   `(A, B)` with `A` similar to `J_m ⊕ J_n` (`0 < n < m`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_00176
 
@@ -133,7 +135,7 @@ theorem not_areSimilarPairs_canonicalFormB_canonicalFormB' {m n r r' : ℕ} {K :
   obtain ⟨X, hXA, hXB⟩ := hsim
   have hX_mem : X ∈ stabilizerSubgroup (twoJordanBlock m n K) := hXA
   have hB1 := canonicalFormB_mem_nilpotentCommutator (r := r) hn hmn a b d
-  have hrank := canonicalRank_conj_eq hn hmn hB1 hX_mem
+  have hrank := canonicalRank_conj_eq hmn hB1 hX_mem
   rw [hXB, canonicalRank_canonicalFormB hn hmn hr1 hrn a b d,
     canonicalRank_canonicalFormB' hn hmn hr'1 hr'n a' c' d'] at hrank
   subst r'
@@ -306,7 +308,7 @@ theorem eq_of_areSimilarPairs_canonicalFormB {m n r r' : ℕ} {K : Type*} [Field
   set C₂ := canonicalFormB (m := m) (n := n) r' a₂ b₂ d₂
   have hC₁ := canonicalFormB_mem_nilpotentCommutator (r := r) hn hmn a₁ b₁ d₁
   have hC₂ := canonicalFormB_mem_nilpotentCommutator (r := r') hn hmn a₂ b₂ d₂
-  have hrank := canonicalRank_conj_eq hn hmn hC₁ hX_mem
+  have hrank := canonicalRank_conj_eq hmn hC₁ hX_mem
   rw [hXB, canonicalRank_canonicalFormB hn hmn hr1 hrn a₁ b₁ d₁,
     canonicalRank_canonicalFormB hn hmn hr'1 hr'n a₂ b₂ d₂] at hrank
   subst r'
@@ -721,7 +723,7 @@ theorem eq_of_areSimilarPairs_canonicalFormB' {m n r r' : ℕ} {K : Type*} [Fiel
   set C₂ := canonicalFormB' (m := m) (n := n) r' a₂ c₂ d₂
   have hC₁ := canonicalFormB'_mem_nilpotentCommutator (r := r) hn hmn a₁ c₁ d₁
   have hC₂ := canonicalFormB'_mem_nilpotentCommutator (r := r') hn hmn a₂ c₂ d₂
-  have hrank := canonicalRank_conj_eq hn hmn hC₁ hX_mem
+  have hrank := canonicalRank_conj_eq hmn hC₁ hX_mem
   rw [hXB, canonicalRank_canonicalFormB' hn hmn hr1 hrn a₁ c₁ d₁,
     canonicalRank_canonicalFormB' hn hmn hr'1 hr'n a₂ c₂ d₂] at hrank
   subst r'
@@ -1173,7 +1175,7 @@ theorem unique_of_areSimilarPairs_canonicalFormPair {m n : ℕ} {K : Type*} [Fie
         hn hmn hr'1 hr'n hr1 hrn a₂ b₂ d₂ a₁ c₁ d₁ hsim.symm)
   · exact eq_of_areSimilarPairs_canonicalFormB' hn hmn hr1 hrn hr'1 hr'n a₁ c₁ d₁ a₂ c₂ d₂ hsim
 
-/-- **Theorem 3.1 (`\label{thm can}` of Hua, `arXiv:2305.00176v1`).**
+/-- **Theorem 3.1 (`main.tex:309-343`, Hua, `arXiv:2305.00176v1`).**
 Let `0 < n < m` and let `(A, B)` be an indecomposable pair of commuting nilpotent matrices of
 order `(m + n) × (m + n)` over a field `K` such that `A` is similar to `J_m ⊕ J_n`. Then there
 exists a **unique** matrix `C` such that `(J_m ⊕ J_n, C)` is a canonical pair (`C = B_{m,n,r}`

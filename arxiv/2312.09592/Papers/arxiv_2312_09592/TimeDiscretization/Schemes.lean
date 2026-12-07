@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaozhou Li, "Efficient Time Discretization
    for Exploring Spatial Superconvergence of Discontinuous Galerkin Methods", arXiv:2312.09592
-   (v1), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.09592. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -46,7 +46,7 @@ All declarations below are in `namespace Papers.«arxiv-2312.09592»`:
 
 ## Source correspondence
 
-* `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Section 4):
+* `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Section 4):
   - Equations `(eq:ODEs)` (lines 298–304) and `(eq:integral)` (line 460): `IsODESolution`,
     `ode_integral_eq`.
   - Equations `(eq:weak)`, `(eq:uh)`, and reference matrix form (lines 315–354):
@@ -62,7 +62,7 @@ All declarations below are in `namespace Papers.«arxiv-2312.09592»`:
 
 ## Formalization notes
 
-* In `TimeDG_PP2023.tex` (`arXiv:2312.09592v1`, Algorithm 2,
+* In `TimeDG_PP2023.tex` (`arXiv:2312.09592v2`, Algorithm 2,
   line 479), the successive SDC sweep sets `u^{k+1}_{n,0} = u_n` at the first right Gauss–Radau
   node `t_{n,0} > t_n` (while `t_{n,p} = t_{n+1}`), omitting the integral contribution over
   `[t_n, t_{n,0}]` with weights `S_{0,j} = ∫_{-1}^{ξ_0} ℓ_j(s) ds`. Because `t_{n,0} > t_n`,

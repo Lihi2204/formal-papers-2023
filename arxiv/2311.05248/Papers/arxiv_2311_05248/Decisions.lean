@@ -16,20 +16,20 @@ public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 /-!
 # Decisions, Decision Sets, and Enumeration
 
-This module formalizes Section 2.3 (`\label{decision_sets}`) and Section 3.1 (Algorithm 1
+This module formalizes Section 2.3 (`main.tex:158-173`) and Section 3.1 (Algorithm 1
 decision enumeration proposition, `main.tex:185-191`) of Tianjin Li, *A General Space of Belief
 Updates for Model Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».paramModuleAt`,
-  `Papers.«arxiv-2311.05248».paramModuleRank`,
-  `Papers.«arxiv-2311.05248».paramModuleAt_eq_of_isTopologicalOrdering`
-- `Papers.«arxiv-2311.05248».ParamDecision`, `Papers.«arxiv-2311.05248».DecisionSet`
+- `Papers.arxiv_2311_05248.paramModuleAt`,
+  `Papers.arxiv_2311_05248.paramModuleRank`,
+  `Papers.arxiv_2311_05248.paramModuleAt_eq_of_isTopologicalOrdering`
+- `Papers.arxiv_2311_05248.ParamDecision`, `Papers.arxiv_2311_05248.DecisionSet`
   (Definition 4, `main.tex:164-173`)
-- `Papers.«arxiv-2311.05248».card_decisionPartitions`,
-  `Papers.«arxiv-2311.05248».card_decisionsWithPartition`,
-  `Papers.«arxiv-2311.05248».card_paramDecision`
+- `Papers.arxiv_2311_05248.card_decisionPartitions`,
+  `Papers.arxiv_2311_05248.card_decisionsWithPartition`,
+  `Papers.arxiv_2311_05248.card_paramDecision`
   (Algorithm 1 Proposition, `main.tex:185-191`)
 
 ## Source correspondence

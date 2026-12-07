@@ -1,5 +1,7 @@
 # Gambling under Unknown Probabilities as a Proxy for Real World Decisions under Uncertainty (`arXiv:2312.10331`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David J. Aldous and F. Thomas Bruss, *Gambling under unknown probabilities as a proxy for real world decisions under uncertainty* (`arXiv:2312.10331`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

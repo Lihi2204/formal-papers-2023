@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ of braided algebras, under standard Lean axioms.
 Formalizes the truncated power series rings `k[[ℏ]] / (ℏ^{n+1})` and extended modules
 `V ⊗_k k[[ℏ]] / (ℏ^{n+1})` from Sections 3 and 6 (`sec:infinitesimal_deform`, `def:inf_deform`,
 `sec:quadratic_deform`, `def:higher_deform`) of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v3`).
+*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v5`).
 
 ## Formalization Notes
 

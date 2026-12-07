@@ -1,17 +1,19 @@
-# Formalization of Lounici & Pacreau (arXiv:2306.00752v1)
+# Formalization of Lounici & Pacreau (arXiv:2306.00752v3)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of *Robust covariance estimation with missing values and cell-wise
-contamination* (`arXiv:2306.00752v1`, `math.ST`, 2023-06-01) under standard Lean axioms (`propext`,
+contamination* (`arXiv:2306.00752v3`, `math.ST`, 2023-06-01) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero unproved
 hypotheses.
 
 ## Formalization Notes
 
-### Mathematical Discrepancies and Formal Repairs for `arXiv:2306.00752v1`
+### Mathematical Discrepancies and Formal Repairs for `arXiv:2306.00752v3`
 
 This section records the mathematical discrepancies identified while formalizing Karim Lounici and
 Grégoire Pacreau, *"Robust covariance estimation with missing values and cell-wise contamination"*
-(`arXiv:2306.00752v1`, 2023-06-01) in Lean 4. Each item cites the exact location in
+(`arXiv:2306.00752v3`, 2023-06-01) in Lean 4. Each item cites the exact location in
 `main.tex` together with both the formal Lean counterexample to the
 literal printed claim and the formal Lean repaired theorem.
 
@@ -263,7 +265,7 @@ literal printed claim and the formal Lean repaired theorem.
 | `PaperLib.Probability.Moments.SubgaussianCovariance` | Exponential Orlicz $\psi_2$/$\psi_1$ product/square calculus and covariance-adaptive sub-Gaussian vectors (`IsSubgaussianCovVec`) |
 | `PaperLib.Topology.Grassmannian.MetricEntropy` | Operator-norm unit-ball packing, Grassmannian graph-chart Lipschitz embedding, and global Grassmannian Frobenius packing (Pajor 1998) |
 
-## Complete Source-to-Lean Map (`arXiv:2306.00752v1`)
+## Complete Source-to-Lean Map (`arXiv:2306.00752v3`)
 
 | Source Location | Compiled Item | Lean Declarations (`Papers.arxiv_2306_00752.*`) |
 | :--- | :--- | :--- |
@@ -292,4 +294,4 @@ Section 4 (`Experiments`, `main.tex:310-536`) and Appendices A (synthetic data g
 ## Source Discrepancy Summary
 
 Formalization uncovered mathematical errors in several printed formulas and boundary conditions of
-`arXiv:2306.00752v1` (most notably in Lemmas 3–6, Propositions 1–2, Theorem 4, Display `(4)`, and the rank-1 / uncapped boundary regimes of Theorems 1–2). Every discrepancy is accompanied by a machine-checked counterexample on a genuine probability space and a sharp repaired theorem; see `## Formalization Notes` for details.
+`arXiv:2306.00752v3` (most notably in Lemmas 3–6, Propositions 1–2, Theorem 4, Display `(4)`, and the rank-1 / uncapped boundary regimes of Theorems 1–2). Every discrepancy is accompanied by a machine-checked counterexample on a genuine probability space and a sharp repaired theorem; see `## Formalization Notes` for details.

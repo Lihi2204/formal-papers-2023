@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 Formalization of Section 3.2 (`Theorem 3.2` and `Corollary 3.3`) and Section 4.2 (`Lemma 4.2`
 and `\eqref{eq:theta_f}`) of Robert D. McAllister and Peyman Mohajerin Esfahani,
 *Distributionally Robust Model Predictive Control: Closed-loop Guarantees and Scalable Algorithms*,
-`arXiv:2309.12758v1` (`paper.tex`, `441-465` and `657-740`), under standard Lean axioms.
+`arXiv:2309.12758v2` (`paper.tex`, `441-465` and `657-740`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and `\eqref{eq:theta_f}`) of Robert D. McAllister and Peyman Mohajerin Esfahani,
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 4.2 (`660-707`): `termFeedbackPolicy`, `worstCaseCost_termFeedbackPolicy_le`,
   `lemma_upperbound`.
 - Section 3.2 (`447-453`) & Section 4.2 (`711-740`): `theorem_resie`.

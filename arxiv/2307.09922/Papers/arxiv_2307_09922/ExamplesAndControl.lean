@@ -15,12 +15,11 @@ public import Papers.arxiv_2307_09922.DQFrameModel
 /-!
 # Point-to-Point DC Link, Acyclic Orientation Count, and Leader-Follower Control Example
 
-Formalizes Example 1 (`\label{ex:p2p}`, Figure 2 `\label{fig:p2p}`), Figure 3 (`\label{fig:acyclic}`
-and Stanley's chromatic polynomial evaluation $|\mathcal{X}(-1)| = 392$), and Section 7
-(`\label{sec:ex}`, Figure 4 `\label{fig:test}`) of Josh A. Taylor, *Information
-Structures in AC/DC Grids* (`arXiv:2307.09922`):
+Formalizes Example 1 (Figure 2), Figure 3 (and Stanley's chromatic polynomial evaluation
+$|\mathcal{X}(-1)| = 392$), and Section 7 (Figure 4) of Josh A. Taylor, *Information Structures in
+AC/DC Grids* (`arXiv:2307.09922`):
 
-1. **Point-to-point DC link (`\label{ex:p2p}`, Figure 2 `\label{fig:p2p}`)**:
+1. **Point-to-point DC link (Example 1, Figure 2)**:
    - Models the 4-bus network $\mathcal{N}^{\mathrm{A}} = \{1, 4\}$,
      $\mathcal{N}^{\mathrm{D}} = \{2, 3\}$, $\mathcal{E}^{\mathrm{A}} = \{14\}$,
      $\mathcal{E}^{\mathrm{D}} = \{23\}$ (`p2pNetwork`).
@@ -33,13 +32,12 @@ Structures in AC/DC Grids* (`arXiv:2307.09922`):
    - Proves that under timescale separation, regulating DC voltage at bus 2 and power transfer from
      bus 3 preserves the `dcToAc` partition, whereas regulating AC-side reactive power introduces
      strict dependence on AC bus voltages (`p2p_reactiveLoop_breaks_dcToAc`).
-2. **Eight-subgrid, nine-VSC AC/DC network (`\label{fig:acyclic}`, Section 6)**:
+2. **Eight-subgrid, nine-VSC AC/DC network (Figure 3, Section 6)**:
    - Formalizes the bipartite 3-AC / 5-DC subgrid graph in Figure 3 (`fig3Network`), exhibits its
      directed acyclic orientation (`fig3Orientation`, `fig3_isConsistentOrientation`), and proves
      that its total number of acyclic orientations is $|\mathcal{X}(-1)| = 392$
      (`fig3_acyclicOrientation_card`).
-3. **Stylized MTDC + point-to-point test system & decentralized control (`\label{sec:ex}`,
-   Figure 4 `\label{fig:test}`)**:
+3. **Stylized MTDC + point-to-point test system & decentralized control (Section 7, Figure 4)**:
    - Formalizes the 6-AC-subgrid, 8-VSC, 11-DC-line linear grid (`testSystemNetwork`,
      `testSystemParams`), its leader-follower partition (`TestSubsystem.leader < .follower`),
      block-incidence membership of the open-loop dynamics and two-stage leader-follower feedback
@@ -68,14 +66,14 @@ Structures in AC/DC Grids* (`arXiv:2307.09922`):
 
 ## Source correspondence
 
-- `ACDCPSCC.tex` Section 5.5, Example 1 (`\label{ex:p2p}`, Figure 2 `\label{fig:p2p}`):
+- `ACDCPSCC.tex` Section 5.5, Example 1 (Figure 2):
   `p2pNetwork`, `p2p_orientation_infeasible_mixed`, `p2pOrientationAcToDc`,
   `p2pOrientationDcToAc`, `p2p_consistentOrientation`, `p2p_leaderFollower`,
   `p2p_reactiveLoop_breaks_dcToAc`.
 - `ACDCPSCC.tex` Section 6, Figure 3:
   `fig3Network`, `fig3Orientation`, `fig3_isConsistentOrientation`,
   `fig3_acyclicOrientation_card`.
-- `ACDCPSCC.tex` Section 7 (`\label{sec:H2}`, Figure 4 `\label{fig:test}`):
+- `ACDCPSCC.tex` Section 7 (Section 7.1, Figure 4):
   `TestSubsystem`, `testSubsystem_leaderFollower`, `testSystemNetwork`, `testSystemParams`,
   `testSystemParams_compatible`, `testStateSubsystem`, `testInputSubsystem`,
   `testSystem_openLoop_inLeaderFollower`, `twoStageController_inLeaderFollower`,
@@ -86,13 +84,13 @@ Structures in AC/DC Grids* (`arXiv:2307.09922`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Function Matrix Relation SimpleGraph
 
 namespace Papers.arxiv_2307_09922
 
-/-! ### Example 1 (`\label{ex:p2p}`, Figure 2 `\label{fig:p2p}`): Point-to-Point DC Link -/
+/-! ### Example 1 (Figure 2): Point-to-Point DC Link -/
 
 section PointToPointExample
 
@@ -101,14 +99,15 @@ AC buses $\mathcal{N}^{\mathrm{A}} = \{1, 4\}$ (`0, 1 : Fin 2`) joined by AC lin
 DC buses $\mathcal{N}^{\mathrm{D}} = \{2, 3\}$ (`0, 1 : Fin 2`) joined by DC line `23`,
 converter `0` between buses 1 and 2 with direction `d₀`, and converter `1` between buses 4 and 3
 with direction `d₁`. -/
-def p2pNetwork (d₀ d₁ : ConverterDir) : ACDCGridNetwork (Fin 2) (Fin 2) (Fin 2) where
+@[expose] def p2pNetwork (d₀ d₁ : ConverterDir) : ACDCGridNetwork (Fin 2) (Fin 2) (Fin 2) where
   acGraph := ⊤
   dcGraph := ⊤
   acBus := ![0, 1]
   dcBus := ![0, 1]
   dir := ![d₀, d₁]
 
-instance (d₀ d₁ : ConverterDir) : Unique (p2pNetwork d₀ d₁).acGraph.ConnectedComponent where
+instance (d₀ d₁ : ConverterDir) :
+    Unique (p2pNetwork d₀ d₁).acGraph.ConnectedComponent where
   default := (p2pNetwork d₀ d₁).acGraph.connectedComponentMk 0
   uniq c := by
     induction c using SimpleGraph.ConnectedComponent.ind with
@@ -118,7 +117,8 @@ instance (d₀ d₁ : ConverterDir) : Unique (p2pNetwork d₀ d₁).acGraph.Conn
       · exact SimpleGraph.ConnectedComponent.sound
           (SimpleGraph.Adj.reachable (show (1 : Fin 2) ≠ 0 by decide))
 
-instance (d₀ d₁ : ConverterDir) : Unique (p2pNetwork d₀ d₁).dcGraph.ConnectedComponent where
+instance (d₀ d₁ : ConverterDir) :
+    Unique (p2pNetwork d₀ d₁).dcGraph.ConnectedComponent where
   default := (p2pNetwork d₀ d₁).dcGraph.connectedComponentMk 0
   uniq c := by
     induction c using SimpleGraph.ConnectedComponent.ind with
@@ -157,18 +157,18 @@ theorem p2p_orientation_infeasible_mixed :
     exact lt_asymm h0 h1
 
 /-- Height assignment directing the AC subgrid (`0`) before the DC subgrid (`1`). -/
-def p2pHeightAcToDc : (p2pNetwork .acToDc .acToDc).Subgrid → ℕ
+@[expose] def p2pHeightAcToDc : (p2pNetwork .acToDc .acToDc).Subgrid → ℕ
   | .inl _ => 0
   | .inr _ => 1
 
 /-- Height assignment directing the DC subgrid (`0`) before the AC subgrid (`1`). -/
-def p2pHeightDcToAc : (p2pNetwork .dcToAc .dcToAc).Subgrid → ℕ
+@[expose] def p2pHeightDcToAc : (p2pNetwork .dcToAc .dcToAc).Subgrid → ℕ
   | .inr _ => 0
   | .inl _ => 1
 
 /-- Acyclic orientation of `p2pNetwork .acToDc .acToDc` ($\mathcal{C} = \{12, 43\}$) directing the
 AC subgrid before the DC subgrid. -/
-def p2pOrientationAcToDc :
+@[expose] def p2pOrientationAcToDc :
     (p2pNetwork .acToDc .acToDc).subgridGraph.AcyclicOrientation :=
   SimpleGraph.AcyclicOrientation.ofHeight (p2pNetwork .acToDc .acToDc).subgridGraph
     p2pHeightAcToDc fun u v huv ↦ by
@@ -176,9 +176,9 @@ def p2pOrientationAcToDc :
       · cases u <;> cases v <;> simp at hu hv; exact Or.inl (by simp [p2pHeightAcToDc])
       · cases u <;> cases v <;> simp at hu hv; exact Or.inr (by simp [p2pHeightAcToDc])
 
-/-- Acyclic orientation of `p2pNetwork .dcToAc .dcToAc` ($\mathcal{C} = \{21, 34\}$, Figure 2
-`\label{fig:p2p}`) directing the DC subgrid before the AC subgrid. -/
-def p2pOrientationDcToAc :
+/-- Acyclic orientation of `p2pNetwork .dcToAc .dcToAc` ($\mathcal{C} = \{21, 34\}$, Figure 2)
+directing the DC subgrid before the AC subgrid. -/
+@[expose] def p2pOrientationDcToAc :
     (p2pNetwork .dcToAc .dcToAc).subgridGraph.AcyclicOrientation :=
   SimpleGraph.AcyclicOrientation.ofHeight (p2pNetwork .dcToAc .dcToAc).subgridGraph
     p2pHeightDcToAc fun u v huv ↦ by
@@ -209,7 +209,7 @@ theorem p2p_consistentOrientation :
         p2pNetwork, p2pHeightDcToAc]
       decide
 
-/-- Example 1 (`\label{ex:p2p}`, Figure 2): both poset-causal configurations induce
+/-- Example 1 (Figure 2): both poset-causal configurations induce
 leader-follower posets (`AC < DC` for $\mathcal{C} = \{12, 43\}$, and `DC < AC` with DC as
 leader and AC as follower for $\mathcal{C} = \{21, 34\}$). -/
 theorem p2p_leaderFollower :
@@ -243,7 +243,7 @@ section Figure3AcyclicNetwork
 - DC subgrids `Fin 5`: `0 = DC 1`, `1 = DC 2`, `2 = DC 3`, `3 = DC 4`, `4 = DC 5`
 - 9 VSCs `Fin 9` oriented as `A1→D1`, `A1→D3`, `D1→A3`, `A3→D2`, `D3→A3`, `A3→D4`, `D2→A4`,
   `D4→A4`, `D5→A4`. -/
-def fig3Network : ACDCGridNetwork (Fin 3) (Fin 5) (Fin 9) where
+@[expose] def fig3Network : ACDCGridNetwork (Fin 3) (Fin 5) (Fin 9) where
   acGraph := ⊥
   dcGraph := ⊥
   acBus := ![0, 0, 1, 1, 1, 1, 2, 2, 2]
@@ -252,7 +252,7 @@ def fig3Network : ACDCGridNetwork (Fin 3) (Fin 5) (Fin 9) where
 
 /-- Bijection identifying the connected components of the discrete AC graph on `Fin 3` with
 `Fin 3`. -/
-def fig3ACComp : (⊥ : SimpleGraph (Fin 3)).ConnectedComponent ≃ Fin 3 where
+@[expose] def fig3ACComp : (⊥ : SimpleGraph (Fin 3)).ConnectedComponent ≃ Fin 3 where
   toFun := Quot.lift id fun _ _ h ↦ by
     obtain ⟨w⟩ := h
     cases w with
@@ -266,7 +266,7 @@ def fig3ACComp : (⊥ : SimpleGraph (Fin 3)).ConnectedComponent ≃ Fin 3 where
 
 /-- Bijection identifying the connected components of the discrete DC graph on `Fin 5` with
 `Fin 5`. -/
-def fig3DCComp : (⊥ : SimpleGraph (Fin 5)).ConnectedComponent ≃ Fin 5 where
+@[expose] def fig3DCComp : (⊥ : SimpleGraph (Fin 5)).ConnectedComponent ≃ Fin 5 where
   toFun := Quot.lift id fun _ _ h ↦ by
     obtain ⟨w⟩ := h
     cases w with
@@ -279,11 +279,11 @@ def fig3DCComp : (⊥ : SimpleGraph (Fin 5)).ConnectedComponent ≃ Fin 5 where
   right_inv _ := rfl
 
 /-- Equivalence identifying `fig3Network.Subgrid` with `Fin 3 ⊕ Fin 5`. -/
-def fig3SubgridEquiv : fig3Network.Subgrid ≃ Fin 3 ⊕ Fin 5 :=
+@[expose] def fig3SubgridEquiv : fig3Network.Subgrid ≃ Fin 3 ⊕ Fin 5 :=
   Equiv.sumCongr fig3ACComp fig3DCComp
 
 /-- Topological rank function on `Fin 3 ⊕ Fin 5` realizing the orientation in Figure 3. -/
-def fig3Rank : Fin 3 ⊕ Fin 5 → ℕ
+@[expose] def fig3Rank : Fin 3 ⊕ Fin 5 → ℕ
   | .inl 0 => 0
   | .inr 0 => 1
   | .inr 2 => 1
@@ -294,7 +294,7 @@ def fig3Rank : Fin 3 ⊕ Fin 5 → ℕ
   | .inl 2 => 4
 
 /-- Height function on `fig3Network.Subgrid` induced by `fig3Rank`. -/
-def fig3Height (u : fig3Network.Subgrid) : ℕ :=
+@[expose] def fig3Height (u : fig3Network.Subgrid) : ℕ :=
   fig3Rank (fig3SubgridEquiv u)
 
 private lemma fig3SubgridEquiv_acSubgrid (a : Fin 3) :
@@ -321,7 +321,7 @@ private lemma fig3_subgridGraph_adj_iff (u v : fig3Network.Subgrid) :
     · exact ⟨c, Or.inr ⟨h1.symm, h2.symm⟩⟩
 
 /-- The directed acyclic orientation shown in Figure 3. -/
-def fig3Orientation : fig3Network.subgridGraph.AcyclicOrientation :=
+@[expose] def fig3Orientation : fig3Network.subgridGraph.AcyclicOrientation :=
   SimpleGraph.AcyclicOrientation.ofHeight fig3Network.subgridGraph fig3Height fun u v huv ↦ by
     obtain ⟨c, ⟨hu, hv⟩ | ⟨hu, hv⟩⟩ := (fig3_subgridGraph_adj_iff u v).mp huv
     · simp only [fig3Height, hu, hv]
@@ -636,7 +636,7 @@ private lemma fig3OrientToCode_rightInverse :
     · simp [fig3OrientToCode, fig3CodeToOrient_bit, fig3CodeBit]
   · simp [fig3OrientToCode, fig3CodeToOrient_bit, fig3CodeBit]
 
-/-- Figure 3 (`\label{fig:acyclic}`, Section 6): the total number of acyclic orientations of the
+/-- Figure 3 (Section 6): the total number of acyclic orientations of the
 8-subgrid, 9-VSC network is $|\mathcal{X}(-1)| = 14 \times 14 \times 2 = 392$. -/
 theorem fig3_acyclicOrientation_card :
     Fintype.card fig3Network.subgridGraph.AcyclicOrientation = 392 := by
@@ -647,7 +647,7 @@ theorem fig3_acyclicOrientation_card :
 
 end Figure3AcyclicNetwork
 
-/-! ### Section 7 (`\label{sec:ex}`, Figure 4 `\label{fig:test}`): Test System -/
+/-! ### Section 7 (Figure 4): Test System -/
 
 section TestSystemAndControl
 
@@ -660,7 +660,7 @@ inductive TestSubsystem : Type
   deriving DecidableEq
 
 /-- Boolean order relation on `TestSubsystem` (`leader ≤ follower`). -/
-def testSubLe : TestSubsystem → TestSubsystem → Bool
+@[expose] def testSubLe : TestSubsystem → TestSubsystem → Bool
   | .leader, _ => true
   | .follower, .follower => true
   | .follower, .leader => false
@@ -684,13 +684,14 @@ theorem testSubsystem_leaderFollower :
 /-- Adjacency predicate of the test system's DC network: a 10-edge connected MTDC grid on
 terminals `0..5` ($K_6$ minus `{0,3}, {1,4}, {2,5}, {0,2}, {1,3}`) and a point-to-point DC line
 joining terminals `6` and `7`. -/
-def testMTDCAdj (i j : Fin 8) : Prop :=
+@[expose] def testMTDCAdj (i j : Fin 8) : Prop :=
   (i.1 < 6 ∧ j.1 < 6 ∧ i ≠ j ∧
     ¬ ((i.1 + 3) % 6 = j.1 ∨ (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) ∨
        (i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1))) ∨
   (i = 6 ∧ j = 7) ∨ (i = 7 ∧ j = 6)
 
-instance : DecidableRel testMTDCAdj := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+instance : DecidableRel testMTDCAdj :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The 6-AC-subgrid, 8-DC-bus, 8-VSC test network in Figure 4:
 - 6 isolated single-inertia AC subgrids `AC 1..6` (`0..5 : Fin 6`),
@@ -699,7 +700,7 @@ instance : DecidableRel testMTDCAdj := fun _ _ ↦ inferInstanceAs (Decidable (_
 - VSCs `1..6` (`0..5 : Fin 8`) attached to `AC 1..6` and MTDC terminals `0..5` (with boundary
   VSCs 1 and 6 oriented `acToDc` toward the MTDC grid), and VSCs `7, 8` (`6, 7 : Fin 8`)
   attaching `AC 1` and `AC 6` to the point-to-point DC terminals `6, 7`. -/
-def testSystemNetwork : ACDCGridNetwork (Fin 6) (Fin 8) (Fin 8) where
+@[expose] def testSystemNetwork : ACDCGridNetwork (Fin 6) (Fin 8) (Fin 8) where
   acGraph := ⊥
   dcGraph :=
     { Adj := testMTDCAdj
@@ -730,18 +731,19 @@ instance : DecidableRel testSystemNetwork.dcGraph.Adj :=
   fun i j ↦ decidable_of_iff (testMTDCAdj i j) Iff.rfl
 
 /-- Sending DC buses of the 11 DC lines (10 MTDC lines and 1 point-to-point DC line). -/
-def testLineSrc : Fin 11 → Fin 8 :=
+@[expose] def testLineSrc : Fin 11 → Fin 8 :=
   ![0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 6]
 
 /-- Receiving DC buses of the 11 DC lines (10 MTDC lines and 1 point-to-point DC line). -/
-def testLineDst : Fin 11 → Fin 8 :=
+@[expose] def testLineDst : Fin 11 → Fin 8 :=
   ![1, 4, 5, 2, 5, 3, 4, 4, 5, 5, 7]
 
 /-- Physical parameters of the stylized test system (Section 7.2):
 $J_i = 10$ MWs/MVA, $D_i = 0.1$ pu, $B_{ij} = 0$, nominal DC voltage $\hat{v}_c = 1$ pu,
 identical converter capacitances $C_k = 0.01$ pu, and 11 inductive-resistive DC lines
 (10 in the MTDC grid and 1 in the point-to-point DC link). -/
-noncomputable def testSystemParams : LinearACDCParams (Fin 6) (Fin 8) (Fin 11) (Fin 8) where
+@[expose] noncomputable def testSystemParams :
+    LinearACDCParams (Fin 6) (Fin 8) (Fin 11) (Fin 8) where
   J := fun _ ↦ 10
   D := fun _ ↦ (1 / 10 : ℝ)
   B := fun _ _ ↦ 0
@@ -762,14 +764,14 @@ theorem testSystemParams_compatible :
 /-- Assignment of the test system's states to `TestSubsystem.leader` (`AC 1, AC 6`, p2p DC buses
 `6, 7`, p2p DC line `10`) and `TestSubsystem.follower` (`AC 2..5`, MTDC DC buses `0..5`, MTDC DC
 lines `0..9`). -/
-def testStateSubsystem : LinStateIdx (Fin 6) (Fin 8) (Fin 11) → TestSubsystem
+@[expose] def testStateSubsystem : LinStateIdx (Fin 6) (Fin 8) (Fin 11) → TestSubsystem
   | .inl (.inl i) | .inl (.inr i) => if i = 0 ∨ i = 5 then .leader else .follower
   | .inr (.inl k) => if k = 6 ∨ k = 7 then .leader else .follower
   | .inr (.inr e) => if e = 10 then .leader else .follower
 
 /-- Assignment of the eight VSCs to `TestSubsystem.leader` (`VSC 7, 8`) and
 `TestSubsystem.follower` (`VSC 1..6`). -/
-def testInputSubsystem (c : Fin 8) : TestSubsystem :=
+@[expose] def testInputSubsystem (c : Fin 8) : TestSubsystem :=
   if c = 6 ∨ c = 7 then .leader else .follower
 
 /-- Open-loop block-incidence membership: with no AC transmission lines between
@@ -812,7 +814,7 @@ theorem testSystem_openLoop_inLeaderFollower :
     · subst hee; exact False.elim (hnot le_rfl)
     · simp [hee]
 
-/-- Stage-1 / two-stage leader-follower feedback structure (`\label{sec:ex}`, lines 550–553):
+/-- Stage-1 / two-stage leader-follower feedback structure (Section 7.2, lines 550–553):
 any state-feedback matrix $K$ in which VSCs 7 and 8 use only feedback from the leader system
 (`K 6 s = 0` and `K 7 s = 0` for all follower states `s`) lies in `InBlockIncidenceAlgebra K
 testInputSubsystem testStateSubsystem`. -/
@@ -836,7 +838,7 @@ theorem twoStageController_inLeaderFollower
     cases testInputSubsystem c <;> decide
   exact hleader_local c s hc hs
 
-/-- Stage-1 closed-loop poset-causality (`\label{sec:ex}`, line 550): closing the loop on the
+/-- Stage-1 closed-loop poset-causality (Section 7.2, line 550): closing the loop on the
 leader converters (`VSC 7, 8`) with local leader feedback (`K c s = 0` for `c ∉ {6, 7}` and for
 follower states `s`) preserves `InBlockIncidenceAlgebra` for `leader < follower`. -/
 theorem testSystem_stage1ClosedLoop_posetCausal

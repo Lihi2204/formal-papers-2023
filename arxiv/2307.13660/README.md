@@ -1,10 +1,12 @@
 # Computing the Gromov--Hausdorff distance using gradient methods
 
-Formalization in Lean 4 of Vladyslav Oles, *"Computing the Gromov--Hausdorff distance using gradient methods"* (`arXiv:2307.13660v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Vladyslav Oles, *"Computing the Gromov--Hausdorff distance using gradient methods"* (`arXiv:2307.13660v4`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical inaccuracies identified in the compiled LaTeX source of Vladyslav Oles, *"Computing the Gromov--Hausdorff distance using gradient methods"* (`arXiv:2307.13660v1`), together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2307_13660/Errata.lean) and the amended theorems in [`StationaryPoints.lean`](Papers/arxiv_2307_13660/StationaryPoints.lean), [`Nonconvexity.lean`](Papers/arxiv_2307_13660/Nonconvexity.lean), and [`ModelSpaces.lean`](Papers/arxiv_2307_13660/ModelSpaces.lean).
+The notes below record mathematical inaccuracies identified in the compiled LaTeX source of Vladyslav Oles, *"Computing the Gromov--Hausdorff distance using gradient methods"* (`arXiv:2307.13660v4`), together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2307_13660/Errata.lean) and the amended theorems in [`StationaryPoints.lean`](Papers/arxiv_2307_13660/StationaryPoints.lean), [`Nonconvexity.lean`](Papers/arxiv_2307_13660/Nonconvexity.lean), and [`ModelSpaces.lean`](Papers/arxiv_2307_13660/ModelSpaces.lean).
 
 ### 1. Unguarded Almost-Sure Uniqueness in Theorem 3
 
@@ -32,10 +34,10 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 - **Title**: Computing the Gromov--Hausdorff distance using gradient methods
 - **Author / Creator**: Vladyslav Oles
 - **Copyright**: Copyright © 2023 Vladyslav Oles
-- **Identifier & URL**: `arXiv:2307.13660v1` ([https://arxiv.org/abs/2307.13660](https://arxiv.org/abs/2307.13660))
+- **Identifier & URL**: `arXiv:2307.13660v4` ([https://arxiv.org/abs/2307.13660](https://arxiv.org/abs/2307.13660))
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided by the licensor "as-is" without representations or warranties of any kind (CC BY 4.0 §5).
-- **Adaptation / Modification Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the `arXiv:2307.13660v1` LaTeX preprint; mathematical definitions, theorem statements, and proofs have been translated into Lean 4 and repaired where documented in `## Formalization Notes`.
+- **Adaptation / Modification Notice**: This directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the `arXiv:2307.13660v4` LaTeX preprint; mathematical definitions, theorem statements, and proofs have been translated into Lean 4 and repaired where documented in `## Formalization Notes`.
 - **Non-Endorsement**: No endorsement by the original author or licensor is implied.
 
 ## Module Map
@@ -55,5 +57,5 @@ All Lean declarations reside inside `namespace Papers.arxiv_2307_13660` across t
 
 ## Scope
 
-- **Mathematical repairs**: Three statements in `arXiv:2307.13660v1` require mild side conditions or corrected algebraic coefficients as detailed in `## Formalization Notes`: (1) Theorem 3 requires a non-degeneracy hypothesis (`NonDegenerateGradDiff`) excluding constant-row degenerate gradients; (2) Theorem 4 uses the doubled exponent $2d_{\max}$ derived in the paper's Appendix (`sections/A_proofs.tex` line 195) rather than $d_{\max}$ printed in the main text (`sections/3_minimization.tex` line 60); and (3) the spherical grid covering-radius bound in Section 4.2 (`sections/4_numerical.tex` lines 71--79) uses the exact trigonometric inner product $\sin\theta_i(\sin\theta - \sin\theta_i)(1 - \cos(\varphi - \varphi_j))$.
+- **Mathematical repairs**: Three statements in `arXiv:2307.13660v4` require mild side conditions or corrected algebraic coefficients as detailed in `## Formalization Notes`: (1) Theorem 3 requires a non-degeneracy hypothesis (`NonDegenerateGradDiff`) excluding constant-row degenerate gradients; (2) Theorem 4 uses the doubled exponent $2d_{\max}$ derived in the paper's Appendix (`sections/A_proofs.tex` line 195) rather than $d_{\max}$ printed in the main text (`sections/3_minimization.tex` line 60); and (3) the spherical grid covering-radius bound in Section 4.2 (`sections/4_numerical.tex` lines 71--79) uses the exact trigonometric inner product $\sin\theta_i(\sin\theta - \sin\theta_i)(1 - \cos(\varphi - \varphi_j))$.
 - **Numerical experiments**: The empirical runtime/accuracy plots and timing tables in Sections 4.1--4.2 (`dgh` Python benchmarks on random point clouds, Erdős--Rényi graphs, and the 37-point / 437-point numerical run yielding $d_{\mathrm{GH}}(S^1_\varepsilon, H^2_\varepsilon) < 0.7009$) are empirical software outputs rather than proved theorems; all underlying mathematical theorems and symbolic bounds (isometric-copy exactness, distance scaling, diameter/radius stopping criteria, $\varepsilon$-net stability, and spherical grid covering bounds) are formalized in [`Applications.lean`](Papers/arxiv_2307_13660/Applications.lean) and [`ModelSpaces.lean`](Papers/arxiv_2307_13660/ModelSpaces.lean).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joonhun Lee, Myeongho Jeon, Myungjoo Kang,
-   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v1),
+   Kyunghyun Park, "Feature-aligned N-BEATS with Sinkhorn divergence", arXiv:2305.15196 (v3),
    https://arxiv.org/abs/2305.15196. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2305_15196.Defs
 This module formalizes the forecasting evaluation metrics (`sMAPE` and `MASE`) and the
 distribution discrepancy baselines (Kullback–Leibler divergence and Maximum Mean Discrepancy) from
 Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyunghyun Park, *Feature-aligned N-BEATS with
-Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 4, Appendix D, and Appendix E.
+Sinkhorn divergence* (`arXiv:2305.15196v3`), Section 4, Appendix D, and Appendix E.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 4, Appendix D, and Appendix
 
 ## Source correspondence
 
-From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
+From `iclr2024_final.tex` (`arXiv:2305.15196v3`):
 * Section 4 (line 347) and Appendix D (lines 654–659): `smapeMetric`, `smapeLoss`, `maseMetric`.
 * Appendix E (lines 719–732): `klDiscrepancy`,
   `mmdDiscrepancy`, `mmdDiscrepancy_eq_ipmDist_of_symmetric`, `mmdDiscrepancy_rkhsUnitBall_eq_mmd`.

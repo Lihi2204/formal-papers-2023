@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eyvindur A. Palsson, Edward Yu, "On Optimal
-   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v1),
-   https://arxiv.org/abs/2308.13107v1, DOI: https://doi.org/10.37236/12360. Original paper
+   Point Sets Determining Distinct Triangles", arXiv:2308.13107 (v2),
+   https://arxiv.org/abs/2308.13107v2, DOI: https://doi.org/10.37236/12360. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_13107.RegularPentagon
 # Three-Triangle Six-Point Analysis: Parallelogram and Trapezoid Cases
 
 Formalization of Cases 3 and 4 of `\label{thm.3-triangles}` in Section 2 of
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`):
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`):
 
 * `three_triangles_case3_parallelogram`: elimination of six-point sets with at most `3` distinct
   triangles when four points form a non-rhombus parallelogram `ACBD` on diameter `AB` and no
@@ -34,7 +34,7 @@ Formalization of Cases 3 and 4 of `\label{thm.3-triangles}` in Section 2 of
 
 ## Source correspondence
 
-`DistinctTriangles.tex` (`arXiv:2308.13107v1`):
+`DistinctTriangles.tex` (`arXiv:2308.13107v2`):
 * Section 2 (`\label{thm.3-triangles}`, Case 3): `three_triangles_case3_parallelogram`.
 * Section 2 (`\label{thm.3-triangles}`, Case 4): `three_triangles_case4_trapezoid`.
 

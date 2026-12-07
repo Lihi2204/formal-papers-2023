@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Tim Stokes, "Ehresmann-Schein-Nambooripad theorems for classes of biunary
-   semigroups", arXiv:2305.08064 (v1), https://arxiv.org/abs/2305.08064.
+   semigroups", arXiv:2305.08064 (v2), https://arxiv.org/abs/2305.08064.
    Copyright (c) 2023 Tim Stokes, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -20,7 +20,7 @@ Restricted Ehresmann–Schein–Nambooripad category isomorphisms for left (and 
 semi-localisable semigroups, left restriction semigroups with range, FitzGerald–Kinyon localisable
 semigroups and transcription categories, and Lawson Ehresmann semigroups and Ehresmann biactions,
 together with the comparison of ${\mathcal C}(Rel^d(X))$ and ${\mathcal C}(Rel(X))$ following Tim
-Stokes (`arXiv:2305.08064v1`, Section 1 and Subsections 4.1–4.2).
+Stokes (`arXiv:2305.08064v2`, Section 1 and Subsections 4.1–4.2).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Stokes (`arXiv:2305.08064v1`, Section 1 and Subsections 4.1–4.2).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2305.08064v1`):
+- `main.tex` (`arXiv:2305.08064v2`):
   - Section 1 (`\label{sec:intro}`, lines 102–126) and Subsection 4.1 (`\label{subsec:leftext}`,
     lines 716–717): `Papers.arxiv_2305_08064.localisableTranscriptionESNCatIso`,
     `Papers.arxiv_2305_08064.ehresmannBiactionESNCatIso`,

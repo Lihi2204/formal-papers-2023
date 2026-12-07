@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Roy, Amit Mitra, and N K Archak,
    "On Strong Consistency and Asymptotic Normality of Least Absolute Deviation Estimators for
-   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v1), https://arxiv.org/abs/2301.03229.
+   2-dimensional Sinusoidal Model", arXiv:2301.03229 (v2), https://arxiv.org/abs/2301.03229.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -34,7 +34,7 @@ rescaled smoothed Hessian $Z_{T,S}(\theta) = (TS) D_{T,S}^{-1} \nabla^2 Q^*_{T,S
 D_{T,S}^{-1}$, convergence in probability of $Z_{T,S}(\bar{\theta}_{T,S})$ to
 $2 g(0) \Sigma(\theta_0)$, and joint asymptotic rate equivalence
 $D_{T,S}(\tilde{\theta}_{T,S} - \theta'_{T,S}) = o_p(1)$ in Roy, Mitra, and Archak
-(`arXiv:2301.03229v1`).
+(`arXiv:2301.03229v2`).
 
 ## Main declarations
 

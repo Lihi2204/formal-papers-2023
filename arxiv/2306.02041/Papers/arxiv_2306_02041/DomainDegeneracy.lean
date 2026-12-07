@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abel Douzal and Ferdinand Jacobé de
-   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v1),
+   Naurois, "Continuous Convexity Measures", arXiv:2306.02041 (v2),
    https://arxiv.org/abs/2306.02041. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 Positive-volume two-cube evaluations (`euclidean_separatedCubes_two_eval`) and measure-zero domain
 degeneracy contrasts (`volume_eq_zero_of_subset_segment`, `euclidean_segment_degeneracy`,
 `euclidean_segment_domain_contrast`, `not_isStandardisedTwo*_{prob,env,ci}`) from Abel Douzal
-and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v1).
+and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures* (arXiv:2306.02041v2).
 
 ## Main declarations
 

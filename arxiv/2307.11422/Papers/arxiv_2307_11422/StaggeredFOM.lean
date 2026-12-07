@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishan Chand, Henrik Rosenberger, Benjamin
    Sanderse, "A pressure-free long-time stable reduced-order model for two-dimensional
-   Rayleigh-B\'enard convection", arXiv:2307.11422 (v1), https://arxiv.org/abs/2307.11422v1, DOI:
+   Rayleigh-B\'enard convection", arXiv:2307.11422 (v2), https://arxiv.org/abs/2307.11422v2, DOI:
    https://doi.org/10.1063/5.0168857. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import PaperLib.NumericalAnalysis.ModelReduction.PortHamiltonian
 Formalizes the semi-discrete staggered-grid finite-volume full-order model (FOM), its discrete
 structure-preservation identities, energy evolution equations, and an explicit 2D staggered-grid
 finite-volume instantiation (periodic in $x$, no-slip and isothermal in $y$) from Section 2.2–2.3
-of K. Chand, H. Rosenberger, and B. Sanderse (`arXiv:2307.11422v1`).
+of K. Chand, H. Rosenberger, and B. Sanderse (`arXiv:2307.11422v2`).
 
 ## Main declarations
 

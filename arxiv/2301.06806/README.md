@@ -1,5 +1,7 @@
 # Convergence of First-Order Algorithms for Meta-Learning with Moreau Envelopes (`arXiv:2301.06806v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mishchenko, Hanzely, and Richtárik (2023), covering Moreau-envelope
 meta-learning reformulations, nonconvexity and nonsmoothness counterexamples for implicit MAML
 (iMAML), inexact-SGD analyses of FO-MAML and multistep FO-MuML, and virtual-iterate

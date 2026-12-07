@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex S. Arvanitakis, "Topological defects
-   as lagrangian correspondences", arXiv:2301.04143 (v1), https://arxiv.org/abs/2301.04143v1, DOI:
+   as lagrangian correspondences", arXiv:2301.04143 (v3), https://arxiv.org/abs/2301.04143v3, DOI:
    https://doi.org/10.1103/PhysRevD.107.066016. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 /-!
 # Lagrangian Submanifolds, Generating Functions, and Geometric Composition
 
-Formalizes Section 3 of `arXiv:2301.04143v1` (`arXivV3.tex`,
+Formalizes Section 3 of `arXiv:2301.04143v3` (`arXivV3.tex`,
 lines 135-163) under standard Lean axioms: Lagrangian characterizations, `{p = 0}` and `{x = 0}`
 in `T^* ℝ`, Weinstein adapted potentials, Type 1 generating functions and Hamiltonian flow
 (`L_0 ↦ L_F`), and transverse geometric composition (`eq:lagcorrcomp`) without an extra

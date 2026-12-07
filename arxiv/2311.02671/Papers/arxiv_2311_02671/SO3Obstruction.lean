@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: John M. Ball and Christopher L. Horner, "Extension of convex functions
-   from a hyperplane to a half-space", arXiv:2311.02671v1,
-   https://arxiv.org/abs/2311.02671v1 (Calc. Var. PDE 2024,
+   from a hyperplane to a half-space", arXiv:2311.02671v2,
+   https://arxiv.org/abs/2311.02671v2 (Calc. Var. PDE 2024,
    https://doi.org/10.1007/s00526-024-02719-3). Copyright (c) 2023-2024 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties

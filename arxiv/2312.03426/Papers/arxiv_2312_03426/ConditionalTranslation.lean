@@ -27,11 +27,11 @@ This module formalizes the labeled calculus `G_{lV}` and the translation between
 
 - Labeled sequents `GlVSeq` with `x ∈ a`, `a ∈ S(x)`, `a ⊆ b`, `x : A`, and `a ⊩^∃ A`, with
   sphere-model semantics (`GlVSeq.HoldsAt`, `GlVSeq.Valid`).
-- Repaired `G_{lV}` (`GlVDeriv`) restoring the standard orientation of `(L⊩^∃)`, `(R⊩^∃)`, and
-  `(R⪯)` used in Section 3.5, with soundness (`GlVDeriv.sound`, `GlVDeriv.sound_formula`).
-- Formalization of the Figure 11 printing discrepancy (`PrintedGlVDeriv`,
-  `not_printedGlVDeriv_refl_pl`): $\Rightarrow x : p \preceq p$ has no derivation under the printed
-  upside-down rules, whereas `GlVDeriv.reflPlAtom` derives it in repaired `G_{lV}`.
+- The labeled calculus `G_{lV}` (`GlVDeriv`) matching `main_BSL.tex` (`fig:labeled Calculus V`),
+  with soundness (`GlVDeriv.sound`, `GlVDeriv.sound_formula`).
+- Formalization of an earlier-draft variant with inverted `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)`
+  rules (`DraftGlVDeriv`, `not_draftGlVDeriv_refl_pl`): $\Rightarrow x : p \preceq p$ has no
+  derivation under those inverted rules, whereas `GlVDeriv.reflPlAtom` derives it in `G_{lV}`.
 - Admissibility of label substitution (`substWorld`, `substSphere`), weakening and non-decomposing
   contraction (`weaken`, `liftNonDecomp`), and `(Mon∃)` (`monExists`, `monExistsMultiset`).
 - Forward translation $t(S)^{x,\bar{a}}$ (`translateIGSeq`), the derivation translation theorem
@@ -42,23 +42,24 @@ This module formalizes the labeled calculus `G_{lV}` and the translation between
 ## Main declarations
 
 - `GlVSeq`, `GlVSeq.HoldsAt`, `GlVSeq.Valid`, `GlVDeriv`, `GlVDeriv.sound`,
-  `GlVDeriv.sound_formula`, `PrintedGlVDeriv`, `not_printedGlVDeriv_refl_pl`, `GlVDeriv.reflPlAtom`.
+  `GlVDeriv.sound_formula`, `DraftGlVDeriv`, `not_draftGlVDeriv_refl_pl`, `GlVDeriv.reflPlAtom`.
 - `GlVDeriv.substWorld`, `GlVDeriv.substSphere`, `GlVDeriv.weaken`, `GlVDeriv.liftNonDecomp`,
   `GlVDeriv.monExists`, `translateIGSeq`, `translateIGVDeriv`, `translateIGVDeriv_formula`,
   `exampleCO_glV`, `reassembleIGSeq`, `reassembleIGSeq_translateIGSeq`, `reassembleIGSeq_sound`,
   `reassembleIGSeq_example` (all inside `namespace Papers.arxiv_2312_03426`).
 
-## Source correspondence & errata
+## Source correspondence & notes
 
-- `main.tex`: `GlVSeq`, `GlVDeriv`, `GlVDeriv.sound`,
-  `PrintedGlVDeriv`, `not_printedGlVDeriv_refl_pl` (Figure 11 prints `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)`
-  upside-down relative to the worked derivation at `main.tex:3043-3063`).
-- `main.tex`: `GlVDeriv.monExists`,
+- `main_BSL.tex` (§3.5, lines 2936–3072): `GlVSeq`, `GlVDeriv`, `GlVDeriv.sound` (note that in
+  `arXiv:2312.03426v2`, `fig:labeled Calculus V` already prints `(⊩^∃_l)`, `(⊩^∃_r)`, and
+  `(⪯_r)` in standard orientation; `DraftGlVDeriv` and `not_draftGlVDeriv_refl_pl` formalize an
+  earlier-draft inverted-rule variant already corrected in `v2`).
+- `main_BSL.tex` (§3.5, lines 3082–3268): `GlVDeriv.monExists`,
   `translateIGSeq`, `translateIGVDeriv`, `exampleCO_glV`, `reassembleIGSeq`,
   `reassembleIGSeq_example`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -97,23 +98,27 @@ instance instAdd : Add (GlVSeq P W L) where
     S.antForm + T.antForm, S.antExists + T.antExists, S.sucForm + T.sucForm,
     S.sucExists + T.sucExists⟩
 
-@[simp] lemma inSphere_zero : (0 : GlVSeq P W L).inSphere = 0 := rfl
-@[simp] lemma sphereOf_zero : (0 : GlVSeq P W L).sphereOf = 0 := rfl
-@[simp] lemma subSphere_zero : (0 : GlVSeq P W L).subSphere = 0 := rfl
-@[simp] lemma antForm_zero : (0 : GlVSeq P W L).antForm = 0 := rfl
-@[simp] lemma antExists_zero : (0 : GlVSeq P W L).antExists = 0 := rfl
-@[simp] lemma sucForm_zero : (0 : GlVSeq P W L).sucForm = 0 := rfl
-@[simp] lemma sucExists_zero : (0 : GlVSeq P W L).sucExists = 0 := rfl
-@[simp] lemma inSphere_add (S T : GlVSeq P W L) : (S + T).inSphere = S.inSphere + T.inSphere := rfl
-@[simp] lemma sphereOf_add (S T : GlVSeq P W L) : (S + T).sphereOf = S.sphereOf + T.sphereOf := rfl
+@[simp] lemma inSphere_zero : (0 : GlVSeq P W L).inSphere = 0 := by rfl
+@[simp] lemma sphereOf_zero : (0 : GlVSeq P W L).sphereOf = 0 := by rfl
+@[simp] lemma subSphere_zero : (0 : GlVSeq P W L).subSphere = 0 := by rfl
+@[simp] lemma antForm_zero : (0 : GlVSeq P W L).antForm = 0 := by rfl
+@[simp] lemma antExists_zero : (0 : GlVSeq P W L).antExists = 0 := by rfl
+@[simp] lemma sucForm_zero : (0 : GlVSeq P W L).sucForm = 0 := by rfl
+@[simp] lemma sucExists_zero : (0 : GlVSeq P W L).sucExists = 0 := by rfl
+@[simp] lemma inSphere_add (S T : GlVSeq P W L) :
+    (S + T).inSphere = S.inSphere + T.inSphere := by rfl
+@[simp] lemma sphereOf_add (S T : GlVSeq P W L) :
+    (S + T).sphereOf = S.sphereOf + T.sphereOf := by rfl
 @[simp] lemma subSphere_add (S T : GlVSeq P W L) :
-    (S + T).subSphere = S.subSphere + T.subSphere := rfl
-@[simp] lemma antForm_add (S T : GlVSeq P W L) : (S + T).antForm = S.antForm + T.antForm := rfl
+    (S + T).subSphere = S.subSphere + T.subSphere := by rfl
+@[simp] lemma antForm_add (S T : GlVSeq P W L) :
+    (S + T).antForm = S.antForm + T.antForm := by rfl
 @[simp] lemma antExists_add (S T : GlVSeq P W L) :
-    (S + T).antExists = S.antExists + T.antExists := rfl
-@[simp] lemma sucForm_add (S T : GlVSeq P W L) : (S + T).sucForm = S.sucForm + T.sucForm := rfl
+    (S + T).antExists = S.antExists + T.antExists := by rfl
+@[simp] lemma sucForm_add (S T : GlVSeq P W L) :
+    (S + T).sucForm = S.sucForm + T.sucForm := by rfl
 @[simp] lemma sucExists_add (S T : GlVSeq P W L) :
-    (S + T).sucExists = S.sucExists + T.sucExists := rfl
+    (S + T).sucExists = S.sucExists + T.sucExists := by rfl
 
 /-- The single-formula labeled sequent $\Rightarrow x : A$. -/
 def singleFormulaSeq (x : W) (A : CondFormula P) : GlVSeq P W L :=
@@ -188,6 +193,7 @@ theorem mapLabels_eq_of_eqOn {f₁ f₂ : W → W} {g₁ g₂ : L → L} {S : Gl
 
 /-- Renaming by `(id, id)` is the identity on labeled sequents. -/
 @[simp] lemma mapLabels_id (S : GlVSeq P W L) : S.mapLabels id id = S := by
+  cases S
   ext <;> simp [mapLabels]
 
 /-- Sphere-model satisfaction of a labeled sequent `S` under world assignment `ρW : W → U` and
@@ -219,24 +225,19 @@ theorem valid_singleFormulaSeq_iff (x : W) (A : CondFormula P) :
 
 end GlVSeq
 
-/-! ### Repaired Labeled Calculus `G_{lV}` and Soundness -/
+/-! ### Labeled Calculus `G_{lV}` and Soundness -/
 
-/-- Derivations in the repaired labeled calculus `G_{lV}` for Conditional Logic $\mathbf{V}$,
-using the standard orientation of `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)` together with atomic `id`,
-propositional rules, `(L⪯)`, `(L⊆)`, and `(Nes)`. -/
+/-- Derivations in the labeled calculus `G_{lV}` for Conditional Logic $\mathbf{V}$
+(`main_BSL.tex`, `fig:labeled Calculus V`, lines 2936–3005), using `(L⊩^∃)`, `(R⊩^∃)`, `(R⪯)`,
+`(L⪯)`, `(L⊆)`, and `(Nes)` together with atomic `id`, falsum left `(\bot_l)`, and classical
+propositional rules. -/
 inductive GlVDeriv {P : Type u} {W : Type v} {L : Type w} :
     GlVSeq P W L → Type (max u v w) where
   /-- Atomic initial sequent: $x : p \in \Gamma$ and $x : p \in \Delta$. -/
   | id {S : GlVSeq P W L} (x : W) (p : P) :
       (x, .atom p) ∈ S.antForm → (x, .atom p) ∈ S.sucForm → GlVDeriv S
-  /-- Left negation rule at world `x`. -/
-  | negL {x : W} {A : CondFormula P} {S : GlVSeq P W L} :
-      GlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
-      GlVDeriv { S with antForm := (x, A.neg) ::ₘ S.antForm }
-  /-- Right negation rule at world `x`. -/
-  | negR {x : W} {A : CondFormula P} {S : GlVSeq P W L} :
-      GlVDeriv { S with antForm := (x, A) ::ₘ S.antForm } →
-      GlVDeriv { S with sucForm := (x, A.neg) ::ₘ S.sucForm }
+  /-- Falsum left rule `(\bot_l)` at world `x`: $x : \bot \in \Gamma$. -/
+  | botL {S : GlVSeq P W L} (x : W) : (x, .bot) ∈ S.antForm → GlVDeriv S
   /-- Left disjunction rule at world `x`. -/
   | orL {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
       GlVDeriv { S with antForm := (x, A) ::ₘ S.antForm } →
@@ -302,8 +303,8 @@ variable {P : Type u} {W : Type v} {L : Type w}
 
 /-- Derivation height in `G_{lV}`. -/
 def height : {S : GlVSeq P W L} → GlVDeriv S → ℕ
-  | _, .id _ _ _ _ => 0
-  | _, .negL d | _, .negR d | _, .orR d | _, .andL d | _, .impR d | _, .antExistsL _ d
+  | _, .id _ _ _ _ | _, .botL _ _ => 0
+  | _, .orR d | _, .andL d | _, .impR d | _, .antExistsL _ d
   | _, .sucExistsR _ _ d | _, .plR _ d | _, .subL _ _ d => d.height + 1
   | _, .orL d₁ d₂ | _, .andR d₁ d₂ | _, .impL d₁ d₂ | _, .plL _ _ d₁ d₂
   | _, .nes _ _ d₁ d₂ => max d₁.height d₂.height + 1
@@ -317,28 +318,13 @@ private lemma forall_mem_cons {α : Type*} {q : α → Prop} {a : α} {s : Multi
     (ha : q a) (hs : ∀ x ∈ s, q x) : ∀ x ∈ a ::ₘ s, q x :=
   fun _ hx ↦ (Multiset.mem_cons.mp hx).elim (· ▸ ha) (hs _)
 
-/-- Soundness of repaired `G_{lV}` with respect to sphere models (`GlVSeq.Valid`). -/
+/-- Soundness of `G_{lV}` with respect to sphere models (`GlVSeq.Valid`). -/
 theorem sound {S : GlVSeq P W L} (d : GlVDeriv S) : GlVSeq.Valid.{u, v, w, w'} S := by
   induction d with
   | id x p hAnt hSuc =>
     intro U M ρW ρL _ _ _ hAF _; exact Or.inl ⟨(x, .atom p), hSuc, hAF _ hAnt⟩
-  | @negL x A S _ ih =>
-    intro U M ρW ρL hIn hSph hSub hAF hAE
-    have hNeg : ¬ A.Satisfies M (ρW x) := hAF _ (Multiset.mem_cons_self _ _)
-    rcases ih U M ρW ρL hIn hSph hSub (fun p hp ↦ hAF p (Multiset.mem_cons_of_mem hp)) hAE with
-      ⟨p, hp, hsat⟩ | hSE
-    · rcases Multiset.mem_cons.mp hp with rfl | hp'
-      · exact False.elim (hNeg hsat)
-      · exact Or.inl ⟨p, hp', hsat⟩
-    · exact Or.inr hSE
-  | @negR x A S _ ih =>
-    intro U M ρW ρL hIn hSph hSub hAF hAE
-    classical
-    by_cases hA : A.Satisfies M (ρW x)
-    · rcases ih U M ρW ρL hIn hSph hSub (forall_mem_cons hA hAF) hAE with ⟨p, hp, hsat⟩ | hSE
-      · exact Or.inl ⟨p, Multiset.mem_cons_of_mem hp, hsat⟩
-      · exact Or.inr hSE
-    · exact Or.inl ⟨(x, A.neg), Multiset.mem_cons_self _ _, hA⟩
+  | botL x hBot =>
+    intro U M ρW ρL _ _ _ hAF _; exact False.elim (hAF _ hBot)
   | @orL x A B S _ _ ih₁ ih₂ =>
     intro U M ρW ρL hIn hSph hSub hAF hAE
     have hAF' := fun p hp ↦ hAF p (Multiset.mem_cons_of_mem hp)
@@ -454,88 +440,82 @@ theorem sound {S : GlVSeq P W L} (d : GlVDeriv S) : GlVSeq.Valid.{u, v, w, w'} S
     · exact ih₁ U M ρW ρL hIn hSph (forall_mem_cons hsub hSub) hAF hAE
     · exact ih₂ U M ρW ρL hIn hSph (forall_mem_cons hsub hSub) hAF hAE
 
-/-- Every formula derivable in repaired `G_{lV}` is $\mathbf{V}$-valid. -/
+/-- Every formula derivable in `G_{lV}` is $\mathbf{V}$-valid. -/
 theorem sound_formula {x : W} {A : CondFormula P}
     (d : GlVDeriv (GlVSeq.singleFormulaSeq (L := L) x A)) : CondFormula.IsVValid.{u, w'} A :=
   (GlVSeq.valid_singleFormulaSeq_iff.{u, v, w, w'} x A).mp (sound d)
 
 end GlVDeriv
 
-/-! ### Printed Figure 11 Calculus and Counterexample (Erratum 3) -/
+/-! ### Earlier-Draft Inverted-Rule Variant and Counterexample -/
 
-/-- Derivations in the printed Figure 11 calculus, where `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)` appear
-upside-down relative to `GlVDeriv` while atomic `id`, propositional rules, `(L⪯)`, `(L⊆)`, and
-`(Nes)` appear as standard. -/
-inductive PrintedGlVDeriv {P : Type u} {W : Type v} {L : Type w} :
+/-- Derivations in an earlier-draft variant of `G_{lV}` (already corrected in
+`arXiv:2312.03426v2` `fig:labeled Calculus V`), where `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)` appeared
+with premise and conclusion inverted relative to `GlVDeriv`. -/
+inductive DraftGlVDeriv {P : Type u} {W : Type v} {L : Type w} :
     GlVSeq P W L → Type (max u v w) where
   /-- Atomic initial sequent. -/
   | id {S : GlVSeq P W L} (x : W) (p : P) :
-      (x, .atom p) ∈ S.antForm → (x, .atom p) ∈ S.sucForm → PrintedGlVDeriv S
-  /-- Left negation rule. -/
-  | negL {x : W} {A : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with antForm := (x, A.neg) ::ₘ S.antForm }
-  /-- Right negation rule. -/
-  | negR {x : W} {A : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with antForm := (x, A) ::ₘ S.antForm } →
-      PrintedGlVDeriv { S with sucForm := (x, A.neg) ::ₘ S.sucForm }
+      (x, .atom p) ∈ S.antForm → (x, .atom p) ∈ S.sucForm → DraftGlVDeriv S
+  /-- Falsum left rule `(\bot_l)`. -/
+  | botL {S : GlVSeq P W L} (x : W) : (x, .bot) ∈ S.antForm → DraftGlVDeriv S
   /-- Left disjunction rule. -/
   | orL {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with antForm := (x, A) ::ₘ S.antForm } →
-      PrintedGlVDeriv { S with antForm := (x, B) ::ₘ S.antForm } →
-      PrintedGlVDeriv { S with antForm := (x, A.or B) ::ₘ S.antForm }
+      DraftGlVDeriv { S with antForm := (x, A) ::ₘ S.antForm } →
+      DraftGlVDeriv { S with antForm := (x, B) ::ₘ S.antForm } →
+      DraftGlVDeriv { S with antForm := (x, A.or B) ::ₘ S.antForm }
   /-- Right disjunction rule. -/
   | orR {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with sucForm := (x, A) ::ₘ (x, B) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with sucForm := (x, A.or B) ::ₘ S.sucForm }
+      DraftGlVDeriv { S with sucForm := (x, A) ::ₘ (x, B) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with sucForm := (x, A.or B) ::ₘ S.sucForm }
   /-- Left conjunction rule. -/
   | andL {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with antForm := (x, A) ::ₘ (x, B) ::ₘ S.antForm } →
-      PrintedGlVDeriv { S with antForm := (x, A.and B) ::ₘ S.antForm }
+      DraftGlVDeriv { S with antForm := (x, A) ::ₘ (x, B) ::ₘ S.antForm } →
+      DraftGlVDeriv { S with antForm := (x, A.and B) ::ₘ S.antForm }
   /-- Right conjunction rule. -/
   | andR {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with sucForm := (x, B) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with sucForm := (x, A.and B) ::ₘ S.sucForm }
+      DraftGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with sucForm := (x, B) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with sucForm := (x, A.and B) ::ₘ S.sucForm }
   /-- Left implication rule. -/
   | impL {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with antForm := (x, B) ::ₘ S.antForm } →
-      PrintedGlVDeriv { S with antForm := (x, A.imp B) ::ₘ S.antForm }
+      DraftGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with antForm := (x, B) ::ₘ S.antForm } →
+      DraftGlVDeriv { S with antForm := (x, A.imp B) ::ₘ S.antForm }
   /-- Right implication rule. -/
   | impR {x : W} {A B : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with antForm := (x, A) ::ₘ S.antForm, sucForm := (x, B) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with sucForm := (x, A.imp B) ::ₘ S.sucForm }
-  /-- Upside-down printed `(L⊩^∃)`. -/
-  | antExistsL_printed {x : W} {a : L} {A : CondFormula P} {S : GlVSeq P W L} :
-      PrintedGlVDeriv { S with antExists := (a, A) ::ₘ S.antExists } →
-      PrintedGlVDeriv { S with inSphere := (x, a) ::ₘ S.inSphere, antForm := (x, A) ::ₘ S.antForm }
-  /-- Upside-down printed `(R⊩^∃)`. -/
-  | sucExistsR_printed {x : W} {a : L} {A : CondFormula P} {S : GlVSeq P W L} :
+      DraftGlVDeriv { S with antForm := (x, A) ::ₘ S.antForm, sucForm := (x, B) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with sucForm := (x, A.imp B) ::ₘ S.sucForm }
+  /-- Earlier-draft inverted `(L⊩^∃)`. -/
+  | antExistsL_draft {x : W} {a : L} {A : CondFormula P} {S : GlVSeq P W L} :
+      DraftGlVDeriv { S with antExists := (a, A) ::ₘ S.antExists } →
+      DraftGlVDeriv { S with inSphere := (x, a) ::ₘ S.inSphere, antForm := (x, A) ::ₘ S.antForm }
+  /-- Earlier-draft inverted `(R⊩^∃)`. -/
+  | sucExistsR_draft {x : W} {a : L} {A : CondFormula P} {S : GlVSeq P W L} :
       (x, a) ∈ S.inSphere → (a, A) ∈ S.sucExists →
-      PrintedGlVDeriv S → PrintedGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm }
-  /-- Upside-down printed `(R⪯)`. -/
-  | plR_printed {x : W} {a : L} {A B : CondFormula P} {S : GlVSeq P W L}
+      DraftGlVDeriv S → DraftGlVDeriv { S with sucForm := (x, A) ::ₘ S.sucForm }
+  /-- Earlier-draft inverted `(R⪯)`. -/
+  | plR_draft {x : W} {a : L} {A B : CondFormula P} {S : GlVSeq P W L}
       (ha : ¬ S.occursSphere a) :
-      PrintedGlVDeriv { S with sucForm := (x, A.pl B) ::ₘ S.sucForm } →
-      PrintedGlVDeriv { S with
+      DraftGlVDeriv { S with sucForm := (x, A.pl B) ::ₘ S.sucForm } →
+      DraftGlVDeriv { S with
         sphereOf := (a, x) ::ₘ S.sphereOf
         antExists := (a, B) ::ₘ S.antExists
         sucExists := (a, A) ::ₘ S.sucExists }
-  /-- Rule `(L⪯)` (printed right-side-up). -/
+  /-- Rule `(L⪯)`. -/
   | plL {x : W} {a : L} {A B : CondFormula P} {S : GlVSeq P W L} :
       (a, x) ∈ S.sphereOf → (x, A.pl B) ∈ S.antForm →
-      PrintedGlVDeriv { S with sucExists := (a, B) ::ₘ S.sucExists } →
-      PrintedGlVDeriv { S with antExists := (a, A) ::ₘ S.antExists } → PrintedGlVDeriv S
-  /-- Rule `(L⊆)` (printed right-side-up). -/
+      DraftGlVDeriv { S with sucExists := (a, B) ::ₘ S.sucExists } →
+      DraftGlVDeriv { S with antExists := (a, A) ::ₘ S.antExists } → DraftGlVDeriv S
+  /-- Rule `(L⊆)`. -/
   | subL {x : W} {a b : L} {S : GlVSeq P W L} :
       (x, a) ∈ S.inSphere → (a, b) ∈ S.subSphere →
-      PrintedGlVDeriv { S with inSphere := (x, b) ::ₘ S.inSphere } → PrintedGlVDeriv S
-  /-- Rule `(Nes)` (printed right-side-up). -/
+      DraftGlVDeriv { S with inSphere := (x, b) ::ₘ S.inSphere } → DraftGlVDeriv S
+  /-- Rule `(Nes)`. -/
   | nes {x : W} {a b : L} {S : GlVSeq P W L} :
       (a, x) ∈ S.sphereOf → (b, x) ∈ S.sphereOf →
-      PrintedGlVDeriv { S with subSphere := (a, b) ::ₘ S.subSphere } →
-      PrintedGlVDeriv { S with subSphere := (b, a) ::ₘ S.subSphere } → PrintedGlVDeriv S
+      DraftGlVDeriv { S with subSphere := (a, b) ::ₘ S.subSphere } →
+      DraftGlVDeriv { S with subSphere := (b, a) ::ₘ S.subSphere } → DraftGlVDeriv S
 
 private lemma false_of_singleton_pl_eq_cons {P : Type u} {W : Type v} {x y : W} {p : P}
     {F : CondFormula P} {s : Multiset (W × CondFormula P)}
@@ -545,32 +525,43 @@ private lemma false_of_singleton_pl_eq_cons {P : Type u} {W : Type v} {x y : W} 
     h ▸ Multiset.mem_cons_self _ _
   simp [hF] at hm
 
-/-- Counterexample to completeness and the translation theorem for the printed Figure 11 rules:
-the valid reflexivity sequent $\Rightarrow x : p \preceq p$ has no derivation in
-`PrintedGlVDeriv`. -/
-theorem not_printedGlVDeriv_refl_pl {P : Type u} {W : Type v} {L : Type w} (x : W) (p : P) :
-    IsEmpty (PrintedGlVDeriv
+/-- Counterexample showing why the earlier-draft inverted `(L⊩^∃)`, `(R⊩^∃)`, and `(R⪯)` rules
+break completeness: the valid reflexivity sequent $\Rightarrow x : p \preceq p$ has no derivation
+in `DraftGlVDeriv`. -/
+theorem not_draftGlVDeriv_refl_pl {P : Type u} {W : Type v} {L : Type w} (x : W) (p : P) :
+    IsEmpty (DraftGlVDeriv
       (GlVSeq.singleFormulaSeq (L := L) x ((CondFormula.atom p).pl (.atom p)))) := by
   refine ⟨fun d ↦ ?_⟩
   generalize hEq :
     GlVSeq.singleFormulaSeq (L := L) x ((CondFormula.atom p).pl (.atom p)) = S at d
   cases d with
-  | id _ _ hAnt _ => rw [← hEq] at hAnt; simp [GlVSeq.singleFormulaSeq] at hAnt
-  | negL _ | orL _ _ | andL _ | impL _ _ | antExistsL_printed _ =>
+  | id _ _ hAnt _ | botL _ hAnt => rw [← hEq] at hAnt; simp [GlVSeq.singleFormulaSeq] at hAnt
+  | orL _ _ | andL _ | impL _ _ | antExistsL_draft _ =>
     have hA := congrArg GlVSeq.antForm hEq; simp [GlVSeq.singleFormulaSeq] at hA
-  | negR _ => exact false_of_singleton_pl_eq_cons (congrArg GlVSeq.sucForm hEq) (by rintro ⟨⟩)
   | orR _ => exact false_of_singleton_pl_eq_cons (congrArg GlVSeq.sucForm hEq) (by rintro ⟨⟩)
   | andR _ _ => exact false_of_singleton_pl_eq_cons (congrArg GlVSeq.sucForm hEq) (by rintro ⟨⟩)
   | impR _ => exact false_of_singleton_pl_eq_cons (congrArg GlVSeq.sucForm hEq) (by rintro ⟨⟩)
-  | sucExistsR_printed hIn _ _ =>
+  | sucExistsR_draft hIn _ _ =>
     have hI := congrArg GlVSeq.inSphere hEq; rw [← hI] at hIn; simp [GlVSeq.singleFormulaSeq] at hIn
-  | plR_printed _ _ =>
+  | plR_draft _ _ =>
     have hSph := congrArg GlVSeq.sphereOf hEq; simp [GlVSeq.singleFormulaSeq] at hSph
   | plL hSph _ _ _ | nes hSph _ _ _ =>
     rw [← hEq] at hSph; simp [GlVSeq.singleFormulaSeq] at hSph
   | subL hIn _ _ => rw [← hEq] at hIn; simp [GlVSeq.singleFormulaSeq] at hIn
 
-/-- In contrast to `PrintedGlVDeriv`, repaired `G_{lV}` directly derives $\Rightarrow x :
+/-- Compatibility alias for `DraftGlVDeriv`. -/
+abbrev PrintedGlVDeriv {P : Type u} {W : Type v} {L : Type w} :
+    GlVSeq P W L → Type (max u v w) :=
+  DraftGlVDeriv
+
+/-- Compatibility alias for `not_draftGlVDeriv_refl_pl`: $\Rightarrow x : p \preceq p$ has no
+derivation in `PrintedGlVDeriv`. -/
+theorem not_printedGlVDeriv_refl_pl {P : Type u} {W : Type v} {L : Type w} (x : W) (p : P) :
+    IsEmpty (PrintedGlVDeriv
+      (GlVSeq.singleFormulaSeq (L := L) x ((CondFormula.atom p).pl (.atom p)))) :=
+  not_draftGlVDeriv_refl_pl x p
+
+/-- In contrast to `DraftGlVDeriv`, `G_{lV}` (`GlVDeriv`) directly derives $\Rightarrow x :
 p \preceq p$ given any distinct world label `y ≠ x` and sphere label `a`. -/
 def GlVDeriv.reflPlAtom {P : Type u} {W : Type v} {L : Type w}
     (x y : W) (a : L) (hxy : y ≠ x) (p : P) :
@@ -608,22 +599,16 @@ private theorem substLabels_aux [Infinite W] [Infinite L] :
     | id x p hA hS =>
       exact ⟨.id (f x) p (Multiset.mem_map.mpr ⟨_, hA, rfl⟩)
         (Multiset.mem_map.mpr ⟨_, hS, rfl⟩), Nat.zero_le _⟩
+    | botL x hBot =>
+      exact ⟨.botL (f x) (Multiset.mem_map.mpr ⟨_, hBot, rfl⟩), Nat.zero_le _⟩
     | _ => simp [height] at hle
   | succ n ih =>
     intro S d hle f g; cases d with
     | id x p hA hS =>
       exact ⟨.id (f x) p (Multiset.mem_map.mpr ⟨_, hA, rfl⟩)
         (Multiset.mem_map.mpr ⟨_, hS, rfl⟩), Nat.zero_le _⟩
-    | @negL x A S₀ d₁ =>
-      obtain ⟨d₁', h₁⟩ := ih d₁ (Nat.le_of_succ_le_succ hle) f g
-      exact ⟨(negL (x := f x) (A := A) (S := S₀.mapLabels f g)
-        (d₁'.cast (by ext <;> simp [GlVSeq.mapLabels]))).cast
-        (by ext <;> simp [GlVSeq.mapLabels]), by simpa [height] using Nat.succ_le_succ h₁⟩
-    | @negR x A S₀ d₁ =>
-      obtain ⟨d₁', h₁⟩ := ih d₁ (Nat.le_of_succ_le_succ hle) f g
-      exact ⟨(negR (x := f x) (A := A) (S := S₀.mapLabels f g)
-        (d₁'.cast (by ext <;> simp [GlVSeq.mapLabels]))).cast
-        (by ext <;> simp [GlVSeq.mapLabels]), by simpa [height] using Nat.succ_le_succ h₁⟩
+    | botL x hBot =>
+      exact ⟨.botL (f x) (Multiset.mem_map.mpr ⟨_, hBot, rfl⟩), Nat.zero_le _⟩
     | @orL x A B S₀ d₁ d₂ =>
       obtain ⟨d₁', h₁⟩ := ih d₁ (le_trans (le_max_left _ _) (Nat.le_of_succ_le_succ hle)) f g
       obtain ⟨d₂', h₂⟩ := ih d₂ (le_trans (le_max_right _ _) (Nat.le_of_succ_le_succ hle)) f g
@@ -745,24 +730,16 @@ private theorem lift_aux [Infinite W] [Infinite L] :
     | id x p hA hS =>
       exact ⟨.id x p (hAF ▸ Multiset.mem_add.mpr (Or.inl hA))
         (hSF ▸ Multiset.mem_add.mpr (Or.inl hS)), Nat.zero_le _⟩
+    | botL x hBot =>
+      exact ⟨.botL x (hAF ▸ Multiset.mem_add.mpr (Or.inl hBot)), Nat.zero_le _⟩
     | _ => simp [height] at hle
   | succ n ih =>
     intro S₁ d hle S₂ Taf Tae Tsf hIn hSph hSub hAF hAE hSF hSE; cases d with
     | id x p hA hS =>
       exact ⟨.id x p (hAF ▸ Multiset.mem_add.mpr (Or.inl hA))
         (hSF ▸ Multiset.mem_add.mpr (Or.inl hS)), Nat.zero_le _⟩
-    | @negL x A S₀ d₁ =>
-      let S₂' : GlVSeq P W L := { S₂ with antForm := S₀.antForm + Taf }
-      obtain ⟨d₁', h₁⟩ := ih d₁ (Nat.le_of_succ_le_succ hle)
-        { S₂' with sucForm := (x, A) ::ₘ S₂'.sucForm } Taf Tae Tsf hIn hSph hSub rfl hAE
-        (by simp [S₂', hSF]) hSE
-      exact ⟨(negL d₁').cast (by ext <;> simp [S₂', hAF]), by simpa [height] using h₁⟩
-    | @negR x A S₀ d₁ =>
-      let S₂' : GlVSeq P W L := { S₂ with sucForm := S₀.sucForm + Tsf }
-      obtain ⟨d₁', h₁⟩ := ih d₁ (Nat.le_of_succ_le_succ hle)
-        { S₂' with antForm := (x, A) ::ₘ S₂'.antForm } Taf Tae Tsf hIn hSph hSub
-        (by simp [S₂', hAF]) hAE rfl hSE
-      exact ⟨(negR d₁').cast (by ext <;> simp [S₂', hSF]), by simpa [height] using h₁⟩
+    | botL x hBot =>
+      exact ⟨.botL x (hAF ▸ Multiset.mem_add.mpr (Or.inl hBot)), Nat.zero_le _⟩
     | @orL x A B S₀ d₁ d₂ =>
       let S₂' : GlVSeq P W L := { S₂ with antForm := S₀.antForm + Taf }
       obtain ⟨d₁', h₁⟩ := ih d₁ (le_trans (le_max_left _ _) (Nat.le_of_succ_le_succ hle))
@@ -913,12 +890,7 @@ private theorem monExists_aux [Infinite W] [Infinite L] {a b : L} {A : CondFormu
       (a, b) ∈ S₁.subSphere → (b, A) ∈ E → Nonempty (GlVDeriv { S₁ with sucExists := E }) := by
   intro S₁ d; induction d with
   | id x p hA hS => intro E _ _ _; exact ⟨.id x p hA hS⟩
-  | @negL _ _ S₀ _ ih =>
-    intro E hSE hab hbA; obtain ⟨d'⟩ := ih E hSE hab hbA
-    exact ⟨negL (S := { S₀ with sucExists := E }) d'⟩
-  | @negR _ _ S₀ _ ih =>
-    intro E hSE hab hbA; obtain ⟨d'⟩ := ih E hSE hab hbA
-    exact ⟨negR (S := { S₀ with sucExists := E }) d'⟩
+  | botL x hBot => intro E _ _ _; exact ⟨.botL x hBot⟩
   | @orL _ _ _ S₀ _ _ ih₁ ih₂ =>
     intro E hSE hab hbA; obtain ⟨d₁⟩ := ih₁ E hSE hab hbA; obtain ⟨d₂⟩ := ih₂ E hSE hab hbA
     exact ⟨orL (S := { S₀ with sucExists := E }) d₁ d₂⟩
@@ -1032,12 +1004,12 @@ def translateBlocksSucExists : List (CondBlock P × L) → Multiset (L × CondFo
   | (b, a) :: rest => b.lhs.map (a, ·) + translateBlocksSucExists rest
 
 @[simp] lemma translateBlocksSucExists_nil :
-    translateBlocksSucExists ([] : List (CondBlock P × L)) = 0 := rfl
+    translateBlocksSucExists ([] : List (CondBlock P × L)) = 0 := by rfl
 
 @[simp] lemma translateBlocksSucExists_cons (b : CondBlock P) (a : L)
     (rest : List (CondBlock P × L)) :
-    translateBlocksSucExists ((b, a) :: rest) = b.lhs.map (a, ·) + translateBlocksSucExists rest :=
-  rfl
+    translateBlocksSucExists ((b, a) :: rest) =
+      b.lhs.map (a, ·) + translateBlocksSucExists rest := by rfl
 
 /-- `translateBlocksSucExists` is invariant under list permutations. -/
 lemma translateBlocksSucExists_perm {B₁ B₂ : List (CondBlock P × L)} (h : B₁.Perm B₂) :
@@ -1142,14 +1114,8 @@ theorem translateIGVDeriv [Infinite W] [Infinite L] {S : IGSeq P} (d : IGVDeriv 
   induction d with
   | id p Γ Δ Θ =>
     intro x B _ _; exact ⟨.id x p (by simp [translateIGSeq]) (by simp [translateIGSeq])⟩
-  | @negL A Γ Δ _ _ ih =>
-    intro x B hB hN; obtain ⟨d'⟩ := ih x B hB hN
-    exact ⟨(GlVDeriv.negL (x := x) (A := A) (S := translateIGSeq x Γ Δ B)
-      (d'.cast (by ext <;> simp [translateIGSeq]))).cast (by ext <;> simp [translateIGSeq])⟩
-  | @negR A Γ Δ _ _ ih =>
-    intro x B hB hN; obtain ⟨d'⟩ := ih x B hB hN
-    exact ⟨(GlVDeriv.negR (x := x) (A := A) (S := translateIGSeq x Γ Δ B)
-      (d'.cast (by ext <;> simp [translateIGSeq]))).cast (by ext <;> simp [translateIGSeq])⟩
+  | botL Γ Δ Θ =>
+    intro x B _ _; exact ⟨.botL x (by simp [translateIGSeq])⟩
   | @orL A B₀ Γ Δ _ _ _ ih₁ ih₂ =>
     intro x B hB hN; obtain ⟨d₁⟩ := ih₁ x B hB hN; obtain ⟨d₂⟩ := ih₂ x B hB hN
     exact ⟨(GlVDeriv.orL (x := x) (A := A) (B := B₀) (S := translateIGSeq x Γ Δ B)

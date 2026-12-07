@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Combinatorial Subrank Characterization and Spectral Duality
 
 This module formalizes Section 3.3 ("Asymptotic nonnegative rank and asymptotic nonnegative
-subrank") of Chee–Le–Ta (`arXiv:2308.07187v1`):
+subrank") of Chee–Le–Ta (`arXiv:2308.07187v3`):
 
 1. **Induced matching lower bound (`prop:subrankbound`)**:
    `matrixInducedMatchingNumber_le_nonnegSubrank`, proving `γ(A) ≤ Q_+(A)` via `D^{-1/2}`.
@@ -53,7 +53,7 @@ subrank") of Chee–Le–Ta (`arXiv:2308.07187v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`), Section
+Corresponds to `main.tex` (`arXiv:2308.07187v3`), Section
 `\label{sec3:spectrum_nonnegative_matrices}`, Subsection
 `\label{subsec: asymptotic_spectrum_matrices}` (Theorem `\label{thm:duality}`, Example,
 Theorem `\label{thm:nonnegative_subrank}`, Proposition `\label{prop:subrankbound}`, and
@@ -300,7 +300,7 @@ end ExactCharacterization
 
 section Example
 
-/-- The `4 × 4` nonnegative matrix example from Section 3.3 of `arXiv:2308.07187v1`. -/
+/-- The `4 × 4` nonnegative matrix example from Section 3.3 of `arXiv:2308.07187v3`. -/
 def subrankExampleMat : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦
     match i, j with

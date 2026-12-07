@@ -17,7 +17,7 @@ public import PaperLib.Probability.LevyProcess.IsotropicStable.Covering
 /-!
 # Range Dimension Upper Bounds via Random Dyadic Cube Coverings (`arXiv:2312.13800`, Section 6)
 
-This module formalizes the range upper bound of Kern–Pleschberger (`arXiv:2312.13800v1`,
+This module formalizes the range upper bound of Kern–Pleschberger (`arXiv:2312.13800v2`,
 Section 6) under standard Lean axioms, establishing almost sure upper bounds for the Euclidean
 Hausdorff dimension `dimH` of the drifted range `rangeOn (fun t ↦ X t ω + f t) T` of an
 isotropic `α`-stable Lévy process `X` in `ℝ^d` (`0 < α ≤ 2`) over any time set `T ⊆ [0, ∞)`

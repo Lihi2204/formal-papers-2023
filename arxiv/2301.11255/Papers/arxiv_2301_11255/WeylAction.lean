@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -19,13 +19,12 @@ import Mathlib.LinearAlgebra.Dimension.Torsion.Finite
 /-!
 # Pairwise Stabilizers, Polynomial Sums, and Weyl Equidistribution in Action
 
-Formalizes Lemma 5.1 (`lem:stabilizers_polynomials`, polynomiality of summands relative to
-pairwise sums of stabilizers) and Lemma 5.2 (`lem:Weyl_in_action`, upgrading a sum of
-nonnegative `(d - 1)`-periodic functions that is a polynomial modulo `1` on a finite-index
-subgroup of `ℤ^d` to `(d - 1)`-periodicity on every coset of a finite-index subgroup) from
-Section 5 of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint co-tiles
-in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13), together with reusable
-family-merging and coset-periodicity lemmas under standard Lean axioms.
+Formalizes Lemma 5.1 (polynomiality of summands relative to pairwise sums of stabilizers) and
+Lemma 5.2 (upgrading a sum of nonnegative `(d - 1)`-periodic functions that is a polynomial
+modulo `1` on a finite-index subgroup of `ℤ^d` to `(d - 1)`-periodicity on every coset of a
+finite-index subgroup) from Section 5 of Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
+*Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13),
+together with reusable family-merging and coset-periodicity lemmas under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,14 +38,14 @@ family-merging and coset-periodicity lemmas under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 5**: `\label{lem:stabilizers_polynomials}`,
-  `\eqref{eq:poly_induction}`, `\label{lem:Weyl_in_action}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 5**: Lemma 5.1 (`main.tex:929-950`), Eq. (18) (`main.tex:942`),
+  Lemma 5.2 (`main.tex:952-986`).
 
 ## Formalization Notes
 
-In `\label{lem:stabilizers_polynomials}` (`arXiv:2301.11255`, Section 5, line 944), the proof
-writes $v = v_1 + v_2 \in (\mathrm{stab}(g_1) + \mathrm{stab}(g_2)) \cap \Gamma_0$ and asserts
+In Lemma 5.1 (`arXiv:2301.11255v4`, Section 5, `main.tex:944`), the proof writes
+$v = v_1 + v_2 \in (\mathrm{stab}(g_1) + \mathrm{stab}(g_2)) \cap \Gamma_0$ and asserts
 $v_2 \in \Gamma_0$ so that $D_{v_2} g$ has degree at most $r - 1$ relative to $\Gamma_0$. When
 $\Gamma_0 \ne \Gamma_1$, $v_1 + v_2 \in \Gamma_0$ does not imply $v_2 \in \Gamma_0$, and the
 literal degree bound $\max\{m - 1, r\}$ need not hold (`not_literal_stabilizers_polynomials`

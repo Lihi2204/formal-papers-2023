@@ -34,11 +34,11 @@ spectral submanifolds* (`arXiv:2301.04560v1`, Section 3.1, Section 3.2, and Appe
    finrank bound `Module.finrank ℂ (complexifySubmodule W) ≤ Module.finrank ℝ W`, injectivity
    transfer from complexified range to real differentials, and identification of
    `complexifySubmodule (W.map L)` with `LinearMap.range T.mulVecLin` on eigenvector spans.
-2. **Differential of the scalar delay sampling map (`\label{sec:tangentproof}`, Eq. (24))**:
+2. **Differential of the scalar delay sampling map (Appendix A.1)**:
    Fréchet derivative `hasFDerivAt_delaySamplingMap_zero`, modal eigenvector formula
    `complexifyLin (fderiv ℝ (delaySamplingMap μ Φ τ) 0) e_k = c_k * V_{·, k}`, and Vandermonde
    column-space identification under `IsGenericScalarObservable`.
-3. **Theorem 1 (`\label{thm:tangent}`, Eq. (10))**: local `C^k` submanifold chart existence for
+3. **Theorem 1 (Section 3.1, Eq. (13))**: local `C^k` submanifold chart existence for
    the delay-embedded manifold `Mtilde = delaySamplingMap μ Φ τ '' (c.φ '' U)` near
    `delayFixedPoint p (μ 0)` (proved directly via the inverse function theorem without assuming
    Takens's embedding theorem as an axiom) and exact tangent-space identity
@@ -49,8 +49,8 @@ spectral submanifolds* (`arXiv:2301.04560v1`, Section 3.1, Section 3.2, and Appe
    proving that `fderiv ℝ (delaySamplingMap μ Φ τ ∘ c.φ) 0` fails to be injective, the image
    tangent dimension drops strictly below `d`, and no `d`-dimensional `C¹` submanifold chart with
    parametrization `delaySamplingMap μ Φ τ ∘ c.φ` exists.
-5. **Theorem 3 (`\label{thm:multidim}`, Eq. (12)) & mode-shape rescaling**: flattened
-multidimensional delay embedding
+5. **Theorem 3 (Section 3.1, Eq. (15)) & mode-shape rescaling**: flattened
+   multidimensional delay embedding
    `flatMultiDelaySamplingMap`, Khatri–Rao tangent space
    `LinearMap.range (flatKhatriRao (modalObsJacobian μ e) (delayVandermonde p lam τ)).mulVecLin`
    under either Vandermonde or mode-shape rank hypotheses, and invariance under nonzero modal
@@ -80,12 +80,12 @@ multidimensional delay embedding
 ## Source correspondence
 
 * `delaypaper.tex`:
-  - Section 3.1, Theorem 1, Eq. (10): `thm_tangent`, `thm_tangent_of_vectorField`.
+  - Section 3.1, Theorem 1, Eq. (13): `thm_tangent`, `thm_tangent_of_vectorField`.
   - Section 3.1, Remark 1:
     `not_injective_fderiv_delaySamplingMap_comp_chart_of_orthogonal`.
-  - Section 3.1, Theorem 3, Eq. (12):
+  - Section 3.1, Theorem 3, Eq. (15):
     `flatMultiDelaySamplingMap`, `flatKhatriRao`, `thm_multidim`, `thm_multidim_of_modeShapes`.
-  - Section 3.2, Eq. (15)–(16): `thm_multidim_modeShapes`.
+  - Section 3.2, Eqs. (17)–(18): `thm_multidim_modeShapes`.
   - Appendix A.1 & Appendix A.3:
     `hasFDerivAt_delaySamplingMap_zero`, `complexifyLin_fderiv_delaySamplingMap_eigenvector`,
     `complexifySubmodule_map_fderiv_delaySamplingMap`.
@@ -254,7 +254,7 @@ theorem fderiv_delaySamplingMap_zero_apply {n p : ℕ} {μ : (Fin n → ℝ) →
     ContinuousLinearMap.comp_apply]
 
 /-- Action of `complexifyLin (fderiv ℝ (delaySamplingMap μ Φ τ) 0)` on a complex eigenvector
-`e_k` of `A` with eigenvalue `lam_k` (`\label{sec:tangentproof}`, Eq. (24)). -/
+`e_k` of `A` with eigenvalue `lam_k` (Appendix A.1). -/
 theorem complexifyLin_fderiv_delaySamplingMap_eigenvector {n p : ℕ}
     {μ : (Fin n → ℝ) → ℝ} {Φ : ℝ → (Fin n → ℝ) → (Fin n → ℝ)}
     {A : Matrix (Fin n) (Fin n) ℝ} {τ : ℝ}
@@ -442,7 +442,7 @@ private lemma recenterSubmanifoldChart_φ {V : Type*} [NormedAddCommGroup V] [No
     (recenterSubmanifoldChart c hx).φ = c.φ := by
   cases hx; rfl
 
-/-- **Theorem 1 (`\label{thm:tangent}`, Eq. (10))**: Under a generic scalar observable `μ` and
+/-- **Theorem 1 (Section 3.1, Eq. (13))**: Under a generic scalar observable `μ` and
 distinct delay multipliers `exp (λ_k τ)` with `d ≤ p`, the delay sampling map embeds a neighborhood
 of `0` in the `d`-dimensional `C^k` invariant manifold `M` as a `d`-dimensional `C^k` submanifold
 `Mtilde = delaySamplingMap μ Φ τ '' (c.φ '' U)` at `delayFixedPoint p (μ 0)` whose complexified
@@ -550,7 +550,7 @@ theorem thm_tangent_of_vectorField {n d p : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
       (c_tilde : Dynamics.SubmanifoldChart k Set.univ
         (delaySamplingMap (p := p) μ Φ τ ∘ c.φ '' U) d (delayFixedPoint p (μ 0))),
       (∀ t, Φ t 0 = 0) ∧
-      (∀ᶠ x in 𝓝 (0 : Fin n → ℝ), ∀ t ∈ Set.uIcc 0 (((p : ℕ) : ℝ) * |τ|),
+      (∀ᶠ x in 𝓝 (0 : Fin n → ℝ), ∀ t ∈ Set.uIcc 0 (((p : ℕ) : ℝ) * τ),
         Φ t x ∈ U₀ ∧ HasDerivAt (fun s ↦ Φ s x) (v (Φ t x)) t) ∧
       IsOpen U ∧ 0 ∈ U ∧ U ⊆ c.U ∧ c.φ '' U ⊆ M ∩ U₀ ∧
       IsOpen W ∧ delayFixedPoint p (μ 0) ∈ W ∧
@@ -561,7 +561,7 @@ theorem thm_tangent_of_vectorField {n d p : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
         LinearMap.range (delayVandermonde p lam τ).mulVecLin := by
   obtain ⟨Φ, hfix, _, hΦ_time, hode, hΦ_var⟩ :=
     exists_local_flow_eq_exp_of_contDiffOn hk hU₀ h0 hv_cd hv_sys.apply_zero hv_sys.hasFDerivAt_zero
-      (((p : ℕ) : ℝ) * |τ|)
+      (((p : ℕ) : ℝ) * τ)
   obtain ⟨U, W, c_tilde, hU, h0U, hU_sub, hφU_sub, hW, hf0_W, hcU, hcW, hcφ, hTang⟩ :=
     thm_tangent hk c hU₀ h0 hμ_cd (fun j ↦ (hΦ_time _).contDiffOn) hd hinj hμ hfix
       (fun j ↦ hΦ_var _) he hM
@@ -984,7 +984,7 @@ private theorem thm_multidim_of_khatriRao_injective {n d p q : ℕ} {k : ℕ∞}
   rw [← hf0_eq, hTang]
   exact hcpx
 
-/-- **Theorem 3 (`\label{thm:multidim}`, Eq. (12)) — Vandermonde rank regime**: Under a generic
+/-- **Theorem 3 (Section 3.1, Eq. (15)) — Vandermonde rank regime**: Under a generic
 multidimensional observable `μ : (Fin n → ℝ) → (Fin q → ℝ)`, `d ≤ p`, and distinct delay
 multipliers `exp (λ_k τ)`, the flattened delay sampling map embeds a neighborhood of `0` in `M`
 as a `d`-dimensional `C^k` submanifold whose complexified geometric tangent space is the
@@ -1024,7 +1024,7 @@ theorem thm_multidim {n d p q : ℕ} {k : ℕ∞} (hk : 1 ≤ k)
       (isGenericMultiObservable_iff.mp hμ).2)
     hfix hΦ_var he hM
 
-/-- **Theorem 3 (`\label{thm:multidim}`, Eq. (12)) — full-rank mode-shape regime**: When `0 < p`
+/-- **Theorem 3 (Section 3.1, Eq. (15)) — full-rank mode-shape regime**: When `0 < p`
 and `(modalObsJacobian μ e).mulVec` is injective, the multidimensional delay-embedded tangent space
 is given by `flatKhatriRao (modalObsJacobian μ e) (delayVandermonde p lam τ)` even without `d ≤ p`
 or distinct delay multipliers. -/

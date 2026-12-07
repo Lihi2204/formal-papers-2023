@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2304.08723v1`: Root-$T\overline{T}$ Deformed Boundary Conditions in Holography
+# Formalization of `arXiv:2304.08723v3`: Root-$T\overline{T}$ Deformed Boundary Conditions in Holography
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This section logs verified statement discrepancies identified while formalizing Stephen Ebert, Christian Ferko, and Zhengdi Sun, *Root-$T \overline{T}$ Deformed Boundary Conditions in Holography*, `arXiv:2304.08723v1` (`Phys. Rev. D 107 (2023) 12, 126022`). Every item below is accompanied by a formal counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and a sharp amended theorem in `Papers.arxiv_2304_08723`.
+This section logs verified statement discrepancies identified while formalizing Stephen Ebert, Christian Ferko, and Zhengdi Sun, *Root-$T \overline{T}$ Deformed Boundary Conditions in Holography*, `arXiv:2304.08723v3` (`Phys. Rev. D 107 (2023) 12, 126022`). Every item below is accompanied by a formal counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and a sharp amended theorem in `Papers.arxiv_2304_08723`.
 
 ---
 
@@ -54,7 +56,7 @@ This section logs verified statement discrepancies identified while formalizing 
 - **Title**: *Root-$T \overline{T}$ Deformed Boundary Conditions in Holography*
 - **Author(s)**: Stephen Ebert, Christian Ferko, Zhengdi Sun
 - **Copyright**: Copyright © 2023 Stephen Ebert, Christian Ferko, Zhengdi Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.08723 (`arXiv:2304.08723v1`); DOI: https://doi.org/10.1103/PhysRevD.107.126022; Phys.Rev.D 107 (2023) 12, 126022
+- **Source**: https://arxiv.org/abs/2304.08723 (`arXiv:2304.08723v3`); DOI: https://doi.org/10.1103/PhysRevD.107.126022; Phys.Rev.D 107 (2023) 12, 126022
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ This section logs verified statement discrepancies identified while formalizing 
 
 ## Scope
 
-This formalization covers all mathematical definitions, algebraic identities, variational derivations, consistency and uniqueness theorems, Bañados metric-formalism and Chern-Simons calculations, Cardy entropy scaling, and Appendix A $T\overline{T}$ counterparts in Sections 1–5 and Appendices A.1–A.2 of `arXiv:2304.08723v1`.
+This formalization covers all mathematical definitions, algebraic identities, variational derivations, consistency and uniqueness theorems, Bañados metric-formalism and Chern-Simons calculations, Cardy entropy scaling, and Appendix A $T\overline{T}$ counterparts in Sections 1–5 and Appendices A.1–A.2 of `arXiv:2304.08723v3`.
 
 - **Namespace**: All declarations are placed inside `namespace Papers.arxiv_2304_08723`.
 - **Figures and diagrams**: The Euclidean cylinder geometry (Section 3.2) and its stress tensor are formalized in `CylinderUniqueness.lean` (`cylinderStressTensor`); the $T\overline{T}$ / root-$T\overline{T}$ commutativity diagram (Section 3.1) is formalized on deformed boundary conditions in `Consistency.lean` (`ttbar_rootTT_commute_metric`, `ttbar_rootTT_commute_stress`) and on cylinder energies in `CylinderUniqueness.lean` (`doublyDeformedEnergyCFT_solves_both`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiashuo Jiang, "Constant Approximation for
    Network Revenue Management with Markovian-Correlated Customer Arrivals", arXiv:2305.05829
-   (v1), https://arxiv.org/abs/2305.05829v1. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2305.05829v3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 This module formalizes the backward bid price computation, bid price control policy, feasible
 solution to `lp:ADP`, basis-function lower bound, and `1 / (1 + L)` competitive ratio bound
 (Sections 4, 5, and Appendix C) of Jiashuo Jiang's *"Constant Approximation for Network Revenue
-Management with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v1`).
+Management with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v3`).
 
 ## Main declarations
 

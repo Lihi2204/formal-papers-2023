@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,14 +17,14 @@ public import Papers.arxiv_2303_00274.StationaryPoints
 # Section 5.1–5.2: Two-Valued Stationary Point Optimality and Frame Vector Maximality
 
 Formalizes Sections 5.1–5.2 (`HOS_tri.tex:1676-2334`) of Lei Wang, *"Locally Optimal Eigenvectors
-of Regular Simplex Tensors"* (`arXiv:2303.00274v1`):
+of Regular Simplex Tensors"* (`arXiv:2303.00274v2`):
 - Centering matrix `centeringMatrix`, two-block decompositions of `orthProjComplA`,
   `reformulatedHessian`, and `reformulatedProjHessian`
   (`HOS_tri.tex:2122-2132`), characteristic polynomial, and tangent
   quadratic-form identities.
 - Odd-order and even-order two-valued optimality, sign witnesses, and local
   maximality of regular simplex frame columns.
-- Technical note: `arXiv:2303.00274v1` writes `2 ≤ k ≤ ⌈n / 2⌉` in
+- Technical note: `arXiv:2303.00274v2` writes `2 ≤ k ≤ ⌈n / 2⌉` in
   `\label{Theorem_structureoflocal}` and `\label{Theorem_structureoflocaleven1}` for `k ≤ ⌊n / 2⌋`
   (`HOS_tri.tex:1059, 1095`), and uses `(n, m) ≠ (3, 4)` from `\label{RemarkScope}`
   (`HOS_tri.tex:2304-2306`) in `\label{Theorem_structureoflocaleven1}`(i).

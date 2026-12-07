@@ -40,25 +40,25 @@ simple graphs.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».LoopGraph`, `homCount`, `HomIndistSimple`: undirected graphs
+* `Papers.arxiv_2302_10538.LoopGraph`, `homCount`, `HomIndistSimple`: undirected graphs
   allowing self-loops, homomorphism counts into simple graphs, and homomorphism
   indistinguishability.
-* `Papers.«arxiv-2302.10538».BilabelledGraph`, `series`, `parallel`, `permAct`, `swap`,
+* `Papers.arxiv_2302_10538.BilabelledGraph`, `series`, `parallel`, `permAct`, `swap`,
   `traceGraph`, `homTensor`: bilabelled graphs, combinatorial operations, and homomorphism tensor
   identities.
-* `Papers.«arxiv-2302.10538».atomicJ`, `atomicA`, `atomicI`, `IsAtomic`: atomic $(t, t)$-bilabelled
+* `Papers.arxiv_2302_10538.atomicJ`, `atomicA`, `atomicI`, `IsAtomic`: atomic $(t, t)$-bilabelled
   graphs.
-* `Papers.«arxiv-2302.10538».InLasserre`, `InLasserrePlus`, `HomIndistBilabelled`,
+* `Papers.arxiv_2302_10538.InLasserre`, `InLasserrePlus`, `HomIndistBilabelled`,
   `UnderlyingSimple`: the classes $\mathcal{L}_t$ and $\mathcal{L}_t^+$ and equivalence between
   bilabelled and underlying simple homomorphism indistinguishability.
 
 ## Source correspondence
 
-Corresponds to Sections 2.1, 2.2, 3.2 (atomic graphs), and 4 (definition of $\mathcal{L}_t$ and
-$\mathcal{L}_t^+$) of `final-theoretics.tex` (`arXiv:2302.10538`).
+Corresponds to Sections 2.1, 2.2, 3.2 (Definition 3.5 / `def:atomic`), and 4 (Definition 4.1 /
+`def:l-lplus`) of `final-theoretics.tex` (`arXiv:2302.10538v3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -77,7 +77,7 @@ structure LoopGraph (V : Type*) where
 namespace LoopGraph
 
 /-- `F` is simple (loopless) when no vertex is adjacent to itself. -/
-def IsSimple {V : Type*} (F : LoopGraph V) : Prop :=
+@[expose] def IsSimple {V : Type*} (F : LoopGraph V) : Prop :=
   ∀ v : V, ¬ F.adj v v
 
 lemma isSimple_def {V : Type*} (F : LoopGraph V) :
@@ -88,7 +88,7 @@ lemma isSimple_iff {V : Type*} {F : LoopGraph V} :
     F.IsSimple ↔ ∀ v : V, ¬ F.adj v v := Iff.rfl
 
 /-- Underlying loopless `SimpleGraph` obtained by dropping self-loops of `F`. -/
-def toSimpleGraph {V : Type*} (F : LoopGraph V) : SimpleGraph V where
+@[expose] def toSimpleGraph {V : Type*} (F : LoopGraph V) : SimpleGraph V where
   Adj u v := u ≠ v ∧ F.adj u v
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, F.symm h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -98,7 +98,7 @@ lemma toSimpleGraph_adj {V : Type*} (F : LoopGraph V) (u v : V) :
     F.toSimpleGraph.Adj u v ↔ u ≠ v ∧ F.adj u v := Iff.rfl
 
 /-- View a `SimpleGraph` as a `LoopGraph`. -/
-def ofSimpleGraph {V : Type*} (G : SimpleGraph V) : LoopGraph V where
+@[expose] def ofSimpleGraph {V : Type*} (G : SimpleGraph V) : LoopGraph V where
   adj := G.Adj
   symm h := h.symm
 
@@ -120,7 +120,7 @@ lemma ofSimpleGraph_toSimpleGraph {V : Type*} {F : LoopGraph V} (hF : F.IsSimple
   ext u v; exact ⟨fun h ↦ h.2, fun h ↦ ⟨fun huv ↦ hF u (huv ▸ h), h⟩⟩
 
 /-- Empty (edgeless) `LoopGraph` on `V`. -/
-def bot (V : Type*) : LoopGraph V where
+@[expose] def bot (V : Type*) : LoopGraph V where
   adj _ _ := False
   symm h := h
 
@@ -163,7 +163,7 @@ lemma Hom.isEmpty_of_loop {V W : Type*} {F : LoopGraph V} {G : SimpleGraph W}
   exact G.ne_of_adj (f.map_adj hv) rfl
 
 /-- Equivalence between `LoopGraph.Hom` and `SimpleGraph.Hom` when `F` is simple. -/
-def Hom.equivSimpleGraphHom {V W : Type*} {F : LoopGraph V} {G : SimpleGraph W}
+@[expose] def Hom.equivSimpleGraphHom {V W : Type*} {F : LoopGraph V} {G : SimpleGraph W}
     (hF : F.IsSimple) : Hom F G ≃ (F.toSimpleGraph →g G) where
   toFun f := ⟨f, fun hab ↦ f.map_adj hab.2⟩
   invFun f := ⟨f, fun {a _} hab ↦ f.map_rel ⟨fun h ↦ hF a (h ▸ hab), hab⟩⟩
@@ -178,7 +178,7 @@ structure Iso {V W : Type*} (F : LoopGraph V) (F' : LoopGraph W) where
   map_adj_iff' : ∀ {a b : V}, F'.adj (toEquiv a) (toEquiv b) ↔ F.adj a b
 
 /-- Number of graph homomorphisms from `F` to a simple graph `G`. -/
-noncomputable def homCount {V W : Type*} (F : LoopGraph V) (G : SimpleGraph W) : ℕ :=
+@[expose] noncomputable def homCount {V W : Type*} (F : LoopGraph V) (G : SimpleGraph W) : ℕ :=
   Nat.card (Hom F G)
 
 lemma homCount_def {V W : Type*} (F : LoopGraph V) (G : SimpleGraph W) :
@@ -216,7 +216,7 @@ end LoopGraph
 
 /-- Two simple graphs `G` and `H` are homomorphism indistinguishable over a class `C` of simple
 graphs if they admit equally many homomorphisms from every finite member of `C`. -/
-def HomIndistSimple {V W : Type*} (C : ∀ {U : Type}, SimpleGraph U → Prop)
+@[expose] def HomIndistSimple {V W : Type*} (C : ∀ {U : Type}, SimpleGraph U → Prop)
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∀ {U : Type} [Finite U] (F : SimpleGraph U), C F → Nat.card (F →g G) = Nat.card (F →g H)
 
@@ -231,7 +231,7 @@ end LoopGraph
 section TupleOps
 
 /-- Canonical equivalence `Fin t ⊕ Fin t ≃ Fin (2 * t)`. -/
-def joinFin (t : ℕ) : Fin t ⊕ Fin t ≃ Fin (2 * t) :=
+@[expose] def joinFin (t : ℕ) : Fin t ⊕ Fin t ≃ Fin (2 * t) :=
   finSumFinEquiv.trans (finCongr (two_mul t).symm)
 
 lemma joinFin_inl (t : ℕ) (i : Fin t) :
@@ -241,7 +241,7 @@ lemma joinFin_inr (t : ℕ) (i : Fin t) :
     joinFin t (.inr i) = Fin.cast (two_mul t).symm (Fin.natAdd t i) := rfl
 
 /-- Concatenate two `t`-tuples `u, v : Fin t → α` into a `(2 * t)`-tuple. -/
-def concatTuple {α : Type*} {t : ℕ} (u v : Fin t → α) : Fin (2 * t) → α :=
+@[expose] def concatTuple {α : Type*} {t : ℕ} (u v : Fin t → α) : Fin (2 * t) → α :=
   fun i ↦ Sum.elim u v ((joinFin t).symm i)
 
 @[simp]
@@ -255,11 +255,11 @@ lemma concatTuple_inr {α : Type*} {t : ℕ} (u v : Fin t → α) (i : Fin t) :
   simp [concatTuple]
 
 /-- Left half of a `(2 * t)`-tuple. -/
-def splitLeft {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) : Fin t → α :=
+@[expose] def splitLeft {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) : Fin t → α :=
   fun i ↦ w (joinFin t (.inl i))
 
 /-- Right half of a `(2 * t)`-tuple. -/
-def splitRight {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) : Fin t → α :=
+@[expose] def splitRight {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) : Fin t → α :=
   fun i ↦ w (joinFin t (.inr i))
 
 lemma splitLeft_def {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) :
@@ -296,7 +296,7 @@ lemma concatTuple_split {α : Type*} {t : ℕ} (w : Fin (2 * t) → α) :
 
 /-- Action of $\mathfrak{S}_{2t}$ on `(Fin t → α) × (Fin t → α)`-indexed matrices:
 `permActMatrix σ A u v = A x y` where `(xy)_k = (uv)_{σ⁻¹(k)}`. -/
-def permActMatrix {α R : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
+@[expose] def permActMatrix {α R : Type*} {t : ℕ} (σ : Equiv.Perm (Fin (2 * t)))
     (A : Matrix (Fin t → α) (Fin t → α) R) : Matrix (Fin t → α) (Fin t → α) R :=
   Matrix.of fun u v ↦
     A (splitLeft (fun k ↦ concatTuple u v (σ⁻¹ k)))
@@ -326,7 +326,7 @@ lemma permActMatrix_mul {α R : Type*} {t : ℕ} (σ τ : Equiv.Perm (Fin (2 * t
     simp [splitRight, concatTuple_split, Equiv.Perm.mul_apply]
 
 /-- Involution in $\mathfrak{S}_{2t}$ swapping the first `t` and last `t` coordinates. -/
-def swapPerm (t : ℕ) : Equiv.Perm (Fin (2 * t)) :=
+@[expose] def swapPerm (t : ℕ) : Equiv.Perm (Fin (2 * t)) :=
   (joinFin t).symm.trans ((Equiv.sumComm (Fin t) (Fin t)).trans (joinFin t))
 
 @[simp]
@@ -382,7 +382,7 @@ namespace BilabelledGraph
 instance instFiniteVertex {k l : ℕ} (F : BilabelledGraph k l) : Finite F.Vertex := F.finite
 
 /-- `F` is simple if its underlying `LoopGraph` has no self-loops. -/
-def IsSimple {k l : ℕ} (F : BilabelledGraph k l) : Prop :=
+@[expose] def IsSimple {k l : ℕ} (F : BilabelledGraph k l) : Prop :=
   F.graph.IsSimple
 
 lemma isSimple_def {k l : ℕ} (F : BilabelledGraph k l) :
@@ -393,14 +393,14 @@ lemma isSimple_iff {k l : ℕ} {F : BilabelledGraph k l} :
     F.IsSimple ↔ F.graph.IsSimple := Iff.rfl
 
 /-- Underlying simple graph obtained by forgetting labels and dropping loops. -/
-def toSimpleGraph {k l : ℕ} (F : BilabelledGraph k l) : SimpleGraph F.Vertex :=
+@[expose] def toSimpleGraph {k l : ℕ} (F : BilabelledGraph k l) : SimpleGraph F.Vertex :=
   F.graph.toSimpleGraph
 
 lemma toSimpleGraph_adj {k l : ℕ} (F : BilabelledGraph k l) (u v : F.Vertex) :
     F.toSimpleGraph.Adj u v ↔ u ≠ v ∧ F.graph.adj u v := Iff.rfl
 
 /-- Construct a `(k, l)`-bilabelled graph from a finite `SimpleGraph` and label tuples. -/
-def ofSimpleGraph {k l : ℕ} {V : Type} [Finite V] (G : SimpleGraph V)
+@[expose] def ofSimpleGraph {k l : ℕ} {V : Type} [Finite V] (G : SimpleGraph V)
     (inLabel : Fin k → V) (outLabel : Fin l → V) : BilabelledGraph k l where
   Vertex := V
   finite := ‹Finite V›
@@ -445,14 +445,14 @@ structure Iso {k l : ℕ} (F F' : BilabelledGraph k l) where
   map_outLabel' : ∀ j : Fin l, toEquiv (F.outLabel j) = F'.outLabel j
 
 /-- Reflexive bilabelled isomorphism. -/
-def Iso.refl {k l : ℕ} (F : BilabelledGraph k l) : Iso F F where
+@[expose] def Iso.refl {k l : ℕ} (F : BilabelledGraph k l) : Iso F F where
   toEquiv := Equiv.refl _
   map_adj_iff' := Iff.rfl
   map_inLabel' _ := rfl
   map_outLabel' _ := rfl
 
 /-- Symmetric bilabelled isomorphism. -/
-def Iso.symm {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') : Iso F' F where
+@[expose] def Iso.symm {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') : Iso F' F where
   toEquiv := e.toEquiv.symm
   map_adj_iff' {a b} := by
     have h := e.map_adj_iff' (a := e.toEquiv.symm a) (b := e.toEquiv.symm b)
@@ -461,7 +461,7 @@ def Iso.symm {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') : Iso F' F 
   map_outLabel' j := by rw [← e.map_outLabel' j, Equiv.symm_apply_apply]
 
 /-- Transitive bilabelled isomorphism. -/
-def Iso.trans {k l : ℕ} {F₁ F₂ F₃ : BilabelledGraph k l}
+@[expose] def Iso.trans {k l : ℕ} {F₁ F₂ F₃ : BilabelledGraph k l}
     (e₁ : Iso F₁ F₂) (e₂ : Iso F₂ F₃) : Iso F₁ F₃ where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_adj_iff' := by
@@ -471,13 +471,13 @@ def Iso.trans {k l : ℕ} {F₁ F₂ F₃ : BilabelledGraph k l}
   map_outLabel' j := by simp [e₁.map_outLabel', e₂.map_outLabel']
 
 /-- Setoid on `F₁.Vertex ⊕ F₂.Vertex` identifying out-labels of `F₁` with in-labels of `F₂`. -/
-def seriesSetoid {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
+@[expose] def seriesSetoid {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
     Setoid (F₁.Vertex ⊕ F₂.Vertex) :=
   Relation.EqvGen.setoid
     (fun a b ↦ ∃ i : Fin l, a = .inl (F₁.outLabel i) ∧ b = .inr (F₂.inLabel i))
 
 /-- Series composition `F₁ · F₂` of a `(k, l)`- and an `(l, m)`-bilabelled graph. -/
-def series {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
+@[expose] def series {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
     BilabelledGraph k m where
   Vertex := Quotient (seriesSetoid F₁ F₂)
   finite := by
@@ -519,14 +519,14 @@ lemma series_adj {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGr
          (∃ u v : F₂.Vertex, a = .inr u ∧ b = .inr v ∧ F₂.graph.adj u v)) := Iff.rfl
 
 /-- Setoid on `F₁.Vertex ⊕ F₂.Vertex` identifying corresponding in-labels and out-labels. -/
-def parallelSetoid {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) :
+@[expose] def parallelSetoid {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) :
     Setoid (F₁.Vertex ⊕ F₂.Vertex) :=
   Relation.EqvGen.setoid (fun a b ↦
     (∃ i : Fin k, a = .inl (F₁.inLabel i) ∧ b = .inr (F₂.inLabel i)) ∨
     (∃ j : Fin l, a = .inl (F₁.outLabel j) ∧ b = .inr (F₂.outLabel j)))
 
 /-- Parallel (gluing) composition `F₁ ⊙ F₂` of two `(k, l)`-bilabelled graphs. -/
-def parallel {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) : BilabelledGraph k l where
+@[expose] def parallel {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) : BilabelledGraph k l where
   Vertex := Quotient (parallelSetoid F₁ F₂)
   finite := by
     have := F₁.finite
@@ -564,7 +564,7 @@ lemma parallel_adj {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) (x y : (F₁.pa
          (∃ u v : F₂.Vertex, a = .inr u ∧ b = .inr v ∧ F₂.graph.adj u v)) := Iff.rfl
 
 /-- Permute the `2 * t` labels of a `(t, t)`-bilabelled graph by `σ : Perm (Fin (2 * t))`. -/
-def permAct {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (F : BilabelledGraph t t) :
+@[expose] def permAct {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (F : BilabelledGraph t t) :
     BilabelledGraph t t where
   Vertex := F.Vertex
   finite := F.finite
@@ -588,7 +588,7 @@ lemma permAct_graph {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (F : BilabelledGra
     (F.permAct σ).graph = F.graph := rfl
 
 /-- Swap in-labels and out-labels of a `(k, l)`-bilabelled graph. -/
-def swap {k l : ℕ} (F : BilabelledGraph k l) : BilabelledGraph l k where
+@[expose] def swap {k l : ℕ} (F : BilabelledGraph k l) : BilabelledGraph l k where
   Vertex := F.Vertex
   finite := F.finite
   graph := F.graph
@@ -608,12 +608,12 @@ lemma swap_graph {k l : ℕ} (F : BilabelledGraph k l) :
     F.swap.graph = F.graph := rfl
 
 /-- Setoid identifying corresponding in-labels and out-labels in `traceGraph`. -/
-def traceSetoid {t : ℕ} (F : BilabelledGraph t t) : Setoid F.Vertex :=
+@[expose] def traceSetoid {t : ℕ} (F : BilabelledGraph t t) : Setoid F.Vertex :=
   Relation.EqvGen.setoid (fun a b ↦ ∃ i : Fin t, a = F.inLabel i ∧ b = F.outLabel i)
 
 /-- Unlabelled graph `tr F` obtained from a `(t, t)`-bilabelled graph by identifying in-labels
 and out-labels pairwise. -/
-def traceGraph {t : ℕ} (F : BilabelledGraph t t) :
+@[expose] def traceGraph {t : ℕ} (F : BilabelledGraph t t) :
     LoopGraph (Quotient (traceSetoid F)) where
   adj x y := ∃ a b : F.Vertex,
     Quotient.mk (traceSetoid F) a = x ∧
@@ -625,7 +625,7 @@ def traceGraph {t : ℕ} (F : BilabelledGraph t t) :
 
 /-- Homomorphism tensor `F_G : Matrix (Fin k → V) (Fin l → V) ℂ` of a `(k, l)`-bilabelled graph
 `F` with respect to a simple graph `G`. -/
-noncomputable def homTensor {k l : ℕ} {V : Type*} (F : BilabelledGraph k l)
+@[expose] noncomputable def homTensor {k l : ℕ} {V : Type*} (F : BilabelledGraph k l)
     (G : SimpleGraph V) : Matrix (Fin k → V) (Fin l → V) ℂ :=
   Matrix.of fun x y ↦
     (Nat.card {h : F.graph.Hom G //
@@ -657,12 +657,12 @@ lemma Iso.homTensor_eq {k l : ℕ} {V : Type*} {F F' : BilabelledGraph k l}
       right_inv := fun ⟨h', _, _⟩ ↦ by ext w; exact congrArg h' (e.toEquiv.apply_symm_apply w) }
 
 /-- View a bilabelled isomorphism as an isomorphism of underlying `LoopGraph`s. -/
-def Iso.toLoopGraphIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') :
+@[expose] def Iso.toLoopGraphIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') :
     LoopGraph.Iso F.graph F'.graph :=
   ⟨e.toEquiv, e.map_adj_iff'⟩
 
 /-- View a bilabelled isomorphism as an isomorphism of underlying `SimpleGraph`s. -/
-def Iso.toSimpleGraphIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') :
+@[expose] def Iso.toSimpleGraphIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : Iso F F') :
     F.toSimpleGraph ≃g F'.toSimpleGraph where
   toEquiv := e.toEquiv
   map_rel_iff' := by
@@ -962,7 +962,7 @@ section AtomicAndLasserreClass
 
 /-- The `(t, t)`-bilabelled atomic graph $\boldsymbol{J}$ on `2 * t` isolated labelled
 vertices. -/
-def atomicJ (t : ℕ) : BilabelledGraph t t where
+@[expose] def atomicJ (t : ℕ) : BilabelledGraph t t where
   Vertex := Fin (2 * t)
   finite := inferInstance
   graph := LoopGraph.bot (Fin (2 * t))
@@ -971,7 +971,7 @@ def atomicJ (t : ℕ) : BilabelledGraph t t where
 
 /-- The `(t, t)`-bilabelled atomic graph $\boldsymbol{A}^{ij}$ with a single edge between
 label indices `i, j : Fin (2 * t)`. -/
-def atomicA (t : ℕ) (i j : Fin (2 * t)) : BilabelledGraph t t where
+@[expose] def atomicA (t : ℕ) (i j : Fin (2 * t)) : BilabelledGraph t t where
   Vertex := Fin (2 * t)
   finite := inferInstance
   graph :=
@@ -982,12 +982,12 @@ def atomicA (t : ℕ) (i j : Fin (2 * t)) : BilabelledGraph t t where
   outLabel q := joinFin t (.inr q)
 
 /-- Setoid defining vertex identification in `atomicI`. -/
-def atomicISetoid (t : ℕ) (i j : Fin (2 * t)) : Setoid (Fin (2 * t)) :=
+@[expose] def atomicISetoid (t : ℕ) (i j : Fin (2 * t)) : Setoid (Fin (2 * t)) :=
   Relation.EqvGen.setoid (fun a b ↦ a = i ∧ b = j)
 
 /-- The `(t, t)`-bilabelled atomic graph $\boldsymbol{I}^{ij}$ identifying label indices `i` and
 `j`. -/
-def atomicI (t : ℕ) (i j : Fin (2 * t)) : BilabelledGraph t t where
+@[expose] def atomicI (t : ℕ) (i j : Fin (2 * t)) : BilabelledGraph t t where
   Vertex := Quotient (atomicISetoid t i j)
   finite := Finite.of_surjective (Quotient.mk (atomicISetoid t i j))
     (fun q ↦ Quotient.inductionOn q fun a ↦ ⟨a, rfl⟩)
@@ -1031,7 +1031,7 @@ lemma atomicI_adj (t : ℕ) (i j : Fin (2 * t)) (a b : (atomicI t i j).Vertex) :
     (atomicI t i j).graph.adj a b ↔ False := Iff.rfl
 
 /-- A `(t, t)`-bilabelled graph is atomic if all of its vertices carry at least one label. -/
-def IsAtomic {t : ℕ} (F : BilabelledGraph t t) : Prop :=
+@[expose] def IsAtomic {t : ℕ} (F : BilabelledGraph t t) : Prop :=
   ∀ x : F.Vertex, x ∈ Set.range F.inLabel ∪ Set.range F.outLabel
 
 lemma isAtomic_def {t : ℕ} (F : BilabelledGraph t t) :
@@ -1273,7 +1273,7 @@ lemma InLasserrePlus.swap {t : ℕ} {F : BilabelledGraph t t} (h : InLasserrePlu
   · simp [BilabelledGraph.permAct, splitRight]; rfl
 
 /-- Homomorphism indistinguishability over a family of `(t, t)`-bilabelled graphs. -/
-def HomIndistBilabelled {t : ℕ} (S : BilabelledGraph t t → Prop)
+@[expose] def HomIndistBilabelled {t : ℕ} (S : BilabelledGraph t t → Prop)
     {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∀ F : BilabelledGraph t t, S F → F.graph.homCount G = F.graph.homCount H
 
@@ -1285,7 +1285,7 @@ lemma homIndistBilabelled_def {t : ℕ} (S : BilabelledGraph t t → Prop)
 /-- Unlabelled simple graphs underlying a class `S` of `(t, t)`-bilabelled graphs (including the
 empty graph so the class is minor-closed and union-closed without changing homomorphism
 indistinguishability). -/
-def UnderlyingSimple {t : ℕ} (S : BilabelledGraph t t → Prop)
+@[expose] def UnderlyingSimple {t : ℕ} (S : BilabelledGraph t t → Prop)
     {U : Type} (F : SimpleGraph U) : Prop :=
   IsEmpty U ∨ ∃ B : BilabelledGraph t t, S B ∧ B.IsSimple ∧ Nonempty (F ≃g B.toSimpleGraph)
 

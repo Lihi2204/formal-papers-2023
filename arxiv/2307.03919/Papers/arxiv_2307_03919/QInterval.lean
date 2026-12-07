@@ -45,7 +45,7 @@ Internal computational backend for `Papers/arxiv_2307_03919/LogBounds.lean` supp
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_03919
 

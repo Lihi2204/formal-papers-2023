@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Jorba-Cuscó, Ruth I. Oliva-Zúniga,
    Josep Sardanyés, Daniel Pérez-Palau, "Dispersal-enhanced resilience in two-patch
-   metapopulations: origin's instability type matters", arXiv:2308.01364 (v1),
+   metapopulations: origin's instability type matters", arXiv:2308.01364 (v2),
    https://arxiv.org/abs/2308.01364, DOI: https://doi.org/10.1007/s12064-023-00411-2. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,10 +31,10 @@ import Papers.arxiv_2308_01364.NullclinesInvariance
 import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
 
 /-!
-# Global Dynamics and Heteroclinic Connections (`arXiv:2308.01364v1`, Section 2.1)
+# Global Dynamics and Heteroclinic Connections (`arXiv:2308.01364v2`, Section 2.1)
 
 Formalizes Section 2.1 (`thm:gd` (1)–(4)) of Jorba-Cuscó, Oliva-Zúniga, Sardanyés, and
-Pérez-Palau (`arXiv:2308.01364v1`) under standard Lean axioms.
+Pérez-Palau (`arXiv:2308.01364v2`) under standard Lean axioms.
 
 ## Main declarations and source correspondence
 

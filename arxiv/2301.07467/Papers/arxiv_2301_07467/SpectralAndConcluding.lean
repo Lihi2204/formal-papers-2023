@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,11 +18,11 @@ import PaperLib.Combinatorics.SimpleGraph.Hamiltonian
 import PaperLib.Combinatorics.SpectralGraph.SpectralRadius
 
 /-!
-# Spectral Expander Bounds on Hamiltonian Subsets (`arXiv:2301.07467v2`)
+# Spectral Expander Bounds on Hamiltonian Subsets (`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms the spectral Hamiltonian-subset bounds for
 $(n, d, \lambda)$-graphs and intended-domain spectral benchmarks from Stijn Cambie, Jun Gao, and
-Hong Liu, *Many Hamiltonian subsets in large graphs with given density* (`arXiv:2301.07467v2`):
+Hong Liu, *Many Hamiltonian subsets in large graphs with given density* (`arXiv:2301.07467v1`):
 
 1. **Minimum-degree cycles, trace lower bound, and spectral-to-$\beta$-graph bridge**:
    `sub_one_le_hamiltonianSubsetCount_of_minDegree`, `one_le_abs_lam_of_isNDLambdaGraph`, and
@@ -51,14 +51,14 @@ Hong Liu, *Many Hamiltonian subsets in large graphs with given density* (`arXiv:
 
 ## Source correspondence
 
-- Section 1 & Section 5 (`main.tex`, `arXiv:2301.07467v2`, lines 128–133, 755–761, `\label{coro:3}`,
+- Section 1 & Section 5 (`main.tex`, `arXiv:2301.07467v1`, lines 128–133, 755–761, `\label{coro:3}`,
   `\label{main:3}`): `IsNDLambdaGraph.isBetaGraph`,
   `ndLambdaGraph_choose_ratio_le_hamiltonianSubsetCount`,
   `ndLambdaGraph_two_rpow_le_hamiltonianSubsetCount`.
 
 ## Formalization notes
 
-- For `\label{main:3}` (`main.tex`, `arXiv:2301.07467v2`, lines 758–760), see
+- For `\label{main:3}` (`main.tex`, `arXiv:2301.07467v1`, lines 758–760), see
   `Papers.«arxiv-2301.07467».BetaGraph` and `not_forall_betaGraph_hamiltonianSubsetCount_unbounded`
   for the minimum-order threshold $3 \le (1 / 2 - 3 \beta) n$ on general $\beta$-graphs (note that
   `\label{coro:3}` for nonempty $(n, d, \lambda)$-graphs holds unconditionally without any extra

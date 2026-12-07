@@ -1,5 +1,7 @@
 # On the Extreme Value Behavior of $\vartheta$-Expansions (`arXiv:2309.12654v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Gabriela Ileana Sebe, Dan Lascu, and Bilel Selmi, *"On the Extreme Value Behavior of $\vartheta$-Expansions"* (`arXiv:2309.12654v2`), establishing the Borel--Bernstein zero--one law, exponential $\psi$-mixing of partial quotients via the $\theta$-Ruelle transfer operator, the Fréchet limit law with uniform convergence rate for partial maxima $L_N(x) = \max_{1 \le n \le N} a_n(x)$, and iterated logarithm laws for $\theta$-expansions ($\theta = m^{-1/2}$, $m \in \mathbb{N}_+$).
 
 ## Formalization Notes

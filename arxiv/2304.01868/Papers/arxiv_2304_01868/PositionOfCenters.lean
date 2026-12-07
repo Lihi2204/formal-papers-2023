@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Przemysław Berk, Frank Trujillo, "On the
    ergodicity of infinite antisymmetric extensions of symmetric IETs", arXiv:2304.01868,
-   https://arxiv.org/abs/2304.01868v1, DOI: https://doi.org/10.4171/jems/1635. Original paper
+   https://arxiv.org/abs/2304.01868v4, DOI: https://doi.org/10.4171/jems/1635. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 Formalizes the renormalization analysis of subinterval centers and the interval midpoint inside
 Rauzy–Veech towers for symmetric interval exchange transformations in Przemysław Berk and Frank
 Trujillo, *"On the ergodicity of infinite antisymmetric extensions of symmetric IETs"*
-(`arXiv:2304.01868v1`, *J. Eur. Math. Soc.*, 2025), under standard Lean axioms:
+(`arXiv:2304.01868v4`, *J. Eur. Math. Soc.*, 2025), under standard Lean axioms:
 
 1. **Interior involution shift bounds at symmetric steps**:
    Using minimal symmetric returns from `Papers.arxiv_2304_01868.SymmetricReturns`, at every
@@ -62,7 +62,7 @@ Trujillo, *"On the ergodicity of infinite antisymmetric extensions of symmetric 
 
 ## Source correspondence
 
-- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v1`), Section 6
+- `one-half_v6_essential_one.tex` (`arXiv:2304.01868v4`), Section 6
   (`\label{sc:centers}`, Lemma 6.1 `\label{lem: positions_of_centers}` and
   `\label{eq: centerpositions}`): `exists_positive_symmetric_rauzyLoop`,
   `ae_exists_positions_of_centers_of_pos_measure`,
@@ -70,7 +70,7 @@ Trujillo, *"On the ergodicity of infinite antisymmetric extensions of symmetric 
 
 ## Formalization notes
 
-In `arXiv:2304.01868v1`, Lemma 6.1 places the quantifier
+In `arXiv:2304.01868v4`, Lemma 6.1 places the quantifier
 *"For almost every symmetric IET $T = (\pi, \lambda)$"* before *"and for every subset
 $A \subseteq \Lambda^{\mathcal{A}}$ of positive Lebesgue measure"*. Fixing $T = (\pi, \lambda)$
 first and ranging over arbitrary measurable $A \subseteq \Lambda^{\mathcal{A}}$ of positive

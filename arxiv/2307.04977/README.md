@@ -1,21 +1,23 @@
-# Formalization of `arXiv:2307.04977v1`
+# Formalization of `arXiv:2307.04977v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar, *Model-Driven
 Sensing-Node Selection and Power Allocation for Tracking Maneuvering Targets in Perceptive Mobile
-Networks*, [`arXiv:2307.04977v1`](https://arxiv.org/abs/2307.04977) (`main.tex`).
+Networks*, [`arXiv:2307.04977v2`](https://arxiv.org/abs/2307.04977) (`main.tex`).
 
 ## Formalization Notes
 
 This document records mathematical discrepancies identified during the Lean 4 formalization of
 Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar, *Model-Driven Sensing-Node Selection and
 Power Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*,
-[`arXiv:2307.04977v1`](https://arxiv.org/abs/2307.04977) (`main.tex`).
+[`arXiv:2307.04977v2`](https://arxiv.org/abs/2307.04977) (`main.tex`).
 Every counterexample, disproof, non-vacuity witness, and adjusted formulation below is proved in Lean 4
 under standard Lean axioms.
 
 ---
 
-### 1. Refuted Key Result: Theorem 1 & Appendix A (`main.tex:1190-1257, 1725-2095`)
+### 1. Theorem 1 & Appendix A (`main.tex:1190-1257, 1725-2095`)
 
 ### 1a. Penalized MM Regret Bound (`main.tex:1190-1257`)
 
@@ -86,6 +88,9 @@ under standard Lean axioms.
   (`Papers.arxiv_2307_04977.dan_convex_regret_le_repaired`,
   `Papers.arxiv_2307_04977.dan_convex_regret_le_repaired_of_rhoa_pos`, and joint non-vacuity
   witness `Papers.arxiv_2307_04977.dan_convex_regret_repaired_nonvacuity`).
+- **Downstream results not formalized**: No general non-convex (`ρ > 0`) `O(√L)` regret or
+  convergence guarantee (`main.tex:1190-1209`) is formalized for `mmCost`, as it depends on
+  Theorem 1.
 
 ---
 
@@ -155,7 +160,7 @@ under standard Lean axioms.
 - **Title**: *Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*
 - **Author(s)**: Lei Xie, Hengtao He, Shenghui Song, Yonina C. Eldar
 - **Copyright**: Copyright © 2023 Lei Xie, Hengtao He, Shenghui Song, Yonina C. Eldar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.04977 (`arXiv:2307.04977v1`); arXiv cs.IT (2023)
+- **Source**: https://arxiv.org/abs/2307.04977 (`arXiv:2307.04977v2`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -166,7 +171,7 @@ This formalization is proved entirely under **standard Lean axioms** (`propext`,
 `Quot.sound`).
 
 All sound definitions, constructions, intermediate lemmas, propositions, and remarks from Sections II
-and III of `arXiv:2307.04977v1` are formalized inside `namespace Papers.arxiv_2307_04977` on
+and III of `arXiv:2307.04977v2` are formalized inside `namespace Papers.arxiv_2307_04977` on
 canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.PosDef`,
 `Matrix.PosSemidef`, `ConvexOn`, `ConcaveOn`, `BoxProjection.{boxSimplexSet, uniformBoxSimplexSet,
 waterFillVec}`, `IsMajorizerOn`, `admmAugLagrangian`, `posSemidefRpow`, `CramerRao`). Several
@@ -178,37 +183,6 @@ sharp repaired convex `O(√L)` convergence theorem (`DANConvergence.lean`).
 Sections IV (`Simulation`: Monte-Carlo/PyTorch/MATLAB/CVX benchmarks, Tables I–III, Figs. 3–8) and
 V (`Conclusion`) consist of numerical experiments and prose commentary with no mathematical
 theorems.
-
-## Refuted Key Results
-
-- **Theorem 1 (Section III-B, `main.tex:1190-1257`, `arXiv:2307.04977v1`)**:
-  The paper claims that the DAN regret `R_L` for the penalized MM surrogate cost
-  `𝒢(u) = F_u(u) + ρ P_γ(u)` (`mmCost`) satisfies `R_L ≤ C₁ √L + C₂` whenever
-  `φ_{l,i}^{-1} ≤ φ_{l-1,i}^{-1}`. This claim is formally refuted under **all** §II, §III, and
-  Theorem 1 hypotheses jointly by `Papers.arxiv_2307_04977.theorem1_refuted_penalized` and
-  `Papers.arxiv_2307_04977.theorem1_universal_false` (with standing-hypothesis non-vacuity
-  `Papers.arxiv_2307_04977.theorem1_nonvacuity_witness` and global binary minimizer
-  `Papers.arxiv_2307_04977.isMinOn_mmCost_uOneZero` showing `R_L ≥ 990 * L` along `![1/2, 1/2]`
-  and `C₁ √20 + C₂ < 1660 < 19800 ≤ R_20`), and in the convex `ρ = 0` regime when `β₁ < √β₂` is
-  omitted by `Papers.arxiv_2307_04977.theorem1_refuted_convex_missing_hypotheses` (yielding
-  `C₁ √20 + C₂ < 0 = R_20`); see [Formalization Notes](#formalization-notes).
-- **Appendix A (`main.tex:1813-1999`, `arXiv:2307.04977v1`)**:
-  Four independent proof steps are formally refuted by
-  `Papers.arxiv_2307_04977.appendixA_term1_L1879_false` (`main.tex:1879`, telescoping
-  `∑ (φ_{l,i} - φ_{l-1,i}) ≤ 2 D_φ` fails with `Ω(√L)` growth for `L ≥ 9`),
-  `Papers.arxiv_2307_04977.appendixA_term2_L1893_false` (`main.tex:1893, 1899`,
-  `∏_{q=1}^{l-p} β_{1,l-q+1} ≤ β₁^{l-p} η₁^l` fails at `p = l`),
-  `Papers.arxiv_2307_04977.appendixA_term4_L1999_false` (`main.tex:1999`, missing factor `N` in
-  `‖Φ_l^{-1/2} 1‖^2 ≤ D_φ`), and `Papers.arxiv_2307_04977.appendixA_nu_sign_L1813_false`
-  (`main.tex:1774, 1813`, sign error when `ν_l < 0`); see [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Theorem 1): no general non-convex (`ρ > 0`)
-`O(√L)` regret or convergence guarantee (`main.tex:1190-1209`) is formalized for `mmCost`.
-Instead, `DANConvergence.lean` formalizes the sharp repaired `O(√L)` regret bound for the convex
-log-det PCRLB objective `logDetCost` (`ρ = 0`) under the restored constraint `β₁ < √β₂`
-(`Papers.arxiv_2307_04977.dan_convex_regret_le_repaired`,
-`Papers.arxiv_2307_04977.dan_convex_regret_le_repaired_of_rhoa_pos`, and joint non-vacuity witness
-`Papers.arxiv_2307_04977.dan_convex_regret_repaired_nonvacuity`). See [Formalization Notes](#formalization-notes).
 
 ## Module Map
 

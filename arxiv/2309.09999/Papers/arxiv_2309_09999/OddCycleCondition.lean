@@ -9,14 +9,16 @@ under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import Papers.arxiv_2309_09999.SecondFundamentalV2
-public import Papers.arxiv_2309_09999.BlockTree
-public import Papers.arxiv_2309_09999.EDiamond
+public import Papers.arxiv_2309_09999.Tilings
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 import PaperLib.Combinatorics.StructuralDecomposition.PlanarMapChord
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 import Papers.arxiv_2309_09999.CycleSeparation
+import Papers.arxiv_2309_09999.SecondFundamentalV2
+import Papers.arxiv_2309_09999.BlockTree
+import Papers.arxiv_2309_09999.EDiamond
 
 /-!
 # Independent Cycles, `oc(T_r)`, `ec(T_r)`, and Figure 31 (`RGB2_nolineno.tex:749-784`)
@@ -60,7 +62,6 @@ def IsIndependentCycle {G : SimpleGraph V} (E : Set (Sym2 V)) : Prop :=
   E ⊆ G.edgeSet ∧ E.Finite ∧ A.Nonempty ∧ (H.induce A).Connected ∧
     ∀ v ∈ A, (H.neighborSet v).ncard = 2
 
-@[simp]
 theorem isIndependentCycle_iff {G : SimpleGraph V} (E : Set (Sym2 V)) :
     IsIndependentCycle (G := G) E ↔
       E ⊆ G.edgeSet ∧ E.Finite ∧ {v : V | ∃ w : V, (edgeSubgraph G E).Adj v w}.Nonempty ∧

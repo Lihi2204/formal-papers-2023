@@ -1,16 +1,18 @@
-# Exploring Local Norms in Exp-concave Statistical Learning (`arXiv:2302.10726v1`)
+# Exploring Local Norms in Exp-concave Statistical Learning (`arXiv:2302.10726v2`)
 
-Lean 4 formalization of Nikita Puchkin and Nikita Zhivotovskiy, *Exploring Local Norms in Exp-concave Statistical Learning* (`arXiv:2302.10726v1`, COLT 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nikita Puchkin and Nikita Zhivotovskiy, *Exploring Local Norms in Exp-concave Statistical Learning* (`arXiv:2302.10726v2`, COLT 2023).
 
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies identified while formalizing Nikita Puchkin and Nikita Zhivotovskiy, *Exploring Local Norms in Exp-concave Statistical Learning* (`arXiv:2302.10726v1`, COLT 2023; `main.tex`). Each item below is backed by compiling Lean 4 counterexamples under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2302_10726/Errata.lean) and by sharp amended statements or proofs in the main formalization.
+The notes below record three mathematical discrepancies identified while formalizing Nikita Puchkin and Nikita Zhivotovskiy, *Exploring Local Norms in Exp-concave Statistical Learning* (`arXiv:2302.10726v2`, COLT 2023; `main.tex`). Each item below is backed by compiling Lean 4 counterexamples under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2302_10726/Errata.lean) and by sharp amended statements or proofs in the main formalization.
 
 ---
 
 ### 1. Strong Convexity Constant for Logistic Regression (`ex:logreg`, lines 215–225)
 
-- **Compiled statement (`arXiv:2302.10726v1`, `main.tex`, lines 221–225)**:
+- **Compiled statement (`arXiv:2302.10726v2`, `main.tex`, lines 221–225)**:
   States that $u \mapsto \log(1 + e^u)$ is $1$-Lipschitz and $e^{-BR}$-strongly convex on $[-BR, BR]$, and concludes that logistic loss $f(w, (x, y)) = \log(1 + e^{-y \langle w, x \rangle})$ satisfies Assumption `as:sc` on $\mathcal{W} = \overline{B}(0, B)$ (with feature support $\|x\| \le R$, $y \in \{-1, 1\}$) with $\mathsf{H} = \frac{1}{n} \sum_{i=1}^n X_i X_i^\top$, $\sigma = e^{-BR}$, and $L = 1$.
 - **Note**:
   Since $\frac{\mathrm{d}^2}{\mathrm{d}u^2} \log(1 + e^u) = \frac{e^u}{(1 + e^u)^2}$ attains its minimum on $[-BR, BR]$ at $\pm BR$, the sharp strong convexity modulus is
@@ -26,7 +28,7 @@ The notes below record three mathematical discrepancies identified while formali
 
 ### 2. Boundary Regimes in Corollary `co:strongly_convex` (lines 240–246)
 
-- **Compiled statement (`arXiv:2302.10726v1`, `main.tex`, lines 240–246)**:
+- **Compiled statement (`arXiv:2302.10726v2`, `main.tex`, lines 240–246)**:
   Under $\sigma$-strong convexity and $L$-Lipschitzness of $f(\cdot, z)$ on a compact convex set $\mathcal{W} \subset \mathbb{R}^d$, states that for any $\delta \in (0, 1)$, with probability at least $1 - \delta$,
   $$F(\widehat{w}) - F(w^*) \lesssim \frac{L^2 \min\{d + \log(1/\delta),\; \log n \log(1/\delta)\}}{\sigma n}.$$
 - **Note**:
@@ -42,7 +44,7 @@ The notes below record three mathematical discrepancies identified while formali
 
 ### 3. Fixed-$\mathsf{H}$ Ghost-Sample Swap in Appendix `app:offset_symmetrization_proof` (lines 754–767)
 
-- **Compiled proof step (`arXiv:2302.10726v1`, `main.tex`, lines 754–767)**:
+- **Compiled proof step (`arXiv:2302.10726v2`, `main.tex`, lines 754–767)**:
   After introducing an independent ghost sample $Z_1', \dots, Z_n'$ with matrix $\mathsf{H}' = \mathsf{H}(Z_1', \dots, Z_n')$, asserts that for every realization of i.i.d. Rademacher signs $\varepsilon_1, \dots, \varepsilon_n$,
   $$(P_n' - P_n)\varepsilon(f(w, Z) - f(w^*, Z)) - \frac{\sigma}{8}\bigl(\|w - w^*\|_{\mathsf{H}'}^2 + \|w - w^*\|_{\mathsf{H}}^2\bigr)$$
   (and likewise its supremum over $w \in \mathcal{W}$) has the same distribution as for $\varepsilon \equiv 1$.
@@ -60,14 +62,14 @@ The notes below record three mathematical discrepancies identified while formali
 - **Title**: *Exploring Local Norms in Exp-concave Statistical Learning*
 - **Author(s)**: Nikita Puchkin, Nikita Zhivotovskiy
 - **Copyright**: Copyright © 2023 Nikita Puchkin, Nikita Zhivotovskiy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.10726 (`arXiv:2302.10726v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2302.10726 (`arXiv:2302.10726v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage (`arXiv:2302.10726v1`)**: Formalizes the full analytical and probabilistic chain of the compiled paper inside `namespace Papers.arxiv_2302_10726`:
+- **Coverage (`arXiv:2302.10726v2`)**: Formalizes the full analytical and probabilistic chain of the compiled paper inside `namespace Papers.arxiv_2302_10726`:
   - Core definitions and Assumption `as:sc` (`HasLocalNormCondition`), matrix-induced seminorms `psdSeminorm`, and risk functionals (`Defs.lean`).
   - Spectral square-root pseudoinverse projection bounds and volumetric covering numbers of local seminorm balls $\mathcal{W}[0, r]$ (`lem:covering`, `Covering.lean`).
   - Exponential concavity of $\widehat{F}$ (`prof:exp-concavity`), quadratic growth around ERMs, and uniform almost sure boundedness $|f(w, Z) - f(w^*, Z)| \le 4 L^2 / \sigma$ (`prop:boundedness`, `eq:hat_f_bound`, `Properties.lean`).
@@ -77,7 +79,7 @@ The notes below record three mathematical discrepancies identified while formali
   - Main high-probability excess risk bound $F(\widehat{w}) - \min_{w \in \mathcal{W}} F(w) \lesssim \frac{L^2 (d + \log(1/\delta))}{\sigma n}$ (`th:excess_risk`, `ExcessRisk.lean`).
   - Full proof of the cited Klochkov–Zhivotovskiy (2021) uniform-stability excess risk bound (`eq:klzh`) under standard Lean axioms and Corollary `co:strongly_convex` (`StronglyConvexERM.lean`).
   - Generalized linear models (`eq:glm_loss`), linear regression with squared loss, and logistic regression (`ex:logreg`, `eq:logisticregression`, `Examples.lean`).
-- **Source Discrepancies & Repairs**: Three mathematical discrepancies identified in `arXiv:2302.10726v1`—the logistic regression strong convexity constant in `ex:logreg`, the boundary regimes $n = 1$ and $\delta \to 1^-$ in `co:strongly_convex`, and the fixed-$\mathsf{H}$ swap step in `app:offset_symmetrization_proof`—have machine-checked counterexamples in [`Errata.lean`](Papers/arxiv_2302_10726/Errata.lean) and verified repairs/bypasses in [`Examples.lean`](Papers/arxiv_2302_10726/Examples.lean), [`StronglyConvexERM.lean`](Papers/arxiv_2302_10726/StronglyConvexERM.lean), and [`Symmetrization.lean`](Papers/arxiv_2302_10726/Symmetrization.lean); see `## Formalization Notes`.
+- **Source Discrepancies & Repairs**: Three mathematical discrepancies identified in `arXiv:2302.10726v2`—the logistic regression strong convexity constant in `ex:logreg`, the boundary regimes $n = 1$ and $\delta \to 1^-$ in `co:strongly_convex`, and the fixed-$\mathsf{H}$ swap step in `app:offset_symmetrization_proof`—have machine-checked counterexamples in [`Errata.lean`](Papers/arxiv_2302_10726/Errata.lean) and verified repairs/bypasses in [`Examples.lean`](Papers/arxiv_2302_10726/Examples.lean), [`StronglyConvexERM.lean`](Papers/arxiv_2302_10726/StronglyConvexERM.lean), and [`Symmetrization.lean`](Papers/arxiv_2302_10726/Symmetrization.lean); see `## Formalization Notes`.
 
 ## Module Map
 

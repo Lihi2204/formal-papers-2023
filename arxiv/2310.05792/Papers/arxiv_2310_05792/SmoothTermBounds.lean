@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module completes the smooth four-term analysis from Haitong Liu, Qiang Li, and Hoi-To Wai,
 *Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data*
-(`arXiv:2310.05792v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2310.05792v4`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 * **Term `I₃(t)` bounds (Lemma C.3)**: `termI3_le`, `termI3_le_mul_eventually`, and
@@ -41,7 +41,7 @@ This module completes the smooth four-term analysis from Haitong Liu, Qiang Li, 
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `appendix.tex`, Lemma C.3 (lines 235–284): `termI3_le`,
   `termI3_le_mul_eventually`, `termI3_le_lam_zero`.

@@ -19,15 +19,15 @@ public import Papers.arxiv_2302_09073.Preliminaries
 Formalizes the three benchmark special cases in Section 8.1 (`main.tex:1320-1350`) of
 Bahrouni--Missaoui--Ounaies (`arXiv:2302.09073v1`), verifying that each kernel family satisfies
 the standing structural hypotheses `(g_1)-(g_5)` and `(\mathcal{B}_f)` (plus `(A_1)` automatically
-in the Orlicz case and the nonlocal double-phase operator splitting `\eqref{2eq100}`):
+in the Orlicz case and the nonlocal double-phase operator splitting `(8.1)`):
 
 1. `example1_variable_exponent` (`main.tex:1326-1330`): fractional Sobolev spaces with two-point
    variable exponent `G_{x,y}(t) = |t|^{p(x,y)} / p(x,y)` (`1 < p^- ≤ p(x,y) ≤ p^+ < p^-_*`,
    `s * p^+ < d`).
 2. `example2_orlicz` (`main.tex:1331-1339`): spatially homogeneous fractional Orlicz--Sobolev
-   spaces `G_{x,y}(t) = M(t) = ∫_0^{|t|} τ m(τ) dτ` under `\eqref{3eqg}` and `\eqref{g55}`.
+   spaces `G_{x,y}(t) = M(t) = ∫_0^{|t|} τ m(τ) dτ` (Section 8.1(2), `main.tex:1331-1338`).
 3. `example3_double_phase` and `example3_double_phase_operator_splitting` (`main.tex:1340-1350`,
-   `\eqref{2eq100}`): nonlocal double-phase kernels
+   `(8.1)`): nonlocal double-phase kernels
    `G_{x,y}(t) = |t|^p / p + b(x,y) |t|^q / q` (`1 < p < q < p_*`, `s * q < d`,
    `0 ≤ b(x,y) ≤ B_max`) and weak decomposition of `(-\Delta)^s_{g_{x,y}}` into the fractional
    `p`-Laplacian plus the `b(x,y)`-weighted fractional `q`-Laplacian.
@@ -135,8 +135,8 @@ def orliczTwoPointDensity {d : ℕ} (m_dens : ℝ → ℝ)
   m_dens t
 
 /-- Section 8.1 Example `(2)` (`main.tex:1331-1339`): for any spatially homogeneous $N$-function
-density `m_dens : ℝ → ℝ` satisfying `\eqref{3eqg}` (`1 < m^- ≤ m(t) t / M(t) ≤ m^+ < m^-_*`,
-`s * m^- < d`) and `\eqref{g55}` (`FracDonaldsonTrudinger d s M`), the constant two-point kernel
+density `m_dens : ℝ → ℝ` satisfying Section 8.1(2) (`1 < m^- ≤ m(t) t / M(t) ≤ m^+ < m^-_*`,
+`s * m^- < d`, and `FracDonaldsonTrudinger d s M`), the constant two-point kernel
 `G_{x,y}(t) = M(t)` satisfies `AssumesG14`, `AssumesBf`, `TwoPointA1` (with `β = 1`), and
 `AssumesG5`. -/
 theorem example2_orlicz {d : ℕ} {s : ℝ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -178,7 +178,7 @@ theorem example2_orlicz {d : ℕ} {s : ℝ} (Ω : Set (EuclideanSpace ℝ (Fin d
     assumesG5_iff.2 fun _ _ ↦ hdt
   exact ⟨hG_eq, h14, hbf, ha1, hg5⟩
 
-/-! ### 3. Example (3): Nonlocal double-phase kernel and operator splitting `\eqref{2eq100}` -/
+/-! ### 3. Example (3): Nonlocal double-phase kernel and operator splitting `(8.1)` -/
 
 /-- Nonlocal double-phase two-point density `t ↦ t^{p-2} + b(x,y) t^{q-2}` generating
 `G_{x,y}(t) = |t|^p / p + b(x,y) |t|^q / q` (`main.tex:1340`). -/
@@ -191,7 +191,7 @@ def doublePhaseDensity {d : ℕ} (p q : ℝ)
 /-- Section 8.1 Example `(3)` (`main.tex:1340-1350`): for `1 < p < q < p_*` with `s * q < d` and
 measurable bounded nonnegative modulation `0 ≤ b_dp(x,y) ≤ B_max` on an open set `Ω`, the nonlocal
 double-phase density generates `G_{x,y}(t) = |t|^p / p + b_dp(x,y) |t|^q / q`, pointwise operator
-splitting `g_{x,y}(t) = |t|^{p-2} t + b_dp(x,y) |t|^{q-2} t` (`\eqref{2eq100}`), and satisfies
+splitting `g_{x,y}(t) = |t|^{p-2} t + b_dp(x,y) |t|^{q-2} t` (`(8.1)`), and satisfies
 `AssumesG14` with `(p, q)`, `AssumesBf`, and `AssumesG5`. -/
 theorem example3_double_phase {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsOpen Ω) (hd2 : 2 ≤ d) (hs0 : 0 < s) (hs1 : s < 1)
@@ -353,7 +353,7 @@ theorem example3_double_phase {d : ℕ} {s : ℝ} {Ω : Set (EuclideanSpace ℝ 
       add_le_add le_rfl (mul_le_mul_of_nonneg_right (hb_bd x hx y hy).2 (inv_nonneg.2 hq0.le))⟩
   exact ⟨hG_eq, hflux_eq, h14, hbf, assumesG5_of_lt_dim hΩ h14 hsq⟩
 
-/-- Weak operator splitting `\eqref{2eq100}` (`main.tex:1341-1349`) for the nonlocal double-phase
+/-- Weak operator splitting `(8.1)` (`main.tex:1341-1349`) for the nonlocal double-phase
 problem on `ℝ^d`: for all `u, v ∈ W^{s, G_{x,y}}(\mathbb{R}^d)`, the Musielak `g_{x,y}`-Laplacian
 pairing splits into the fractional `p`-Laplacian pairing plus the `b_dp(x,y)`-weighted fractional
 `q`-Laplacian pairing. -/

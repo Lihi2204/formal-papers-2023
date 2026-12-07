@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, Zhiyuan Li, David Hall, Percy
    Liang, Tengyu Ma, "Sophia: A Scalable Stochastic Second-order Optimizer for Language Model
-   Pre-training", arXiv:2305.14342 (v1), https://arxiv.org/abs/2305.14342v1. Original paper
+   Pre-training", arXiv:2305.14342 (v4), https://arxiv.org/abs/2305.14342v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Instances.Matrix
 Formalizes the convex-analytic mirror ODE machinery, spectral Loewner comparisons, coercivity,
 local distance/gradient/PL bounds, and truncated-gradient continuation for
 *Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training*
-(`arXiv:2305.14342v1`), proved under standard Lean axioms.
+(`arXiv:2305.14342v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

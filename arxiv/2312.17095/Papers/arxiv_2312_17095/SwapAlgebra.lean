@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v1),
+Iosif Petrakis, "Topologies of open complemented subsets", arXiv:2312.17095 (v2),
 https://arxiv.org/abs/2312.17095. Original paper copyright (c) 2023 Iosif Petrakis, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ Formalization of abstract swap algebras, their Type (I) and Type (II) variants, 
 equational laws, the Boolean algebra structure on the quotient of total elements, the embedding of
 nontrivial Boolean algebras into swap algebras of both types, and the independence of Type (I) and
 Type (II), following Iosif Petrakis, *Topologies of open complemented subsets*
-(`arXiv:2312.17095v1`).
+(`arXiv:2312.17095v2`).
 
 ## Main declarations
 
@@ -80,7 +80,7 @@ Type (II), following Iosif Petrakis, *Topologies of open complemented subsets*
 
 ## Formalization notes
 
-- In `def: swapalgebra` (`arXiv:2312.17095v1`, `main.tex` lines 2273–2282), the axiom label
+- In `def: swapalgebra` (`arXiv:2312.17095v2`, `main.tex` lines 2273–2282), the axiom label
   $(\mathrm{swapa}_5)$ appears twice ($0 \neq_A 1$ and $-0 =_A 1$), $(\mathrm{swapa}_6)$ is
   absent, and the join identity axiom $0 \vee a =_A a$ is omitted. Without $0 \vee a =_A a$, the
   printed axioms (`RawSwapAlgebra`), even combined with both Type (I) and Type (II), admit the

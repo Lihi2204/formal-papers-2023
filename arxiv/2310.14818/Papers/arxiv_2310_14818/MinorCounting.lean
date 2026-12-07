@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mike R Jeffrey, "Elementary catastrophes
    underlying bifurcations of vector fields and PDEs", arXiv:2310.14818,
-   https://arxiv.org/abs/2310.14818v1, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
+   https://arxiv.org/abs/2310.14818v2, DOI: https://doi.org/10.1088/1361-6544/ad5637. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalization of condition counting for non-full-subrank `\mathcal{B}_{m+1, K}` systems and
 Appendix A Thom–Boardman minor recurrences, Table 1 evaluations, and superfactorial lower bounds
 from Mike R. Jeffrey, *Elementary catastrophes
-underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v1`), under standard Lean
+underlying bifurcations of vector fields and PDEs* (`arXiv:2310.14818v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -73,7 +73,7 @@ axioms.
 
 ## Source correspondence
 
-* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v1`):
+* `BG-TB-unifiedR.tex` (`arXiv:2310.14818v2`):
   - Section 3 (line 541): geometric sum `(1 - n^r) / (1 - n)` of `\mathcal{B}_{i, K(i-1)}`
     conditions -> `geomSum_card_tuples`, `geomSum_card_tuples_rat`, `geomSum_card_tuples_real`.
   - Appendix A (`\label{sec:count}`, lines 942–990) and Table 1 (`\label{tab:count}`, lines

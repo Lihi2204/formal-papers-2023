@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alex S. Arvanitakis, "Topological defects
-   as lagrangian correspondences", arXiv:2301.04143 (v1), https://arxiv.org/abs/2301.04143v1, DOI:
+   as lagrangian correspondences", arXiv:2301.04143 (v3), https://arxiv.org/abs/2301.04143v3, DOI:
    https://doi.org/10.1103/PhysRevD.107.066016. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.BoundarylessStokes
 # Canonical Transformations, S-Duality, and Time-Dependent Boundary Reduction
 
 Formalizes Section 5 (`arXivV3.tex:259-275`) and the non-invertible canonical transformation
-remark (`arXivV3.tex:150`) of `arXiv:2301.04143v1` (`arXivV3.tex`),
+remark (`arXivV3.tex:150`) of `arXiv:2301.04143v3` (`arXivV3.tex`),
 under standard Lean axioms.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # Bounds for Greedy $B_h$-Sets (`arXiv:2312.10910`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Kevin O'Bryant, *Bounds for Greedy $B_h$-Sets*, `arXiv:2312.10910` (staged TeX corresponding to *The Electronic Journal of Combinatorics* 32(2), 2025, Paper #P2.36, DOI `10.37236/12977`).
@@ -24,7 +26,7 @@ Source: Kevin O'Bryant, *Bounds for Greedy $B_h$-Sets*, `arXiv:2312.10910` (stag
 - **Title**: *Bounds for Greedy $B_h$-Sets*
 - **Author(s)**: Kevin O'Bryant
 - **Copyright**: Copyright © 2025 Kevin O'Bryant (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.10910 (`arXiv:2312.10910`, staged TeX corresponding to the June 6, 2025 journal revision); DOI: https://doi.org/10.37236/12977; *The Electronic Journal of Combinatorics* 32(2) (2025), Paper #P2.36
+- **Source**: https://arxiv.org/abs/2312.10910 (`arXiv:2312.10910v3`, staged TeX corresponding to the June 6, 2025 journal revision); DOI: https://doi.org/10.37236/12977; *The Electronic Journal of Combinatorics* 32(2) (2025), Paper #P2.36
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

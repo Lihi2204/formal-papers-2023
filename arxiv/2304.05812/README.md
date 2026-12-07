@@ -1,10 +1,12 @@
 # Cost-Damage Analysis of Attack Trees
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Milan Lopuhaä-Zwakenberg and Mariëlle Stoelinga, *"Cost-damage analysis of attack trees"*, `arXiv:2304.05812v1` (2023).
 
 ## Formalization Notes
 
-The notes below record five mathematical discrepancies identified during the formalization of Milan Lopuhaä-Zwakenberg and Mariëlle Stoelinga, *"Cost-damage analysis of attack trees"*, `arXiv:2304.05812v1` (`camready_heavy.tex`).
+The notes below record five mathematical discrepancies and one computational-encoding note identified during the formalization of Milan Lopuhaä-Zwakenberg and Mariëlle Stoelinga, *"Cost-damage analysis of attack trees"*, `arXiv:2304.05812v1` (`camready_heavy.tex`).
 
 ---
 
@@ -55,7 +57,7 @@ The notes below record five mathematical discrepancies identified during the for
 - **Lean verification & amended statements**:
   - `Papers.arxiv_2304_05812.PTrip.paretoMin_toAttrPair_image_paretoMin_infinite_counterexample`: infinite subset of `PTrip` with empty `paretoMin` whose projection has minimal element `(0, 0)`.
   - `Papers.arxiv_2304_05812.PTrip.paretoMin_combAndSet_infinite_counterexample` and `PTrip.paretoMin_combOrSet_infinite_counterexample`: infinite `Y ⊆ PTrip` falsifying Eqs. (21) and (22) without finiteness.
-  - `Papers.arxiv_2304_05812.PTrip.paretoMin_combAndSet_right`, `PTrip.paretoMin_combOrSet_right`, `PTrip.minU_combAndSet_minU`, `PTrip.minU_combOrSet_minU`, and `PTrip.paretoMin_toAttrPair_image_paretoMin`: proved under explicit `.Finite` hypotheses.
+  - `Papers.arxiv_2304_05812.PTrip.paretoMin_combAndSet_right`, `PTrip.paretoMin_combOrSet_right`, `PTrip.minU_combAndSet_minU`, `PTrip.minU_combOrSet_minU`, and `PTrip.paretoMin_toAttrPair_image_paretoMin` (together with their deterministic counterparts `DTrip.minU_combAndSet_minU`, `DTrip.minU_combOrSet_minU`, and `DTrip.paretoMin_toAttrPair_image_paretoMin`): proved under explicit `.Finite` hypotheses.
 
 ---
 
@@ -70,6 +72,16 @@ The notes below record five mathematical discrepancies identified during the for
   - `Papers.arxiv_2304_05812.sum_two_pow_add_two_ne_sub_two`: proves `(∑ i : Fin m, 2 ^ ((i : ℕ) + 2)) ≠ 2 ^ (m + 2) - 2`.
   - `Papers.arxiv_2304_05812.CdAttackTree.totalCombCount_le_two_pow_sub_four` and `totalCombCount_le_two_pow_sub_two`: verify both the sharp $-4$ bound and the paper's $-2$ bound.
 
+---
+
+### 6. Binary-Encoded Natural-Number Weights in Theorem 1 (CDDP NP-Completeness)
+
+- **Source location**: `arXiv:2304.05812v1`, Section 5 (Problem CDDP and Theorem 1, `camready_heavy.tex`, lines 494–502) and Appendix B (lines 1254–1264).
+- **Note**: While general cd-ATs allow real-valued costs and damages in $\mathbb{R}_{\ge 0}$ (Definition 4, lines 359–365), arbitrary real numbers are not finitely encodable on a Turing machine tape. Following standard computational complexity practice (and matching binary-encoded knapsack/partition), `CddpInstance`, `treelikeCddpLanguage`, and `cddpLanguage` specialize node costs, node damages, and bounds $U, L$ to binary-encoded natural numbers $\mathbb{N}$ via `encodeCddp` (rational instances reduce in polynomial time to $\mathbb{N}$ by clearing denominators, while the graph structure is encoded in unary tokens).
+- **Lean verification**:
+  - `Papers.arxiv_2304_05812.knapsackDecision_to_treelikeCddp`: polynomial-size reduction from binary knapsack (`IsBinaryKnapsackFeasible`) to `treelikeCddpLanguage`.
+  - `Papers.arxiv_2304_05812.treelikeCddpLanguage_isNPComplete` and `Papers.arxiv_2304_05812.cddpLanguage_isNPComplete`: unconditional $\mathrm{NP}$-completeness under `encodeCddp`.
+
 ## Source & Attribution
 
 - **Title**: *Cost-damage analysis of attack trees*
@@ -83,7 +95,7 @@ The notes below record five mathematical discrepancies identified during the for
 ## Scope & Foundations
 
 - **Axioms**: Every definition, theorem, lemma, complexity bound, and counterexample in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Namespace**: All declarations live strictly inside `namespace Papers.arxiv_2304_05812` and are re-exported from `Papers.arxiv_2304_05812` (`Papers/arxiv_2304_05812.lean`).
+- **Namespace**: All declarations live strictly inside `namespace Papers.arxiv_2304_05812` across the eleven modules under `Papers/arxiv_2304_05812/`.
 - **Canonical carriers**: Attack trees, Pareto optimality, computational complexity, integer linear programming, and discrete probability are formulated on shared carriers: `Digraph` (`IsAcyclic`, `IsSink`, `IsSource`, `IsOutForest`, `IsRootedTree`), `Minimal`, `NNReal` / `WithTop NNReal`, `Computability.InNP` / `IsNPComplete` / `PolyTimeManyOneReducible`, `Optimization.IsBinaryKnapsackFeasible` / `MixedBinaryProgram`, and `PMF`.
 - **Mathematical scope**: All mathematical definitions, problems, theorems, lemmas, worked examples, and diagram models from Sections 3–9 and Appendices A–E of `arXiv:2304.05812v1` are formalized and verified. Section 10 experimental Matlab/Gurobi timing measurements, random AT benchmark suites, and external literature case-study datasets (Figures 4–7, Tables 3–4) are empirical evaluations outside the formal theorem scope.
 
@@ -102,8 +114,7 @@ The notes below record five mathematical discrepancies identified during the for
 | `Papers/arxiv_2304_05812/ProbabilisticExamples.lean` | Sections 8–9 (Examples 8–10) | `factoryCDP`, `factoryCDP_actualizedProb_{000,001,010,011}`, `factoryCDP_expectedDamage_011`, `factoryCDP_expectedDamage_011_ne_112`, `doubleOrCDP`, `doubleOrCDP_probStructureFun_{10,11}`, `doubleOrCDP_expectedDamage_{10,11}`, `doubleOrCDP_toCdAttackTree_cdpf`, `doubleOrCDP_cedpf` |
 | `Papers/arxiv_2304_05812/PTrip.lean` | Section 9, Appendix E (Lemma 3, Eqs. (18)–(22)) | `probStar`, `probMul`, `PTrip`, `DTrip.toPTrip`, `PTrip.filterBudget`, `PTrip.minU`, `PTrip.combAndSet`, `PTrip.combOrSet`, `PTrip.filterBudget_paretoMin`, `PTrip.minU_combAndSet_minU`, `PTrip.minU_combOrSet_minU`, `PTrip.paretoMin_toAttrPair_image_paretoMin`, infinite-set sharpness counterexamples |
 | `Papers/arxiv_2304_05812/ProbabilisticTree.lean` | Section 9, Appendix E (Theorems 8–10, Lemma 2, Example 10) | `CdpAttackTree.evalProbSubtreeTriple`, `range_evalProbSubtreeTriple_{bas,and,or}`, `incompleteProbPF`, `paretoMin_incompleteProbPF_eq`, `incompleteProbPF_eq_minU_of_ne_bas`, `incompleteProbPF_eq_minU_of_pos_cost_prob`, `incompleteProbPF_bas_ne_minU_zero_{cost,prob}`, `edgc_eq_sup_incompleteProbPF`, `cedpf_eq_paretoMin_proj_incompleteProbPF`, `cged_eq_inf_incompleteProbPF`, `CdAttackTree.toCdpAttackTree`, `toCdpAttackTree_incompleteProbPF`, `doubleOrCDP_incompleteProbPF_{left,right,top}` |
-| `Papers/arxiv_2304_05812.lean` | Umbrella | Publicly re-exports all eleven modules above |
 
 ## Source Notes
 
-Five mathematical discrepancies identified in `arXiv:2304.05812v1` (expected damage arithmetic in Section 8, boundary hypotheses in Theorem 2, dominated triples at BAS leaves in `C_U^D`/`C_U^P`, finiteness hypotheses in Lemma 3 and projection commutation, and the geometric sum constant in Appendix C Eq. (14)) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+Five mathematical discrepancies identified in `arXiv:2304.05812v1` (expected damage arithmetic in Section 8, boundary hypotheses in Theorem 2, dominated triples at BAS leaves in `C_U^D`/`C_U^P`, finiteness hypotheses in Lemma 3 and projection commutation, and the geometric sum constant in Appendix C Eq. (14)), together with the binary-encoded $\mathbb{N}$ computational encoding for `CDDP` in Theorem 1, are documented with compiling counterexamples and amended statements in `## Formalization Notes`.

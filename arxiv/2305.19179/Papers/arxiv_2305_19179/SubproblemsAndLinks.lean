@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,25 +24,25 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of the subproblem solvers (Type I spectral preconditioning and bisection norm bounds;
 Type II second-order cone program reformulation) and the quadratic specialization linking
-Algorithms 2 and 3 to multisecant Broyden quasi-Newton and Anderson acceleration methods for
+Algorithms 4 and 5 to multisecant Broyden quasi-Newton and Anderson acceleration methods for
 Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global
-(Accelerated) Convergence Rates* (`arXiv:2305.19179v1`), under standard Lean axioms.
+(Accelerated) Convergence Rates* (`arXiv:2305.19179v2`), under standard Lean axioms.
 
 ## Source correspondence
 
 `solvingsubproblem.tex` and `link_existing_methods.tex`:
-* `\label{prop:equivalence_type1_subproblem}`, `\label{eq:subproblem_type_1_plain}`,
-  `\label{eq:subproblem_type_1_preco}`: `posDef_transpose_mul_self_of_isUnit`, `gramSqrt`,
+* Proposition 2, Eq. (30),
+  Eq. (31): `posDef_transpose_mul_self_of_isUnit`, `gramSqrt`,
   `isSymm_gramSqrt`, `gramSqrt_mul_self`, `isUnit_gramSqrt`, `precondHessian`,
   `isSymm_precondHessian`, `isHermitian_precondHessian`, `equivalence_type1_subproblem`,
   `equivalence_type1_subproblem_canonical`, `norm_diagonal_add_smul_inv_le`,
   `norm_diagonal_add_smul_inv_antitone`.
-* `\label{eq:subproblem_type_2}`, `\label{eq:socp}`: `isSymm_svdProj`, `svdProj_mul_self`,
+* Eq. (32), SOCP Standard Matrix Form: `isSymm_svdProj`, `svdProj_mul_self`,
   `one_sub_svdProj_mul_compactSVD`, `norm_sq_add_toEuclideanLin_compactSVD`, `socp_termA_iff`,
   `socp_termB_le`, `socp_termB_eq`, `norm_toEuclideanLin_compactSVD`, `socp_termC_iff`,
   `socp_termC_lorentz_iff`, `type2Model_le_iff_socp`.
-* `\label{eq:broyden_type_1}`, `\label{eq:broyden_type_2}`, `\label{eq:multisecant_qn_formula}`,
-  `\label{sec:link}`: `multisecantHessian`, `multisecantInvHessian`, `multisecantHessian_mul_dir`,
+* Eq. (28), Eq. (29), Eq. (25),
+  Appendix D.3: `multisecantHessian`, `multisecantInvHessian`, `multisecantHessian_mul_dir`,
   `multisecantInvHessian_mul_gradDiff`, `woodburyPseudoInv`, `woodburyPseudoInv_mul_gradDiff`,
   `multisecantHessian_mul_woodbury`, `woodbury_mul_multisecantHessian`,
   `woodburyPseudoInv_smul_one`, `quadObj`, `hasGradientAt_quadObj`, `gradient_quadObj`,
@@ -60,7 +60,7 @@ Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with E
   lines `206,213,219` write `M / 6` instead of `M / 2` in `\nabla(\|D_t \alpha\|^3 / 6)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -137,7 +137,7 @@ def gramSqrt {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ) : Matrix (Fin N) (Fin 
 
 /-- Definitional expansion of `gramSqrt` in terms of `CFC.sqrt`. -/
 theorem gramSqrt_def {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ) :
-    gramSqrt D = CFC.sqrt (Dᵀ * D) := rfl
+    gramSqrt D = CFC.sqrt (Dᵀ * D) := by with_unfolding_all rfl
 
 /-- `gramSqrt D` is positive semidefinite for any matrix `D`. -/
 theorem posSemidef_gramSqrt {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ) :
@@ -180,7 +180,7 @@ def precondHessian {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ) (H : Matrix (Fin
 /-- Definitional expansion of `precondHessian`. -/
 theorem precondHessian_def {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ)
     (H : Matrix (Fin N) (Fin N) ℝ) :
-    precondHessian D H = (gramSqrt D)⁻¹ * H * (gramSqrt D)⁻¹ := rfl
+    precondHessian D H = (gramSqrt D)⁻¹ * H * (gramSqrt D)⁻¹ := by with_unfolding_all rfl
 
 /-- When `H` is symmetric, `precondHessian D H` is symmetric. -/
 theorem isSymm_precondHessian {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ)
@@ -193,7 +193,7 @@ theorem isHermitian_precondHessian {d N : ℕ} (D : Matrix (Fin d) (Fin N) ℝ)
   isHermitian_of_isSymm (isSymm_precondHessian D hH)
 
 /-- **Equivalence of plain and preconditioned Type I subproblems**
-(`\label{prop:equivalence_type1_subproblem}`): given any symmetric invertible square root `S` of
+(Proposition 2): given any symmetric invertible square root `S` of
 `Dᵀ * D` and orthogonal diagonalization `S⁻¹ * H * S⁻¹ = V * diagonal Λ * Vᵀ`, under
 `α_tilde = (Vᵀ * S).toEuclideanLin α`, `(H + (M * r / 2) • (Dᵀ * D)) α = -Dᵀ g` is equivalent to
 `(diagonal Λ + (M * r / 2) • 1) α_tilde = -(Vᵀ * S⁻¹ * Dᵀ) g`, with `‖α_tilde‖ = ‖D α‖` and
@@ -509,7 +509,7 @@ theorem socp_termC_lorentz_iff {d N rD : ℕ} {D : Matrix (Fin d) (Fin N) ℝ}
         ProperCone.secondOrderCone (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin rD))) := by
   rw [ProperCone.rotatedSecondOrderEquiv_mem_secondOrderCone_iff, socp_termC_iff hsvdD]
 
-/-- **Complete Type II SOCP Equivalence** (`\label{eq:socp}`, `solvingsubproblem.tex:196-263`):
+/-- **Complete Type II SOCP Equivalence** (SOCP matrix form, `solvingsubproblem.tex:196-263`):
 for `0 ≤ M`, `0 ≤ ε`, and compact SVDs of `G` and `D`, `type2Model f D G ε M x α ≤ z` holds iff
 there exist `(t₁, t₂, α_pos, α_neg)` satisfying the linear and Lorentz second-order cone
 constraints with objective value at most `z`. -/
@@ -566,13 +566,15 @@ def quadObj {d : ℕ} (f₀ : ℝ) (g₀ : EuclideanSpace ℝ (Fin d)) (Q : Matr
 /-- Definitional expansion of `quadObj`. -/
 theorem quadObj_def {d : ℕ} (f₀ : ℝ) (g₀ : EuclideanSpace ℝ (Fin d))
     (Q : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    quadObj f₀ g₀ Q x = f₀ + ⟪g₀, x⟫_ℝ + ((1 : ℝ) / 2) * ⟪x, Q.toEuclideanLin x⟫_ℝ := rfl
+    quadObj f₀ g₀ Q x = f₀ + ⟪g₀, x⟫_ℝ + ((1 : ℝ) / 2) * ⟪x, Q.toEuclideanLin x⟫_ℝ := by
+  with_unfolding_all rfl
 
 /-- Evaluation formula for `quadObj`. -/
 @[simp, grind =]
 theorem quadObj_apply {d : ℕ} (f₀ : ℝ) (g₀ : EuclideanSpace ℝ (Fin d))
     (Q : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    quadObj f₀ g₀ Q x = f₀ + ⟪g₀, x⟫_ℝ + ((1 : ℝ) / 2) * ⟪x, Q.toEuclideanLin x⟫_ℝ := rfl
+    quadObj f₀ g₀ Q x = f₀ + ⟪g₀, x⟫_ℝ + ((1 : ℝ) / 2) * ⟪x, Q.toEuclideanLin x⟫_ℝ := by
+  with_unfolding_all rfl
 
 private lemma hasGradientAt_quad_aux {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f₀ : ℝ) (g₀ : E) (T : E →L[ℝ] E)
@@ -795,7 +797,7 @@ private lemma broyden_step_of_linear_eq {d N : ℕ}
     toEuclideanLin_one_apply]
   module
 
-/-- Equivalence between the pseudoinverse Broyden Type I formula `\eqref{eq:broyden_type_1}` and
+/-- Equivalence between the pseudoinverse Broyden Type I formula Eq. (28) and
 `(Dᵀ * G)⁻¹ * Dᵀ` (`link_existing_methods.tex:128, 142`). -/
 theorem broyden_type1_pseudoInvLeft_eq {d N : ℕ} {D G : Matrix (Fin d) (Fin N) ℝ}
     (hDD : IsUnit (Dᵀ * D)) (hDG : IsUnit (Dᵀ * G)) (h : ℝ) :
@@ -827,7 +829,8 @@ theorem broyden_type1_pseudoInvLeft_eq {d N : ℕ} {D G : Matrix (Fin d) (Fin N)
       Matrix.mul_nonsing_inv _ hDDdet, Matrix.one_mul]
   rw [Matrix.mul_assoc D, Matrix.mul_assoc G, hcore, ← Matrix.mul_assoc D, ← Matrix.mul_assoc G]
 
-/-- **Broyden Type I / Anderson Type I link** (`\eqref{eq:broyden_type_1}`, `sec:link`):
+/-- **Broyden Type I / Anderson Type I link** (Eq. (28), Appendix D.3,
+`link_existing_methods.tex:204`):
 when `Dᵀ * G` is invertible and `(Dᵀ * G) α = -Dᵀ (∇f x)` (the `M = 0` stationarity condition of
 `type1Model`), `x + D α` equals the Broyden Type I step `x - (D * (Dᵀ * G)⁻¹ * Dᵀ) (∇f x)`
 (`B₀⁻¹ = 0`), and with mixing step `h : ℝ`, `x - h • ∇f x + (D - h • G) α` equals the Broyden
@@ -844,7 +847,8 @@ theorem type1_quad_eq_broyden {d N : ℕ} (f : EuclideanSpace ℝ (Fin d) → �
         (gradient f x) :=
   broyden_step_of_linear_eq D G D hDG x (gradient f x) hα h
 
-/-- **Broyden Type II / Anderson Type II link** (`\eqref{eq:broyden_type_2}`, `sec:link`):
+/-- **Broyden Type II / Anderson Type II link** (Eq. (29), Appendix D.3,
+`link_existing_methods.tex:211`):
 when `Gᵀ * G` is invertible and `(Gᵀ * G) α = -Gᵀ (∇f x)` (the `M = 0` minimality condition of
 `type2Model`), `x + D α` equals the Broyden Type II step `x - (D * (Gᵀ * G)⁻¹ * Gᵀ) (∇f x)`
 (`H₀ = 0`), and with mixing step `h : ℝ`, `x - h • ∇f x + (D - h • G) α` equals the Broyden
@@ -866,7 +870,7 @@ end QuadraticAndLinks
 section MultisecantAndWoodbury
 
 /-- Multisecant Hessian approximation `B_t = G D_† + B₀ (1 - D D_†)`
-(`\label{eq:multisecant_qn_formula}`, `link_existing_methods.tex:84`). -/
+(Eq. (25), `link_existing_methods.tex:84`). -/
 def multisecantHessian {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
     (B₀ : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   G * pseudoInvLeft D + B₀ * (1 - gramProj D)
@@ -874,10 +878,11 @@ def multisecantHessian {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
 /-- Definitional unfolding of `multisecantHessian`. -/
 theorem multisecantHessian_def {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
     (B₀ : Matrix (Fin d) (Fin d) ℝ) :
-    multisecantHessian D G B₀ = G * pseudoInvLeft D + B₀ * (1 - gramProj D) := rfl
+    multisecantHessian D G B₀ = G * pseudoInvLeft D + B₀ * (1 - gramProj D) := by
+  with_unfolding_all rfl
 
 /-- Multisecant inverse Hessian approximation `H_t = D G_† + H₀ (1 - G G_†)` with respect to
-a generalized left pseudoinverse `G_†` (`\label{eq:multisecant_qn_formula}`,
+a generalized left pseudoinverse `G_†` (Eq. (25),
 `link_existing_methods.tex:84`). -/
 def multisecantInvHessian {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
     (G_dag : Matrix (Fin N) (Fin d) ℝ) (H₀ : Matrix (Fin d) (Fin d) ℝ) :
@@ -887,7 +892,8 @@ def multisecantInvHessian {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
 /-- Definitional unfolding of `multisecantInvHessian`. -/
 theorem multisecantInvHessian_def {d N : ℕ} (D G : Matrix (Fin d) (Fin N) ℝ)
     (G_dag : Matrix (Fin N) (Fin d) ℝ) (H₀ : Matrix (Fin d) (Fin d) ℝ) :
-    multisecantInvHessian D G G_dag H₀ = D * G_dag + H₀ * (1 - G * G_dag) := rfl
+    multisecantInvHessian D G G_dag H₀ = D * G_dag + H₀ * (1 - G * G_dag) := by
+  with_unfolding_all rfl
 
 /-- Multisecant secant equation `B_t D = G` (`link_existing_methods.tex:78`) whenever `Dᵀ * D`
 is invertible. -/
@@ -917,7 +923,8 @@ def woodburyPseudoInv {d N : ℕ} (D_dag : Matrix (Fin N) (Fin d) ℝ)
 /-- Definitional unfolding of `woodburyPseudoInv`. -/
 theorem woodburyPseudoInv_def {d N : ℕ} (D_dag : Matrix (Fin N) (Fin d) ℝ)
     (B₀inv : Matrix (Fin d) (Fin d) ℝ) (G : Matrix (Fin d) (Fin N) ℝ) :
-    woodburyPseudoInv D_dag B₀inv G = (D_dag * B₀inv * G)⁻¹ * (D_dag * B₀inv) := rfl
+    woodburyPseudoInv D_dag B₀inv G = (D_dag * B₀inv * G)⁻¹ * (D_dag * B₀inv) := by
+  with_unfolding_all rfl
 
 /-- `woodburyPseudoInv D_dag B₀inv G` is a left inverse of `G` whenever `D_dag * B₀inv * G`
 is invertible. -/
@@ -931,7 +938,7 @@ theorem woodburyPseudoInv_mul_gradDiff {d N : ℕ} (D_dag : Matrix (Fin N) (Fin 
 
 /-- When `B₀⁻¹ = c • 1` (`c ≠ 0`) and `D_† * G` is invertible,
 `woodburyPseudoInv (pseudoInvLeft D) (c • 1) G` equals `(D_† * G)⁻¹ * D_†`, matching
-`\eqref{eq:broyden_type_1}` (`link_existing_methods.tex:125, 128`). -/
+Eq. (28) (`link_existing_methods.tex:125, 128`). -/
 theorem woodburyPseudoInv_smul_one {d N : ℕ} {D G : Matrix (Fin d) (Fin N) ℝ}
     (hDG : IsUnit (pseudoInvLeft D * G)) {c : ℝ} (hc : c ≠ 0) :
     woodburyPseudoInv (pseudoInvLeft D) (c • (1 : Matrix (Fin d) (Fin d) ℝ)) G =

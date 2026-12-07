@@ -11,28 +11,30 @@ module
 -/
 
 public import Papers.arxiv_2311_05248.ToyDecisions
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
-# Running Example: Equations `(3)`–`(4)` and Separating Boolean CPT Witness
+# Running Example: Equations `(6)`–`(7)` and Separating Boolean CPT Witness
 
-This module formalizes equations `(3)` and `(4)` (`\label{cut_pos_1}`, `\label{cut_pos_2}`,
-`main.tex:294-295`) and exhibits a concrete Boolean conditional probability table witness on
-`toyDigraphPanelB` separating the cut-posteriors `π₁` and `π₂` of Tianjin Li, *A General Space
-of Belief Updates for Model Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
+This module formalizes Equations `(6)` and `(7)` (`cut_pos_1`, `cut_pos_2`,
+`main.tex:294-295`) over general measurable state spaces `(α v)` with reference measures `(μ v)`
+and exhibits a concrete Boolean conditional probability table witness on `toyDigraphPanelB`
+separating the cut-posteriors `π₁` and `π₂` of Tianjin Li, *A General Space of Belief Updates for
+Model Misspecification in Bayesian Networks* (`arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».toyRedThetaPosterior`,
-  `Papers.«arxiv-2311.05248».toyBluePsiPosterior`,
-  `Papers.«arxiv-2311.05248».toyGreenPhiPosteriorPi1`,
-  `Papers.«arxiv-2311.05248».toyGreenThetaPhiPosteriorPi2`: explicit normalized module factors
+- `Papers.arxiv_2311_05248.toyRedThetaPosterior`,
+  `Papers.arxiv_2311_05248.toyBluePsiPosterior`,
+  `Papers.arxiv_2311_05248.toyGreenPhiPosteriorPi1`,
+  `Papers.arxiv_2311_05248.toyGreenThetaPhiPosteriorPi2`: explicit normalized module factors
   for Red, Blue, and Green (`main.tex:290-295`).
-- `Papers.«arxiv-2311.05248».tildeCutPosteriorDensity_toyPi1_eq`,
-  `Papers.«arxiv-2311.05248».tildeCutPosteriorDensity_toyPi2_eq`: exact evaluation of equations
-  `cut_pos_1` and `cut_pos_2` (`main.tex:294-295`).
-- `Papers.«arxiv-2311.05248».toyBoolCPT`,
-  `Papers.«arxiv-2311.05248».isCondProbTableFamily_toyBoolCPT`,
-  `Papers.«arxiv-2311.05248».tildeCutPosteriorDensity_toyPi1_ne_toyPi2`: non-degenerate Boolean
+- `Papers.arxiv_2311_05248.tildeCutPosteriorDensity_toyPi1_eq`,
+  `Papers.arxiv_2311_05248.tildeCutPosteriorDensity_toyPi2_eq`: exact evaluation of Equations `(6)`
+  and `(7)` (`cut_pos_1` and `cut_pos_2`, `main.tex:294-295`) over arbitrary measurable spaces.
+- `Papers.arxiv_2311_05248.toyBoolCPT`,
+  `Papers.arxiv_2311_05248.isCondProbTableFamily_toyBoolCPT`,
+  `Papers.arxiv_2311_05248.tildeCutPosteriorDensity_toyPi1_ne_toyPi2`: non-degenerate Boolean
   CPT family giving `π₁ = 3/10` and `π₂ = 1/10`.
 
 ## Source correspondence
@@ -40,14 +42,14 @@ of Belief Updates for Model Misspecification in Bayesian Networks* (`arXiv:2311.
 - `main.tex` (`arXiv:2311.05248v1`):
   - Module factors (`main.tex:290-293`): `toyRedThetaPosterior`, `toyBluePsiPosterior`,
     `toyGreenPhiPosteriorPi1`, `toyGreenThetaPhiPosteriorPi2`
-  - Equation `(3)` (`\label{cut_pos_1}`, `main.tex:294`):
+  - Equation `(6)` (`cut_pos_1`, `main.tex:294`):
     `tildeCutPosteriorDensity_toyPi1_eq`
-  - Equation `(4)` (`\label{cut_pos_2}`, `main.tex:295`):
+  - Equation `(7)` (`cut_pos_2`, `main.tex:295`):
     `tildeCutPosteriorDensity_toyPi2_eq`
 
 ## Formalization notes
 
-See `Papers/arxiv-2311.05248/ToyExample.lean` and `Papers/arxiv-2311.05248/ToyDecisions.lean` for
+See `Papers/arxiv_2311_05248/ToyExample.lean` and `Papers/arxiv_2311_05248/ToyDecisions.lean` for
 notes on Figure 1 (`ϕ → X` vs Red module box) and Figure 4 (`example_1.3.png` Panel B edge).
 -/
 
@@ -170,58 +172,105 @@ end ActiveSetSpecializations
 
 section EquationsCutPos1AndCutPos2
 
-private def piSingletonEquiv {V : Type*} {α : V → Type*}
-    (s : Finset V) (a₀ : V) (hs : s = {a₀}) :
-    α a₀ ≃ ∀ v : s, α v.1 where
-  toFun a v :=
-    have hv : v.1 = a₀ := Finset.mem_singleton.mp (hs ▸ v.2)
-    hv.symm ▸ a
-  invFun f := f ⟨a₀, hs ▸ Finset.mem_singleton_self a₀⟩
-  left_inv _ := by subst hs; rfl
-  right_inv f := funext fun ⟨v, hv⟩ ↦ by
-    subst hs
-    rcases Finset.mem_singleton.mp hv with rfl
-    rfl
+private lemma integral_pi_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι]
+    {β : ι → Type*} [∀ i, MeasurableSpace (β i)]
+    (ν : ∀ i, MeasureTheory.Measure (β i)) (f : (∀ i, β i) → ℝ) (t₀ : ∀ i, β i) :
+    (∫ t : ∀ i, β i, f t ∂(MeasureTheory.Measure.pi ν)) = f t₀ := by
+  have hcongr : f = fun _ ↦ f t₀ := funext fun t ↦ by rw [show t = t₀ from funext isEmptyElim]
+  rw [hcongr, MeasureTheory.integral_const, MeasureTheory.Measure.real_def,
+    MeasureTheory.Measure.pi_empty_univ, ENNReal.toReal_one, one_smul]
 
-private lemma piSingletonEquiv_apply {V : Type*} {α : V → Type*}
-    {s : Finset V} {a₀ : V} (hs : s = {a₀}) (a : α a₀) (ha : a₀ ∈ s) :
-    piSingletonEquiv s a₀ hs a ⟨a₀, ha⟩ = a := by
-  subst hs; simp [piSingletonEquiv]
+private lemma integral_pi_singleton {V : Type*} {α : V → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v)) {s : Finset V} {a₀ : V} (hs : s = {a₀})
+    (f : (∀ v : s, α v.1) → ℝ) (g : α a₀ → ℝ)
+    (hfg : ∀ (x : α a₀) (u : ∀ v : s, α v.1),
+      u ⟨a₀, hs ▸ Finset.mem_singleton_self a₀⟩ = x → f u = g x) :
+    (∫ u : (∀ v : s, α v.1), f u ∂(MeasureTheory.Measure.pi fun v : s ↦ μ v.1)) =
+      ∫ x : α a₀, g x ∂(μ a₀) := by
+  subst hs
+  let _ : Unique ↥({a₀} : Finset V) :=
+    ⟨⟨⟨a₀, Finset.mem_singleton_self a₀⟩⟩,
+      fun ⟨v, hv⟩ ↦ Subtype.ext (Finset.mem_singleton.mp hv)⟩
+  have hmp := MeasureTheory.measurePreserving_piUnique (fun v : ↥({a₀} : Finset V) ↦ μ v.1)
+  rw [← hmp.symm.integral_comp']
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+  exact hfg x _ (uniqueElim_default (α := fun v : ↥({a₀} : Finset V) ↦ α v.1) x)
 
-private def piPairEquiv {V : Type*} [DecidableEq V] {α : V → Type*}
-    {a b : V} (hab : a ≠ b) (s : Finset V) (hs : s = {a, b}) :
-    α a × α b ≃ ∀ v : s, α v.1 where
-  toFun p v :=
-    if h : v.1 = a then h ▸ p.1
-    else
-      have hb : v.1 = b := by
-        have hv : v.1 ∈ ({a, b} : Finset V) := hs ▸ v.2
-        exact Finset.mem_singleton.mp ((Finset.mem_insert.mp hv).resolve_left h)
-      hb ▸ p.2
-  invFun f :=
-    (f ⟨a, hs ▸ Finset.mem_insert_self a {b}⟩,
-      f ⟨b, hs ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self b)⟩)
-  left_inv p := by
-    subst hs
-    exact Prod.ext (by simp) (by simp [hab.symm])
-  right_inv f := funext fun ⟨v, hv⟩ ↦ by
-    subst hs
-    rcases Finset.mem_insert.mp hv with rfl | hv'
-    · simp
-    · rcases Finset.mem_singleton.mp hv' with rfl
-      simp [hab.symm]
+private lemma integral_pi_pair {V : Type*} [DecidableEq V] {α : V → Type*}
+    [∀ v, MeasurableSpace (α v)] (μ : ∀ v, MeasureTheory.Measure (α v))
+    [∀ v, MeasureTheory.SigmaFinite (μ v)]
+    {s : Finset V} {a b : V} (hab : a ≠ b) (hs : s = {a} ∪ {b})
+    (f : (∀ v : s, α v.1) → ℝ) (g : α b × α a → ℝ)
+    (hfg : ∀ (p : α b × α a) (u : ∀ v : s, α v.1),
+      u ⟨b, hs ▸ Finset.mem_union_right _ (Finset.mem_singleton_self b)⟩ = p.1 →
+      u ⟨a, hs ▸ Finset.mem_union_left _ (Finset.mem_singleton_self a)⟩ = p.2 →
+      f u = g p) :
+    (∫ u : (∀ v : s, α v.1), f u ∂(MeasureTheory.Measure.pi fun v : s ↦ μ v.1)) =
+      ∫ p : α b × α a, g p ∂((μ b).prod (μ a)) := by
+  subst hs
+  let _ : Unique ↥({a} : Finset V) :=
+    ⟨⟨⟨a, Finset.mem_singleton_self a⟩⟩, fun ⟨v, hv⟩ ↦ Subtype.ext (Finset.mem_singleton.mp hv)⟩
+  let _ : Unique ↥({b} : Finset V) :=
+    ⟨⟨⟨b, Finset.mem_singleton_self b⟩⟩, fun ⟨v, hv⟩ ↦ Subtype.ext (Finset.mem_singleton.mp hv)⟩
+  have hdisj : Disjoint ({a} : Finset V) {b} := Finset.disjoint_singleton.mpr hab
+  let e₁ : α a ≃ᵐ (∀ v : ({a} : Finset V), α v.1) :=
+    (MeasurableEquiv.piUnique (fun v : ({a} : Finset V) ↦ α v.1)).symm
+  let e₂ : α b ≃ᵐ (∀ v : ({b} : Finset V), α v.1) :=
+    (MeasurableEquiv.piUnique (fun v : ({b} : Finset V) ↦ α v.1)).symm
+  let eProd : α a × α b ≃ᵐ
+      ((∀ v : ({a} : Finset V), α v.1) × (∀ v : ({b} : Finset V), α v.1)) :=
+    e₁.prodCongr e₂
+  let eUnion : ((∀ v : ({a} : Finset V), α v.1) × (∀ v : ({b} : Finset V), α v.1)) ≃ᵐ
+      (∀ v : ↥(({a} : Finset V) ∪ {b}), α v.1) :=
+    MeasurableEquiv.piFinsetUnion (fun v ↦ α v) hdisj
+  let eTotal : α b × α a ≃ᵐ (∀ v : ↥(({a} : Finset V) ∪ {b}), α v.1) :=
+    MeasurableEquiv.prodComm.trans (eProd.trans eUnion)
+  have hmp₁ : MeasureTheory.MeasurePreserving e₁ (μ a)
+      (MeasureTheory.Measure.pi fun v : ({a} : Finset V) ↦ μ v.1) :=
+    (MeasureTheory.measurePreserving_piUnique (fun v : ({a} : Finset V) ↦ μ v.1)).symm
+  have hmp₂ : MeasureTheory.MeasurePreserving e₂ (μ b)
+      (MeasureTheory.Measure.pi fun v : ({b} : Finset V) ↦ μ v.1) :=
+    (MeasureTheory.measurePreserving_piUnique (fun v : ({b} : Finset V) ↦ μ v.1)).symm
+  have hmpProd : MeasureTheory.MeasurePreserving eProd ((μ a).prod (μ b))
+      ((MeasureTheory.Measure.pi fun v : ({a} : Finset V) ↦ μ v.1).prod
+        (MeasureTheory.Measure.pi fun v : ({b} : Finset V) ↦ μ v.1)) :=
+    hmp₁.prod hmp₂
+  have hmpUnion : MeasureTheory.MeasurePreserving eUnion
+      ((MeasureTheory.Measure.pi fun v : ({a} : Finset V) ↦ μ v.1).prod
+        (MeasureTheory.Measure.pi fun v : ({b} : Finset V) ↦ μ v.1))
+      (MeasureTheory.Measure.pi fun v : ↥(({a} : Finset V) ∪ {b}) ↦ μ v.1) :=
+    MeasureTheory.measurePreserving_piFinsetUnion hdisj μ
+  have hmpTotal : MeasureTheory.MeasurePreserving eTotal ((μ b).prod (μ a))
+      (MeasureTheory.Measure.pi fun v : ↥(({a} : Finset V) ∪ {b}) ↦ μ v.1) :=
+    (hmpUnion.comp hmpProd).comp MeasureTheory.Measure.measurePreserving_swap
+  rw [← hmpTotal.integral_comp']
+  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
+  refine hfg p (eTotal p) ?_ ?_
+  · change MeasurableEquiv.piCongrLeft (fun i : ↥(({a} : Finset V) ∪ {b}) ↦ α i.1)
+        (Equiv.Finset.union {a} {b} hdisj) _
+        ((Equiv.Finset.union {a} {b} hdisj) (Sum.inr ⟨b, Finset.mem_singleton_self b⟩)) = p.1
+    rw [MeasurableEquiv.piCongrLeft_apply_apply]
+    exact uniqueElim_default (α := fun v : ↥({b} : Finset V) ↦ α v.1) p.1
+  · change MeasurableEquiv.piCongrLeft (fun i : ↥(({a} : Finset V) ∪ {b}) ↦ α i.1)
+        (Equiv.Finset.union {a} {b} hdisj) _
+        ((Equiv.Finset.union {a} {b} hdisj) (Sum.inl ⟨a, Finset.mem_singleton_self a⟩)) = p.2
+    rw [MeasurableEquiv.piCongrLeft_apply_apply]
+    exact uniqueElim_default (α := fun v : ↥({a} : Finset V) ↦ α v.1) p.2
 
-private lemma piPairEquiv_apply_left {V : Type*} [DecidableEq V] {α : V → Type*}
-    {a b : V} (hab : a ≠ b) {s : Finset V} (hs : s = {a, b}) (p : α a × α b)
-    (ha : a ∈ s) :
-    piPairEquiv hab s hs p ⟨a, ha⟩ = p.1 := by
-  subst hs; simp [piPairEquiv]
-
-private lemma piPairEquiv_apply_right {V : Type*} [DecidableEq V] {α : V → Type*}
-    {a b : V} (hab : a ≠ b) {s : Finset V} (hs : s = {a, b}) (p : α a × α b)
-    (hb : b ∈ s) :
-    piPairEquiv hab s hs p ⟨b, hb⟩ = p.2 := by
-  subst hs; simp [piPairEquiv, hab.symm]
+private lemma integral_prod_count {β γ : Type*} [Fintype β] [Fintype γ]
+    [MeasurableSpace β] [MeasurableSpace γ]
+    [MeasurableSingletonClass β] [MeasurableSingletonClass γ]
+    (f : β × γ → ℝ) :
+    (∫ p : β × γ, f p ∂((MeasureTheory.Measure.count : MeasureTheory.Measure β).prod
+        (MeasureTheory.Measure.count : MeasureTheory.Measure γ))) =
+      ∑ p : β × γ, f p := by
+  rw [MeasureTheory.integral_fintype MeasureTheory.Integrable.of_finite]
+  refine Finset.sum_congr rfl fun ⟨b, c⟩ _ ↦ ?_
+  have hsing : ((MeasureTheory.Measure.count : MeasureTheory.Measure β).prod
+      (MeasureTheory.Measure.count : MeasureTheory.Measure γ)) {(b, c)} = 1 := by
+    rw [← Set.singleton_prod_singleton, MeasureTheory.Measure.prod_prod,
+      MeasureTheory.Measure.count_singleton, MeasureTheory.Measure.count_singleton, one_mul]
+  simp [MeasureTheory.Measure.real_def, hsing]
 
 private lemma moduleConfig_of_empty_cond {α : Fin 7 → Type*}
     (𝒟 : DecisionSet toyDigraphPanelB toyDataNodes toyPartition) (B : toyPartition.parts)
@@ -250,28 +299,31 @@ private lemma moduleConfig_of_empty_cond {α : Fin 7 → Type*}
         simp [hvT, hnotC]
 
 /-- Explicit normalized Red module factor `p(θ | W, X)` (`main.tex:290, 294-295`). -/
-noncomputable def toyRedThetaPosterior {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+noncomputable def toyRedThetaPosterior {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x : ∀ v, α v) (a : α toyTheta) : ℝ :=
   let weight : α toyTheta → ℝ := fun t ↦
     let cfg := Function.update x toyTheta t
     K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) * K toyX (fun w ↦ cfg w.1) (cfg toyX)
-  let den := ∑ t : α toyTheta, weight t
+  let den := ∫ t : α toyTheta, weight t ∂(μ toyTheta)
   if den = 0 then 0 else weight a / den
 
 /-- Explicit normalized Blue module factor `p(ψ | W)` (`main.tex:292, 294-295`). -/
-noncomputable def toyBluePsiPosterior {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+noncomputable def toyBluePsiPosterior {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x : ∀ v, α v) (a : α toyPsi) : ℝ :=
   let weight : α toyPsi → ℝ := fun p ↦
     let cfg := Function.update x toyPsi p
     K toyPsi (fun w ↦ cfg w.1) (cfg toyPsi) * K toyW (fun w ↦ cfg w.1) (cfg toyW)
-  let den := ∑ p : α toyPsi, weight p
+  let den := ∫ p : α toyPsi, weight p ∂(μ toyPsi)
   if den = 0 then 0 else weight a / den
 
 /-- Explicit normalized Green module factor `p(ϕ | θ, W, Y, Z)` for `π₁`
 (`main.tex:290, 294`). -/
-noncomputable def toyGreenPhiPosteriorPi1 {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+noncomputable def toyGreenPhiPosteriorPi1 {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x : ∀ v, α v) (a : α toyTheta) (b : α toyPhi) : ℝ :=
   let weight : α toyPhi → ℝ := fun ph ↦
@@ -279,12 +331,13 @@ noncomputable def toyGreenPhiPosteriorPi1 {α : Fin 7 → Type*} [∀ v, Fintype
     K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
       K toyY (fun w ↦ cfg w.1) (cfg toyY) *
       K toyZ (fun w ↦ cfg w.1) (cfg toyZ)
-  let den := ∑ ph : α toyPhi, weight ph
+  let den := ∫ ph : α toyPhi, weight ph ∂(μ toyPhi)
   if den = 0 then 0 else weight b / den
 
 /-- Explicit normalized Green module factor `p(θ̃, ϕ | W, Y, Z)` for `π₂`
 (`main.tex:290, 295`). -/
-noncomputable def toyGreenThetaPhiPosteriorPi2 {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+noncomputable def toyGreenThetaPhiPosteriorPi2 {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x : ∀ v, α v) (a : α toyTheta) (b : α toyPhi) : ℝ :=
   let weight : α toyTheta × α toyPhi → ℝ := fun p ↦
@@ -293,7 +346,7 @@ noncomputable def toyGreenThetaPhiPosteriorPi2 {α : Fin 7 → Type*} [∀ v, Fi
       K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
       K toyY (fun w ↦ cfg w.1) (cfg toyY) *
       K toyZ (fun w ↦ cfg w.1) (cfg toyZ)
-  let den := ∑ p : α toyTheta × α toyPhi, weight p
+  let den := ∫ p : α toyTheta × α toyPhi, weight p ∂((μ toyTheta).prod (μ toyPhi))
   if den = 0 then 0 else weight (a, b) / den
 
 private lemma toyPanelB_red_weight_eq {α : Fin 7 → Type*}
@@ -382,7 +435,8 @@ private lemma toyPanelB_blue_weight_eq {α : Fin 7 → Type*}
       exact hcfg w (by subst hw0; decide)
     · exact hcfg toyW (by decide)
 
-private lemma toyPanelB_red_condDensity_eq {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+private lemma toyPanelB_red_condDensity_eq {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x θMain : ∀ v, α v) (tilde : ∀ (_ : toyPartition.parts) (v : Fin 7), α v)
     (𝒟 : DecisionSet toyDigraphPanelB toyDataNodes toyPartition)
@@ -392,8 +446,8 @@ private lemma toyPanelB_red_condDensity_eq {α : Fin 7 → Type*} [∀ v, Fintyp
       toyRedPart = ∅)
     (hC : moduleCondParams toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
       toyRedPart = ∅) :
-    moduleCondDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering 𝒟 toyRedPart x
-        θMain tilde = toyRedThetaPosterior K x (θMain toyTheta) := by
+    moduleCondDensity toyDigraphPanelB μ K toyDataNodes toyPartition toyOrdering 𝒟 toyRedPart x
+        θMain tilde = toyRedThetaPosterior μ K x (θMain toyTheta) := by
   rw [moduleCondDensity_def]
   have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
       toyRedPart).Nonempty := by rw [hU]; exact Finset.singleton_nonempty _
@@ -404,7 +458,7 @@ private lemma toyPanelB_red_condDensity_eq {α : Fin 7 → Type*} [∀ v, Fintyp
   simp only [hne, ↓reduceIte]
   rw [toyPanelB_red_weight_eq K x θMain tilde 𝒟 hU hT hC]
   have hden :
-      (∑ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
+      (∫ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
           toyRedPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
           toyRedPart), α v.1),
         moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering 𝒟 toyRedPart x
@@ -413,26 +467,25 @@ private lemma toyPanelB_red_condDensity_eq {α : Fin 7 → Type*} [∀ v, Fintyp
               toyOrdering 𝒟 toyRedPart then u ⟨v, h⟩ else θMain v)
           (fun B₀ v ↦ if h : B₀ = toyRedPart ∧ v ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes
               toyPartition toyOrdering 𝒟 toyRedPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-              toyPartition toyOrdering 𝒟 toyRedPart then u ⟨v, h.2⟩ else tilde B₀ v)) =
-      ∑ t : α toyTheta,
-        let cfg := Function.update x toyTheta t
-        K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) * K toyX (fun w ↦ cfg w.1) (cfg toyX) := by
-    let e := piSingletonEquiv (α := α) (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering 𝒟 toyRedPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering 𝒟 toyRedPart) toyTheta hfree
-    refine (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm.trans ?_
-    refine Finset.sum_congr rfl fun t _ ↦ ?_
+              toyPartition toyOrdering 𝒟 toyRedPart then u ⟨v, h.2⟩ else tilde B₀ v)
+        ∂(MeasureTheory.Measure.pi fun v ↦ μ v.1)) =
+      ∫ t : α toyTheta,
+        (let cfg := Function.update x toyTheta t
+         K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) * K toyX (fun w ↦ cfg w.1) (cfg toyX))
+        ∂(μ toyTheta) := by
+    refine integral_pi_singleton μ hfree _ _ fun t u hu ↦ ?_
     rw [toyPanelB_red_weight_eq K x _ _ 𝒟 hU hT hC]
     have hθmem : toyTheta ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
         toyRedPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
         toyRedPart := by
       rw [hfree]; exact Finset.mem_singleton_self _
-    have hval : e t ⟨toyTheta, hθmem⟩ = t := piSingletonEquiv_apply hfree t hθmem
-    simp only [hθmem, ↓reduceDIte, hval]
+    have hu' : u ⟨toyTheta, hθmem⟩ = t := hu
+    simp only [hθmem, ↓reduceDIte, hu']
   rw [hden]
   rfl
 
-private lemma toyPanelB_blue_condDensity_eq {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+private lemma toyPanelB_blue_condDensity_eq {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (x θMain : ∀ v, α v) (tilde : ∀ (_ : toyPartition.parts) (v : Fin 7), α v)
     (𝒟 : DecisionSet toyDigraphPanelB toyDataNodes toyPartition)
@@ -442,8 +495,8 @@ private lemma toyPanelB_blue_condDensity_eq {α : Fin 7 → Type*} [∀ v, Finty
       toyBluePart = ∅)
     (hC : moduleCondParams toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
       toyBluePart = ∅) :
-    moduleCondDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering 𝒟 toyBluePart x
-        θMain tilde = toyBluePsiPosterior K x (θMain toyPsi) := by
+    moduleCondDensity toyDigraphPanelB μ K toyDataNodes toyPartition toyOrdering 𝒟 toyBluePart x
+        θMain tilde = toyBluePsiPosterior μ K x (θMain toyPsi) := by
   rw [moduleCondDensity_def]
   have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
       toyBluePart).Nonempty := by rw [hU]; exact Finset.singleton_nonempty _
@@ -455,7 +508,7 @@ private lemma toyPanelB_blue_condDensity_eq {α : Fin 7 → Type*} [∀ v, Finty
   simp only [hne, ↓reduceIte]
   rw [toyPanelB_blue_weight_eq K x θMain tilde 𝒟 hU hT hC]
   have hden :
-      (∑ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
+      (∫ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
           toyBluePart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
           toyBluePart), α v.1),
         moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering 𝒟 toyBluePart x
@@ -464,22 +517,20 @@ private lemma toyPanelB_blue_condDensity_eq {α : Fin 7 → Type*} [∀ v, Finty
               toyOrdering 𝒟 toyBluePart then u ⟨v, h⟩ else θMain v)
           (fun B₀ v ↦ if h : B₀ = toyBluePart ∧ v ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes
               toyPartition toyOrdering 𝒟 toyBluePart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-              toyPartition toyOrdering 𝒟 toyBluePart then u ⟨v, h.2⟩ else tilde B₀ v)) =
-      ∑ p : α toyPsi,
-        let cfg := Function.update x toyPsi p
-        K toyPsi (fun w ↦ cfg w.1) (cfg toyPsi) * K toyW (fun w ↦ cfg w.1) (cfg toyW) := by
-    let e := piSingletonEquiv (α := α) (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering 𝒟 toyBluePart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering 𝒟 toyBluePart) toyPsi hfree
-    refine (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm.trans ?_
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
+              toyPartition toyOrdering 𝒟 toyBluePart then u ⟨v, h.2⟩ else tilde B₀ v)
+        ∂(MeasureTheory.Measure.pi fun v ↦ μ v.1)) =
+      ∫ p : α toyPsi,
+        (let cfg := Function.update x toyPsi p
+         K toyPsi (fun w ↦ cfg w.1) (cfg toyPsi) * K toyW (fun w ↦ cfg w.1) (cfg toyW))
+        ∂(μ toyPsi) := by
+    refine integral_pi_singleton μ hfree _ _ fun p u hu ↦ ?_
     rw [toyPanelB_blue_weight_eq K x _ _ 𝒟 hU hT hC]
     have hψmem : toyPsi ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
         toyBluePart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering 𝒟
         toyBluePart := by
       rw [hfree]; exact Finset.mem_singleton_self _
-    have hval : e p ⟨toyPsi, hψmem⟩ = p := piSingletonEquiv_apply hfree p hψmem
-    simp only [hψmem, ↓reduceDIte, hval]
+    have hu' : u ⟨toyPsi, hψmem⟩ = p := hu
+    simp only [hψmem, ↓reduceDIte, hu']
   rw [hden]
   rfl
 
@@ -628,19 +679,18 @@ private lemma toyPanelB_green_weight_pi2_eq {α : Fin 7 → Type*}
       exact hcfg w (by subst hw3; decide)
     · exact hcfg toyZ (by decide)
 
-/-- **Equation `(3)` (`\label{cut_pos_1}`, `main.tex:294`)**: for any finite-state CPT family `K`
-with nonzero conditional weight `K_θ(θ | W) ≠ 0`, evaluating `tildeCutPosteriorDensity` at
-`toyDecisionSetPi1` equals `p(θ | W, X) * p(ψ | W) * p(ϕ | θ, W, Y, Z)`. -/
-theorem tildeCutPosteriorDensity_toyPi1_eq {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+/-- **Equation `(6)` (`cut_pos_1`, `main.tex:294`)**: for any measurable state spaces `α v`
+and reference measures `μ v`, evaluating `tildeCutPosteriorDensity` at `toyDecisionSetPi1` equals
+`p(θ | W, X) * p(ψ | W) * p(ϕ | θ, W, Y, Z)`. -/
+theorem tildeCutPosteriorDensity_toyPi1_eq {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v))
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
-    (tildePrior : ∀ v : Fin 7, α v → ℝ) (x θMain : ∀ v, α v)
-    (hKθ : let cfg := Function.update x toyTheta (θMain toyTheta)
-      K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) ≠ 0) :
-    tildeCutPosteriorDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+    (tildePrior : ∀ v : Fin 7, α v → ℝ) (x θMain : ∀ v, α v) :
+    tildeCutPosteriorDensity toyDigraphPanelB μ K toyDataNodes toyPartition toyOrdering
         toyDecisionSetPi1 tildePrior x θMain =
-      toyRedThetaPosterior K x (θMain toyTheta) *
-        toyBluePsiPosterior K x (θMain toyPsi) *
-        toyGreenPhiPosteriorPi1 K x (θMain toyTheta) (θMain toyPhi) := by
+      toyRedThetaPosterior μ K x (θMain toyTheta) *
+        toyBluePsiPosterior μ K x (θMain toyPsi) *
+        toyGreenPhiPosteriorPi1 μ K x (θMain toyTheta) (θMain toyPhi) := by
   classical
   have hsets := toyPi1_sets
   have hG := greenSets_toyPi1
@@ -650,11 +700,12 @@ theorem tildeCutPosteriorDensity_toyPi1_eq {α : Fin 7 → Type*} [∀ v, Fintyp
       p ∉ allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
         toyDecisionSetPi1 := by
     intro p hp; rw [allTildePairs_toyPi1] at hp; exact Finset.notMem_empty _ hp
+  have : IsEmpty ↑(allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+      toyDecisionSetPi1) := ⟨fun p ↦ False.elim (hnot p.1 p.2)⟩
   let t₀ : ∀ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-      toyDecisionSetPi1, α p.1.2 := fun p ↦ False.elim (hnot p.1 p.2)
-  have ht_uniq : ∀ t : ∀ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-      toyDecisionSetPi1, α p.1.2, t = t₀ := fun t ↦ funext fun p ↦ False.elim (hnot p.1 p.2)
-  rw [Fintype.sum_eq_single t₀ (fun t ht ↦ absurd (ht_uniq t) ht)]
+      toyDecisionSetPi1, α p.1.2 := isEmptyElim
+  rw [integral_pi_isEmpty (ι := allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+    toyDecisionSetPi1) (fun p ↦ μ p.1.2) _ t₀]
   have hprod_empty : (∏ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
       toyDecisionSetPi1, tildePrior p.1.2 (t₀ p)) = 1 :=
     Finset.prod_eq_one fun p _ ↦ False.elim (hnot p.1 p.2)
@@ -667,259 +718,239 @@ theorem tildeCutPosteriorDensity_toyPi1_eq {α : Fin 7 → Type*} [∀ v, Fintyp
   change ((Finset.univ : Finset toyPartition.parts).prod _) = _
   rw [hparts_univ, Finset.prod_insert (by simp [toyRedPart_ne_green, toyRedPart_ne_blue]),
     Finset.prod_pair toyBluePart_ne_green.symm,
-    toyPanelB_red_condDensity_eq K x θMain _ _ hsets.1 hsets.2.1 hsets.2.2.1,
-    toyPanelB_blue_condDensity_eq K x θMain _ _ hsets.2.2.2.1 hsets.2.2.2.2.1 hsets.2.2.2.2.2.1,
-    mul_comm _ (toyBluePsiPosterior K x (θMain toyPsi)), ← mul_assoc]
-  congr 1
-  rw [moduleCondDensity_def]
-  have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-      toyDecisionSetPi1 toyGreenPart).Nonempty := by
-    rw [hsets.2.2.2.2.2.2]; exact Finset.singleton_nonempty _
-  have hfree : moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-      toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering toyDecisionSetPi1 toyGreenPart = {toyPhi} := by
-    rw [hsets.2.2.2.2.2.2, hG.1, Finset.union_empty]
-  simp only [hne, ↓reduceIte]
-  let tilde₀ : ∀ (_ : toyPartition.parts) (v : Fin 7), α v := fun B v ↦
-    if h : (B, v) ∈ allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-      toyDecisionSetPi1 then t₀ ⟨(B, v), h⟩ else θMain v
+    toyPanelB_red_condDensity_eq μ K x θMain _ _ hsets.1 hsets.2.1 hsets.2.2.1,
+    toyPanelB_blue_condDensity_eq μ K x θMain _ _ hsets.2.2.2.1 hsets.2.2.2.2.1
+      hsets.2.2.2.2.2.1,
+    mul_comm _ (toyBluePsiPosterior μ K x (θMain toyPsi)), ← mul_assoc]
   let c₀ := K toyTheta (fun w ↦ Function.update x toyTheta (θMain toyTheta) w.1) (θMain toyTheta)
-  have hc₀_ne : c₀ ≠ 0 := by
-    dsimp only [c₀]
-    simpa [Function.update_self] using hKθ
-  have htheta_eq : ∀ ph : α toyPhi,
-      let cfg := Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph
-      K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) = c₀ := by
-    intro ph
-    dsimp only [c₀]
+  by_cases hc₀ : c₀ = 0
+  · have hred_zero : toyRedThetaPosterior μ K x (θMain toyTheta) = 0 := by
+      dsimp only [toyRedThetaPosterior]
+      have hc₀' : K toyTheta (fun w ↦ Function.update x toyTheta (θMain toyTheta) w.1)
+          (θMain toyTheta) = 0 := hc₀
+      simp [Function.update_self, hc₀']
+    simp [hred_zero]
+  · have hc₀_ne : c₀ ≠ 0 := hc₀
     congr 1
-    funext w
-    rcases w with ⟨w, hw⟩; rw [Digraph.mem_inNeighborSet_iff, toyDigraphPanelB_adj_iff] at hw
-    have hw1 : w = toyW := by fin_cases w <;> revert hw <;> decide
-    subst hw1
-    simp [Function.update_of_ne (by decide : toyW ≠ toyPhi)]
-  have hnum_eq :
-      moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering toyDecisionSetPi1
-          toyGreenPart x θMain tilde₀ =
-        c₀ *
-          (K toyPhi (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi
-            (θMain toyPhi)) w.1) (θMain toyPhi) *
-          K toyY (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi
-            (θMain toyPhi)) w.1) (x toyY) *
-          K toyZ (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi
-            (θMain toyPhi)) w.1) (x toyZ)) := by
-    rw [toyPanelB_green_weight_pi1_eq]
-    dsimp only
-    rw [htheta_eq (θMain toyPhi), Function.update_self,
+    rw [moduleCondDensity_def]
+    have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi1 toyGreenPart).Nonempty := by
+      rw [hsets.2.2.2.2.2.2]; exact Finset.singleton_nonempty _
+    have hfree : moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
+        toyOrdering toyDecisionSetPi1 toyGreenPart = {toyPhi} := by
+      rw [hsets.2.2.2.2.2.2, hG.1, Finset.union_empty]
+    simp only [hne, ↓reduceIte]
+    let tilde₀ : ∀ (_ : toyPartition.parts) (v : Fin 7), α v := fun B v ↦
+      if h : (B, v) ∈ allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi1 then t₀ ⟨(B, v), h⟩ else θMain v
+    have htheta_eq : ∀ ph : α toyPhi,
+        let cfg := Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph
+        K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) = c₀ := by
+      intro ph
+      dsimp only [c₀]
+      congr 1
+      funext w
+      rcases w with ⟨w, hw⟩; rw [Digraph.mem_inNeighborSet_iff, toyDigraphPanelB_adj_iff] at hw
+      have hw1 : w = toyW := by fin_cases w <;> revert hw <;> decide
+      subst hw1
+      simp [Function.update_of_ne (by decide : toyW ≠ toyPhi)]
+    have hnum_eq :
+        moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+            toyDecisionSetPi1 toyGreenPart x θMain tilde₀ =
+          c₀ *
+            (K toyPhi (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta))
+              toyPhi (θMain toyPhi)) w.1) (θMain toyPhi) *
+            K toyY (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi
+              (θMain toyPhi)) w.1) (x toyY) *
+            K toyZ (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi
+              (θMain toyPhi)) w.1) (x toyZ)) := by
+      rw [toyPanelB_green_weight_pi1_eq]
+      dsimp only
+      rw [htheta_eq (θMain toyPhi), Function.update_self,
+        Function.update_of_ne (by decide : toyY ≠ toyPhi),
+        Function.update_of_ne (by decide : toyY ≠ toyTheta),
+        Function.update_of_ne (by decide : toyZ ≠ toyPhi),
+        Function.update_of_ne (by decide : toyZ ≠ toyTheta)]
+      ring
+    have hden_eq :
+        (∫ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+            toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
+            toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart), α v.1),
+          moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+            toyDecisionSetPi1 toyGreenPart x
+            (fun v ↦ if h : v ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
+                toyOrdering toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
+                toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart then u ⟨v, h⟩
+                else θMain v)
+            (fun B₀ v ↦ if h : B₀ = toyGreenPart ∧ v ∈ moduleUpdateSet toyDigraphPanelB
+                toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart ∪
+                moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+                toyDecisionSetPi1 toyGreenPart then u ⟨v, h.2⟩
+                else tilde₀ B₀ v)
+          ∂(MeasureTheory.Measure.pi fun v ↦ μ v.1)) =
+        c₀ * ∫ ph : α toyPhi,
+          (let cfg := Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph
+           K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) * K toyY (fun w ↦ cfg w.1) (cfg toyY) *
+             K toyZ (fun w ↦ cfg w.1) (cfg toyZ))
+          ∂(μ toyPhi) := by
+      rw [← MeasureTheory.integral_const_mul c₀]
+      refine integral_pi_singleton μ hfree _ _ fun ph u hu ↦ ?_
+      rw [toyPanelB_green_weight_pi1_eq]
+      have hφmem : toyPhi ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+          toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
+          toyOrdering toyDecisionSetPi1 toyGreenPart := by
+        rw [hfree]; exact Finset.mem_singleton_self _
+      have hθnmem : toyTheta ∉ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
+          toyOrdering toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
+          toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart := by
+        rw [hfree]; decide
+      have hu' : u ⟨toyPhi, hφmem⟩ = ph := hu
+      simp only [hφmem, hθnmem, ↓reduceDIte, hu']
+      rw [htheta_eq ph]
+      ring
+    rw [hnum_eq, hden_eq]
+    dsimp only [toyGreenPhiPosteriorPi1]
+    simp only [Function.update_self,
       Function.update_of_ne (by decide : toyY ≠ toyPhi),
       Function.update_of_ne (by decide : toyY ≠ toyTheta),
       Function.update_of_ne (by decide : toyZ ≠ toyPhi),
       Function.update_of_ne (by decide : toyZ ≠ toyTheta)]
-    ring
-  have hden_eq :
-      (∑ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-          toyOrdering toyDecisionSetPi1 toyGreenPart), α v.1),
-        moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi1 toyGreenPart x
-          (fun v ↦ if h : v ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-              toyOrdering toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
-              toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart then u ⟨v, h⟩
-              else θMain v)
-          (fun B₀ v ↦ if h : B₀ = toyGreenPart ∧ v ∈ moduleUpdateSet toyDigraphPanelB
-              toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart ∪
-              moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-              toyDecisionSetPi1 toyGreenPart then u ⟨v, h.2⟩
-              else tilde₀ B₀ v)) =
-      c₀ * ∑ ph : α toyPhi,
-        let cfg := Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph
-        K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) * K toyY (fun w ↦ cfg w.1) (cfg toyY) *
-          K toyZ (fun w ↦ cfg w.1) (cfg toyZ) := by
-    let e := piSingletonEquiv (α := α) (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-      toyOrdering toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-      toyPartition toyOrdering toyDecisionSetPi1 toyGreenPart) toyPhi hfree
-    rw [(Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ph _ ↦ ?_
-    rw [toyPanelB_green_weight_pi1_eq]
-    have hφmem : toyPhi ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-        toyOrdering toyDecisionSetPi1 toyGreenPart := by
-      rw [hfree]; exact Finset.mem_singleton_self _
-    have hθnmem : toyTheta ∉ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi1 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition
-        toyOrdering toyDecisionSetPi1 toyGreenPart := by
-      rw [hfree]; decide
-    have hval : e ph ⟨toyPhi, hφmem⟩ = ph := piSingletonEquiv_apply hfree ph hφmem
-    simp only [hφmem, hθnmem, ↓reduceDIte, hval]
-    rw [htheta_eq ph]
-    ring
-  rw [hnum_eq, hden_eq]
-  dsimp only [toyGreenPhiPosteriorPi1]
-  simp only [Function.update_self,
-    Function.update_of_ne (by decide : toyY ≠ toyPhi),
-    Function.update_of_ne (by decide : toyY ≠ toyTheta),
-    Function.update_of_ne (by decide : toyZ ≠ toyPhi),
-    Function.update_of_ne (by decide : toyZ ≠ toyTheta)]
-  let S := ∑ ph : α toyPhi,
-    K toyPhi (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
-        w.1) ph *
-      K toyY (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
-        w.1) (x toyY) *
-      K toyZ (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
-        w.1) (x toyZ)
-  change (if c₀ * S = 0 then 0 else _) = (if S = 0 then 0 else _)
-  by_cases hs : S = 0
-  · simp [hs]
-  · have hmul : c₀ * S ≠ 0 := mul_ne_zero hc₀_ne hs
-    simp [hs, hmul, mul_div_mul_left _ _ hc₀_ne]
+    let S := ∫ ph : α toyPhi,
+      K toyPhi (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
+          w.1) ph *
+        K toyY (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
+          w.1) (x toyY) *
+        K toyZ (fun w ↦ (Function.update (Function.update x toyTheta (θMain toyTheta)) toyPhi ph)
+          w.1) (x toyZ)
+      ∂(μ toyPhi)
+    change (if c₀ * S = 0 then 0 else _) = (if S = 0 then 0 else _)
+    by_cases hs : S = 0
+    · simp [hs]
+    · have hmul : c₀ * S ≠ 0 := mul_ne_zero hc₀_ne hs
+      simp [hs, hmul, mul_div_mul_left _ _ hc₀_ne]
 
-/-- **Equation `(4)` (`\label{cut_pos_2}`, `main.tex:295`)**: for any finite-state CPT family `K`,
-evaluating `tildeCutPosteriorDensity` at `toyDecisionSetPi2` equals
-`p(θ | W, X) * p(ψ | W) * ∑ t, p(t, ϕ | W, Y, Z) * π(t)`. -/
-theorem tildeCutPosteriorDensity_toyPi2_eq {α : Fin 7 → Type*} [∀ v, Fintype (α v)]
+/-- **Equation `(7)` (`cut_pos_2`, `main.tex:295`)**: for any measurable state spaces `α v`
+and `σ`-finite reference measures `μ v`, evaluating `tildeCutPosteriorDensity` at
+`toyDecisionSetPi2` equals
+`p(θ | W, X) * p(ψ | W) * ∫ t, p(t, ϕ | W, Y, Z) * π(t) dμ(t)`. -/
+theorem tildeCutPosteriorDensity_toyPi2_eq {α : Fin 7 → Type*} [∀ v, MeasurableSpace (α v)]
+    (μ : ∀ v, MeasureTheory.Measure (α v)) [∀ v, MeasureTheory.SigmaFinite (μ v)]
     (K : ∀ v : Fin 7, (∀ w : toyDigraphPanelB.inNeighborSet v, α w.1) → α v → ℝ)
     (tildePrior : ∀ v : Fin 7, α v → ℝ) (x θMain : ∀ v, α v) :
-    tildeCutPosteriorDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+    tildeCutPosteriorDensity toyDigraphPanelB μ K toyDataNodes toyPartition toyOrdering
         toyDecisionSetPi2 tildePrior x θMain =
-      toyRedThetaPosterior K x (θMain toyTheta) *
-        toyBluePsiPosterior K x (θMain toyPsi) *
-        ∑ t : α toyTheta, toyGreenThetaPhiPosteriorPi2 K x t (θMain toyPhi) *
-          tildePrior toyTheta t := by
+      toyRedThetaPosterior μ K x (θMain toyTheta) *
+        toyBluePsiPosterior μ K x (θMain toyPsi) *
+        ∫ t : α toyTheta, toyGreenThetaPhiPosteriorPi2 μ K x t (θMain toyPhi) *
+          tildePrior toyTheta t ∂(μ toyTheta) := by
   classical
   have hsets := toyPi2_sets
   have hG := greenSets_toyPi2
   rw [tildeCutPosteriorDensity_def,
     isolatedParamDensity_eq_one_of_eq_empty _ _ _ _ _ _ isolatedParams_toyDigraphPanelB, one_mul]
-  let eAll := piSingletonEquiv (α := fun p : toyPartition.parts × Fin 7 ↦ α p.2)
-    (allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering toyDecisionSetPi2)
-    (toyGreenPart, toyTheta) allTildePairs_toyPi2
-  rw [(Fintype.sum_equiv eAll _ _ fun _ ↦ rfl).symm]
   let partsSet : Finset toyPartition.parts := {toyRedPart, toyGreenPart, toyBluePart}
   have hparts_univ : (Finset.univ : Finset toyPartition.parts) = partsSet := by
     ext B
     simp only [partsSet, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
     exact toyPart_cases B
-  have hterm : ∀ t : α toyTheta,
-      (∏ B : toyPartition.parts,
-        moduleCondDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering toyDecisionSetPi2
-          B x θMain (fun B v ↦ if h : (B, v) ∈ allTildePairs toyDigraphPanelB toyDataNodes
-            toyPartition toyOrdering toyDecisionSetPi2 then eAll t ⟨(B, v), h⟩ else θMain v)) *
-        (∏ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2, tildePrior p.1.2 (eAll t p)) =
-      (toyRedThetaPosterior K x (θMain toyTheta) * toyBluePsiPosterior K x (θMain toyPsi)) *
-        (toyGreenThetaPhiPosteriorPi2 K x t (θMain toyPhi) * tildePrior toyTheta t) := by
-    intro t
-    have hprod_t :
-        (∏ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2, tildePrior p.1.2 (eAll t p)) = tildePrior toyTheta t := by
-      have hp0 : (toyGreenPart, toyTheta) ∈ allTildePairs toyDigraphPanelB toyDataNodes toyPartition
-          toyOrdering toyDecisionSetPi2 := by
-        rw [allTildePairs_toyPi2]; exact Finset.mem_singleton_self _
-      let p₀ : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2 := ⟨(toyGreenPart, toyTheta), hp0⟩
-      have huniq : ∀ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2, p = p₀ := fun p ↦ Subtype.ext
-        (Finset.mem_singleton.mp ((Finset.ext_iff.mp allTildePairs_toyPi2 p.1).mp p.2))
-      rw [Fintype.prod_eq_single p₀ (fun p hp ↦ absurd (huniq p) hp)]
-      have heval : eAll t p₀ = t := by
-        dsimp only [eAll, p₀]
-        exact piSingletonEquiv_apply (α := fun p : toyPartition.parts × Fin 7 ↦ α p.2)
-          allTildePairs_toyPi2 t hp0
-      rw [heval]
-    rw [hprod_t]
-    change (Finset.univ : Finset toyPartition.parts).prod _ * tildePrior toyTheta t = _
-    rw [hparts_univ, Finset.prod_insert (by simp [toyRedPart_ne_green, toyRedPart_ne_blue]),
-      Finset.prod_pair toyBluePart_ne_green.symm]
-    rw [toyPanelB_red_condDensity_eq K x θMain _ _ hsets.1 hsets.2.1 hsets.2.2.1]
-    rw [toyPanelB_blue_condDensity_eq K x θMain _ _ hsets.2.2.2.1 hsets.2.2.2.2.1
-      hsets.2.2.2.2.2.1]
-    have hgreen_eq :
-        moduleCondDensity toyDigraphPanelB K toyDataNodes toyPartition toyOrdering toyDecisionSetPi2
-          toyGreenPart x θMain (fun B v ↦ if h : (B, v) ∈ allTildePairs toyDigraphPanelB
-            toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 then eAll t ⟨(B, v), h⟩
-            else θMain v) =
-          toyGreenThetaPhiPosteriorPi2 K x t (θMain toyPhi) := by
-      rw [moduleCondDensity_def]
-      have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2 toyGreenPart).Nonempty := by
-        rw [hsets.2.2.2.2.2.2]; exact Finset.singleton_nonempty _
-      have hfree : moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-          toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-          toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart = {toyPhi, toyTheta} := by
-        rw [hsets.2.2.2.2.2.2, hG.1]
-        ext v; simp [Finset.mem_insert, Finset.mem_singleton]
-      simp only [hne, ↓reduceIte]
-      have hp0 : (toyGreenPart, toyTheta) ∈ allTildePairs toyDigraphPanelB toyDataNodes toyPartition
-          toyOrdering toyDecisionSetPi2 := by
-        rw [allTildePairs_toyPi2]; exact Finset.mem_singleton_self _
-      have hval_t : (if h : (toyGreenPart, toyTheta) ∈ allTildePairs toyDigraphPanelB toyDataNodes
-          toyPartition toyOrdering toyDecisionSetPi2 then eAll t ⟨(toyGreenPart, toyTheta), h⟩
-          else θMain toyTheta) = t := by
-        rw [dite_eq_left hp0]
-        dsimp only [eAll]
-        exact piSingletonEquiv_apply (α := fun p : toyPartition.parts × Fin 7 ↦ α p.2)
-          allTildePairs_toyPi2 t hp0
-      have hnum_eq :
-          moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
-              toyDecisionSetPi2 toyGreenPart x θMain (fun B v ↦ if h : (B, v) ∈ allTildePairs
-                toyDigraphPanelB toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 then
-                eAll t ⟨(B, v), h⟩ else θMain v) =
-            let cfg := Function.update (Function.update x toyTheta t) toyPhi (θMain toyPhi)
-            K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) *
-              K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
-              K toyY (fun w ↦ cfg w.1) (cfg toyY) *
-              K toyZ (fun w ↦ cfg w.1) (cfg toyZ) := by
-        rw [toyPanelB_green_weight_pi2_eq, hval_t]
-      have hden_eq :
-          (∑ u : (∀ v : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-              toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-              toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart), α v.1),
-            moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
-              toyDecisionSetPi2 toyGreenPart x
-              (fun v ↦ if h : v ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-                  toyOrdering toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
-                  toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart then u ⟨v, h⟩
-                  else θMain v)
-              (fun B₀ v ↦ if h : B₀ = toyGreenPart ∧ v ∈ moduleUpdateSet toyDigraphPanelB
-                  toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart ∪
-                  moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-                  toyDecisionSetPi2 toyGreenPart then u ⟨v, h.2⟩
-                  else if h2 : (B₀, v) ∈ allTildePairs toyDigraphPanelB toyDataNodes
-                    toyPartition toyOrdering toyDecisionSetPi2 then eAll t ⟨(B₀, v), h2⟩
-                    else θMain v)) =
-          ∑ p : α toyTheta × α toyPhi,
-            let cfg := Function.update (Function.update x toyTheta p.1) toyPhi p.2
-            K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) *
-              K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
-              K toyY (fun w ↦ cfg w.1) (cfg toyY) *
-              K toyZ (fun w ↦ cfg w.1) (cfg toyZ) := by
-        let ePair := piPairEquiv (α := α) (by decide : toyPhi ≠ toyTheta)
-          (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering toyDecisionSetPi2
-            toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
-            toyDecisionSetPi2 toyGreenPart) hfree
-        let eSwap : α toyTheta × α toyPhi ≃ α toyPhi × α toyTheta := Equiv.prodComm _ _
-        rw [(Fintype.sum_equiv (eSwap.trans ePair) _ _ fun _ ↦ rfl).symm]
-        refine Finset.sum_congr rfl fun p _ ↦ ?_
-        rw [toyPanelB_green_weight_pi2_eq]
-        have hφmem : toyPhi ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+  have hp0 : (toyGreenPart, toyTheta) ∈ allTildePairs toyDigraphPanelB toyDataNodes toyPartition
+      toyOrdering toyDecisionSetPi2 := by
+    rw [allTildePairs_toyPi2]; exact Finset.mem_singleton_self _
+  rw [← MeasureTheory.integral_const_mul]
+  refine integral_pi_singleton (V := toyPartition.parts × Fin 7) (α := fun p ↦ α p.2)
+    (fun p ↦ μ p.2) allTildePairs_toyPi2 _ _ fun t u hu ↦ ?_
+  have hprod_t :
+      (∏ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi2, tildePrior p.1.2 (u p)) = tildePrior toyTheta t := by
+    let p₀ : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi2 := ⟨(toyGreenPart, toyTheta), hp0⟩
+    have huniq : ∀ p : allTildePairs toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi2, p = p₀ := fun p ↦ Subtype.ext
+      (Finset.mem_singleton.mp ((Finset.ext_iff.mp allTildePairs_toyPi2 p.1).mp p.2))
+    rw [Fintype.prod_eq_single p₀ (fun p hp ↦ absurd (huniq p) hp)]
+    have hu' : u p₀ = t := hu
+    rw [hu']
+  rw [hprod_t]
+  change (Finset.univ : Finset toyPartition.parts).prod _ * tildePrior toyTheta t = _
+  rw [hparts_univ, Finset.prod_insert (by simp [toyRedPart_ne_green, toyRedPart_ne_blue]),
+    Finset.prod_pair toyBluePart_ne_green.symm]
+  rw [toyPanelB_red_condDensity_eq μ K x θMain _ _ hsets.1 hsets.2.1 hsets.2.2.1]
+  rw [toyPanelB_blue_condDensity_eq μ K x θMain _ _ hsets.2.2.2.1 hsets.2.2.2.2.1
+    hsets.2.2.2.2.2.1]
+  have hgreen_eq :
+      moduleCondDensity toyDigraphPanelB μ K toyDataNodes toyPartition toyOrdering toyDecisionSetPi2
+        toyGreenPart x θMain (fun B v ↦ if h : (B, v) ∈ allTildePairs toyDigraphPanelB
+          toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 then u ⟨(B, v), h⟩
+          else θMain v) =
+        toyGreenThetaPhiPosteriorPi2 μ K x t (θMain toyPhi) := by
+    rw [moduleCondDensity_def]
+    have hne : (moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi2 toyGreenPart).Nonempty := by
+      rw [hsets.2.2.2.2.2.2]; exact Finset.singleton_nonempty _
+    have hfree : moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+        toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
+        toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart = {toyPhi} ∪ {toyTheta} := by
+      rw [hsets.2.2.2.2.2.2, hG.1]
+    simp only [hne, ↓reduceIte]
+    have hval_t : (if h : (toyGreenPart, toyTheta) ∈ allTildePairs toyDigraphPanelB toyDataNodes
+        toyPartition toyOrdering toyDecisionSetPi2 then u ⟨(toyGreenPart, toyTheta), h⟩
+        else θMain toyTheta) = t := by
+      rw [dite_eq_left hp0]; exact hu
+    have hnum_eq :
+        moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+            toyDecisionSetPi2 toyGreenPart x θMain (fun B v ↦ if h : (B, v) ∈ allTildePairs
+              toyDigraphPanelB toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 then
+              u ⟨(B, v), h⟩ else θMain v) =
+          let cfg := Function.update (Function.update x toyTheta t) toyPhi (θMain toyPhi)
+          K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) *
+            K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
+            K toyY (fun w ↦ cfg w.1) (cfg toyY) *
+            K toyZ (fun w ↦ cfg w.1) (cfg toyZ) := by
+      rw [toyPanelB_green_weight_pi2_eq, hval_t]
+    have hden_eq :
+        (∫ v : (∀ w : ↥(moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
             toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
-            toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart := by
-          rw [hfree]; exact Finset.mem_insert_self _ _
-        have hθmem : toyTheta ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
-            toyOrdering toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
-            toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart := by
-          rw [hfree]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-        have hval1 : (eSwap.trans ePair) p ⟨toyTheta, hθmem⟩ = p.1 :=
-          piPairEquiv_apply_right (by decide : toyPhi ≠ toyTheta) hfree (eSwap p) hθmem
-        have hval2 : (eSwap.trans ePair) p ⟨toyPhi, hφmem⟩ = p.2 :=
-          piPairEquiv_apply_left (by decide : toyPhi ≠ toyTheta) hfree (eSwap p) hφmem
-        simp only [true_and, hθmem, hφmem, ↓reduceDIte, hval1, hval2]
-      rw [hnum_eq, hden_eq]
-      rfl
-    rw [hgreen_eq]
-    ring
-  simp_rw [hterm]
-  rw [← Finset.mul_sum]
+            toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart), α w.1),
+          moduleJointWeight toyDigraphPanelB K toyDataNodes toyPartition toyOrdering
+            toyDecisionSetPi2 toyGreenPart x
+            (fun z ↦ if h : z ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
+                toyOrdering toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
+                toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart then v ⟨z, h⟩
+                else θMain z)
+            (fun B₀ z ↦ if h : B₀ = toyGreenPart ∧ z ∈ moduleUpdateSet toyDigraphPanelB
+                toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart ∪
+                moduleTildeSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+                toyDecisionSetPi2 toyGreenPart then v ⟨z, h.2⟩
+                else if h2 : (B₀, z) ∈ allTildePairs toyDigraphPanelB toyDataNodes
+                  toyPartition toyOrdering toyDecisionSetPi2 then u ⟨(B₀, z), h2⟩
+                  else θMain z)
+          ∂(MeasureTheory.Measure.pi fun w ↦ μ w.1)) =
+        ∫ p : α toyTheta × α toyPhi,
+          (let cfg := Function.update (Function.update x toyTheta p.1) toyPhi p.2
+           K toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) *
+             K toyPhi (fun w ↦ cfg w.1) (cfg toyPhi) *
+             K toyY (fun w ↦ cfg w.1) (cfg toyY) *
+             K toyZ (fun w ↦ cfg w.1) (cfg toyZ))
+          ∂((μ toyTheta).prod (μ toyPhi)) := by
+      refine integral_pi_pair μ (by decide : toyPhi ≠ toyTheta) hfree _ _
+        fun p v hvθ hvφ ↦ ?_
+      rw [toyPanelB_green_weight_pi2_eq]
+      have hφmem : toyPhi ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition toyOrdering
+          toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB toyDataNodes
+          toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart :=
+        hfree ▸ Finset.mem_union_left _ (Finset.mem_singleton_self _)
+      have hθmem : toyTheta ∈ moduleUpdateSet toyDigraphPanelB toyDataNodes toyPartition
+          toyOrdering toyDecisionSetPi2 toyGreenPart ∪ moduleTildeSet toyDigraphPanelB
+          toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyGreenPart :=
+        hfree ▸ Finset.mem_union_right _ (Finset.mem_singleton_self _)
+      have hvθ' : v ⟨toyTheta, hθmem⟩ = p.1 := hvθ
+      have hvφ' : v ⟨toyPhi, hφmem⟩ = p.2 := hvφ
+      simp only [true_and, hθmem, hφmem, ↓reduceDIte, hvθ', hvφ']
+    rw [hnum_eq, hden_eq]
+    rfl
+  rw [hgreen_eq]
+  ring
 
 end EquationsCutPos1AndCutPos2
 
@@ -966,13 +997,14 @@ theorem isCondProbTableFamily_toyBoolCPT :
         · simp only [hp]; norm_num
       · simp only [toyBoolCPT, h3, h4, ↓reduceDIte]; norm_num
 
-/-- Uniform Boolean prior `π(θ̃) = 1/2` used to evaluate equation `(4)` on `toyBoolCPT`. -/
+/-- Uniform Boolean prior `π(θ̃) = 1/2` used to evaluate Equation `(7)` on `toyBoolCPT`. -/
 noncomputable def toyUniformPrior (_ : Fin 7) (_ : Bool) : ℝ := 1 / 2
 
 private lemma toyBool_red_eq :
-    toyRedThetaPosterior toyBoolCPT (fun _ ↦ true) true = 4 / 5 := by
+    toyRedThetaPosterior (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT (fun _ ↦ true) true =
+      4 / 5 := by
   dsimp only [toyRedThetaPosterior]
-  rw [Fintype.sum_bool]
+  rw [MeasureTheory.integral_count, Fintype.sum_bool]
   simp only [Function.update_self, Function.update_of_ne (by decide : toyX ≠ toyTheta),
     toyBoolCPT, ↓reduceDIte, show (toyX : Fin 7) ≠ toyPhi by decide,
     show (toyTheta : Fin 7) ≠ toyPhi by decide, show (toyTheta : Fin 7) ≠ toyX by decide,
@@ -980,18 +1012,20 @@ private lemma toyBool_red_eq :
   norm_num
 
 private lemma toyBool_blue_eq :
-    toyBluePsiPosterior toyBoolCPT (fun _ ↦ true) true = 1 / 2 := by
+    toyBluePsiPosterior (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT (fun _ ↦ true) true =
+      1 / 2 := by
   dsimp only [toyBluePsiPosterior]
-  rw [Fintype.sum_bool]
+  rw [MeasureTheory.integral_count, Fintype.sum_bool]
   simp only [toyBoolCPT, show (toyPsi : Fin 7) ≠ toyPhi by decide,
     show (toyPsi : Fin 7) ≠ toyX by decide, show (toyW : Fin 7) ≠ toyPhi by decide,
     show (toyW : Fin 7) ≠ toyX by decide, ↓reduceDIte]
   norm_num
 
 private lemma toyBool_green_pi1_eq :
-    toyGreenPhiPosteriorPi1 toyBoolCPT (fun _ ↦ true) true true = 3 / 4 := by
+    toyGreenPhiPosteriorPi1 (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT (fun _ ↦ true)
+        true true = 3 / 4 := by
   dsimp only [toyGreenPhiPosteriorPi1]
-  rw [Fintype.sum_bool]
+  rw [MeasureTheory.integral_count, Fintype.sum_bool]
   simp only [Function.update_self,
     Function.update_of_ne (by decide : toyTheta ≠ toyPhi),
     toyBoolCPT, ↓reduceDIte, show (toyY : Fin 7) ≠ toyPhi by decide,
@@ -1000,10 +1034,12 @@ private lemma toyBool_green_pi1_eq :
   norm_num
 
 private lemma toyBool_green_pi2_sum_eq :
-    (∑ t : Bool, toyGreenThetaPhiPosteriorPi2 toyBoolCPT (fun _ ↦ true) t true *
-      toyUniformPrior toyTheta t) = 1 / 4 := by
+    (∫ t : Bool, toyGreenThetaPhiPosteriorPi2 (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT
+        (fun _ ↦ true) t true * toyUniformPrior toyTheta t ∂MeasureTheory.Measure.count) =
+      1 / 4 := by
+  rw [MeasureTheory.integral_count]
   dsimp only [toyGreenThetaPhiPosteriorPi2, toyUniformPrior]
-  rw [Fintype.sum_prod_type]
+  rw [integral_prod_count, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, Function.update_self,
     Function.update_of_ne (by decide : toyTheta ≠ toyPhi),
     toyBoolCPT, ↓reduceDIte, show (toyTheta : Fin 7) ≠ toyPhi by decide,
@@ -1015,27 +1051,27 @@ private lemma toyBool_green_pi2_sum_eq :
 /-- **Strict separation of `π₁` and `π₂`** (`main.tex:294-295`): on `toyBoolCPT` at all-`true`
 data/parameters, `π₁` evaluates to `3/10` while `π₂` evaluates to `1/10`. -/
 theorem tildeCutPosteriorDensity_toyPi1_ne_toyPi2 :
-    tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi1 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) = 3 / 10 ∧
-      tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi2 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) = 1 / 10 ∧
-      tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi1 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) ≠
-      tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition toyOrdering
-        toyDecisionSetPi2 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) := by
-  have hKθ : let cfg := Function.update (fun _ : Fin 7 ↦ true) toyTheta true
-      toyBoolCPT toyTheta (fun w ↦ cfg w.1) (cfg toyTheta) ≠ 0 := by
-    dsimp only [toyBoolCPT]
-    simp only [show (toyTheta : Fin 7) ≠ toyPhi by decide,
-      show (toyTheta : Fin 7) ≠ toyX by decide, ↓reduceDIte]
-    norm_num
-  have h1 : tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition
-      toyOrdering toyDecisionSetPi1 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) = 3 / 10 := by
-    rw [tildeCutPosteriorDensity_toyPi1_eq toyBoolCPT toyUniformPrior _ _ hKθ,
+    tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT
+        toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyUniformPrior (fun _ ↦ true)
+        (fun _ ↦ true) = 3 / 10 ∧
+      tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT
+        toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyUniformPrior (fun _ ↦ true)
+        (fun _ ↦ true) = 1 / 10 ∧
+      tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT
+        toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyUniformPrior (fun _ ↦ true)
+        (fun _ ↦ true) ≠
+      tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count) toyBoolCPT
+        toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyUniformPrior (fun _ ↦ true)
+        (fun _ ↦ true) := by
+  have h1 : tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count)
+      toyBoolCPT toyDataNodes toyPartition toyOrdering toyDecisionSetPi1 toyUniformPrior
+      (fun _ ↦ true) (fun _ ↦ true) = 3 / 10 := by
+    rw [tildeCutPosteriorDensity_toyPi1_eq,
       toyBool_red_eq, toyBool_blue_eq, toyBool_green_pi1_eq]
     norm_num
-  have h2 : tildeCutPosteriorDensity toyDigraphPanelB toyBoolCPT toyDataNodes toyPartition
-      toyOrdering toyDecisionSetPi2 toyUniformPrior (fun _ ↦ true) (fun _ ↦ true) = 1 / 10 := by
+  have h2 : tildeCutPosteriorDensity toyDigraphPanelB (fun _ ↦ MeasureTheory.Measure.count)
+      toyBoolCPT toyDataNodes toyPartition toyOrdering toyDecisionSetPi2 toyUniformPrior
+      (fun _ ↦ true) (fun _ ↦ true) = 1 / 10 := by
     rw [tildeCutPosteriorDensity_toyPi2_eq, toyBool_red_eq, toyBool_blue_eq,
       toyBool_green_pi2_sum_eq]
     norm_num

@@ -15,8 +15,7 @@ public import Papers.arxiv_2312_03426.ModalS5LabeledHyper
 /-!
 # Modal Logic S5: Cut-Free Hypersequents to Sequents with Analytic Cuts
 
-This module formalizes Sections 2.2 and 3.2 of
-Lyon et al. (`arXiv:2312.03426`):
+This module formalizes Sections 2.2 and 3.2 of Lyon et al. (`arXiv:2312.03426v2`):
 
 - Boxed multisets (`boxMultiset`), sequent and hypersequent subformula closures
   (`subformulasOfSeq`, `subformulasOfHyper`).
@@ -45,15 +44,19 @@ Lyon et al. (`arXiv:2312.03426`):
 
 ## Source correspondence
 
-- `main.tex`: `SS5Deriv`, `SS5AnalyticDeriv`,
-  `HS5Deriv`, `HS5Deriv.s5'Multiset`, `HS5Deriv.toSS5AnalyticDeriv`.
+- `main_BSL.tex` (§2.2, lines 680–845; commented-out §3.2, lines 2274–2361): `SS5Deriv`,
+  `SS5AnalyticDeriv`, `HS5Deriv`, `HS5Deriv.s5'Multiset`, `HS5Deriv.toSS5AnalyticDeriv`.
 
 ## Formalization Notes
 
-None.
+- Section 3.2 (`main_BSL.tex:2274-2361`, hypersequent-to-sequent translation with analytic cuts)
+  is enclosed in a `\begin{comment}...\end{comment}` block in the compiled `arXiv:2312.03426v2`
+  TeX source and is formalized here in full. Both `SS5Deriv` and `HS5Deriv` use the primitive
+  propositional connectives `{bot, or, and, imp}` and rules `{id, botL, orL, orR, andL, andR, impL,
+  impR}` from `S(CL)` (`main_BSL.tex:680-755`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -65,11 +68,11 @@ def boxMultiset {P : Type u} (Γ : Multiset (S5Formula P)) : Multiset (S5Formula
 
 /-- Definitional expansion of `boxMultiset`. -/
 lemma boxMultiset_def {P : Type u} (Γ : Multiset (S5Formula P)) :
-    boxMultiset Γ = Γ.map S5Formula.box := rfl
+    boxMultiset Γ = Γ.map S5Formula.box := by rfl
 
 /-- Boxing the empty multiset yields the empty multiset. -/
 @[simp, grind =]
-theorem boxMultiset_zero {P : Type u} : boxMultiset (0 : Multiset (S5Formula P)) = 0 := rfl
+theorem boxMultiset_zero {P : Type u} : boxMultiset (0 : Multiset (S5Formula P)) = 0 := by rfl
 
 /-- Boxing a cons multiset prepends $\Box A$. -/
 @[simp, grind =]
@@ -93,7 +96,7 @@ def subformulasOfSeq {P : Type u} (s : S5Seq P) : Set (S5Formula P) :=
 /-- Definitional expansion of `subformulasOfSeq`. -/
 lemma subformulasOfSeq_def {P : Type u} (s : S5Seq P) :
     subformulasOfSeq s =
-      {B | (∃ A ∈ s.1, B ∈ A.subformulas) ∨ (∃ A ∈ s.2, B ∈ A.subformulas)} := rfl
+      {B | (∃ A ∈ s.1, B ∈ A.subformulas) ∨ (∃ A ∈ s.2, B ∈ A.subformulas)} := by rfl
 
 /-- Membership characterization for `subformulasOfSeq`. -/
 @[simp, grind =]
@@ -107,7 +110,7 @@ def subformulasOfHyper {P : Type u} (H : S5HyperSeq P) : Set (S5Formula P) :=
 
 /-- Definitional expansion of `subformulasOfHyper`. -/
 lemma subformulasOfHyper_def {P : Type u} (H : S5HyperSeq P) :
-    subformulasOfHyper H = {B | ∃ s ∈ H, B ∈ subformulasOfSeq s} := rfl
+    subformulasOfHyper H = {B | ∃ s ∈ H, B ∈ subformulasOfSeq s} := by rfl
 
 /-- Membership characterization for `subformulasOfHyper`. -/
 @[simp, grind =]
@@ -118,10 +121,18 @@ theorem mem_subformulasOfHyper_iff {P : Type u} {H : S5HyperSeq P} {B : S5Formul
 inductive SS5Deriv {P : Type u} (Φ : Set (S5Formula P)) : S5Seq P → Type u where
   /-- Identity leaf `(id)` on atom `p`. -/
   | id (p : P) (Γ Δ : Multiset (S5Formula P)) : SS5Deriv Φ (.atom p ::ₘ Γ, .atom p ::ₘ Δ)
-  /-- Left negation rule `(¬L)`. -/
-  | negL (A) (Γ Δ) : SS5Deriv Φ (Γ, A ::ₘ Δ) → SS5Deriv Φ (A.neg ::ₘ Γ, Δ)
-  /-- Right negation rule `(¬R)`. -/
-  | negR (A) (Γ Δ) : SS5Deriv Φ (A ::ₘ Γ, Δ) → SS5Deriv Φ (Γ, A.neg ::ₘ Δ)
+  /-- Falsum left leaf `(\bot_l)`. -/
+  | botL (Γ Δ : Multiset (S5Formula P)) : SS5Deriv Φ (.bot ::ₘ Γ, Δ)
+  /-- Left disjunction rule `(\lor_l)`. -/
+  | orL (A B) (Γ Δ) : SS5Deriv Φ (A ::ₘ Γ, Δ) → SS5Deriv Φ (B ::ₘ Γ, Δ) →
+      SS5Deriv Φ (A.or B ::ₘ Γ, Δ)
+  /-- Right disjunction rule `(\lor_r)`. -/
+  | orR (A B) (Γ Δ) : SS5Deriv Φ (Γ, A ::ₘ B ::ₘ Δ) → SS5Deriv Φ (Γ, A.or B ::ₘ Δ)
+  /-- Left conjunction rule `(\land_l)`. -/
+  | andL (A B) (Γ Δ) : SS5Deriv Φ (A ::ₘ B ::ₘ Γ, Δ) → SS5Deriv Φ (A.and B ::ₘ Γ, Δ)
+  /-- Right conjunction rule `(\land_r)`. -/
+  | andR (A B) (Γ Δ) : SS5Deriv Φ (Γ, A ::ₘ Δ) → SS5Deriv Φ (Γ, B ::ₘ Δ) →
+      SS5Deriv Φ (Γ, A.and B ::ₘ Δ)
   /-- Left implication rule `(→L)`. -/
   | impL (A B) (Γ Δ) : SS5Deriv Φ (Γ, A ::ₘ Δ) → SS5Deriv Φ (B ::ₘ Γ, Δ) →
       SS5Deriv Φ (A.imp B ::ₘ Γ, Δ)
@@ -155,8 +166,11 @@ variable {P : Type u}
 
 /-- Monotonicity of cut-formula bounds in `SS5Deriv`. -/
 def mono {Φ Ψ : Set (S5Formula P)} (h : Φ ⊆ Ψ) : ∀ {s : S5Seq P}, SS5Deriv Φ s → SS5Deriv Ψ s
-  | _, .id p Γ Δ => .id p Γ Δ | _, .negL A Γ Δ d => .negL A Γ Δ (d.mono h)
-  | _, .negR A Γ Δ d => .negR A Γ Δ (d.mono h)
+  | _, .id p Γ Δ => .id p Γ Δ | _, .botL Γ Δ => .botL Γ Δ
+  | _, .orL A B Γ Δ d₁ d₂ => .orL A B Γ Δ (d₁.mono h) (d₂.mono h)
+  | _, .orR A B Γ Δ d => .orR A B Γ Δ (d.mono h)
+  | _, .andL A B Γ Δ d => .andL A B Γ Δ (d.mono h)
+  | _, .andR A B Γ Δ d₁ d₂ => .andR A B Γ Δ (d₁.mono h) (d₂.mono h)
   | _, .impL A B Γ Δ d₁ d₂ => .impL A B Γ Δ (d₁.mono h) (d₂.mono h)
   | _, .impR A B Γ Δ d => .impR A B Γ Δ (d.mono h) | _, .wkL A Γ Δ d => .wkL A Γ Δ (d.mono h)
   | _, .wkR A Γ Δ d => .wkR A Γ Δ (d.mono h) | _, .ctrL A Γ Δ d => .ctrL A Γ Δ (d.mono h)
@@ -174,8 +188,14 @@ theorem sound {Φ : Set (S5Formula P)} {s : S5Seq P} (d : SS5Deriv Φ s) :
     intro _
     rw [H5Deriv.seqHoldsAt_iff]
     exact fun hΓ ↦ ⟨.atom p, Multiset.mem_cons_self _ _, hΓ _ (Multiset.mem_cons_self _ _)⟩
-  | negL _ _ _ _ ih => exact fun w ↦ H5Deriv.seqHoldsAt_negL (ih w)
-  | negR _ _ _ _ ih => exact fun w ↦ H5Deriv.seqHoldsAt_negR (ih w)
+  | botL _ _ =>
+    intro _
+    rw [H5Deriv.seqHoldsAt_iff]
+    exact fun hΓ ↦ False.elim (hΓ _ (Multiset.mem_cons_self _ _))
+  | orL _ _ _ _ _ _ ih₁ ih₂ => exact fun w ↦ H5Deriv.seqHoldsAt_orL (ih₁ w) (ih₂ w)
+  | orR _ _ _ _ _ ih => exact fun w ↦ H5Deriv.seqHoldsAt_orR (ih w)
+  | andL _ _ _ _ _ ih => exact fun w ↦ H5Deriv.seqHoldsAt_andL (ih w)
+  | andR _ _ _ _ _ _ ih₁ ih₂ => exact fun w ↦ H5Deriv.seqHoldsAt_andR (ih₁ w) (ih₂ w)
   | impL _ _ _ _ _ _ ih₁ ih₂ => exact fun w ↦ H5Deriv.seqHoldsAt_impL (ih₁ w) (ih₂ w)
   | impR _ _ _ _ _ ih => exact fun w ↦ H5Deriv.seqHoldsAt_impR (ih w)
   | wkL _ _ _ _ ih =>
@@ -252,17 +272,29 @@ theorem sound {Φ : Set (S5Formula P)} {s : S5Seq P} (d : SS5Deriv Φ s) :
 
 end SS5Deriv
 
-/-- Cut-free hypersequent calculus $\mathsf{H(S5')}$ from Sections 2.2 and 3.2. -/
+/-- Cut-free hypersequent calculus $\mathsf{H(S5')}$ from commented-out Section 3.2
+(`main_BSL.tex:2274-2361`). -/
 inductive HS5Deriv {P : Type u} : S5HyperSeq P → Type u where
   /-- Identity leaf `(id)` on atom `p`. -/
   | id (p : P) (Γ Δ : Multiset (S5Formula P)) (G : S5HyperSeq P) :
       HS5Deriv ((.atom p ::ₘ Γ, .atom p ::ₘ Δ) ::ₘ G)
-  /-- Left negation rule `(¬L)`. -/
-  | negL (A : S5Formula P) (Γ Δ) (G) :
-      HS5Deriv ((Γ, A ::ₘ Δ) ::ₘ G) → HS5Deriv ((A.neg ::ₘ Γ, Δ) ::ₘ G)
-  /-- Right negation rule `(¬R)`. -/
-  | negR (A : S5Formula P) (Γ Δ) (G) :
-      HS5Deriv ((A ::ₘ Γ, Δ) ::ₘ G) → HS5Deriv ((Γ, A.neg ::ₘ Δ) ::ₘ G)
+  /-- Falsum left leaf `(\bot_l)`. -/
+  | botL (Γ Δ : Multiset (S5Formula P)) (G : S5HyperSeq P) :
+      HS5Deriv ((.bot ::ₘ Γ, Δ) ::ₘ G)
+  /-- Left disjunction rule `(\lor_l)`. -/
+  | orL (A B : S5Formula P) (Γ Δ) (G) :
+      HS5Deriv ((A ::ₘ Γ, Δ) ::ₘ G) → HS5Deriv ((B ::ₘ Γ, Δ) ::ₘ G) →
+        HS5Deriv ((A.or B ::ₘ Γ, Δ) ::ₘ G)
+  /-- Right disjunction rule `(\lor_r)`. -/
+  | orR (A B : S5Formula P) (Γ Δ) (G) :
+      HS5Deriv ((Γ, A ::ₘ B ::ₘ Δ) ::ₘ G) → HS5Deriv ((Γ, A.or B ::ₘ Δ) ::ₘ G)
+  /-- Left conjunction rule `(\land_l)`. -/
+  | andL (A B : S5Formula P) (Γ Δ) (G) :
+      HS5Deriv ((A ::ₘ B ::ₘ Γ, Δ) ::ₘ G) → HS5Deriv ((A.and B ::ₘ Γ, Δ) ::ₘ G)
+  /-- Right conjunction rule `(\land_r)`. -/
+  | andR (A B : S5Formula P) (Γ Δ) (G) :
+      HS5Deriv ((Γ, A ::ₘ Δ) ::ₘ G) → HS5Deriv ((Γ, B ::ₘ Δ) ::ₘ G) →
+        HS5Deriv ((Γ, A.and B ::ₘ Δ) ::ₘ G)
   /-- Left implication rule `(→L)`. -/
   | impL (A B : S5Formula P) (Γ Δ) (G) :
       HS5Deriv ((Γ, A ::ₘ Δ) ::ₘ G) → HS5Deriv ((B ::ₘ Γ, Δ) ::ₘ G) →
@@ -301,7 +333,7 @@ def cast {H₁ H₂ : S5HyperSeq P} (h : H₁ = H₂) (d : HS5Deriv H₁) : HS5D
 
 /-- Transport along `rfl` is the identity. -/
 @[simp]
-theorem cast_rfl {H : S5HyperSeq P} (d : HS5Deriv H) : d.cast rfl = d := rfl
+theorem cast_rfl {H : S5HyperSeq P} (d : HS5Deriv H) : d.cast rfl = d := by rfl
 
 /-- Consecutive transports compose along equality transitivity. -/
 @[simp]
@@ -326,9 +358,13 @@ def wkRList : ∀ (L : List (S5Formula P)) (Γ₀ Δ₀ : Multiset (S5Formula P)
 noncomputable def idFormula : ∀ (A : S5Formula P) (Γ Δ : Multiset (S5Formula P))
     (G : S5HyperSeq P), HS5Deriv ((A ::ₘ Γ, A ::ₘ Δ) ::ₘ G)
   | .atom p, Γ, Δ, G => .id p Γ Δ G
-  | .neg A, Γ, Δ, G => .negL A Γ (A.neg ::ₘ Δ) G <|
-      (HS5Deriv.negR A Γ (A ::ₘ Δ) G (idFormula A Γ Δ G)).cast
-        (by rw [Multiset.cons_swap A.neg A Δ])
+  | .bot, Γ, Δ, G => .botL Γ (.bot ::ₘ Δ) G
+  | .or A B, Γ, Δ, G => .orR A B (A.or B ::ₘ Γ) Δ G <|
+      .orL A B Γ (A ::ₘ B ::ₘ Δ) G (idFormula A Γ (B ::ₘ Δ) G)
+        ((idFormula B Γ (A ::ₘ Δ) G).cast (by rw [Multiset.cons_swap A B Δ]))
+  | .and A B, Γ, Δ, G => .andL A B Γ (A.and B ::ₘ Δ) G <|
+      .andR A B (A ::ₘ B ::ₘ Γ) Δ G (idFormula A (B ::ₘ Γ) Δ G)
+        ((idFormula B (A ::ₘ Γ) Δ G).cast (by rw [Multiset.cons_swap A B Γ]))
   | .imp A B, Γ, Δ, G => .impR A B (A.imp B ::ₘ Γ) Δ G <|
       (HS5Deriv.impL A B (A ::ₘ Γ) (B ::ₘ Δ) G (idFormula A Γ (B ::ₘ Δ) G)
         (idFormula B (A ::ₘ Γ) Δ G)).cast (by rw [Multiset.cons_swap (A.imp B) A Γ])
@@ -363,7 +399,7 @@ noncomputable def s5'List :
       (d7.cast (by rw [Multiset.coe_toList, add_comm, Multiset.singleton_add]))).cast
       (by simp only [M]; rw [← Multiset.cons_coe, boxMultiset_cons])
 
-/-- Derivation of the multiset $(s5')$ rule from Figure `h-rules`. -/
+/-- Derivation of the multiset $(s5')$ rule (`main_BSL.tex:2329-2333`). -/
 noncomputable def s5'Multiset (Γ Γ' Δ : Multiset (S5Formula P)) (G : S5HyperSeq P)
     (d : HS5Deriv ((boxMultiset Γ + Γ', Δ) ::ₘ G)) :
     HS5Deriv ((boxMultiset Γ, 0) ::ₘ (Γ', Δ) ::ₘ G) :=
@@ -372,13 +408,15 @@ noncomputable def s5'Multiset (Γ Γ' Δ : Multiset (S5Formula P)) (G : S5HyperS
 /-- Derivation of axiom $5$ ($\Rightarrow \neg\Box A \to \Box\neg\Box A$) in $\mathsf{H(S5')}$. -/
 noncomputable def axiomFive (A : S5Formula P) :
     HS5Deriv {(0, {A.box.neg.imp A.box.neg.box})} := by
-  refine .impR A.box.neg A.box.neg.box 0 0 0 (.negL A.box 0 {A.box.neg.box} 0 ?_)
-  refine .ec (0, A.box ::ₘ {A.box.neg.box}) 0 ?_
-  have h0 : HS5Deriv ((boxMultiset 0, {A.box.neg}) ::ₘ {(0, A.box ::ₘ {A.box.neg.box})}) :=
-    .negR A.box 0 0 _ (.s5' A 0 (A.box ::ₘ {A.box.neg.box}) 0
-      (idFormula A.box 0 {A.box.neg.box} 0))
-  exact .wkR A.box 0 {A.box.neg.box} _
-    ((HS5Deriv.rule4 A.box.neg 0 _ h0).cast (by simp))
+  refine .impR A.box.neg A.box.neg.box 0 0 0 ?_
+  rw [S5Formula.neg_def]
+  refine .impL A.box .bot 0 _ 0 ?_ (.botL 0 _ 0)
+  let N : S5Formula P := A.box.imp .bot
+  refine .ec (0, A.box ::ₘ {N.box}) 0 ?_
+  have h0 : HS5Deriv ((boxMultiset 0, {N}) ::ₘ {(0, A.box ::ₘ {N.box})}) :=
+    .impR A.box .bot 0 0 _ (.wkR .bot {A.box} 0 _
+      (.s5' A 0 (A.box ::ₘ {N.box}) 0 (idFormula A.box 0 {N.box} 0)))
+  exact .wkR A.box 0 _ _ ((HS5Deriv.rule4 N 0 _ h0).cast (by simp))
 
 end HS5Deriv
 
@@ -386,10 +424,20 @@ private inductive HS5ExtBounded {P : Type u} (Φ : Set (S5Formula P)) :
     ℕ → S5HyperSeq P → Prop where
   | id {n} (p : P) (Γ Δ : Multiset (S5Formula P)) (G : S5HyperSeq P) :
       HS5ExtBounded Φ n ((.atom p ::ₘ Γ, .atom p ::ₘ Δ) ::ₘ G)
-  | negL {n} (A : S5Formula P) (Γ Δ) (G) :
-      HS5ExtBounded Φ n ((Γ, A ::ₘ Δ) ::ₘ G) → HS5ExtBounded Φ n ((A.neg ::ₘ Γ, Δ) ::ₘ G)
-  | negR {n} (A : S5Formula P) (Γ Δ) (G) :
-      HS5ExtBounded Φ n ((A ::ₘ Γ, Δ) ::ₘ G) → HS5ExtBounded Φ n ((Γ, A.neg ::ₘ Δ) ::ₘ G)
+  | botL {n} (Γ Δ : Multiset (S5Formula P)) (G : S5HyperSeq P) :
+      HS5ExtBounded Φ n ((.bot ::ₘ Γ, Δ) ::ₘ G)
+  | orL {n₁ n₂} (A B : S5Formula P) (Γ Δ) (G) :
+      HS5ExtBounded Φ n₁ ((A ::ₘ Γ, Δ) ::ₘ G) → HS5ExtBounded Φ n₂ ((B ::ₘ Γ, Δ) ::ₘ G) →
+        HS5ExtBounded Φ (n₁ + n₂) ((A.or B ::ₘ Γ, Δ) ::ₘ G)
+  | orR {n} (A B : S5Formula P) (Γ Δ) (G) :
+      HS5ExtBounded Φ n ((Γ, A ::ₘ B ::ₘ Δ) ::ₘ G) →
+        HS5ExtBounded Φ n ((Γ, A.or B ::ₘ Δ) ::ₘ G)
+  | andL {n} (A B : S5Formula P) (Γ Δ) (G) :
+      HS5ExtBounded Φ n ((A ::ₘ B ::ₘ Γ, Δ) ::ₘ G) →
+        HS5ExtBounded Φ n ((A.and B ::ₘ Γ, Δ) ::ₘ G)
+  | andR {n₁ n₂} (A B : S5Formula P) (Γ Δ) (G) :
+      HS5ExtBounded Φ n₁ ((Γ, A ::ₘ Δ) ::ₘ G) → HS5ExtBounded Φ n₂ ((Γ, B ::ₘ Δ) ::ₘ G) →
+        HS5ExtBounded Φ (n₁ + n₂) ((Γ, A.and B ::ₘ Δ) ::ₘ G)
   | impL {n₁ n₂} (A B : S5Formula P) (Γ Δ) (G) :
       HS5ExtBounded Φ n₁ ((Γ, A ::ₘ Δ) ::ₘ G) → HS5ExtBounded Φ n₂ ((B ::ₘ Γ, Δ) ::ₘ G) →
         HS5ExtBounded Φ (n₁ + n₂) ((A.imp B ::ₘ Γ, Δ) ::ₘ G)
@@ -422,8 +470,17 @@ private theorem HS5ExtBounded.mono {P : Type u} {Φ Ψ : Set (S5Formula P)} (hΦ
   intro n H d
   induction d with
   | id p Γ Δ G => intro _ _; exact .id p Γ Δ G
-  | negL A Γ Δ G _ ih => exact fun hm ↦ .negL A Γ Δ G (ih hm)
-  | negR A Γ Δ G _ ih => exact fun hm ↦ .negR A Γ Δ G (ih hm)
+  | botL Γ Δ G => intro _ _; exact .botL Γ Δ G
+  | @orL n₁ n₂ A B Γ Δ G _ _ ih₁ ih₂ =>
+    intro m hm
+    rw [show m = n₁ + (m - n₁) by omega]
+    exact .orL A B Γ Δ G (ih₁ le_rfl) (ih₂ (by omega))
+  | orR A B Γ Δ G _ ih => exact fun hm ↦ .orR A B Γ Δ G (ih hm)
+  | andL A B Γ Δ G _ ih => exact fun hm ↦ .andL A B Γ Δ G (ih hm)
+  | @andR n₁ n₂ A B Γ Δ G _ _ ih₁ ih₂ =>
+    intro m hm
+    rw [show m = n₁ + (m - n₁) by omega]
+    exact .andR A B Γ Δ G (ih₁ le_rfl) (ih₂ (by omega))
   | @impL n₁ n₂ A B Γ Δ G _ _ ih₁ ih₂ =>
     intro m hm
     rw [show m = n₁ + (m - n₁) by omega]
@@ -463,22 +520,61 @@ private theorem HS5Deriv.toExtBounded {P : Type u} :
   intro H d
   induction d with
   | id p Γ Δ G => exact ⟨0, .id p Γ Δ G⟩
-  | negL A Γ Δ _ _ ih =>
-    refine up (.negL A Γ Δ _) (fun X hX ↦ ?_) ih
+  | botL Γ Δ G => exact ⟨0, .botL Γ Δ G⟩
+  | orL A B Γ Δ G _ _ ih₁ ih₂ =>
+    obtain ⟨n₁, hn₁⟩ := ih₁
+    obtain ⟨n₂, hn₂⟩ := ih₂
+    refine ⟨n₁ + n₂, .orL A B Γ Δ G (hn₁.mono (subCons ?_) le_rfl) (hn₂.mono (subCons ?_) le_rfl)⟩
+    · rintro X (⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩)
+      · rcases Multiset.mem_cons.mp hC with hCA | hCΓ
+        · exact Or.inl ⟨A.or B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_or_left (hCA ▸ hXC)⟩
+        · exact Or.inl ⟨C, Multiset.mem_cons_of_mem hCΓ, hXC⟩
+      · exact Or.inr ⟨C, hC, hXC⟩
+    · rintro X (⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩)
+      · rcases Multiset.mem_cons.mp hC with hCB | hCΓ
+        · exact Or.inl ⟨A.or B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_or_right (hCB ▸ hXC)⟩
+        · exact Or.inl ⟨C, Multiset.mem_cons_of_mem hCΓ, hXC⟩
+      · exact Or.inr ⟨C, hC, hXC⟩
+  | orR A B Γ Δ _ _ ih =>
+    refine up (.orR A B Γ Δ _) (fun X hX ↦ ?_) ih
     rcases hX with ⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩
-    · exact Or.inl ⟨C, Multiset.mem_cons_of_mem hC, hXC⟩
-    · rcases Multiset.mem_cons.mp hC with hCA | hCΔ
-      · exact Or.inl ⟨A.neg, Multiset.mem_cons_self _ _,
-          S5Formula.mem_subformulas_neg_of_mem (hCA ▸ hXC)⟩
-      · exact Or.inr ⟨C, hCΔ, hXC⟩
-  | negR A Γ Δ _ _ ih =>
-    refine up (.negR A Γ Δ _) (fun X hX ↦ ?_) ih
+    · exact Or.inl ⟨C, hC, hXC⟩
+    · rcases Multiset.mem_cons.mp hC with hCA | hC'
+      · exact Or.inr ⟨A.or B, Multiset.mem_cons_self _ _,
+          S5Formula.mem_subformulas_or_left (hCA ▸ hXC)⟩
+      · rcases Multiset.mem_cons.mp hC' with hCB | hCΔ
+        · exact Or.inr ⟨A.or B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_or_right (hCB ▸ hXC)⟩
+        · exact Or.inr ⟨C, Multiset.mem_cons_of_mem hCΔ, hXC⟩
+  | andL A B Γ Δ _ _ ih =>
+    refine up (.andL A B Γ Δ _) (fun X hX ↦ ?_) ih
     rcases hX with ⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩
-    · rcases Multiset.mem_cons.mp hC with hCA | hCΓ
-      · exact Or.inr ⟨A.neg, Multiset.mem_cons_self _ _,
-          S5Formula.mem_subformulas_neg_of_mem (hCA ▸ hXC)⟩
-      · exact Or.inl ⟨C, hCΓ, hXC⟩
-    · exact Or.inr ⟨C, Multiset.mem_cons_of_mem hC, hXC⟩
+    · rcases Multiset.mem_cons.mp hC with hCA | hC'
+      · exact Or.inl ⟨A.and B, Multiset.mem_cons_self _ _,
+          S5Formula.mem_subformulas_and_left (hCA ▸ hXC)⟩
+      · rcases Multiset.mem_cons.mp hC' with hCB | hCΓ
+        · exact Or.inl ⟨A.and B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_and_right (hCB ▸ hXC)⟩
+        · exact Or.inl ⟨C, Multiset.mem_cons_of_mem hCΓ, hXC⟩
+    · exact Or.inr ⟨C, hC, hXC⟩
+  | andR A B Γ Δ G _ _ ih₁ ih₂ =>
+    obtain ⟨n₁, hn₁⟩ := ih₁
+    obtain ⟨n₂, hn₂⟩ := ih₂
+    refine ⟨n₁ + n₂, .andR A B Γ Δ G (hn₁.mono (subCons ?_) le_rfl) (hn₂.mono (subCons ?_) le_rfl)⟩
+    · rintro X (⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩)
+      · exact Or.inl ⟨C, hC, hXC⟩
+      · rcases Multiset.mem_cons.mp hC with hCA | hCΔ
+        · exact Or.inr ⟨A.and B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_and_left (hCA ▸ hXC)⟩
+        · exact Or.inr ⟨C, Multiset.mem_cons_of_mem hCΔ, hXC⟩
+    · rintro X (⟨C, hC, hXC⟩ | ⟨C, hC, hXC⟩)
+      · exact Or.inl ⟨C, hC, hXC⟩
+      · rcases Multiset.mem_cons.mp hC with hCB | hCΔ
+        · exact Or.inr ⟨A.and B, Multiset.mem_cons_self _ _,
+            S5Formula.mem_subformulas_and_right (hCB ▸ hXC)⟩
+        · exact Or.inr ⟨C, Multiset.mem_cons_of_mem hCΔ, hXC⟩
   | impL A B Γ Δ G _ _ ih₁ ih₂ =>
     obtain ⟨n₁, hn₁⟩ := ih₁
     obtain ⟨n₂, hn₂⟩ := ih₂
@@ -595,11 +691,19 @@ private theorem HS5ExtBounded.idFormula {P : Type u} (Φ : Set (S5Formula P)) (A
       HS5ExtBounded Φ 0 ((A ::ₘ Γ, A ::ₘ Δ) ::ₘ G) := by
   induction A with
   | atom p => exact fun Γ Δ G ↦ .id p Γ Δ G
-  | neg A ih =>
+  | bot => exact fun Γ Δ G ↦ .botL Γ (.bot ::ₘ Δ) G
+  | or A B ihA ihB =>
     intro Γ Δ G
-    refine .negL A Γ (A.neg ::ₘ Δ) G ?_
-    rw [Multiset.cons_swap A A.neg Δ]
-    exact .negR A Γ (A ::ₘ Δ) G (ih Γ _ G)
+    refine .orR A B (A.or B ::ₘ Γ) Δ G
+      (.orL (n₁ := 0) (n₂ := 0) A B Γ (A ::ₘ B ::ₘ Δ) G (ihA Γ (B ::ₘ Δ) G) ?_)
+    rw [Multiset.cons_swap A B Δ]
+    exact ihB Γ (A ::ₘ Δ) G
+  | and A B ihA ihB =>
+    intro Γ Δ G
+    refine .andL A B Γ (A.and B ::ₘ Δ) G
+      (.andR (n₁ := 0) (n₂ := 0) A B (A ::ₘ B ::ₘ Γ) Δ G (ihA (B ::ₘ Γ) Δ G) ?_)
+    rw [Multiset.cons_swap A B Γ]
+    exact ihB (A ::ₘ Γ) Δ G
   | imp A B ihA ihB =>
     intro Γ Δ G
     refine .impR A B (A.imp B ::ₘ Γ) Δ G ?_
@@ -650,51 +754,83 @@ private theorem HS5ExtBounded.step_box {P : Type u} {Φ : Set (S5Formula P)} :
       BoxPair Φ n (s₁ ::ₘ G) → BoxPair Φ n (s₂ ::ₘ G) :=
     fun f fR fL ⟨ihR, ihL, ihE⟩ ↦ ⟨fun E ↦ fR E (ihR E), fun E ↦ fL E (ihL E), fun hk ↦
       (ihE hk).elim (Or.inl ∘ f) fun ⟨E, hE, dR, dL⟩ ↦ Or.inr ⟨E, hE, fR E dR, fL E dL⟩⟩
+  have binary : ∀ {n₁ n₂ : ℕ} {s₁ s₂ s₃ : S5Seq P} {G : S5HyperSeq P},
+      HS5ExtBounded Φ n₁ (s₁ ::ₘ G) → HS5ExtBounded Φ n₂ (s₂ ::ₘ G) →
+      (∀ {m₁ m₂}, HS5ExtBounded Φ m₁ (s₁ ::ₘ G) → HS5ExtBounded Φ m₂ (s₂ ::ₘ G) →
+        HS5ExtBounded Φ (m₁ + m₂) (s₃ ::ₘ G)) →
+      (∀ {m₁ m₂} (E : S5Formula P),
+        HS5ExtBounded Φ m₁ (addBoxToR E (s₁ ::ₘ G)) →
+        HS5ExtBounded Φ m₂ (addBoxToR E (s₂ ::ₘ G)) →
+        HS5ExtBounded Φ (m₁ + m₂) (addBoxToR E (s₃ ::ₘ G))) →
+      (∀ {m₁ m₂} (E : S5Formula P),
+        HS5ExtBounded Φ m₁ (addBoxToL E (s₁ ::ₘ G)) →
+        HS5ExtBounded Φ m₂ (addBoxToL E (s₂ ::ₘ G)) →
+        HS5ExtBounded Φ (m₁ + m₂) (addBoxToL E (s₃ ::ₘ G))) →
+      BoxPair Φ n₁ (s₁ ::ₘ G) → BoxPair Φ n₂ (s₂ ::ₘ G) → BoxPair Φ (n₁ + n₂) (s₃ ::ₘ G) := by
+    intro n₁ n₂ s₁ s₂ s₃ G d₁ d₂ mkH mkR mkL ih₁ ih₂
+    refine ⟨fun E ↦ mkR E (ih₁.1 E) (ih₂.1 E), fun E ↦ mkL E (ih₁.2.1 E) (ih₂.2.1 E),
+      fun {k} hk ↦ ?_⟩
+    rcases Nat.eq_zero_or_pos n₁ with rfl | hn₁
+    · simp only [zero_add] at hk
+      rcases ih₂.2.2 hk with hd₂ | ⟨E, hE, d₂R, d₂L⟩
+      · exact Or.inl (by simpa only [zero_add] using mkH d₁ hd₂)
+      · exact Or.inr ⟨E, hE, by simpa only [zero_add] using mkR E (ih₁.1 E) d₂R,
+          by simpa only [zero_add] using mkL E (ih₁.2.1 E) d₂L⟩
+    · obtain ⟨k₁, rfl⟩ : ∃ k₁, n₁ = k₁ + 1 := ⟨n₁ - 1, by omega⟩
+      obtain rfl : k = k₁ + n₂ := by omega
+      rcases ih₁.2.2 rfl with hd₁ | ⟨E, hE, d₁R, d₁L⟩
+      · exact Or.inl (mkH hd₁ d₂)
+      · exact Or.inr ⟨E, hE, mkR E d₁R (ih₂.1 E), mkL E d₁L (ih₂.2.1 E)⟩
   intro n H d
   induction d with
   | id p Γ Δ G =>
     refine ⟨fun E ↦ ?_, fun E ↦ ?_, fun _ ↦ Or.inl (.id p Γ Δ G)⟩
     · simp only [addBoxToR_cons]; rw [Multiset.cons_swap E.box (.atom p) Δ]; exact .id p _ _ _
     · simp only [addBoxToL_cons]; rw [Multiset.cons_swap E.box (.atom p) Γ]; exact .id p _ _ _
-  | negL A Γ Δ _ _ ih =>
-    refine unary (.negL A Γ Δ _) (fun E d ↦ ?_) (fun E d ↦ ?_) ih
+  | botL Γ Δ G =>
+    refine ⟨fun E ↦ ?_, fun E ↦ ?_, fun _ ↦ Or.inl (.botL Γ Δ G)⟩
+    · simp only [addBoxToR_cons]; exact .botL _ _ _
+    · simp only [addBoxToL_cons]; rw [Multiset.cons_swap E.box .bot Γ]; exact .botL _ _ _
+  | orL A B Γ Δ G d₁ d₂ ih₁ ih₂ =>
+    refine binary d₁ d₂ (.orL A B Γ Δ G)
+      (fun E d₁R d₂R ↦ by simp only [addBoxToR_cons] at d₁R d₂R ⊢; exact .orL A B _ _ _ d₁R d₂R)
+      (fun E d₁L d₂L ↦ by
+        simp only [addBoxToL_cons] at d₁L d₂L ⊢
+        rw [Multiset.cons_swap E.box A Γ] at d₁L
+        rw [Multiset.cons_swap E.box B Γ] at d₂L
+        rw [Multiset.cons_swap E.box (A.or B) Γ]
+        exact .orL A B _ _ _ d₁L d₂L) ih₁ ih₂
+  | orR A B Γ Δ _ _ ih =>
+    refine unary (.orR A B Γ Δ _) (fun E d ↦ ?_) (fun E d ↦ ?_) ih
     · simp only [addBoxToR_cons] at d ⊢
-      rw [Multiset.cons_swap E.box A Δ] at d; exact .negL A _ _ _ d
+      rw [Multiset.cons_swap E.box A (B ::ₘ Δ), Multiset.cons_swap E.box B Δ] at d
+      rw [Multiset.cons_swap E.box (A.or B) Δ]; exact .orR A B _ _ _ d
+    · simp only [addBoxToL_cons] at d ⊢; exact .orR A B _ _ _ d
+  | andL A B Γ Δ _ _ ih =>
+    refine unary (.andL A B Γ Δ _) (fun E d ↦ ?_) (fun E d ↦ ?_) ih
+    · simp only [addBoxToR_cons] at d ⊢; exact .andL A B _ _ _ d
     · simp only [addBoxToL_cons] at d ⊢
-      rw [Multiset.cons_swap E.box A.neg Γ]; exact .negL A _ _ _ d
-  | negR A Γ Δ _ _ ih =>
-    refine unary (.negR A Γ Δ _) (fun E d ↦ ?_) (fun E d ↦ ?_) ih
-    · simp only [addBoxToR_cons] at d ⊢
-      rw [Multiset.cons_swap E.box A.neg Δ]; exact .negR A _ _ _ d
-    · simp only [addBoxToL_cons] at d ⊢
-      rw [Multiset.cons_swap E.box A Γ] at d; exact .negR A _ _ _ d
-  | @impL n₁ n₂ A B Γ Δ G d₁ d₂ ih₁ ih₂ =>
-    have mkImpR : ∀ {m₁ m₂} (E : S5Formula P),
-        HS5ExtBounded Φ m₁ (addBoxToR E ((Γ, A ::ₘ Δ) ::ₘ G)) →
-        HS5ExtBounded Φ m₂ (addBoxToR E ((B ::ₘ Γ, Δ) ::ₘ G)) →
-        HS5ExtBounded Φ (m₁ + m₂) (addBoxToR E ((A.imp B ::ₘ Γ, Δ) ::ₘ G)) := by
-      intro _ _ E d₁R d₂R; simp only [addBoxToR_cons] at d₁R d₂R ⊢
-      rw [Multiset.cons_swap E.box A Δ] at d₁R; exact .impL A B _ _ _ d₁R d₂R
-    have mkImpL : ∀ {m₁ m₂} (E : S5Formula P),
-        HS5ExtBounded Φ m₁ (addBoxToL E ((Γ, A ::ₘ Δ) ::ₘ G)) →
-        HS5ExtBounded Φ m₂ (addBoxToL E ((B ::ₘ Γ, Δ) ::ₘ G)) →
-        HS5ExtBounded Φ (m₁ + m₂) (addBoxToL E ((A.imp B ::ₘ Γ, Δ) ::ₘ G)) := by
-      intro _ _ E d₁L d₂L; simp only [addBoxToL_cons] at d₁L d₂L ⊢
-      rw [Multiset.cons_swap E.box B Γ] at d₂L; rw [Multiset.cons_swap E.box (A.imp B) Γ]
-      exact .impL A B _ _ _ d₁L d₂L
-    refine ⟨fun E ↦ mkImpR E (ih₁.1 E) (ih₂.1 E), fun E ↦ mkImpL E (ih₁.2.1 E) (ih₂.2.1 E),
-      fun {k} hk ↦ ?_⟩
-    rcases Nat.eq_zero_or_pos n₁ with rfl | hn₁
-    · simp only [zero_add] at hk
-      rcases ih₂.2.2 hk with hd₂ | ⟨E, hE, d₂R, d₂L⟩
-      · exact Or.inl (by simpa only [zero_add] using HS5ExtBounded.impL A B Γ Δ G d₁ hd₂)
-      · exact Or.inr ⟨E, hE, by simpa only [zero_add] using mkImpR E (ih₁.1 E) d₂R,
-          by simpa only [zero_add] using mkImpL E (ih₁.2.1 E) d₂L⟩
-    · obtain ⟨k₁, rfl⟩ : ∃ k₁, n₁ = k₁ + 1 := ⟨n₁ - 1, by omega⟩
-      obtain rfl : k = k₁ + n₂ := by omega
-      rcases ih₁.2.2 rfl with hd₁ | ⟨E, hE, d₁R, d₁L⟩
-      · exact Or.inl (.impL A B Γ Δ G hd₁ d₂)
-      · exact Or.inr ⟨E, hE, mkImpR E d₁R (ih₂.1 E), mkImpL E d₁L (ih₂.2.1 E)⟩
+      rw [Multiset.cons_swap E.box A (B ::ₘ Γ), Multiset.cons_swap E.box B Γ] at d
+      rw [Multiset.cons_swap E.box (A.and B) Γ]; exact .andL A B _ _ _ d
+  | andR A B Γ Δ G d₁ d₂ ih₁ ih₂ =>
+    refine binary d₁ d₂ (.andR A B Γ Δ G)
+      (fun E d₁R d₂R ↦ by
+        simp only [addBoxToR_cons] at d₁R d₂R ⊢
+        rw [Multiset.cons_swap E.box A Δ] at d₁R
+        rw [Multiset.cons_swap E.box B Δ] at d₂R
+        rw [Multiset.cons_swap E.box (A.and B) Δ]
+        exact .andR A B _ _ _ d₁R d₂R)
+      (fun E d₁L d₂L ↦ by simp only [addBoxToL_cons] at d₁L d₂L ⊢; exact .andR A B _ _ _ d₁L d₂L)
+      ih₁ ih₂
+  | impL A B Γ Δ G d₁ d₂ ih₁ ih₂ =>
+    refine binary d₁ d₂ (.impL A B Γ Δ G)
+      (fun E d₁R d₂R ↦ by
+        simp only [addBoxToR_cons] at d₁R d₂R ⊢
+        rw [Multiset.cons_swap E.box A Δ] at d₁R; exact .impL A B _ _ _ d₁R d₂R)
+      (fun E d₁L d₂L ↦ by
+        simp only [addBoxToL_cons] at d₁L d₂L ⊢
+        rw [Multiset.cons_swap E.box B Γ] at d₂L; rw [Multiset.cons_swap E.box (A.imp B) Γ]
+        exact .impL A B _ _ _ d₁L d₂L) ih₁ ih₂
   | impR A B Γ Δ _ _ ih =>
     refine unary (.impR A B Γ Δ _) (fun E d ↦ ?_) (fun E d ↦ ?_) ih
     · simp only [addBoxToR_cons] at d ⊢
@@ -781,20 +917,29 @@ private theorem HS5ExtBounded.extract_seq_zero {P : Type u} {Φ : Set (S5Formula
     rcases Multiset.mem_cons.mp hs with rfl | hsG
     · exact ⟨s₂, Multiset.mem_cons_self _ _, ⟨f ds⟩⟩
     · exact ⟨s, Multiset.mem_cons_of_mem hsG, ⟨ds⟩⟩
+  have step2 : ∀ {n₁ n₂} {s₁ s₂ s₃ : S5Seq P} {G : S5HyperSeq P},
+      (SS5Deriv ∅ s₁ → SS5Deriv ∅ s₂ → SS5Deriv ∅ s₃) → n₁ + n₂ = 0 →
+      (n₁ = 0 → ∃ s ∈ s₁ ::ₘ G, Nonempty (SS5Deriv ∅ s)) →
+      (n₂ = 0 → ∃ s ∈ s₂ ::ₘ G, Nonempty (SS5Deriv ∅ s)) →
+      ∃ s ∈ s₃ ::ₘ G, Nonempty (SS5Deriv ∅ s) := by
+    intro n₁ n₂ s₁ s₂ s₃ G f h0 ih₁ ih₂
+    obtain ⟨h₁, h₂⟩ := Nat.add_eq_zero_iff.mp h0
+    obtain ⟨t₁, ht₁, ⟨dt₁⟩⟩ := ih₁ h₁
+    rcases Multiset.mem_cons.mp ht₁ with rfl | ht₁G
+    · obtain ⟨t₂, ht₂, ⟨dt₂⟩⟩ := ih₂ h₂
+      rcases Multiset.mem_cons.mp ht₂ with rfl | ht₂G
+      · exact ⟨s₃, Multiset.mem_cons_self _ _, ⟨f dt₁ dt₂⟩⟩
+      · exact ⟨t₂, Multiset.mem_cons_of_mem ht₂G, ⟨dt₂⟩⟩
+    · exact ⟨t₁, Multiset.mem_cons_of_mem ht₁G, ⟨dt₁⟩⟩
   intro n H d
   induction d with
   | id p Γ Δ _ => intro _; exact ⟨_, Multiset.mem_cons_self _ _, ⟨.id p Γ Δ⟩⟩
-  | negL A Γ Δ _ _ ih => exact fun h0 ↦ step1 (.negL A Γ Δ) (ih h0)
-  | negR A Γ Δ _ _ ih => exact fun h0 ↦ step1 (.negR A Γ Δ) (ih h0)
-  | impL A B Γ Δ _ _ _ ih₁ ih₂ =>
-    intro h0; obtain ⟨h₁, h₂⟩ := Nat.add_eq_zero_iff.mp h0
-    obtain ⟨s₁, hs₁, ⟨ds₁⟩⟩ := ih₁ h₁
-    rcases Multiset.mem_cons.mp hs₁ with rfl | hs₁G
-    · obtain ⟨s₂, hs₂, ⟨ds₂⟩⟩ := ih₂ h₂
-      rcases Multiset.mem_cons.mp hs₂ with rfl | hs₂G
-      · exact ⟨_, Multiset.mem_cons_self _ _, ⟨.impL A B Γ Δ ds₁ ds₂⟩⟩
-      · exact ⟨s₂, Multiset.mem_cons_of_mem hs₂G, ⟨ds₂⟩⟩
-    · exact ⟨s₁, Multiset.mem_cons_of_mem hs₁G, ⟨ds₁⟩⟩
+  | botL Γ Δ _ => intro _; exact ⟨_, Multiset.mem_cons_self _ _, ⟨.botL Γ Δ⟩⟩
+  | orL A B Γ Δ _ _ _ ih₁ ih₂ => exact fun h0 ↦ step2 (.orL A B Γ Δ) h0 ih₁ ih₂
+  | orR A B Γ Δ _ _ ih => exact fun h0 ↦ step1 (.orR A B Γ Δ) (ih h0)
+  | andL A B Γ Δ _ _ ih => exact fun h0 ↦ step1 (.andL A B Γ Δ) (ih h0)
+  | andR A B Γ Δ _ _ _ ih₁ ih₂ => exact fun h0 ↦ step2 (.andR A B Γ Δ) h0 ih₁ ih₂
+  | impL A B Γ Δ _ _ _ ih₁ ih₂ => exact fun h0 ↦ step2 (.impL A B Γ Δ) h0 ih₁ ih₂
   | impR A B Γ Δ _ _ ih => exact fun h0 ↦ step1 (.impR A B Γ Δ) (ih h0)
   | wkL A Γ Δ _ _ ih => exact fun h0 ↦ step1 (.wkL A Γ Δ) (ih h0)
   | wkR A Γ Δ _ _ ih => exact fun h0 ↦ step1 (.wkR A Γ Δ) (ih h0)
@@ -854,9 +999,9 @@ theorem HS5Deriv.sound {P : Type u} {H : S5HyperSeq P} (d : HS5Deriv H) :
 
 /-- Every hypersequent derivable in $\mathsf{H(S5')}$ has an $\mathsf{S5}$-valid formula
 translation under `hyperSeqFormula`. -/
-theorem HS5Deriv.sound_hyperSeqFormula {P : Type u} {H : S5HyperSeq P} (d : HS5Deriv H) (p₀ : P) :
-    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula p₀ H) :=
-  (isS5Valid_hyperSeqFormula_iff p₀ H).mpr fun W _ V ↦ d.sound W V
+theorem HS5Deriv.sound_hyperSeqFormula {P : Type u} {H : S5HyperSeq P} (d : HS5Deriv H) :
+    S5Formula.IsS5Valid.{u, w} (hyperSeqFormula H) :=
+  (isS5Valid_hyperSeqFormula_iff H).mpr fun W _ V ↦ d.sound W V
 
 /-- **Hypersequents to Sequents with Analytic Cuts**: every cut-free hypersequent derivation in
 $\mathsf{H(S5')}$ of a single-component hypersequent $\Gamma \Rightarrow \Delta$ translates to a

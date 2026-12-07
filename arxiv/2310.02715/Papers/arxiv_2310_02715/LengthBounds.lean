@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Asymptotic Upper Bounds on Saturating Sets and the Covering Length Function
 
 This module formalizes the main asymptotic length and saturating-set bounds from Section 1,
-Subsection 3.2, and Section 4 of Davydov, Marcugini, and Pambianco (`arXiv:2310.02715v1`) under
+Subsection 3.2, and Section 4 of Davydov, Marcugini, and Pambianco (`arXiv:2310.02715v2`) under
 standard Lean axioms:
 
 1. **Completion general position, AMDS/MDS dichotomy, and coplanar step-1 refinement**:
@@ -68,7 +68,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`):
+* `main.tex` (`arXiv:2310.02715v2`):
   * Lines 205–216 (Main Theorem 1.1):
     `eventually_exists_coveringCode_family_tR_add_one`, `qLengthFun_tR_add_one_asymptotic_bound`,
     `cNew_isEquivalent_one_div_exp`, `mul_cNew_isEquivalent_div_exp`.

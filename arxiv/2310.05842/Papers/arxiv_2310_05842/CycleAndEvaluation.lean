@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Gesine Reinert, David Wipf,
    Mihai Cucuringu, "Robust Angular Synchronization via Directed Graph Neural Networks",
-   arXiv:2310.05842 (v1), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
+   arXiv:2310.05842 (v2), https://arxiv.org/abs/2310.05842. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Papers.arxiv_2310_05842.LossStationarity
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 /-!
-# Cycle Consistency, Confidence Reweighting, and SVD/ANE Evaluation (`arXiv:2310.05842v1`)
+# Cycle Consistency, Confidence Reweighting, and SVD/ANE Evaluation (`arXiv:2310.05842v2`)
 
 This module establishes the cycle-consistency identities, `k = 1` specialization reductions,
 confidence-reweighting sum preservation, symmetric edge-group partition properties, noiseless
@@ -27,7 +27,7 @@ zero-loss recovery, phase- and permutation-invariant MSE properties, chordal rot
 identities (together with a concrete witness distinguishing chordal SVD MSE from geodesic
 `angularMSE`), and Average Normalized Error (ANE) properties from Sections 4.1–4.3 and Appendices
 C.4 and D.1 of Yixuan He, Gesine Reinert, David Wipf, and Mihai Cucuringu, *Robust Angular
-Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v1`), under standard Lean
+Synchronization via Directed Graph Neural Networks* (`arXiv:2310.05842v2`), under standard Lean
 axioms:
 
 1. **Cycle consistency, `k = 1` reductions, confidence normalization, and group partition**:
@@ -66,7 +66,7 @@ axioms:
 
 ## Source correspondence
 
-Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
+Anchored to `ICLR2024.tex` (`arXiv:2310.05842v2`):
 
 - Section 4.2 (`ICLR2024.tex:243-255`) and `ICLR2024.tex:200, 269-296`:
   `noiseless_three_cycle_consistency`, `noiseless_cycleInconsistencyLevel_eq_zero`,

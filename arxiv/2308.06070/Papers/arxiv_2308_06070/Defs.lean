@@ -28,9 +28,10 @@ Christian Reiher, *The next case of Andrásfai's conjecture* (`arXiv:2308.06070`
 - `andrasfaiQuad_four` and Conjecture 1.1 (`andrasfaiRamseyTuranConjecture_iff_andrasfaiQuad`,
   characterizing the canonical `SimpleGraph.AndrasfaiRamseyTuranConjecture`);
 - Definition 2.1 (`fortress`), Definition 2.2 (`Imprint`), Definition 2.3 (`Mould`);
-- Fact 2.4 (`Mould.disjoint_ψ`), Fact 2.5 (`Mould.tfae_ψ_subset`), Fact 2.6
-  (`Mould.isBlowupOf_induce_biUnion`);
-- Lemma 2.8 (`isRamseyTuranExtremal_genZykovSymm_of_matching`), Corollary 2.9
+- Fact 2.4 (`Mould.neighborFinset_eq_φ`, `Mould.neighborSet_eq_φ`), Fact 2.5 (`Mould.disjoint_ψ`),
+  Fact 2.6 (`Mould.tfae_ψ_subset`), Fact 2.7 (`Mould.adj_of_mem_ψ_iff`,
+  `Mould.isBlowupOf_induce_biUnion`);
+- Lemma 2.9 (`isRamseyTuranExtremal_genZykovSymm_of_matching`), Corollary 2.10
   (`exists_genZykovSymm_extremal`);
 - Fact 3.1 (`fortress_cliqueFree_three`), Lemma 3.2 (`exists_disjoint_isNIndepSet_of_extremal`);
 - Definition 3.3 (`delta`, `IsMinCounterexample`) and its basic arithmetic consequences.
@@ -227,8 +228,8 @@ structure Mould {V W : Type*} [Fintype V] (G : SimpleGraph V) (s : ℕ) (H : Sim
   /-- Condition (M3): `K(φ x, ψ x) ⊆ E(G)`. -/
   adj_φ_ψ : ∀ x : W, ∀ a ∈ (φ x).1, ∀ b ∈ ψ x, G.Adj a b
 
-/-- In a triangle-free graph with `G.indepNum ≤ s`, every vertex `z ∈ M.ψ x` of a mould has
-neighborhood equal to `(M.φ x).1`. -/
+/-- Fact 2.4 (`f:24`): In a triangle-free graph with `G.indepNum ≤ s`, every vertex `z ∈ M.ψ x`
+of a mould has neighborhood equal to `(M.φ x).1`. -/
 theorem Mould.neighborFinset_eq_φ {V W : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
     (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (M : Mould G s H)
@@ -242,8 +243,8 @@ theorem Mould.neighborFinset_eq_φ {V W : Type*} [Fintype V]
     exact (hcf.degree_le_indepNum z).trans hind
   exact (Finset.eq_of_subset_of_card_le hsub hle).symm
 
-/-- Neighborhood characterization of `M.ψ x` without `DecidableRel`: for `z ∈ M.ψ x`,
-`G.neighborSet z = ((M.φ x).1 : Set V)`. -/
+/-- Fact 2.4 (`f:24`): Neighborhood characterization of `M.ψ x` without `DecidableRel`: for
+`z ∈ M.ψ x`, `G.neighborSet z = ((M.φ x).1 : Set V)`. -/
 theorem Mould.neighborSet_eq_φ {V W : Type*} [Fintype V]
     {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
     (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (M : Mould G s H)
@@ -255,13 +256,12 @@ theorem Mould.neighborSet_eq_φ {V W : Type*} [Fintype V]
   have ha : a ∈ G.neighborFinset z ↔ a ∈ (M.φ x).1 := by rw [h]
   simpa [SimpleGraph.mem_neighborFinset, SimpleGraph.mem_neighborSet] using ha
 
-/-- Fact 2.4 (`f:00`): If `(φ, ψ)` is an `H`-mould for `G ∈ 𝔈(n, s)`, then distinct vertices
+/-- Fact 2.5 (`f:00`): If `(φ, ψ)` is an `H`-mould for `G ∈ 𝔉(n, s)`, then distinct vertices
 `x ≠ y` of `H` have disjoint classes `ψ x` and `ψ y`. -/
-theorem Mould.disjoint_ψ {V W : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    {s : ℕ} {H : SimpleGraph W} (hG : G.IsRamseyTuranExtremal 3 s) (M : Mould G s H)
-    {x y : W} (hxy : x ≠ y) :
+theorem Mould.disjoint_ψ {V W : Type*} [Fintype V] {G : SimpleGraph V}
+    {s : ℕ} {H : SimpleGraph W} (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s)
+    (M : Mould G s H) {x y : W} (hxy : x ≠ y) :
     Disjoint (M.ψ x) (M.ψ y) := by
-  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   rw [Finset.disjoint_left]
   intro v hvx hvy
   have hx : G.neighborSet v = ((M.φ x).1 : Set V) := M.neighborSet_eq_φ hcf hind hvx
@@ -270,14 +270,13 @@ theorem Mould.disjoint_ψ {V W : Type*} [Fintype V] {G : SimpleGraph V} [Decidab
   have hφ : M.φ x = M.φ y := Subtype.ext (Finset.coe_injective hcoe)
   exact hxy (M.φ.injective hφ)
 
-/-- Fact 2.5 (`f:45`): For an `H`-mould `(φ, ψ)` of `G ∈ 𝔈(n, s)` with `n < 3 * s`, any fortress
+/-- Fact 2.6 (`f:45`): For an `H`-mould `(φ, ψ)` of `G ∈ 𝔉(n, s)` with `n < 3 * s`, any fortress
 vertex `X` and `y ∈ V(H)` satisfy `ψ y ⊆ X ↔ (ψ y ∩ X).Nonempty ↔ Disjoint (φ y) X`. -/
 theorem Mould.tfae_ψ_subset {V W : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
     (M : Mould G s H) (X : { X : Finset V // G.IsNIndepSet s X }) (y : W) :
     List.TFAE [M.ψ y ⊆ X.1, (M.ψ y ∩ X.1).Nonempty, Disjoint (M.φ y).1 X.1] := by
-  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   tfae_have 1 → 2 := by
     intro hsub
     have hpos : 0 < (M.ψ y).card := by
@@ -316,32 +315,31 @@ theorem Mould.tfae_ψ_subset {V W : Type*} [Fintype V] [DecidableEq V]
     exact Finset.mem_union_left X.1 hv
   tfae_finish
 
-/-- Helper extracting `(M.ψ y ⊆ X.1) ↔ Disjoint (M.φ y).1 X.1` from Fact 2.5. -/
+/-- Helper extracting `(M.ψ y ⊆ X.1) ↔ Disjoint (M.φ y).1 X.1` from Fact 2.6. -/
 theorem Mould.ψ_subset_iff_disjoint_φ {V W : Type*} [Fintype V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
     (M : Mould G s H) (X : { X : Finset V // G.IsNIndepSet s X }) (y : W) :
     M.ψ y ⊆ X.1 ↔ Disjoint (M.φ y).1 X.1 := by
   classical
-  exact (M.tfae_ψ_subset hG h3s X y).out 1 3
+  exact (M.tfae_ψ_subset hcf hind h3s X y).out 1 3
 
-/-- Helper extracting `(M.ψ y ∩ X.1).Nonempty ↔ Disjoint (M.φ y).1 X.1` from Fact 2.5. -/
+/-- Helper extracting `(M.ψ y ∩ X.1).Nonempty ↔ Disjoint (M.φ y).1 X.1` from Fact 2.6. -/
 theorem Mould.inter_ψ_nonempty_iff_disjoint_φ {V W : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
     (M : Mould G s H) (X : { X : Finset V // G.IsNIndepSet s X }) (y : W) :
     (M.ψ y ∩ X.1).Nonempty ↔ Disjoint (M.φ y).1 X.1 :=
-  (M.tfae_ψ_subset hG h3s X y).out 2 3
+  (M.tfae_ψ_subset hcf hind h3s X y).out 2 3
 
-/-- Fact 2.6 (`f:use`), part (a) & (b): For any `x, y : W` and `u ∈ M.ψ x`, `v ∈ M.ψ y`,
-`G.Adj u v ↔ H.Adj x y`. -/
+/-- Fact 2.7 (`f:use`), part (a) & (b): For an `H`-mould `(φ, ψ)` of `G ∈ 𝔉(n, s)` with
+`n < 3 * s`, and any `x, y : W`, `u ∈ M.ψ x`, `v ∈ M.ψ y`, `G.Adj u v ↔ H.Adj x y`. -/
 theorem Mould.adj_of_mem_ψ_iff {V W : Type*} [Fintype V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s)
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
     (M : Mould G s H) {x y : W} {u v : V} (hu : u ∈ M.ψ x) (hv : v ∈ M.ψ y) :
     G.Adj u v ↔ H.Adj x y := by
   classical
-  obtain ⟨hcf, hind, -⟩ := SimpleGraph.isRamseyTuranExtremal_iff.mp hG
   have hs_pos : 0 < s := by omega
   constructor
   · intro huv
@@ -372,14 +370,17 @@ theorem Mould.adj_of_mem_ψ_iff {V W : Type*} [Fintype V]
     exact M.φ.map_adj_iff.mp ((fortress_adj_iff_disjoint hs_pos).mpr hdisj)
   · intro hxy
     have hdisj : Disjoint (M.φ x).1 (M.φ y).1 := (M.φ.map_adj_iff.mpr hxy).2
-    have hsub : M.ψ x ⊆ (M.φ y).1 := (M.ψ_subset_iff_disjoint_φ hG h3s (M.φ y) x).mpr hdisj
+    have hsub : M.ψ x ⊆ (M.φ y).1 :=
+      (M.ψ_subset_iff_disjoint_φ hcf hind h3s (M.φ y) x).mpr hdisj
     exact M.adj_φ_ψ y u (hsub hu) v hv
 
-/-- Fact 2.6 (`f:use`): The subgraph of `G` induced by `⋃ v : W, M.ψ v` is a blow-up of `H`
-whose fiber over each `v : W` is `M.ψ v` (of cardinality `3 * s - Fintype.card V`). -/
+/-- Fact 2.7 (`f:use`): For an `H`-mould `(φ, ψ)` of `G ∈ 𝔉(n, s)` with `n < 3 * s`, the
+subgraph of `G` induced by `⋃ v : W, M.ψ v` is a blow-up of `H` whose fiber over each `v : W`
+is `M.ψ v` (of cardinality `3 * s - Fintype.card V`). -/
 theorem Mould.isBlowupOf_induce_biUnion {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {s : ℕ} {H : SimpleGraph W}
-    (hG : G.IsRamseyTuranExtremal 3 s) (h3s : Fintype.card V < 3 * s) (M : Mould G s H) :
+    {G : SimpleGraph V} {s : ℕ} {H : SimpleGraph W}
+    (hcf : G.CliqueFree 3) (hind : G.indepNum ≤ s) (h3s : Fintype.card V < 3 * s)
+    (M : Mould G s H) :
     let U : Finset V := Finset.univ.biUnion M.ψ
     ∃ f : ↥(U : Set V) → W,
       PaperLib.SimpleGraph.IsBlowupOf (G.induce (U : Set V)) H f ∧
@@ -399,15 +400,15 @@ theorem Mould.isBlowupOf_induce_biUnion {V W : Type*} [Fintype V] [Fintype W] [D
     · rintro rfl; exact hf_mem u
     · intro huw
       by_contra hne
-      exact Finset.disjoint_left.mp (M.disjoint_ψ hG hne) (hf_mem u) huw
+      exact Finset.disjoint_left.mp (M.disjoint_ψ hcf hind hne) (hf_mem u) huw
   refine ⟨f, ?_, hf_iff, fun w ↦ (M.ψ_isNIndepSet w).card_eq⟩
   rw [PaperLib.SimpleGraph.isBlowupOf_iff]
   intro u v
-  exact M.adj_of_mem_ψ_iff hG h3s (hf_mem u) (hf_mem v)
+  exact M.adj_of_mem_ψ_iff hcf hind h3s (hf_mem u) (hf_mem v)
 
-/-! ### Section 2 (cont.): Symmetrisation Lemmas (Lemma 2.8 & Corollary 2.9) -/
+/-! ### Section 2 (cont.): Symmetrisation Lemmas (Lemma 2.9 & Corollary 2.10) -/
 
-/-- Lemma 2.8 (`lem:B''`): Given `n ≥ 0`, `s ∈ [n/3, n/2]`, `G ∈ 𝔈(n, s)`, disjoint independent
+/-- Lemma 2.9 (`lem:B''`): Given `n ≥ 0`, `s ∈ [n/3, n/2]`, `G ∈ 𝔈(n, s)`, disjoint independent
 sets `A₁, A₂` of size `s`, a maximum bipartite matching `M` between `V \ (A₁ ∪ A₂)` and `A₂`,
 and any `B' ⊆ A₂ \ V(M)`, the generalised Zykov symmetrisation `G.genZykovSymm A₁ B'` is again
 in `𝔈(n, s)`. -/
@@ -450,7 +451,7 @@ theorem isRamseyTuranExtremal_genZykovSymm_of_matching {V : Type*} [Fintype V] [
   rw [← hedges]
   exact hle_edges
 
-/-- Corollary 2.9 (`lem:B'`): If `s ∈ [n/3, n/2]`, `G ∈ 𝔈(n, s)`, and `A₁, A₂` are disjoint
+/-- Corollary 2.10 (`lem:B'`): If `s ∈ [n/3, n/2]`, `G ∈ 𝔈(n, s)`, and `A₁, A₂` are disjoint
 independent sets of size `s`, then there exists `B ⊆ A₂` of size `3 * s - n` such that
 `G.genZykovSymm A₁ B` is in `𝔈(n, s)`. -/
 theorem exists_genZykovSymm_extremal {V : Type*} [Fintype V]

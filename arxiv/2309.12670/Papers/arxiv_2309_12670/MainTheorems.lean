@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Tight Weak Degeneracy of Regular Graphs and Refutation of the Bernshteyn–Lee Conjecture
 
 This module completes the formalization under standard Lean axioms of Yuxuan Yang, *Weak degeneracy
-of regular graphs* (`arXiv:2309.12670v1`), synthesizing the tight regular lower bound from
+of regular graphs* (`arXiv:2309.12670v2`), synthesizing the tight regular lower bound from
 `LowerBound`, the odd-regular construction from `OddRegularConstruction`, and the degree-lifting
 construction from `DegreeLift`:
 
@@ -75,7 +75,7 @@ construction from `DegreeLift`:
 
 ## Source correspondence
 
-Anchored to `arXiv:2309.12670v1`:
+Anchored to `arXiv:2309.12670v2`:
 
 - Classical degeneracy of `d`-regular graphs (Section 1):
   `degeneracy_eq_of_isRegularOfDegree`, `yangTightRegularGraph_degeneracy_eq`.

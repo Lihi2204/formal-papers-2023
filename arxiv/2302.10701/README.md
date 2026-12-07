@@ -1,5 +1,7 @@
 # Scalable Infomin Learning (`arXiv:2302.10701v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theoretical results, and algorithmic update
 trajectories from Yanzhi Chen, Weihao Sun, Yingzhen Li, and Adrian Weller, *"Scalable Infomin
 Learning"* (`arXiv:2302.10701v1`). All theorems and proofs are verified under standard Lean

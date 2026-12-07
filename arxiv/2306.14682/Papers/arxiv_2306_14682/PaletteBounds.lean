@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gennian Ge, Zixiang Xu, Yixuan Zhang, "A
-   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v1),
+   new variant of the Erd\H{o}s-Gy\'{a}rf\'{a}s problem on $K_{5}$", arXiv:2306.14682 (v2),
    https://arxiv.org/abs/2306.14682. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Combinatorics.SimpleGraph.Maps
 This module establishes Proposition 3.1 (3) (`four_le_card_colors_k5`) and the Figure 3.1
 (`fig:4colored`) consequence (`four_color_k5_has_singleton_class` and
 `colorType_22222_of_all_even_k5`) from Sections 3.2 and 3.3 of Ge, Xu, and Zhang
-(`arXiv:2306.14682v1`):
+(`arXiv:2306.14682v2`):
 
 1. Every copy of $K_4$ receives at least $3$ distinct colors under $\psi_\beta$
    (`three_le_card_colors_k4`).
@@ -44,7 +44,7 @@ This module establishes Proposition 3.1 (3) (`four_le_card_colors_k5`) and the F
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.14682v1`, Proposition 3.1 (3),
+- `main.tex` (`arXiv:2306.14682v2`, Proposition 3.1 (3),
   Figure 3.1 `fig:4colored`, and Section 3.3 lines 280–282).
 -/
 

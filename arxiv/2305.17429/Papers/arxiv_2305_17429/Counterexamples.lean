@@ -9,8 +9,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richeek Das, Aaron Jerry Ninan, Adithya
    Bhaskar, Ajit Rajwade, "Performance Bounds for LASSO under Multiplicative Noise: Applications
-   to Pooled RT-PCR Testing", arXiv:2305.17429v1 (staged May 27, 2023 source),
-   https://arxiv.org/abs/2305.17429v1, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
+   to Pooled RT-PCR Testing", arXiv:2305.17429v2 (staged May 27, 2023 source),
+   https://arxiv.org/abs/2305.17429v2, DOI: https://doi.org/10.1016/j.sigpro.2023.109233. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,33 +24,36 @@ public import Papers.arxiv_2305_17429.Model
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Source Discrepancy Counterexamples for `arXiv:2305.17429v1`
+# Source Discrepancy Counterexamples for `arXiv:2305.17429v2`
 
 Self-contained counterexamples on genuine carriers satisfying all standing assumptions of
-Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v1`), *Performance Bounds for LASSO under
+Das–Ninan–Bhaskar–Rajwade (`arXiv:2305.17429v2`), *Performance Bounds for LASSO under
 Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*:
 
 1. **Proposition 3 without support condition**:
-   `Papers.arxiv_2305_17429.not_prop3_without_support_hypothesis` exhibits a `{0, 1}` matrix
-   `A` on `Fin 2 × Fin 2` at `q = 1 / 2` whose surrogate matrix `Atilde` has orthonormal columns
-   (hence satisfies `HasAdditiveRestrictedEigenvalue (1 / 16) (1 / 4)`), together with
-   `xStar = ![10, 0] ≥ 0`, `ytilde = Atilde *ᵥ ![11, 0]`, `β = ![2, 2]`, `γ = 4`,
-   `ε = 1 / 8`, and `S = ∅`, satisfying all stated hypotheses of `\label{prop3}` while its
-   minimizer `xHat = ![7, 0]` violates both the weighted and unweighted Lasso bounds for every
+   `Papers.arxiv_2305_17429.not_prop3_without_support_hypothesis` exhibits a compressive `{0, 1}`
+   matrix `A` on `Fin 2 × Fin 3` (`n = 2 < p = 3`) at `q = 1 / 2` whose surrogate matrix
+   `Atilde` satisfies `HasAdditiveRestrictedEigenvalue (3 / 16) (1 / 4)`, together with
+   `xStar = ![10, 0, 0] ≥ 0`, `ytilde = Atilde *ᵥ ![11, 0, 0]`, `β = ![2, 2, 2]`, `γ = 4`,
+   `ε = 1 / 8`, and `S = ∅`, satisfying all stated hypotheses of `Proposition 3` while its
+   minimizer `xHat = ![7, 0, 0]` violates both the weighted and unweighted Lasso bounds for every
    `c > 0`.
 2. **Bernstein tail-equality statement**:
    `Papers.arxiv_2305_17429.not_bernstein_upper_eq_lower_tail` exhibits a single (`Fin 1`)
    centered `Ber(1 / 4)` random variable `x ↦ x - 1 / 4` on `(ℝ, Ber(1, 0, 1 / 4))` bounded a.e.
    by `3 / 4`, whose upper tail at `t = 1 / 2` has probability `1 / 4` whereas its lower tail has
    probability `0`.
-3. **Non-strict `≥` and strict `<` bounds on `A x^* = 0`**:
-   `Papers.arxiv_2305_17429.not_ryax_non_strict_ge_bound` exhibits a `2 × 2` product probability
-   space with i.i.d. `Ber(1 / 2)` design `A`, independent `N(0, 1 / 100²)` noise `w`,
-   `xStar = ![1, 0]`, `R = -1`, `qA = 1 / 2`, and `θ = 5`, satisfying Assumption A3
-   (`κ √(2 g(θ)) < 1`) where the zero-signal event `{A 0 0 = 0 ∧ A 1 0 = 0}` has probability
-   `1 / 4`, causing the non-strict `≥` tail probabilities in `\label{eq:ryax}` and
-   `\label{eq:ryaxmod}` to exceed `2 e^{-5}` and `3 e^{-5}` and the strict `<` event in
-   `\label{1ax}` to have probability at most `3 / 4 < 1 - 2 e^{-5}`.
+3. **Non-strict `≥` bounds on `{A x^* = 0}` in Supplemental Lemma 2**:
+   `Papers.arxiv_2305_17429.not_ryax_non_strict_ge_bound` exhibits a compressive `2 × 3`
+   (`n = 2 < p = 3`) product probability space with i.i.d. `Ber(1 / 2)` design `A`, independent
+   `N(0, 1 / 100²)` noise `w`, `xStar = ![1, 0, 0]`, `R = -1`, `qA = 1 / 2`, and `θ = 5`,
+   satisfying Assumption A3 (`κ √(2 g(θ)) < 1`) where the zero-signal event
+   `{A 0 0 = 0 ∧ A 1 0 = 0}` has probability `1 / 4`, causing the non-strict `≥` tail
+   probabilities in `Supplemental Eq. (34)` and `Supplemental Eq. (35)` (`Supplemental Lemma 2`,
+   `supplemental.tex:458-473`) to exceed `2 e^{-5}` and `3 e^{-5}`. (By contrast,
+   `Supplemental Eq. (47)` at `supplemental.tex:636` imposes `Supplemental Eq. (46)`
+   `n q ≥ 4 max(q, 1 - q) θ`, under which strict `<` holds for `x^* ≠ 0, σ > 0` and fails only
+   at the degenerate boundary `x^* = 0` or `σ = 0`.)
 
 ## Main declarations
 
@@ -63,21 +66,20 @@ Multiplicative LogNormal Noise: Applications to Pooled RT-PCR Testing*:
 Corresponds to `main_paper.tex` (Sec. 2) and
 `supplemental.tex` (Sec. 3):
 
-* `\label{prop3}` (`main_paper.tex:422-439`):
+* `Proposition 3` (`main_paper.tex:422-439`):
   `Papers.arxiv_2305_17429.not_prop3_without_support_hypothesis`.
-* `\label{basicbernstein}` inside `\label{lemma:bernsteinbernoulli}` (`supplemental.tex:582`):
+* `Supplemental Eq. (41)` inside `Supplemental Lemma 4` (`supplemental.tex:582`):
   `Papers.arxiv_2305_17429.not_bernstein_upper_eq_lower_tail`.
-* `\label{lemma:ryax}` and `\label{1ax}`
-  (`supplemental.tex:462, 467, 636`):
+* `Supplemental Lemma 2` (`Eqs. (34)-(35)`, `supplemental.tex:458-473`):
   `Papers.arxiv_2305_17429.not_ryax_non_strict_ge_bound`.
 
 ## Formalization Notes
 
-Documents three statement discrepancies under the standing assumptions of `arXiv:2305.17429v1`:
-(1) `\label{prop3}` omits the support condition `supp(x^*) ⊆ S`;
-(2) `\label{basicbernstein}` equates upper and lower tails of general centered bounded sums;
-(3) `\label{eq:ryax}`, and `\label{1ax}` use non-strict `≥` (respectively
-strict `<`) on events containing `{A x^* = 0}`, where both sides vanish identically.
+Documents three statement discrepancies under the standing assumptions of `arXiv:2305.17429v2`:
+(1) `Proposition 3` omits the support condition `supp(x^*) ⊆ S`;
+(2) `Supplemental Eq. (41)` equates upper and lower tails of general centered bounded sums;
+(3) `Supplemental Lemma 2` (`Eqs. (34)-(35)`) uses non-strict `≥` on events containing
+`{A x^* = 0}`, where both sides vanish identically.
 -/
 
 public section
@@ -91,43 +93,91 @@ open scoped BigOperators Matrix NNReal ProbabilityTheory
 
 /-! ### 1. Proposition 3 Counterexample Without Support Hypothesis -/
 
-private lemma hadamardBinarySurrogate_isOrthonormalCols :
-    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = 1 ∧ j = 1 then 0 else 1
-    (Matrix.surrogateBernoulliMatrix A (1 / 2)).IsOrthonormalCols := by
+private lemma compressiveBinarySurrogate_vecL2NormSq (u : Fin 3 → ℝ) :
+    let A : Matrix (Fin 2) (Fin 3) ℝ := !![1, 1, 0; 1, 0, 0]
+    let Atilde : Matrix (Fin 2) (Fin 3) ℝ := Matrix.surrogateBernoulliMatrix A (1 / 2)
+    Matrix.vecL2NormSq (Atilde *ᵥ u) = (u 0 - u 2) ^ 2 + u 1 ^ 2 := by
+  intro A Atilde
+  have hs2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+  dsimp only [Atilde]
+  rw [Matrix.vecL2NormSq_def, Fin.sum_univ_two]
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.surrogateBernoulliMatrix_apply, A]
+  norm_num
+  field_simp [hs2]
+  rw [Real.sq_sqrt zero_le_two]
+  ring
+
+private lemma compressiveBinarySurrogate_hasAdditiveREC :
+    let A : Matrix (Fin 2) (Fin 3) ℝ := !![1, 1, 0; 1, 0, 0]
+    (Matrix.surrogateBernoulliMatrix A (1 / 2)).HasAdditiveRestrictedEigenvalue
+      (3 / 16) (1 / 4) := by
   intro A
-  rw [Matrix.isOrthonormalCols_iff]
-  ext i j
-  have hden : (Fintype.card (Fin 2) : ℝ) * (1 / 2 : ℝ) * (1 - 1 / 2) = 1 / 2 := by
-    simp; norm_num
-  have hs0 : Real.sqrt (1 / 2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.surrogateBernoulliMatrix_apply,
-    hden, Matrix.one_apply, Fin.sum_univ_two, A, Matrix.of_apply]
-  fin_cases i <;> fin_cases j <;>
-    · simp
-      field_simp [hs0]
-      norm_num
+  rw [Matrix.hasAdditiveRestrictedEigenvalue_iff]
+  intro x
+  rw [Matrix.vecL2Norm_def, Matrix.vecL2Norm_def, Matrix.vecL1Norm_def,
+    compressiveBinarySurrogate_vecL2NormSq]
+  simp only [Matrix.vecL2NormSq_def, Fin.sum_univ_three, Fin.isValue]
+  have hsq : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 ≤
+      ((x 0 - x 2) ^ 2 + x 1 ^ 2) + (|x 0| + |x 2|) ^ 2 / 2 := by
+    nlinarith [sq_nonneg (x 0 - x 2), sq_abs (x 0), sq_abs (x 2), abs_mul (x 0) (x 2),
+      le_abs_self (x 0 * x 2)]
+  have hsqrt_add : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b →
+      Real.sqrt (a + b) ≤ Real.sqrt a + Real.sqrt b := fun a b ha hb ↦ by
+    refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+    rw [add_sq, Real.sq_sqrt ha, Real.sq_sqrt hb]
+    linarith [mul_nonneg (Real.sqrt_nonneg a) (Real.sqrt_nonneg b)]
+  have hsqrt_le : Real.sqrt (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) ≤
+      Real.sqrt ((x 0 - x 2) ^ 2 + x 1 ^ 2) + (|x 0| + |x 2|) / Real.sqrt 2 := by
+    calc Real.sqrt (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2)
+        ≤ Real.sqrt (((x 0 - x 2) ^ 2 + x 1 ^ 2) + (|x 0| + |x 2|) ^ 2 / 2) :=
+          Real.sqrt_le_sqrt hsq
+      _ ≤ Real.sqrt ((x 0 - x 2) ^ 2 + x 1 ^ 2) + Real.sqrt ((|x 0| + |x 2|) ^ 2 / 2) :=
+          hsqrt_add _ _ (by positivity) (by positivity)
+      _ = Real.sqrt ((x 0 - x 2) ^ 2 + x 1 ^ 2) + (|x 0| + |x 2|) / Real.sqrt 2 := by
+          rw [Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (add_nonneg (abs_nonneg _) (abs_nonneg _))]
+  have hcoeff : 1 / (4 * Real.sqrt 2) ≤ (3 / 16 : ℝ) := by
+    have hs2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    have hsq4 : (1 * 16 : ℝ) ^ 2 ≤ (3 * (4 * Real.sqrt 2)) ^ 2 := by
+      have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+      nlinarith
+    nlinarith [sq_nonneg (3 * (4 * Real.sqrt 2) - 1 * 16)]
+  have hterm : (1 / 4 : ℝ) * ((|x 0| + |x 2|) / Real.sqrt 2) ≤
+      (3 / 16 : ℝ) * (|x 0| + |x 1| + |x 2|) := by
+    calc (1 / 4 : ℝ) * ((|x 0| + |x 2|) / Real.sqrt 2)
+        = (1 / (4 * Real.sqrt 2)) * (|x 0| + |x 2|) := by ring
+      _ ≤ (3 / 16 : ℝ) * (|x 0| + |x 2|) :=
+          mul_le_mul_of_nonneg_right hcoeff (add_nonneg (abs_nonneg _) (abs_nonneg _))
+      _ ≤ (3 / 16 : ℝ) * (|x 0| + |x 1| + |x 2|) := by
+          nlinarith [abs_nonneg (x 1)]
+  have hres_nn : 0 ≤ Real.sqrt ((x 0 - x 2) ^ 2 + x 1 ^ 2) := Real.sqrt_nonneg _
+  linarith
 
 /-- Counterexample showing that the deterministic Lasso and weighted Lasso oracle error bounds
-fail without a support assumption on `xStar` (such as `∀ k ∉ S, xStar k = 0`):
-on the `Fin 2 × Fin 2` binary `{0, 1}` matrix `A` with `A 1 1 = 0` and all other entries `1`,
-surrogate parameter `q = 1 / 2`, `xStar = ![10, 0]`, `ytilde = Atilde *ᵥ ![11, 0]`,
-`β = ![2, 2]`, `γ = 4`, `ε = 1 / 8`, `κ₁ = 1 / 16`, `κ₂ = 1 / 4`, and `S = ∅`, the additive
+fail without a support assumption on `xStar` (such as `∀ k ∉ S, xStar k = 0`) even in the
+compressive regime `n < p`: on the `Fin 2 × Fin 3` binary `{0, 1}` matrix
+`A = !![1, 1, 0; 1, 0, 0]`, surrogate parameter `q = 1 / 2`, `xStar = ![10, 0, 0]`,
+`ytilde = Atilde *ᵥ ![11, 0, 0]`, `β = ![2, 2, 2]`, `γ = 4`, `ε = 1 / 8`, `κ₁ = 3 / 16`,
+`κ₂ = 1 / 4`, and `S = ∅`, the compressive condition `Fintype.card m < Fintype.card J`, additive
 restricted eigenvalue condition, dual subgradient feasibility, weight positivity, and sparsity
-threshold all hold, while the minimizer `xHat = ![7, 0]` violates both the weighted and unweighted
-Lasso bounds for every `c > 0`. -/
+threshold all hold, while the minimizer `xHat = ![7, 0, 0]` violates both the weighted and
+unweighted Lasso bounds for every `c > 0`. -/
 theorem not_prop3_without_support_hypothesis :
-    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = 1 ∧ j = 1 then 0 else 1
+    (let m := Fin 2
+    let J := Fin 3
+    let A : Matrix m J ℝ := !![1, 1, 0; 1, 0, 0]
     let q : ℝ := 1 / 2
-    let Atilde : Matrix (Fin 2) (Fin 2) ℝ := Matrix.surrogateBernoulliMatrix A q
-    let xStar : Fin 2 → ℝ := ![10, 0]
-    let ytilde : Fin 2 → ℝ := Atilde *ᵥ ![11, 0]
-    let β : Fin 2 → ℝ := ![2, 2]
+    let Atilde : Matrix m J ℝ := Matrix.surrogateBernoulliMatrix A q
+    let xStar : J → ℝ := ![10, 0, 0]
+    let ytilde : m → ℝ := Atilde *ᵥ ![11, 0, 0]
+    let β : J → ℝ := ![2, 2, 2]
     let γ : ℝ := 4
     let ε : ℝ := 1 / 8
-    let κ₁ : ℝ := 1 / 16
+    let κ₁ : ℝ := 3 / 16
     let κ₂ : ℝ := 1 / 4
-    let S : Finset (Fin 2) := ∅
-    let xHat : Fin 2 → ℝ := ![7, 0]
+    let S : Finset J := ∅
+    let xHat : J → ℝ := ![7, 0, 0]
+    Fintype.card m < Fintype.card J ∧
     (∀ i j, A i j = 0 ∨ A i j = 1) ∧
     (0 < q ∧ q < 1) ∧
     (∀ j, 0 ≤ xStar j) ∧
@@ -143,28 +193,44 @@ theorem not_prop3_without_support_hypothesis :
       (c * Optimization.weightedRho γ / ε ^ 2) * Matrix.vecL2Norm (Matrix.vecRestrict S β) <
         Matrix.vecL2Norm (xStar - xHat) ∧
       (c * Optimization.weightedRho γ / ε ^ 2) * (2 * Real.sqrt S.card) <
-        Matrix.vecL2Norm (xStar - xHat) := by
-  intro A q Atilde xStar ytilde β γ ε κ₁ κ₂ S xHat
-  have hOrth : Atilde.IsOrthonormalCols := hadamardBinarySurrogate_isOrthonormalCols
-  have hAtA : Atildeᵀ * Atilde = 1 := Matrix.isOrthonormalCols_iff.mp hOrth
+        Matrix.vecL2Norm (xStar - xHat)) := by
+  intro m J A q Atilde xStar ytilde β γ ε κ₁ κ₂ S xHat
   have hrho : Optimization.weightedRho γ = 12 := by
     rw [Optimization.weightedRho_def]; dsimp [γ]; norm_num
   have hnorm_err : Matrix.vecL2Norm (xStar - xHat) = 3 := by
-    rw [Matrix.vecL2Norm_def, Matrix.vecL2NormSq_def, Fin.sum_univ_two,
+    rw [Matrix.vecL2Norm_def, Matrix.vecL2NormSq_def, Fin.sum_univ_three,
       Real.sqrt_eq_iff_eq_sq (by positivity) (by norm_num)]
     simp [xStar, xHat]; norm_num
-  refine ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [A],
+  refine ⟨by decide, fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [A],
     by norm_num, fun j ↦ by fin_cases j <;> norm_num [xStar],
     by norm_num, by norm_num, by norm_num, by norm_num,
     fun k ↦ by fin_cases k <;> norm_num [β], ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact hOrth.hasAdditiveRestrictedEigenvalue (by norm_num) (by norm_num)
+  · exact compressiveBinarySurrogate_hasAdditiveREC
   · rw [Optimization.isDualGradientBound_iff]
     intro k
-    have hgrad : Atildeᵀ *ᵥ (ytilde - Atilde *ᵥ xStar) = ![11, 0] - xStar := by
+    have hsub : ytilde - Atilde *ᵥ xStar = Atilde *ᵥ ![1, 0, 0] := by
       dsimp [ytilde]
-      rw [← Matrix.mulVec_sub, Matrix.mulVec_mulVec, hAtA, Matrix.one_mulVec]
+      rw [← Matrix.mulVec_sub]
+      congr 1
+      ext j
+      fin_cases j <;> norm_num [xStar]
+    rw [hsub]
+    have hgrad : Atildeᵀ *ᵥ (Atilde *ᵥ ![1, 0, 0]) = ![1, 0, -1] := by
+      have hvec : Atilde *ᵥ ![1, 0, 0] = fun i ↦ Atilde i 0 := by
+        ext i
+        dsimp only [J]
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      rw [hvec]
+      ext j
+      fin_cases j <;>
+        ( dsimp only [Atilde, m, J, q]
+          simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Fin.sum_univ_two,
+            Matrix.surrogateBernoulliMatrix_apply, A, Matrix.of_apply, Matrix.cons_val_zero,
+            Matrix.cons_val_one, Fin.isValue, Fintype.card_fin, Nat.cast_ofNat]
+          norm_num )
+      all_goals (ring_nf; rw [Real.sq_sqrt zero_le_two]; norm_num)
     rw [hgrad]
-    fin_cases k <;> norm_num [xStar, β]
+    fin_cases k <;> norm_num [β]
   · have hβmin : (0 : ℝ) ≤ Finset.univ.inf' Finset.univ_nonempty β :=
       Finset.le_inf' _ _ fun k _ ↦ by fin_cases k <;> norm_num [β]
     simp only [S, Matrix.vecRestrict_empty, Matrix.vecL2Norm_zero, hrho]
@@ -175,16 +241,19 @@ theorem not_prop3_without_support_hypothesis :
     intro z
     rw [Optimization.unnormalizedWeightedLassoObj_def,
       Optimization.unnormalizedWeightedLassoObj_def]
-    have hsq_eq : ∀ u : Fin 2 → ℝ,
-        Matrix.vecL2NormSq (ytilde - Atilde *ᵥ u) = Matrix.vecL2NormSq (![11, 0] - u) := fun u ↦ by
+    have hsq_eq : ∀ u : Fin 3 → ℝ,
+        Matrix.vecL2NormSq (ytilde - Atilde *ᵥ u) =
+          (11 - u 0 + u 2) ^ 2 + u 1 ^ 2 := fun u ↦ by
       dsimp [ytilde]
-      rw [← Matrix.mulVec_sub]
-      exact hOrth.vecL2NormSq_mulVec (![11, 0] - u)
+      rw [← Matrix.mulVec_sub, compressiveBinarySurrogate_vecL2NormSq]
+      simp [Pi.sub_apply]
     rw [hsq_eq xHat, hsq_eq z]
-    simp only [Matrix.vecL2NormSq_def, Fin.sum_univ_two, Fin.isValue, Pi.sub_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, β, xHat]
+    dsimp only [J]
+    simp only [Fin.sum_univ_three, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, β, xHat]
     norm_num
-    linarith [sq_nonneg (z 0 - 7), sq_nonneg (z 1), le_abs_self (z 0), abs_nonneg (z 1)]
+    linarith [sq_nonneg (z 0 - z 2 - 7), sq_nonneg (z 1), le_abs_self (z 0),
+      neg_le_abs (z 2), abs_nonneg (z 1)]
   · intro c _
     rw [hnorm_err]
     simp [S, Matrix.vecRestrict_empty, Matrix.vecL2Norm_zero]
@@ -197,7 +266,9 @@ general asymmetric zero-mean bounded random variables: for a single (`n = 1`) ce
 zero-mean, and bounded a.e. by `3 / 4`, yet at `t = 1 / 2 > 0` the upper tail has probability
 `1 / 4` while the lower tail has probability `0`. -/
 theorem not_bernstein_upper_eq_lower_tail :
-    let q : unitInterval := ⟨1 / 4, by norm_num, by norm_num⟩
+    (let q : unitInterval := ⟨1 / 4,
+      div_nonneg zero_le_one (Nat.cast_nonneg 4),
+      div_le_one_of_le₀ Nat.one_le_ofNat (Nat.cast_nonneg 4)⟩
     let μ : Measure ℝ := Ber((1 : ℝ), 0, q)
     let X : Fin 1 → ℝ → ℝ := fun _ x ↦ x - 1 / 4
     let M : ℝ := 3 / 4
@@ -209,7 +280,7 @@ theorem not_bernstein_upper_eq_lower_tail :
     0 < t ∧
     μ.real {x | t ≤ ∑ i : Fin 1, X i x} = 1 / 4 ∧
     μ.real {x | ∑ i : Fin 1, X i x ≤ -t} = 0 ∧
-    μ.real {x | t ≤ ∑ i : Fin 1, X i x} ≠ μ.real {x | ∑ i : Fin 1, X i x ≤ -t} := by
+    μ.real {x | t ≤ ∑ i : Fin 1, X i x} ≠ μ.real {x | ∑ i : Fin 1, X i x ≤ -t}) := by
   intro q μ X M t
   have hlaw : HasLaw (id : ℝ → ℝ) Ber((1 : ℝ), 0, q) μ := HasLaw.id
   have hprop := centered_bernoulli_properties hlaw
@@ -354,32 +425,37 @@ private lemma surrogateLogThreshold_two_five_lt_six :
   rw [← Real.log_exp 6]
   exact Real.log_lt_log (one_div_pos.mpr (by rw [hsqrt_eq]; exact hsub_pos)) hdiv_lt
 
-/-- Counterexample showing that non-strict `≥` tail inequalities and strict `<` complementary
-sum bounds fail on events intersecting `{A *ᵥ xStar = 0}`: on the product space of a `2 × 2`
-i.i.d. `Ber(1 / 2)` sensing matrix `A` and independent `N(0, (1 / 100)²)` noise `w`, with
-`xStar = ![1, 0]`, `R = -1`, `qA = 1 / 2`, `σ = 1 / 100`, and `θ = 5`, the variance threshold
-`κ √(2 g(θ)) < 1` holds, yet on `{A 0 0 = 0 ∧ A 1 0 = 0}` (probability `1 / 4`) both
-`A *ᵥ xStar` and the linearized observation `y` vanish identically, so the non-strict `≥`
-events have measure at least `1 / 4 > 3 e^{-5} > 2 e^{-5}` and the strict `<` sum event has
-measure at most `3 / 4 < 1 - 2 e^{-5}`. -/
+/-- Counterexample showing that the non-strict `≥` tail inequalities in `Supplemental Lemma 2`
+(`Eqs. (34)-(35)`, `supplemental.tex:458-473`) fail on events intersecting `{A *ᵥ xStar = 0}` even
+in the compressive regime `n < p`: on the product space of a `2 × 3` (`n = 2 < p = 3`) i.i.d.
+`Ber(1 / 2)` sensing matrix `A` and independent `N(0, (1 / 100)²)` noise `w`, with
+`xStar = ![1, 0, 0]`, `R = -1`, `qA = 1 / 2`, `σ = 1 / 100`, and `θ = 5`, the compressive condition
+`Fintype.card m < Fintype.card J` and variance threshold `κ √(2 g(θ)) < 1` hold, yet on
+`{A 0 0 = 0 ∧ A 1 0 = 0}` (probability `1 / 4`) both `A *ᵥ xStar` and the linearized observation
+`y` vanish identically, so the non-strict `≥` events have measure at least
+`1 / 4 > 3 e^{-5} > 2 e^{-5}`. -/
 theorem not_ryax_non_strict_ge_bound :
-    let q : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+    (let m := Fin 2
+    let J := Fin 3
+    let q : unitInterval :=
+      ⟨1 / 2, div_nonneg zero_le_one zero_le_two, half_le_self zero_le_one⟩
     let σ : ℝ := 1 / 100
     let qA : ℝ := 1 / 2
     let θ : ℝ := 5
     let κ : ℝ := σ * Real.log (1 + qA)
     let vσ : ℝ≥0 := ⟨σ ^ 2, sq_nonneg σ⟩
-    let Ω := (Fin 2 × Fin 2 → ℝ) × (Fin 2 → ℝ)
+    let Ω := (m × J → ℝ) × (m → ℝ)
     let μ : Measure Ω :=
-      (Measure.pi fun _ : Fin 2 × Fin 2 ↦ Ber((1 : ℝ), 0, q)).prod
-        (Measure.pi fun _ : Fin 2 ↦ gaussianReal 0 vσ)
-    let A : Fin 2 → Fin 2 → Ω → ℝ := fun i j ω ↦ ω.1 (i, j)
-    let w : Fin 2 → Ω → ℝ := fun i ω ↦ ω.2 i
-    let Aω : Ω → Matrix (Fin 2) (Fin 2) ℝ := fun ω ↦ Matrix.of fun i j ↦ A i j ω
-    let xStar : Fin 2 → ℝ := ![1, 0]
-    let yω : Ω → Fin 2 → ℝ :=
+      (Measure.pi fun _ : m × J ↦ Ber((1 : ℝ), 0, q)).prod
+        (Measure.pi fun _ : m ↦ gaussianReal 0 vσ)
+    let A : m → J → Ω → ℝ := fun i j ω ↦ ω.1 (i, j)
+    let w : m → Ω → ℝ := fun i ω ↦ ω.2 i
+    let Aω : Ω → Matrix m J ℝ := fun ω ↦ Matrix.of fun i j ↦ A i j ω
+    let xStar : J → ℝ := ![1, 0, 0]
+    let yω : Ω → m → ℝ :=
       fun ω ↦ rtPcrLinearizedObs (Aω ω) xStar qA (fun i ↦ w i ω)
-    let R : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ (-1 : ℝ)
+    let R : Matrix m J ℝ := Matrix.of fun _ _ ↦ (-1 : ℝ)
+    Fintype.card m < Fintype.card J ∧
     (0 < (q : ℝ) ∧ (q : ℝ) < 1) ∧
     (0 < qA ∧ qA < 1) ∧
     (0 < σ ∧ σ < 1) ∧
@@ -388,23 +464,18 @@ theorem not_ryax_non_strict_ge_bound :
     iIndepFun (Sum.elim (Function.uncurry A) w) μ ∧
     (∀ i j, HasLaw (A i j) Ber((1 : ℝ), 0, q) μ) ∧
     (∀ i, HasLaw (w i) (gaussianReal 0 vσ) μ) ∧
-    κ * Real.sqrt (2 * surrogateLogThreshold 2 θ) < 1 ∧
+    κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ) < 1 ∧
     3 * Real.exp (-θ) < μ.real {ω |
-      Real.sqrt (∑ i : Fin 2, R i 0 ^ 2 * (yω ω i) ^ 2) *
+      Real.sqrt (∑ i : m, R i 0 ^ 2 * (yω ω i) ^ 2) *
           (κ * Real.sqrt (2 * θ) /
-            (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ))) ≤
+            (1 - κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ))) ≤
         |(Rᵀ *ᵥ (yω ω - Aω ω *ᵥ xStar)) 0|} ∧
     2 * Real.exp (-θ) < μ.real {ω |
-      Real.sqrt (∑ i : Fin 2, R i 0 ^ 2 * (yω ω i) ^ 2) *
+      Real.sqrt (∑ i : m, R i 0 ^ 2 * (yω ω i) ^ 2) *
           (κ * Real.sqrt (2 * θ) /
-            (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ))) ≤
-        (Rᵀ *ᵥ (yω ω - Aω ω *ᵥ xStar)) 0} ∧
-    μ.real {ω | ∑ i : Fin 2, (Aω ω *ᵥ xStar) i <
-      ∑ i : Fin 2, yω ω i + Real.sqrt (∑ i : Fin 2, (yω ω i) ^ 2) *
-        (κ * Real.sqrt (2 * θ) /
-          (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ)))} <
-      1 - 2 * Real.exp (-θ) := by
-  intro q σ qA θ κ vσ Ω μ A w Aω xStar yω R
+            (1 - κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ))) ≤
+        (Rᵀ *ᵥ (yω ω - Aω ω *ᵥ xStar)) 0}) := by
+  intro m J q σ qA θ κ vσ Ω μ A w Aω xStar yω R
   have hxne : xStar ≠ 0 := fun h ↦ by
     have h0 := congrFun h 0
     norm_num [xStar] at h0
@@ -412,47 +483,43 @@ theorem not_ryax_non_strict_ge_bound :
     have h00 := congrFun (congrFun h 0) 0
     norm_num [R] at h00
   have hind : iIndepFun (Sum.elim (Function.uncurry A) w) μ :=
-    iIndepFun_prod_eval_pi (fun _ : Fin 2 × Fin 2 ↦ Ber((1 : ℝ), 0, q))
-      (fun _ : Fin 2 ↦ gaussianReal 0 vσ)
+    iIndepFun_prod_eval_pi (fun _ : m × J ↦ Ber((1 : ℝ), 0, q))
+      (fun _ : m ↦ gaussianReal 0 vσ)
   have hA_law : ∀ i j, HasLaw (A i j) Ber((1 : ℝ), 0, q) μ := fun i j ↦
-    (measurePreserving_eval (fun _ : Fin 2 × Fin 2 ↦ Ber((1 : ℝ), 0, q)) (i, j)).hasLaw.comp
+    (measurePreserving_eval (fun _ : m × J ↦ Ber((1 : ℝ), 0, q)) (i, j)).hasLaw.comp
       measurePreserving_fst.hasLaw
   have hw_law : ∀ i, HasLaw (w i) (gaussianReal 0 vσ) μ := fun i ↦
-    (measurePreserving_eval (fun _ : Fin 2 ↦ gaussianReal 0 vσ) i).hasLaw.comp
+    (measurePreserving_eval (fun _ : m ↦ gaussianReal 0 vσ) i).hasLaw.comp
       measurePreserving_snd.hasLaw
-  have hA3 : κ * Real.sqrt (2 * surrogateLogThreshold 2 θ) < 1 := by
+  have hA3 : κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ) < 1 := by
     have hlog_lt : Real.log (1 + qA) < 1 := by
       rw [← Real.log_exp 1]
       exact Real.log_lt_log (by dsimp [qA]; norm_num)
         (lt_trans (by dsimp [qA]; norm_num) Real.exp_one_gt_two)
     have hlog_nn : 0 ≤ Real.log (1 + qA) := Real.log_nonneg (by dsimp [qA]; norm_num)
-    have hg_lt : surrogateLogThreshold 2 θ < 6 :=
+    have hg_lt : surrogateLogThreshold (Fintype.card m) θ < 6 :=
       surrogateLogThreshold_two_five_lt_six
-    have hsqrt_lt : Real.sqrt (2 * surrogateLogThreshold 2 θ) < 4 := by
+    have hsqrt_lt : Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ) < 4 := by
       rw [Real.sqrt_lt' (by norm_num)]
       linarith
     have hκ_lt : κ < 1 / 100 := by
       dsimp [κ, σ]
       exact mul_lt_of_lt_one_right (by norm_num) hlog_lt
-    have hsqrt_nn : 0 ≤ Real.sqrt (2 * surrogateLogThreshold 2 θ) :=
+    have hsqrt_nn : 0 ≤ Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ) :=
       Real.sqrt_nonneg _
     have hκ_nn : 0 ≤ κ := mul_nonneg (by dsimp [σ]; norm_num) hlog_nn
     nlinarith
   let E : Set Ω := {ω | A 0 0 ω = 0 ∧ A 1 0 ω = 0}
-  have hE_meas : MeasurableSet E := by
-    have hm : ∀ i j, Measurable (A i j) := fun i j ↦
-      (measurable_pi_apply (i, j)).comp measurable_fst
-    exact (hm 0 0 (measurableSet_singleton 0)).inter (hm 1 0 (measurableSet_singleton 0))
   have hA_indep : iIndepFun (Function.uncurry A) μ :=
     hind.precomp (g := Sum.inl) Sum.inl_injective
   have hE_prob : μ.real E = 1 / 4 := by
-    have hE_eq : E = ⋂ p ∈ ({(0, 0), (1, 0)} : Finset (Fin 2 × Fin 2)),
+    have hE_eq : E = ⋂ p ∈ ({(0, 0), (1, 0)} : Finset (m × J)),
         Function.uncurry A p ⁻¹' ({0} : Set ℝ) := by
       ext ω
       simp [E]
-    have hprod := hA_indep.measure_inter_preimage_eq_mul ({(0, 0), (1, 0)} : Finset (Fin 2 × Fin 2))
+    have hprod := hA_indep.measure_inter_preimage_eq_mul ({(0, 0), (1, 0)} : Finset (m × J))
       fun _ _ ↦ measurableSet_singleton 0
-    have h01 : (0, 0) ∉ ({(1, 0)} : Finset (Fin 2 × Fin 2)) := by simp
+    have h01 : (0, 0) ∉ ({(1, 0)} : Finset (m × J)) := by simp
     have hsingle : ∀ i j, μ.real (A i j ⁻¹' ({0} : Set ℝ)) = 1 / 2 := fun i j ↦ by
       change μ.real {ω | A i j ω = 0} = 1 / 2
       rw [(hA_law i j).measureReal_eq (p := fun x ↦ x = 0) (measurableSet_singleton 0)]
@@ -470,21 +537,22 @@ theorem not_ryax_non_strict_ge_bound :
   have hzero_on_E : ∀ ω ∈ E, Aω ω *ᵥ xStar = 0 ∧ yω ω = 0 := fun ω hω ↦ by
     have hAx : Aω ω *ᵥ xStar = 0 := by
       ext i
+      dsimp only [m, J] at i ⊢
       fin_cases i <;>
-        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Aω, xStar, hω.1, hω.2]
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Aω, xStar, hω.1, hω.2]
     have hy : yω ω = 0 := by
       ext i
       simp [yω, rtPcrLinearizedObs_apply, hAx]
     exact ⟨hAx, hy⟩
   have hexp5 : Real.exp (-θ) < 1 / 100 := by
     simpa [θ] using exp_neg_five_lt_inv_hundred
-  refine ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
-    by norm_num, fun j ↦ by fin_cases j <;> norm_num [xStar], hxne, hRne,
-    hind, hA_law, hw_law, hA3, ?_, ?_, ?_⟩
+  refine ⟨by decide, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
+    ⟨by norm_num, by norm_num⟩, by norm_num, fun j ↦ by fin_cases j <;> norm_num [xStar],
+    hxne, hRne, hind, hA_law, hw_law, hA3, ?_, ?_⟩
   · have hsub : E ⊆ {ω |
-        Real.sqrt (∑ i : Fin 2, R i 0 ^ 2 * (yω ω i) ^ 2) *
+        Real.sqrt (∑ i : m, R i 0 ^ 2 * (yω ω i) ^ 2) *
             (κ * Real.sqrt (2 * θ) /
-              (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ))) ≤
+              (1 - κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ))) ≤
           |(Rᵀ *ᵥ (yω ω - Aω ω *ᵥ xStar)) 0|} := fun ω hω ↦ by
       obtain ⟨hAx, hy⟩ := hzero_on_E ω hω
       simp [hAx, hy]
@@ -492,29 +560,15 @@ theorem not_ryax_non_strict_ge_bound :
       _ = μ.real E := hE_prob.symm
       _ ≤ _ := measureReal_mono hsub
   · have hsub : E ⊆ {ω |
-        Real.sqrt (∑ i : Fin 2, R i 0 ^ 2 * (yω ω i) ^ 2) *
+        Real.sqrt (∑ i : m, R i 0 ^ 2 * (yω ω i) ^ 2) *
             (κ * Real.sqrt (2 * θ) /
-              (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ))) ≤
+              (1 - κ * Real.sqrt (2 * surrogateLogThreshold (Fintype.card m) θ))) ≤
           (Rᵀ *ᵥ (yω ω - Aω ω *ᵥ xStar)) 0} := fun ω hω ↦ by
       obtain ⟨hAx, hy⟩ := hzero_on_E ω hω
       simp [hAx, hy]
     calc 2 * Real.exp (-θ) < 1 / 4 := by linarith
       _ = μ.real E := hE_prob.symm
       _ ≤ _ := measureReal_mono hsub
-  · have hsub : {ω | ∑ i : Fin 2, (Aω ω *ᵥ xStar) i <
-        ∑ i : Fin 2, yω ω i + Real.sqrt (∑ i : Fin 2, (yω ω i) ^ 2) *
-          (κ * Real.sqrt (2 * θ) /
-            (1 - κ * Real.sqrt (2 * surrogateLogThreshold 2 θ)))} ⊆ Eᶜ :=
-      fun ω hlt hω ↦ by
-        obtain ⟨hAx, hy⟩ := hzero_on_E ω hω
-        simp only [Set.mem_ofPred_eq, hAx, hy, Pi.zero_apply, Finset.sum_const_zero, ne_eq,
-          OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, Real.sqrt_zero, zero_mul,
-          add_zero, lt_self_iff_false] at hlt
-    have hEc : μ.real Eᶜ = 3 / 4 := by
-      rw [probReal_compl_eq_one_sub hE_meas, hE_prob]; norm_num
-    calc μ.real _ ≤ μ.real Eᶜ := measureReal_mono hsub
-      _ = 3 / 4 := hEc
-      _ < 1 - 2 * Real.exp (-θ) := by linarith
 
 end Papers.arxiv_2305_17429
 

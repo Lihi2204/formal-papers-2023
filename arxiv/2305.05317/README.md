@@ -1,5 +1,7 @@
 # Minimal Linear Codes Constructed from hierarchical posets with two levels (`arXiv:2305.05317v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: X. Wu, W. Lu, X. P. Qin, and X. W. Cao (*Xia Wu, Wei Lu, Xupu Qin, and Xiwang Cao*)
 - **Preprint**: `arXiv:2305.05317v1` ([https://arxiv.org/abs/2305.05317](https://arxiv.org/abs/2305.05317), submitted 2023-05-09)
 - **Source file**: `main.tex`

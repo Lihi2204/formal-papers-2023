@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Baur, Benedikt Fesl, Wolfgang
    Utschick, "Leveraging Variational Autoencoders for Parameterized MMSE Estimation",
-   arXiv:2307.05352 (v1), https://arxiv.org/abs/2307.05352, DOI:
+   arXiv:2307.05352 (v3), https://arxiv.org/abs/2307.05352, DOI:
    https://doi.org/10.1109/TSP.2024.3439097. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # Section II Preliminaries: Bayesian MSE, Bayes' Rule, and Conditionally Gaussian VAEs
 
 Formalizes Section II (`content/system.tex`) and the variational encoder MAP mode
-(`content/model.tex:58-66`) of `arXiv:2307.05352v1` (*Leveraging Variational Autoencoders for
+(`content/model.tex:58-66`) of `arXiv:2307.05352v3` (*Leveraging Variational Autoencoders for
 Parameterized MMSE Estimation* by Michael Baur, Benedikt Fesl, and Wolfgang Utschick).
 
 ## Main declarations
@@ -61,8 +61,8 @@ Parameterized MMSE Estimation* by Michael Baur, Benedikt Fesl, and Wolfgang Utsc
 
 ## Source correspondence
 
-- `content/system.tex` (`\label{eq:system-inv_prob}`–`\label{eq:vae-kl}`), `arXiv:2307.05352v1`.
-- `content/model.tex` (lines 58–66), `arXiv:2307.05352v1`.
+- `content/system.tex` (`\label{eq:system-inv_prob}`–`\label{eq:vae-kl}`), `arXiv:2307.05352v3`.
+- `content/model.tex` (lines 58–66), `arXiv:2307.05352v3`.
 
 ## Formalization Notes
 

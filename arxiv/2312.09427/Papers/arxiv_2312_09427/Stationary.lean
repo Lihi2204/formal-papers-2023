@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.MvPolynomial
 
 This module establishes the foundational Markov-chain properties and polynomial stationary vectors
 for $\mathrm{DASEP}(n, p, q)$, $\mathrm{CBP}(n, p, q)$, and $\mathrm{RRG}(n, p, q)$ from
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 
 1. **Polynomial parameters and functoriality**: `dasepUℚ`, `dasepTℚ`, `dasepUℤ`, `dasepTℤ`,
    polynomial transition matrices `dasepMatrixPoly`, `cbpMatrixPoly`, `rrgMatrixPoly`, and
@@ -58,7 +58,7 @@ for $\mathrm{DASEP}(n, p, q)$, $\mathrm{CBP}(n, p, q)$, and $\mathrm{RRG}(n, p, 
 
 ## Source correspondence
 
-`dasep.tex` (`arXiv:2312.09427v1`):
+`dasep.tex` (`arXiv:2312.09427v2`):
 * Section 1 (Definition 1.1): `isStochasticMatrix_dasepMatrix`, `isIrreducible_dasepMatrix`,
   `exists_dasepStationaryPoly`, `dasepStationaryPoly`, `dasepStationaryPoly_spec`,
   `dasepStationaryPoly_eq_of`, `dasepStationaryPoly_eval_pos`.

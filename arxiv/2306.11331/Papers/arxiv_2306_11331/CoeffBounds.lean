@@ -23,10 +23,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Maximum Root Size, Linear-Form Estimates, and Unit-Exponent Bounds
 
-Formalization of Lemma 4, the linear-form estimates `\eqref{eq: betakl-lb}`,
-`\eqref{eq: betaj-ub}`, and `\eqref{eq: alphaj-y}`, Lemma 5, Lemma 6, and the Siegel linear-form
-estimates `\eqref{eq: LF}` and `\eqref{eq: lambdaprime}` for Tobias Hilgart and Volker Ziegler,
-*On a conjecture of Levesque and Waldschmidt* (`arXiv:2306.11331`).
+Formalization of Lemma 4, the linear-form estimates (Equations (5), (6), and (12)), Lemma 5,
+Lemma 6, and the Siegel linear-form estimates (Equations (9) and (10)) for Tobias Hilgart and
+Volker Ziegler, *On a conjecture of Levesque and Waldschmidt* (`arXiv:2306.11331`).
 
 ## Main declarations
 
@@ -46,14 +45,13 @@ estimates `\eqref{eq: LF}` and `\eqref{eq: lambdaprime}` for Tobias Hilgart and 
 * `Papers.arxiv_2306_11331.betakl_lb`, `Papers.arxiv_2306_11331.betaj_ub`,
   `Papers.arxiv_2306_11331.x_ne_zero_of_abs_y_ge_two`, `Papers.arxiv_2306_11331.eq_alphaj_y`,
   `Papers.arxiv_2306_11331.lem_alphasalad`,
-  `Papers.arxiv_2306_11331.lem_alphasalad_large_n`: equations `\eqref{eq: betakl-lb}`,
-  `\eqref{eq: betaj-ub}`, `\eqref{eq: alphaj-y}`, and Lemma 5 in both
-  explicit-`β_j` and large-`n` forms.
+  `Papers.arxiv_2306_11331.lem_alphasalad_large_n`: Equations (5), (6), and (12), and Lemma 5 in
+  both explicit-`β_j` and large-`n` forms.
 * `Papers.arxiv_2306_11331.log_abs_beta_approx`,
   `Papers.arxiv_2306_11331.max_ab_le_of_log_beta`, `Papers.arxiv_2306_11331.lem_coeff_ub`,
   `Papers.arxiv_2306_11331.lem_coeff_ub_large_n`,
   `Papers.arxiv_2306_11331.lem_coeff_ub_of_mainCondition`: logarithmic approximation of `|β_m|`
-  (`\eqref{eq: logy-by-logbetak}`), Cramer's-rule exponent bound, and Lemma 6 establishing two-sided
+  (Equation (14)), Cramer's-rule exponent bound, and Lemma 6 establishing two-sided
   bounds for `max |a| |b|` of order `log |y| / log n + τ` in explicit, large-`n`, and full `n ≥ 3`
   forms.
 * `Papers.arxiv_2306_11331.eq_LF`, `Papers.arxiv_2306_11331.eq_LF_large_n`,
@@ -61,8 +59,8 @@ estimates `\eqref{eq: LF}` and `\eqref{eq: lambdaprime}` for Tobias Hilgart and 
   `Papers.arxiv_2306_11331.abs_alpha_maxIdx`,
   `Papers.arxiv_2306_11331.maxIdx_eq_left_or_right`,
   `Papers.arxiv_2306_11331.eq_lambdaprime_explicit`,
-  `Papers.arxiv_2306_11331.eq_lambdaprime`: Siegel linear-form upper bounds `\eqref{eq: LF}`
-  and `\eqref{eq: lambdaprime}` with explicit constants and effective large-`n` thresholds.
+  `Papers.arxiv_2306_11331.eq_lambdaprime`: Siegel linear-form upper bounds (Equations (9) and (10))
+  with explicit constants and effective large-`n` thresholds.
 
 ## Source correspondence
 
@@ -70,9 +68,9 @@ estimates `\eqref{eq: LF}` and `\eqref{eq: lambdaprime}` for Tobias Hilgart and 
   `eq_lambdaprime_explicit`, `eq_lambdaprime`.
 * Section 3, Lemma 4: `lem_alphamax_uncond`, `lem_alphamax_of_sep`,
   `lem_alphamax_of_lt_eps`.
-* Section 3, Lemma 5 and `\eqref{eq: alphaj-y}`:
+* Section 3, Lemma 5 and Equation (12):
   `x_ne_zero_of_abs_y_ge_two`, `eq_alphaj_y`, `lem_alphasalad`, `lem_alphasalad_large_n`.
-* Section 3, Lemma 6 and `\eqref{eq: logy-by-logbetak}`:
+* Section 3, Lemma 6 and Equation (14):
   `log_abs_beta_approx`, `max_ab_le_of_log_beta`, `lem_coeff_ub`, `lem_coeff_ub_large_n`,
   `lem_coeff_ub_of_mainCondition`.
 
@@ -625,7 +623,7 @@ theorem lem_alphasalad {n : ℤ} (hn : 2 ≤ n) {s t x y : ℤ}
 
 /-! ### 5. Lemma 6 (`lem: coeff-ub`): Logarithmic Approximation and Unit-Exponent Bounds -/
 
-/-- Logarithmic approximation `\eqref{eq: logy-by-logbetak}`: when `|β_j| ≤ 1 / 16` and
+/-- Logarithmic approximation (Equation (14)): when `|β_j| ≤ 1 / 16` and
 `α_j, α_m` are separated, `|log |β_m| - (log |y| + log |α_j - α_m|)| ≤ 8 * |β_j|`. -/
 theorem log_abs_beta_approx {n : ℤ} (hn : 2 ≤ n) {s t x y : ℤ}
     (hF : |twistedThueForm n s t x y| = 1) (hy : 2 ≤ |y|)
@@ -1106,7 +1104,7 @@ private lemma abs_log_alpha_sub_sub_log_maxIdx {n : ℤ} (hn : 2 ≤ n) {s t : �
     rw [abs_sub_comm (alpha n s t j) (alpha n s t m)]
     exact hcore hjm.symm hgt
 
-/-- Explicit constant form of `\eqref{eq: lambdaprime}`: replacing `α_j - α_k` and `α_j - α_l`
+/-- Explicit constant form of Equation (10): replacing `α_j - α_k` and `α_j - α_l`
 by their dominant terms `α_u` and `α_v` yields
 `|log |β_l / β_k| + log |α_u / α_v|| < 260 / n ^ ((c₁ / 2) * τ)`. -/
 theorem eq_lambdaprime_explicit {n : ℤ} (hn : 3 ≤ n) {s t x y : ℤ} {c₁ : ℝ}
@@ -1252,7 +1250,7 @@ theorem eq_lambdaprime {ε c₁ : ℝ} (hε : 0 < ε) (hc₁_pos : 0 < c₁) (hc
       (Real.rpow_pos_of_pos hn_pos _).le
   exact hexp.trans_le hle
 
-/-! ### 7. Unconditional Large-`n` and All-`n` Forms of Lemma 5, Lemma 6, and `\eqref{eq: LF}` -/
+/-! ### 7. Unconditional Large-`n` and All-`n` Forms of Lemma 5, Lemma 6, and Equation (9) -/
 
 private lemma exists_min_fin3 (f : Fin 3 → ℝ) :
     ∃ j k l : Fin 3, j ≠ k ∧ j ≠ l ∧ k ≠ l ∧ f j ≤ f k ∧ f j ≤ f l := by
@@ -1447,7 +1445,7 @@ theorem lem_coeff_ub_of_mainCondition {ε : ℝ} (hε : 0 < ε) :
       (show 0 ≤ Q by linarith)
     exact ⟨hlower, by nlinarith⟩
 
-/-- Large-`n` form of `\eqref{eq: LF}`: for any `ε > 0` and `0 < c₁ < ε`, there exists `N₀ ≥ 3`
+/-- Large-`n` form of Equation (9): for any `ε > 0` and `0 < c₁ < ε`, there exists `N₀ ≥ 3`
 such that for all `n ≥ N₀` and solutions of `|twistedThueForm n s t x y| = 1` under
 `MainCondition ε s t` with `|y| ≥ 2` and `|β_j| ≤ min(|β_k|, |β_l|)`,
 `0 < |log |β_l / β_k| + log |(α_j - α_k) / (α_j - α_l)|| < 1024 / (y ^ 2 * n ^ ((c₁ / 2) * τ))`.

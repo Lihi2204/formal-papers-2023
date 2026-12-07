@@ -1,5 +1,7 @@
 # Less than Equable Triangles on the Eisenstein Lattice
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Less than Equable Triangles on the Eisenstein lattice* (`arXiv:2312.10866`, version `arXiv:2312.10866v1`, 2023-12-17) by Christian Aebi and Grant Cairns.
 
 ## Formalization Notes

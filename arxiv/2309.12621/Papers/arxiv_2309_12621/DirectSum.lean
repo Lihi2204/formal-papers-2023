@@ -75,30 +75,30 @@ complete corollaries, and Storrer's theorem on singular simple modules.
 ## Source correspondence
 
 - `main.tex`, Section 3 (lines 420–532):
-  - Example 3.1 (`\label{notds}`, lines 428–433): `Module.rationalHullIntOpEquivRat`,
+  - Example 3.1 (lines 428–433): `Module.rationalHullIntOpEquivRat`,
     `Module.rationalHullIntOpZModEquiv`, `Module.rationalHullIntProdZModEquiv`,
     `Int.not_isDenseSubmodule_range_prodZModToRatProdZMod`,
     `Int.isEmpty_rationalHull_prod_zmod_linearEquiv`.
-  - Proposition 3.2 (`\label{noefinite}`, lines 439–450): `Module.directSumInjectiveHullEmbed`,
+  - Proposition 3.2 (lines 439–450): `Module.directSumInjectiveHullEmbed`,
     `Module.isInjectiveEnvelope_directSumInjectiveHullEmbed`,
     `Module.rationalHullSubmodule_directSumInjectiveHullEmbed_le`,
     `Module.rationalHullDirectSumToDirectSum_injective`.
-  - Remark 3.3 & Example 3.7 (`\label{sumexam}`, lines 453–455, 502–509): re-exported from
+  - Remark 3.3 & Example 3.7 (lines 453–455, 502–509): re-exported from
     `Papers.arxiv_2309_12621.Counterexamples`.
-  - Lemma 3.4 (`\label{ndense2}`, lines 458–465): `Submodule.isRelDense_rationalHull_iff`,
+  - Lemma 3.4 (lines 458–465): `Submodule.isRelDense_rationalHull_iff`,
     `Submodule.forall_isRelDense_iff_isRelDense_dfinsupp`,
     `Submodule.isRelDense_dfinsupp_iff_isRelDense_dfinsupp_rationalHull`.
-  - Proposition 3.5 (`\label{ndense5}`, lines 470–482):
+  - Proposition 3.5 (lines 470–482):
     `Submodule.dfinsuppSubmodule_isDenseSubmodule_iff`.
-  - Theorem 3.6 (`\label{directsum}`, lines 485–499):
+  - Theorem 3.6 (lines 485–499):
     `Module.rationalHullSubmodule_directSumInjectiveHullEmbed_eq_iff`,
     `Module.bijective_rationalHullDirectSumToDirectSum_iff`, `Module.rationalHullDirectSumEquiv`.
-  - Example 3.8 (`\label{sumexam2}`, lines 512–515): `Int.isRelDense_zmod_intOp`,
+  - Example 3.8 (lines 512–515): `Int.isRelDense_zmod_intOp`,
     `Int.not_isRelDense_range_cast_rat_zmod`,
     `Int.not_isRelDense_range_rationalHullEmbed_int_zmod`.
-  - Corollary 3.9 (`\label{noefinite2}`, lines 517–519):
+  - Corollary 3.9 (lines 517–519):
     `Module.rationalHullConstDFinsuppEquiv`, `Module.rationalHullFinsuppEquiv`.
-  - Corollary 3.10 (`\label{cordirectsum}`, lines 521–526): `Module.isRationallyComplete_dfinsupp`.
+  - Corollary 3.10 (lines 521–526): `Module.isRationallyComplete_dfinsupp`.
   - Proposition 3.11 (Storrer, lines 529–531): `Module.IsSingularSimpleRepFamily`,
     `Module.IsSingularSimpleRepFamily.isRationallyComplete_of_injective`,
     `Int.isSingularSimpleRepFamily_zmod`, `Int.isRationallyComplete_dfinsupp_zmod`.

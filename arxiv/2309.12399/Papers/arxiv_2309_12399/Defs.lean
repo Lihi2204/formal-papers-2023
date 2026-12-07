@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Mutually Unbiased Bases over `ℂ` and Complexifications of Real Closed Fields
 
-This module formalizes Section 2 (`\label{sec:MUB}`, equation `eq:mubs`), the symmetry reduction
+This module formalizes Section 2 (`main.tex:83-99`, Eq. (2)), the symmetry reduction
 of Section 4 and the Appendix, the Wootters–Fields upper bound `k ≤ d + 1`,
 the maximum number of MUBs `maxMUB d`, and the concrete dimension-2 sharpness results
 (`maxMUB 2 = 3`, including the nonexistence of 4 MUBs in dimension 2) from `arXiv:2309.12399`.
@@ -759,7 +759,8 @@ for all `d ≥ 2` by the Wootters–Fields upper bound `le_succ_of_existsMUB`. -
   sSup {k : ℕ | ExistsMUB d k}
 
 /-- The maximum number of mutually unbiased bases in `(R[i])^d`. -/
-@[expose] noncomputable def maxMUBOver (R : Type*) [CommRing R] (d : ℕ) : ℕ :=
+@[expose]
+noncomputable def maxMUBOver (R : Type*) [CommRing R] (d : ℕ) : ℕ :=
   sSup {k : ℕ | ExistsMUBOver R d k}
 
 /-- In any dimension `d ≥ 2`, the set `{k | ExistsMUB d k}` is bounded above by `d + 1`. -/
@@ -821,7 +822,8 @@ section SymmetryReduction
 /-- A symmetry-reduced MUB family (`main.tex:181,283,305`) over an ordered real closed field `R`:
 the first basis (`m = 0`) is the canonical basis, and every vector in the remaining bases
 (`m ≠ 0`) has first coordinate equal to `(1 / √d, 0)` (purely real and positive). -/
-@[expose] def IsSymmetryReducedMUB {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+@[expose]
+def IsSymmetryReducedMUB {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
     [IsRealClosed R] {d k : ℕ} (hd : 0 < d) (hk : 0 < k)
     (ψ : Fin k → Fin d → Fin d → QuadraticAlgebra R (-1) 0) : Prop :=
   IsMUBFamilyOver R ψ ∧

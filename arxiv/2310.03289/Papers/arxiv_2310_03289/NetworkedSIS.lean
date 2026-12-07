@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of Section 5 of Brooks A. Butler and Philip E. Paré,
 *"Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems"*
-(`arXiv:2310.03289v1`), instantiating the Section 2 `ControlAffineNetwork` and Section 3 CCBF
+(`arXiv:2310.03289v3`), instantiating the Section 2 `ControlAffineNetwork` and Section 3 CCBF
 (`CollaborativeCBF`) framework on the coupled networked SIS epidemic model, verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -64,14 +64,14 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:applications}`, lines 716–776):
-  `\label{eq:sis_networked}` (`lines 721–725`), `\label{eq:sis_indv_bar_func}` and
-  `\label{eq:sis_indv_safe_set}` (`lines 726–734`), 3-node benchmark and Lie derivatives
+* `main.tex` (Section 5, lines 716–776):
+  Eq. (37) (`lines 721–725`), Eq. (38) and
+  Eq. (39) (`lines 726–734`), 3-node benchmark and Lie derivatives
   (`lines 735–747`), and non-interference / simulation (`lines 748–775`).
 
 ## Formalization Notes
 
-* Section 5 (`lines 733, 740, 742, 743, 752`) of `arXiv:2310.03289v1`:
+* Section 5 (`lines 733, 740, 742, 743, 752`) of `arXiv:2310.03289v3`:
   - `line 740`: published $\mathcal{L}_{f_i}^2 h_i(x)$ omits $+\sum_{j \in \mathcal{N}_i^+}
     \beta_{ij} x_j$ in the factor multiplying $f_i(x)$ (`sis_nodeLfiSqH_paper_discrepancy`).
   - `line 742`: published $\mathcal{L}_{f_j}\mathcal{L}_{f_i} h_i(x)$ has an extraneous factor $x_j$
@@ -84,7 +84,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
     (`sisBenchmark3_boundary_not_weaklyNonInterfering`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace NNReal
@@ -99,12 +99,12 @@ section SISModel
 abbrev sisDim (n : ℕ) : Fin n → ℕ := fun _ ↦ 1
 
 /-- Extract the scalar value of a vector in `EuclideanSpace ℝ (Fin 1)`. -/
-def sisCoord (z : EuclideanSpace ℝ (Fin 1)) : ℝ := z 0
+@[expose] def sisCoord (z : EuclideanSpace ℝ (Fin 1)) : ℝ := z 0
 
 theorem sisCoord_def (z : EuclideanSpace ℝ (Fin 1)) : sisCoord z = z 0 := rfl
 
 /-- Embed a real scalar into `EuclideanSpace ℝ (Fin 1)`. -/
-def sisVec (r : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ r)
+@[expose] def sisVec (r : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ r)
 
 theorem sisVec_def (r : ℝ) : sisVec r = WithLp.toLp 2 (fun _ ↦ r) := rfl
 
@@ -149,13 +149,14 @@ theorem norm_sisVec (a : ℝ) : ‖sisVec a‖ = |a| := by
   exact (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp h
 
 /-- Continuous linear map projecting `EuclideanSpace ℝ (Fin 1)` onto its scalar coordinate. -/
-noncomputable def sisCoordL : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+@[expose] noncomputable def sisCoordL : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ :=
+  EuclideanSpace.proj (0 : Fin 1)
 
 @[simp, grind =]
 theorem sisCoordL_apply (z : EuclideanSpace ℝ (Fin 1)) : sisCoordL z = sisCoord z := rfl
 
 /-- Continuous linear map embedding `ℝ` into `EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def sisVecL : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+@[expose] noncomputable def sisVecL : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
   LinearMap.mkContinuous
     ({ toFun := sisVec, map_add' := sisVec_add, map_smul' := fun c a ↦ by simp } :
       ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin 1))
@@ -194,21 +195,21 @@ structure NetworkedSIS (n : ℕ) where
 
 /-- Coupling digraph of `sis`: node `i` has an incoming edge from `j ≠ i` precisely when the
 infection rate `sis.β i j` is strictly positive. -/
-def sisGraph {n : ℕ} (sis : NetworkedSIS n) : Digraph (Fin n) where
+@[expose] def sisGraph {n : ℕ} (sis : NetworkedSIS n) : Digraph (Fin n) where
   Adj i j := i ≠ j ∧ 0 < sis.β i j
 
 theorem sisGraph_adj_iff {n : ℕ} (sis : NetworkedSIS n) (i j : Fin n) :
-    (sisGraph sis).Adj i j ↔ i ≠ j ∧ 0 < sis.β i j := Iff.rfl
+    (sisGraph sis).Adj i j ↔ i ≠ j ∧ 0 < sis.β i j := by rfl
 
 @[grind =]
 theorem mem_inNeighbors_sisGraph_iff {n : ℕ} (sis : NetworkedSIS n) (i j : Fin n) :
     j ∈ inNeighbors (sisGraph sis) i ↔ j ≠ i ∧ 0 < sis.β i j := by
-  simp [mem_inNeighbors_iff, sisGraph_adj_iff, ne_comm]
+  simp [mem_inNeighbors_iff, sisGraph_adj_iff sis, ne_comm]
 
 @[grind =]
 theorem mem_outNeighbors_sisGraph_iff {n : ℕ} (sis : NetworkedSIS n) (i j : Fin n) :
     j ∈ outNeighbors (sisGraph sis) i ↔ j ≠ i ∧ 0 < sis.β j i := by
-  simp [mem_outNeighbors_iff, sisGraph_adj_iff, ne_comm]
+  simp [mem_outNeighbors_iff, sisGraph_adj_iff sis, ne_comm]
 
 /-- For nonnegative coupling weights `hβ : ∀ i j, 0 ≤ sis.β i j`, summing `sis.β i j * ϕ j` over
 all `j : Fin n` decomposes into the self-infection term `sis.β i i * ϕ i` plus the sum over
@@ -238,7 +239,7 @@ theorem sis_sum_inNeighbors_add_diag {n : ℕ} (sis : NetworkedSIS n)
 
 /-- Scalar control-free SIS drift at node `i` evaluated on
 `OneHopState (sisGraph sis) (sisDim n) i`. -/
-noncomputable def sisDriftScalar {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
+@[expose] noncomputable def sisDriftScalar {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
     (x_oh : OneHopState (sisGraph sis) (sisDim n) i) : ℝ :=
   -sis.γ i * sisCoord x_oh.fst +
     (1 - sisCoord x_oh.fst) *
@@ -276,7 +277,7 @@ theorem sisCoord_oneHopProj_snd {n : ℕ} (G : Digraph (Fin n)) (x : NetState (s
   simp [oneHopProj_apply, inNeighborStateProj_apply]
 
 /-- Networked SIS epidemic system packaged as a `ControlAffineNetwork`. -/
-noncomputable def sisToNetwork {n : ℕ} (sis : NetworkedSIS n) :
+@[expose] noncomputable def sisToNetwork {n : ℕ} (sis : NetworkedSIS n) :
     ControlAffineNetwork n (sisDim n) (sisDim n) where
   graph := sisGraph sis
   drift i x_oh := sisVec (sisDriftScalar sis i x_oh)
@@ -371,19 +372,19 @@ end SISModel
 section SISCubeInvariance
 
 /-- Epidemic state hypercube $[0, 1]^n \subseteq \mathbb{R}^n$ of valid infection proportions. -/
-def sisCube (n : ℕ) : Set (NetState (sisDim n)) :=
+@[expose] def sisCube (n : ℕ) : Set (NetState (sisDim n)) :=
   {x | ∀ i : Fin n, sisCoord (x i) ∈ Icc 0 1}
 
 theorem sisCube_def (n : ℕ) : sisCube n = {x | ∀ i : Fin n, sisCoord (x i) ∈ Icc 0 1} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_sisCube_iff {n : ℕ} {x : NetState (sisDim n)} :
     x ∈ sisCube n ↔ ∀ i : Fin n, sisCoord (x i) ∈ Icc 0 1 := Iff.rfl
 
 /-- The hypercube `[0, 1]^n` of valid epidemic population fractions is closed. -/
 theorem isClosed_sisCube (n : ℕ) : IsClosed (sisCube n) := by
   rw [show sisCube n = ⋂ i : Fin n, (fun x : NetState (sisDim n) ↦ sisCoord (x i)) ⁻¹' Icc 0 1 by
-    ext x; simp]
+    ext x; simp [mem_sisCube_iff]]
   exact isClosed_iInter fun i ↦
     isClosed_Icc.preimage (sisCoordL.continuous.comp (nodeStateProj (sisDim n) i).continuous)
 
@@ -617,7 +618,8 @@ end SISCubeInvariance
 section SISBarriersAndGains
 
 /-- Individual infection-threshold barrier function $h_i(x_i) = \bar{x}_i - x_i$. -/
-def sisBarrier {n : ℕ} (sis : NetworkedSIS n) (i : Fin n) (x_i : NodeState (sisDim n) i) : ℝ :=
+@[expose] def sisBarrier {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
+    (x_i : NodeState (sisDim n) i) : ℝ :=
   sis.xbar i - sisCoord x_i
 
 theorem sisBarrier_def {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
@@ -638,16 +640,19 @@ theorem fderiv_sisBarrier {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
 
 /-- `sisBarrier sis i` is smooth (`ContDiff ℝ ⊤`). -/
 theorem contDiff_sisBarrier {n : ℕ} (sis : NetworkedSIS n) (i : Fin n) :
-    ContDiff ℝ ⊤ (sisBarrier sis i) := contDiff_const.sub sisCoordL.contDiff
+    ContDiff ℝ ⊤ (sisBarrier sis i) :=
+  show ContDiff ℝ ⊤ (fun z : NodeState (sisDim n) i ↦ sis.xbar i - sisCoordL z) from
+    contDiff_const.sub sisCoordL.contDiff
 
 /-- Individual SIS safe set $\mathcal{C}_i = \{x \in [0, 1]^n \mid h_i(x_i) \ge 0\}$. -/
-def sisNodeSafeSet {n : ℕ} (sis : NetworkedSIS n) (i : Fin n) : Set (NetState (sisDim n)) :=
+@[expose] def sisNodeSafeSet {n : ℕ} (sis : NetworkedSIS n) (i : Fin n) :
+    Set (NetState (sisDim n)) :=
   {x ∈ sisCube n | 0 ≤ sisBarrier sis i (x i)}
 
 theorem sisNodeSafeSet_def {n : ℕ} (sis : NetworkedSIS n) (i : Fin n) :
     sisNodeSafeSet sis i = {x ∈ sisCube n | 0 ≤ sisBarrier sis i (x i)} := rfl
 
-@[simp, grind =] theorem mem_sisNodeSafeSet_iff {n : ℕ} {sis : NetworkedSIS n} {i : Fin n}
+@[grind =] theorem mem_sisNodeSafeSet_iff {n : ℕ} {sis : NetworkedSIS n} {i : Fin n}
     {x : NetState (sisDim n)} :
     x ∈ sisNodeSafeSet sis i ↔ x ∈ sisCube n ∧ 0 ≤ sisBarrier sis i (x i) := Iff.rfl
 
@@ -658,13 +663,13 @@ theorem sisNodeSafeSet_eq_inter_nodeSafeSet {n : ℕ} (sis : NetworkedSIS n) (i 
 
 /-- Full-network SIS safe set $\mathcal{C} = \{x \in [0, 1]^n \mid \forall i,\, h_i(x_i) \ge 0\}$.
 -/
-def sisNetSafeSet {n : ℕ} (sis : NetworkedSIS n) : Set (NetState (sisDim n)) :=
+@[expose] def sisNetSafeSet {n : ℕ} (sis : NetworkedSIS n) : Set (NetState (sisDim n)) :=
   {x ∈ sisCube n | ∀ i : Fin n, 0 ≤ sisBarrier sis i (x i)}
 
 theorem sisNetSafeSet_def {n : ℕ} (sis : NetworkedSIS n) :
     sisNetSafeSet sis = {x ∈ sisCube n | ∀ i : Fin n, 0 ≤ sisBarrier sis i (x i)} := rfl
 
-@[simp, grind =] theorem mem_sisNetSafeSet_iff {n : ℕ} {sis : NetworkedSIS n}
+@[grind =] theorem mem_sisNetSafeSet_iff {n : ℕ} {sis : NetworkedSIS n}
     {x : NetState (sisDim n)} :
     x ∈ sisNetSafeSet sis ↔ x ∈ sisCube n ∧ ∀ i : Fin n, 0 ≤ sisBarrier sis i (x i) := Iff.rfl
 
@@ -897,7 +902,7 @@ theorem sisCoord_nodeLgiLfiH {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
       ((1 - 2 * sisCoord x_oh.fst) * sis.β i i - sis.γ i -
         ∑ j : inNeighbors (sisGraph sis) i, sis.β i j.1 * sisCoord (x_oh.snd j)) *
         sisCoord x_oh.fst := by
-  rw [sis_nodeLgiLfiH, sisCoord_sisVec]
+  rw [sis_nodeLgiLfiH sis, sisCoord_sisVec]
 
 /-- Neighbor-drift coupling Lie derivative:
 $\mathcal{L}_{f_j}\mathcal{L}_{f_i} h_i(\mathbf{x}_i^+) =
@@ -938,7 +943,7 @@ theorem sisCoord_ccbfCouplingCoeff {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
     (x_oh : OneHopState (sisGraph sis) (sisDim n) i) (j : inNeighbors (sisGraph sis) i) :
     sisCoord (ccbfCouplingCoeff (sisToNetwork sis) i (sisBarrier sis i) x_oh j) =
       (1 - sisCoord x_oh.fst) * sis.β i j.1 * sisCoord (x_oh.snd j) := by
-  rw [sis_ccbfCouplingCoeff, sisCoord_sisVec]
+  rw [sis_ccbfCouplingCoeff sis, sisCoord_sisVec]
 
 /-- Explicit scalar formula for `ccbfPsi1` on `sisToNetwork sis` with linear gain
 `fun z ↦ η * z`. -/
@@ -1038,7 +1043,7 @@ theorem sis_ccbfPsi2_full {n : ℕ} (sis : NetworkedSIS n)
 
 /-- Full-network scalar SIS drift at node `j`:
 $-\gamma_j x_j + (1 - x_j) \sum_{k=1}^n \beta_{jk} x_k$. -/
-noncomputable def sisDriftCoord {n : ℕ} (sis : NetworkedSIS n) (x : NetState (sisDim n))
+@[expose] noncomputable def sisDriftCoord {n : ℕ} (sis : NetworkedSIS n) (x : NetState (sisDim n))
     (j : Fin n) : ℝ :=
   -sis.γ j * sisCoord (x j) +
     (1 - sisCoord (x j)) * ∑ k : Fin n, sis.β j k * sisCoord (x k)
@@ -1108,7 +1113,7 @@ section SISNonInterference
 
 /-- Reciprocity helper: if `k ∈ outNeighbors (sisGraph sis) i`, then
 `i ∈ inNeighbors (sisGraph sis) k`. -/
-def sisOutToIn {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
+@[expose] def sisOutToIn {n : ℕ} (sis : NetworkedSIS n) (i : Fin n)
     (k : outNeighbors (sisGraph sis) i) : inNeighbors (sisGraph sis) k.1 :=
   ⟨i, mem_inNeighbors_iff_mem_outNeighbors.mpr k.2⟩
 
@@ -1122,7 +1127,7 @@ theorem sis_coupling_inner_nonneg {n : ℕ} (sis : NetworkedSIS n) (hβ : ∀ a 
           (oneHopProj (sisGraph sis) (sisDim n) k.1 x) (sisOutToIn sis i k),
         ccbfCouplingCoeff (sisToNetwork sis) l.1 (sisBarrier sis l.1)
           (oneHopProj (sisGraph sis) (sisDim n) l.1 x) (sisOutToIn sis i l)⟫_ℝ := by
-  rw [inner_euclidean_fin_one, sisCoord_ccbfCouplingCoeff, sisCoord_ccbfCouplingCoeff]
+  rw [inner_euclidean_fin_one, sisCoord_ccbfCouplingCoeff sis, sisCoord_ccbfCouplingCoeff sis]
   simp only [oneHopProj_apply, oneHopPack_fst, oneHopPack_snd, inNeighborStateProj_apply,
     sisOutToIn]
   exact mul_nonneg
@@ -1226,11 +1231,11 @@ end SISNonInterference
 section SISBenchmark
 
 /-- Helper constructing a 3-node SIS state vector `[a, b, c]`. -/
-noncomputable def sisState3 (a b c : ℝ) : NetState (sisDim 3) :=
+@[expose] noncomputable def sisState3 (a b c : ℝ) : NetState (sisDim 3) :=
   WithLp.toLp 2 (fun i ↦ sisVec (![a, b, c] i))
 
 /-- Helper constructing a 3-node SIS control vector `[a, b, c]`. -/
-noncomputable def sisCtrl3 (a b c : ℝ) : NetControl (sisDim 3) :=
+@[expose] noncomputable def sisCtrl3 (a b c : ℝ) : NetControl (sisDim 3) :=
   WithLp.toLp 2 (fun i ↦ sisVec (![a, b, c] i))
 
 @[simp] theorem sisCoord_sisState3 (a b c : ℝ) (i : Fin 3) :
@@ -1242,7 +1247,7 @@ noncomputable def sisCtrl3 (a b c : ℝ) : NetControl (sisDim 3) :=
 /-- Canonical 3-node symmetric networked SIS epidemic benchmark with recovery rates
 $\gamma_i = 0.3$, coupling $\beta_{ii} = 0.5$, $\beta_{ij} = 0.25$ ($i \ne j$), control bounds
 $\bar{u}_i = 0.75$, and thresholds $\bar{x} = (0.10, 0.12, 0.18)$. -/
-noncomputable def sisBenchmark3 : NetworkedSIS 3 where
+@[expose] noncomputable def sisBenchmark3 : NetworkedSIS 3 where
   γ := fun _ ↦ 3 / 10
   β := Matrix.of fun i j ↦ if i = j then 1 / 2 else 1 / 4
   ubar := fun _ ↦ 3 / 4
@@ -1256,16 +1261,19 @@ noncomputable def sisBenchmark3 : NetworkedSIS 3 where
     sisBenchmark3.xbar i = ![1 / 10, 3 / 25, 9 / 50] i := rfl
 
 /-- Nominal safe initial state `![0.04, 0.01, 0.02]` for `sisBenchmark3`. -/
-noncomputable def sisBenchInit : NetState (sisDim 3) := sisState3 (1 / 25) (1 / 100) (1 / 50)
+@[expose] noncomputable def sisBenchInit : NetState (sisDim 3) :=
+  sisState3 (1 / 25) (1 / 100) (1 / 50)
 
 @[simp, grind =] theorem sisCoord_sisBenchInit (i : Fin 3) :
     sisCoord (sisBenchInit i) = ![1 / 25, 1 / 100, 1 / 50] i := by simp [sisBenchInit]
 
 /-- Interior collaboration-requiring safe state `![0.095, 0.11, 0.16]` for `sisBenchmark3`. -/
-noncomputable def sisBenchCollab : NetState (sisDim 3) := sisState3 (19 / 200) (11 / 100) (4 / 25)
+@[expose] noncomputable def sisBenchCollab : NetState (sisDim 3) :=
+  sisState3 (19 / 200) (11 / 100) (4 / 25)
 
 /-- Upper-right threshold corner `![0.10, 0.12, 0.18]` of `sisNetSafeSet sisBenchmark3`. -/
-noncomputable def sisBenchCorner : NetState (sisDim 3) := sisState3 (1 / 10) (3 / 25) (9 / 50)
+@[expose] noncomputable def sisBenchCorner : NetState (sisDim 3) :=
+  sisState3 (1 / 10) (3 / 25) (9 / 50)
 
 /-- Every infection coupling entry of `sisBenchmark3` is nonnegative. -/
 theorem sisBenchmark3_β_nonneg (i j : Fin 3) : 0 ≤ sisBenchmark3.β i j := by

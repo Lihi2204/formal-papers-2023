@@ -1,5 +1,7 @@
 # Formalization of *Solving Cutting Stock Problems via an Extended Ryan-Foster Branching Scheme and Fast Column Generation*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalized in Lean 4 (`v4.36.0`, `module` system) under `namespace Papers.arxiv_2308_03595`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalized in Lean 4 (`v4.36.0`, `module` system) under `namespace Papers.arxiv_
 - **Title**: *Solving Cutting Stock Problems via an Extended Ryan-Foster Branching Scheme and Fast Column Generation*
 - **Author(s)**: Renan F. F. da Silva, Rafael C. S. Schouery
 - **Copyright**: Copyright © 2025 Renan F. F. da Silva, Rafael C. S. Schouery (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.03595 (`arXiv:2308.03595`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2308.03595 (`arXiv:2308.03595v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

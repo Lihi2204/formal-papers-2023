@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengminjie Chen, Donglei Du, Wenguo Yang,
    Dachuan Xu, Suixiang Gao, "Continuous Non-monotone DR-submodular Maximization with
-   Down-closed Convex Constraint", arXiv:2307.09616 (v1), https://arxiv.org/abs/2307.09616.
+   Down-closed Convex Constraint", arXiv:2307.09616 (v3), https://arxiv.org/abs/2307.09616.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Continuous-domain analysis of first-order stationary points and approximate Frank-Wolfe stationary
 points in the reduced feasible domain `P ∩ [0, m]^n` for non-monotone continuous DR-submodular
-maximization (`arXiv:2307.09616v1`, Section 3.2), proved under standard Lean axioms.
+maximization (`arXiv:2307.09616v3`, Section 3.2), proved under standard Lean axioms.
 
 Eliminating multilinear and Lovász extension arguments, the analysis uses only continuous
 DR-submodularity, directional concavity, and lattice submodularity on `[0, 1]^n` to establish the

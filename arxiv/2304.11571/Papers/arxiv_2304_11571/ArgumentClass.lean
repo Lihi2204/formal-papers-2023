@@ -5,7 +5,7 @@ module
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Title: "Some m-Fold Symmetric Bi-Univalent Function Classes and Their Associated
    Taylor-Maclaurin Coefficient Bounds", arXiv:2304.11571 (v1, 2023-04-23),
-   https://arxiv.org/abs/2304.11571v1.
+   https://arxiv.org/abs/2304.11571v4.
    Copyright © 2023 Hari Mohan Srivastava, Pishtiwan Othman Sabir, Sevtap Sümer Eker,
    Abbas Kareem Wanas, Pshtiwan Othman Mohammed, Nejmeddine Chorfi, and Dumitru Baleanu.
    Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Analytic.OfScalars
 
 This module formalizes Section 2 of Srivastava, Sabir, Eker, Wanas, Mohammed, Chorfi, and Baleanu,
 *Some $m$-Fold Symmetric Bi-Univalent Function Classes and Their Associated Taylor-Maclaurin
-Coefficient Bounds* (`arXiv:2304.11571v1`). Counterexamples, non-vacuity witnesses, and the
+Coefficient Bounds* (`arXiv:2304.11571v4`). Counterexamples, non-vacuity witnesses, and the
 Section 4 specializations for the $\mathcal{Q}$-class live in
 `Papers.arxiv_2304_11571.ArgumentCorollaries`.
 
@@ -68,7 +68,7 @@ Section 4 specializations for the $\mathcal{Q}$-class live in
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2304.11571v1`):
+In `main.tex` (`arXiv:2304.11571v4`):
 
 - Sector power display (lines 257–261): `arg_cpow_of_re_pos`, `abs_arg_cpow_of_re_pos`,
   `inOpenSector_cpow_of_re_pos`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin B. Bruce, Malabika Pramanik,
-   "Two-point patterns determined by curves", arXiv:2304.02882 (2025-08-20),
+   "Two-point patterns determined by curves", arXiv:2304.02882v1 (2025-08-20),
    https://arxiv.org/abs/2304.02882, DOI: https://doi.org/10.1007/s00208-025-03254-y. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -71,17 +71,17 @@ unavoidability thresholds, and concrete `[Nontrivial]` witnesses.
 
 All anchors refer to `main.tex`:
 
-* Smooth graph curves (`\label{graph result}`, Section 1.1, lines 275–283):
+* Smooth graph curves (Theorem 1.3, Section 1.1, lines 275–283):
   `IsSmoothGraphCurve`, `IsSmoothGraphCurve.isGraphLikeCurve`.
 * Graph-like curves and subtype (Section 4, lines 599–610 and 678–679):
   `IsGraphLikeParam`, `IsGraphLikeCurveWith`,
   `IsGraphLikeCurve`, `HasGraphLikeSubtype`.
-* Avoidability of infinite-type graph-like curves (`\label{generalized-graph-lemma}`,
+* Avoidability of infinite-type graph-like curves (Proposition 4.1,
   Section 4, lines 612–676):
   `exists_compact_avoiding_of_isGraphLikeParam_orthog`,
   `isAvoidableSet_of_isGraphLikeCurve_not_isFiniteType`.
 * Quantitative partial-avoidance for graph-like curves of type `N` and subtype `m`
-  (`\label{partial-avoidance graphs}`, Section 4.2, lines 678–684, and Appendix 10.2,
+  (Proposition 4.2, Section 4.2, lines 678–684, and Appendix 10.2,
   lines 1378–1393): `exists_avoiding_set_of_isGraphLikeCurve_type_subtype`.
 * Threshold upper bound `ε ≤ (d - 1) / N` (Section 4.2, line 685):
   `unavoidabilityThreshold_le_of_exactType`.
@@ -91,7 +91,7 @@ All anchors refer to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise ContDiff Topology ENNReal NNReal
 
@@ -108,6 +108,7 @@ variable {d : ℕ}
 /-- `IsGraphLikeParam hd Φ a b m` states that `Φ : ℝ → EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) is a
 smooth curve on `[a, b]` whose `0`-th coordinate factors as `Φ t ⟨0, hd⟩ = t ^ m * φ t` for some
 `m ≥ 1` and a smooth function `φ` on `[a, b]` bounded away from `0` in absolute value. -/
+@[expose]
 def IsGraphLikeParam (hd : 1 ≤ d) (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ) (m : ℕ) : Prop :=
   IsSmoothCurveOn Φ a b ∧ 1 ≤ m ∧
     ∃ φ : ℝ → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) φ (Set.Icc a b) ∧
@@ -153,6 +154,7 @@ theorem IsGraphLikeParam.zero_mem_Icc_and_apply_zero {hd : 1 ≤ d}
 /-- `IsGraphLikeCurveWith hd Γ m` states that `Γ ⊆ EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) can be
 mapped by an invertible continuous linear transformation `L` onto the image of a graph-like
 parametrization of order `m`. -/
+@[expose]
 def IsGraphLikeCurveWith (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) (m : ℕ) : Prop :=
   ∃ (L : EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d))
     (Φ : ℝ → EuclideanSpace ℝ (Fin d)) (a b : ℝ),
@@ -203,7 +205,7 @@ theorem isGraphLikeCurveWith_image_continuousLinearEquiv {hd : 1 ≤ d}
 
 /-- `IsGraphLikeCurve hd Γ` states that `Γ ⊆ EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) is a graph-like
 curve of some order `m ≥ 1`. -/
-def IsGraphLikeCurve (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsGraphLikeCurve (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ m : ℕ, IsGraphLikeCurveWith hd Γ m
 
 /-- Definitional unfolding of `IsGraphLikeCurve`. -/
@@ -233,6 +235,7 @@ theorem isGraphLikeCurve_image_continuousLinearEquiv {hd : 1 ≤ d}
 
 /-- `HasGraphLikeSubtype hd Γ m` states that `m` is the smallest integer such that
 `IsGraphLikeCurveWith hd Γ m`. -/
+@[expose]
 def HasGraphLikeSubtype (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) (m : ℕ) : Prop :=
   IsGraphLikeCurveWith hd Γ m ∧ ∀ k < m, ¬ IsGraphLikeCurveWith hd Γ k
 
@@ -265,7 +268,7 @@ theorem hasGraphLikeSubtype_image_continuousLinearEquiv {hd : 1 ≤ d}
 /-- `IsSmoothGraphCurve hd Γ` states that `Γ ⊆ EuclideanSpace ℝ (Fin d)` (`1 ≤ d`) is the graph
 `{(t, Ψ t) : t ∈ [a, b]}` of a `C^∞` map `Ψ : ℝ → EuclideanSpace ℝ (Fin (d - 1))` on a
 nondegenerate compact interval `[a, b]` containing `0` with `Ψ 0 = 0`. -/
-def IsSmoothGraphCurve (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsSmoothGraphCurve (hd : 1 ≤ d) (Γ : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∃ (Ψ : ℝ → EuclideanSpace ℝ (Fin (d - 1))) (a b : ℝ),
     a < b ∧ (0 : ℝ) ∈ Set.Icc a b ∧ ContDiffOn ℝ (⊤ : ℕ∞) Ψ (Set.Icc a b) ∧
       Ψ 0 = 0 ∧ Γ = euclideanGraphFinSet hd Ψ (Set.Icc a b)

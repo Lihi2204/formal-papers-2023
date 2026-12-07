@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 /-!
 # Sensitive-Origin Site Frequency Spectrum: Exact Decomposition and Lemmas 4.3–4.4
 
-Formalizes Section 4.2 of `arXiv:2303.04069v1` (`2023-03-07`) under standard Lean axioms: joint
+Formalizes Section 4.2 of `arXiv:2303.04069v2` (`2023-03-07`) under standard Lean axioms: joint
 measurability and fourth-coordinate neutral-mutation independence on `RescueConfig`, exact
 `𝔼[S̲_i^N(t_N)] = Q(N, i) + R̃(N, i)`,
 `O(N^{1 - 2α})` multi-ancestral bounds,

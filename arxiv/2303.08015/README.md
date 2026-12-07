@@ -1,5 +1,7 @@
 # Molecular Communication for Quorum Sensing Inspired Cooperative Drug Delivery
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, diffusive channel responses, point-process Laplace functionals, and aggregate drug absorption formulas in Yuting Fang, Stuart T. Johnston, Matt Faria, Xinyu Huang, Andrew W. Eckford, and Jamie Evans, *Molecular Communication for Quorum Sensing Inspired Cooperative Drug Delivery* (`arXiv:2303.08015v1`).
 
 ## Formalization Notes

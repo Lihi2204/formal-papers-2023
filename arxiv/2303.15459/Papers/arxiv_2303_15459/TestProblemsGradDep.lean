@@ -115,7 +115,14 @@ private lemma mongeAmpereDet_of_grad_fderiv {u : EuclideanSpace ℝ (Fin 2) → 
     PaperLib.PDE.mongeAmpereDet u x =
       L₀ (EuclideanSpace.single 0 1) * L₁ (EuclideanSpace.single 1 1) -
         L₀ (EuclideanSpace.single 1 1) * L₁ (EuclideanSpace.single 0 1) := by
-  rw [← det_jacobianMatrix2_gradient, show gradient u = m from funext hm, Matrix.det_fin_two]
+  have hdiff : DifferentiableAt ℝ (gradient u) x := by
+    have h0 := (h₀.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₀)).differentiableAt
+    have h1 := (h₁.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₁)).differentiableAt
+    have hpi : DifferentiableAt ℝ (fun y i ↦ m y i) x :=
+      differentiableAt_pi.mpr (Fin.forall_fin_two.mpr ⟨h0, h1⟩)
+    exact (funext hm) ▸
+      ((EuclideanSpace.equiv (Fin 2) ℝ).symm.toContinuousLinearMap.differentiableAt.comp x hpi)
+  rw [← det_jacobianMatrix2_gradient hdiff, show gradient u = m from funext hm, Matrix.det_fin_two]
   have hf0 := (h₀.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₀)).fderiv
   have hf1 := (h₁.congr_of_eventuallyEq (Filter.Eventually.of_forall hg₁)).fderiv
   simp only [jacobianMatrix2_apply, hf0, hf1]

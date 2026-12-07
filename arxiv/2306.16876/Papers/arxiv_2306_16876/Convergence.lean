@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shivani Aeri, Rakesh Kumar,
 Dumitru Baleanu, and Kottakkaran Sooppy Nisar, "Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models", arXiv:2306.16876 (v1),
+for the numerical solution of the singular models", arXiv:2306.16876 (v2),
 https://arxiv.org/abs/2306.16876v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import TauCeti.Probability.Moments.VanishingMoments
 
 This module formalizes the convergence and truncation-error theory from Section 7 of Shivani Aeri,
 Rakesh Kumar, Dumitru Baleanu, and Kottakkaran Sooppy Nisar, *"Vieta-Lucas Wavelet based schemes
-for the numerical solution of the singular models"*, `arXiv:2306.16876v1`:
+for the numerical solution of the singular models"*, `arXiv:2306.16876v2`:
 
 1. **Complete orthonormal `HilbertBasis` and `L²` wavelet expansion**: bundling of each wavelet
    `vietaLucasWavelet k s m` into `Lp ℝ 2 (waveletMeasure k)`, cell-wise polynomial moment
@@ -84,7 +84,7 @@ for the numerical solution of the singular models"*, `arXiv:2306.16876v1`:
 
 ## Source correspondence
 
-* `arXiv:2306.16876v1` (`main.tex`, Section 7 `\label{sec7}`,
+* `arXiv:2306.16876v2` (`main.tex`, Section 7 `\label{sec7}`,
   lines 605–764):
   - First theorem of Section 7 (`L²` wavelet expansion, lines 608–658):
     `vietaLucasWaveletLp`, `orthonormal_vietaLucasWaveletLp`,
@@ -106,7 +106,7 @@ for the numerical solution of the singular models"*, `arXiv:2306.16876v1`:
 
 ## Formalization Notes
 
-* `arXiv:2306.16876v1` (`main.tex` lines 739 and 748–760, Theorem 7.4): two
+* `arXiv:2306.16876v2` (`main.tex` lines 739 and 748–760, Theorem 7.4): two
   statement discrepancies affect the displayed `L²` truncation error bound:
   1. On lines 739 and 759, the closed-form numerator for `\int_{M-1}^{\infty} (z^2 - 1)^{-2}\,dz`
      has reversed sign (`paperLiteralErrorNumerator M < 0` for all `M > 2`), making the radicand on

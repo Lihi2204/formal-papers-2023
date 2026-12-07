@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Qinshuang Wei, Zhenyu Gao, John-Paul Clarke, and Ufuk Topcu,
    "Risk-aware Urban Air Mobility Network Design with Overflow Redundancy",
-   arXiv:2306.05581 (v1), https://arxiv.org/abs/2306.05581.
+   arXiv:2306.05581 (v2), https://arxiv.org/abs/2306.05581.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 Formalization of the reformulated link-disrupted and node-disrupted throughput linear programs,
 primal–dual optimality characterization, large-`M` invariance, scenario-wise throughput
 monotonicity, and concrete disruption-recovery witnesses from Section 3.3 of Wei, Gao, Clarke,
-and Topcu (`arXiv:2306.05581v1`).
+and Topcu (`arXiv:2306.05581v2`).
 
 The underlying `BackupInfrastructure` and `extendedGraph` definitions live in
 `Papers.arxiv_2306_05581.ExtendedNetworkModel`, and the reformulated incidence, adjacency,

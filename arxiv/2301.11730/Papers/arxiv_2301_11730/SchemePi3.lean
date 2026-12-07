@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Kruglik, Son Hoang Dau, Han Mao
    Kiah, Huaxiong Wang, "Two-Server Private Information Retrieval with Optimized Download Rate
-   and Result Verification", arXiv:2301.11730 (v1), https://arxiv.org/abs/2301.11730v1. Original
+   and Result Verification", arXiv:2301.11730 (v3), https://arxiv.org/abs/2301.11730v3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
-# Scheme $\Pi_3$: Homomorphic-Hash Privately Verifiable PIR (`arXiv:2301.11730v1`, Section 3.3)
+# Scheme $\Pi_3$: Homomorphic-Hash Privately Verifiable PIR (`arXiv:2301.11730v3`, Section 3.3)
 
-This module formalizes Section 3.3 of Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v1`), including the
+This module formalizes Section 3.3 of Kruglik–Dau–Kiah–Wang (`arXiv:2301.11730v3`), including the
 order-$p$ subgroup of $(\mathbb{Z}/r\mathbb{Z})^\times$, the homomorphic hash function, scheme
 $\Pi_3$, its correctness, 1-privacy, asymptotic download rate $1/2$, Theorem 3 (hash-collision
 split, explicit discrete-logarithm reduction, concrete and asymptotic security bounds), Remark 1
@@ -51,7 +51,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `full_version.tex`, Section 3.3 (`arXiv:2301.11730v1`),
+- `full_version.tex`, Section 3.3 (`arXiv:2301.11730v3`),
   lines 499–597 (Theorem 3 and Remark 1).
 
 ## Formalization Notes

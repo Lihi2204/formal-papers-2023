@@ -1,6 +1,8 @@
-# Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints (`arXiv:2309.13502v1`)
+# Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints (`arXiv:2309.13502v3`)
 
-Lean 4 formalization of Akshit Goyal and Jean-Philippe P. Richard, *"Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints"* (`arXiv:2309.13502v1`, `sn-article_normal.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Akshit Goyal and Jean-Philippe P. Richard, *"Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints"* (`arXiv:2309.13502v3`, `sn-article_normal.tex`).
 
 All definitions, intermediate lemmas, propositions, theorems, applications, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2309_13502`. Two statement discrepancies found in the source preprint—the follower potential formula `(4)` and the base-point hypothesis of Lemma 3—are formally counterexampled, amended, and logged in `## Formalization Notes`, with all downstream results proved on the amended formulations. Numerical solver benchmark tables and random-instance timing runs in Sections 4.1.1–4.1.3 and 4.2.1–4.2.2 are empirical experiments outside the formalization, while the analytical formulations, rounding heuristics, follower primal-dual quadratic programs, Section 3.3.2 toy example, and concrete network witnesses are formalized in full.
 
@@ -8,7 +10,7 @@ All definitions, intermediate lemmas, propositions, theorems, applications, and 
 
 Statement discrepancies and formalization repairs for Akshit Goyal and Jean-Philippe P. Richard,
 *"Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints"*,
-`arXiv:2309.13502v1` (`sn-article_normal.tex`), verified under
+`arXiv:2309.13502v3` (`sn-article_normal.tex`), verified under
 standard Lean axioms.
 
 ### 1. Follower Potential Formula `(4)` (`eq:OPT-follower`, `sn-article_normal.tex:482-487`, `493-496`)
@@ -95,7 +97,7 @@ standard Lean axioms.
 - **Title**: *Globally Solving a Class of Bilevel Programs with Spatial Price Equilibrium Constraints*
 - **Author(s)**: Akshit Goyal, Jean-Philippe P. Richard
 - **Copyright**: Copyright © 2023 Akshit Goyal, Jean-Philippe P. Richard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.13502 (`arXiv:2309.13502`, formalized version `arXiv:2309.13502v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2309.13502 (`arXiv:2309.13502`, formalized version `arXiv:2309.13502v3`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

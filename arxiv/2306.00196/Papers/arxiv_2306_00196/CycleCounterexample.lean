@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2306_00196.DiscreteCounterexample
 # Unichain MDP Counterexamples for Literal Propositions 6 and 7
 
 This module formalizes finite unichain Markov decision process counterexamples demonstrating under
-standard Lean axioms that the literal statements of Propositions 6 and 7 in `arXiv:2306.00196v1`
+standard Lean axioms that the literal statements of Propositions 6 and 7 in `arXiv:2306.00196v3`
 (`sufficient-conditions-neurips23f.tex:181-201`) fail without
 action-consistent transition probabilities along the leader cycle (`0 < P C[i] 1 C[(i + 1) % L]`):
 
@@ -563,7 +563,7 @@ theorem prop7_syncTime_eq_top :
     (fun p hp ↦ by rw [mem_prop7InvSet_iff] at hp; rcases hp with rfl | rfl | rfl | rfl <;> decide)
     prop7InvSet_closed_lfStep (2, 0, 3, 0) (by simp) rfl (by simp)
 
-/-- Refutation of literal Proposition 7 (`\label{prop:one-cycle-imply-synchronization}` without
+/-- Refutation of literal Proposition 7 (without
 action-consistent leader-cycle transitions): `(prop7Kernel, prop7Policy, prop7Cycle)` satisfies
 every standing and local hypothesis of literal Proposition 7, yet `HasFiniteSyncTime` fails with
 infinite state-only and joint mean synchronization time from `(2, 0, 3, 0)`. -/
@@ -1022,7 +1022,7 @@ theorem prop6_syncTime_eq_top :
     (fun p hp ↦ (mem_prop6InvSet_iff p).mp hp |>.2.1)
     prop6InvSet_closed_lfStep (0, 0, 2, 0) (by simp) rfl (by simp)
 
-/-- Refutation of literal Proposition 6 (`\label{prop:two-cycles-imply-synchronization}` without
+/-- Refutation of literal Proposition 6 (without
 action-consistent leader-cycle transitions): `(prop6Kernel, prop6Policy, prop6CycleA, prop6CycleB)`
 satisfies every standing and local hypothesis of literal Proposition 6, yet `HasFiniteSyncTime`
 fails with infinite state-only and joint mean synchronization time from `(0, 0, 2, 0)`. -/

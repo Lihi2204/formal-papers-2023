@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 # Section 1: Deformed Logarithm, Exponential, Min-Max, and Tracial Young Inequalities
 
 Formalization of Section 1 (`Preliminaries`) of Frank Hansen,
-*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v1`,
+*Geometric properties for a class of deformed trace functions* (`arXiv:2307.13097v5`,
 `main.tex` lines 48–212), proved under standard Lean axioms. This
 module covers the scalar deformed logarithm and exponential, their power-scaling identities,
 partial-extremum convexity and concavity, and the tracial Young inequalities for positive definite

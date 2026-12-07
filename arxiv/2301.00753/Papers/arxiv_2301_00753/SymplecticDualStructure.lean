@@ -30,10 +30,16 @@ Formalization of Section 4 Lemmas 4.3–4.4 and Theorem 4.5 of Dastbasteh and Sh
 
 ## Formalization Notes
 
-None.
+- **Theorem 4.5 (`AdditiveCyclicCodes_Dastbasteh-Shivji.tex`, line 503)**: The third bullet of
+  Theorem 4.5 writes `t_i(x) ≡ s_j(x^{-1}) (mod f_j(x))`, whereas the dual component `i` carries
+  modulus `f_i(x)` as stated in line 492 immediately preceding Theorem 4.5 (`t(x) ≡ s(x^{-1})
+  (mod f_j(x))` when dualizing into `N_j`). `dualIrredSubcodeIndex` and `dualComponentGenTriple`
+  faithfully reduce modulo the target factor `f_i(x)` (matching line 492 and Lemma 4.4); for
+  `p = 2, n = 7`, `f = X^3 + X + 1`, `f* = X^3 + X^2 + 1`, and `s(X) = X`, we have
+  `X^6 %ₘ f* = X^2 + X ≠ X^2 + 1 = X^6 %ₘ f`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -74,7 +80,8 @@ private noncomputable def liftPolyQuot {p n : ℕ} [Fact p.Prime] (F : Type*) [F
 
 private theorem liftPolyQuot_mk {p n : ℕ} [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (P : (ZMod p)[X]) :
-    liftPolyQuot F (mkPolyQuot n P) = mkPolyQuot n (P.map (algebraMap (ZMod p) F)) := rfl
+    liftPolyQuot F (mkPolyQuot n P) =
+      mkPolyQuot n (P.map (algebraMap (ZMod p) F)) := by rfl
 
 private theorem polySympForm_shift_eq {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
     [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω] {n : ℕ} [NeZero n]
@@ -382,9 +389,9 @@ theorem polySympDual_componentSubmodule {p n : ℕ} [Fact p.Prime] [NeZero n]
   omega
 
 /-- Reciprocal index map `IrredSubcodeIndex p f → IrredSubcodeIndex p (recipIrredFactor f)`
-sending `none` (`⟨ω u_f⟩`) to `none` (`⟨ω u_{f*}⟩`) and `some s` (`⟨(s(X) + ω) u_f⟩`) to
-`some t` where `t ≡ s(X⁻¹) (mod f*)` (Lemma 4.4 `\label{component dual 2}`). -/
-noncomputable def dualIrredSubcodeIndex {p n : ℕ} [Fact p.Prime]
+sending `none` (`⟨u_f⟩`) to `none` (`⟨u_{f*}⟩`) and `some s` (`⟨(s(X) + ω) u_f⟩`) to
+`some t` where `t ≡ s(X⁻¹) (mod f*)` (Lemma 4.4). -/
+@[expose] noncomputable def dualIrredSubcodeIndex {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p) {f : (ZMod p)[X]} (hf : f ∈ irredFactors p n) :
     IrredSubcodeIndex p f → IrredSubcodeIndex p (recipIrredFactor f)
   | none => none
@@ -503,16 +510,15 @@ theorem polySympDual_canonicalIrredSubcode {p n : ℕ} [Fact p.Prime] [NeZero n]
     cases idx with
     | none =>
       have hgen : canonicalIrredGenElem p F ω n f none =
-          liftPolyQuot (p := p) F 0 +
-            mkPolyQuot n (Polynomial.C ω) * liftPolyQuot F (mkPolyQuot n (cofactor n f)) := by
+          liftPolyQuot F (mkPolyQuot n (cofactor n f)) +
+            mkPolyQuot n (Polynomial.C ω) * liftPolyQuot (p := p) F 0 := by
         simp only [canonicalIrredGenElem_def, componentGen_def, liftPolyQuot_mk,
-          map_zero, zero_add]
+          map_zero, mul_zero, add_zero]
       have hgen' : canonicalIrredGenElem p F ω n (recipIrredFactor f) none =
-          liftPolyQuot (p := p) F 0 +
-            mkPolyQuot n (Polynomial.C ω) *
-              liftPolyQuot F (mkPolyQuot n (cofactor n (recipIrredFactor f))) := by
+          liftPolyQuot F (mkPolyQuot n (cofactor n (recipIrredFactor f))) +
+            mkPolyQuot n (Polynomial.C ω) * liftPolyQuot (p := p) F 0 := by
         simp only [canonicalIrredGenElem_def, componentGen_def, liftPolyQuot_mk,
-          map_zero, zero_add]
+          map_zero, mul_zero, add_zero]
       intro y hy
       rw [mem_polySympDual_iff]
       intro x hx
@@ -524,25 +530,20 @@ theorem polySympDual_canonicalIrredSubcode {p n : ℕ} [Fact p.Prime] [NeZero n]
     | some s =>
       obtain ⟨t, ht_eq, ht_mul⟩ := mkPolyQuot_dualIrredSubcodeIndex_mul_cofactor hcop hf s
       have hgen : canonicalIrredGenElem p F ω n f (some s) =
-          liftPolyQuot F (mkPolyQuot n (cofactor n f)) +
-            mkPolyQuot n (Polynomial.C ω) *
-              liftPolyQuot F (mkPolyQuot n s.1 * mkPolyQuot n (cofactor n f)) := by
+          liftPolyQuot F (mkPolyQuot n s.1 * mkPolyQuot n (cofactor n f)) +
+            mkPolyQuot n (Polynomial.C ω) * liftPolyQuot F (mkPolyQuot n (cofactor n f)) := by
         simp only [canonicalIrredGenElem_def, componentGen_def, zmodPoly_smul_def, liftPolyQuot_mk,
           map_mul]
-        ring
       have hgen' : canonicalIrredGenElem p F ω n (recipIrredFactor f) (some t) =
-          liftPolyQuot F (mkPolyQuot n (cofactor n (recipIrredFactor f))) +
+          liftPolyQuot F (mkPolyQuot n t.1 * mkPolyQuot n (cofactor n (recipIrredFactor f))) +
             mkPolyQuot n (Polynomial.C ω) *
-              liftPolyQuot F
-                (mkPolyQuot n t.1 * mkPolyQuot n (cofactor n (recipIrredFactor f))) := by
+              liftPolyQuot F (mkPolyQuot n (cofactor n (recipIrredFactor f))) := by
         simp only [canonicalIrredGenElem_def, componentGen_def, zmodPoly_smul_def, liftPolyQuot_mk,
           map_mul]
-        ring
-      have horth : (mkPolyQuot n s.1 * mkPolyQuot n (cofactor n f)) *
-          polyInvQuot n (mkPolyQuot n (cofactor n (recipIrredFactor f))) -
-          mkPolyQuot n (cofactor n f) *
-            polyInvQuot n
-              (mkPolyQuot n t.1 * mkPolyQuot n (cofactor n (recipIrredFactor f))) = 0 := by
+      have horth : mkPolyQuot n (cofactor n f) *
+          polyInvQuot n (mkPolyQuot n t.1 * mkPolyQuot n (cofactor n (recipIrredFactor f))) -
+          (mkPolyQuot n s.1 * mkPolyQuot n (cofactor n f)) *
+            polyInvQuot n (mkPolyQuot n (cofactor n (recipIrredFactor f))) = 0 := by
         have hinv_t : polyInvQuot n
             (mkPolyQuot n t.1 * mkPolyQuot n (cofactor n (recipIrredFactor f))) =
             mkPolyQuot n s.1 * polyInvQuot n (mkPolyQuot n (cofactor n (recipIrredFactor f))) := by
@@ -640,12 +641,12 @@ theorem polySympDual_canonicalIrredSubcode {p n : ℕ} [Fact p.Prime] [NeZero n]
   omega
 
 /-- Local component generator triple for the symplectic dual `(polySympDual C) ⊓ N_f`
-(Theorem 4.5 `\label{dual form}`):
+(Theorem 4.5):
 - `g_f = k_f = h_f = 0` if `C_{f*} = N_{f*}`,
 - `g_f = h_f = u_f, k_f = 0` if `C_{f*} = ⊥`,
-- `g_f = u_f, k_f = t_f u_f, h_f = 0` if `C_{f*} = ⟨(1 + ω s_{f*}) u_{f*}⟩`,
-- `g_f = 0, k_f = u_f, h_f = 0` if `C_{f*} = ⟨ω u_{f*}⟩`. -/
-noncomputable def dualComponentGenTriple {p n : ℕ} [Fact p.Prime]
+- `g_f = t_f u_f, k_f = u_f, h_f = 0` if `C_{f*} = ⟨(s_{f*} + ω) u_{f*}⟩`,
+- `g_f = u_f, k_f = 0, h_f = 0` if `C_{f*} = ⟨u_{f*}⟩`. -/
+@[expose] noncomputable def dualComponentGenTriple {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω]
     {f : (ZMod p)[X]} (hf : f ∈ irredFactors p n)
@@ -661,8 +662,8 @@ noncomputable def dualComponentGenTriple {p n : ℕ} [Fact p.Prime]
     let idx := recipIrredFactor_involutive_of_mem hcop hf ▸
       dualIrredSubcodeIndex hcop hfstar idxStar
     match idx with
-    | none => { g := 0, k := cofactor n f, h := 0 }
-    | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }
+    | none => { g := cofactor n f, k := 0, h := 0 }
+    | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }
   else
     { g := 0, k := 0, h := 0 }
 
@@ -685,13 +686,13 @@ theorem dualComponentGenTriple_def {p n : ℕ} [Fact p.Prime]
           let idx := recipIrredFactor_involutive_of_mem hcop hf ▸
             dualIrredSubcodeIndex hcop hfstar idxStar
           match idx with
-          | none => { g := 0, k := cofactor n f, h := 0 }
-          | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }
+          | none => { g := cofactor n f, k := 0, h := 0 }
+          | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }
         else
-          { g := 0, k := 0, h := 0 } := rfl
+          { g := 0, k := 0, h := 0 } := by rfl
 
-/-- Generator triple of the symplectic dual `polySympDual C` (Theorem 4.5 `\label{dual form}`). -/
-noncomputable def dualGenTriple {p n : ℕ} [Fact p.Prime]
+/-- Generator triple of the symplectic dual `polySympDual C` (Theorem 4.5). -/
+@[expose] noncomputable def dualGenTriple {p n : ℕ} [Fact p.Prime]
     (hcop : Nat.Coprime n p)
     {F : Type*} [Field F] [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω]
     (C : Submodule (ZMod p)[X] (PolyQuot F n)) : ComponentGenTriple p :=
@@ -711,22 +712,20 @@ private theorem polyTripleCode_match_idx {p : ℕ} [Fact p.Prime] {F : Type*} [F
     (f : (ZMod p)[X]) (idx : IrredSubcodeIndex p f) :
     polyTripleCode F ω n
       (match idx with
-      | none => { g := 0, k := cofactor n f, h := 0 }
-      | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) =
+      | none => { g := cofactor n f, k := 0, h := 0 }
+      | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) =
       canonicalIrredSubcode p F ω n f idx := by
   have hbot0 : fpSpan (p := p) (0 : PolyQuot F n) = ⊥ := by
     ext z; simp [fpSpan_def]
   cases idx with
   | none =>
     simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
-      componentGen_def, Polynomial.map_zero, map_zero, map_mul, mul_zero, zero_add, hbot0,
+      componentGen_def, Polynomial.map_zero, map_zero, mul_zero, add_zero, hbot0,
       sup_bot_eq]
   | some t =>
     simp only [canonicalIrredSubcode_def, canonicalIrredGenElem_def, polyTripleCode_def,
       componentGen_def, zmodPoly_smul_def, Polynomial.map_zero, map_zero, mul_zero,
       Polynomial.map_mul, map_add, map_mul, hbot0, sup_bot_eq]
-    congr 1
-    ring
 
 theorem polySympDual_inf_componentSubmodule {p n : ℕ} [Fact p.Prime] [NeZero n]
     (hcop : Nat.Coprime n p)
@@ -858,13 +857,13 @@ theorem dualComponentGenTriple_eq_componentGenTriple {p n : ℕ} [Fact p.Prime] 
         (Classical.choose (exists_canonicalIrredSubcode_eq (ω := ω) hcop
           (recipIrredFactor_mem_irredFactors hcop hf) hlt hbot))
     change ((match idx with
-        | none => { g := 0, k := cofactor n f, h := 0 }
-        | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) :
+        | none => { g := cofactor n f, k := 0, h := 0 }
+        | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) :
           ComponentGenTriple p) =
       componentGenTriple (ω := ω) hcop hf
         (polyTripleCode F ω n ((match idx with
-          | none => { g := 0, k := cofactor n f, h := 0 }
-          | some t => { g := cofactor n f, k := t.1 * cofactor n f, h := 0 }) :
+          | none => { g := cofactor n f, k := 0, h := 0 }
+          | some t => { g := t.1 * cofactor n f, k := cofactor n f, h := 0 }) :
             ComponentGenTriple p))
     rw [polyTripleCode_match_idx (ω := ω) f idx, componentGenTriple_def]
     have hlt_ne := canonicalIrredSubcode_lt_and_ne_bot (ω := ω) hcop hf idx

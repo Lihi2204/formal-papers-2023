@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manabendra Sharma, Gustavo S. Vicente,
    Leila L. Graef, Rudnei O. Ramos, Anzhong Wang, "Quantum geometric formulation of Brans-Dicke
-   theory for Bianchi I spacetime", arXiv:2309.01080 (v1), https://arxiv.org/abs/2309.01080v1,
+   theory for Bianchi I spacetime", arXiv:2309.01080 (v3), https://arxiv.org/abs/2309.01080v3,
    DOI: https://doi.org/10.1103/PhysRevD.111.043501. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Loop Quantum Bianchi I Brans-Dicke Dynamics in the `\bar{\mu}_B` Scheme
 
-Formalization of Section 4.2 of Sharma, Vicente, Graef, Ramos, and Wang (`arXiv:2309.01080v1`):
+Formalization of Section 4.2 of Sharma, Vicente, Graef, Ramos, and Wang (`arXiv:2309.01080v3`):
 `\bar{\mu}_B` polymerization (`muBarB`, `polyTermB`, `effectiveHamiltonianB`, `Δ → 0⁺` classical
 limit), exact partial derivatives and all five quantum Hamilton EOMs under
 `bianchiIMatterSymplecticForm` with integral-curve conservation, `effectiveEnergyDensityB ≤ ρ_c`

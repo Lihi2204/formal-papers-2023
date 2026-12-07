@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Classification of the Fibre-Preserving Integrable Second-Order ODE Class
 
 This module formalizes the general $C^2$ fibre-preserving integrable ODE classification from
-Section 2.3 and Section 3.1 of Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v1`):
+Section 2.3 and Section 3.1 of Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.08296v2`):
 
 1. **General $C^2$ fibre-preserving integrable ODE class (Section 2.3)**:
    Proves that for any $C^2$ functions $\xi, f : \mathbb{R} \to \mathbb{R}$ with $\xi(z) \neq 0$
@@ -52,7 +52,7 @@ Section 2.3 and Section 3.1 of Borgqvist, Ohlsson, Zhou, and Baker (`arXiv:2310.
 
 ## Formalization notes
 
-* In Section 2.3 (displays at lines 189 and 194 of `arXiv:2310.08296v1`), the non-homogeneous term
+* In Section 2.3 (displays at lines 189 and 194 of `arXiv:2310.08296v2`), the non-homogeneous term
   of the fibre-preserving ODE class is printed as $H(r, v) / (\nu\xi^2)$ (alongside $u_x$ for
   $u_z$), rather than $\nu H(r, v) / \xi^2$ with $\nu$ in the numerator (refuted on-shell in
   `Papers.«arxiv-2310.08296».prolongation2_fibrePreservingClass_counterexample`). Placing $\nu(z)$

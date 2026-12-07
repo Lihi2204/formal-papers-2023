@@ -27,7 +27,7 @@ import Papers.arxiv_2301_13203.SemisimpleCritical
 
 Formalization of Section 4.2 (Theorem 4.6 `\label{x}`, Remark 4.6.1 `\label{negativeDefinite}`,
 and Theorem 4.7 `\label{max}`) of Zhiqi Chen, Saiyu Wang, and Hui Zhang,
-*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v1`), proved under standard
+*The moment map for the variety of Leibniz algebras* (`arXiv:2301.13203v3`), proved under standard
 Lean axioms.
 
 ## Main declarations

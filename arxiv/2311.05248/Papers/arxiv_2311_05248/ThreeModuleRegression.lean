@@ -16,22 +16,22 @@ public import Papers.arxiv_2311_05248.CutPosterior
 # Three-Module Tilde-Conditioning Regression Witness
 
 This module provides a 3-module Bayesian network regression witness verifying that
-`moduleCondDensity` and `tildeCutPosteriorDensity` in `Papers.«arxiv-2311.05248».CutPosterior`
+`moduleCondDensity` and `tildeCutPosteriorDensity` in `Papers.arxiv_2311_05248.CutPosterior`
 preserve distinct module-indexed tilde copies `θ̃` during Algorithm 2 marginalization
 (`main.tex:218-230` of Tianjin Li, *A General Space of Belief Updates for Model Misspecification in
 Bayesian Networks*, `arXiv:2311.05248v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».threeModDigraph`, `Papers.«arxiv-2311.05248».threeModDataNodes`,
-  `Papers.«arxiv-2311.05248».threeModPartition`, `Papers.«arxiv-2311.05248».threeModOrdering`:
+- `Papers.arxiv_2311_05248.threeModDigraph`, `Papers.arxiv_2311_05248.threeModDataNodes`,
+  `Papers.arxiv_2311_05248.threeModPartition`, `Papers.arxiv_2311_05248.threeModOrdering`:
   5-vertex 3-module DAG and partition `{{2}, {3}, {4}}`.
-- `Papers.«arxiv-2311.05248».threeModDecisionZero`, `Papers.«arxiv-2311.05248».threeModDecisionSet`:
+- `Papers.arxiv_2311_05248.threeModDecisionZero`, `Papers.arxiv_2311_05248.threeModDecisionSet`:
   decision structure where module `{4}` conditions on `{3}`'s tilde copy of `θ = 0`.
-- `Papers.«arxiv-2311.05248».threeModCPT`,
-  `Papers.«arxiv-2311.05248».isCondProbTableFamily_threeModCPT`: non-degenerate Boolean CPT family.
-- `Papers.«arxiv-2311.05248».threeMod_condDensity_B2_sum_eq_one`,
-  `Papers.«arxiv-2311.05248».threeMod_tildeCutPosterior_sum_eq_one`: conditional factor and
+- `Papers.arxiv_2311_05248.threeModCPT`,
+  `Papers.arxiv_2311_05248.isCondProbTableFamily_threeModCPT`: non-degenerate Boolean CPT family.
+- `Papers.arxiv_2311_05248.threeMod_condDensity_B2_sum_eq_one`,
+  `Papers.arxiv_2311_05248.threeMod_tildeCutPosterior_sum_eq_one`: conditional factor and
   full tilde-cut posterior normalization regression theorems.
 
 ## Source correspondence
@@ -667,11 +667,12 @@ theorem isCondProbTableFamily_threeModCPT :
 
 private lemma threeMod_B0_condDensity_eq (x θMain : Fin 5 → Bool)
     (tilde : threeModPartition.parts → Fin 5 → Bool) :
-    moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-        threeModOrdering threeModDecisionSet threeModB0 x θMain tilde =
+    moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+        threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet threeModB0 x θMain
+        tilde =
       if θMain 0 then 3 / 4 else 1 / 4 := by
   have hsets := threeMod_sets
-  rw [moduleCondDensity_def]
+  rw [moduleCondDensity_count_eq]
   have hne : (moduleUpdateSet threeModDigraph threeModDataNodes threeModPartition threeModOrdering
       threeModDecisionSet threeModB0).Nonempty := by
     rw [hsets.1]; exact Finset.singleton_nonempty _
@@ -792,12 +793,13 @@ private lemma threeMod_B2_weight_eq (x θAlt : Fin 5 → Bool)
 
 private lemma threeMod_B2_condDensity_eq (x θMain : Fin 5 → Bool)
     (tilde : threeModPartition.parts → Fin 5 → Bool) :
-    moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-        threeModOrdering threeModDecisionSet threeModB2 x θMain tilde =
+    moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+        threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet threeModB2 x θMain
+        tilde =
       if tilde threeModB1 0 then (if θMain 1 = x 4 then 3 / 4 else 1 / 4)
       else (if θMain 1 = x 4 then 1 / 5 else 4 / 5) := by
   have hsets := threeMod_sets
-  rw [moduleCondDensity_def]
+  rw [moduleCondDensity_count_eq]
   have hne : (moduleUpdateSet threeModDigraph threeModDataNodes threeModPartition threeModOrdering
       threeModDecisionSet threeModB2).Nonempty := by
     rw [hsets.2.2.2.2.2.2.1]; exact Finset.singleton_nonempty _
@@ -844,15 +846,15 @@ conditions on `threeModB1`'s tilde copy (`tilde threeModB1 0 = true`) while main
 differs, `moduleCondDensity` evaluates strictly to the `tilde threeModB1 0` branch (`3/4` at
 `x 4 = true, θMain 1 = true`) and sums over `ϕ` to `1`. -/
 theorem threeMod_condDensity_B2_sum_eq_one (x : Fin 5 → Bool) :
-    moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-        threeModOrdering threeModDecisionSet threeModB2 (fun _ ↦ true) (fun _ ↦ false)
-        (fun _ _ ↦ true) = 1 / 4 ∧
-      moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-        threeModOrdering threeModDecisionSet threeModB2 (fun _ ↦ true)
-        (fun v ↦ if v = 1 then true else false) (fun _ _ ↦ true) = 3 / 4 ∧
+    moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+        threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet threeModB2
+        (fun _ ↦ true) (fun _ ↦ false) (fun _ _ ↦ true) = 1 / 4 ∧
+      moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+        threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet threeModB2
+        (fun _ ↦ true) (fun v ↦ if v = 1 then true else false) (fun _ _ ↦ true) = 3 / 4 ∧
       (∑ ph : Bool,
-        moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-          threeModOrdering threeModDecisionSet threeModB2 x
+        moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+          threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet threeModB2 x
           (fun v ↦ if v = 1 then ph else false) (fun _ _ ↦ true)) = 1 := by
   refine ⟨?_, ?_, ?_⟩
   · rw [threeMod_B2_condDensity_eq]; norm_num
@@ -866,19 +868,20 @@ even when module `threeModB2` conditions on module `threeModB1`'s tilde copy. -/
 theorem threeMod_tildeCutPosterior_sum_eq_one (x : Fin 5 → Bool)
     (tildePrior : Fin 5 → Bool → ℝ) (hprior : tildePrior 0 true + tildePrior 0 false = 1) :
     (∑ θ₀ : Bool, ∑ θ₁ : Bool,
-      tildeCutPosteriorDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-        threeModOrdering threeModDecisionSet tildePrior x
+      tildeCutPosteriorDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+        threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet tildePrior x
         (fun v ↦ if v = 0 then θ₀ else θ₁)) = 1 := by
   classical
   have hsets := threeMod_sets
   have heval : ∀ θ₀ θ₁ : Bool,
-      tildeCutPosteriorDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-          threeModOrdering threeModDecisionSet tildePrior x (fun v ↦ if v = 0 then θ₀ else θ₁) =
+      tildeCutPosteriorDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+          threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet tildePrior x
+          (fun v ↦ if v = 0 then θ₀ else θ₁) =
         (if θ₀ then (3 / 4 : ℝ) else 1 / 4) *
           (tildePrior 0 true * (if θ₁ = x 4 then (3 / 4 : ℝ) else 1 / 4) +
             tildePrior 0 false * (if θ₁ = x 4 then (1 / 5 : ℝ) else 4 / 5)) := by
     intro θ₀ θ₁
-    rw [tildeCutPosteriorDensity_def,
+    rw [tildeCutPosteriorDensity_count_eq,
       isolatedParamDensity_eq_one_of_eq_empty _ _ _ _ _ _ threeMod_isolatedParams_empty, one_mul]
     let eAll := piSingletonEquiv (α := fun p : threeModPartition.parts × Fin 5 ↦ Bool)
       (allTildePairs threeModDigraph threeModDataNodes threeModPartition threeModOrdering
@@ -894,8 +897,9 @@ theorem threeMod_tildeCutPosterior_sum_eq_one (x : Fin 5 → Bool)
       rw [threeMod_allTildePairs]; exact Finset.mem_singleton_self _
     have hterm : ∀ t : Bool,
         (∏ B : threeModPartition.parts,
-          moduleCondDensity threeModDigraph threeModCPT threeModDataNodes threeModPartition
-            threeModOrdering threeModDecisionSet B x (fun v ↦ if v = 0 then θ₀ else θ₁)
+          moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count) threeModCPT
+            threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet B x
+            (fun v ↦ if v = 0 then θ₀ else θ₁)
             (fun B v ↦ if h : (B, v) ∈ allTildePairs threeModDigraph threeModDataNodes
               threeModPartition threeModOrdering threeModDecisionSet then eAll t ⟨(B, v), h⟩
               else if v = 0 then θ₀ else θ₁)) *
@@ -927,13 +931,13 @@ theorem threeMod_tildeCutPosterior_sum_eq_one (x : Fin 5 → Bool)
       have hB1_empty : ¬ (moduleUpdateSet threeModDigraph threeModDataNodes threeModPartition
           threeModOrdering threeModDecisionSet threeModB1).Nonempty := by
         rw [hsets.2.2.2.1]; simp
-      have hB1_one : moduleCondDensity threeModDigraph threeModCPT threeModDataNodes
-          threeModPartition threeModOrdering threeModDecisionSet threeModB1 x
-          (fun v ↦ if v = 0 then θ₀ else θ₁)
+      have hB1_one : moduleCondDensity threeModDigraph (fun _ ↦ MeasureTheory.Measure.count)
+          threeModCPT threeModDataNodes threeModPartition threeModOrdering threeModDecisionSet
+          threeModB1 x (fun v ↦ if v = 0 then θ₀ else θ₁)
           (fun B v ↦ if h : (B, v) ∈ allTildePairs threeModDigraph threeModDataNodes
             threeModPartition threeModOrdering threeModDecisionSet then eAll t ⟨(B, v), h⟩
             else if v = 0 then θ₀ else θ₁) = 1 := by
-        rw [moduleCondDensity_def, ite_eq_right (by simpa using hB1_empty)]
+        rw [moduleCondDensity_count_eq, ite_eq_right (by simpa using hB1_empty)]
       rw [threeMod_B0_condDensity_eq, hB1_one, one_mul, threeMod_B2_condDensity_eq]
       have heval_b1 : eAll t ⟨(threeModB1, 0), hp0⟩ = t := by
         dsimp only [eAll]

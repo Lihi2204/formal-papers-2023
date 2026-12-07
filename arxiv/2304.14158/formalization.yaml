@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2304.14158"
     source_category: "arxiv"
     arxiv: "2304.14158"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2023-04-27"
     updated_date: "2023-06-02"
     doi: "10.56082/annalsarscimath.2023.1-2.366"
@@ -48,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes) for the time-dependent term in Theorem 3.4(b) (Eq. (16)) and minor notation reconciliations."
+  divergences: "See README.md (Formalization Notes) for the time-dependent term in Theorem 3.4(b) (Eq. (16)), explicit convex-analysis and Bastiani C^1 regularity hypotheses, and minor notation reconciliations."
 
 review:
   status: "agent-reviewed"

@@ -1,12 +1,14 @@
 # Asynchronous Proportional Response Dynamics in Markets with Adversarial Scheduling
 
-Lean 4 formalization of `arXiv:2307.04108v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2307.04108v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Source: Yoav Kolumbus, Menahem Levy, and Noam Nisan, *Asynchronous Proportional Response Dynamics
-in Markets with Adversarial Scheduling* (`arXiv:2307.04108v1`, compiled from
+in Markets with Adversarial Scheduling* (`arXiv:2307.04108v2`, compiled from
 `camera_ready_with_prices_convergence.tex`).
 
 ### 1. Lemma 10 (Appendix C, lines 827–850)
@@ -93,7 +95,7 @@ its proof do not hold without additional hypotheses:
   Adversarial Scheduling*)
 - **Author(s)**: Yoav Kolumbus, Menahem Levy, Noam Nisan
 - **Copyright**: Copyright © 2023 Yoav Kolumbus, Menahem Levy, Noam Nisan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.04108 (`arXiv:2307.04108v1`); arXiv cs.GT (2023)
+- **Source**: https://arxiv.org/abs/2307.04108 (`arXiv:2307.04108v2`); arXiv cs.GT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -106,7 +108,7 @@ its proof do not hold without additional hypotheses:
 ## Scope
 
 - **Coverage**: Formalizes every definition, lemma, proposition, theorem, corollary, and algorithm
-  in Sections 1–7 and Appendices A–E of `arXiv:2307.04108v1` inside
+  in Sections 1–7 and Appendices A–E of `arXiv:2307.04108v2` inside
   `namespace Papers.arxiv_2307_04108`. Section 8 (Simulations) consists solely of
   empirical simulation plots comparing convergence trajectories and contains no mathematical
   theorems or claims to formalize.

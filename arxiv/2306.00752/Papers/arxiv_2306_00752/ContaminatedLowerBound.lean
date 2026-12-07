@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Karim Lounici, Grégoire Pacreau, "Robust covariance estimation with missing values and cell-wise
-contamination", arXiv:2306.00752 (v1), https://arxiv.org/abs/2306.00752. Original paper copyright
+contamination", arXiv:2306.00752 (v3), https://arxiv.org/abs/2306.00752. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 # Cell-Wise Contamination Indistinguishability Lower Bound
 
 This module formalizes Appendix G.3 (`\label{sec:proof_lower_bound_contamination}`) of Lounici and
-Pacreau (arXiv:2306.00752v1), establishing the Le Cam two-point Huber/cell-wise contamination
+Pacreau (arXiv:2306.00752v3), establishing the Le Cam two-point Huber/cell-wise contamination
 indistinguishability minimax lower bound — the contamination term of `\label{th:lower_contaminated}`
 under the cell-wise contamination observation model `\label{eqn:contaminated}`.
 
@@ -59,7 +59,7 @@ under the cell-wise contamination observation model `\label{eqn:contaminated}`.
    $\frac{1}{2}\frac{\varepsilon(1 - \delta)}{\delta}$ with probability at least $1 / 2$ under at
    least one of $(\Sigma_1, Q_1)$ or $(\Sigma_2, Q_2)$.
 
-## Proof notes relative to arXiv:2306.00752v1 Appendix G.3
+## Proof notes relative to arXiv:2306.00752v3 Appendix G.3
 
 - Appendix G.3 sets $\Sigma_1 = I_p$ and $\Sigma_2 = I_p + \eta E_{11}$, which has effective rank
   $\mathrm{r}(\Sigma_1) = p > \bar{r}$ whenever $p \ge 2\bar{r}$. Replacing $I_p$ by the rank-1

@@ -26,41 +26,34 @@ import Mathlib.Data.Fintype.Card
 # Bodlaender's Lemma, Bounded Treewidth of $\mathcal{L}_t^+$, and Level Inclusion
 
 This module formalizes Bodlaender's uniform-bag tree and path decomposition lemmas, the
-`3 * t - 1` treewidth upper bound for graphs underlying $\mathcal{L}_t^+$, and the level
-inclusion $\mathcal{L}_t \subseteq \mathcal{L}_{t+1}$ and
-$\mathcal{L}_t^+ \subseteq \mathcal{L}_{t+1}^+$ (up to unlabelling) from `arXiv:2302.10538`.
+`3 * t - 1` treewidth upper bound for graphs underlying $\mathcal{L}_t^+$, and auxiliary level
+monotonicity ($\mathcal{L}_t \subseteq \mathcal{L}_{t+1}$ and
+$\mathcal{L}_t^+ \subseteq \mathcal{L}_{t+1}^+$ up to unlabelling, used for the inclusion
+$\mathcal{OP} = \mathcal{L}_1 \subseteq \mathcal{L}_t$ in Figure 1) from `final-theoretics.tex`
+(`arXiv:2302.10538v3`).
 
 ## Main declarations
 
-* `exists_treeDecomposition_card_eq_of_treewidth_le` (`lem:bodlaender8`): uniform-bag
+* `exists_treeDecomposition_card_eq_of_treewidth_le` (Lemma 2.6 / `lem:bodlaender8`): uniform-bag
   (`k + 1`) and uniform-intersection (`k`) tree decomposition.
-* `exists_pathDecomposition_card_eq_of_pathwidth_le` (`lem:bodlaender8pw`): pathwidth analogue
-  over `pathGraph m`.
+* `exists_pathDecomposition_card_eq_of_pathwidth_le` (Lemma 2.6 / `lem:bodlaender8pw`): pathwidth
+  analogue over `pathGraph m`.
 * `hasTreewidthLe_of_inLasserrePlus`, `hasTreewidthLe_of_underlyingLasserrePlus`,
-  `treewidth_le_of_underlyingLasserrePlus` (`lem:tw3t`): `treewidth ≤ 3 * t - 1` for
+  `treewidth_le_of_underlyingLasserrePlus` (Lemma 4.7 / `lem:tw3t`): `treewidth ≤ 3 * t - 1` for
   $\mathcal{L}_t^+$.
 * `liftBilabelled`, `slotSumEquiv`, `embedSlot`, `liftPerm`, `diagLeft`, `diagRight`,
-  `liftBilabelled_permAct_iso`, `not_literal_liftBilabelled_permAct_iso`,
-  `inLasserrePlus_liftBilabelled`, `underlyingLasserrePlus_mono`, `inLasserre_liftBilabelled`,
-  `underlyingLasserre_mono` (`lem:inclusion-plus`, `lem:inclusion`): level lifting `t → t + 1`
-  and monotonicity in `t`.
+  `liftBilabelled_permAct_iso`, `inLasserrePlus_liftBilabelled`, `underlyingLasserrePlus_mono`,
+  `inLasserre_liftBilabelled`, `underlyingLasserre_mono`: auxiliary level lifting `t → t + 1`
+  and monotonicity in `t` supporting Figure 1 (`fig:relationship`).
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (Lemma 2.6 / `lem:bodlaender8`, `lem:bodlaender8pw`), Section 4.1
-(Lemma 4.6 / `lem:tw3t`), and Appendix C (`app:lt-ltplus`) of `final-theoretics.tex`
-(`arXiv:2302.10538`).
-
-Note on `lem:inclusion-plus`: the permutation identity writes $\boldsymbol{I}^{t+1, s(\sigma(t))}$
-and $\boldsymbol{I}^{2t+2, s(\sigma(2t))}$ in the outer diagonal factors around
-$\widehat{\boldsymbol{F}}^{\widehat{\sigma}}$. Since $\widehat{\sigma}$ has already placed
-$(\boldsymbol{u}\boldsymbol{v})_{\sigma(t)}$ at in-slot $t$ and
-$(\boldsymbol{u}\boldsymbol{v})_{\sigma(2t)}$ at out-slot $t$ (global slot $2t+1$), the matching
-series factors use $\boldsymbol{I}^{t+1, t}$ and $\boldsymbol{I}^{2t+2, 2t+1}$
-(`liftBilabelled_permAct_iso`; see `not_literal_liftBilabelled_permAct_iso`).
+Corresponds to Section 2.3 (Lemma 2.6 / `lem:bodlaender8`, `lem:bodlaender8pw`) and Section 4.1
+(Lemma 4.7 / `lem:tw3t`) of `final-theoretics.tex` (`arXiv:2302.10538v3`), together with
+auxiliary level-monotonicity lemmas used in Figure 1 (`fig:relationship`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -1061,7 +1054,7 @@ section LevelInclusion
 
 /-- Lift a `(t, t)`-bilabelled graph (`1 ≤ t`) to a `(t + 1, t + 1)`-bilabelled graph by
 repeating its final in-label and final out-label. -/
-def liftBilabelled {t : ℕ} (ht : 1 ≤ t) (F : BilabelledGraph t t) :
+@[expose] def liftBilabelled {t : ℕ} (ht : 1 ≤ t) (F : BilabelledGraph t t) :
     BilabelledGraph (t + 1) (t + 1) where
   Vertex := F.Vertex
   finite := F.finite
@@ -1237,7 +1230,7 @@ private def liftParallelIso {t : ℕ} (ht : 1 ≤ t) (F₁ F₂ : BilabelledGrap
 
 /-- Slot-splitting equivalence `Fin (2 * t) ⊕ Bool ≃ Fin (2 * (t + 1))` placing `Bool.false` at the
 appended `(t + 1)`-st in-label slot and `Bool.true` at the appended `(t + 1)`-st out-label slot. -/
-def slotSumEquiv (t : ℕ) : Fin (2 * t) ⊕ Bool ≃ Fin (2 * (t + 1)) :=
+@[expose] def slotSumEquiv (t : ℕ) : Fin (2 * t) ⊕ Bool ≃ Fin (2 * (t + 1)) :=
   let finSucc : (Fin t ⊕ Fin t) ⊕ Bool ≃ Fin (t + 1) ⊕ Fin (t + 1) :=
     { toFun := fun
         | .inl (.inl i) => .inl i.castSucc | .inl (.inr j) => .inr j.castSucc
@@ -1251,7 +1244,7 @@ def slotSumEquiv (t : ℕ) : Fin (2 * t) ⊕ Bool ≃ Fin (2 * (t + 1)) :=
 
 /-- Canonical embedding `s : Fin (2 * t) → Fin (2 * (t + 1))` skipping the appended in-label
 (`Fin.last t`) and appended out-label (`Fin.last t`). -/
-def embedSlot (t : ℕ) (k : Fin (2 * t)) : Fin (2 * (t + 1)) := slotSumEquiv t (.inl k)
+@[expose] def embedSlot (t : ℕ) (k : Fin (2 * t)) : Fin (2 * (t + 1)) := slotSumEquiv t (.inl k)
 
 @[simp] lemma embedSlot_inl (t : ℕ) (i : Fin t) :
     embedSlot t (joinFin t (.inl i)) = joinFin (t + 1) (.inl i.castSucc) := by
@@ -1263,7 +1256,7 @@ def embedSlot (t : ℕ) (k : Fin (2 * t)) : Fin (2 * (t + 1)) := slotSumEquiv t 
 /-- Extension $\widehat{\sigma} \in \mathfrak{S}_{2(t+1)}$ of a label permutation
 $\sigma \in \mathfrak{S}_{2t}$ acting via `embedSlot t` on the original `2 * t` slots and fixing
 both newly appended slots. -/
-def liftPerm {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) : Equiv.Perm (Fin (2 * (t + 1))) :=
+@[expose] def liftPerm {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) : Equiv.Perm (Fin (2 * (t + 1))) :=
   (slotSumEquiv t).symm.trans ((Equiv.sumCongr σ (Equiv.refl Bool)).trans (slotSumEquiv t))
 
 @[simp] lemma liftPerm_embedSlot {t : ℕ} (σ : Equiv.Perm (Fin (2 * t))) (k : Fin (2 * t)) :
@@ -1281,7 +1274,7 @@ private lemma concatTuple_liftBilabelled_embedSlot {t : ℕ} (ht : 1 ≤ t) (F :
 
 /-- Left outer atomic diagonal graph $\bigodot_{i=1}^t \boldsymbol{I}^{i, t+1+i} \odot
 \boldsymbol{I}^{t+1, t}$ duplicating the `t`-th in-label at slot `t + 1` in `Fin (t + 1)`. -/
-def diagLeft (t : ℕ) (ht : 1 ≤ t) : BilabelledGraph (t + 1) (t + 1) where
+@[expose] def diagLeft (t : ℕ) (ht : 1 ≤ t) : BilabelledGraph (t + 1) (t + 1) where
   Vertex := Fin (t + 1)
   finite := inferInstance
   graph := LoopGraph.bot (Fin (t + 1))
@@ -1290,7 +1283,7 @@ def diagLeft (t : ℕ) (ht : 1 ≤ t) : BilabelledGraph (t + 1) (t + 1) where
 
 /-- Right outer atomic diagonal graph $\bigodot_{i=1}^t \boldsymbol{I}^{i, t+1+i} \odot
 \boldsymbol{I}^{2t+2, 2t+1}$ duplicating the `t`-th out-label at slot `2t + 2` in `Fin (t + 1)`. -/
-def diagRight (t : ℕ) (ht : 1 ≤ t) : BilabelledGraph (t + 1) (t + 1) where
+@[expose] def diagRight (t : ℕ) (ht : 1 ≤ t) : BilabelledGraph (t + 1) (t + 1) where
   Vertex := Fin (t + 1)
   finite := inferInstance
   graph := LoopGraph.bot (Fin (t + 1))
@@ -1301,9 +1294,9 @@ lemma isAtomic_diagLeft (t : ℕ) (ht : 1 ≤ t) : IsAtomic (diagLeft t ht) := f
 
 lemma isAtomic_diagRight (t : ℕ) (ht : 1 ≤ t) : IsAtomic (diagRight t ht) := fun x ↦ .inl ⟨x, rfl⟩
 
-/-- Repaired permutation-lifting identity for `lem:inclusion-plus`: composing
-`(liftBilabelled ht F).permAct (liftPerm σ)` on the left with `diagLeft t ht` and on the right
-with `diagRight t ht` is bilabelled-isomorphic to `liftBilabelled ht (F.permAct σ)`. -/
+/-- Permutation-lifting identity: composing `(liftBilabelled ht F).permAct (liftPerm σ)` on the
+left with `diagLeft t ht` and on the right with `diagRight t ht` is bilabelled-isomorphic to
+`liftBilabelled ht (F.permAct σ)`. -/
 theorem liftBilabelled_permAct_iso {t : ℕ} (ht : 1 ≤ t) (σ : Equiv.Perm (Fin (2 * t)))
     (F : BilabelledGraph t t) :
     Nonempty
@@ -1370,52 +1363,7 @@ theorem liftBilabelled_permAct_iso {t : ℕ} (ht : 1 ≤ t) (σ : Equiv.Perm (Fi
                       liftBilabelled_outLabel_castSucc]; rfl }
   exact ⟨(isoSeriesLeft (diagRight t ht) eL).trans eR⟩
 
-/-- Counterexample witnessing that the literal outer factors $\boldsymbol{I}^{t+1, s(\sigma(t))}$
-and $\boldsymbol{I}^{2t+2, s(\sigma(2t))}$ written in `lasserre-arxiv.tex` (lines 1524–1529) fail
-when $\sigma(t) \neq t$ (e.g., `t = 2`, `F = atomicJ 2`, `σ = Equiv.swap (0) (1)`). -/
-theorem not_literal_liftBilabelled_permAct_iso :
-    let ht : 1 ≤ 2 := by decide
-    let σ : Equiv.Perm (Fin (2 * 2)) := Equiv.swap (joinFin 2 (.inl 0)) (joinFin 2 (.inl 1))
-    let F := atomicJ 2
-    let diag2 : BilabelledGraph 3 3 :=
-      (atomicI 3 (joinFin 3 (.inl 0)) (joinFin 3 (.inr 0))).parallel
-        (atomicI 3 (joinFin 3 (.inl 1)) (joinFin 3 (.inr 1)))
-    let litL := diag2.parallel
-      (atomicI 3 (joinFin 3 (.inl (Fin.last 2))) (embedSlot 2 (σ (joinFin 2 (.inl 1)))))
-    let litR := diag2.parallel
-      (atomicI 3 (joinFin 3 (.inr (Fin.last 2))) (embedSlot 2 (σ (joinFin 2 (.inr 1)))))
-    IsEmpty
-      ((((litL.series ((liftBilabelled ht F).permAct (liftPerm σ))).series litR).Iso
-        (liftBilabelled ht (F.permAct σ)))) := by
-  intro ht σ F diag2 litL litR; refine ⟨fun e ↦ ?_⟩
-  let A := atomicI 3 (joinFin 3 (.inl (Fin.last 2))) (embedSlot 2 (σ (joinFin 2 (.inl 1))))
-  have h1 : litL.inLabel (Fin.last 2) = Quotient.mk _ (.inr (A.inLabel _)) :=
-    Quotient.sound (Relation.EqvGen.rel _ _ (.inl ⟨Fin.last 2, rfl, rfl⟩))
-  have h2 : litL.inLabel 0 = Quotient.mk _ (.inr (A.inLabel 0)) :=
-    Quotient.sound (Relation.EqvGen.rel _ _ (.inl ⟨0, rfl, rfl⟩))
-  have h3 : A.inLabel (Fin.last 2) = A.inLabel 0 := by
-    simp only [A, atomicI_inLabel]; exact Quotient.sound (Relation.EqvGen.rel _ _ ⟨rfl, rfl⟩)
-  have hlit_in : litL.inLabel (Fin.last 2) = litL.inLabel 0 :=
-    h1.trans ((congrArg (Quotient.mk _ ∘ Sum.inr) h3).trans h2.symm)
-  have hG_eq :
-      ((litL.series ((liftBilabelled ht F).permAct (liftPerm σ))).series litR).inLabel
-        (Fin.last 2) =
-      ((litL.series ((liftBilabelled ht F).permAct (liftPerm σ))).series litR).inLabel 0 := by
-    simp only [BilabelledGraph.series_inLabel]
-    exact congrArg (Quotient.mk _ ∘ Sum.inl ∘ Quotient.mk _ ∘ Sum.inl) hlit_in
-  have hR_eq := (e.map_inLabel' (Fin.last 2)).symm.trans
-    ((congrArg e.toEquiv hG_eq).trans (e.map_inLabel' 0))
-  have hv1 : (liftBilabelled ht (F.permAct σ)).inLabel (Fin.last 2) = joinFin 2 (.inl 0) := by
-    rw [liftBilabelled_inLabel_last]
-    change concatTuple (atomicJ 2).inLabel (atomicJ 2).outLabel (σ (joinFin 2 (.inl 1))) = _
-    rw [Equiv.swap_apply_right, concatTuple_inl]; rfl
-  have hv0 : (liftBilabelled ht (F.permAct σ)).inLabel 0 = joinFin 2 (.inl 1) := by
-    rw [← Fin.castSucc_zero, liftBilabelled_inLabel_castSucc]
-    change concatTuple (atomicJ 2).inLabel (atomicJ 2).outLabel (σ (joinFin 2 (.inl 0))) = _
-    rw [Equiv.swap_apply_left, concatTuple_inl]; rfl
-  rw [hv1, hv0] at hR_eq; exact absurd ((joinFin 2).injective hR_eq) (by decide)
-
-/-- **Lemma `lem:inclusion-plus` (bilabelled form)**: for `1 ≤ t`, lifting any
+/-- Level lifting for $\mathcal{L}_t^+$ (bilabelled form): for `1 ≤ t`, lifting any
 `F ∈ InLasserrePlus t` by repeating its final in- and out-labels yields an element of
 `InLasserrePlus (t + 1)` with identical underlying graph. -/
 theorem inLasserrePlus_liftBilabelled {t : ℕ} (ht : 1 ≤ t) {F : BilabelledGraph t t}
@@ -1430,7 +1378,7 @@ theorem inLasserrePlus_liftBilabelled {t : ℕ} (ht : 1 ≤ t) {F : BilabelledGr
       (.atomic (isAtomic_diagRight t ht)))
   | @iso F F' e _ ih => exact .iso (isoLift ht e) ih
 
-/-- **Lemma `lem:inclusion` (bilabelled form)**: for `1 ≤ t`, lifting any
+/-- Level lifting for $\mathcal{L}_t$ (bilabelled form): for `1 ≤ t`, lifting any
 `F ∈ InLasserre t` by repeating its final in- and out-labels yields an element of
 `InLasserre (t + 1)` with identical underlying graph. -/
 theorem inLasserre_liftBilabelled {t : ℕ} (ht : 1 ≤ t) {F : BilabelledGraph t t}
@@ -1460,16 +1408,16 @@ private lemma underlyingSimple_mono_of_lift (C : ∀ t : ℕ, BilabelledGraph t 
   | zero => simpa using hF
   | succ d ih => exact hsucc (Nat.le_trans ht (Nat.le_add_right t d)) ih
 
-/-- **Lemma `lem:inclusion-plus` (monotonicity in `t`)**: for `1 ≤ t ≤ s`, every simple graph
-underlying an element of $\mathcal{L}_t^+$ also underlies an element of $\mathcal{L}_s^+$. -/
+/-- Level monotonicity for $\mathcal{L}_t^+$: for `1 ≤ t ≤ s`, every simple graph underlying an
+element of $\mathcal{L}_t^+$ also underlies an element of $\mathcal{L}_s^+$. -/
 theorem underlyingLasserrePlus_mono {t s : ℕ} (ht : 1 ≤ t) (hts : t ≤ s)
     {U : Type} {F : SimpleGraph U} (hF : UnderlyingSimple (InLasserrePlus t) F) :
     UnderlyingSimple (InLasserrePlus s) F :=
   underlyingSimple_mono_of_lift InLasserrePlus (fun _ hr _ ↦ inLasserrePlus_liftBilabelled hr)
     ht hts hF
 
-/-- **Lemma `lem:inclusion` (monotonicity in `t`)**: for `1 ≤ t ≤ s`, every simple graph
-underlying an element of $\mathcal{L}_t$ also underlies an element of $\mathcal{L}_s$. -/
+/-- Level monotonicity for $\mathcal{L}_t$: for `1 ≤ t ≤ s`, every simple graph underlying an
+element of $\mathcal{L}_t$ also underlies an element of $\mathcal{L}_s$. -/
 theorem underlyingLasserre_mono {t s : ℕ} (ht : 1 ≤ t) (hts : t ≤ s)
     {U : Type} {F : SimpleGraph U} (hF : UnderlyingSimple (InLasserre t) F) :
     UnderlyingSimple (InLasserre s) F :=

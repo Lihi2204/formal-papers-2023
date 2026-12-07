@@ -9,6 +9,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import CslibFrontier.Computability.Complexity.Classes.Promise.Reduction
+public import CslibFrontier.Computability.Complexity.Problems.VertexCover
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import PaperLib.Computability.Complexity.TriangleFreeCover
 public import Papers.arxiv_2312_01252.Defs
 
@@ -21,9 +24,9 @@ import Mathlib.Analysis.Convex.Combination
 /-!
 # Appendix A: Conditional Inapproximability of the Euclidean Steiner Tree Problem
 
-This module formalizes Appendix A (`\label{sec: simplicial complex conj}`, `arxiv.tex:832-889`) of
-Fleischmann, Gamboa, Karthik C. S., Matějka, and Petr, *On Steiner Trees of the Regular Simplex*
-(`arXiv:2312.01252`), proved under standard Lean axioms:
+This module formalizes Appendix A (`arxiv.tex:832-889`) of Fleischmann, Gamboa, Karthik C. S.,
+Matějka, and Petr, *On Steiner Trees of the Regular Simplex* (`arXiv:2312.01252`), proved under
+standard Lean axioms:
 
 1. **Turing-encoded high-dimensional Euclidean Steiner tree gap problem**:
    discrete radical-scaled terminal instances `EuclideanSteinerInstance`, injection
@@ -32,22 +35,23 @@ Fleischmann, Gamboa, Karthik C. S., Matějka, and Petr, *On Steiner Trees of the
    `GapEuclideanSteinerTree s β` (`infSteinerCost ≤ s * m` versus
    `infSteinerCost ≥ (1 + β) * s * m`).
 2. **Claims A.1 and A.2 and regular unit simplicial complex structure of `f(G)`**:
-   * **Claim A.1 (`\label{cla: unit claim 1}`, `arxiv.tex:869-874`)**: vertex-disjoint edges map to
+   * **Claim A.1 (`arxiv.tex:869-874`)**: vertex-disjoint edges map to
      points at distance `√2 ≠ 1` and cannot lie in a common unit regular simplex
      (`claim_A_1_disjoint_edges_not_same_unitSimplex`);
-   * **Claim A.2 (`\label{cla: unit claim 2}`, `arxiv.tex:875-882`)**: in a triangle-free graph,
+   * **Claim A.2 (`arxiv.tex:875-882`)**: in a triangle-free graph,
      any nonempty set of edges with empty common intersection cannot map into a single unit regular
      simplex (`claim_A_2_empty_inter_not_same_unitSimplex`);
    * **Geometric simplicial complex & partition-cover duality**: for every finite triangle-free
      graph `G`, `unitGraphEdgeTerminals G` satisfies `IsRegularUnitSimplicialComplex` and its
      `simplexPartitionNumber` is bounded above by every vertex cover size and below by the minimum
      vertex cover size of `G`.
-3. **Theorem A.2 (`\label{thm: sufficient for apx hardness of Euclidean CST}`,
-   `arxiv.tex:846-848`)**:
-   `SimplicialComplexSteinerTreesConjecture` implies that there exist constants `s > 0` and
-   `β > 0` (achieving constant approximation gap ratio `1 + β > 1`) for which
+3. **Theorem A.2 (`arxiv.tex:846-848, 888`)**:
+   `GraphEdgeSimplicialComplexSteinerTreesConjecture` (and the single-parameter gap property
+   `GraphEdgeSteinerGapProperty`) implies that there exist constants `s > 0` and `β > 0`
+   (achieving constant approximation gap ratio `1 + β > 1`) for which
    `GapEuclideanSteinerTree s β` is `PromiseProblem.NPHard` under `encEuclideanSteinerInstance`
-   (`thm_A_2_apx_hardness_of_simplicial_conjecture`), wired end-to-end to
+   (`thm_A_2_apx_hardness_of_graphEdge_gap`, `thm_A_2_apx_hardness_of_graphEdge_conjecture`, with
+   `thm_A_2_apx_hardness_of_simplicial_conjecture` as a corollary), wired end-to-end to
    `PaperLib.Complexity.exists_npHard_gapTriangleFreeEdgeVertexCover`.
 -/
 
@@ -106,14 +110,27 @@ theorem encEuclideanSteinerInstance_mk_polyTime {α : Type} {encIn : α ↪ List
 
 /-- Decode a single integer coordinate list `v : List ℕ` into `EuclideanSpace ℝ (Fin dim)` scaled
 by `1 / √(max 1 scaleSq)`. -/
+@[expose]
 def decodeSteinerPoint (dim scaleSq : ℕ) (v : List ℕ) : EuclideanSpace ℝ (Fin dim) :=
   ((1 : ℝ) / Real.sqrt (max 1 scaleSq : ℝ)) •
     (WithLp.equiv 2 (Fin dim → ℝ)).symm (fun j : Fin dim ↦ (v.getD j.val 0 : ℝ))
 
+theorem decodeSteinerPoint_apply (dim scaleSq : ℕ) (v : List ℕ) (j : Fin dim) :
+    decodeSteinerPoint dim scaleSq v j =
+      ((1 : ℝ) / Real.sqrt (max 1 scaleSq : ℝ)) * (v.getD j.val 0 : ℝ) :=
+  rfl
+
 /-- Finite terminal set in `EuclideanSpace ℝ (Fin I.dim)` decoded from `I`. -/
+@[expose]
 def EuclideanSteinerInstance.toTerminals (I : EuclideanSteinerInstance) :
     Finset (EuclideanSpace ℝ (Fin I.dim)) :=
   (I.terminals.map (decodeSteinerPoint I.dim I.scaleSq)).toFinset
+
+theorem EuclideanSteinerInstance.mem_toTerminals {I : EuclideanSteinerInstance}
+    {x : EuclideanSpace ℝ (Fin I.dim)} :
+    x ∈ I.toTerminals ↔
+      ∃ v ∈ I.terminals, decodeSteinerPoint I.dim I.scaleSq v = x := by
+  simp [EuclideanSteinerInstance.toTerminals]
 
 /-- **Constant-Factor Gap Promise Problem for High-Dimensional Euclidean Steiner Tree**:
 restricted to instances with at least one terminal (`1 ≤ I.toTerminals.card`), yes-instances admit
@@ -238,7 +255,44 @@ theorem dist_unitEdgeCharVec_disjoint {V : Type*} [Fintype V] [DecidableEq V]
     one_div, inv_mul_eq_iff_eq_mul₀ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne',
     Real.mul_self_sqrt (by norm_num)]
 
-/-- **Claim A.1 (`\label{cla: unit claim 1}`, `arxiv.tex:869-874`)**:
+/-- Every pair of distinct points in `unitGraphEdgeTerminals G` has Euclidean distance `1` or `√2`
+(hence `1 ≤ dist x y ≤ √2`, ruling out both sub-unit collapse and arbitrary separation). -/
+theorem dist_mem_one_or_sqrt_two_unitGraphEdgeTerminals {V : Type*} [Fintype V] [DecidableEq V]
+    (G : _root_.SimpleGraph V) {x y : EuclideanSpace ℝ V}
+    (hx : x ∈ unitGraphEdgeTerminals G) (hy : y ∈ unitGraphEdgeTerminals G) (hxy : x ≠ y) :
+    dist x y = 1 ∨ dist x y = Real.sqrt 2 := by
+  classical
+  rw [unitGraphEdgeTerminals_eq_image, Finset.mem_image] at hx hy
+  obtain ⟨e₁, he₁, rfl⟩ := hx
+  obtain ⟨e₂, he₂, rfl⟩ := hy
+  rw [_root_.SimpleGraph.mem_edgeFinset] at he₁ he₂
+  induction e₁ using Sym2.ind with
+  | _ i j =>
+    induction e₂ using Sym2.ind with
+    | _ k ℓ =>
+      have hij : i ≠ j := G.ne_of_adj he₁
+      have hkℓ : k ≠ ℓ := G.ne_of_adj he₂
+      rw [sym2UnitEdgeCharVec_mk, sym2UnitEdgeCharVec_mk] at hxy ⊢
+      by_cases hik : i = k
+      · subst hik
+        exact Or.inl (dist_unitEdgeCharVec_shared i fun h ↦ hxy (by rw [h]))
+      · by_cases hiℓ : i = ℓ
+        · subst hiℓ
+          rw [unitEdgeCharVec_comm k i]
+          exact Or.inl (dist_unitEdgeCharVec_shared i fun h ↦ hxy (by rw [h, unitEdgeCharVec_comm]))
+        · by_cases hjk : j = k
+          · subst hjk
+            rw [unitEdgeCharVec_comm i j]
+            exact Or.inl (dist_unitEdgeCharVec_shared j fun h ↦
+              hxy (by rw [h, unitEdgeCharVec_comm]))
+          · by_cases hjℓ : j = ℓ
+            · subst hjℓ
+              rw [unitEdgeCharVec_comm i j, unitEdgeCharVec_comm k j]
+              exact Or.inl (dist_unitEdgeCharVec_shared j fun h ↦
+                hxy (by rw [h, unitEdgeCharVec_comm, unitEdgeCharVec_comm j k]))
+            · exact Or.inr (dist_unitEdgeCharVec_disjoint hij hkℓ hik hiℓ hjk hjℓ)
+
+/-- **Claim A.1 (`arxiv.tex:869-874`)**:
 for two vertex-disjoint edges `{i, j}, {k, ℓ} ∈ E(G)`, `dist (f(i, j)) (f(k, ℓ)) = √2 ≠ 1`, so
 `f(i, j)` and `f(k, ℓ)` cannot belong to the same unit regular simplex. -/
 theorem claim_A_1_disjoint_edges_not_same_unitSimplex {V : Type*} [Fintype V] [DecidableEq V]
@@ -269,7 +323,7 @@ theorem claim_A_1_disjoint_edges_not_same_unitSimplex {V : Type*} [Fintype V] [D
     exact (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne' hd.symm
   exact hsqrt2_ne1 (hd.symm.trans (hS.2 _ hm1 _ hm2 hne_pts))
 
-/-- **Claim A.2 (`\label{cla: unit claim 2}`, `arxiv.tex:875-882`)**:
+/-- **Claim A.2 (`arxiv.tex:875-882`)**:
 in a triangle-free graph `G` (`G.CliqueFree 3`), for any nonempty subset of edges
 `E_S ⊆ G.edgeFinset` with empty common intersection (`¬ ∃ v : V, ∀ e ∈ E_S, v ∈ e`), the embedded
 points `E_S.image sym2UnitEdgeCharVec` cannot all belong to a single unit regular simplex `S`. -/
@@ -584,7 +638,7 @@ theorem isRegularUnitSimplicialComplex_unitGraphEdgeTerminals
       rw [unitEdgeCharVec_apply_of_ne hvw u]
       simp only [huv, huw, or_self, ↓reduceIte, mul_zero]
     linarith
-  refine ⟨K, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨K, ?_, ?_, ?_, ?_⟩
   · -- (1) Every σ ∈ K is a unit regular simplex
     intro σ hσ
     obtain ⟨_, hne, v, hsub⟩ := Finset.mem_filter.mp hσ
@@ -697,60 +751,6 @@ theorem isRegularUnitSimplicialComplex_unitGraphEdgeTerminals
           Finset.singleton_nonempty _, u, Finset.singleton_subset_iff.mpr ?_⟩,
           Finset.mem_singleton_self _⟩
         exact Finset.mem_image.mpr ⟨w, (G.mem_neighborFinset _ _).mpr he, rfl⟩
-  · -- (5) Pairwise distance dichotomy: shared simplex (dist = 1) or non-shared (dist = √2)
-    intro x hx y hy hxy
-    have hx' := hx
-    have hy' := hy
-    rw [unitGraphEdgeTerminals_eq_image] at hx' hy'
-    obtain ⟨e₁, he₁, rfl⟩ := Finset.mem_image.mp hx'
-    obtain ⟨e₂, he₂, rfl⟩ := Finset.mem_image.mp hy'
-    have he₁_adj := G.mem_edgeFinset.mp he₁
-    have he₂_adj := G.mem_edgeFinset.mp he₂
-    induction e₁ using Sym2.ind with
-    | _ u₁ v₁ =>
-      induction e₂ using Sym2.ind with
-      | _ u₂ v₂ =>
-        by_cases hdisj : Disjoint ({u₁, v₁} : Finset V) ({u₂, v₂} : Finset V)
-        · rw [sym2UnitEdgeCharVec_mk, sym2UnitEdgeCharVec_mk]
-          refine Or.inr ⟨?_,
-            (claim_A_1_disjoint_edges_not_same_unitSimplex he₁_adj he₂_adj hdisj).1⟩
-          rintro ⟨σ, hσ, hxσ, hyσ⟩
-          obtain ⟨_, hne, v, hsub⟩ := Finset.mem_filter.mp hσ
-          exact (claim_A_1_disjoint_edges_not_same_unitSimplex he₁_adj he₂_adj hdisj).2 σ
-            (hstar_unit v σ hne hsub) ⟨hxσ, hyσ⟩
-        · rw [Finset.not_disjoint_iff] at hdisj
-          obtain ⟨v, hv1, hv2⟩ := hdisj
-          obtain ⟨w₁, hw₁_eq⟩ : ∃ w₁ : V, s(u₁, v₁) = s(v, w₁) := by
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hv1
-            rcases hv1 with rfl | rfl
-            · exact ⟨v₁, rfl⟩
-            · exact ⟨u₁, Sym2.eq_swap⟩
-          obtain ⟨w₂, hw₂_eq⟩ : ∃ w₂ : V, s(u₂, v₂) = s(v, w₂) := by
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hv2
-            rcases hv2 with rfl | rfl
-            · exact ⟨v₂, rfl⟩
-            · exact ⟨u₂, Sym2.eq_swap⟩
-          have hadj₁ : G.Adj v w₁ := by rwa [hw₁_eq] at he₁_adj
-          have hadj₂ : G.Adj v w₂ := by rwa [hw₂_eq] at he₂_adj
-          have hw12 : w₁ ≠ w₂ := fun h ↦ hxy (by rw [hw₁_eq, hw₂_eq, h])
-          let pair : Finset (EuclideanSpace ℝ V) :=
-            {sym2UnitEdgeCharVec s(u₁, v₁), sym2UnitEdgeCharVec s(u₂, v₂)}
-          refine Or.inl ⟨pair, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_,
-            ⟨_, Finset.mem_insert_self _ _⟩, v, ?_⟩,
-            Finset.mem_insert_self _ _,
-            Finset.mem_insert_of_mem (Finset.mem_singleton_self _), ?_⟩
-          · intro z hz
-            simp only [pair, Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with rfl | rfl <;> assumption
-          · intro z hz
-            simp only [pair, Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with rfl | rfl
-            · rw [hw₁_eq, sym2UnitEdgeCharVec_mk]
-              exact Finset.mem_image.mpr ⟨w₁, (G.mem_neighborFinset _ _).mpr hadj₁, rfl⟩
-            · rw [hw₂_eq, sym2UnitEdgeCharVec_mk]
-              exact Finset.mem_image.mpr ⟨w₂, (G.mem_neighborFinset _ _).mpr hadj₂, rfl⟩
-          · rw [hw₁_eq, hw₂_eq, sym2UnitEdgeCharVec_mk, sym2UnitEdgeCharVec_mk]
-            exact dist_unitEdgeCharVec_shared v hw12
 
 /-! ### 3. Polynomial-Time Reduction and Theorem A.2 -/
 
@@ -1215,6 +1215,18 @@ theorem card_toTerminals_graphToSteinerInstance (G : Cslib.Complexity.Graph) :
         change s(eV (eV.symm u), eV (eV.symm w)) = s(u, w)
         simp only [Equiv.apply_symm_apply]
 
+private lemma cliqueFree_finInducedGraph {G : Cslib.Complexity.Graph}
+    (htf : G.induced.CliqueFree 3) : (finInducedGraph G).CliqueFree 3 := by
+  intro t ht
+  rw [_root_.SimpleGraph.isNClique_iff] at ht
+  refine htf (t.map (dedupVertexEquiv G).toEmbedding) ?_
+  rw [_root_.SimpleGraph.isNClique_iff]
+  refine ⟨?_, (Finset.card_map _).trans ht.2⟩
+  intro u hu w hw huw
+  obtain ⟨k₁, hk₁, rfl⟩ := Finset.mem_map.mp hu
+  obtain ⟨k₂, hk₂, rfl⟩ := Finset.mem_map.mp hw
+  exact ht.1 hk₁ hk₂ fun h ↦ huw (congrArg (dedupVertexEquiv G) h)
+
 /-- For every triangle-free graph `G`, `(graphToSteinerInstance G).toTerminals` forms a regular unit
 simplicial complex whose `simplexPartitionNumber` equals `G.vertexCoverNum`. -/
 theorem isRegularUnitSimplicialComplex_and_partitionNumber_graphToSteinerInstance
@@ -1222,16 +1234,7 @@ theorem isRegularUnitSimplicialComplex_and_partitionNumber_graphToSteinerInstanc
     IsRegularUnitSimplicialComplex (graphToSteinerInstance G).toTerminals ∧
       simplexPartitionNumber (graphToSteinerInstance G).toTerminals = G.vertexCoverNum := by
   classical
-  have htf_fin : (finInducedGraph G).CliqueFree 3 := by
-    intro t ht
-    rw [_root_.SimpleGraph.isNClique_iff] at ht
-    refine htf (t.map (dedupVertexEquiv G).toEmbedding) ?_
-    rw [_root_.SimpleGraph.isNClique_iff]
-    refine ⟨?_, (Finset.card_map _).trans ht.2⟩
-    intro u hu w hw huw
-    obtain ⟨k₁, hk₁, rfl⟩ := Finset.mem_map.mp hu
-    obtain ⟨k₂, hk₂, rfl⟩ := Finset.mem_map.mp hw
-    exact ht.1 hk₁ hk₂ fun h ↦ huw (congrArg (dedupVertexEquiv G) h)
+  have htf_fin : (finInducedGraph G).CliqueFree 3 := cliqueFree_finInducedGraph htf
   rw [toTerminals_graphToSteinerInstance_eq]
   refine ⟨isRegularUnitSimplicialComplex_unitGraphEdgeTerminals (finInducedGraph G),
     le_antisymm ?_ ?_⟩
@@ -1284,18 +1287,29 @@ theorem isRegularUnitSimplicialComplex_and_partitionNumber_graphToSteinerInstanc
     exact (Graph.vertexCoverNum_le_of_mem_VertexCover hmem_VC).trans
       (Finset.card_image_le.trans hC_le)
 
-/-- **Theorem A.2 (`\label{thm: sufficient for apx hardness of Euclidean CST}`,
-`arxiv.tex:846-848`)**:
-assuming Conjecture A.1 (`SimplicialComplexSteinerTreesConjecture`), there exist constants
-`s > 0` and `β > 0` (witnessing constant approximation ratio `1 + β > 1`) for which the
-high-dimensional Euclidean Steiner tree gap problem `GapEuclideanSteinerTree s β` is
-`PromiseProblem.NPHard` under `encEuclideanSteinerInstance`. -/
-theorem thm_A_2_apx_hardness_of_simplicial_conjecture
+/-- Literal Conjecture A.1 (`SimplicialComplexSteinerTreesConjecture`) implies the weakened
+graph-edge conjecture `GraphEdgeSimplicialComplexSteinerTreesConjecture`. -/
+theorem simplicialComplexConjecture_implies_graphEdgeConjecture
     (hconj : SimplicialComplexSteinerTreesConjecture) :
+    GraphEdgeSimplicialComplexSteinerTreesConjecture := by
+  intro r α hr0 hr1 hα0 hα1
+  obtain ⟨s, β, M, hs, hβ, hM1, hbounds⟩ := hconj r α hr0 hr1 hα0 hα1
+  exact ⟨s, β, M, hs, hβ, hM1, fun n G _ hM_card ↦
+    hbounds n (unitGraphEdgeTerminals G)
+      (isRegularUnitSimplicialComplex_unitGraphEdgeTerminals G) hM_card⟩
+
+/-- **Theorem A.2 (Fixed `(r, α)` Gap Version; `arxiv.tex:846-848, 888`)**:
+given `r ∈ (0, 1)` and `α > 0` witnessing `NP`-hardness of `GapTriangleFreeEdgeVertexCover r α M₀`,
+the single-parameter gap property `GraphEdgeSteinerGapProperty r α` implies that there exist
+constants `s > 0` and `β > 0` for which `GapEuclideanSteinerTree s β` is `PromiseProblem.NPHard`
+under `encEuclideanSteinerInstance`. -/
+theorem thm_A_2_apx_hardness_of_graphEdge_gap {r α : ℝ}
+    (hr0 : 0 < r) (hα0 : 0 < α)
+    (hhard : ∀ M₀ : ℕ, PromiseProblem.NPHard encGraph (GapTriangleFreeEdgeVertexCover r α M₀))
+    (hgap : GraphEdgeSteinerGapProperty r α) :
     ∃ s β : ℝ, 0 < s ∧ 0 < β ∧
       PromiseProblem.NPHard encEuclideanSteinerInstance (GapEuclideanSteinerTree s β) := by
-  obtain ⟨r, α, hr0, hr1, hα0, hα1, hhard⟩ := exists_npHard_gapTriangleFreeEdgeVertexCover
-  obtain ⟨s, β, M, hs, hβ, hM1, hbounds⟩ := hconj r α hr0 hr1 hα0 hα1
+  obtain ⟨s, β, M, hs, hβ, hM1, hbounds⟩ := hgap
   refine ⟨s, β, hs, hβ, ?_⟩
   have hred : PromiseProblem.PolyTimeReducible encGraph encEuclideanSteinerInstance
       (GapTriangleFreeEdgeVertexCover r α M) (GapEuclideanSteinerTree s β) := by
@@ -1303,43 +1317,88 @@ theorem thm_A_2_apx_hardness_of_simplicial_conjecture
       fun G hG ↦ ?_, fun G hG ↦ ?_⟩
     · obtain ⟨hvc_le, htf, _, hM_edges⟩ :=
         PaperLib.Complexity.mem_yes_gapTriangleFreeEdgeVertexCover.mp hG
-      obtain ⟨hcomplex, hpart_eq⟩ :=
+      obtain ⟨_, hpart_eq⟩ :=
         isRegularUnitSimplicialComplex_and_partitionNumber_graphToSteinerInstance htf
       have hcard := card_toTerminals_graphToSteinerInstance G
       have hM_card : M ≤ (graphToSteinerInstance G).toTerminals.card := by
         rw [hcard]; exact (le_max_right 1 M).trans hM_edges
       have h1_card : 1 ≤ (graphToSteinerInstance G).toTerminals.card := hM1.trans hM_card
       have hpart_le :
-          (simplexPartitionNumber (graphToSteinerInstance G).toTerminals : ℝ) ≤
-            r * ((graphToSteinerInstance G).toTerminals.card : ℝ) := by
-        rw [hpart_eq, hcard]; exact hvc_le
-      exact ⟨(hbounds _ _ hcomplex hM_card).1 hpart_le, h1_card⟩
+          (simplexPartitionNumber (unitGraphEdgeTerminals (finInducedGraph G)) : ℝ) ≤
+            r * ((unitGraphEdgeTerminals (finInducedGraph G)).card : ℝ) := by
+        rw [← toTerminals_graphToSteinerInstance_eq, hpart_eq, hcard]; exact hvc_le
+      have hM_ge : M ≤ (unitGraphEdgeTerminals (finInducedGraph G)).card := by
+        rwa [← toTerminals_graphToSteinerInstance_eq]
+      have hcost := (hbounds _ (finInducedGraph G) (cliqueFree_finInducedGraph htf) hM_ge).1
+        hpart_le
+      rw [← toTerminals_graphToSteinerInstance_eq] at hcost
+      exact ⟨hcost, h1_card⟩
     · obtain ⟨hvc_ge, htf, _, hM_edges⟩ :=
         (PaperLib.Complexity.mem_no_gapTriangleFreeEdgeVertexCover hr0 hα0).mp hG
-      obtain ⟨hcomplex, hpart_eq⟩ :=
+      obtain ⟨_, hpart_eq⟩ :=
         isRegularUnitSimplicialComplex_and_partitionNumber_graphToSteinerInstance htf
       have hcard := card_toTerminals_graphToSteinerInstance G
       have hM_card : M ≤ (graphToSteinerInstance G).toTerminals.card := by
         rw [hcard]; exact (le_max_right 1 M).trans hM_edges
       have h1_card : 1 ≤ (graphToSteinerInstance G).toTerminals.card := hM1.trans hM_card
       have hpart_ge :
-          (1 + α) * r * ((graphToSteinerInstance G).toTerminals.card : ℝ) ≤
-            (simplexPartitionNumber (graphToSteinerInstance G).toTerminals : ℝ) := by
-        rw [hpart_eq, hcard]; exact hvc_ge
+          (1 + α) * r * ((unitGraphEdgeTerminals (finInducedGraph G)).card : ℝ) ≤
+            (simplexPartitionNumber (unitGraphEdgeTerminals (finInducedGraph G)) : ℝ) := by
+        rw [← toTerminals_graphToSteinerInstance_eq, hpart_eq, hcard]; exact hvc_ge
+      have hM_ge : M ≤ (unitGraphEdgeTerminals (finInducedGraph G)).card := by
+        rwa [← toTerminals_graphToSteinerInstance_eq]
+      have hcost := (hbounds _ (finInducedGraph G) (cliqueFree_finInducedGraph htf) hM_ge).2
+        hpart_ge
+      rw [← toTerminals_graphToSteinerInstance_eq] at hcost
       rw [mem_no_gapEuclideanSteinerTree hs hβ]
-      exact ⟨(hbounds _ _ hcomplex hM_card).2 hpart_ge, h1_card⟩
+      exact ⟨hcost, h1_card⟩
   exact (hhard M).trans hred
 
-/-- **Theorem A.2 (`P ≠ NP` Corollary, `arxiv.tex:846-848`)**:
-assuming `SimplicialComplexSteinerTreesConjecture` and `P ≠ NP`, there exist constants `s > 0` and
-`β > 0` such that `GapEuclideanSteinerTree s β ∉ PromiseP encEuclideanSteinerInstance`. -/
+/-- **Theorem A.2 (`arxiv.tex:846-848, 888`)**:
+assuming the weakened graph-edge conjecture `GraphEdgeSimplicialComplexSteinerTreesConjecture`,
+there exist constants `s > 0` and `β > 0` (witnessing constant approximation ratio `1 + β > 1`)
+for which `GapEuclideanSteinerTree s β` is `PromiseProblem.NPHard` under
+`encEuclideanSteinerInstance`. -/
+theorem thm_A_2_apx_hardness_of_graphEdge_conjecture
+    (hconj : GraphEdgeSimplicialComplexSteinerTreesConjecture) :
+    ∃ s β : ℝ, 0 < s ∧ 0 < β ∧
+      PromiseProblem.NPHard encEuclideanSteinerInstance (GapEuclideanSteinerTree s β) := by
+  obtain ⟨r, α, hr0, hr1, hα0, hα1, hhard⟩ := exists_npHard_gapTriangleFreeEdgeVertexCover
+  exact thm_A_2_apx_hardness_of_graphEdge_gap hr0 hα0 hhard (hconj r α hr0 hr1 hα0 hα1)
+
+/-- **Theorem A.2 (`P ≠ NP` Corollary, `arxiv.tex:846-848, 888`)**:
+assuming `GraphEdgeSimplicialComplexSteinerTreesConjecture` and `P ≠ NP`, there exist constants
+`s > 0` and `β > 0` such that `GapEuclideanSteinerTree s β ∉ PromiseP encEuclideanSteinerInstance`.
+-/
+theorem thm_A_2_notMem_PromiseP_of_graphEdge_conjecture
+    (hconj : GraphEdgeSimplicialComplexSteinerTreesConjecture)
+    {γ : Type} {enc : γ ↪ List Bool} (hPNP : P enc ≠ NP enc) :
+    ∃ s β : ℝ, 0 < s ∧ 0 < β ∧
+      GapEuclideanSteinerTree s β ∉ PromiseP encEuclideanSteinerInstance := by
+  obtain ⟨s, β, hs, hβ, hhard⟩ := thm_A_2_apx_hardness_of_graphEdge_conjecture hconj
+  exact ⟨s, β, hs, hβ, hhard.notMem_PromiseP hPNP⟩
+
+/-- **Theorem A.2 (Literal Conjecture Corollary, `arxiv.tex:846-848`)**:
+corollary of `thm_A_2_apx_hardness_of_graphEdge_conjecture` under
+`SimplicialComplexSteinerTreesConjecture`. (Note that `SimplicialComplexSteinerTreesConjecture` is
+itself disproved in `simplicialComplexSteinerTreesConjecture_disproof`, so
+`thm_A_2_apx_hardness_of_graphEdge_conjecture` is the non-vacuous form.) -/
+theorem thm_A_2_apx_hardness_of_simplicial_conjecture
+    (hconj : SimplicialComplexSteinerTreesConjecture) :
+    ∃ s β : ℝ, 0 < s ∧ 0 < β ∧
+      PromiseProblem.NPHard encEuclideanSteinerInstance (GapEuclideanSteinerTree s β) :=
+  thm_A_2_apx_hardness_of_graphEdge_conjecture
+    (simplicialComplexConjecture_implies_graphEdgeConjecture hconj)
+
+/-- **Theorem A.2 (`P ≠ NP` Corollary under Literal Conjecture, `arxiv.tex:846-848`)**:
+corollary of `thm_A_2_notMem_PromiseP_of_graphEdge_conjecture`. -/
 theorem thm_A_2_notMem_PromiseP_of_simplicial_conjecture
     (hconj : SimplicialComplexSteinerTreesConjecture)
     {γ : Type} {enc : γ ↪ List Bool} (hPNP : P enc ≠ NP enc) :
     ∃ s β : ℝ, 0 < s ∧ 0 < β ∧
-      GapEuclideanSteinerTree s β ∉ PromiseP encEuclideanSteinerInstance := by
-  obtain ⟨s, β, hs, hβ, hhard⟩ := thm_A_2_apx_hardness_of_simplicial_conjecture hconj
-  exact ⟨s, β, hs, hβ, hhard.notMem_PromiseP hPNP⟩
+      GapEuclideanSteinerTree s β ∉ PromiseP encEuclideanSteinerInstance :=
+  thm_A_2_notMem_PromiseP_of_graphEdge_conjecture
+    (simplicialComplexConjecture_implies_graphEdgeConjecture hconj) hPNP
 
 /-- Non-vacuity witness for Appendix A: on the `3`-vertex triangle-free path `P₃`,
 `graphToSteinerInstance` produces a `2`-terminal regular unit simplicial complex with

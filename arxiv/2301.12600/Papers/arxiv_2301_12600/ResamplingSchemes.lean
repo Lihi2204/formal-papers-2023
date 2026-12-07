@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake A. Soloff, Rina Foygel Barber, Rebecca
-   Willett, "Bagging Provides Assumption-free Stability", arXiv:2301.12600 (v1),
+   Willett, "Bagging Provides Assumption-free Stability", arXiv:2301.12600 (v3),
    https://arxiv.org/abs/2301.12600. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Formalizes the four concrete resampling schemes (subbagging, Bernoulli subbaggin
 bagging, and Poissonized bagging), their permutation symmetry, inclusion probabilities `p`,
 negative pairwise inclusion covariances `q`, nondegeneracy, and hypergeometric / leave-one-out
 properties from Jake A. Soloff, Rina Foygel Barber, and Rebecca Willett, *"Bagging Provides
-Assumption-free Stability"*, `arXiv:2301.12600v1`.
+Assumption-free Stability"*, `arXiv:2301.12600v3`.
 
 ## Main declarations
 

@@ -18,22 +18,20 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Empirical Partition Limits, Walk-Edge Multiplicities, and Variance Helpers
 
-Convergence of finite-`N` kernel sums (`Lemma 3.6`, `tendsto_empiricalPartitionSum`), shared
-closed-walk trace, variance, Chebyshev concentration, pair-walk coupling, and centered Bernoulli
-edge-multiplicity identities (`arXiv:2312.02805v1`), proved under standard Lean axioms.
+Convergence of finite-`N` kernel sums (`Section 3.1 Lemma 1.7`, `tendsto_empiricalPartitionSum`),
+shared closed-walk trace, variance, Chebyshev concentration, pair-walk coupling, and centered
+Bernoulli edge-multiplicity identities (`arXiv:2312.02805v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2312.02805».tendsto_empiricalPartitionSum`: Lemma 3.6
-  (`\label{pap1-integrability}`, Eq. `(\ref{eq:limitmoments})`).
+* `Papers.«arxiv-2312.02805».tendsto_empiricalPartitionSum`: Section 3.1 Lemma 1.7 (Eq. `(3.9)`).
 * `Papers.«arxiv-2312.02805».walkEdgeMult`, `partEdgeMult`, `integral_walkProd_centered_eq_prod`,
   `abs_integral_walkProd_centered_le`, `variance_const_mul_sum_eq`,
   `tendstoInProb_of_tendsto_mean_of_tendsto_variance`: shared trace and variance infrastructure.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2312.02805v1`), Section 3.1
-(`Lemma \ref{pap1-integrability}`) and Section 3.2 (`Lemma \ref{pap1-traceconcentrate}`).
+`main.tex` (`arXiv:2312.02805v1`), Section 3.1 (Lemma 1.7) and Section 3.2 (Lemma 2.1).
 -/
 
 public section
@@ -45,9 +43,9 @@ namespace Papers.arxiv_2312_02805
 open Asymptotics Filter Finset Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal NNReal Topology
 
-/-! ### 1. Lemma 3.6: Convergence of empirical partition sums -/
+/-! ### 1. Section 3.1 Lemma 1.7: Convergence of empirical partition sums -/
 
-/-- Lemma 3.6 (`\label{pap1-integrability}`, Eq. `(\ref{eq:limitmoments})`): the finite-`N`
+/-- Section 3.1 Lemma 1.7 (Eq. `(3.9)`): the finite-`N`
 empirical partition sum `empiricalPartitionSum f w N π` converges to `ierHomDensity` of
 `partitionGraph π`. -/
 theorem tendsto_empiricalPartitionSum

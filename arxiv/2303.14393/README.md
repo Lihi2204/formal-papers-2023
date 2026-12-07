@@ -1,5 +1,7 @@
 # Formalization of *Eigenvalue-less matrices from $\mathrm{SL}_3(\mathbb{F}_7)$ to $\mathrm{PSL}_3(\mathbb{F}_7)$* (`arXiv:2303.14393v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record factual discrepancies found between statements printed in the compiled text of

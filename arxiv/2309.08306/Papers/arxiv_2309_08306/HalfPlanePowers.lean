@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,11 +26,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Cyclic Nearly Invariant Subspaces for Rational Power Generators on $H^2(\mathbb{C}_+)$
 
-Formalization of Corollary 3.2 (`\label{cor half}`), Corollary 3.3 (`\label{cor phidelta}`),
-Theorem 3.4 (`\label{thm n}`), Proposition 3.7 (`\label{model1}`), and Theorem 3.8
-(`\label{thm modelway}`) from Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
+Formalization of Corollaries 3.2 and 3.3, Theorem 3.4, Proposition 3.7, and Theorem 3.8
+from Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
 subspaces for semigroups of isometries* (`main.tex`,
-lines 303–372, arXiv:2309.08306v1), characterizing $[f_{\delta, n}]_s$, $N(1 / (1 + s)^{n+1})$,
+lines 303–372, arXiv:2309.08306v2), characterizing $[f_{\delta, n}]_s$, $N(1 / (1 + s)^{n+1})$,
 and $A((1 + z)^n)$ as model spaces under standard Lean axioms.
 
 ## Main declarations
@@ -47,13 +46,14 @@ and $A((1 + z)^n)$ as model spaces under standard Lean axioms.
   `Papers.arxiv_2309_08306.map_halfLineLaplace_cyclicShiftSubspace_halfLineShiftedLaguerre`,
   `Papers.arxiv_2309_08306.map_halfLineLaplace_cyclicShiftSubspace_eq_halfPlaneModelSpace`,
   `Papers.arxiv_2309_08306.diskSpanA_diskOneAddPow_eq_modelSpace`,
-  `Papers.arxiv_2309_08306.cyclicNearlySemigroupInvariant_diskExpMul_diskOneAddPow_eq_modelSpace`.
+  `Papers.arxiv_2309_08306.cyclicNearlySemigroupInvariant_diskExpMul_diskOneAddPow_eq_modelSpace`,
+  `Papers.arxiv_2309_08306.diskSpanA_hardyBasis_zero_eq_modelSpace`,
+  `Papers.arxiv_2309_08306.cyclicNearlySemigroupInvariant_diskExpMul_hardyBasis_zero_eq_modelSpace`.
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1), Section 3 (lines 303–372):
-Corollary 3.2 (`\label{cor half}`, line 303), Corollary 3.3 (`\label{cor phidelta}`, line 305),
-Theorem 3.4 (`\label{thm n}`, lines 313–318), Proposition 3.7 (`\label{model1}`, lines 335–348),
-and Theorem 3.8 (`\label{thm modelway}`, lines 350–371).
+`main.tex` (arXiv:2309.08306v2), Section 3 (lines 303–372):
+Corollary 3.2 (line 303), Corollary 3.3 (line 305), Theorem 3.4 (lines 313–318),
+Proposition 3.7 (lines 335–348), and Theorem 3.8 (lines 350–371).
 -/
 
 public section

@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Formalization of Theorem 3.8 (`\label{min_cri}`, Ness 1984) and the constant-orbit corollary from
 Section 3 and Section 4 of Zhiqi Chen, Saiyu Wang, and Hui Zhang, *The moment map for the variety
-of Leibniz algebras* (`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+of Leibniz algebras* (`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

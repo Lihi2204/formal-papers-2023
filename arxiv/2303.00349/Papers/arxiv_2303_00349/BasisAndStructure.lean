@@ -35,10 +35,10 @@ cohomology of zigzag algebras"* (`arXiv:2303.00349v1`), on `TauCeti.zigzagAlgebr
 2. **Coordinates, basis expansions, and linear map constructors** (`vertexCoord`, `arrowCoord`,
    `cycleCoord`, `eq_sum_coords`, `eq_sum_coords_neighborFinset`, `ext_coords`,
    `linearMap_ext_generators`, `mkLinearMap`, and generator-product decompositions).
-3. **Example (Zigzag algebra of type $A_n$)** (`TypeAZigzagAlgebra`, `typeAAdj`, `typeAAlpha`,
+3. **Example 2.1 (Zigzag algebra of type $A_n$)** (`TypeAZigzagAlgebra`, `typeAAdj`, `typeAAlpha`,
    `typeAAlphaPrime`, `isTree_pathGraph_of_one_le`, quiver relations, tree property, and
    $\dim_K Z(A_n) = 4n - 2$).
-4. **Lemma 2.1** (`quiverBasis`, `cycleGen_mem_center`, `centerBasisOfConnected`,
+4. **Lemma 2.2** (`quiverBasis`, `cycleGen_mem_center`, `centerBasisOfConnected`,
    `finrank_zigzagAlgebra_eq_card_quiver`, and `finrank_center_zigzagAlgebra_eq`).
 
 ## Source correspondence
@@ -49,12 +49,12 @@ standard Lean axioms:
   `zigzagAlgebraEquivBoundQuiver`, `sum_vertexIdem`, `arrowGen_mul_arrowGen_symm`,
   `arrowGen_mul_arrowGen_symm_eq`, `arrowGen_mul_arrowGen_of_ne`, `triple_arrowGen_mul_eq_zero`,
   `zigzagAlgebraGrade_eq_bot_of_three_le`.
-- Example (`main.tex:160-168`): `TypeAZigzagAlgebra`, `typeAAdj`, `typeAAlpha`,
+- Example 2.1 (`main.tex:160-168`): `TypeAZigzagAlgebra`, `typeAAdj`, `typeAAlpha`,
   `typeAAlphaPrime`, `typeAAlpha_mul_typeAAlphaPrime`, `typeAAlphaPrime_mul_typeAAlpha`,
   `typeAAlphaPrime_mul_typeAAlpha_eq_succ`, `typeAAlpha_mul_typeAAlpha`,
   `typeAAlphaPrime_mul_typeAAlphaPrime`, `isTree_pathGraph_of_one_le`,
   `finrank_typeAZigzagAlgebra`.
-- Lemma 2.1 (`\label{2.1}`, `main.tex:176-181`): `quiverBasis`, `cycleGen_mem_center`,
+- Lemma 2.2 (`main.tex:176-181`): `quiverBasis`, `cycleGen_mem_center`,
   `centerBasisOfConnected`, `finrank_zigzagAlgebra_eq_card_quiver`,
   `finrank_center_zigzagAlgebra_eq`.
 

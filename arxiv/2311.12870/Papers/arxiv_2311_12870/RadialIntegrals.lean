@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ This module formalizes the three-dimensional radial integrals over balls, spheri
 ball complements in `ℝ³` (`Vec3 := EuclideanSpace ℝ (Fin 3)`), together with the finite-sum norm
 squared inequalities and super-exponential product decay bounds used in Mads J. Damgaard's proof
 of the self-adjointness of a simplified Dirac interaction operator without cutoffs
-(arXiv:2311.12870v1).
+(arXiv:2311.12870v4).
 
 ## Main declarations
 

@@ -28,10 +28,10 @@ import Mathlib.Data.ZMod.Basic
 Foundational definitions, bridges, and preliminary reductions for `arXiv:2304.14172v3`
 (*A sufficient condition for a hypergraph to have a Berge-$k$-factor* by Yuping Gao, Songling Shan,
 and Gexin Yu) supporting Theorem 1.1 and Corollary 1.2 under standard Lean axioms: hypergraphs
-allowing loops
-and parallel edges, vertex deletion (`Hypergraph.deleteVertices`), `HasNoHypergraphCutset`,
-`IsHypergraphTough` (alongside canonical `SimpleGraph.IsTough`), `stripEmptyEdges` invariance,
-complete hypergraphs (`IsCompleteHypergraph`, Berge-$K_n$), simple vs. multigraph Berge-$k$-factors
+allowing loops and parallel edges, vertex deletion (`Hypergraph.deleteVertices`,
+`HasNonemptyEdges.hypergraphDelete`), `HasNoHypergraphCutset`, `IsHypergraphTough` (alongside
+canonical `SimpleGraph.IsTough`), `stripEmptyEdges` invariance, complete hypergraphs
+(`IsCompleteHypergraph`, Berge-$K_n$), simple vs. multigraph Berge-$k$-factors
 (plus `counterexample_simple_berge_converse` at `arxiv.tex:155-159, 187-188`), bipartite
 `({0,2}, k)`-factors, `yToughness`, strong deletion, hypergraph ↔ Levi incidence graph bridges, and
 the no-`Y`-cutset base case.
@@ -330,6 +330,36 @@ theorem isCompleteHypergraph_stripEmptyEdges_iff (H : Hypergraph V) :
     IsCompleteHypergraph (stripEmptyEdges H) ↔ IsCompleteHypergraph H :=
   containsSimpleBerge_stripEmptyEdges_iff H ⊤
 
+/-- Toughness `τ(H) ∈ EReal` (`arxiv.tex:175-176`): `⊤` if complete, else `sSup` of `t`. -/
+noncomputable def hypergraphToughness (H : Hypergraph V) : EReal := by
+  classical exact
+    if IsCompleteHypergraph H then ⊤
+    else sSup (Real.toEReal '' {t : ℝ | IsHypergraphTough H t})
+
+/-- Every Berge-complete hypergraph has `hypergraphToughness H = ⊤` (`arxiv.tex:175-176`). -/
+theorem hypergraphToughness_eq_top_of_isComplete {H : Hypergraph V}
+    (hc : IsCompleteHypergraph H) : hypergraphToughness H = ⊤ := by
+  dsimp only [hypergraphToughness]; split_ifs; rfl
+
+/-- `(t : EReal) ≤ hypergraphToughness H` iff `H` is Berge-complete or `t`-tough. -/
+@[simp] theorem coe_le_hypergraphToughness_iff {H : Hypergraph V} {t : ℝ} :
+    ((t : ℝ) : EReal) ≤ hypergraphToughness H ↔ IsCompleteHypergraph H ∨ IsHypergraphTough H t := by
+  dsimp only [hypergraphToughness]; split_ifs with hc
+  · exact iff_of_true le_top (Or.inl hc)
+  · simp only [hc, false_or]; refine ⟨fun h S hSV hcomp ↦ ?_, fun h ↦ le_sSup ⟨t, h, rfl⟩⟩
+    have hc_pos : (0 : ℝ) < (hypergraphDelete H S).componentCount := Nat.cast_pos.mpr (by omega)
+    exact (le_div_iff₀ hc_pos).mp (EReal.coe_le_coe_iff.mp (h.trans (sSup_le fun _ ⟨r, hr, he⟩ ↦
+      he ▸ EReal.coe_le_coe_iff.mpr ((le_div_iff₀ hc_pos).mpr (hr S hSV hcomp)))))
+
+/-- Stripping empty hyperedges preserves `hypergraphToughness`. -/
+@[simp] theorem hypergraphToughness_stripEmptyEdges (H : Hypergraph V) :
+    hypergraphToughness (stripEmptyEdges H) = hypergraphToughness H := by
+  dsimp only [hypergraphToughness]; split_ifs
+  · rfl
+  · rename_i h₁ h₂; exact absurd ((isCompleteHypergraph_stripEmptyEdges_iff H).mp h₁) h₂
+  · rename_i h₁ h₂; exact absurd ((isCompleteHypergraph_stripEmptyEdges_iff H).mpr h₂) h₁
+  · simp only [isHypergraphTough_stripEmptyEdges_iff]
+
 /-- A hypergraph `H` has a *simple Berge-`k`-factor* if it contains a Berge copy of a `k`-regular
 simple graph on `V(H)`. -/
 def HasSimpleBergeKFactor (H : Hypergraph V) (k : ℕ) : Prop :=
@@ -532,13 +562,9 @@ theorem hasSimpleBergeKFactor_one_iff_hasBergeKFactor_one (H : Hypergraph V) :
   rintro ⟨F, hF, hdeg⟩
   have _ : F.Loopless := hF.1
   have hsimp : F.Simple := ⟨fun e f x y he hf ↦ by
-    have h1 := hdeg x
-    rw [Nat.cast_one, Set.encard_eq_one] at h1
-    obtain ⟨g, hg⟩ := h1
-    have heg : e ∈ ({g} : Set E(H)) := hg ▸ ⟨y, he⟩
-    have hfg : f ∈ ({g} : Set E(H)) := hg ▸ ⟨y, hf⟩
-    rw [Set.mem_singleton_iff] at heg hfg
-    exact heg.trans hfg.symm⟩
+    have h1 := hdeg x; rw [Nat.cast_one, Set.encard_eq_one] at h1; obtain ⟨g, hg⟩ := h1
+    have heg : e = g := Set.mem_singleton_iff.mp (by rw [← hg]; exact ⟨y, he⟩)
+    exact heg.trans (Set.mem_singleton_iff.mp (by rw [← hg]; exact ⟨y, hf⟩)).symm⟩
   obtain ⟨hcb, hGdeg⟩ := containsSimpleBerge_of_simple_bergeGraph hF hsimp
   exact ⟨_, fun v ↦ (hGdeg v).trans (hdeg v), hcb⟩
 
@@ -566,8 +592,7 @@ theorem hasSimpleBergeKFactor_of_twoEdges {H : Hypergraph V} (hV : V(H).Finite) 
     (hk : 1 ≤ k) (hkn : k + 1 ≤ V(H).ncard) (heven : Even (k * V(H).ncard))
     (h2 : ∀ u v : V(H), u ≠ v → ({u.1, v.1} : Set V) ∈ E(H)) :
     HasSimpleBergeKFactor H k := by
-  have _ : Finite V(H) := hV.to_subtype
-  let _ : Fintype V(H) := Fintype.ofFinite V(H)
+  have _ : Finite V(H) := hV.to_subtype; let _ : Fintype V(H) := Fintype.ofFinite V(H)
   have hcard : Fintype.card V(H) = V(H).ncard := by
     rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
   obtain ⟨F, hFk⟩ := exists_isKFactor_top_of_even_mul hk (hcard ▸ hkn) (hcard ▸ heven)
@@ -585,16 +610,11 @@ theorem hasSimpleBergeKFactor_of_twoEdges {H : Hypergraph V} (hV : V(H).Finite) 
     have hu₁ : u₁.1 ∈ ({u₂.1, v₂.1} : Set V) := by rw [← hset]; simp
     have hv₁ : v₁.1 ∈ ({u₂.1, v₂.1} : Set V) := by rw [← hset]; simp
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Subtype.val_inj] at hu₁ hv₁
-    apply Subtype.ext; rw [Sym2.eq_iff]
-    rcases hu₁ with rfl | rfl <;> rcases hv₁ with rfl | rfl
-    · exact absurd rfl (F.ne_of_adj he₁)
-    · exact Or.inl ⟨rfl, rfl⟩
-    · exact Or.inr ⟨rfl, rfl⟩
-    · exact absurd rfl (F.ne_of_adj he₁)
+    apply Subtype.ext; rw [Sym2.eq_iff]; rcases hu₁ with rfl | rfl <;> rcases hv₁ with rfl | rfl <;>
+      first | exact absurd rfl (F.ne_of_adj he₁) | exact Or.inl ⟨rfl, rfl⟩ | exact Or.inr ⟨rfl, rfl⟩
   refine ⟨F, hFdeg, ⟨⟨fun e ↦ ⟨pairSet e.1, hmem e⟩, hinj⟩, fun ⟨e, _⟩ w hw ↦ ?_⟩⟩
   induction e using Sym2.ind with | _ u v =>
-  simp only [Sym2.mem_iff] at hw
-  rcases hw with rfl | rfl <;> simp [pairSet]
+  simp only [Sym2.mem_iff] at hw; rcases hw with rfl | rfl <;> simp [pairSet]
 
 /-- Explicit `Fin 5` counterexample (`arxiv.tex:155-159, 187-188` of `arXiv:2304.14172v3`)
 showing that the converse correspondence with `({0,2}, k)`-factors of `I(H)` fails for

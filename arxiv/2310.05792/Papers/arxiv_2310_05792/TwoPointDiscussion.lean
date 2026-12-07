@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Moments
 
 This module formalizes Section 4.1 of Haitong Liu, Qiang Li, and Hoi-To
 Wai, *Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data*
-(`arXiv:2310.05792v1`), analyzing the single-sample two-point estimator `twoPointEstI` and the
+(`arXiv:2310.05792v4`), analyzing the single-sample two-point estimator `twoPointEstI` and the
 decoupled two-sample two-point estimator `twoPointEstII` under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ decoupled two-sample two-point estimator `twoPointEstII` under standard Lean axi
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `proof_outline.tex`, Section 4.1, lines 156–168:
   `twoPointEstI`, `twoPointEstII`,

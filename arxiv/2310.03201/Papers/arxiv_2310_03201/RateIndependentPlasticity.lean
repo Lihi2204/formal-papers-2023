@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "A Hidden Convexity in
    Continuum Mechanics, with application to classical, continuous-time, rate-(in)dependent
-   plasticity", arXiv:2310.03201 (v1), https://arxiv.org/abs/2310.03201v1. Original paper
+   plasticity", arXiv:2310.03201 (v3), https://arxiv.org/abs/2310.03201v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the foundational structures, slack-variable KKT complemen
 equivalence, canonical Schmid yield law, primal initial-boundary value problem, shifted power-law
 potential, pointwise Lagrangian, and pre-dual action functional from Section 5 of Amit Acharya,
 *A Hidden Convexity in Continuum Mechanics, with application to classical, continuous-time,
-rate-(in)dependent plasticity* (`arXiv:2310.03201v1`), under standard Lean axioms. Pointwise
+rate-(in)dependent plasticity* (`arXiv:2310.03201v3`), under standard Lean axioms. Pointwise
 dual-to-primal stationarity and variational recovery continue in
 `Papers.arxiv_2310_03201.RateIndependentPlasticityDtP` and
 `Papers.arxiv_2310_03201.RateIndependentPlasticityRecovery`.
@@ -54,7 +54,7 @@ dual-to-primal stationarity and variational recovery continue in
 
 ## Source note
 
-In `arXiv:2310.03201v1`, line 434 prints $-\Phi_{ij}$ instead of $-\Phi_{rs}$ in the
+In `arXiv:2310.03201v3`, line 434 prints $-\Phi_{ij}$ instead of $-\Phi_{rs}$ in the
 $\partial \mathcal{L}_H / \partial F_{rs}$ stationarity equation; the DtP module uses the exact
 derivative $-\Phi_{rs}$ (matching $-\Phi_{ij} F_{ij}$ in line 420).
 -/

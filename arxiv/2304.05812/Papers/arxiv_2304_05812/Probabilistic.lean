@@ -60,24 +60,24 @@ trees*, `arXiv:2304.05812v1`):
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Sections 8–9):
-  - `\label{def:cdp}`: `CdpAttackTree`
-  - `\label{def:de}`: `CdpAttackTree.actualizedProb`, `CdpAttackTree.actualizedPMF`,
-    `CdpAttackTree.expectedDamage`
-  - `\label{prob:cedpf}`, `\label{prob:cged}`:
+  - Definition 5 (`camready_heavy.tex:726`): `CdpAttackTree`
+  - Definition 6 (`camready_heavy.tex:732`): `CdpAttackTree.actualizedProb`,
+    `CdpAttackTree.actualizedPMF`, `CdpAttackTree.expectedDamage`
+  - Section 8 (CEDPF/EDgC/CgED box, `camready_heavy.tex:753–760`):
     `CdpAttackTree.cedpf`, `CdpAttackTree.edgc`, `CdpAttackTree.cged`,
     `CdpAttackTree.exists_attack_edgc`, `CdpAttackTree.edgc_eq_sup_cedpf`,
     `CdpAttackTree.cged_eq_inf_cedpf`
-  - `\label{page:ps}`, `\label{eq:probtreedamage}`:
+  - Section 9 (`PS` and Eq. (10), `camready_heavy.tex:775–789`):
     `CdpAttackTree.probStructureFun`, `expectedDamage_eq_sum_probStructureFun`,
     `probStructureFun_or_of_isTreelike`, `probStructureFun_and_of_isTreelike`,
     `expectedDamage_eq_add_of_isTreelike`
 
 ## Formalization Notes
 
-None in this module; see `ProbabilisticExamples.lean` for the `ex:bank4` arithmetic note.
+None in this module; see `ProbabilisticExamples.lean` for the Example 9 arithmetic note.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -96,18 +96,18 @@ section Subtree
 variable {V : Type*}
 
 /-- Restriction of a cdp-AT `P` to the sub-attack tree `P.tree.subtree v`. -/
-def subtree (P : CdpAttackTree V) (v : V) : CdpAttackTree (P.tree.subtreeNodes v) where
+@[expose] def subtree (P : CdpAttackTree V) (v : V) : CdpAttackTree (P.tree.subtreeNodes v) where
   toCdAttackTree := P.toCdAttackTree.subtree v
   prob b := P.prob ⟨b.1.1, b.2⟩
 
 /-- Underlying cd-AT of a restricted cdp-AT. -/
 lemma subtree_toCdAttackTree (P : CdpAttackTree V) (v : V) :
-    (P.subtree v).toCdAttackTree = P.toCdAttackTree.subtree v := rfl
+    (P.subtree v).toCdAttackTree = P.toCdAttackTree.subtree v := by rfl
 
 /-- Success probability on a restricted cdp-AT. -/
 @[simp]
 theorem subtree_prob (P : CdpAttackTree V) (v : V) (b : (P.subtree v).tree.Bas) :
-    (P.subtree v).prob b = P.prob ⟨b.1.1, b.2⟩ := rfl
+    (P.subtree v).prob b = P.prob ⟨b.1.1, b.2⟩ := by rfl
 
 end Subtree
 
@@ -270,7 +270,7 @@ lemma actualizedProb_def (P : CdpAttackTree V) (x y : P.tree.Attack) :
       if y ≤ x then
         ∏ b ∈ Finset.univ.filter (fun b ↦ x b = true),
           if y b then (P.prob b : ℝ) else 1 - (P.prob b : ℝ)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `P.actualizedProb x y` is nonnegative for all attacks `x, y`. -/
 theorem actualizedProb_nonneg (P : CdpAttackTree V) (x y : P.tree.Attack) :
@@ -321,7 +321,7 @@ noncomputable def actualizedPMF (P : CdpAttackTree V) (x : P.tree.Attack) : PMF 
 /-- Pointwise evaluation of `CdpAttackTree.actualizedPMF`. -/
 @[simp]
 theorem actualizedPMF_apply (P : CdpAttackTree V) (x y : P.tree.Attack) :
-    P.actualizedPMF x y = ENNReal.ofReal (P.actualizedProb x y) := rfl
+    P.actualizedPMF x y = ENNReal.ofReal (P.actualizedProb x y) := by rfl
 
 /-- Expected damage `d̂_E(x) = E[d̂(Y_x)]` of an attack `x` in `ℝ≥0`. -/
 noncomputable def expectedDamage (P : CdpAttackTree V) (x : P.tree.Attack) : NNReal :=
@@ -331,7 +331,7 @@ noncomputable def expectedDamage (P : CdpAttackTree V) (x : P.tree.Attack) : NNR
 /-- Definitional unfolding of `CdpAttackTree.expectedDamage`. -/
 lemma expectedDamage_def (P : CdpAttackTree V) (x : P.tree.Attack) :
     (P.expectedDamage x : ℝ) =
-      ∑ y : P.tree.Attack, P.actualizedProb x y * (P.toCdAttackTree.totalDamage y : ℝ) := rfl
+      ∑ y : P.tree.Attack, P.actualizedProb x y * (P.toCdAttackTree.totalDamage y : ℝ) := by rfl
 
 /-- The probabilistic structure function `PS(x, v) = P(S(Y_x, v) = 1)` as a point in `[0, 1]`. -/
 noncomputable def probStructureFun (P : CdpAttackTree V) (x : P.tree.Attack) (v : V) :
@@ -347,7 +347,7 @@ noncomputable def probStructureFun (P : CdpAttackTree V) (x : P.tree.Attack) (v 
 lemma probStructureFun_coe (P : CdpAttackTree V) (x : P.tree.Attack) (v : V) :
     (P.probStructureFun x v : ℝ) =
       ∑ y : P.tree.Attack, if P.tree.structureFun y v = true then P.actualizedProb x y else 0 :=
-  rfl
+  by rfl
 
 /-- Linearity of expectation for expected damage: `d̂_E(x) = ∑ v, PS(x, v) * d(v)`. -/
 theorem expectedDamage_eq_sum_probStructureFun (P : CdpAttackTree V) (x : P.tree.Attack) :
@@ -914,24 +914,24 @@ noncomputable def evalExpAttr (P : CdpAttackTree V) (x : P.tree.Attack) : AttrPa
 
 /-- Definitional unfolding of `CdpAttackTree.evalExpAttr`. -/
 lemma evalExpAttr_def (P : CdpAttackTree V) (x : P.tree.Attack) :
-    P.evalExpAttr x = ⟨P.toCdAttackTree.totalCost x, P.expectedDamage x⟩ := rfl
+    P.evalExpAttr x = ⟨P.toCdAttackTree.totalCost x, P.expectedDamage x⟩ := by rfl
 
 /-- Cost coordinate of `evalExpAttr`. -/
 @[simp]
 theorem evalExpAttr_cost (P : CdpAttackTree V) (x : P.tree.Attack) :
-    (P.evalExpAttr x).cost = P.toCdAttackTree.totalCost x := rfl
+    (P.evalExpAttr x).cost = P.toCdAttackTree.totalCost x := by rfl
 
 /-- Damage coordinate of `evalExpAttr`. -/
 @[simp]
 theorem evalExpAttr_damage (P : CdpAttackTree V) (x : P.tree.Attack) :
-    (P.evalExpAttr x).damage = P.expectedDamage x := rfl
+    (P.evalExpAttr x).damage = P.expectedDamage x := by rfl
 
 /-- Cost-expected damage Pareto front `EPF(T) = umin_⊑ evalExpAttr(A)`. -/
 noncomputable def cedpf (P : CdpAttackTree V) : Set AttrPair :=
   paretoMin (Set.range P.evalExpAttr)
 
 /-- Definitional unfolding of `CdpAttackTree.cedpf`. -/
-lemma cedpf_def (P : CdpAttackTree V) : P.cedpf = paretoMin (Set.range P.evalExpAttr) := rfl
+lemma cedpf_def (P : CdpAttackTree V) : P.cedpf = paretoMin (Set.range P.evalExpAttr) := by rfl
 
 /-- Maximal expected damage given cost constraint `U` (EDgC). -/
 noncomputable def edgc (P : CdpAttackTree V) (U : NNReal) : NNReal :=
@@ -941,7 +941,7 @@ noncomputable def edgc (P : CdpAttackTree V) (U : NNReal) : NNReal :=
 /-- Definitional unfolding of `CdpAttackTree.edgc`. -/
 lemma edgc_def (P : CdpAttackTree V) (U : NNReal) :
     P.edgc U = sSup {d : NNReal | ∃ x : P.tree.Attack, P.toCdAttackTree.totalCost x ≤ U ∧
-      P.expectedDamage x = d} := rfl
+      P.expectedDamage x = d} := by rfl
 
 /-- Minimal cost given expected damage constraint `L` (CgED). -/
 noncomputable def cged (P : CdpAttackTree V) (L : NNReal) : WithTop NNReal :=
@@ -951,7 +951,7 @@ noncomputable def cged (P : CdpAttackTree V) (L : NNReal) : WithTop NNReal :=
 /-- Definitional unfolding of `CdpAttackTree.cged`. -/
 lemma cged_def (P : CdpAttackTree V) (L : NNReal) :
     P.cged L = sInf ((fun x : P.tree.Attack ↦ (P.toCdAttackTree.totalCost x : WithTop NNReal)) ''
-      {x : P.tree.Attack | L ≤ P.expectedDamage x}) := rfl
+      {x : P.tree.Attack | L ≤ P.expectedDamage x}) := by rfl
 
 /-- There exists an attack achieving `P.edgc U` within budget `U`. -/
 theorem exists_attack_edgc (P : CdpAttackTree V) (U : NNReal) :

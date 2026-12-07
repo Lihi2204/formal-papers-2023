@@ -44,7 +44,12 @@ Corresponds to `main.tex` (`arXiv:2304.02268`), Section 2:
 
 ## Formalization Notes
 
-None in this file.
+* Theorem 9, Part 4 (`main.tex:872`): the source writes `(c_6 r_j)^{15 r_j^2 / 2} m_j`, a
+  typographical index slip for `(c_{11} r_j)^{15 r_j^2 / 2} m_j` (see `main.tex:829`, which
+  specifies $c_9$–$c_{12}$ from Theorem 7, and Theorem 7 Part 4 at `main.tex:786`); both
+  `theorem9_multivariate_cgap_gap_inverse_tail` and
+  `theorem10_multivariate_cgap_gap_inverse_lambda` use $c_{11}$. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -222,8 +227,8 @@ private lemma convex_slab {r : ℕ} (h : Euc r) (R : ℝ) :
 
 /-- Unified 6-part CGAP and proper symmetric GAP construction from an Arak–Zaitsev concentration
 upper bound with rate parameter `Brate > 0`. Proves Parts 1–6 simultaneously under the weak `≤ n'`
-threshold `(2s45)` (which immediately covers `< n'` in `(2b1)` as well), plus `m = 1 → P_barbar`
-has size `1` for the exact `max(..., 1)` bound `(n111sp)` in Theorems 11 and 12. -/
+threshold `(35)` (which immediately covers `< n'` in `(33)` as well), plus `m = 1 → P_barbar`
+has size `1` for the exact `max(..., 1)` bound `(37)` in Theorems 11 and 12. -/
 private lemma cgap_gap_inverse_core {c₀ : ℝ} (hc₀ : 1 ≤ c₀) :
     ∃ c₉ c₁₀ c₁₁ c₁₂ : ℝ, 1 ≤ c₉ ∧ 1 ≤ c₁₀ ∧ 1 ≤ c₁₁ ∧ 1 ≤ c₁₂ ∧
       ∀ {n : ℕ} (a : Fin n → ℝ) {ϰ δ q Brate : ℝ} (r : ℕ) {n' : ℕ},
@@ -1236,7 +1241,7 @@ private lemma asymptotic_proper_gap_of_base {c₀ : ℝ} (hc₀ : 1 ≤ c₀)
     have hqj_eq : qj = concFunc (weightedSumLawReal μ (fun k ↦ a n k j)) (τ n) := by
       simp [qj, weightedSumLaw_map_coord_eq_real]
     have hqj_pos : 0 < qj := hqj_eq ▸ concFunc_pos _ (hτ n)
-    -- Verify `(2s45)` threshold at rank `r₀`
+    -- Verify `(35)` threshold at rank `r₀`
     have hϰn : 0 < ϰ n := hϰ n
     have hδn : 0 < δ n := hδ n
     have hbn : 0 < b n := hb_pos n

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Pesme, Nicolas Flammarion,
-   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v1),
+   "Saddle-to-Saddle Dynamics in Diagonal Linear Networks", arXiv:2304.00488 (v2),
    https://arxiv.org/abs/2304.00488. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ constant-plateau unit-speed theorem for `tHat` via the single-point real-analyti
 Kurdyka–Łojasiewicz inequality, joint continuity of `dlnInverseReparam` at `(0, β₀)`, and the
 binary-entropy iteration complexity bound (`Appendix/appendix.tex` §D.1, line 377) from Scott Pesme
 and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
-(`arXiv:2304.00488v1`) under standard Lean axioms:
+(`arXiv:2304.00488v2`) under standard Lean axioms:
 
 1. **Lemma 5 (`finite_visited_saddles`, `quadLoss_betaHat_lt_of_ne`,
    `ordConnected_levelSet_betaHat`)**: along any `RescaledSubseqLimit` under `GeneralPosition X`,

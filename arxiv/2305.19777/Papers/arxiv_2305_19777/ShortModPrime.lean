@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yael Eisenberg, Itamar Rot, and Muli Safra, "On the Shortest Lattice Vector vs. the Shortest
-Basis", arXiv:2305.19777 (v1), https://arxiv.org/abs/2305.19777v1. Original paper copyright (c) 2023
+Basis", arXiv:2305.19777 (v2), https://arxiv.org/abs/2305.19777v2. Original paper copyright (c) 2023
 Yael Eisenberg, Itamar Rot, and Muli Safra, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Prime.Basic
 This module formalizes Claim 4.2 (`\label{thm:A short vector modulo prime}`, `main.tex:539–542`)
 and Appendix A (`\label{sec:A short vector modulo prime}`, `main.tex:699–761`) of Yael Eisenberg,
 Itamar Rot, and Muli Safra, *On the Shortest Lattice Vector vs. the Shortest Basis*,
-`arXiv:2305.19777v1`: representing sufficiently large integers as `n₁ * 2 ^ q + n₂ * 3 ^ q` with
+`arXiv:2305.19777v2`: representing sufficiently large integers as `n₁ * 2 ^ q + n₂ * 3 ^ q` with
 `n₁, n₂ ≥ 2 * 3 ^ q`; constructing vectors `σ ∈ {2, 3}^{n - 1}` for large primes `p` whose
 $\ell^q$ norm modulo `p` equals `(p ^ q - 1) ^ (1 / q)` and strictly increases under every
 nontrivial scalar multiple modulo `p`; proving the dimension bound `4 * n - 3 > 2 * p` for `q ≥ 2`
@@ -41,7 +41,7 @@ $q = 2$ vectors for `p = 13`, `p = 17`, and `p = 19`.
 ## Source correspondence
 
 Corresponds to Claim 4.2 and Appendix A of `main.tex`
-(`arXiv:2305.19777v1`):
+(`arXiv:2305.19777v2`):
 - `main.tex:702–718`: `exists_two_three_pow_rep`.
 - `main.tex:539–542, 720–749`: `twoThreeVec`,
   `lqNormMod_twoThreeVec_strict_min`, `exists_short_vec_mod_prime`,
@@ -52,7 +52,7 @@ Corresponds to Claim 4.2 and Appendix A of `main.tex`
 
 ## Formalization Notes
 
-Statement clarifications in Appendix A of `arXiv:2305.19777v1`:
+Statement clarifications in Appendix A of `arXiv:2305.19777v2`:
 - On `main.tex:722`, `p < n - 1` holds for `q ≥ 2` (`exists_short_vec_mod_prime_lt_dim`), whereas
   for `q = 1` any vector `σ ∈ {2, 3}^{n - 1}` with `‖σ mod p‖₁ = p - 1` satisfies
   `2 * (n - 1) ≤ p - 1`, so `n - 1 < p` (`not_exists_short_vec_mod_prime_lt_dim_one`).

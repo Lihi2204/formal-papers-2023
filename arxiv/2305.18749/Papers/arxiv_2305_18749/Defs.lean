@@ -37,7 +37,7 @@ M. Volle, *Around a Farkas type Lemma* (`arXiv:2305.18749v1`), built on
 ## Source correspondence
 
 `main.tex` (Sections 1–5):
-* Section 1 (`\label{1.2}`, lines 1204–1210): `IsLscConvexProper`, `inequalitySolutionSet`,
+* Section 1 (Eq. (1.1), lines 1204–1210): `IsLscConvexProper`, `inequalitySolutionSet`,
   `solutionSet`.
 * Section 2 (lines 1261–1321, 1417–1428): `negPolar`, `barrierCone`, `normalCone`, `epiUnion`,
   `charCone`.
@@ -75,8 +75,8 @@ theorem isLscConvexProper_def (f : X → EReal) :
       IsProper f ∧ Convex ℝ {p : X × ℝ | f p.1 ≤ (p.2 : EReal)} ∧ LowerSemicontinuous f :=
   (Iff.rfl)
 
-/-- Simp characterization of `IsLscConvexProper`. -/
-@[simp, grind =]
+/-- Equivalence characterization of `IsLscConvexProper`. -/
+@[grind =]
 theorem isLscConvexProper_iff {f : X → EReal} :
     IsLscConvexProper f ↔
       IsProper f ∧ Convex ℝ {p : X × ℝ | f p.1 ≤ (p.2 : EReal)} ∧ LowerSemicontinuous f :=
@@ -98,8 +98,8 @@ def inequalitySolutionSet (f_ : I → X → EReal) : Set X :=
 theorem inequalitySolutionSet_def (f_ : I → X → EReal) :
     inequalitySolutionSet f_ = {x : X | ∀ i : I, f_ i x ≤ 0} := (rfl)
 
-/-- Simp characterization of membership in `inequalitySolutionSet`. -/
-@[simp, grind =]
+/-- Membership characterization for `inequalitySolutionSet`. -/
+@[grind =]
 theorem mem_inequalitySolutionSet_iff {f_ : I → X → EReal} {x : X} :
     x ∈ inequalitySolutionSet f_ ↔ ∀ i : I, f_ i x ≤ 0 := (Iff.rfl)
 
@@ -112,8 +112,8 @@ def solutionSet (C : Set X) (f_ : I → X → EReal) : Set X :=
 theorem solutionSet_def (C : Set X) (f_ : I → X → EReal) :
     solutionSet C f_ = {x ∈ C | ∀ i : I, f_ i x ≤ 0} := (rfl)
 
-/-- Simp characterization of membership in `solutionSet`. -/
-@[simp, grind =]
+/-- Membership characterization for `solutionSet`. -/
+@[grind =]
 theorem mem_solutionSet_iff {C : Set X} {f_ : I → X → EReal} {x : X} :
     x ∈ solutionSet C f_ ↔ x ∈ C ∧ ∀ i : I, f_ i x ≤ 0 := (Iff.rfl)
 
@@ -148,8 +148,8 @@ def negPolar (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (D : Set E) : Set F :=
 theorem negPolar_def (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (D : Set E) :
     negPolar B D = {y : F | ∀ x ∈ D, B x y ≤ 0} := (rfl)
 
-/-- Simp characterization of membership in `negPolar`. -/
-@[simp, grind =]
+/-- Membership characterization for `negPolar`. -/
+@[grind =]
 theorem mem_negPolar_iff {B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ} {D : Set E} {y : F} :
     y ∈ negPolar B D ↔ ∀ x ∈ D, B x y ≤ 0 := (Iff.rfl)
 
@@ -171,8 +171,8 @@ theorem epiUnion_def (f_ : I → X → EReal) :
     epiUnion f_ = ⋃ i : I, {p : WeakDual ℝ X × ℝ |
       fenchelConjugate (weakDualPairing ℝ X).flip (f_ i) p.1 ≤ (p.2 : EReal)} := (rfl)
 
-/-- Simp characterization of membership in `epiUnion`. -/
-@[simp, grind =]
+/-- Membership characterization for `epiUnion`. -/
+@[grind =]
 theorem mem_epiUnion_iff {f_ : I → X → EReal} {p : WeakDual ℝ X × ℝ} :
     p ∈ epiUnion f_ ↔
       ∃ i : I, fenchelConjugate (weakDualPairing ℝ X).flip (f_ i) p.1 ≤ (p.2 : EReal) := by
@@ -212,8 +212,8 @@ theorem domUnion_def (f_ : I → X → EReal) :
     domUnion f_ = ⋃ i : I, {φ : WeakDual ℝ X |
       fenchelConjugate (weakDualPairing ℝ X).flip (f_ i) φ ≠ ⊤} := (rfl)
 
-/-- Simp characterization of membership in `domUnion`. -/
-@[simp, grind =]
+/-- Membership characterization for `domUnion`. -/
+@[grind =]
 theorem mem_domUnion_iff {f_ : I → X → EReal} {φ : WeakDual ℝ X} :
     φ ∈ domUnion f_ ↔
       ∃ i : I, fenchelConjugate (weakDualPairing ℝ X).flip (f_ i) φ ≠ ⊤ := by
@@ -228,8 +228,8 @@ def IsFarkasMinkowski (C : Set X) (f_ : I → X → EReal) : Prop :=
 theorem isFarkasMinkowski_def (C : Set X) (f_ : I → X → EReal) :
     IsFarkasMinkowski C f_ ↔ (solutionSet C f_).Nonempty ∧ IsClosed (charCone C f_) := (Iff.rfl)
 
-/-- Simp characterization of `IsFarkasMinkowski`. -/
-@[simp, grind =]
+/-- Equivalence characterization of `IsFarkasMinkowski`. -/
+@[grind =]
 theorem isFarkasMinkowski_iff {C : Set X} {f_ : I → X → EReal} :
     IsFarkasMinkowski C f_ ↔ (solutionSet C f_).Nonempty ∧ IsClosed (charCone C f_) := (Iff.rfl)
 
@@ -257,8 +257,8 @@ theorem isOptimalPerturbed_def (C : Set X) (f_ : I → X → EReal) (f : X → E
         IsMinOn (fun x ↦ f x - (xStar x : EReal)) (solutionSet C f_) xBar :=
   (Iff.rfl)
 
-/-- Simp characterization of `IsOptimalPerturbed`. -/
-@[simp, grind =]
+/-- Equivalence characterization of `IsOptimalPerturbed`. -/
+@[grind =]
 theorem isOptimalPerturbed_iff {C : Set X} {f_ : I → X → EReal} {f : X → EReal}
     {xStar : WeakDual ℝ X} {xBar : X} :
     IsOptimalPerturbed C f_ f xStar xBar ↔

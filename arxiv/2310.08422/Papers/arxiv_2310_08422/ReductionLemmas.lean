@@ -22,7 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module formalizes the remaining Section 2 preliminaries of Bilizimbéyé Edjeou and Bernadette
 Faye, *"Pell and Pell-Lucas Numbers as difference of two repdigits"* (`arXiv:2310.08422v1`),
-together with the de Weger transition inequalities used in Sections 3–4:
+together with the de Weger transition inequalities used in Section 3 and the unnumbered section
+"Proof of Theorem 2":
 
 * **Matveev lower bounds**: `matveev11_of_paper` and the three-term
   `pellField` elimination bound `pellField_matveev_three`, grounded in
@@ -57,18 +58,18 @@ together with the de Weger transition inequalities used in Sections 3–4:
 ## Source correspondence
 
 * `main.tex`, Section 2:
-  `\label{Matveev11}` (`Papers.arxiv_2310_08422.matveev11_of_paper`,
+  Theorem 3 (`Papers.arxiv_2310_08422.matveev11_of_paper`,
   `Papers.arxiv_2310_08422.pellField_matveev_three`);
-  `\label{Dujjella}` (`Papers.arxiv_2310_08422.dujellaPetho_of_pos`,
+  Lemma 1 (`Papers.arxiv_2310_08422.dujellaPetho_of_pos`,
   `Papers.arxiv_2310_08422.dujellaPetho_of_paper`,
   `Papers.arxiv_2310_08422.dujellaPetho_lt_of_eps_le`);
-  `\label{weber}` (`Papers.arxiv_2310_08422.weber_repaired`,
+  Lemma 2 (`Papers.arxiv_2310_08422.weber_repaired`,
   `Papers.arxiv_2310_08422.weber_nonstrict`,
   `Papers.arxiv_2310_08422.weber_counterexample_zero`).
 
 ## Formalization Notes
 
-* Lemma `\label{weber}` (`main.tex:415-422`, `arXiv:2310.08422v1`) states strict inequalities
+* Lemma 2 (`main.tex:415-422`, `arXiv:2310.08422v1`) states strict inequalities
   for all `0 < a < 1` and `|x| < a`; both fail at `x = 0` (`weber_counterexample_zero`) and
   hold with `x ≠ 0` (`weber_repaired`) or `≤` (`weber_nonstrict`).
 -/
@@ -395,7 +396,7 @@ theorem abs_le_mul_abs_exp_sub_one_of_lt {a z : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
   have h := abs_log_add_one_le ha0 ha1 hz
   rwa [sub_add_cancel, Real.log_exp] at h
 
-/-- **de Weger's strict transition inequalities (`\label{weber}` repaired with `x ≠ 0`)**: for
+/-- **de Weger's strict transition inequalities (Lemma 2 repaired with `x ≠ 0`)**: for
 `0 < a < 1`, `x ≠ 0`, and `|x| < a`, both `|log(x + 1)| < (-log(1 - a) / a) |x|` and
 `|x| < (a / (1 - e^{-a})) |e^x - 1|` hold. -/
 theorem weber_repaired {a x : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hx0 : x ≠ 0) (hxa : |x| < a) :
@@ -403,7 +404,7 @@ theorem weber_repaired {a x : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hx0 : x ≠ 0) (
       |x| < (a / (1 - Real.exp (-a))) * |Real.exp x - 1| :=
   ⟨abs_log_add_one_lt ha0 ha1 hx0 hxa, abs_lt_mul_abs_exp_sub_one ha0 hx0 hxa⟩
 
-/-- **de Weger's non-strict transition inequalities (`\label{weber}` with `≤` on all `|x| < a`)**:
+/-- **de Weger's non-strict transition inequalities (Lemma 2 with `≤` on all `|x| < a`)**:
 for `0 < a < 1` and `|x| < a`, both `|log(x + 1)| ≤ (-log(1 - a) / a) |x|` and
 `|x| ≤ (a / (1 - e^{-a})) |e^x - 1|` hold unconditionally (including at `x = 0`). -/
 theorem weber_nonstrict {a x : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hxa : |x| < a) :
@@ -411,7 +412,7 @@ theorem weber_nonstrict {a x : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hxa : |x| < a) 
       |x| ≤ (a / (1 - Real.exp (-a))) * |Real.exp x - 1| :=
   ⟨abs_log_add_one_le ha0 ha1 hxa, abs_le_mul_abs_exp_sub_one ha0 hxa⟩
 
-/-- **Counterexample at `x = 0` to the literal strict inequalities of `\label{weber}`**: there
+/-- **Counterexample at `x = 0` to the literal strict inequalities of Lemma 2**: there
 exist `a, x ∈ ℝ` (`a = 1 / 2`, `x = 0`) satisfying `0 < a < 1` and `|x| < a` at which both strict
 inequalities `|log(x + 1)| < (-log(1 - a) / a) |x|` and `|x| < (a / (1 - e^{-a})) |e^x - 1|`
 fail. -/

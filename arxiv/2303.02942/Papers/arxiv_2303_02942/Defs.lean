@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daryl R. DeFord, Stewart N. Ethier, "Does
    the first-serving team have a structural advantage in pickleball?", arXiv:2303.02942,
-   https://arxiv.org/abs/2303.02942v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2303.02942v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,7 +14,7 @@ public import PaperLib.Probability.MarkovChain.AbsorbingMoments
 public import Mathlib.Algebra.MvPolynomial.Eval
 
 /-! # Shared Carriers and Basic Definitions (`arXiv:2303.02942`)
-Core kernel-reducible carriers and basic API for DeFord and Ethier (`arXiv:2303.02942v1`),
+Core kernel-reducible carriers and basic API for DeFord and Ethier (`arXiv:2303.02942v2`),
 Sections 2–6. Formalization notes: None. -/
 
 open Filter MeasureTheory ProbabilityTheory TauCeti.Probability

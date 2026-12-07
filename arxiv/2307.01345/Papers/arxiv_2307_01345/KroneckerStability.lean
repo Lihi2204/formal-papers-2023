@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 /-!
 # Companion Matrix, Kronecker Minimal Polynomial, and Strict Stability
 
-Formalization of the linear-algebraic and spectral results in Section 2 of `arXiv:2307.01345v1`
+Formalization of the linear-algebraic and spectral results in Section 2 of `arXiv:2307.01345v2`
 under standard Lean axioms: the backward-ordered companion matrix $A \in \mathbb{R}^{k \times k}$,
 its similarity to the normalized Frobenius companion matrix and exact characteristic polynomial
 $\chi_A(\zeta) = \alpha_k^{-1} \rho(\zeta)$, the eigenvalue $1$ of $A$ under consistency, the
@@ -62,7 +62,7 @@ the strict root condition on canonical Adams methods.
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`):
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`):
   - Equation `\eqref{Amatrixdef}` (`FL_ArXiv.tex:167-178`): `paperCompanionMatrix`,
     `paperCompanionMatrix_apply`, `charpoly_paperCompanionMatrix`.
   - Assumption `\boxed{a4}` (`FL_ArXiv.tex:186`): `SatisfiesPaperStrictRootCondition`,

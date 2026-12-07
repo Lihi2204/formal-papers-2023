@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module formalizes under standard Lean axioms the asymptotic quantization analysis from
 Section 4 of Biteng, Caguiat, Deb, Roychowdhury, and Villanueva, *Constrained quantization for a
-uniform distribution* (`arXiv:2312.16615v1`).
+uniform distribution* (`arXiv:2312.16615v2`).
 
 ## Main declarations
 

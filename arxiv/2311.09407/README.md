@@ -1,10 +1,12 @@
 # Singular Lagrangians and the Faddeev–Jackiw Formalism in Classical Mechanics
 
-Lean 4 formalization of **Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manuel Cabrera**, *"Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics"* (`arXiv:2311.09407v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, megatheorems, or unproved hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manuel Cabrera**, *"Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics"* (`arXiv:2311.09407v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, megatheorems, or unproved hypotheses.
 
 ## Formalization Notes
 
-The notes below record five typographical and algebraic discrepancies in the compiled source `Main.tex` of Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manuel Cabrera, *"Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics"* (`arXiv:2311.09407v1`). Each item is paired in `namespace Papers.arxiv_2311_09407` with both the repaired mathematical statement and a compiling counterexample under positive physical parameters.
+The notes below record five typographical and algebraic discrepancies in the compiled source `Main.tex` of Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manuel Cabrera, *"Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics"* (`arXiv:2311.09407v2`). Each item is paired in `namespace Papers.arxiv_2311_09407` with both the repaired mathematical statement and a compiling counterexample under positive physical parameters.
 
 ---
 
@@ -70,14 +72,14 @@ The notes below record five typographical and algebraic discrepancies in the com
 - **Title**: *Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics*
 - **Author(s)**: Jorge Mauricio Paulin Fuentes (Jorge Paulin Fuente), Carlos Manuel López Arellano, Jaime Manuel Cabrera
 - **Copyright**: Copyright © 2023 Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, Jaime Manuel Cabrera (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.09407 (`arXiv:2311.09407v1`); DOI: https://doi.org/10.1007/s10773-024-05626-7; Paulin-Fuentes, J.M., López Arellano, C.M. & Cabrera, J.M., *Int. J. Theor. Phys.* 63, 95 (2024).
+- **Source**: https://arxiv.org/abs/2311.09407 (`arXiv:2311.09407v2`); DOI: https://doi.org/10.1007/s10773-024-05626-7; Paulin-Fuentes, J.M., López Arellano, C.M. & Cabrera, J.M., *Int. J. Theor. Phys.* 63, 95 (2024).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2311.09407v1`). Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2311.09407v2`). Mathematical statements and proofs have been translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every mathematical definition, singular second-order Lagrangian, first-order Faddeev–Jackiw linearization, symplectic two-form matrix, zero-mode constraint extraction, Liao–Huang consistency check, Barcelos-Neto–Wotzasek symplectic extension, generalized Faddeev–Jackiw bracket, reduced equation of motion, closed-form trajectory, Montani–Wotzasek gauge transformation analysis, and symbolic matrix-construction procedure in `arXiv:2311.09407v1` (Sections 1–3 and Appendix) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every mathematical definition, singular second-order Lagrangian, first-order Faddeev–Jackiw linearization, symplectic two-form matrix, zero-mode constraint extraction, Liao–Huang consistency check, Barcelos-Neto–Wotzasek symplectic extension, generalized Faddeev–Jackiw bracket, reduced equation of motion, closed-form trajectory, Montani–Wotzasek gauge transformation analysis, and symbolic matrix-construction procedure in `arXiv:2311.09407v2` (Sections 1–3 and Appendix) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 General paper-independent foundations for finite-dimensional singular Lagrangians and the Faddeev–Jackiw formalism are developed in `PaperLib.Dynamics.Hamiltonian.FaddeevJackiw`:
 
@@ -101,4 +103,4 @@ All paper-specific definitions, theorems, and statement-discrepancy analyses res
 | `GaugeSystemDynamics.lean` | Section 3, Eqs. `(43)`–`(53)` & gauge analysis | Canonical gauge-fixing conditions $\Phi_1 = q_1 - q_2$, $\Phi_2 = q_3 + p_4$, $10 \times 10$ symplectic matrix $f^{(2)}$ ($\det = 36$) and exact rational inverse, generalized brackets, reduced oscillator equations and trajectories `(51)`, Montani–Wotzasek gauge zero modes `(52)`–`(53)`, unconditional gauge invariance of the extended first-order system $\mathcal{L}^{(1)}$, and Castellani compatibility $\epsilon^2 + \dot{\epsilon}^1 = 0$ for the second-order Lagrangian `(34)`. |
 | `AppendixAlgorithm.lean` | Appendix (`Main.tex` lines 598–705 & Figs.) | Piecewise triangular `faddeevJackiwOperator` and conditional-inversion `faddeevJackiwMatrixAlgorithm` / `faddeevJackiwMatrixChecked` procedures, entrywise equality with `faddeevJackiwMatrix`, and verification on both the singular 5D and extended nonsingular 6D Section 2.2 systems. |
 
-See `## Formalization Notes` for collegial notes on five typographical and algebraic statement discrepancies in `arXiv:2311.09407v1`.
+See `## Formalization Notes` for collegial notes on five typographical and algebraic statement discrepancies in `arXiv:2311.09407v2`.

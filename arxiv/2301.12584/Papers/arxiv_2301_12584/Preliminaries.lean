@@ -63,14 +63,13 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 2 & Appendix A.2
-  (`\label{appendix:notation}`, Table 2 `\label{tab:matrix-product-definitions}`):
+- `neurips_2023.tex`, Section 2 & Appendix A.2 (lines 1061–1097, Table 2):
   `genInner`, `genInnerFin`, `paperKronecker`, `hadamardFin`, `vecHadamardFin`, `khatriRao`,
   `krpFin`, and the Khatri-Rao Gram identity `transpose_krpFin_mul_self`.
-- `neurips_2023.tex`, Section 2.1:
-  Eq. (300) `leverageSamplingMatrix`, Eq. `\eqref{eq:leverage_definition}` `rowLeverageScore`,
+- `neurips_2023.tex`, Section 2.1 (lines 300–342):
+  line 300 `leverageSamplingMatrix`, Eq. (1) `rowLeverageScore`,
   QR formula `rowLeverageScore_eq_sum_sq_of_qr`, `sum_rowLeverageScore_eq_rank`, `rowLeveragePMF`,
-  and Theorem 2.1 `\label{thm:lev_score_lowerbounds}` `leverage_score_least_squares_guarantee`.
+  and Theorem 2.1 (lines 330–342) `leverage_score_least_squares_guarantee`.
 
 ## Formalization Notes
 
@@ -351,7 +350,7 @@ theorem hadamardFin_two {m n : Type*} (A B : Matrix m n ℝ) : hadamardFin ![A, 
   Matrix.hadamardFinProd_two ![A, B]
 
 /-- Any real Gram matrix `Mᵀ * M` is positive semidefinite. -/
-theorem posSemidef_transpose_mul_self {m n : Type*} [Fintype m] [Finite n] (M : Matrix m n ℝ) :
+theorem posSemidef_transpose_mul_self {m n : Type*} [Fintype m] (M : Matrix m n ℝ) :
     (Mᵀ * M).PosSemidef := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     Matrix.posSemidef_conjTranspose_mul_self M

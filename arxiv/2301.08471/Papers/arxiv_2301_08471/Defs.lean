@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimosthenis Drivaliaris, Nikos Yannakakis,
    "A geometric characterization of range-kernel complementarity", arXiv:2301.08471,
-   https://arxiv.org/abs/2301.08471v1, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
+   https://arxiv.org/abs/2301.08471v2, DOI: https://doi.org/10.1016/j.laa.2023.03.014.. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,9 @@ public import TauCeti.Analysis.Normed.Lp.Diagonal.Basic
 public import TauCeti.Analysis.Normed.Lp.ProdLp
 
 /-!
-# Shared Definitions for `arXiv:2301.08471v1`
+# Shared Definitions for `arXiv:2301.08471v2`
 
-Operator-theoretic definitions and basic API for `arXiv:2301.08471v1`
+Operator-theoretic definitions and basic API for `arXiv:2301.08471v2`
 (`main.tex`).
 -/
 

@@ -1,12 +1,14 @@
-# Some Ramsey-type results (`arXiv:2305.01909v1`)
+# Some Ramsey-type results (`arXiv:2305.01909v2`)
 
-Lean 4 formalization of Jin Sun, *"Some Ramsey-type results"* (`arXiv:2305.01909v1`, 2023), in
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jin Sun, *"Some Ramsey-type results"* (`arXiv:2305.01909v2`, 2023), in
 `namespace Papers.arxiv_2305_01909`.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies encountered while formalizing Jin Sun,
-*"Some Ramsey-type results"*, `arXiv:2305.01909v1` (`main.tex`).
+*"Some Ramsey-type results"*, `arXiv:2305.01909v2` (`main.tex`).
 
 ### 1. Theorem 1.9 (`main.tex:234-246`, proof `main.tex:447-469`)
 
@@ -72,7 +74,7 @@ All results below are proved under standard Lean axioms in
 - **Title**: *Some Ramsey-type results*
 - **Author(s)**: Jin Sun (School of Mathematical Sciences, University of Science and Technology of China)
 - **Copyright**: Copyright © 2023 Jin Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.01909 (`arXiv:2305.01909v1`, `arXiv:2305.01909`, submitted 2023-05-03; arXiv `math.CO`)
+- **Source**: https://arxiv.org/abs/2305.01909 (`arXiv:2305.01909v2`, `arXiv:2305.01909`, submitted 2023-05-03; arXiv `math.CO`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. Mathematical definitions, statements, and proofs have been translated and formalized in Lean 4, with one statement adjustment documented in `## Formalization Notes`. No endorsement by or affiliation with the original author or copyright holder is implied.
@@ -81,7 +83,7 @@ All results below are proved under standard Lean axioms in
 
 Every compiled definition, graph family construction (including the five parametrized graphs
 $K_{1,n}^*$, $K_n^*$, $CK_n$, $T_n$, and $K_n^n$ of Figure 1), proposition, lemma, theorem,
-corollary, and concluding remark in `arXiv:2305.01909v1` is formalized on `SimpleGraph` and
+corollary, and concluding remark in `arXiv:2305.01909v2` is formalized on `SimpleGraph` and
 `BipartiteGraph` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with
 no additional axioms or conditional hypotheses.
 
@@ -105,4 +107,4 @@ the counterexample `counterexample_bounded_large_neighborComp_not_localIndep`.
 | `Papers/arxiv_2305_01909/LargeDegreeAndAdhesion.lean` | Lemma 3.1 on multipartite biclique / empty Ramsey extraction (`multipartite_biclique_or_empty_ramsey`), Theorem 1.8 on bounded high-degree vertex counts together with its degree $h$-index and single-constant formulations (`bounded_large_degree_iff`, `bounded_degree_vertexHIndex_iff`, `bounded_large_degree_single_const_iff`), Theorem 1.10 on bounded high-adhesion vertex counts and adhesion $h$-index (`bounded_large_vertexAdhesion_iff`, `bounded_vertexAdhesion_vertexHIndex_iff`), and $K_m$ separation (`largeAdhesionForbiddenFamily_two_free_top_separation`). |
 | `Papers/arxiv_2305_01909/LargeLocalIndepAndComp.lean` | Theorem 1.9: `(1) → (2)` (`bounded_large_neighborComp_of_bounded_large_localIndep`), `(1) ↔ (3)` and its $h$-index form (`bounded_large_localIndep_iff`, `bounded_localIndep_vertexHIndex_iff`), the sharp characterization of `(2)` and its $h$-index form (`bounded_large_neighborComp_iff`, `bounded_neighborComp_vertexHIndex_iff`), and the split-join counterexample (`splitJoin_neighborComponentCount_le_one`, `counterexample_bounded_large_neighborComp_not_localIndep`). |
 | `Papers/arxiv_2305_01909/DisconnectedCorollaries.lean` | Corollaries 4.1–4.4 extending the four connected nontrivial-vertex characterizations to general finite $\mathcal{H}$-free graphs (`bounded_deg_ge_two_iff`, `bounded_localIndep_ge_two_iff`, `bounded_neighborComp_ge_two_iff`, `bounded_vertexAdhesion_ge_two_iff`) and the $m P_3$ disconnected separation witness (`disconnected_adhesion_two_separation_witness`). |
-| `Papers/arxiv_2305_01909.lean` | Top-level module exporting the formalization of `arXiv:2305.01909v1`. |
+| `Papers/arxiv_2305_01909.lean` | Top-level module exporting the formalization of `arXiv:2305.01909v2`. |

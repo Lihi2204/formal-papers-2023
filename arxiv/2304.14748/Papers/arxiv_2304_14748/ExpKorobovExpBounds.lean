@@ -39,13 +39,13 @@ both the absolute and normalized error criteria.
   `expKorobov_nWorstAll_nor_gt_half_card_of_box`: normalized lower complexity bounds on $\{0,1\}^d$
   and anisotropic boxes.
 * `Papers.arxiv_2304_14748.expKorobov_liminf_log_div_pos_iff`,
-  `expKorobov_expSPT_pt_iff`: `EXP-SPT` and `EXP-PT` characterizations (Theorem 5.3 Part 1 /
-  Theorem 5.5 Part 1).
+  `expKorobov_expSPT_pt_iff`: `EXP-SPT` and `EXP-PT` characterizations (Theorem 5.4 Part 1 /
+  Theorem 5.6 Part 1).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.2):
-* Theorem 5.3 Part 1 and Theorem 5.5 Part 1:
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.2):
+* Theorem 5.4 Part 1 and Theorem 5.6 Part 1:
   `expKorobov_expSPT_pt_iff`.
 -/
 
@@ -1258,7 +1258,7 @@ private lemma expSPT_abs_of_params {ω₀ : ℝ} {a b : ℕ → ℝ}
     _ = C_exp * (L ^ (c⁻¹ * Real.log 3) * L ^ B_sum) := by dsimp [C_exp]; ring
     _ = C_exp * L ^ p_exp := by rw [← Real.rpow_add hL_pos]
 
-/-- **Theorem 5.3 (Part 1) / Theorem 5.5 (Part 1)**: for `ExpKorobovSpace d ω₀ a b` under either
+/-- **Theorem 5.4 (Part 1) / Theorem 5.6 (Part 1)**: for `ExpKorobovSpace d ω₀ a b` under either
 `ABS` or `NOR`, `EXP-SPT` and `EXP-PT` are all equivalent to
 `Summable (fun j ↦ (b j)⁻¹)` together with `0 < liminf_{j → ∞} (ln a_j) / j` (equivalently
 `∃ c > 0, ∀ᶠ j, c * j ≤ ln a_j`). -/

@@ -1,5 +1,7 @@
 # An Extension of the Cartwright–McMullen Theorem in Fractional Calculus for the Smooth Stieltjes Case
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The main results of Daniel Cao Labora, *"An extension of the Cartwright-McMullen theorem in fractional calculus for the smooth Stieltjes case"* (`arXiv:2309.07148v1`, `StieltjesInterpolation.tex`), hold in full generality under standard Lean axioms. During formalization we recorded three localized typographical or boundary-case items in Section 1 and in the proof of Theorem 3.1, together with amended statements and formal counterexamples where applicable.

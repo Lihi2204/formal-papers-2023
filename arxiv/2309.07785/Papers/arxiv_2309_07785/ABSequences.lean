@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritram Dhar, Avi Mukhopadhyay, "A
    bijective proof of an identity of Berkovich and Uncu", arXiv:2309.07785,
-   https://arxiv.org/abs/2309.07785v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2309.07785v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2.1 and the Durfee-rectangle and block-covering
 prerequisites of Section 2.2 of Aritram Dhar and Avi Mukhopadhyay,
-*"A bijective proof of an identity of Berkovich and Uncu"* (`arXiv:2309.07785v1`), in Lean with
+*"A bijective proof of an identity of Berkovich and Uncu"* (`arXiv:2309.07785v3`), in Lean with
 standard axioms.
 
 ## Main declarations

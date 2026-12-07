@@ -51,13 +51,13 @@ supporting the convergence rate analysis in Section 4 of the paper.
 
 ## Source correspondence
 
-- Covering number bound (`\cite{wu2017lecture}`, Theorem 14.2) in Appendix B (`autosam.tex`):
+- Covering number bound (Wu 2017, Theorem 14.2) in Appendix B (`autosam.tex`):
   `exists_finset_cover_snowflaking_of_isCompact`.
 - Chernoff hit-count and independent-noise concentration bounds in Appendix B (`autosam.tex`):
   `prob_badHit_le`, `prob_goodHit_badNoise_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking dist_toSnowflaking_toSnowflaking continuous_toSnowflaking)
@@ -434,6 +434,7 @@ lemma aemeasurable_lipschitzCeiling_snowflaked {Ω : Type*} [MeasurableSpace Ω]
       (fun i ↦ (toSnowflaking (s i ω) : Metric.Snowflaking _ α hα₀ hα₁))
       (fun i ↦ f_ext (s i ω) + e i ω) L
       (toSnowflaking y : Metric.Snowflaking _ α hα₀ hα₁)) P := by
+  simp only [lipschitzCeiling_def]
   refine aemeasurable_finset_inf' I hI _ fun i hi ↦ ?_
   have h1 : AEMeasurable (fun ω ↦ f_ext (s i ω) + e i ω) P :=
     (hf_meas.comp_aemeasurable (hs_meas i hi)).add (he_meas i hi)
@@ -456,6 +457,7 @@ lemma aemeasurable_lipschitzFloor_snowflaked {Ω : Type*} [MeasurableSpace Ω] {
       (fun i ↦ (toSnowflaking (s i ω) : Metric.Snowflaking _ α hα₀ hα₁))
       (fun i ↦ f_ext (s i ω) + e i ω) L
       (toSnowflaking y : Metric.Snowflaking _ α hα₀ hα₁)) P := by
+  simp only [lipschitzFloor_def]
   refine aemeasurable_finset_sup' I hI _ fun i hi ↦ ?_
   have h1 : AEMeasurable (fun ω ↦ f_ext (s i ω) + e i ω) P :=
     (hf_meas.comp_aemeasurable (hs_meas i hi)).add (he_meas i hi)

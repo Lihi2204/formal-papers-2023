@@ -1,19 +1,21 @@
 # Locally Optimal Eigenvectors of Regular Simplex Tensors
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex Tensors"*,
-`arXiv:2303.00274v1`.
+`arXiv:2303.00274v2`.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered when formalizing the compiled TeX source of
-Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v1`),
+Lei Wang, *"Locally Optimal Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v2`),
 together with compiling counterexamples on genuine carriers and the corresponding sharp repaired
 statements proved in `Papers/arxiv_2303_00274/`.
 
 ### 1. Lemma 1(iv): Projective Stationary-Point Count for Even Tensor Order `m`
 
 - **Source location**: `HOS_tri.tex:1106-1115` (`\label{Theorem_structureofall}`, part
-  `iv`), with proof at `HOS_tri.tex:1291-1319` in `arXiv:2303.00274v1`.
+  `iv`), with proof at `HOS_tri.tex:1291-1319` in `arXiv:2303.00274v2`.
 - **Source statement**: For even $m \ge 3$ and $n \ge 3$ (with $(n, m) = (3, 4)$ excluded per
   Remark 1, `HOS_tri.tex:402-427`), Lemma 1(iv) states that the number $K_{m,n}$ of stationary
   points of the reformulated problem (counted up to global sign $\pm\mathbf{u}$, matching the
@@ -72,7 +74,7 @@ statements proved in `Papers/arxiv_2303_00274/`.
 ### 2. Theorem 1 (First Paragraph): Converse Phrasing of the Second-Order Necessary Condition
 
 - **Source location**: `local.tex:763-793` (`\label{second_order_necessary}`, first
-  paragraph), in the Appendix of `arXiv:2303.00274v1`.
+  paragraph), in the Appendix of `arXiv:2303.00274v2`.
 - **Source statement**: Under the theorem title *"Second-order necessary condition"* (citing
   Nocedal and Wright, *Numerical Optimization*, p. 332), the first paragraph states: if for every
   tangent vector $\mathbf{w} \in \mathbb{V} = \{\mathbf{w} \in \mathbb{R}^d \mid \mathbf{v}^\top \mathbf{w} = 0\}$
@@ -109,7 +111,7 @@ statements proved in `Papers/arxiv_2303_00274/`.
 
 ### 3. Remark 2: Sign of the KKT Multiplier `\alpha` for Odd `m`
 
-- **Source location**: `HOS_tri.tex:997-1003` in `arXiv:2303.00274v1`.
+- **Source location**: `HOS_tri.tex:997-1003` in `arXiv:2303.00274v2`.
 - **Source statement**: Remark 2 notes that when $m$ is odd, since
   $\alpha(-\mathbf{u}) = -\alpha(\mathbf{u})$, one can always select the sign of $\mathbf{u}$ so
   that $\alpha > 0$, while $\beta > 0$ holds unconditionally.
@@ -138,7 +140,7 @@ statements proved in `Papers/arxiv_2303_00274/`.
 - **Title**: *Locally Optimal Eigenvectors of Regular Simplex Tensors*
 - **Author(s)**: Lei Wang
 - **Copyright**: Copyright © 2023 Lei Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.00274 (`arXiv:2303.00274v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2303.00274 (`arXiv:2303.00274v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -149,7 +151,7 @@ All definitions, lemmas, propositions, theorems, and corollaries in `Papers/arxi
 and `PaperLib/LinearAlgebra/StructuredTensor/RobustEigenvector.lean` are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems.
 
-- **Formalized version and compiled TeX graph**: `arXiv:2303.00274v1`, following the compiled
+- **Formalized version and compiled TeX graph**: `arXiv:2303.00274v2`, following the compiled
   `\input` graph `local.tex` → `HOS_tri.tex` → `Even3.tex`.
 - **Open Conjecture 1 (`local.tex:595-598`)**: In Section 6, the
   paper states Conjecture 4.7 of T. Müller, E. Robeva, and K. Usevich (*"Robust eigenvectors of
@@ -202,7 +204,7 @@ The formalization states its definitions and theorems on shared mathematical car
 All paper-specific declarations reside inside `namespace Papers.arxiv_2303_00274` and are
 re-exported by `Papers/arxiv_2303_00274.lean`:
 
-| Paper section (`arXiv:2303.00274v1`) | Module | Main declarations |
+| Paper section (`arXiv:2303.00274v2`) | Module | Main declarations |
 |:--- |:--- |:--- |
 | Section 2 (`local.tex:431-516`, `HOS_tri.tex:127-427`): notations, tensor eigenpair optimization, regular simplex frames & tensors, Property 1, Remark 1 | `Papers/arxiv_2303_00274/Defs.lean` | `allOnesMatrix_eq_vecMulVec_onesVec`, `rankOnePow_eq_outerProd_const`, `matrixDirectSum`, `IsComplexEEigenpair`, `isComplexEEigenpair_ofReal_iff_isZEigenpair`, `sphereLagrangian`, `sphereHessian`, `projectedSphereHessian`, `IsRegularSimplexFrame`, `exists_isRegularSimplexFrame`, `gram_eq_regularSimplexFrame`, `mulVec_eq_zero_iff_mem_span_onesVec`, `regularSimplexTensor`, `matContract_regularSimplexTensor_two`, `homogForm_regularSimplexTensor_three_four` |
 | Section 3 (`HOS_tri.tex:432-676`): coordinate transformation $\mathbf{u} = \sqrt{\frac{n-1}{n}} \mathbf{W}^\top \mathbf{v}$, separable reformulated model, KKT and optimality equivalences | `Papers/arxiv_2303_00274/Reformulation.lean` | `simplexCoordMap`, `simplexCoordInv`, `simplexCoordHomeomorph`, `reformulatedObj`, `reformulatedFeasibleSet`, `homogForm_regularSimplexTensor_eq_scale_mul_reformulatedObj`, `IsReformulatedKKT`, `IsReformulatedStationary`, `isZEigenpair_regularSimplexTensor_iff`, `reformulatedProjHessian`, `isLocalMaxOn_regularSimplexTensor_iff`, `isStrictLocalMaxOn_regularSimplexTensor_iff`, `isSaddlePointOn_regularSimplexTensor_iff` |

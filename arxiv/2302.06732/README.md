@@ -1,5 +1,7 @@
 # Concurrent Emergence of Clustering, Flocking and Synchronization in Systems of Interacting Agents (`arXiv:2302.06732v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the multi-agent ordinary differential equation models, interaction kernels, analytical parameter regimes, conservation and dissipation laws, and concurrent-emergence trajectories from Trenton Gerew and Ming Zhong, *Concurrent Emergence of Clustering, Flocking and Synchronization in Systems of Interacting Agents* (`arXiv:2302.06732v1`), verified using only standard Lean axioms.
 
 ## Formalization Notes

@@ -30,7 +30,6 @@ public import Mathlib.Data.ZMod.Basic
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Uniform
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -52,9 +51,9 @@ All cryptographic primitives and lattice problems are stated directly on canonic
   compiling counterexample (`not_lattice_closed_pos_real_smul`) to the informal prose gloss at
   `main.tex:86` claiming closure under arbitrary positive real scalings `φ > 0`.
 * Section 2.3, Hard Problems (`main.tex:95-145`): SVP, GapSVP, SIS (Eq. (1), including existence
-  of unconstrained nontrivial kernel solutions by rank-nullity when `n < m`), and Definition 2
-  (the single-sample and `m`-sample LWE distributions `A_{s,χ}` over `ℤ_q^n × ℤ_q` and their
-  equivalence under `PMF.pi`).
+  of unconstrained nontrivial kernel solutions by pigeonhole when `1 < q` and `n < m`), and
+  Definition 2 (the single-sample and `m`-sample LWE distributions `A_{s,χ}` over `ℤ_q^n × ℤ_q`
+  and their equivalence under `PMF.pi`).
 
 ## Main definitions
 
@@ -319,21 +318,20 @@ public theorem gapSVP_reduces_to_svp {E : Type*} [NormedAddCommGroup E]
     IsGapSVPCorrect γ L d (GapSVP.decideOfSVP γ d v) :=
   GapSVP.isCorrect_decideOfSVP hγ hv d
 
-/-- Verification of `main.tex:115`: without the short-norm constraint `‖z‖ ≤ β`, over a prime
-modulus `q` any underdetermined matrix `A ∈ ℤ_q^{n × m}` (`n < m`) admits a nontrivial kernel
+/-- Verification of `main.tex:115`: without the short-norm constraint `‖z‖ ≤ β`, over any
+modulus `q > 1` any underdetermined matrix `A ∈ ℤ_q^{n × m}` (`n < m`) admits a nontrivial kernel
 vector `z ≠ 0` with `A *ᵥ z = 0`. -/
-public theorem sis_unconstrained_solution_exists {n m q : ℕ} [Fact (Nat.Prime q)]
+public theorem sis_unconstrained_solution_exists {n m q : ℕ} (hq : 1 < q)
     (hnm : n < m) (A : Matrix (Fin n) (Fin m) (ZMod q)) :
     ∃ z : Fin m → ZMod q, z ≠ 0 ∧ A *ᵥ z = 0 := by
-  let f : (Fin m → ZMod q) →ₗ[ZMod q] (Fin n → ZMod q) := Matrix.mulVecLin A
-  have hker_ne_bot : LinearMap.ker f ≠ ⊥ := by
-    intro hker
-    have hinj : Function.Injective f := LinearMap.ker_eq_bot.mp hker
-    have hle := LinearMap.finrank_le_finrank_of_injective hinj
-    simp only [Module.finrank_fin_fun] at hle
-    omega
-  obtain ⟨z, hz_mem, hz_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne_bot
-  exact ⟨z, hz_ne, LinearMap.mem_ker.mp hz_mem⟩
+  have : NeZero q := ⟨by omega⟩
+  have hcard : Fintype.card (Fin n → ZMod q) < Fintype.card (Fin m → ZMod q) := by
+    simp only [Fintype.card_fun, Fintype.card_fin, ZMod.card]
+    exact Nat.pow_lt_pow_right hq hnm
+  obtain ⟨z₁, z₂, hne, heq⟩ :=
+    Fintype.exists_ne_map_eq_of_card_lt (fun z : Fin m → ZMod q ↦ A *ᵥ z) hcard
+  refine ⟨z₁ - z₂, sub_ne_zero.mpr hne, ?_⟩
+  rw [Matrix.mulVec_sub, heq, sub_self]
 
 /-! ### Section 2.3, Definition 2: Learning With Errors (`main.tex:131-134`) -/
 

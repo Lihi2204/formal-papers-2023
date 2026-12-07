@@ -21,16 +21,16 @@ Formalization of Section 4 of Dastbasteh and Shivji
 (`arXiv:2301.00753v1`):
 
 1. **Polynomial symplectic inner product & reciprocal involution (`polySympForm`,
-   `polyInvQuot`, Remark 4.1 `\label{inner product of polynomials}`)**:
+   `polyInvQuot`, Remark 4.1)**:
    Transport of the symplectic form `symplecticForm p F ω n` to `PolyQuot F n` via
    `TauCeti.cyclicQuotLinearEquiv F n`, the ring involution `polyInvQuot` on `PolyQuot R n`
    sending `X ↦ X⁻¹ = X^{n-1}`, and the exact coefficient identity
    `c(X) * (X^i c'(X)) = coeff_{X^i}(g₁(X) g₂'(X⁻¹) - g₂(X) g₁'(X⁻¹) mod X^n - 1)`.
-2. **Self-orthogonality criterion (Theorem 4.2 `\label{criterion}`)**:
+2. **Self-orthogonality criterion (Theorem 4.2)**:
    `C = ⟨g₁(X) + ω g₂(X), h(X)⟩_{(ZMod p)[X]}` is symplectic self-orthogonal iff
    `g₂(X) h(X⁻¹) ≡ 0 (mod X^n - 1)` and `g₁(X) g₂(X⁻¹) ≡ g₂(X) g₁(X⁻¹) (mod X^n - 1)`.
 3. **Reciprocal irreducible factor & component duals (`recipIrredFactor`, Lemmas 4.3 & 4.4,
-   Theorem 4.5 `\label{dual form}`)**:
+   Theorem 4.5)**:
    Involution `f ↦ f*` on `irredFactors p n` corresponding to `Z_i ↦ -Z_i`, computation of
    `N_f^{⊥_s}` (Lemma 4.3) and `C_f^{⊥_s}` for irreducible subcodes (Lemma 4.4), and generator
    polynomials of `C^{⊥_s}` for an arbitrary additive cyclic code `C` (Theorem 4.5).
@@ -49,7 +49,7 @@ Formalization of Section 4 of Dastbasteh and Shivji
   yield `e(C) = 2 |Z'_j| = 2` via conditions (3) and (5) (`B₃` or `B₅`) of Theorem 4.8.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 
@@ -66,7 +66,7 @@ private theorem mem_fpSpan_iff'' {p n : ℕ} [Fact p.Prime] {F : Type*} [Field F
 
 /-- Symplectic inner product `c(X) * c'(X)` on `PolyQuot F n` transported from
 `symplecticForm p F ω n` along `(TauCeti.cyclicQuotLinearEquiv F n).symm`. -/
-noncomputable def polySympForm (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
+@[expose] noncomputable def polySympForm (p : ℕ) [Fact p.Prime] (F : Type*) [Field F]
     [Algebra (ZMod p) F] (ω : F) [QuadraticBasis p F ω] (n : ℕ) [NeZero n] :
     LinearMap.BilinForm (ZMod p) (PolyQuot F n) :=
   (symplecticForm p F ω n).compl₁₂
@@ -84,7 +84,7 @@ theorem polySympForm_apply {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
 
 /-- Symplectic dual of a `(ZMod p)[X]`-submodule `C ≤ PolyQuot F n`, defined as the transport of
 `symplecticDual p F ω n` along `TauCeti.cyclicQuotLinearEquiv F n`. -/
-noncomputable def polySympDual {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
+@[expose] noncomputable def polySympDual {p : ℕ} [Fact p.Prime] {F : Type*} [Field F]
     [Algebra (ZMod p) F] {ω : F} [QuadraticBasis p F ω] {n : ℕ} [NeZero n]
     (C : Submodule (ZMod p)[X] (PolyQuot F n)) : Submodule (ZMod p)[X] (PolyQuot F n) where
   carrier := {c' : PolyQuot F n | ∀ c ∈ C, polySympForm p F ω n c c' = 0}
@@ -218,7 +218,7 @@ private theorem mkPolyQuot_X_pow_self {R : Type*} [CommRing R] (n : ℕ) :
 
 /-- Ring homomorphism `PolyQuot R n →+* PolyQuot R n` induced by `X ↦ X ^ (n - 1)` (the inverse
 of `X` modulo `X ^ n - 1` for `n ≥ 1`). -/
-noncomputable def polyInvQuot {R : Type*} [CommRing R] (n : ℕ) :
+@[expose] noncomputable def polyInvQuot {R : Type*} [CommRing R] (n : ℕ) :
     PolyQuot R n →+* PolyQuot R n :=
   Ideal.Quotient.lift (Ideal.span {X ^ n - 1})
     (Polynomial.eval₂RingHom ((mkPolyQuot (R := R) n).comp Polynomial.C)
@@ -240,7 +240,7 @@ noncomputable def polyInvQuot {R : Type*} [CommRing R] (n : ℕ) :
 theorem polyInvQuot_mk_apply {R : Type*} [CommRing R] (n : ℕ) (P : R[X]) :
     polyInvQuot n (mkPolyQuot (R := R) n P) =
       Polynomial.eval₂ ((mkPolyQuot (R := R) n).comp Polynomial.C)
-        (mkPolyQuot (R := R) n (X ^ (n - 1))) P := rfl
+        (mkPolyQuot (R := R) n (X ^ (n - 1))) P := by rfl
 
 theorem polyInvQuot_mk_X {R : Type*} [CommRing R] (n : ℕ) :
     polyInvQuot n (mkPolyQuot (R := R) n X) = mkPolyQuot (R := R) n (X ^ (n - 1)) := by

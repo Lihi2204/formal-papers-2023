@@ -67,8 +67,8 @@ Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2304.08097v1`), Section 4
-  (`\label{cliffmomentum}`, lines 276–361): Definition 4, Theorem 4, equations (`\ref{bi}`)–
-  (`\ref{rashba2}`), and the magnetic-field remark (lines 349–358).
+  (lines 276–361): Definition 4, Theorem 4 (lines 285–321), the Rashba specialization
+  (lines 334–341), and Remark 5 on the magnetic-field extension (lines 349–358).
 -/
 
 public section

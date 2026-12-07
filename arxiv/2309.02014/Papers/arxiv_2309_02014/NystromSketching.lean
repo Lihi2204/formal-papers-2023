@@ -50,7 +50,7 @@ the deterministic Alaoui–Mahoney spectral error bound (`lem:reg_nys_err_bnd`),
 ## Source correspondence
 
 Formalized from the compiled (`\preprintfalse`) JMLR revision of `arXiv:2309.02014`
-(dated `2023-09-05`; distinct from `arXiv:2309.02014v2` cited in `main.tex:131`):
+(dated `2023-09-05`; distinct from `arXiv:2309.02014v3` cited in `main.tex:131`):
 
 * `preconditioners.tex` (compiled): `\label{eq:RandNysAppx}`
   (`Papers.arxiv_2309_02014.nystromApprox`).

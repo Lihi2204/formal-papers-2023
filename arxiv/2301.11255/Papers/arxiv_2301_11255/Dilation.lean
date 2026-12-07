@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.Bornology
 
 Formalizes the dilation lemma (Lemma 3.2) and its supporting arithmetic, torsion, integer-range,
 and tile-dilation infrastructure from Section 3 of Tom Meyerovitch, Shrey Sanadhya, and Yaar
-Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis
+Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis
 2024:13).
 
 ## Main declarations
@@ -44,15 +44,15 @@ Solomon, *Periodicity of joint co-tiles in $\mathbb{Z}^d$* (`arXiv:2301.11255`, 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 3**: `\label{lem:dilation}`, `\eqref{eq:Dilation_extends}` (lines 644–669).
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 3**: Lemma 3.2 (`main.tex:644-654`) and Eq. (8) (`main.tex:661`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
@@ -66,7 +66,7 @@ section PrimeProd
 def primeProdLe (B : ℕ) : ℕ :=
   ∏ p ∈ (Finset.range (B + 1)).filter Nat.Prime, p
 theorem primeProdLe_def (B : ℕ) :
-    primeProdLe B = ∏ p ∈ (Finset.range (B + 1)).filter Nat.Prime, p := rfl
+    primeProdLe B = ∏ p ∈ (Finset.range (B + 1)).filter Nat.Prime, p := by rfl
 
 theorem primeProdLe_pos (B : ℕ) : 0 < primeProdLe B :=
   Finset.prod_pos fun _ hp ↦ (Finset.mem_filter.mp hp).2.pos
@@ -108,7 +108,7 @@ noncomputable def intRangeMin {Γ : Type*} (f : Γ → ℤ)
     (finite_range_of_isBounded_int hbdd).toFinset.min' h else 0
 theorem intRangeMin_def {Γ : Type*} (f : Γ → ℤ) (hbdd : Bornology.IsBounded (Set.range f)) :
     intRangeMin f hbdd = if h : (finite_range_of_isBounded_int hbdd).toFinset.Nonempty then
-      (finite_range_of_isBounded_int hbdd).toFinset.min' h else 0 := rfl
+      (finite_range_of_isBounded_int hbdd).toFinset.min' h else 0 := by rfl
 
 /-- The maximum value attained by a bounded function `f : Γ → ℤ` (or `0` if `Γ` is empty). -/
 noncomputable def intRangeMax {Γ : Type*} (f : Γ → ℤ)
@@ -117,14 +117,14 @@ noncomputable def intRangeMax {Γ : Type*} (f : Γ → ℤ)
     (finite_range_of_isBounded_int hbdd).toFinset.max' h else 0
 theorem intRangeMax_def {Γ : Type*} (f : Γ → ℤ) (hbdd : Bornology.IsBounded (Set.range f)) :
     intRangeMax f hbdd = if h : (finite_range_of_isBounded_int hbdd).toFinset.Nonempty then
-      (finite_range_of_isBounded_int hbdd).toFinset.max' h else 0 := rfl
+      (finite_range_of_isBounded_int hbdd).toFinset.max' h else 0 := by rfl
 
 /-- The integer range diameter `max f - min f` of a bounded function `f : Γ → ℤ`. -/
 noncomputable def intRangeDiam {Γ : Type*} (f : Γ → ℤ)
     (hbdd : Bornology.IsBounded (Set.range f)) : ℕ :=
   (intRangeMax f hbdd - intRangeMin f hbdd).toNat
 theorem intRangeDiam_def {Γ : Type*} (f : Γ → ℤ) (hbdd : Bornology.IsBounded (Set.range f)) :
-    intRangeDiam f hbdd = (intRangeMax f hbdd - intRangeMin f hbdd).toNat := rfl
+    intRangeDiam f hbdd = (intRangeMax f hbdd - intRangeMin f hbdd).toNat := by rfl
 
 theorem intRangeMin_le {Γ : Type*} {f : Γ → ℤ} (hbdd : Bornology.IsBounded (Set.range f))
     (x : Γ) : intRangeMin f hbdd ≤ f x := by
@@ -225,7 +225,7 @@ noncomputable def torsionOrderProd (F : Finset Γ) : ℕ :=
 theorem torsionOrderProd_def (F : Finset Γ) :
     torsionOrderProd F =
       ∏ x ∈ torsionPart (@Finset.image (Γ × Γ) Γ (Classical.decEq Γ) (fun p ↦ p.1 - p.2)
-        (F ×ˢ F)), addOrderOf x := rfl
+        (F ×ˢ F)), addOrderOf x := by rfl
 
 theorem torsionOrderProd_pos (F : Finset Γ) : 0 < torsionOrderProd F :=
   Finset.prod_pos fun _ hx ↦ addOrderOf_pos_iff.mpr (mem_torsionPart_iff.mp hx).2
@@ -250,7 +250,7 @@ theorem torsionOrderProd_eq_one_of_torsionFree [NoZeroSMulDivisors ℤ Γ] (F : 
 noncomputable def dilateTile (r : ℕ) (F : Finset Γ) : Finset Γ :=
   @Finset.image Γ Γ (Classical.decEq Γ) (fun v ↦ r • v) F
 theorem dilateTile_def (r : ℕ) (F : Finset Γ) :
-    dilateTile r F = @Finset.image Γ Γ (Classical.decEq Γ) (fun v ↦ r • v) F := rfl
+    dilateTile r F = @Finset.image Γ Γ (Classical.decEq Γ) (fun v ↦ r • v) F := by rfl
 
 @[simp, grind =]
 theorem mem_dilateTile_iff {r : ℕ} {F : Finset Γ} {x : Γ} :
@@ -351,7 +351,7 @@ theorem torsionOrderProd_dilateTile_dvd {r : ℕ} (hr : r ≠ 0) (F : Finset Γ)
 
 end TorsionAndDilation
 
-/-! ### 4. Iterated convolution, Frobenius identity, and Lemma 3.2 (`lem:dilation`) -/
+/-! ### 4. Iterated convolution, Frobenius identity, and Lemma 3.2 (`main.tex:644-654`) -/
 
 section DilationLemma
 

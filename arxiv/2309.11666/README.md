@@ -1,5 +1,7 @@
 # Error Estimate for Regularized Optimal Transport Problems via Bregman Divergence
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Keiichi Morikuni, Koya Sakakibara, and Asuka Takatsu**, *Error estimate for regularized optimal transport problems via Bregman divergence* (`arXiv:2309.11666`, revision dated `2025-04-09`, `main.tex`).
 
 ## Scope & Verification Status
@@ -65,7 +67,7 @@ Formalized from Keiichi Morikuni, Koya Sakakibara, and Asuka Takatsu, *Error est
 - **Title**: *Error estimate for regularized optimal transport problems via Bregman divergence*
 - **Author(s)**: Keiichi Morikuni, Koya Sakakibara, Asuka Takatsu
 - **Copyright**: Copyright © 2023 Keiichi Morikuni, Koya Sakakibara, Asuka Takatsu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.11666 (`arXiv:2309.11666`, revision dated `2025-04-09`, originally posted 2023); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2309.11666 (`arXiv:2309.11666v2`, revision dated `2025-04-09`, originally posted 2023); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

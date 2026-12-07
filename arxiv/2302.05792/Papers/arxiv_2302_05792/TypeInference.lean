@@ -495,7 +495,7 @@ private theorem satisfies_tyBinFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig)
         .rel r (fun i ↦ if i.1 = 0 then ⟨0, by decide⟩ else ⟨2, by decide⟩)
           (tyInfArity_getElem_eq hr)]
       conclusion := [.eq (.inl ⟨1, by decide⟩) (.inl ⟨2, by decide⟩) rfl] } ↔
-      ∀ x y₁ y₂, M.interp r (mkTup x y₁) → M.interp r (mkTup x y₂) → y₁ = y₂ := by
+      ∀ x y₁ y₂, mkTup x y₁ ∈ M.interp r → mkTup x y₂ ∈ M.interp r → y₁ = y₂ := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h x y₁ y₂ hp1 hp2
@@ -537,8 +537,8 @@ private theorem satisfies_tyBinToFun_iff (M : RHLStructure.{0, 0, 0} tyInfSig)
         .rel .funTy (fun i ↦ match i.1 with
             | 0 => .inl ⟨1, by decide⟩ | 1 => .inl ⟨2, by decide⟩ | _ => .inl ⟨0, by decide⟩)
           (fun i ↦ by rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl | 2 => rfl)] } ↔
-      ∀ κ σ τ, M.interp .dom (domTuple κ σ) → M.interp r₂ (mkTup₂ κ τ) →
-        M.interp .funTy (funTuple σ τ κ) := by
+      ∀ κ σ τ, domTuple κ σ ∈ M.interp .dom → mkTup₂ κ τ ∈ M.interp r₂ →
+        funTuple σ τ κ ∈ M.interp .funTy := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h κ σ τ hp1 hp2
@@ -566,26 +566,26 @@ private theorem satisfies_tyBinToFun_iff (M : RHLStructure.{0, 0, 0} tyInfSig)
 
 private theorem satisfies_domFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfDomFunc ↔
-      ∀ κ σ₁ σ₂, M.interp .dom (domTuple κ σ₁) → M.interp .dom (domTuple κ σ₂) → σ₁ = σ₂ :=
+      ∀ κ σ₁ σ₂, domTuple κ σ₁ ∈ M.interp .dom → domTuple κ σ₂ ∈ M.interp .dom → σ₁ = σ₂ :=
   satisfies_tyBinFunc_iff M .dom rfl domTuple (fun _ _ i ↦ by
     rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl)
 
 private theorem satisfies_codFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfCodFunc ↔
-      ∀ κ τ₁ τ₂, M.interp .cod (codTuple κ τ₁) → M.interp .cod (codTuple κ τ₂) → τ₁ = τ₂ :=
+      ∀ κ τ₁ τ₂, codTuple κ τ₁ ∈ M.interp .cod → codTuple κ τ₂ ∈ M.interp .cod → τ₁ = τ₂ :=
   satisfies_tyBinFunc_iff M .cod rfl codTuple (fun _ _ i ↦ by
     rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl)
 
 private theorem satisfies_listElemFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfListElemFunc ↔
-      ∀ κ α₁ α₂, M.interp .listElem (listElemTuple κ α₁) →
-        M.interp .listElem (listElemTuple κ α₂) → α₁ = α₂ :=
+      ∀ κ α₁ α₂, listElemTuple κ α₁ ∈ M.interp .listElem →
+        listElemTuple κ α₂ ∈ M.interp .listElem → α₁ = α₂ :=
   satisfies_tyBinFunc_iff M .listElem rfl listElemTuple (fun _ _ i ↦ by
     rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl)
 
 private theorem satisfies_tmTyFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfTmTyFunc ↔
-      ∀ t τ₁ τ₂, M.interp .tmTy (tmTyTuple t τ₁) → M.interp .tmTy (tmTyTuple t τ₂) → τ₁ = τ₂ := by
+      ∀ t τ₁ τ₂, tmTyTuple t τ₁ ∈ M.interp .tmTy → tmTyTuple t τ₂ ∈ M.interp .tmTy → τ₁ = τ₂ := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h t τ₁ τ₂ h1 h2
@@ -612,8 +612,8 @@ private theorem satisfies_tmTyFunc_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
 
 private theorem satisfies_funImpliesDomCod_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfFunImpliesDomCod ↔
-      ∀ σ τ κ, M.interp .funTy (funTuple σ τ κ) →
-        M.interp .dom (domTuple κ σ) ∧ M.interp .cod (codTuple κ τ) := by
+      ∀ σ τ κ, funTuple σ τ κ ∈ M.interp .funTy →
+        domTuple κ σ ∈ M.interp .dom ∧ codTuple κ τ ∈ M.interp .cod := by
   rw [satisfiesSequent_iff]
   constructor
   · intro h σ τ κ hf
@@ -642,15 +642,15 @@ private theorem satisfies_funImpliesDomCod_iff (M : RHLStructure.{0, 0, 0} tyInf
 
 private theorem satisfies_invLiteral665_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfInvLiteral665 ↔
-      ∀ κ σ τ, M.interp .dom (domTuple κ σ) → M.interp .dom (domTuple κ τ) →
-        M.interp .funTy (funTuple σ τ κ) :=
+      ∀ κ σ τ, domTuple κ σ ∈ M.interp .dom → domTuple κ τ ∈ M.interp .dom →
+        funTuple σ τ κ ∈ M.interp .funTy :=
   satisfies_tyBinToFun_iff M .dom rfl domTuple (fun _ _ i ↦ by
     rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl)
 
 private theorem satisfies_invRepaired_iff (M : RHLStructure.{0, 0, 0} tyInfSig) :
     SatisfiesSequent M tyInfInvRepaired ↔
-      ∀ κ σ τ, M.interp .dom (domTuple κ σ) → M.interp .cod (codTuple κ τ) →
-        M.interp .funTy (funTuple σ τ κ) :=
+      ∀ κ σ τ, domTuple κ σ ∈ M.interp .dom → codTuple κ τ ∈ M.interp .cod →
+        funTuple σ τ κ ∈ M.interp .funTy :=
   satisfies_tyBinToFun_iff M .cod rfl codTuple (fun _ _ i ↦ by
     rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl)
 
@@ -661,7 +661,7 @@ in every model of `typeInferTheoryLiteral665` (where `main.tex:665` reads
 with distinct `T₁ ≠ T₂` at `main.tex:654`. -/
 theorem literal_line665_collapses_fun_types (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheoryLiteral665) (σ τ κ : M.carrier .ty)
-    (hfun : M.interp .funTy (funTuple σ τ κ)) : σ = τ := by
+    (hfun : funTuple σ τ κ ∈ M.interp .funTy) : σ = τ := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   have hCodFunc := (satisfies_codFunc_iff M).mp
     (hM' tyInfCodFunc (by simp [typeInferTheoryLiteral665]))
@@ -670,8 +670,8 @@ theorem literal_line665_collapses_fun_types (M : RHLStructure.{0, 0, 0} tyInfSig
   have hFunDC := (satisfies_funImpliesDomCod_iff M).mp
     (hM' tyInfFunImpliesDomCod (by simp [typeInferTheoryLiteral665]))
   obtain ⟨hdom, hcod_τ⟩ := hFunDC σ τ κ hfun
-  have hfun_σσ : M.interp .funTy (funTuple σ σ κ) := hInv κ σ σ hdom hdom
-  have hcod_σ : M.interp .cod (codTuple κ σ) := (hFunDC σ σ κ hfun_σσ).2
+  have hfun_σσ : funTuple σ σ κ ∈ M.interp .funTy := hInv κ σ σ hdom hdom
+  have hcod_σ : codTuple κ σ ∈ M.interp .cod := (hFunDC σ σ κ hfun_σσ).2
   exact hCodFunc κ σ τ hcod_σ hcod_τ
 
 /-- Non-vacuity of `literal_line665_collapses_fun_types`: `typeInferTheoryLiteral665` admits a
@@ -680,62 +680,95 @@ vacuous). -/
 theorem literal_line665_nonvacuous :
     ∃ (M : RHLStructure.{0, 0, 0} tyInfSig) (σ τ κ : M.carrier .ty),
       SatisfiesTheory M typeInferTheoryLiteral665 ∧
-      M.interp .funTy (funTuple σ τ κ) ∧ ¬ M.interp .bot botTuple := by
+      funTuple σ τ κ ∈ M.interp .funTy ∧ botTuple ∉ M.interp .bot := by
   let M : RHLStructure.{0, 0, 0} tyInfSig :=
-    { carrier := fun _ ↦ Unit
+    { carrier := fun _ ↦ Bool
       interp
-        | .bot, _ => False
-        | .listTy, _ => False
-        | .listElem, _ => False
-        | _, _ => True }
-  refine ⟨M, (), (), (), (satisfiesTheory_iff _ _).mpr ?_, trivial, id⟩
+        | .funTy => { t | t ⟨0, by decide⟩ = true ∧ t ⟨1, by decide⟩ = true ∧
+            t ⟨2, by decide⟩ = true }
+        | .dom => { t | t ⟨0, by decide⟩ = true ∧ t ⟨1, by decide⟩ = true }
+        | .cod => { t | t ⟨0, by decide⟩ = true ∧ t ⟨1, by decide⟩ = true }
+        | .tmTy => { t | t ⟨1, by decide⟩ = true }
+        | _ => ∅ }
+  refine ⟨M, true, true, true, (satisfiesTheory_iff _ _).mpr ?_, ⟨rfl, rfl, rfl⟩, id⟩
   intro seq hseq
   rw [satisfiesSequent_iff]
   intro ρ hprem
   simp only [typeInferTheoryLiteral665, List.mem_cons, List.not_mem_nil, or_false] at hseq
   rcases hseq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; exact (satisfiesAtom_eq _ _ _ _ _).mpr rfl⟩
-  · exact ⟨fun _ ↦ (), (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun _ ↦ (), (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+  · have h1 := ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    have h2 := ((satisfiesFormula_iff _ _ _).mp hprem _
+      (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [satisfiesAtom_rel] at h1 h2
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl
+      exact (satisfiesAtom_eq _ _ _ _ _).mpr (h1.2.2.trans h2.2.2.symm)⟩
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · have h1 := ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    have h2 := ((satisfiesFormula_iff _ _ _).mp hprem _
+      (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [satisfiesAtom_rel] at h1 h2
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl
+      exact (satisfiesAtom_eq _ _ _ _ _).mpr (h1.2.trans h2.2.symm)⟩
+  · have h1 := ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    have h2 := ((satisfiesFormula_iff _ _ _).mp hprem _
+      (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [satisfiesAtom_rel] at h1 h2
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl
+      exact (satisfiesAtom_eq _ _ _ _ _).mpr (h1.2.trans h2.2.symm)⟩
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · have h1 := ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    have h2 := ((satisfiesFormula_iff _ _ _).mp hprem _
+      (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [satisfiesAtom_rel] at h1 h2
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl
+      exact (satisfiesAtom_eq _ _ _ _ _).mpr (h1.trans h2.symm)⟩
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · have h1 := (satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    exact ⟨fun _ ↦ true, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; exact ⟨h1.1, rfl⟩⟩
+  · have h1 := (satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    exact ⟨fun _ ↦ true, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; exact ⟨h1.1, rfl⟩⟩
+  · have h1 := ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    have h2 := ((satisfiesFormula_iff _ _ _).mp hprem _
+      (List.mem_cons_of_mem _ List.mem_cons_self))
+    rw [satisfiesAtom_rel] at h1 h2
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl
+      rw [satisfiesAtom_rel]; exact ⟨h1.2, h2.2, h1.1⟩⟩
+  · have h1 := (satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self)
+    exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
       simp only [tyInfFunImpliesDomCod, List.mem_cons, List.not_mem_nil, or_false] at ha
-      rcases ha with rfl | rfl <;> (rw [satisfiesAtom_rel]; trivial)⟩
+      rcases ha with rfl | rfl <;> (rw [satisfiesAtom_rel]; refine ⟨h1.2.2, ?_⟩)
+      · exact h1.1
+      · exact h1.2.1⟩
   · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
       ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
   · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
       ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
   · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
       ((satisfiesFormula_iff _ _ _).mp hprem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-  · exact ⟨fun _ ↦ (), (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun _ ↦ (), (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      simp only [tyInfAppAx2, List.mem_cons, List.not_mem_nil, or_false] at ha
-      rcases ha with rfl | rfl <;> (rw [satisfiesAtom_rel]; trivial)⟩
-  · exact ⟨fun w ↦ Fin.elim0 w, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; trivial⟩
-  · exact ⟨fun _ ↦ (), (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
-      simp only [tyInfAppAx4, List.mem_cons, List.not_mem_nil, or_false] at ha
-      rcases ha with rfl | rfl <;> (rw [satisfiesAtom_rel]; trivial)⟩
+  · exact ⟨fun _ ↦ true, (satisfiesFormula_iff _ _ _).mpr fun a ha ↦ by
+      rcases List.mem_singleton.mp ha with rfl; rw [satisfiesAtom_rel]; rfl⟩
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
+  · exact False.elim ((satisfiesAtom_rel _ _ _ _ _).mp
+      ((satisfiesFormula_iff _ _ _).mp hprem _ List.mem_cons_self))
 
 /-! #### Core theorems for the repaired `typeInferTheory` (`main.tex:660-709`) -/
 
@@ -743,14 +776,14 @@ theorem literal_line665_nonvacuous :
 `typeInferTheory`, `Dom(κ)↓`, `Cod(κ)↓`, and `∃ σ τ, Fun(σ, τ, κ)` are all equivalent. -/
 theorem dom_cod_defined_iff_fun (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (κ : M.carrier .ty) :
-    ((∃ σ, M.interp .dom (domTuple κ σ)) ↔ (∃ σ τ, M.interp .funTy (funTuple σ τ κ))) ∧
-    ((∃ τ, M.interp .cod (codTuple κ τ)) ↔ (∃ σ τ, M.interp .funTy (funTuple σ τ κ))) := by
+    ((∃ σ, domTuple κ σ ∈ M.interp .dom) ↔ (∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy)) ∧
+    ((∃ τ, codTuple κ τ ∈ M.interp .cod) ↔ (∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy)) := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   have hInv := (satisfies_invRepaired_iff M).mp
     (hM' tyInfInvRepaired (by simp [typeInferTheory]))
   have hFunDC := (satisfies_funImpliesDomCod_iff M).mp
     (hM' tyInfFunImpliesDomCod (by simp [typeInferTheory]))
-  have hDomCod : ∀ σ, M.interp .dom (domTuple κ σ) → ∃ τ, M.interp .cod (codTuple κ τ) := by
+  have hDomCod : ∀ σ, domTuple κ σ ∈ M.interp .dom → ∃ τ, codTuple κ τ ∈ M.interp .cod := by
     intro σ hd
     have hseq := (satisfiesSequent_iff _ _).mp
       (hM' tyInfDomImpliesCod (by simp [typeInferTheory]))
@@ -764,7 +797,7 @@ theorem dom_cod_defined_iff_fun (M : RHLStructure.{0, 0, 0} tyInfSig)
       ((satisfiesFormula_iff _ _ _).mp hconc _ List.mem_cons_self)
     refine ⟨τ ⟨0, by decide⟩, ?_⟩
     convert hc using 1; funext i; rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl
-  have hCodDom : ∀ τ, M.interp .cod (codTuple κ τ) → ∃ σ, M.interp .dom (domTuple κ σ) := by
+  have hCodDom : ∀ τ, codTuple κ τ ∈ M.interp .cod → ∃ σ, domTuple κ σ ∈ M.interp .dom := by
     intro τ hc
     have hseq := (satisfiesSequent_iff _ _).mp
       (hM' tyInfCodImpliesDom (by simp [typeInferTheory]))
@@ -788,7 +821,7 @@ theorem dom_cod_defined_iff_fun (M : RHLStructure.{0, 0, 0} tyInfSig)
 determines both domain and codomain types from its output type identifier. -/
 theorem fun_injective (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (σ₁ τ₁ σ₂ τ₂ κ : M.carrier .ty)
-    (h1 : M.interp .funTy (funTuple σ₁ τ₁ κ)) (h2 : M.interp .funTy (funTuple σ₂ τ₂ κ)) :
+    (h1 : funTuple σ₁ τ₁ κ ∈ M.interp .funTy) (h2 : funTuple σ₂ τ₂ κ ∈ M.interp .funTy) :
     σ₁ = σ₂ ∧ τ₁ = τ₂ := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   have hDomFunc := (satisfies_domFunc_iff M).mp (hM' tyInfDomFunc (by simp [typeInferTheory]))
@@ -803,8 +836,8 @@ theorem fun_injective (M : RHLStructure.{0, 0, 0} tyInfSig)
 type and a `List` type, then the error predicate `⊥()` is inhabited. -/
 theorem bot_inhabited_of_fun_eq_list (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (σ τ α κ : M.carrier .ty)
-    (hf : M.interp .funTy (funTuple σ τ κ)) (hl : M.interp .listTy (listTuple α κ)) :
-    M.interp .bot botTuple := by
+    (hf : funTuple σ τ κ ∈ M.interp .funTy) (hl : listTuple α κ ∈ M.interp .listTy) :
+    botTuple ∈ M.interp .bot := by
   have hseq := (satisfiesSequent_iff _ _).mp
     ((satisfiesTheory_iff _ _).mp hM tyInfFunListDisjoint (by simp [typeInferTheory]))
   let ρ : Fin 4 → M.carrier .ty := fun i ↦
@@ -826,13 +859,13 @@ theorem bot_inhabited_of_fun_eq_list (M : RHLStructure.{0, 0, 0} tyInfSig)
 `typeInferTheory` with `¬ ⊥()`, every type identifier `κ` has at most one type constructor (`Fun`
 or `List`) and a unique argument tuple for that constructor. -/
 theorem typeInfer_unique_ctor_of_not_bot (M : RHLStructure.{0, 0, 0} tyInfSig)
-    (hM : SatisfiesTheory M typeInferTheory) (hnotBot : ¬ M.interp .bot botTuple)
+    (hM : SatisfiesTheory M typeInferTheory) (hnotBot : botTuple ∉ M.interp .bot)
     (κ : M.carrier .ty) :
-    (∀ σ₁ τ₁ σ₂ τ₂, M.interp .funTy (funTuple σ₁ τ₁ κ) →
-      M.interp .funTy (funTuple σ₂ τ₂ κ) → σ₁ = σ₂ ∧ τ₁ = τ₂) ∧
-    (∀ α₁ α₂, M.interp .listTy (listTuple α₁ κ) →
-      M.interp .listTy (listTuple α₂ κ) → α₁ = α₂) ∧
-    ¬ ((∃ σ τ, M.interp .funTy (funTuple σ τ κ)) ∧ (∃ α, M.interp .listTy (listTuple α κ))) := by
+    (∀ σ₁ τ₁ σ₂ τ₂, funTuple σ₁ τ₁ κ ∈ M.interp .funTy →
+      funTuple σ₂ τ₂ κ ∈ M.interp .funTy → σ₁ = σ₂ ∧ τ₁ = τ₂) ∧
+    (∀ α₁ α₂, listTuple α₁ κ ∈ M.interp .listTy →
+      listTuple α₂ κ ∈ M.interp .listTy → α₁ = α₂) ∧
+    ¬ ((∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy) ∧ (∃ α, listTuple α κ ∈ M.interp .listTy)) := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   refine ⟨fun σ₁ τ₁ σ₂ τ₂ h1 h2 ↦ fun_injective M hM σ₁ τ₁ σ₂ τ₂ κ h1 h2, ?_, ?_⟩
   · intro α₁ α₂ h1 h2
@@ -840,8 +873,8 @@ theorem typeInfer_unique_ctor_of_not_bot (M : RHLStructure.{0, 0, 0} tyInfSig)
       (hM' tyInfListElemFunc (by simp [typeInferTheory]))
     have hL2E := (satisfiesSequent_iff _ _).mp
       (hM' tyInfListImpliesElem (by simp [typeInferTheory]))
-    have getElem : ∀ α, M.interp .listTy (listTuple α κ) →
-        M.interp .listElem (listElemTuple κ α) := fun α hl ↦ by
+    have getElem : ∀ α, listTuple α κ ∈ M.interp .listTy →
+        listElemTuple κ α ∈ M.interp .listElem := fun α hl ↦ by
       let ρ : Fin 2 → M.carrier .ty := fun i ↦ if i.1 = 0 then α else κ
       have hprem : SatisfiesFormula M ρ tyInfListImpliesElem.premise := by
         rw [satisfiesFormula_iff]; intro a ha; rcases List.mem_singleton.mp ha with rfl
@@ -860,17 +893,17 @@ whenever `App(t₀, t₁, t₂)` holds and `t₀, t₁, t₂` have types `κ, σ
 function type `Fun(σ, τ)`. -/
 theorem app_axioms_imply_fun_typing (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (t₀ t₁ t₂ : M.carrier .tm) (κ σ τ : M.carrier .ty)
-    (happ : M.interp .app (appTuple t₀ t₁ t₂))
-    (ht0 : M.interp .tmTy (tmTyTuple t₀ κ)) (ht1 : M.interp .tmTy (tmTyTuple t₁ σ))
-    (ht2 : M.interp .tmTy (tmTyTuple t₂ τ)) :
-    M.interp .funTy (funTuple σ τ κ) := by
+    (happ : appTuple t₀ t₁ t₂ ∈ M.interp .app)
+    (ht0 : tmTyTuple t₀ κ ∈ M.interp .tmTy) (ht1 : tmTyTuple t₁ σ ∈ M.interp .tmTy)
+    (ht2 : tmTyTuple t₂ τ ∈ M.interp .tmTy) :
+    funTuple σ τ κ ∈ M.interp .funTy := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   have hTmTyFunc := (satisfies_tmTyFunc_iff M).mp (hM' tyInfTmTyFunc (by simp [typeInferTheory]))
   have hInv := (satisfies_invRepaired_iff M).mp
     (hM' tyInfInvRepaired (by simp [typeInferTheory]))
   have hAx2 := (satisfiesSequent_iff _ _).mp (hM' tyInfAppAx2 (by simp [typeInferTheory]))
   have hAx4 := (satisfiesSequent_iff _ _).mp (hM' tyInfAppAx4 (by simp [typeInferTheory]))
-  have hdom : M.interp .dom (domTuple κ σ) := by
+  have hdom : domTuple κ σ ∈ M.interp .dom := by
     let ρ : (v : Fin 4) → M.carrier (tyInfAppAx2.premSort v) := fun v ↦
       match v with | ⟨0, _⟩ => t₀ | ⟨1, _⟩ => t₁ | ⟨2, _⟩ => t₂ | ⟨3, _⟩ => σ
     have hprem : SatisfiesFormula M ρ tyInfAppAx2.premise := by
@@ -891,7 +924,7 @@ theorem app_axioms_imply_fun_typing (M : RHLStructure.{0, 0, 0} tyInfSig)
       ht0
     rw [← hκ]
     convert hc1 using 1; funext i; rcases i with ⟨k, hk⟩; match k with | 0 => rfl | 1 => rfl
-  have hcod : M.interp .cod (codTuple κ τ) := by
+  have hcod : codTuple κ τ ∈ M.interp .cod := by
     let ρ : (v : Fin 4) → M.carrier (tyInfAppAx4.premSort v) := fun v ↦
       match v with | ⟨0, _⟩ => t₀ | ⟨1, _⟩ => t₁ | ⟨2, _⟩ => t₂ | ⟨3, _⟩ => τ
     have hprem : SatisfiesFormula M ρ tyInfAppAx4.premise := by
@@ -917,7 +950,7 @@ theorem app_axioms_imply_fun_typing (M : RHLStructure.{0, 0, 0} tyInfSig)
 /-- Every term in a model of `typeInferTheory` has a unique assigned type (`main.tex:677-679`). -/
 theorem tmTy_exists_unique (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (t : M.carrier .tm) :
-    ∃! τ : M.carrier .ty, M.interp .tmTy (tmTyTuple t τ) := by
+    ∃! τ : M.carrier .ty, tmTyTuple t τ ∈ M.interp .tmTy := by
   have hM' := (satisfiesTheory_iff _ _).mp hM
   have hTot := (satisfiesSequent_iff _ _).mp (hM' tyInfTmTyTotal (by simp [typeInferTheory]))
   have hFunc := (satisfies_tmTyFunc_iff M).mp (hM' tyInfTmTyFunc (by simp [typeInferTheory]))
@@ -949,9 +982,18 @@ def AppExpr.toCslibTerm {Var : Type} :
   | .var x => .fvar x
   | .app t₀ t₁ => .app t₀.toCslibTerm t₁.toCslibTerm
 
+/-- Subexpression relation on `AppExpr` (`main.tex:701-702`). -/
+inductive AppExpr.Subexpr {Var : Type} : AppExpr Var → AppExpr Var → Prop
+  /-- Every expression is a subexpression of itself. -/
+  | refl (e : AppExpr Var) : Subexpr e e
+  /-- Subexpression of the function part of an application. -/
+  | app_left {e₀ e₁ s : AppExpr Var} : Subexpr s e₀ → Subexpr s (.app e₀ e₁)
+  /-- Subexpression of the argument part of an application. -/
+  | app_right {e₀ e₁ s : AppExpr Var} : Subexpr s e₁ → Subexpr s (.app e₀ e₁)
+
 /-- Direct type-constructor child relation: `c` is a domain or codomain component of `p`. -/
 def funChild (M : RHLStructure.{0, 0, 0} tyInfSig) (c p : M.carrier .ty) : Prop :=
-  ∃ other, M.interp .funTy (funTuple c other p) ∨ M.interp .funTy (funTuple other c p)
+  ∃ other, funTuple c other p ∈ M.interp .funTy ∨ funTuple other c p ∈ M.interp .funTy
 
 /-- Step 3 recursive type-tree extraction (`main.tex:708-709`): given an acyclic model `M` of
 `typeInferTheory`, expand each type identifier `κ` recursively into its maximal
@@ -960,10 +1002,10 @@ noncomputable def extractTy (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hwf : WellFounded (funChild M)) : M.carrier .ty → Stlc.Ty (M.carrier .ty) :=
   hwf.fix fun κ rec ↦ by
     classical
-    exact if h : ∃ σ τ, M.interp .funTy (funTuple σ τ κ) then
+    exact if h : ∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy then
       let σ := h.choose
       let τ := h.choose_spec.choose
-      have hfun : M.interp .funTy (funTuple σ τ κ) := h.choose_spec.choose_spec
+      have hfun : funTuple σ τ κ ∈ M.interp .funTy := h.choose_spec.choose_spec
       Stlc.Ty.arrow (rec σ ⟨τ, .inl hfun⟩) (rec τ ⟨σ, .inr hfun⟩)
     else
       Stlc.Ty.base κ
@@ -971,11 +1013,11 @@ noncomputable def extractTy (M : RHLStructure.{0, 0, 0} tyInfSig)
 /-- Unfolding equation for `extractTy` on a function type `Fun(σ, τ, κ)`. -/
 theorem extractTy_fun (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hM : SatisfiesTheory M typeInferTheory) (hwf : WellFounded (funChild M))
-    {σ τ κ : M.carrier .ty} (hfun : M.interp .funTy (funTuple σ τ κ)) :
+    {σ τ κ : M.carrier .ty} (hfun : funTuple σ τ κ ∈ M.interp .funTy) :
     extractTy M hwf κ = Stlc.Ty.arrow (extractTy M hwf σ) (extractTy M hwf τ) := by
   unfold extractTy
   rw [WellFounded.fix_eq]
-  have hex : ∃ σ' τ', M.interp .funTy (funTuple σ' τ' κ) := ⟨σ, τ, hfun⟩
+  have hex : ∃ σ' τ', funTuple σ' τ' κ ∈ M.interp .funTy := ⟨σ, τ, hfun⟩
   simp only [hex, ↓reduceDIte]
   have huniq := fun_injective M hM hex.choose hex.choose_spec.choose σ τ κ
     hex.choose_spec.choose_spec hfun
@@ -987,10 +1029,10 @@ theorem extractTy_fun (M : RHLStructure.{0, 0, 0} tyInfSig)
 /-- Unfolding equation for `extractTy` on an unconstrained (base) type identifier `κ`. -/
 theorem extractTy_base (M : RHLStructure.{0, 0, 0} tyInfSig)
     (hwf : WellFounded (funChild M)) {κ : M.carrier .ty}
-    (hno : ¬ ∃ σ τ, M.interp .funTy (funTuple σ τ κ)) :
+    (hno : ¬ ∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy) :
     extractTy M hwf κ = Stlc.Ty.base κ := by
   unfold extractTy
-  rw [WellFounded.fix_eq]
+  rw [WellFounded.fix_eq (C := fun _ ↦ Stlc.Ty (M.carrier .ty))]
   simp only [hno, ↓reduceDIte]
 
 /-- Type-variable substitution on `Cslib.LambdaCalculus.LocallyNameless.Stlc.Ty`. -/
@@ -1006,24 +1048,33 @@ def substTy {B₁ B₂ : Type*} (θ : B₁ → Stlc.Ty B₂) : Stlc.Ty B₁ → 
 theorem extractTy_typing_sound {Var : Type}
     (M : RHLStructure.{0, 0, 0} tyInfSig) (hM : SatisfiesTheory M typeInferTheory)
     (hwf : WellFounded (funChild M)) (enc : AppExpr Var → M.carrier .tm)
-    (henc : ∀ e₀ e₁, M.interp .app (appTuple (enc e₀) (enc e₁) (enc (.app e₀ e₁))))
+    (e : AppExpr Var)
+    (henc : ∀ e₀ e₁, AppExpr.Subexpr (.app e₀ e₁) e →
+      appTuple (enc e₀) (enc e₁) (enc (.app e₀ e₁)) ∈ M.interp .app)
     (Γ : Context Var (Stlc.Ty (M.carrier .ty))) (hok : Γ✓)
-    (hctx : ∀ (x : Var) (τ : M.carrier .ty),
-      M.interp .tmTy (tmTyTuple (enc (.var x)) τ) → ⟨x, extractTy M hwf τ⟩ ∈ Γ)
-    (e : AppExpr Var) (τ : M.carrier .ty) (ht : M.interp .tmTy (tmTyTuple (enc e) τ)) :
+    (hctx : ∀ (x : Var) (τ : M.carrier .ty), AppExpr.Subexpr (.var x) e →
+      tmTyTuple (enc (.var x)) τ ∈ M.interp .tmTy → ⟨x, extractTy M hwf τ⟩ ∈ Γ)
+    (τ : M.carrier .ty) (ht : tmTyTuple (enc e) τ ∈ M.interp .tmTy) :
     Stlc.Typing Γ e.toCslibTerm (extractTy M hwf τ) := by
   induction e generalizing τ with
   | var x =>
-    exact Stlc.Typing.var hok (hctx x τ ht)
+    exact Stlc.Typing.var hok (hctx x τ (.refl (.var x)) ht)
   | app e₀ e₁ ih₀ ih₁ =>
     obtain ⟨κ₀, hκ₀, _⟩ := tmTy_exists_unique M hM (enc e₀)
     obtain ⟨κ₁, hκ₁, _⟩ := tmTy_exists_unique M hM (enc e₁)
-    have hfun : M.interp .funTy (funTuple κ₁ τ κ₀) :=
+    have hfun : funTuple κ₁ τ κ₀ ∈ M.interp .funTy :=
       app_axioms_imply_fun_typing M hM (enc e₀) (enc e₁) (enc (.app e₀ e₁)) κ₀ κ₁ τ
-        (henc e₀ e₁) hκ₀ hκ₁ ht
-    have h0 := ih₀ κ₀ hκ₀
+        (henc e₀ e₁ (.refl (.app e₀ e₁))) hκ₀ hκ₁ ht
+    have h0 := ih₀
+      (fun a b hab ↦ henc a b (.app_left hab))
+      (fun x τ' hx ↦ hctx x τ' (.app_left hx))
+      κ₀ hκ₀
+    have h1 := ih₁
+      (fun a b hab ↦ henc a b (.app_right hab))
+      (fun x τ' hx ↦ hctx x τ' (.app_right hx))
+      κ₁ hκ₁
     rw [extractTy_fun M hM hwf hfun] at h0
-    exact Stlc.Typing.app h0 (ih₁ κ₁ hκ₁)
+    exact Stlc.Typing.app h0 h1
 
 /-- Principality / most general substitution (`main.tex:653`): for any acyclic model `M` of
 `typeInferTheory` and any homomorphism `h : M → N` into a semantic STLC type model (with
@@ -1033,18 +1084,18 @@ theorem extractTy_principal {B : Type}
     (M N : RHLStructure.{0, 0, 0} tyInfSig) (hM : SatisfiesTheory M typeInferTheory)
     (hwf : WellFounded (funChild M)) (h : RHLHom M N)
     (hNty : N.carrier .ty = Stlc.Ty B)
-    (hNfun : ∀ σ τ κ : N.carrier .ty, N.interp .funTy (funTuple σ τ κ) →
+    (hNfun : ∀ σ τ κ : N.carrier .ty, funTuple σ τ κ ∈ N.interp .funTy →
       (hNty ▸ κ) = Stlc.Ty.arrow (hNty ▸ σ) (hNty ▸ τ))
     (κ : M.carrier .ty) :
     substTy (fun b ↦ hNty ▸ h.toFun .ty b) (extractTy M hwf κ) = hNty ▸ h.toFun .ty κ := by
   refine hwf.induction
     (C := fun κ ↦ substTy (fun b ↦ hNty ▸ h.toFun .ty b) (extractTy M hwf κ) =
       hNty ▸ h.toFun .ty κ) κ fun κ ih ↦ ?_
-  by_cases hex : ∃ σ τ, M.interp .funTy (funTuple σ τ κ)
+  by_cases hex : ∃ σ τ, funTuple σ τ κ ∈ M.interp .funTy
   · obtain ⟨σ, τ, hfun⟩ := hex
     rw [extractTy_fun M hM hwf hfun, substTy, ih σ ⟨τ, .inl hfun⟩, ih τ ⟨σ, .inr hfun⟩]
     have hmap := h.map_rel .funTy (funTuple σ τ κ) hfun
-    have hmap' : N.interp .funTy (funTuple (h.toFun .ty σ) (h.toFun .ty τ) (h.toFun .ty κ)) := by
+    have hmap' : funTuple (h.toFun .ty σ) (h.toFun .ty τ) (h.toFun .ty κ) ∈ N.interp .funTy := by
       convert hmap using 1; funext i; rcases i with ⟨k, hk⟩
       match k with | 0 => rfl | 1 => rfl | 2 => rfl
     exact (hNfun _ _ _ hmap').symm
@@ -1059,14 +1110,14 @@ abbrev singleAppModel (n : ℕ) (a b c : Fin n) : RHLStructure.{0, 0, 0} tyInfSi
     | .tm => Fin n
     | .ty => Fin n
   interp
-    | .funTy, t => t ⟨0, by decide⟩ = b ∧ t ⟨1, by decide⟩ = c ∧ t ⟨2, by decide⟩ = a
-    | .dom, t => t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = b
-    | .cod, t => t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = c
-    | .tmTy, t => t ⟨0, by decide⟩ = t ⟨1, by decide⟩
-    | .app, t => t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = b ∧ t ⟨2, by decide⟩ = c
-    | .listTy, _ => False
-    | .listElem, _ => False
-    | .bot, _ => False
+    | .funTy => { t | t ⟨0, by decide⟩ = b ∧ t ⟨1, by decide⟩ = c ∧ t ⟨2, by decide⟩ = a }
+    | .dom => { t | t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = b }
+    | .cod => { t | t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = c }
+    | .tmTy => { t | t ⟨0, by decide⟩ = t ⟨1, by decide⟩ }
+    | .app => { t | t ⟨0, by decide⟩ = a ∧ t ⟨1, by decide⟩ = b ∧ t ⟨2, by decide⟩ = c }
+    | .listTy => ∅
+    | .listElem => ∅
+    | .bot => ∅
 
 private theorem singleAppModel_satisfies_typeInferTheory (n : ℕ) (a b c : Fin n) :
     SatisfiesTheory (singleAppModel n a b c) typeInferTheory := by
@@ -1174,9 +1225,9 @@ abbrev xyInput : RHLStructure.{0, 0, 0} tyInfSig where
     | .tm => Fin 3
     | .ty => Empty
   interp
-    | .app, t => t ⟨0, by decide⟩ = (0 : Fin 3) ∧ t ⟨1, by decide⟩ = (1 : Fin 3) ∧
-        t ⟨2, by decide⟩ = (2 : Fin 3)
-    | _, _ => False
+    | .app => { t | t ⟨0, by decide⟩ = (0 : Fin 3) ∧ t ⟨1, by decide⟩ = (1 : Fin 3) ∧
+        t ⟨2, by decide⟩ = (2 : Fin 3) }
+    | _ => ∅
 
 /-- Free model of `typeInferTheory` over `xyInput` (`main.tex:654`): three distinct type
 identifiers `0 = T₀`, `1 = T₁`, `2 = T₂` with `T₀ = Fun(T₁, T₂)`, `TmTy(x) = T₀`, `TmTy(y) = T₁`,
@@ -1195,8 +1246,8 @@ def xyHom : RHLHom xyInput xyModel where
 with `T₁ ≠ T₂` (`main.tex:654`), proving the repaired theory fixes the `main.tex:665` collapse. -/
 theorem typeInferTheory_admits_distinct_fun_types :
     SatisfiesTheory xyModel typeInferTheory ∧
-    xyModel.interp .funTy (funTuple (M := xyModel) 1 2 0) ∧
-    (1 : Fin 3) ≠ 2 ∧ ¬ xyModel.interp .bot (botTuple (M := xyModel)) :=
+    funTuple (M := xyModel) 1 2 0 ∈ xyModel.interp .funTy ∧
+    (1 : Fin 3) ≠ 2 ∧ botTuple (M := xyModel) ∉ xyModel.interp .bot :=
   ⟨singleAppModel_satisfies_typeInferTheory 3 0 1 2, ⟨rfl, rfl, rfl⟩, by decide, id⟩
 
 /-- `xyModel` is the strongly free model of `typeInferTheory` over `xyInput` (`main.tex:654`). -/
@@ -1207,11 +1258,11 @@ theorem xyModel_stronglyFree :
   obtain ⟨τ0, hτ0, hτ0_u⟩ := tmTy_exists_unique N hN (h.toFun .tm 0)
   obtain ⟨τ1, hτ1, hτ1_u⟩ := tmTy_exists_unique N hN (h.toFun .tm 1)
   obtain ⟨τ2, hτ2, hτ2_u⟩ := tmTy_exists_unique N hN (h.toFun .tm 2)
-  have happN : N.interp .app (appTuple (h.toFun .tm 0) (h.toFun .tm 1) (h.toFun .tm 2)) := by
+  have happN : appTuple (h.toFun .tm 0) (h.toFun .tm 1) (h.toFun .tm 2) ∈ N.interp .app := by
     have hm := h.map_rel .app (appTuple (M := xyInput) 0 1 2) ⟨rfl, rfl, rfl⟩
     convert hm using 1; funext i; rcases i with ⟨k, hk⟩
     match k with | 0 => rfl | 1 => rfl | 2 => rfl
-  have hfunN : N.interp .funTy (funTuple τ1 τ2 τ0) :=
+  have hfunN : funTuple τ1 τ2 τ0 ∈ N.interp .funTy :=
     app_axioms_imply_fun_typing N hN _ _ _ τ0 τ1 τ2 happN hτ0 hτ1 hτ2
   have hFunDC := (satisfies_funImpliesDomCod_iff N).mp
     ((satisfiesTheory_iff _ _).mp hN tyInfFunImpliesDomCod (by simp [typeInferTheory]))
@@ -1287,7 +1338,7 @@ theorem xyModel_stronglyFree :
     | ty =>
       have htm : ∀ i : Fin 3, g.toFun .tm i = h.toFun .tm i := fun i ↦
         congrArg (fun k ↦ k.toFun .tm i) hg
-      have hgt : ∀ i : Fin 3, N.interp .tmTy (tmTyTuple (h.toFun .tm i) (g.toFun .ty i)) :=
+      have hgt : ∀ i : Fin 3, tmTyTuple (h.toFun .tm i) (g.toFun .ty i) ∈ N.interp .tmTy :=
         fun i ↦ by
           have hm := g.map_rel .tmTy (tmTyTuple (M := xyModel) i i) rfl
           convert hm using 1; funext j; rcases j with ⟨k, hk⟩
@@ -1337,16 +1388,23 @@ theorem xy_example_typing :
     rw [List.nodupKeys_cons]
     exact ⟨by simp, List.nodupKeys_singleton _⟩
   refine ⟨hwf, h0, h1, h2, ?_⟩
-  have hvar0 : Stlc.Typing ([⟨(0 : Fin 2), extractTy xyModel hwf 0⟩,
-      ⟨(1 : Fin 2), extractTy xyModel hwf 1⟩]) (.fvar 0)
-      (Stlc.Ty.arrow (extractTy xyModel hwf 1) (extractTy xyModel hwf 2)) := by
-    rw [← h1, ← h2] at h0
-    rw [← h0]
-    exact Stlc.Typing.var hok List.mem_cons_self
-  have hvar1 : Stlc.Typing ([⟨(0 : Fin 2), extractTy xyModel hwf 0⟩,
-      ⟨(1 : Fin 2), extractTy xyModel hwf 1⟩]) (.fvar 1) (extractTy xyModel hwf 1) :=
-    Stlc.Typing.var hok (List.mem_cons_of_mem _ List.mem_cons_self)
-  exact Stlc.Typing.app hvar0 hvar1
+  let enc : AppExpr (Fin 2) → Fin 3
+    | .var ⟨0, _⟩ => 0
+    | .var ⟨1, _⟩ => 1
+    | .app _ _ => 2
+  refine extractTy_typing_sound xyModel (singleAppModel_satisfies_typeInferTheory 3 0 1 2)
+    hwf enc (.app (.var 0) (.var 1)) ?_ _ hok ?_ 2 rfl
+  · intro e₀ e₁ hsub
+    cases hsub with
+    | refl => exact ⟨rfl, rfl, rfl⟩
+    | app_left hsub' => cases hsub'
+    | app_right hsub' => cases hsub'
+  · intro x τ _ htm
+    have hτ : enc (.var x) = τ := htm
+    subst hτ
+    fin_cases x
+    · exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ List.mem_cons_self
 
 /-! #### Occurs-check / cyclic type impossibility (`main.tex:653, 706-709`) -/
 
@@ -1384,11 +1442,11 @@ clash), yet contains the cyclic equation `T₀ = Fun(T₀, T₁)`, so:
    can type `x x`. -/
 theorem self_app_cycle_no_finite_stlc_type :
     SatisfiesTheory selfAppModel typeInferTheory ∧
-    ¬ selfAppModel.interp .bot (botTuple (M := selfAppModel)) ∧
-    selfAppModel.interp .funTy (funTuple (M := selfAppModel) 0 1 0) ∧
+    botTuple (M := selfAppModel) ∉ selfAppModel.interp .bot ∧
+    funTuple (M := selfAppModel) 0 1 0 ∈ selfAppModel.interp .funTy ∧
     ¬ WellFounded (funChild selfAppModel) ∧
     (∀ (Base : Type) (φ : Fin 2 → Stlc.Ty Base),
-      ¬ (∀ σ τ κ, selfAppModel.interp .funTy (funTuple (M := selfAppModel) σ τ κ) →
+      ¬ (∀ σ τ κ, funTuple (M := selfAppModel) σ τ κ ∈ selfAppModel.interp .funTy →
           φ κ = Stlc.Ty.arrow (φ σ) (φ τ))) ∧
     (∀ (Var Base : Type) (Γ : Context Var (Stlc.Ty Base)) (x : Var)
       (ρ : Stlc.Ty Base), ¬ Stlc.Typing Γ (AppExpr.app (.var x) (.var x)).toCslibTerm ρ) := by

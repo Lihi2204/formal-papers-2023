@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Chor, Milad Sefidgaran, and
    Abdellatif Zaidi, "More Communication Does Not Result in Smaller Generalization Error in
-   Federated Learning", arXiv:2304.12216 (v1), https://arxiv.org/abs/2304.12216. Original paper
+   Federated Learning", arXiv:2304.12216 (v2), https://arxiv.org/abs/2304.12216. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -45,7 +45,7 @@ causality and round-averaged SGD Fubini reductions for rounds `q ≤ r`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.12216v1`):
+- `main.tex` (`arXiv:2304.12216v2`):
   - Section II-B: `oneShot_flGenError_eq`.
   - Section IV-A: `flGenError_twoRounds_eq_decomp`,
     `round_zero_client_loo_eq`, `termA_eq_div_K`, `lemma_term_B2`.

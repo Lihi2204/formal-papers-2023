@@ -10,7 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_06180.AuxiliaryODEStability
+public import Papers.arxiv_2312_06180.Preliminaries
+
+import Papers.arxiv_2312_06180.MatrixMeasure
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -28,8 +30,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Contractivity of a Nonlinear Time-Varying DAE System (Example IV.1)
 
-Formalizes Section IV-A Example IV.1 (`\label{ex1}`,
-lines 923–978) of Yin, Jayawardhana, and Trenn (*Contraction analysis of time-varying DAE systems
+Formalizes Section IV-A Example IV.1 (lines 923–978) of Yin, Jayawardhana, and Trenn
+(*Contraction analysis of time-varying DAE systems
 via auxiliary ODE systems*, arXiv:2312.06180v1), including:
 1. The displayed $\gamma = 0, M = I_3$ matrix `exam1JM` and its $\mu_1 < -1/2$ bound
    (`lpLogNorm_one_exam1JM_lt_neg_half`).

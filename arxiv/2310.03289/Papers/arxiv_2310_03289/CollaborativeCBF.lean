@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2310_03289.NetworkedSystem
-public import Papers.arxiv_2310_03289.HighOrderBarrier
+import Papers.arxiv_2310_03289.HighOrderBarrier
 
 import PaperLib.Analysis.ODE.LyapunovComparison
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -21,14 +21,14 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of the mixed-relative-degree second-order Lie-derivative calculus and collaborative
 control barrier functions (CCBFs) from Section 3 of Brooks A.
 Butler and Philip E. Paré, *"Collaborative Safety-Critical Control for Dynamically Coupled Networked
-Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+Systems"* (`arXiv:2310.03289v3`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Node-level first and second-order Lie derivatives**:
    - `nodeLfH`, `nodeLgH`, `nodeHdot`, and trajectory time-derivative bridges.
    - Exact second-order decomposition `nodeHddot` into
      2-hop drift terms `nodeLfjLfiH`, neighbor actuation coupling coefficients `ccbfCouplingCoeff`
-     ($a_{ij}$ in `\label{eq:a_ij}`), second-order self drift `nodeLfiSqH`, quadratic self
+     ($a_{ij}$ in Eq. (17)), second-order self drift `nodeLfiSqH`, quadratic self
      actuation `nodeLgiSqHQuad`, mixed drift–actuation `nodeLfiLgiH` / `nodeLgiLfiH`, and input
      rate `⟪nodeLgH net i h_i x_i, u̇_i⟫_ℝ`, proved by
      `hasDerivWithinAt_nodeHdot_of_networkTrajectory`.
@@ -56,19 +56,19 @@ Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classi
   `exists_pos_local_linear_bound_of_locallyLipschitz`.
 * `ccbfPsi0`, `ccbfPsi1`, `ccbfSelfCapability`, `ccbfPsi2`, `ccbfPsi2_eq_grouped`, `ccbfSet1`,
   `ccbfSet2`, `IsCCBF`, `hasDerivWithinAt_ccbfPsi1_of_networkTrajectory`,
-  `ccbf_forward_invariant_along`, `ccbf_forward_invariant`, `ccbf_init_psi1_counterexample`.
+  `ccbf_forward_invariant_along`, `ccbf_forward_invariant`, `IsCCBF.forward_invariant`,
+  `ccbf_init_psi1_counterexample`.
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:safe_w_local_control}`, lines 267–412):
-  - `\label{eq:sec_der_h_i_control_aff}`:
-    `nodeHddot`, `hasDerivWithinAt_nodeHdot_of_networkTrajectory`.
-  - `\label{assume:u_dot_func_u}`: `LocallyLipschitz d_i` and `ODE.IsGlobalForwardODESol d_i`.
-  - `\label{eq:MO_funcs}`, `\label{eq:MO_sets}`:
+* `main.tex` (Section 3, lines 267–412):
+  - Eq. (13): `nodeHddot`, `hasDerivWithinAt_nodeHdot_of_networkTrajectory`.
+  - Assumption 1: `LocallyLipschitz d_i` and `ODE.IsGlobalForwardODESol d_i`.
+  - Eqs. (14)–(15), (19):
     `ccbfPsi0`, `ccbfPsi1`, `ccbfPsi2`, `ccbfPsi2_eq_grouped`, `ccbfCouplingCoeff`,
     `ccbfSelfCapability`, `ccbfSet1`, `ccbfSet2`.
   - Definition 4 & Theorem 1: `IsCCBF`, `ccbf_forward_invariant`,
-    `ccbf_forward_invariant_along`, `ccbf_init_psi1_counterexample`.
+    `ccbf_forward_invariant_along`, `IsCCBF.forward_invariant`, `ccbf_init_psi1_counterexample`.
 
 ## Formalization Notes
 
@@ -78,7 +78,7 @@ Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classi
   feedback-selection consistency).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace
@@ -93,7 +93,7 @@ variable {n : ℕ} {N M : Fin n → ℕ}
 
 /-- First-order drift Lie derivative $\mathcal{L}_{f_i} h_i(\mathbf{x}_i) =
 \nabla h_i(x_i) \cdot f_i(\mathbf{x}_i)$ on `OneHopState net.graph N i`. -/
-noncomputable def nodeLfH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLfH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) : ℝ :=
   fderiv ℝ h_i x_oh.fst (net.drift i x_oh)
 
@@ -111,7 +111,7 @@ theorem nodeLfH_oneHopProj_eq_lieDeriv (net : ControlAffineNetwork n N M) (i : F
 
 /-- First-order actuation Lie derivative vector $\mathcal{L}_{g_i} h_i(x_i) \in \mathbb{R}^{M_i}$
 (Riesz dual of $u_i \mapsto \nabla h_i(x_i) \cdot (g_i(x_i) u_i)$). -/
-noncomputable def nodeLgH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLgH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_i : NodeState N i) : NodeControl M i :=
   lieDerivVec (net.actuation i) h_i x_i
 
@@ -127,7 +127,7 @@ theorem inner_nodeLgH (net : ControlAffineNetwork n N M) (i : Fin n)
 
 /-- First-order barrier time derivative $\dot{h}_i(\mathbf{x}_i, u_i) =
 \mathcal{L}_{f_i} h_i(\mathbf{x}_i) + \langle \mathcal{L}_{g_i} h_i(x_i), u_i \rangle$. -/
-noncomputable def nodeHdot (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeHdot (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) (u_i : NodeControl M i) : ℝ :=
   nodeLfH net i h_i x_oh + ⟪nodeLgH net i h_i x_oh.fst, u_i⟫_ℝ
 
@@ -141,7 +141,7 @@ theorem nodeHdot_eq_fderiv (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) (u_i : NodeControl M i) :
     nodeHdot net i h_i x_oh u_i =
       fderiv ℝ h_i x_oh.fst (nodeVectorField net i x_oh u_i) := by
-  simp [nodeHdot_def, nodeLfH_def, nodeVectorField_def, map_add]
+  rw [nodeHdot_def net, nodeLfH_def net, nodeVectorField_def net, map_add, inner_nodeLgH net]
 
 /-- Along any node trajectory, `s ↦ h_i (x_i s)` has derivative `nodeHdot` within `T`. -/
 theorem IsNodeTrajectoryOn.hasDerivWithinAt_nodeHdot
@@ -168,33 +168,33 @@ theorem IsNetworkTrajectoryOn.hasDerivWithinAt_nodeHdot
 /-! ### Coupled Second-Order Derivatives -/
 
 /-- Directional derivative of `nodeLfH net i h_i` along a perturbation of `x_i` (`x_i` slot). -/
-noncomputable def nodeDxiLfH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeDxiLfH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) :
     NodeState N i →L[ℝ] ℝ :=
   (fderiv ℝ (nodeLfH net i h_i) x_oh).comp (oneHopInl net.graph N i)
 
 /-- Directional derivative of `nodeLfH net i h_i` along a perturbation of neighbor `j`'s state. -/
-noncomputable def nodeDxjLfH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeDxjLfH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i)
     (j : inNeighbors net.graph i) : NodeState N j.1 →L[ℝ] ℝ :=
   (fderiv ℝ (nodeLfH net i h_i) x_oh).comp
     ((oneHopInr net.graph N i).comp (inNeighborStateSingle net.graph N i j))
 
 /-- Second-order self-drift Lie derivative $\mathcal{L}_{f_i}^2 h_i(\mathbf{x}_i)$. -/
-noncomputable def nodeLfiSqH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLfiSqH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) : ℝ :=
   nodeDxiLfH net i h_i x_oh (net.drift i x_oh)
 
 /-- Cross drift–actuation Lie derivative $\mathcal{L}_{g_i}\mathcal{L}_{f_i} h_i(\mathbf{x}_i)
 \in \mathbb{R}^{M_i}$ (pairing with `u_i`). -/
-noncomputable def nodeLgiLfiH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLgiLfiH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) : NodeControl M i :=
   (InnerProductSpace.toDual ℝ (NodeControl M i)).symm
     ((nodeDxiLfH net i h_i x_oh).comp (net.actuation i x_oh.fst))
 
 /-- Neighbor–drift coupling term $\mathcal{L}_{f_j}\mathcal{L}_{f_i} h_i(\mathbf{x}_i^+)$
 for `j : inNeighbors net.graph i`. -/
-noncomputable def nodeLfjLfiH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLfjLfiH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_th : TwoHopState net.graph N i)
     (j : inNeighbors net.graph i) : ℝ :=
   nodeDxjLfH net i h_i (twoHopToOneHop net.graph N i x_th) j
@@ -203,7 +203,7 @@ noncomputable def nodeLfjLfiH (net : ControlAffineNetwork n N M) (i : Fin n)
 /-- **Neighbor control coupling coefficient**
 $a_{ij}(\mathbf{x}_i) = \mathcal{L}_{g_j}\mathcal{L}_{f_i} h_i(\mathbf{x}_i) \in \mathbb{R}^{M_j}$.
 -/
-noncomputable def ccbfCouplingCoeff (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def ccbfCouplingCoeff (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i)
     (j : inNeighbors net.graph i) : NodeControl M j.1 :=
   (InnerProductSpace.toDual ℝ (NodeControl M j.1)).symm
@@ -211,13 +211,13 @@ noncomputable def ccbfCouplingCoeff (net : ControlAffineNetwork n N M) (i : Fin 
 
 /-- Mixed actuation–drift derivative $\mathcal{L}_{f_i}\mathcal{L}_{g_i} h_i(\mathbf{x}_i)
 \in \mathbb{R}^{M_i}$ obtained by differentiating `x_i ↦ nodeLgH net i h_i x_i` along `f_i`. -/
-noncomputable def nodeLfiLgiH (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLfiLgiH (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) : NodeControl M i :=
   fderiv ℝ (nodeLgH net i h_i) x_oh.fst (net.drift i x_oh)
 
 /-- Quadratic self-actuation form $u_i^\top (\mathcal{L}_{g_i}^2 h_i(x_i)) u_i =
 \langle D_{x_i}(\mathcal{L}_{g_i} h_i)(x_i)[g_i(x_i) u_i], u_i \rangle$. -/
-noncomputable def nodeLgiSqHQuad (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeLgiSqHQuad (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_i : NodeState N i) (u_i : NodeControl M i) : ℝ :=
   ⟪fderiv ℝ (nodeLgH net i h_i) x_i (net.actuation i x_i u_i), u_i⟫_ℝ
 
@@ -227,14 +227,20 @@ theorem ccbfCouplingCoeff_inner (net : ControlAffineNetwork n N M) (i : Fin n)
     (j : inNeighbors net.graph i) (u_j : NodeControl M j.1) :
     ⟪ccbfCouplingCoeff net i h_i x_oh j, u_j⟫_ℝ =
       nodeDxjLfH net i h_i x_oh j (net.actuation j.1 (x_oh.snd j) u_j) :=
-  InnerProductSpace.toDual_symm_apply
+  show ⟪(InnerProductSpace.toDual ℝ (NodeControl M j.1)).symm
+      ((nodeDxjLfH net i h_i x_oh j).comp (net.actuation j.1 (x_oh.snd j))), u_j⟫_ℝ =
+      nodeDxjLfH net i h_i x_oh j (net.actuation j.1 (x_oh.snd j) u_j) from
+    InnerProductSpace.toDual_symm_apply
 
 /-- Inner product of `nodeLgiLfiH net i h_i x_oh` with self control `u_i`. -/
 theorem nodeLgiLfiH_inner (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) (u_i : NodeControl M i) :
     ⟪nodeLgiLfiH net i h_i x_oh, u_i⟫_ℝ =
       nodeDxiLfH net i h_i x_oh (net.actuation i x_oh.fst u_i) :=
-  InnerProductSpace.toDual_symm_apply
+  show ⟪(InnerProductSpace.toDual ℝ (NodeControl M i)).symm
+      ((nodeDxiLfH net i h_i x_oh).comp (net.actuation i x_oh.fst)), u_i⟫_ℝ =
+      nodeDxiLfH net i h_i x_oh (net.actuation i x_oh.fst u_i) from
+    InnerProductSpace.toDual_symm_apply
 
 theorem nodeDxiLfH_def (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) :
@@ -270,7 +276,7 @@ theorem nodeLgiSqHQuad_def (net : ControlAffineNetwork n N M) (i : Fin n)
 
 /-- Exact second-order time derivative
 $\ddot{h}_i(\mathbf{x}_i^+, u_i, u_{\mathcal{N}_i^+}, \dot{u}_i)$ along coupled network dynamics. -/
-noncomputable def nodeHddot (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def nodeHddot (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_th : TwoHopState net.graph N i) (u_i : NodeControl M i)
     (u_nb : InNeighborControl net.graph M i) (u_i_dot : NodeControl M i) : ℝ :=
   (∑ j : inNeighbors net.graph i,
@@ -599,7 +605,7 @@ section CCBF
 variable {n : ℕ} {N M : Fin n → ℕ}
 
 /-- **Mixed-order residual $\psi_i^0(x_i) = h_i(x_i)$**. -/
-def ccbfPsi0 {n : ℕ} {N : Fin n → ℕ} (i : Fin n) (h_i : NodeState N i → ℝ)
+@[expose] def ccbfPsi0 {n : ℕ} {N : Fin n → ℕ} (i : Fin n) (h_i : NodeState N i → ℝ)
     (x_i : NodeState N i) : ℝ :=
   h_i x_i
 
@@ -608,7 +614,7 @@ theorem ccbfPsi0_def {n : ℕ} {N : Fin n → ℕ} (i : Fin n) (h_i : NodeState 
 
 /-- **Mixed-order residual $\psi_i^1(\mathbf{x}_i, u_i) = \dot{h}_i(\mathbf{x}_i, u_i) +
 \eta_i(h_i(x_i))$**. -/
-noncomputable def ccbfPsi1 (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def ccbfPsi1 (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (x_oh : OneHopState net.graph N i)
     (u_i : NodeControl M i) : ℝ :=
   nodeHdot net i h_i x_oh u_i + η_i (h_i x_oh.fst)
@@ -620,7 +626,7 @@ theorem ccbfPsi1_def (net : ControlAffineNetwork n N M) (i : Fin n)
 
 /-- **Node-$i$ self-capability term $c_i(\mathbf{x}_i^+, u_i)$** collecting all terms in
 $\psi_i^2$ independent of incoming neighbors' control inputs $u_{\mathcal{N}_i^+}$. -/
-noncomputable def ccbfSelfCapability (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def ccbfSelfCapability (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (x_th : TwoHopState net.graph N i) (u_i : NodeControl M i) : ℝ :=
   (∑ j : inNeighbors net.graph i, nodeLfjLfiH net i h_i x_th j) +
@@ -649,7 +655,7 @@ theorem ccbfSelfCapability_def (net : ControlAffineNetwork n N M) (i : Fin n)
 
 /-- **Mixed-order residual $\psi_i^2(\mathbf{x}_i^+, u_i, u_{\mathcal{N}_i^+})$** under input
 dynamics $\dot{u}_i = d_i(u_i)$. -/
-noncomputable def ccbfPsi2 (net : ControlAffineNetwork n N M) (i : Fin n)
+@[expose] noncomputable def ccbfPsi2 (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) (x_th : TwoHopState net.graph N i) (u_i : NodeControl M i)
     (u_nb : InNeighborControl net.graph M i) : ℝ :=
@@ -670,53 +676,59 @@ theorem ccbfPsi2_eq_grouped (net : ControlAffineNetwork n N M) (i : Fin n)
       (∑ j : inNeighbors net.graph i,
         ⟪ccbfCouplingCoeff net i h_i (twoHopToOneHop net.graph N i x_th) j, u_nb j⟫_ℝ) +
       ccbfSelfCapability net i h_i d_i η_i κ_i x_th u_i := by
-  simp only [ccbfPsi2, ccbfSelfCapability, nodeHddot, Finset.sum_add_distrib]
-  ring
+  calc ccbfPsi2 net i h_i d_i η_i κ_i x_th u_i u_nb
+      = (∑ j : inNeighbors net.graph i,
+          ⟪ccbfCouplingCoeff net i h_i (twoHopToOneHop net.graph N i x_th) j, u_nb j⟫_ℝ) +
+        ccbfSelfCapability net i h_i d_i η_i κ_i x_th u_i := by
+        simp only [ccbfPsi2, ccbfSelfCapability, nodeHddot, Finset.sum_add_distrib]
+        ring
 
 /-- First-level CCBF constraint set $\mathcal{C}_i^1 = \{\mathbf{x}_i \mid \psi_i^0(x_i) \ge 0\}$.
 -/
-def ccbfSet1 (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ) :
+@[expose] def ccbfSet1 (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ) :
     Set (OneHopState net.graph N i) :=
   {x_oh | 0 ≤ ccbfPsi0 i h_i x_oh.fst}
 
 @[simp, grind =]
 theorem mem_ccbfSet1_iff (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (x_oh : OneHopState net.graph N i) :
-    x_oh ∈ ccbfSet1 net i h_i ↔ 0 ≤ h_i x_oh.fst := Iff.rfl
+    x_oh ∈ ccbfSet1 net i h_i ↔ 0 ≤ h_i x_oh.fst := by rfl
 
 /-- Second-level CCBF constraint set
 $\mathcal{C}_i^2 = \{\mathbf{x}_i \mid \exists u_i \in \mathcal{U}_i,\,
 \psi_i^1(\mathbf{x}_i, u_i) \ge 0\}$. -/
-def ccbfSet2 (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ)
+@[expose] def ccbfSet2 (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ)
     (η_i : ℝ → ℝ) (U_i : Set (NodeControl M i)) : Set (OneHopState net.graph N i) :=
   {x_oh | ∃ u_i ∈ U_i, 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i}
 
-@[simp, grind =]
+@[grind =]
 theorem mem_ccbfSet2_iff (net : ControlAffineNetwork n N M) (i : Fin n)
     (h_i : NodeState N i → ℝ) (η_i : ℝ → ℝ) (U_i : Set (NodeControl M i))
     (x_oh : OneHopState net.graph N i) :
-    x_oh ∈ ccbfSet2 net i h_i η_i U_i ↔ ∃ u_i ∈ U_i, 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i :=
-  Iff.rfl
+    x_oh ∈ ccbfSet2 net i h_i η_i U_i ↔
+      ∃ u_i ∈ U_i, 0 ≤ ccbfPsi1 net i h_i η_i x_oh u_i := by rfl
 
 /-- **Collaborative Control Barrier Function (`IsCCBF`)**: under locally Lipschitz input-rate
 dynamics `LocallyLipschitz d_i`, `h_i` is a CCBF for node `i` with admissible input sets
 `U : ∀ k, Set (NodeControl M k)` and comparison functions `(η_i, κ_i)` if `h_i` is `C^2`,
-`η_i, κ_i` are class-$\mathcal{K}$ with `η_i` differentiable on `ℝ`, and for every 2-hop state
-`x_th` whose 1-hop projection lies in `ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i)`, there
-exist admissible controls `u_i ∈ U i` and `u_nb` (`∀ j, u_nb j ∈ U j.1`) satisfying
-`0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i x_th u_i u_nb`. -/
-def IsCCBF (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ)
+`η_i, κ_i` are class-$\mathcal{K}$ with `η_i` $C^1$ on `ℝ` (`ContDiff ℝ 1 η_i`), and for every
+network state `x` whose 1-hop projection lies in
+`ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i)`, there exist admissible controls
+`u_i ∈ U i` and `u_nb` (`∀ j, u_nb j ∈ U j.1`) satisfying
+`0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i (twoHopProj net.graph N i x) u_i u_nb`. -/
+@[expose] def IsCCBF (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ)
     (U : ∀ k : Fin n, Set (NodeControl M k)) (d_i : NodeControl M i → NodeControl M i)
     (η_i κ_i : ℝ → ℝ) : Prop :=
   LocallyLipschitz d_i ∧
     ContDiff ℝ 2 h_i ∧
     ODE.IsClassK η_i ∧
-    Differentiable ℝ η_i ∧
+    ContDiff ℝ 1 η_i ∧
     ODE.IsClassK κ_i ∧
-    ∀ x_th : TwoHopState net.graph N i,
-      twoHopToOneHop net.graph N i x_th ∈ ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i) →
+    ∀ x : NetState N,
+      oneHopProj net.graph N i x ∈ ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i) →
       ∃ u_i ∈ U i, ∃ u_nb : InNeighborControl net.graph M i,
-        (∀ j, u_nb j ∈ U j.1) ∧ 0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i x_th u_i u_nb
+        (∀ j, u_nb j ∈ U j.1) ∧
+        0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i (twoHopProj net.graph N i x) u_i u_nb
 
 /-- Along any full-network trajectory `(x, u)` on `[0, ∞)` where `u_i` obeys $\dot{u}_i = d_i(u_i)$,
 `s ↦ ccbfPsi1 net i h_i η_i (oneHopProj net.graph N i (x s)) (u s i)` has right derivative
@@ -916,6 +928,32 @@ theorem ccbf_forward_invariant
     (fun s _ ↦ ((contDiff_nodeLgH hg_reg hh_reg).differentiable (by norm_num)) _)
     hη_diff hu_mem hu_dyn hpsi2_ge hinit0 hinit1
 
+/-- **CCBF Forward Invariance (from `IsCCBF`)**: packages `ccbf_forward_invariant` directly for
+any `IsCCBF net i h_i U d_i η_i κ_i` with `C^1` node dynamics and locally Lipschitz `κ_i`. -/
+theorem IsCCBF.forward_invariant
+    {net : ControlAffineNetwork n N M} {i : Fin n} {h_i : NodeState N i → ℝ}
+    {U : ∀ k : Fin n, Set (NodeControl M k)} {d_i : NodeControl M i → NodeControl M i}
+    {η_i κ_i : ℝ → ℝ} (hccbf : IsCCBF net i h_i U d_i η_i κ_i)
+    {x : ℝ → NetState N} {u : ℝ → NetControl M}
+    (hx : IsNetworkTrajectoryOn net (Ici 0) x u)
+    (hf_reg : ContDiff ℝ 1 (net.drift i))
+    (hg_reg : ContDiff ℝ 1 (net.actuation i))
+    (hκ_lip : LocallyLipschitz κ_i)
+    (hu_mem : ∀ s, 0 ≤ s → u s i ∈ U i)
+    (hu_dyn : ODE.IsGlobalForwardODESol d_i (U i) (u 0 i) (fun s ↦ u s i))
+    (hpsi2_ge : ∀ s, 0 ≤ s →
+      0 ≤ ccbfPsi2 net i h_i d_i η_i κ_i (twoHopProj net.graph N i (x s)) (u s i)
+        (inNeighborControlProj net.graph M i (u s)))
+    (hinit0 : 0 ≤ h_i (x 0 i))
+    (hinit1 : 0 ≤ ccbfPsi1 net i h_i η_i (oneHopProj net.graph N i (x 0)) (u 0 i)) :
+    ∀ t, 0 ≤ t →
+      0 ≤ ccbfPsi1 net i h_i η_i (oneHopProj net.graph N i (x t)) (u t i) ∧
+      0 ≤ h_i (x t i) ∧
+      oneHopProj net.graph N i (x t) ∈ ccbfSet1 net i h_i ∩ ccbfSet2 net i h_i η_i (U i) :=
+  ccbf_forward_invariant hx i hf_reg hg_reg hccbf.2.1 hccbf.2.2.1
+    (hccbf.2.2.2.1.differentiable one_ne_zero) hccbf.2.2.2.2.1 hκ_lip
+    hu_mem hu_dyn hpsi2_ge hinit0 hinit1
+
 /-- **Initialization sharpness witness for CCBF forward invariance**: a smooth 1-node integrator
 $\dot{x} = u$ with compact convex input constraint $\mathcal{U}_0 = [-2, 2]$, linear input
 dynamics $\dot{u} = d(u) = 2(1 - u)$, barrier $h(x) = x$, and $\eta(r) = \kappa(r) = r$ is a
@@ -931,11 +969,15 @@ theorem ccbf_init_psi1_counterexample :
       (d : NodeControl (fun _ : Fin 1 ↦ 1) 0 → NodeControl (fun _ : Fin 1 ↦ 1) 0)
       (η κ : ℝ → ℝ)
       (x : ℝ → NetState (fun _ : Fin 1 ↦ 1)) (u : ℝ → NetControl (fun _ : Fin 1 ↦ 1)),
+      IsLocallyLipschitzNetwork net ∧
+      ContDiff ℝ 1 (net.drift 0) ∧ ContDiff ℝ 1 (net.actuation 0) ∧
+      LocallyLipschitz κ ∧
       IsCCBF net 0 h U d η κ ∧
       oneHopProj net.graph (fun _ ↦ 1) 0 (x 0) ∈
         ccbfSet1 net 0 h ∩ ccbfSet2 net 0 h η (U 0) ∧
       IsNetworkTrajectoryOn net (Ici 0) x u ∧
       (∀ s, 0 ≤ s → u s 0 ∈ U 0) ∧
+      ODE.IsGlobalForwardODESol d (U 0) (u 0 0) (fun s ↦ u s 0) ∧
       (∀ s, 0 ≤ s → HasDerivWithinAt (fun τ ↦ u τ 0) (d (u s 0)) (Ici s) s) ∧
       (∀ s, 0 ≤ s →
         0 ≤ ccbfPsi2 net 0 h d η κ (twoHopProj net.graph (fun _ ↦ 1) 0 (x s)) (u s 0)
@@ -978,7 +1020,7 @@ theorem ccbf_init_psi1_counterexample :
     change (nodeLgH net 0 h x_i) 0 = 1
     linarith
   have hccbf : IsCCBF net 0 h U d η κ := by
-    refine ⟨?_, ?_, ODE.isClassK_id, differentiable_id, ODE.isClassK_id, fun x_th hx_th ↦ ?_⟩
+    refine ⟨?_, ?_, ODE.isClassK_id, contDiff_id, ODE.isClassK_id, fun x_net hx_net ↦ ?_⟩
     · have hlip : LipschitzWith 2 d := by
         rw [lipschitzWith_iff_dist_le_mul]
         intro w₁ w₂
@@ -988,7 +1030,11 @@ theorem ccbf_init_psi1_counterexample :
         norm_num
       exact hlip.locallyLipschitz
     · rw [hh_eq]; exact e0.contDiff
-    · refine ⟨WithLp.toLp 2 (fun _ ↦ 1), by simp only [U, mem_Icc]; norm_num,
+    · let x_th := twoHopProj net.graph N 0 x_net
+      have hx_th : twoHopToOneHop net.graph N 0 x_th ∈
+          ccbfSet1 net 0 h ∩ ccbfSet2 net 0 h η (U 0) := by
+        simpa [x_th] using hx_net
+      refine ⟨WithLp.toLp 2 (fun _ ↦ 1), by simp only [U, mem_Icc]; norm_num,
         WithLp.toLp 2 (fun j : inNeighbors net.graph 0 ↦ WithLp.toLp 2 (fun _ ↦ (0 : ℝ))),
         fun j ↦ by simp only [U, mem_Icc]; norm_num, ?_⟩
       have h0 : 0 ≤ h (twoHopToOneHop net.graph N 0 x_th).fst := hx_th.1
@@ -1025,7 +1071,43 @@ theorem ccbf_init_psi1_counterexample :
       simp [η, κ]
       have h0' : 0 ≤ h (WithLp.fst (WithLp.fst x_th)) := h0
       linarith
-  refine ⟨net, h, U, d, η, κ, x, u, hccbf, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hu_mem : ∀ s, 0 ≤ s → u s 0 ∈ U 0 := fun s hs ↦ by
+    simp only [U, mem_Icc]
+    have hexp_le : Real.exp (-2 * s) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+    have hexp_pos : 0 < Real.exp (-2 * s) := Real.exp_pos _
+    change -2 ≤ 1 - 2 * Real.exp (-2 * s) ∧ 1 - 2 * Real.exp (-2 * s) ≤ 2
+    constructor <;> linarith
+  have hu_deriv_at : ∀ s, HasDerivAt (fun τ ↦ u τ 0) (d (u s 0)) s := by
+    intro s
+    have hcoord : HasDerivAt (fun τ : ℝ ↦ 1 - 2 * Real.exp (-2 * τ))
+        (4 * Real.exp (-2 * s)) s := by
+      have hexp : HasDerivAt (fun τ : ℝ ↦ Real.exp (-2 * τ)) (-2 * Real.exp (-2 * s)) s := by
+        simpa [mul_comm] using ((hasDerivAt_id s).const_mul (-2)).exp
+      exact ((hexp.const_mul 2).const_sub 1).congr_deriv (by ring)
+    let c0 : NodeControl M 0 := WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)
+    have hvec : HasDerivAt (fun τ : ℝ ↦ u τ 0)
+        (WithLp.toLp 2 (fun _ : Fin 1 ↦ 4 * Real.exp (-2 * s))) s := by
+      have hmul : HasDerivAt (fun τ : ℝ ↦ (1 - 2 * Real.exp (-2 * τ)) • c0)
+          ((4 * Real.exp (-2 * s)) • c0) s := hcoord.smul_const c0
+      have heq1 : (fun τ : ℝ ↦ (1 - 2 * Real.exp (-2 * τ)) • c0) = fun τ ↦ u τ 0 := by
+        funext τ; ext idx0; fin_cases idx0; simp [u, c0]
+      have heq2 : ((4 * Real.exp (-2 * s)) • c0) =
+          WithLp.toLp 2 (fun _ : Fin 1 ↦ 4 * Real.exp (-2 * s)) := by
+        ext idx0; fin_cases idx0; simp [c0]
+      rwa [heq1, heq2] at hmul
+    refine hvec.congr_deriv ?_
+    ext idx0
+    fin_cases idx0
+    simp [d, u]
+    ring
+  have hu_deriv : ∀ s, 0 ≤ s → HasDerivWithinAt (fun τ ↦ u τ 0) (d (u s 0)) (Ici s) s :=
+    fun s _ ↦ (hu_deriv_at s).hasDerivWithinAt
+  have hu_sol : ODE.IsGlobalForwardODESol d (U 0) (u 0 0) (fun s ↦ u s 0) :=
+    ODE.isGlobalForwardODESol_iff.mpr
+      ⟨rfl, hu_mem, fun s _ ↦ (hu_deriv_at s).hasDerivWithinAt⟩
+  refine ⟨net, h, U, d, η, κ, x, u, ⟨fun _ ↦ LocallyLipschitz.const _,
+    fun _ ↦ LocallyLipschitz.const _⟩, contDiff_const, contDiff_const,
+    LipschitzWith.id.locallyLipschitz, hccbf, ?_, ?_, hu_mem, hu_sol, hu_deriv, ?_, ?_⟩
   · refine ⟨by simp [h, x], WithLp.toLp 2 (fun _ ↦ 0), ?_, ?_⟩
     · simp only [U, mem_Icc]; change -2 ≤ (0 : ℝ) ∧ (0 : ℝ) ≤ 2; norm_num
     · rw [ccbfPsi1_def, nodeHdot_def, hLf0, hLg0, PiLp.inner_apply, Finset.univ_unique,
@@ -1062,34 +1144,6 @@ theorem ccbf_init_psi1_counterexample :
       fin_cases idx0
       change 1 - 2 * Real.exp (-2 * s) = (netVectorField net (x s) (u s) 0) 0
       simp [netVectorField_apply, nodeVectorField_def, net, u]
-  · intro s hs
-    simp only [U, mem_Icc]
-    have hexp_le : Real.exp (-2 * s) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
-    have hexp_pos : 0 < Real.exp (-2 * s) := Real.exp_pos _
-    change -2 ≤ 1 - 2 * Real.exp (-2 * s) ∧ 1 - 2 * Real.exp (-2 * s) ≤ 2
-    constructor <;> linarith
-  · intro s _
-    have hcoord : HasDerivAt (fun τ : ℝ ↦ 1 - 2 * Real.exp (-2 * τ))
-        (4 * Real.exp (-2 * s)) s := by
-      have hexp : HasDerivAt (fun τ : ℝ ↦ Real.exp (-2 * τ)) (-2 * Real.exp (-2 * s)) s := by
-        simpa [mul_comm] using ((hasDerivAt_id s).const_mul (-2)).exp
-      exact ((hexp.const_mul 2).const_sub 1).congr_deriv (by ring)
-    let c0 : NodeControl M 0 := WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)
-    have hvec : HasDerivAt (fun τ : ℝ ↦ u τ 0)
-        (WithLp.toLp 2 (fun _ : Fin 1 ↦ 4 * Real.exp (-2 * s))) s := by
-      have hmul : HasDerivAt (fun τ : ℝ ↦ (1 - 2 * Real.exp (-2 * τ)) • c0)
-          ((4 * Real.exp (-2 * s)) • c0) s := hcoord.smul_const c0
-      have heq1 : (fun τ : ℝ ↦ (1 - 2 * Real.exp (-2 * τ)) • c0) = fun τ ↦ u τ 0 := by
-        funext τ; ext idx0; fin_cases idx0; simp [u, c0]
-      have heq2 : ((4 * Real.exp (-2 * s)) • c0) =
-          WithLp.toLp 2 (fun _ : Fin 1 ↦ 4 * Real.exp (-2 * s)) := by
-        ext idx0; fin_cases idx0; simp [c0]
-      rwa [heq1, heq2] at hmul
-    refine hvec.hasDerivWithinAt.congr_deriv ?_
-    ext idx0
-    fin_cases idx0
-    simp [d, u]
-    ring
   · intro s hs
     have hnb_empty : IsEmpty (inNeighbors net.graph 0) :=
       ⟨fun j ↦ (mem_inNeighbors_iff.mp j.2).2⟩

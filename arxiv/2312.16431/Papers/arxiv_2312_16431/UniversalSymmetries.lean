@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "A higher-order
    generalization of an $A_4^{(1)}$-surface type $q$-Painlev\'e equation with
    $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$ symmetry",
-   arXiv:2312.16431 (v1), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
+   arXiv:2312.16431 (v3), https://arxiv.org/abs/2312.16431. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ Constructs the genuine birational $K$-algebra automorphisms `muEquiv`, `sigmaEqu
 on `RatFuncN K N`, establishes their coordinate action formulas matching Sections 2.2 and 3.2
 of Nobutaka Nakazono, *"A higher-order generalization of an $A_4^{(1)}$-surface type
 $q$-Painlev\'e equation with $\widetilde{W}\left((A_{2N}\rtimes A_1)^{(1)}\times A_1^{(1)}\right)$
-symmetry"*, `arXiv:2312.16431v1`, identifies $\sigma = \pi^2$ and $w = w_1$, and proves the
+symmetry"*, `arXiv:2312.16431v3`, identifies $\sigma = \pi^2$ and $w = w_1$, and proves the
 group relations $\sigma^\infty = w^2 = \mu^2 = 1$, $\sigma w = w \sigma^{-1}$, $w \mu = \mu w$,
 and $\sigma \mu = \mu \sigma$.
 

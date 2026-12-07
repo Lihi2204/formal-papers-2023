@@ -24,7 +24,7 @@ import Papers.arxiv_2312_14881.Preliminaries
 /-!
 # Interval Coloring Impropriety of Outerplanar Graphs (`arXiv:2312.14881`, Section 5)
 
-Formalizes Section 5 (`May_30_Interval_Coloring.tex:793-888`) of `arXiv:2312.14881v1`:
+Formalizes Section 5 (`May_30_Interval_Coloring.tex:793-888`) of `arXiv:2312.14881v2`:
 - Degree-`2` structural lemma on `2`-connected outerplanar graphs,
 - Minimal-counterexample `2`-connectedness reduction (Claim 1 inside `\label{thm:D5}`),
 - Main outerplanar bound `μ_int(G) ≤ ⌈Δ(G) / 5⌉` for `Δ(G) ≥ 6`,
@@ -35,7 +35,7 @@ Formalizes Section 5 (`May_30_Interval_Coloring.tex:793-888`) of `arXiv:2312.148
 
 ## Source correspondence
 
-Corresponds to Section 5 (`May_30_Interval_Coloring.tex:793-888`) of `arXiv:2312.14881v1`:
+Corresponds to Section 5 (`May_30_Interval_Coloring.tex:793-888`) of `arXiv:2312.14881v2`:
 - `\label{lem:2con}` (`May_30_Interval_Coloring.tex:812-823`):
   `exists_deg_two_adj_deg_le_four_of_isOuterplanar`,
   `exists_deg_two_triangle_deg_le_four_of_isOuterplanar`.

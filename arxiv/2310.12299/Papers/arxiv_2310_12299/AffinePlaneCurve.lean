@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano,
    "Instantaneous Frequency Estimation in Unbalanced Systems Using Affine Differential Geometry",
-   arXiv:2310.12299 (v1), https://arxiv.org/abs/2310.12299.
+   arXiv:2310.12299 (v2), https://arxiv.org/abs/2310.12299.
    Copyright (c) 2023 Ali Alshawabkeh, Georgios Tzounas, Ángel Molina-García, and Federico Milano.
    Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
    legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties

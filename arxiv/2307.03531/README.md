@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.03531`: *A Note On The Cross-Sperner Families*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, construction, lemma, proposition, theorem, corollary, and problem statement in Junyao Pan's paper *A Note On The Cross-Sperner Families* (`arXiv:2307.03531`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms or conjecture hypotheses.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of every m
 - **Title**: *A Note On The Cross-Sperner Families*
 - **Author(s)**: Junyao Pan
 - **Copyright**: Copyright © 2023 Junyao Pan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03531 (`arXiv:2307.03531`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2307.03531 (`arXiv:2307.03531v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

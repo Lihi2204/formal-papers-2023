@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Doliwa, "B\"{a}cklund transformations
-   as integrable discretization. The geometric approach", arXiv:2308.15959 (v1),
-   https://arxiv.org/abs/2308.15959v1, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
+   as integrable discretization. The geometric approach", arXiv:2308.15959 (v3),
+   https://arxiv.org/abs/2308.15959v3, DOI: https://doi.org/10.46298/ocnmp.12215. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Demoulin–Eisenhart concircularity theorem in Section 4 of Adam Doliwa,
 *"Bäcklund transformations as integrable discretization. The geometric approach"*,
-`arXiv:2308.15959v1`, together with an explicit curved 3D cylindrical Ribaucour witness in
+`arXiv:2308.15959v3`, together with an explicit curved 3D cylindrical Ribaucour witness in
 `EuclideanSpace ℝ (Fin 3)`, under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ This module formalizes the Demoulin–Eisenhart concircularity theorem in Sectio
 
 ## Source correspondence
 
-Corresponds to `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v1`,
+Corresponds to `OCNMP_Special_1_Doliwa.tex` (`arXiv:2308.15959v3`,
 Section 4, lines 874–911): `\label{eq:circ-l-m}`, and Figure
 `\label{fig:Rib-circ}`.
 

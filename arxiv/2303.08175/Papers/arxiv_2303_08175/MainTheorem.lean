@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ling-Hua Chang, Po-Ning Chen, Fady Alajaji,
    "On Decoder Ties for the Binary Symmetric Channel with Arbitrarily Distributed Input",
-   arXiv:2303.08175 (v1), https://arxiv.org/abs/2303.08175v1, DOI:
+   arXiv:2303.08175 (v2), https://arxiv.org/abs/2303.08175v2, DOI:
    https://doi.org/10.3390/e25040668. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Main Theorem, Error Exponent Corollary, and Non-Uniform Code Witness
 
-This file completes the formalization of Chang, Chen, and Alajaji (`arXiv:2303.08175v1`):
+This file completes the formalization of Chang, Chen, and Alajaji (`arXiv:2303.08175v2`):
 
 - **Three-level partition assembly (`\eqref{Tk}`, `\eqref{u}`, `\eqref{Last}`)**: Aggregating
   Proposition 9 across Proposition 4's representative fibers and Proposition 3's stage cells

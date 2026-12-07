@@ -1,5 +1,7 @@
 # Central Nilpotency of Left Skew Braces and Solutions of the Yang–Baxter Equation (`arXiv:2310.07474`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Adolfo Ballester-Bolinches, Ramón Esteban-Romero, Maria Ferrara, Vicent Pérez-Calabuig, and
@@ -160,7 +162,7 @@ lake build
 - **Title**: *Central nilpotency of left skew braces and solutions of the Yang–Baxter equation*
 - **Author(s)**: Adolfo Ballester-Bolinches, Ramón Esteban-Romero, Maria Ferrara, Vicent Pérez-Calabuig, Marco Trombetti
 - **Copyright**: Copyright © 2023–2025 Adolfo Ballester-Bolinches, Ramón Esteban-Romero, Maria Ferrara, Vicent Pérez-Calabuig, Marco Trombetti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.07474 (`arXiv:2310.07474`); DOI: https://doi.org/10.2140/pjm.2025.335.1; Pacific Journal of Mathematics 335 (2025), no. 1
+- **Source**: https://arxiv.org/abs/2310.07474 (`arXiv:2310.07474v2`); DOI: https://doi.org/10.2140/pjm.2025.335.1; Pacific Journal of Mathematics 335 (2025), no. 1
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,11 +1,13 @@
 # Localized Bounded Below Approximate Schauder Frames are Finite Unions of Approximate Riesz Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of K. Mahesh Krishna, *Localized Bounded
 Below Approximate Schauder Frames are Finite Unions of Approximate Riesz Sequences*,
 `arXiv:2301.03365v1`, from `LOCALIZED.tex`. Note that unrestricted
 Conjecture  (`LOCALIZED.tex:150`) and the line 148 Hilbert-space Riesz
 equivalence remark (`LOCALIZED.tex:148`) do not hold as stated and are formally refuted below (see
-`## Refuted Key Results` and `## Formalization Notes`), whereas Theorem 
+`## Formalization Notes`), whereas Theorem 
 (`LOCALIZED.tex:170`) holds unconditionally under intrinsic localization.
 
 ## Source & Attribution
@@ -27,13 +29,6 @@ equivalence remark (`LOCALIZED.tex:148`) do not hold as stated and are formally 
   `Papers/arxiv_2301_03365.lean`, and this `README.md` are an AI-generated formalization adapted
   from the original preprint `LOCALIZED.tex`.
 - **Non-Endorsement**: No endorsement by the original author is stated or implied.
-
-## Refuted Key Results
-
-- Conjecture 2.5 (`LOCALIZED.tex:150`, `arXiv:2301.03365v1`): refuted on `lp (fun _ : ℕ ↦ 𝕜) 2` via `Papers.arxiv_2301_03365.whBasis` in `Papers.arxiv_2301_03365.erratum_conjecture_refutation_for`, `Papers.arxiv_2301_03365.erratum_conjecture_refutation_finiteUnion`, `Papers.arxiv_2301_03365.erratum_conjecture_refutation_pnat`, `Papers.arxiv_2301_03365.erratum_conjecture_refutation_finiteUnion_pnat`, `Papers.arxiv_2301_03365.erratum_conjecture_refutation_univ`, and `Papers.arxiv_2301_03365.erratum_conjecture_refutation` (see `## Formalization Notes`).
-- Hilbert-space equivalence remark (`LOCALIZED.tex:148`, `arXiv:2301.03365v1`): both directions refuted on `lp (fun _ : ℕ ↦ 𝕜) 2` in `Papers.arxiv_2301_03365.erratum_line148_mp_counterexample` and `Papers.arxiv_2301_03365.erratum_line148_mpr_counterexample`, with sharp repaired theorems `Papers.arxiv_2301_03365.erratum_line148_repaired_mp` and `Papers.arxiv_2301_03365.erratum_line148_repaired_mpr` (see `## Formalization Notes`).
-
-No downstream theorems depend on the refuted unrestricted Conjecture 2.5: Theorem 2.7 (`LOCALIZED.tex:170`) is proved unconditionally under intrinsic localization.
 
 ## Formalization Notes
 
@@ -85,8 +80,9 @@ non-vacuity verified in `Papers.arxiv_2301_03365.standing_hypotheses_nonvacuity_
    `Papers.arxiv_2301_03365.erratum_conjecture_refutation_pnat`,
    `Papers.arxiv_2301_03365.erratum_conjecture_refutation_finiteUnion_pnat`,
    `Papers.arxiv_2301_03365.erratum_conjecture_refutation_univ`,
-   `Papers.arxiv_2301_03365.erratum_conjecture_refutation`). Adding intrinsic localization
-   restores the conclusion unconditionally in Theorem 2.7 (,
+   `Papers.arxiv_2301_03365.erratum_conjecture_refutation`). No downstream theorems depend on
+   unrestricted Conjecture 2.5: adding intrinsic localization restores the conclusion
+   unconditionally in Theorem 2.7 (`LOCALIZED.tex:170`,
    `Papers.arxiv_2301_03365.localized_boundedBelow_asf_isApproxRieszSequence*`).
 
 3. **Line 201 `inf (a_n - b_n) = inf a_n - sup b_n` step in Theorem 2.7 (`LOCALIZED.tex:201`, `arXiv:2301.03365v1`)**:

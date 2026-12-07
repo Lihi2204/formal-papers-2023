@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,13 +20,13 @@ public import Papers.arxiv_2310_04471.SwapAndMove
 import Mathlib.Tactic.Linarith
 
 /-!
-# Swap-and-Move Scan Algorithm, Case-1 `prev` Repair, and `O(|B_max|)` Step Bound
+# Swap-and-Move Scan Algorithm, Repaired `prev`, and `O(|B_max|)` Step Bound
 
 Formalization of the scanning loop, constrained-optimality proof, and repaired `O(|B_max|)`
 color-keyed search (`prevByColor`) for Section 6.2.4 (Algorithm 6, `alg:SwapAndMove`,
 `sn-article.tex:403-462`) of da Silva, Borges, and Schouery, *Fast Neighborhood Search Heuristics
-for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`), verified under standard Lean axioms
-(the parameterized Case-1 counterexample family `nonTightPrevInst` / `nonTightPrevPacking`
+for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`), verified under standard Lean axioms
+(the parameterized counterexample family `nonTightPrevInst` / `nonTightPrevPacking`
 resides in `SwapAndMoveErratum.lean`):
 
 1. **Literal Algorithm 6 (`alg:SwapAndMove`)**: `swapAndMoveScan`, `swapAndMoveCandidates`,
@@ -39,9 +39,9 @@ resides in `SwapAndMoveErratum.lean`):
 
 ## Source correspondence
 
-- `sn-article.tex:403-462` (Section 6.2.4, Algorithm 6 `\label{alg:SwapAndMove}`):
+- `sn-article.tex:403-462` (Section 6.2.4, Algorithm 6 `alg:SwapAndMove`):
   scanning loop, optimality proof, and repaired item-color-keyed search (see
-  `SwapAndMoveErratum.lean` for the Case-1 counterexample to the literal `prev` table).
+  `SwapAndMoveErratum.lean` for the counterexample to the literal `prev` table).
 
 ## Formalization Notes
 

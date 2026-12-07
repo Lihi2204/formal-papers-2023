@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2305_04173.Cohomology2
 public import Papers.arxiv_2305_04173.ThirdCohomologyDefs
 
 /-!
-# Counterexamples for Source Discrepancies in `arXiv:2305.04173v3`
+# Counterexamples for Source Discrepancies in `arXiv:2305.04173v5`
 
 This module formalizes self-contained counterexamples on concrete mathematical carriers satisfying
 all standing and local assumptions of Masahico Saito and Emanuele Zappala,
-*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v3`), under standard Lean axioms, paired
+*Yang-Baxter Hochschild Cohomology* (`arXiv:2305.04173v5`), under standard Lean axioms, paired
 with the corresponding repaired statements:
 
 1. **Section 2.1, line 383 (group-heap Yang–Baxter coordinate expansion)**:
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2305_04173
 section ErrataItem1
 
 /-- The literal coordinate formula `(x, y), (u, v) ↦ (x * u⁻¹, y * u⁻¹ * v)` printed on the
-right-hand side of `arXiv:2305.04173v3`, Section 2.1, line 383. -/
+right-hand side of `arXiv:2305.04173v5`, Section 2.1, line 383. -/
 def groupHeapActLiteral {G : Type*} [Group G] (p q : G × G) : G × G :=
   (p.1 * q.1⁻¹, p.2 * q.1⁻¹ * q.2)
 
@@ -82,7 +82,7 @@ theorem not_self_distrib_groupHeapActLiteral :
   exact absurd h1 (by decide)
 
 /-- The `k`-linear operator `R_lit` on `(G × G) →₀ k` induced by the literal coordinate formula
-`δ_{(x, y)} ⊗ δ_{(u, v)} ↦ δ_{(u, v)} ⊗ δ_{(x * u⁻¹, y * u⁻¹ * v)}` from `arXiv:2305.04173v3`,
+`δ_{(x, y)} ⊗ δ_{(u, v)} ↦ δ_{(u, v)} ⊗ δ_{(x * u⁻¹, y * u⁻¹ * v)}` from `arXiv:2305.04173v5`,
 Section 2.1, line 383. -/
 noncomputable def groupHeapYBLiteral (k G : Type*) [CommRing k] [Group G] :
     T2 k ((G × G) →₀ k) →ₗ[k] T2 k ((G × G) →₀ k) :=
@@ -217,7 +217,7 @@ end ErrataItem1
 section ErrataItem2
 
 /-- The differential expression printed under the label `\delta^2_{\rm YI}(\phi \oplus \psi)` in
-`arXiv:2305.04173v3`, Section 3.3, lines 728–732:
+`arXiv:2305.04173v5`, Section 3.3, lines 728–732:
 `(1 ⊗ ψ)(R ⊗ 1)(1 ⊗ R) + (1 ⊗ μ)(φ ⊗ 1)(1 ⊗ R) + (1 ⊗ μ)(R ⊗ 1)(1 ⊗ φ) - R(ψ ⊗ 1) - φ(μ ⊗ 1)`. -/
 def d2YIPrinted {k V : Type*} [CommRing k] [AddCommGroup V] [Module k V]
     (μ : T2 k V →ₗ[k] V) (R : T2 k V →ₗ[k] T2 k V) :
@@ -238,7 +238,7 @@ def d2YIPrinted {k V : Type*} [CommRing k] [AddCommGroup V] [Module k V]
       smul_sub, smul_add]
 
 /-- The differential expression printed under the label `\delta^2_{\rm IY}(\phi \oplus \psi)` in
-`arXiv:2305.04173v3`, Section 3.3, lines 733–737:
+`arXiv:2305.04173v5`, Section 3.3, lines 733–737:
 `(ψ ⊗ 1)(1 ⊗ R)(R ⊗ 1) + (μ ⊗ 1)(1 ⊗ φ)(R ⊗ 1) + (μ ⊗ 1)(1 ⊗ R)(φ ⊗ 1) - R(1 ⊗ ψ) - φ(1 ⊗ μ)`. -/
 def d2IYPrinted {k V : Type*} [CommRing k] [AddCommGroup V] [Module k V]
     (μ : T2 k V →ₗ[k] V) (R : T2 k V →ₗ[k] T2 k V) :
@@ -495,7 +495,7 @@ end ErrataItem2
 section ErrataItem3
 
 /-- The literal 7-term operator printed under `\delta^{3,1}_{\rm YI}(\beta \oplus \alpha)` in
-`arXiv:2305.04173v3`, Section 6.1, lines 1300–1314:
+`arXiv:2305.04173v5`, Section 6.1, lines 1300–1314:
 `(1 ⊗ B)(α ⊗ 1)(1^{\otimes 2} ⊗ B) + (1 ⊗ α)(B ⊗ 1^{\otimes 2})(1 ⊗ B ⊗ 1)(1^{\otimes 2} ⊗ B)`
 `+ (1^{\otimes 2} ⊗ M)(1 ⊗ B ⊗ 1)(B ⊗ 1^{\otimes 2})(1 ⊗ β)`
 `+ (1^{\otimes 2} ⊗ M)(β ⊗ 1)(1^{\otimes 2} ⊗ B)(1 ⊗ B ⊗ 1)`

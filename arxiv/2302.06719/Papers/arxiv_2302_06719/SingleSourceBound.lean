@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongdong Liu, Yu Sang, Bin Li, Bo Ji, "A
    Worst-Case Approximate Analysis of Peak Age-of-Information Via Robust Queueing Approach",
-   arXiv:2302.06719 (v1), https://arxiv.org/abs/2302.06719. Original paper copyright (c) 2023
+   arXiv:2302.06719 (v2), https://arxiv.org/abs/2302.06719. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ traffic loads.
 
 ## Source correspondence
 
-All references below are to `main.tex` (`arXiv:2302.06719v1`):
+All references below are to `main.tex` (`arXiv:2302.06719v2`):
 - `\label{eq:singlebound}` (`main.tex:473-478`): `bandiBertsimasUpperBound`,
   `bandiBertsimas_worstCaseSystemTime_le`, `bandiBertsimas_systemTime_le`.
 - `\label{theo:singlebound}`, `\label{eq:singlebound2}` (`main.tex:497-581`):

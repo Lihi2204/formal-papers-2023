@@ -33,7 +33,7 @@ import Papers.arxiv_2307_15596.Preliminaries
 Formalization of `Remark 2.14` (canonical subanalytic closure on `Subanalytic.*` and sharpness of
 continuity for preimages) and `Remark 2.15` (semialgebraic and o-minimal closure of operations,
 marginal infima, Moreau envelopes, subanalytic embeddings, and subdifferential graphs) for
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

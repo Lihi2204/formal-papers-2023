@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Vannucci, "Elastic bounds for
-   anisotropic layers", arXiv:2309.04512 (v1), https://arxiv.org/abs/2309.04512, DOI:
+   anisotropic layers", arXiv:2309.04512 (v2), https://arxiv.org/abs/2309.04512, DOI:
    https://doi.org/10.1098/rspa.2023.0662. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Cartesian and Technical-Constant Elastic Bounds for Anisotropic Layers
 
 Formalizes Section 3 of Paolo Vannucci, *Elastic bounds for anisotropic layers*
-(`arXiv:2309.04512v1`, Eqs. (19)–(35)):
+(`arXiv:2309.04512v2`, Eqs. (19)–(35)):
 
 - Polar invariant `c₁ = 8 r₁² r₀ cos 4(φ₀ - φ₁)` and its exact Cartesian formula in terms of
   entries of `[S]` (Eqs. (22)–(24) with corrected sign `S₁₆² - S₂₆²`), plus the exact

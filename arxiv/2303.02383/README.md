@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.02383v1`: Dissipative Localised Structures for the Complex Discrete Ginzburg–Landau Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled text of `DGL_Solitons_V27_ARXIV.tex` (`arXiv:2303.02383v1`). For each item, a compiling counterexample under the paper's standing assumptions is formalized in [`ALCounterexamples.lean`](Papers/arxiv_2303_02383/ALCounterexamples.lean) (Items 1–2) or [`Counterexamples.lean`](Papers/arxiv_2303_02383/Counterexamples.lean) (Items 3–8), alongside the amended statement proved in the main development.

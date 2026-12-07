@@ -1,5 +1,7 @@
 # Formalization of *Dynamical systems of Möbius transformation: real, p-adic and complex variables*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of E. T. Aliev and U. A. Rozikov, *"Dynamical systems of Möbius transformation: real, p-adic and complex variables"* (`arXiv:2304.04001v1`, `AR-p-adic_2.tex`). It formalizes every sound definition, lemma, proposition, and theorem of `arXiv:2304.04001v1` together with seven statement repairs (and their counterexample witnesses) and a formal refutation of **Theorem 10(b)** (`AR-p-adic_2.tex:753-755`, `arXiv:2304.04001v1`), which is irreparably false throughout its stated domain on $\mathbb{C}_p$ (`Papers.arxiv_2304_04001.refuted_theorem10b`, with standing-hypothesis non-vacuity `Papers.arxiv_2304_04001.theorem10b_hypotheses_nonvacuous`; Theorem 10(b) is a terminal claim in Section 4.3 with zero dependent downstream results); see the Formalization Notes section below.
 
 ## Source & Attribution

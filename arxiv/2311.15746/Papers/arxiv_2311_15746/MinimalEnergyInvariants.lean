@@ -29,12 +29,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Minimal-Energy (`J = 0`) Trajectory Invariants, Parameterization, and Transit Time
 
-Formalization of the invariants, ellipsoid confinement, velocity law (`\eqref{EqDotZ}`),
+Formalization of the invariants, ellipsoid confinement, velocity law (Eq. (3.8)),
 monotonicity, closed-form azimuth parameterization, and transit-time integral for minimal-energy
 ($J = 0$) Heisenberg Kepler trajectories:
 - Every off-axis trajectory with $J = 0$ satisfies $H < 0$, $F_3 = 2 k z_0$ for
   $z_0 = k / (4 |H|)$, lies on the ellipsoid $r^2 / (2 z_0) + z^2 / z_0^2 = 1$, and satisfies
-  `\eqref{EqDotZ}` and the scalar $z$-equation.
+  Eq. (3.8) and the scalar $z$-equation.
 - Both $z(t)$ and $\theta(t)$ are strictly monotone (with matching direction), satisfy
   $\theta(t_2) - \theta(t_1) = \frac{1}{2} \log \frac{z_0 + z(t_2)}{z_0 - z(t_2)} -
   \frac{1}{2} \log \frac{z_0 + z(t_1)}{z_0 - z(t_1)}$, and obey the transit time formula
@@ -50,9 +50,8 @@ monotonicity, closed-form azimuth parameterization, and transit-time integral fo
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
-`\label{SecKepler}`):
-- Unlabelled $J = 0$ heteroclinic theorem and `\label{EqDotZ}` (lines 974–1041, invariants,
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3):
+- Unlabelled $J = 0$ heteroclinic theorem and Eq. (3.8) (lines 974–1041, invariants,
   monotonicity, $\theta(z)$, and transit time integral): `minEnergy_pointwise_invariants`,
   `minEnergy_trajectory_energy`, `minEnergy_trajectory_ellipsoid`,
   `minEnergy_trajectory_velocity`, `minEnergy_trajectory_mono`, `minEnergy_trajectory_theta`,
@@ -64,7 +63,7 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
@@ -233,7 +232,7 @@ private lemma minEnergy_traj_pointwise {k z₀ : ℝ} (hk : 0 < k) (hz₀_pos : 
     (by rw [hF1]; nlinarith [sq_nonneg (firstIntegralF2 k (γ t₀))])
     (by rw [hF2]; nlinarith [sq_nonneg (firstIntegralF1 k (γ t₀))])
 
-/-- Ellipsoid of revolution `\eqref{EqSurfaceMinH}` and radial parameterization $r(z)$ for a
+/-- Ellipsoid of revolution Eq. (3.4) and radial parameterization $r(z)$ for a
 minimal-energy (`J = 0`) trajectory. -/
 theorem minEnergy_trajectory_ellipsoid {k : ℝ} (hk : 0 < k) {γ : ℝ → Fin 5 → ℝ} {s : Set ℝ}
     (hs : IsPreconnected s)
@@ -288,7 +287,7 @@ private lemma minEnergy_trajectory_velocity_aux {k z₀ : ℝ} (hk : 0 < k) (hz�
     field_simp [hz₀_pos.ne', hsum_pos.ne', hdiff_pos.ne'] at hkin' ⊢; linarith
   exact ⟨hvel, hdz_sq, by rw [hdz_sq]; positivity⟩
 
-/-- Velocity identity `\eqref{EqDotZ}` and the scalar differential equation for $\dot{z}^2$ along
+/-- Velocity identity Eq. (3.8) and the scalar differential equation for $\dot{z}^2$ along
 a minimal-energy (`J = 0`) trajectory. -/
 theorem minEnergy_trajectory_velocity {k : ℝ} (hk : 0 < k) {γ : ℝ → Fin 5 → ℝ} {s : Set ℝ}
     (hs : IsPreconnected s)
@@ -431,7 +430,7 @@ noncomputable def minEnergyTransitTime (k z₀ z₁ : ℝ) : ℝ :=
 
 lemma minEnergyTransitTime_def (k z₀ z₁ : ℝ) :
     minEnergyTransitTime k z₀ z₁ =
-      (2 / √k) * ∫ z in (0 : ℝ)..z₁, (z₀ ^ 2 + z ^ 2) / (z₀ ^ 2 - z ^ 2) := rfl
+      (2 / √k) * ∫ z in (0 : ℝ)..z₁, (z₀ ^ 2 + z ^ 2) / (z₀ ^ 2 - z ^ 2) := by rfl
 
 private lemma hasDerivAt_minEnergyLogAux {z₀ z : ℝ} (hz : z ∈ Ioo (-z₀) z₀) :
     HasDerivAt (fun x ↦ z₀ * Real.log ((z₀ + x) / (z₀ - x)) - x)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Manfredini, Stefano Pagliarani,
    Sergio Polidoro, "Intrinsic H\"older spaces for fractional kinetic operators",
-   arXiv:2309.16350, https://arxiv.org/abs/2309.16350, DOI:
+   arXiv:2309.16350 (v2), https://arxiv.org/abs/2309.16350, DOI:
    https://doi.org/10.1007/s00028-025-01062-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Continuity, Commutativity, Non-Commutativity (`rem-dx-dv`), and Smooth Non-Vacuity Witness
 
-Formalizes Remark 2.8 (`rem-dx-dv`) of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v1`):
+Formalizes Remark 9 (`rem-dx-dv`) of Manfredini–Pagliarani–Polidoro (`arXiv:2309.16350v2`):
 continuity and commutativity of $\partial_v^\beta$ and $\partial_x^\gamma$ for
 $(1+\vartheta)|\gamma| + |\beta| < \alpha$, failure of $[Z_i, Y] = 0$ on smooth functions
 (`exists_ZiDeriv_YDeriv_ne`), and a non-trivial smooth witness in $C^\alpha$ for all $\vartheta,
@@ -27,7 +27,7 @@ $(1+\vartheta)|\gamma| + |\beta| < \alpha$, failure of $[Z_i, Y] = 0$ on smooth 
 
 ## Source correspondence
 
-* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v1`):
+* `ManfrediniPagliaraniPolidoro_arxiv.tex` (`arXiv:2309.16350v2`):
   - Section 2.2, Remark `rem-dx-dv`: `partialV_partialX_continuous`,
     `partialV_partialX_eq_partialX_partialV`, `exists_ZiDeriv_YDeriv_ne`.
 -/
@@ -189,7 +189,7 @@ private lemma partialV_iterXiDeriv_comm {θ : ℝ} (hθ : 0 < θ) (β : Fin d �
       funext fun w ↦ ih (δ - (1 + θ)) (by linarith) hX_reg w,
       funext fun w ↦ hcomm_one (by linarith) hf w]
 
-/-- Remark 2.8 (`rem-dx-dv`): both $\partial_v^\beta \partial_x^\gamma u$ and
+/-- Remark 9 (`rem-dx-dv`): both $\partial_v^\beta \partial_x^\gamma u$ and
 $\partial_x^\gamma \partial_v^\beta u$ are globally continuous whenever
 $(1 + \vartheta)|\gamma| + |\beta| < \alpha$. -/
 theorem partialV_partialX_continuous {θ α : ℝ} (hθ : 0 < θ) {u : PhaseSpace d → ℝ}
@@ -244,7 +244,7 @@ private lemma partialX_foldr_reg {θ : ℝ} (hθ : 0 < θ) (γ : Fin d → ℕ) 
     simpa [List.foldr_cons, sub_sub, add_comm] using hX_iter a (γ a)
       (c - (1 + θ) * ∑ m ∈ l.toFinset, (γ m : ℝ)) _ (by linarith) hrec
 
-/-- Remark 2.8 (`rem-dx-dv`): spatial and velocity multi-index partial derivatives commute,
+/-- Remark 9 (`rem-dx-dv`): spatial and velocity multi-index partial derivatives commute,
 $\partial_v^\beta \partial_x^\gamma u = \partial_x^\gamma \partial_v^\beta u$, whenever
 $(1 + \vartheta)|\gamma| + |\beta| < \alpha$. -/
 theorem partialV_partialX_eq_partialX_partialV {θ α : ℝ} (hθ : 0 < θ)
@@ -604,7 +604,7 @@ theorem exists_nontrivial_inIntrinsicHolder :
   have hpi := hP_eval Real.pi
   rw [hP_zero, Polynomial.eval_zero, Real.cos_pi] at hpi; norm_num at hpi
 
-/-- Remark 2.8 (`rem-dx-dv`, non-commutativity of $Y$ and $Z_i$): there exists a function $u$
+/-- Remark 9 (`rem-dx-dv`, non-commutativity of $Y$ and $Z_i$): there exists a function $u$
 belonging to $C^\alpha(\mathbb{G}(\mathbb{R}^1))$ for all $\vartheta, \alpha > 0$ and a point
 $z$ such that $Z_0 (Y u)(z) \ne Y (Z_0 u)(z)$. -/
 theorem exists_ZiDeriv_YDeriv_ne :

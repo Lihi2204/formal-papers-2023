@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Naoki Marumo, Takeru Matsuda, and Yuto Miyatake, "Modelling the discretization error of initial
-value problems using the Wishart distribution", arXiv:2306.04084 (v1),
-https://arxiv.org/abs/2306.04084v1. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
+value problems using the Wishart distribution", arXiv:2306.04084 (v2),
+https://arxiv.org/abs/2306.04084v2. Original paper copyright (c) 2023 Naoki Marumo, Takeru Matsuda,
 and Yuto Miyatake, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.Semicontinuity.Basic
 
 /-!
-# Strong Duality, Attainment, and KKT Primal Recovery (`arXiv:2306.04084v1`)
+# Strong Duality, Attainment, and KKT Primal Recovery (`arXiv:2306.04084v2`)
 
 This module completes Section 3.1 of Naoki Marumo, Takeru Matsuda, and Yuto Miyatake,
 *Modelling the discretization error of initial value problems using the Wishart distribution*
-(`arXiv:2306.04084v1`, `arxiv_v2.tex`, lines 398–436):
+(`arXiv:2306.04084v2`, `arxiv_v2.tex`, lines 398–436):
 
 1. **Riesz representation on arc-indexed symmetric matrices**: identifies
    `StrongDual ℝ (G.arcSet → Matrix.SymmFrobenius (Fin p))` with arc families
@@ -71,7 +71,7 @@ All declarations live in `namespace Papers.arxiv_2306_04084`.
 
 ## Source correspondence
 
-* `arxiv_v2.tex` (`arXiv:2306.04084v1`, Section 3 & 3.1):
+* `arxiv_v2.tex` (`arXiv:2306.04084v2`, Section 3 & 3.1):
   * Lines 349–363 (, equation `(4)`): `existsUnique_isMinOn_dagPrimalObj`.
   * Lines 367–417 (, eq. `(5)`, and , eq. `(6)`):
     `arcStrongDualOfSymm`, `exists_arcStrongDualOfSymm_eq`, `fenchelConjugate_dagPrimalG_eq`,

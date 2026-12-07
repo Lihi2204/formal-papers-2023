@@ -1,5 +1,7 @@
 # Tight Upper Bound on the Clique Size in the Square of 2-Degenerate Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Seog-Jin Kim and Xiaopan Lian, *"Tight Upper Bound on the Clique Size in the Square of 2-Degenerate Graphs"* (`arXiv:2311.02914v1`, 2023; Journal of Graph Theory, 2024, DOI: `10.1002/jgt.23201`).
 
 All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.

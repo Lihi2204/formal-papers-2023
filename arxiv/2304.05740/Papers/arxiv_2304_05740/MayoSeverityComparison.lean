@@ -19,27 +19,26 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Comparison with Mayo's Severity and Test-Based Inferential Models
 
-Formalization of Section 4 (`S:mayo`: `SS:mayo.back`, Section 4.2, and `ss:IMvsSev`) and
-Appendix A (`app:test.im`: `app:test.im1`, Section A.2, and `app:mayo`) of Cella and Martin,
+Formalization of Section 4 (lines 451–625) and Appendix A (lines 912–967) of Cella and Martin,
 *Possibility-theoretic statistical inference offers performance and probativeness assurances*
 (`arXiv:2304.05740`):
 
-1. **P-Value Functions** (`pvalLeft`, `pvalRight`, Eq. `\label{eq:pval.sev}`): left- and
-   right-sided p-value functions bounded in $[0, 1]$ via `ProbabilityTheory.scoreContour`, with
-   strong calibration of `pvalLeft` for $P_\theta$-a.e. measurable scores.
-2. **Mayo's Severity Measure** (`mayoSeverityGt`, `mayoSeverityLe`, Eq. `\label{eq:Mayosev}`):
+1. **P-Value Functions** (`pvalLeft`, `pvalRight`, Eq. (10)): left- and right-sided p-value
+   functions bounded in $[0, 1]$ via `ProbabilityTheory.scoreContour`, with strong calibration of
+   `pvalLeft` for $P_\theta$-a.e. measurable scores.
+2. **Mayo's Severity Measure** (`mayoSeverityGt`, `mayoSeverityLe`, Eq. (11)):
    - Case 1 ($\{\Theta > \theta\}$): $\inf_{\vartheta \le \theta} P_\vartheta^{\mathrm{r}}
      \{S(Y, \theta) < S(y, \theta)\} = 1 - \sup_{\vartheta \le \theta} P_\vartheta^{\mathrm{r}}
      \{S(Y, \theta) \ge S(y, \theta)\} = 1 - \pval_y^{\le}(\theta)$, antitone in $\theta$.
    - Case 2 ($\{\Theta \le \theta\}$): $\inf_{\vartheta > \theta} P_\vartheta^{\mathrm{r}}
      \{S(Y, \theta) > S(y, \theta)\} = 1 - \sup_{\vartheta > \theta} P_\vartheta^{\mathrm{r}}
      \{S(Y, \theta) \le S(y, \theta)\} = 1 - \pval_y^{\ge}(\theta)$, monotone in $\theta$.
-3. **Test-Based IMs** (`testContour`, Eqs. `\label{eq:size}`): size-to-calibration bounds,
-possibility contour property under
-   unrejected parameters, and agreement with `likelihoodContour`, `pvalLeft`, and location-shift
-   tests.
+3. **Test-Based IMs** (`testContour`, Eqs. (13)–(14)): size-to-calibration bounds, possibility
+   contour property under unrejected parameters, and agreement with `likelihoodContour`,
+   `pvalLeft`, and location-shift tests.
 4. **IMs vs. Mayo's Severity** (Section 4.3): Case 1 exact agreement, Case 2 strict dominance, and
-   impossibility of nonzero support on supersets of $H_0$ under uniform probing error control.
+   impossibility of uniform nonzero support on supersets of $H_0$ under uniform probing error
+   control.
 
 ## Main declarations
 
@@ -63,24 +62,34 @@ possibility contour property under
   `Papers.arxiv_2304_05740.im_vs_severity_case2`,
   `Papers.arxiv_2304_05740.im_vs_severity_case2_strict`,
   `Papers.arxiv_2304_05740.uniform_probing_forbids_superset_support`,
+  `Papers.arxiv_2304_05740.uniform_probing_forbids_superset_support_on_nonrejected`,
   `Papers.arxiv_2304_05740.testIM_uniform_probing_and_zero_superset_support`:
   IM–severity comparison.
 
 ## Source correspondence
 
-- `extended3.tex` Section 4 (`\label{S:mayo}`, lines 451–625):
-  `\label{eq:pval.sev}`, `\label{eq:Mayosev}` (lines 501–503), Cases 1–2 (lines 515–529),
-  `\label{eq:mayo.im.special}` (lines 557–560), monotone capacities (lines 562–564), Case 1–2
-  comparison (lines 570–575), and uniform probing impossibility (lines 580–586).
-- `extended3.tex` Appendix A (`\label{app:test.im}`, lines
-  912–967): `\label{eq:size}` (lines 923–926), `\label{eq:contour.test}` (lines 931–934),
+- `extended3.tex` Section 4 (lines 451–625): Eq. (10), Eq. (11) (lines 501–503), Cases 1–2
+  (lines 515–529), Eq. (12) (lines 557–560), monotone capacities (lines 562–564), Case 1–2
+  comparison (lines 570–575), and uniform probing discussion (lines 580–586).
+- `extended3.tex` Appendix A (lines 912–967): Eq. (13) (lines 923–926), Eq. (14) (lines 931–934),
   likelihood-ratio agreement (lines 944–950), and location-shift test (lines 956–962; note
   line 959 prints $\theta_0 + s_\alpha$ for $\theta + s_\alpha$ as stated in line 958).
 
 ## Formalization Notes
 
-None for Section 4 or Appendix A beyond the typographical subscript $\theta_0 + s_\alpha$ for
-$\theta + s_\alpha$ in `extended3.tex` line 959 noted above.
+- **Appendix A.1 (`extended3.tex:931–937`)**: `testContour` adopts the $[0, 1]$-lattice infimum
+  `sInf (insert 1 {α ∈ Icc 0 1 | δ α θ y})`, returning $1$ on an empty rejection set so that
+  `isPossibilityContour_testContour_of_unrejected` holds directly under
+  `∀ α ∈ Icc 0 1, ¬ δ α θ₀ y` and `testContour_measureReal_lt_le_of_size` needs no nonemptiness
+  guard.
+- **Section 4.3 (`extended3.tex:580–586`)**: Uniform probing error control forbids assigning
+  uniformly high support to supersets $H \supseteq H_0$ across high-probability events such as
+  non-rejection regions (`uniform_probing_forbids_superset_support_on_nonrejected`). However, the
+  literal prose claim that *every* probing scheme rejecting $H_0$ at $\pval_y^\le(\theta_0) \le
+  \alpha$ and controlling overall probing error must assign support $0$ to all $H \supseteq H_0$
+  whenever $\pval_y^\le(\theta_0)$ is not small is disproved in
+  `NormalMeanExample.probing_uniqueness_counterexample` via a strongly calibrated hybrid contour.
+- **Appendix A.3 (`extended3.tex:959`)**: Prints $\theta_0 + s_\alpha$ for $\theta + s_\alpha$.
 -/
 
 public section
@@ -94,7 +103,7 @@ section PValueFunctions
 
 /-- Left-sided p-value function $\pval_y^{\le}(\theta) = P_\theta^{\mathrm{r}}\{S(Y, \theta) \ge
 S(y, \theta)\}$ associated with a test statistic $S(Y, \theta)$ where large values indicate
-incompatibility with $H_0 : \Theta \le \theta$ (Section 4.1, Eq. `\label{eq:pval.sev}`). -/
+incompatibility with $H_0 : \Theta \le \theta$ (Section 4.1, Eq. (10)). -/
 noncomputable def pvalLeft {Sample Param : Type*} [MeasurableSpace Sample]
     (P : Param → Measure Sample) (S : Sample → Param → ℝ) (y : Sample) (θ : Param) : ℝ :=
   (P θ).real {Y : Sample | S y θ ≤ S Y θ}
@@ -152,7 +161,7 @@ theorem isStronglyCalibratedContour_pvalLeft {Sample Param : Type*} [MeasurableS
 
 /-- Right-sided p-value function $\pval_y^{\ge}(\theta) = P_\theta^{\mathrm{r}}\{S(Y, \theta) \le
 S(y, \theta)\}$ associated with a right-sided null hypothesis $\Theta \ge \theta$
-(Section 4.2, Eq. `\label{eq:Mayosev}`, line 528). -/
+(Section 4.2, Eq. (11), line 528). -/
 noncomputable def pvalRight {Sample Param : Type*} [MeasurableSpace Sample]
     (P : Param → Measure Sample) (S : Sample → Param → ℝ) (y : Sample) (θ : Param) : ℝ :=
   (P θ).real {Y : Sample | S Y θ ≤ S y θ}
@@ -214,7 +223,7 @@ private lemma sInf_one_sub_image_eq_one_sub_sSup {ι : Type*} {s : Set ι} (hs :
   linarith
 
 /-- Mayo's severity measure for probing subsets $\{\Theta > \theta\}$ of the alternative
-(Section 4.2, Case 1, Eq. `\label{eq:Mayosev}`, line 516):
+(Section 4.2, Case 1, Eq. (11), line 516):
 $$\sev_y(\{\Theta > \theta\}) = \inf_{\vartheta \le \theta}
 P_\vartheta^{\mathrm{r}}\{S(Y, \theta) < S(y, \theta)\}.$$ -/
 noncomputable def mayoSeverityGt {Sample : Type*} [MeasurableSpace Sample]
@@ -320,7 +329,7 @@ theorem mayoSeverityGt_anti {Sample : Type*} [MeasurableSpace Sample]
     (hmono hθ)
 
 /-- Mayo's severity measure for probing supersets $\{\Theta \le \theta\}$ of the null
-(Section 4.2, Case 2, Eq. `\label{eq:Mayosev}`, line 526):
+(Section 4.2, Case 2, Eq. (11), line 526):
 $$\sev_y(\{\Theta \le \theta\}) = \inf_{\vartheta > \theta}
 P_\vartheta^{\mathrm{r}}\{S(Y, \theta) > S(y, \theta)\}.$$ -/
 noncomputable def mayoSeverityLe {Sample : Type*} [MeasurableSpace Sample]
@@ -425,36 +434,56 @@ end MayoSeverity
 section TestBasedIM
 
 /-- Procedure-driven IM possibility contour induced by a family of hypothesis tests
-$\{\delta_\alpha^\theta : \alpha \in [0, 1], \theta \in \mathbb{T}\}$ (Appendix A.1,
-Eq. `\label{eq:contour.test}`, line 932):
-$$\pi_y(\theta) = \inf\{\alpha \in [0, 1] : \delta_\alpha^\theta(y) = 1\}.$$ -/
+$\{\delta_\alpha^\theta : \alpha \in [0, 1], \theta \in \mathbb{T}\}$ (Appendix A.1, Eq. (14),
+lines 931–937), using the $[0, 1]$-lattice infimum so that an empty rejection set evaluates to
+$1$:
+$$\pi_y(\theta) = \inf\bigl(\{1\} \cup \{\alpha \in [0, 1] : \delta_\alpha^\theta(y) = 1\}\bigr).$$
+-/
 noncomputable def testContour {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param) : ℝ :=
-  sInf {α ∈ Icc (0 : ℝ) 1 | δ α θ y}
+  sInf (insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y})
 
 /-- Definitional unfolding of `testContour`. -/
 lemma testContour_def {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param) :
-    testContour δ y θ = sInf {α ∈ Icc (0 : ℝ) 1 | δ α θ y} := by rfl
+    testContour δ y θ = sInf (insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y}) := by rfl
+
+/-- When `δ α θ y` is false for all `α ∈ [0, 1)`, `testContour δ y θ = 1`. -/
+lemma testContour_eq_one_of_forall_not {Sample Param : Type*}
+    (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param)
+    (hnot : ∀ α ∈ Ico (0 : ℝ) 1, ¬ δ α θ y) :
+    testContour δ y θ = 1 := by
+  rw [testContour_def]
+  refine le_antisymm (csInf_le ⟨0, fun x hx ↦ ?_⟩ (mem_insert _ _))
+    (le_csInf ⟨1, mem_insert _ _⟩ ?_)
+  · rcases mem_insert_iff.mp hx with rfl | hmem
+    · exact zero_le_one
+    · exact hmem.1.1
+  · intro α hα
+    rcases mem_insert_iff.mp hα with rfl | hmem
+    · exact le_rfl
+    · by_contra! hlt
+      exact hnot α ⟨hmem.1.1, hlt⟩ hmem.2
 
 /-- Nonnegativity of `testContour`. -/
 lemma testContour_nonneg {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param) :
     0 ≤ testContour δ y θ := by
   rw [testContour_def]
-  exact Real.sInf_nonneg fun _ hα ↦ hα.1.1
+  refine Real.sInf_nonneg fun x hx ↦ ?_
+  rcases mem_insert_iff.mp hx with rfl | hmem
+  · exact zero_le_one
+  · exact hmem.1.1
 
 /-- Unit upper bound `testContour δ y θ ≤ 1`. -/
 lemma testContour_le_one {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param) :
     testContour δ y θ ≤ 1 := by
-  rcases Set.eq_empty_or_nonempty {α ∈ Icc (0 : ℝ) 1 | δ α θ y} with hemp | hne
-  · rw [testContour_def, hemp, Real.sInf_empty]
-    exact zero_le_one
-  · obtain ⟨α₀, hα₀⟩ := hne
-    rw [testContour_def]
-    exact (csInf_le (⟨0, fun _ h ↦ h.1.1⟩ : BddBelow {α ∈ Icc (0 : ℝ) 1 | δ α θ y}) hα₀).trans
-      hα₀.1.2
+  rw [testContour_def]
+  refine csInf_le ⟨0, fun x hx ↦ ?_⟩ (mem_insert _ _)
+  rcases mem_insert_iff.mp hx with rfl | hmem
+  · exact zero_le_one
+  · exact hmem.1.1
 
 /-- `testContour δ y` is always a bounded contour taking values in $[0, 1]$. -/
 lemma isBoundedContour_testContour {Sample Param : Type*}
@@ -462,18 +491,25 @@ lemma isBoundedContour_testContour {Sample Param : Type*}
     IsBoundedContour (testContour δ y) :=
   isBoundedContour_iff.mpr fun θ ↦ ⟨testContour_nonneg δ y θ, testContour_le_one δ y θ⟩
 
-/-- **Attained Significance Level Lemma (Appendix A.1, Eq. `\label{eq:contour.test}`)**: if
-for a given $(y, \theta)$ and $p \in [0, 1]$ the test rejects at level $\alpha \in [0, 1]$ if
-and only if $p \le \alpha$, then $\pi_y(\theta) = p$. -/
+/-- **Attained Significance Level Lemma (Appendix A.1, Eq. (14))**: if for a given $(y, \theta)$
+and $p \in [0, 1]$ the test rejects at level $\alpha \in [0, 1]$ if and only if $p \le \alpha$,
+then $\pi_y(\theta) = p$. -/
 theorem testContour_eq_of_iff_le {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) (θ : Param) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (hiff : ∀ α ∈ Icc (0 : ℝ) 1, δ α θ y ↔ p ≤ α) :
     testContour δ y θ = p := by
   rw [testContour_def]
-  have hp_mem : p ∈ {α ∈ Icc (0 : ℝ) 1 | δ α θ y} := ⟨hp, (hiff p hp).mpr le_rfl⟩
-  exact le_antisymm
-    (csInf_le (⟨0, fun _ h ↦ h.1.1⟩ : BddBelow {α ∈ Icc (0 : ℝ) 1 | δ α θ y}) hp_mem)
-    (le_csInf ⟨p, hp_mem⟩ fun α hα ↦ (hiff α hα.1).mp hα.2)
+  have hp_mem : p ∈ insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y} :=
+    mem_insert_of_mem _ ⟨hp, (hiff p hp).mpr le_rfl⟩
+  have hbdd : BddBelow (insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y}) :=
+    ⟨p, fun α hα ↦ by
+      rcases mem_insert_iff.mp hα with rfl | hmem
+      · exact hp.2
+      · exact (hiff α hmem.1).mp hmem.2⟩
+  exact le_antisymm (csInf_le hbdd hp_mem) (le_csInf ⟨p, hp_mem⟩ fun α hα ↦ by
+    rcases mem_insert_iff.mp hα with rfl | hmem
+    · exact hp.2
+    · exact (hiff α hmem.1).mp hmem.2)
 
 /-- Strict-threshold variant of `testContour_eq_of_iff_le`: if $p \in [0, 1)$ and the test
 rejects at level $\alpha \in [0, 1]$ if and only if $p < \alpha$, then $\pi_y(\theta) = p$. -/
@@ -482,67 +518,86 @@ theorem testContour_eq_of_iff_lt {Sample Param : Type*}
     (hp : p ∈ Ico (0 : ℝ) 1) (hiff : ∀ α ∈ Icc (0 : ℝ) 1, δ α θ y ↔ p < α) :
     testContour δ y θ = p := by
   rw [testContour_def]
-  have h1_mem : (1 : ℝ) ∈ {α ∈ Icc (0 : ℝ) 1 | δ α θ y} :=
-    ⟨⟨zero_le_one, le_rfl⟩, (hiff 1 ⟨zero_le_one, le_rfl⟩).mpr hp.2⟩
-  have hbdd : BddBelow {α ∈ Icc (0 : ℝ) 1 | δ α θ y} := ⟨0, fun _ h ↦ h.1.1⟩
-  refine le_antisymm ?_ (le_csInf ⟨1, h1_mem⟩ fun α hα ↦ ((hiff α hα.1).mp hα.2).le)
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  set α₀ := min (p + ε) 1
-  have hα₀_Icc : α₀ ∈ Icc (0 : ℝ) 1 := ⟨le_min (by linarith [hp.1]) zero_le_one, min_le_right _ _⟩
-  have hα₀_mem : α₀ ∈ {α ∈ Icc (0 : ℝ) 1 | δ α θ y} :=
-    ⟨hα₀_Icc, (hiff α₀ hα₀_Icc).mpr (lt_min (by linarith) hp.2)⟩
-  exact (csInf_le hbdd hα₀_mem).trans (min_le_left _ _)
+  have hbdd : BddBelow (insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y}) :=
+    ⟨p, fun α hα ↦ by
+      rcases mem_insert_iff.mp hα with rfl | hmem
+      · exact hp.2.le
+      · exact ((hiff α hmem.1).mp hmem.2).le⟩
+  refine le_antisymm ?_ (le_csInf ⟨1, mem_insert _ _⟩ fun α hα ↦ ?_)
+  · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    set α₀ := min (p + ε) 1
+    have hα₀_Icc : α₀ ∈ Icc (0 : ℝ) 1 := ⟨le_min (by linarith [hp.1]) zero_le_one, min_le_right _ _⟩
+    have hα₀_mem : α₀ ∈ insert (1 : ℝ) {α ∈ Icc (0 : ℝ) 1 | δ α θ y} :=
+      mem_insert_of_mem _ ⟨hα₀_Icc, (hiff α₀ hα₀_Icc).mpr (lt_min (by linarith) hp.2)⟩
+    exact (csInf_le hbdd hα₀_mem).trans (min_le_left _ _)
+  · rcases mem_insert_iff.mp hα with rfl | hmem
+    · exact hp.2.le
+    · exact ((hiff α hmem.1).mp hmem.2).le
 
-/-- **Size-to-Calibration Strict Level Bound (Appendix A.1, Eq. `\label{eq:size}`,
-lines 923–926)**: if a monotone test family controls Type I error at every level
-$\alpha \in [0, 1]$ and rejects each sample at some level in $[0, 1]$ (avoiding the empty-set
-infimum convention), then for every $\alpha \in (0, 1)$,
-$P_\theta^{\mathrm{r}}\{\pi_Y(\theta) < \alpha\} \le \alpha$. -/
+/-- **Size-to-Calibration Strict Level Bound (Appendix A.1, Eq. (13), lines 923–926)**: if a
+monotone test family controls Type I error at every level $\alpha \in [0, 1]$, then for every
+$\alpha \in (0, 1)$, $P_\theta^{\mathrm{r}}\{\pi_Y(\theta) < \alpha\} \le \alpha$. -/
 theorem testContour_measureReal_lt_le_of_size {Sample Param : Type*} [MeasurableSpace Sample]
     (P : Param → Measure Sample) (δ : ℝ → Param → Sample → Prop) (θ : Param)
     [IsFiniteMeasure (P θ)]
     (hsize : ∀ α ∈ Icc (0 : ℝ) 1, (P θ).real {Y : Sample | δ α θ Y} ≤ α)
     (hmono : ∀ α β Y, α ≤ β → δ α θ Y → δ β θ Y)
-    (hne : ∀ Y : Sample, ∃ α ∈ Icc (0 : ℝ) 1, δ α θ Y)
     {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) :
     (P θ).real {Y : Sample | testContour δ Y θ < α} ≤ α := by
   have hsub : {Y : Sample | testContour δ Y θ < α} ⊆ {Y : Sample | δ α θ Y} := by
     intro Y hY
     rw [mem_ofPred_eq, testContour_def] at hY
-    obtain ⟨α₀, hα₀, hδ₀⟩ := hne Y
-    have hS_ne : {β ∈ Icc (0 : ℝ) 1 | δ β θ Y}.Nonempty := ⟨α₀, hα₀, hδ₀⟩
-    have hS_bdd : BddBelow {β ∈ Icc (0 : ℝ) 1 | δ β θ Y} := ⟨0, fun _ h ↦ h.1.1⟩
+    have hS_ne : (insert (1 : ℝ) {β ∈ Icc (0 : ℝ) 1 | δ β θ Y}).Nonempty := ⟨1, mem_insert _ _⟩
+    have hS_bdd : BddBelow (insert (1 : ℝ) {β ∈ Icc (0 : ℝ) 1 | δ β θ Y}) :=
+      ⟨0, fun x hx ↦ by
+        rcases mem_insert_iff.mp hx with rfl | hmem
+        · exact zero_le_one
+        · exact hmem.1.1⟩
     obtain ⟨β, hβ, hβα⟩ := (csInf_lt_iff hS_bdd hS_ne).mp hY
-    exact hmono β α Y hβα.le hβ.2
+    rcases mem_insert_iff.mp hβ with rfl | hmem
+    · exact absurd (hβα.trans hα.2) (lt_irrefl 1)
+    · exact hmono β α Y hβα.le hmem.2
   exact (measureReal_mono hsub).trans (hsize α ⟨hα.1.le, hα.2.le⟩)
 
-/-- **Size-to-Strong-Calibration Theorem (Appendix A.1, Eq. `\label{eq:size}`,
-lines 923–926)**: if a test family controls Type I error at every level $\alpha \in [0, 1]$ and
-satisfies $\pi_Y(\theta) \le \alpha \implies \delta_\alpha^\theta(Y)$, then `testContour δ` is
-strongly calibrated. -/
+/-- **Size-to-Strong-Calibration Theorem (Appendix A.1, Eq. (13), lines 923–926)**: if a test
+family controls Type I error at every level $\alpha \in [0, 1]$ and satisfies
+$\pi_Y(\theta) \le \alpha \implies \delta_\alpha^\theta(Y)$ for $\alpha \in [0, 1)$, then
+`testContour δ` is strongly calibrated. -/
 theorem isStronglyCalibratedContour_testContour_of_size {Sample Param : Type*}
     [MeasurableSpace Sample] (P : Param → Measure Sample) (δ : ℝ → Param → Sample → Prop)
-    [∀ θ, IsFiniteMeasure (P θ)]
+    [∀ θ, IsProbabilityMeasure (P θ)]
     (hsize : ∀ θ : Param, ∀ α ∈ Icc (0 : ℝ) 1, (P θ).real {Y : Sample | δ α θ Y} ≤ α)
-    (hclosed : ∀ Y θ, ∀ α ∈ Icc (0 : ℝ) 1, testContour δ Y θ ≤ α → δ α θ Y) :
+    (hclosed : ∀ Y θ, ∀ α ∈ Ico (0 : ℝ) 1, testContour δ Y θ ≤ α → δ α θ Y) :
     IsStronglyCalibratedContour P (testContour δ) := by
   refine isStronglyCalibratedContour_iff.mpr
     ⟨fun y ↦ isBoundedContour_testContour δ y, fun α hα θ ↦ ?_⟩
-  have hsub : {Y : Sample | testContour δ Y θ ≤ α} ⊆ {Y : Sample | δ α θ Y} :=
-    fun Y hY ↦ hclosed Y θ α hα hY
-  exact (measureReal_mono hsub).trans (hsize θ α hα)
+  rcases eq_or_lt_of_le hα.2 with rfl | hα_lt
+  · exact measureReal_le_one
+  · have hsub : {Y : Sample | testContour δ Y θ ≤ α} ⊆ {Y : Sample | δ α θ Y} :=
+      fun Y hY ↦ hclosed Y θ α ⟨hα.1, hα_lt⟩ hY
+    exact (measureReal_mono hsub).trans (hsize θ α hα)
 
-/-- **Possibility Contour Property of the Test-Based Contour (Appendix A.1, lines 937–939)**:
+/-- **Possibility Contour Property of the Test-Based Contour (Appendix A.1, lines 937–938)**:
 if for data $y$ there exists $\theta_0$ whose hypothesis $H_{\theta_0}$ is never rejected at any
-level $\alpha < 1$ (and rejected only at $\alpha = 1$), then $\pi_y(\theta_0) = 1$ and $\pi_y$
-is a `ProbabilityTheory.IsPossibilityContour`. -/
+level $\alpha \in [0, 1)$, then $\pi_y(\theta_0) = 1$ and $\pi_y$ is a
+`ProbabilityTheory.IsPossibilityContour`. -/
+theorem isPossibilityContour_testContour_of_unrejected_lt_one {Sample Param : Type*}
+    (δ : ℝ → Param → Sample → Prop) (y : Sample) {θ₀ : Param}
+    (hunrej : ∀ α ∈ Ico (0 : ℝ) 1, ¬ δ α θ₀ y) :
+    IsPossibilityContour (testContour δ y) :=
+  (isBoundedContour_testContour δ y).isPossibilityContour_of_eq_one
+    (testContour_eq_one_of_forall_not δ y θ₀ hunrej)
+
+/-- **Possibility Contour Property of the Test-Based Contour (Appendix A.1, line 937)**:
+if for data $y$ there exists $\theta_0$ whose hypothesis $H_{\theta_0}$ is never rejected at any
+level $\alpha \in [0, 1]$ ($\delta_\alpha^{\theta_0}(y) = 0$ for all $\alpha \in [0, 1]$), then
+$\pi_y(\theta_0) = 1$ and $\pi_y$ is a `ProbabilityTheory.IsPossibilityContour`. -/
 theorem isPossibilityContour_testContour_of_unrejected {Sample Param : Type*}
     (δ : ℝ → Param → Sample → Prop) (y : Sample) {θ₀ : Param}
-    (hunrej : ∀ α ∈ Icc (0 : ℝ) 1, δ α θ₀ y ↔ 1 ≤ α) :
-    IsPossibilityContour (testContour δ y) := by
-  have h1 : testContour δ y θ₀ = 1 :=
-    testContour_eq_of_iff_le δ y θ₀ ⟨zero_le_one, le_rfl⟩ hunrej
-  exact (isBoundedContour_testContour δ y).isPossibilityContour_of_eq_one h1
+    (hunrej : ∀ α ∈ Icc (0 : ℝ) 1, ¬ δ α θ₀ y) :
+    IsPossibilityContour (testContour δ y) :=
+  isPossibilityContour_testContour_of_unrejected_lt_one δ y
+    fun α hα ↦ hunrej α ⟨hα.1, hα.2.le⟩
 
 /-- **Appendix A.2 Agreement Theorem (lines 944–950)**: when the test family rejects
 $H_\theta = \{\theta\}$ at level $\alpha \in [0, 1]$ if and only if
@@ -573,7 +628,7 @@ theorem testContour_likelihoodRatio_eq_likelihoodContour {Sample Param : Type*}
   testContour_eq_likelihoodContour P L θhat
     (fun α ϑ Y ↦ relativeLikelihood L θhat Y ϑ ≤ c α ϑ) y θ hcrit
 
-/-- **Appendix A.3 Mayo Simplification (Eq. `\label{eq:mayo.im.special}`, lines 956–962)**:
+/-- **Appendix A.3 Mayo Simplification (Eq. (12), lines 956–962)**:
 when a family of tests of left-sided hypotheses $H_\theta = (-\infty, \theta]$ rejects at
 level $\alpha \in [0, 1]$ if and only if $\pval_y^{\le}(\theta) \le \alpha$, the test-based IM
 contour equals the left-sided p-value function $\pval_y^{\le}(\theta)$. -/
@@ -587,7 +642,7 @@ theorem testContour_eq_pvalLeft {Sample Param : Type*} [MeasurableSpace Sample]
 
 /-- Location-shift family of one-sided tests $\delta_\alpha^\theta(y) = 1\{S(y, 0) > \theta +
 s_\alpha\}$ for $H_\theta = (-\infty, \theta]$ (with $\alpha = 1$ always rejecting and
-$\alpha = 0$ never rejecting; Appendix A.3, Eq. `\label{eq:mayo.im.special}`, lines 958–960). -/
+$\alpha = 0$ never rejecting; Appendix A.3, Eq. (12), lines 958–960). -/
 def locationShiftTest {Sample : Type*} (S : Sample → ℝ → ℝ) (s : ℝ → ℝ)
     (α θ : ℝ) (y : Sample) : Prop :=
   α = 1 ∨ (α ∈ Ioo (0 : ℝ) 1 ∧ θ + s α < S y 0)
@@ -602,7 +657,7 @@ lemma locationShiftTest_def {Sample : Type*} (S : Sample → ℝ → ℝ) (s : �
     {α θ : ℝ} {y : Sample} :
     locationShiftTest S s α θ y ↔ α = 1 ∨ (α ∈ Ioo (0 : ℝ) 1 ∧ θ + s α < S y 0) := by rfl
 
-/-- **Explicit Location-Shift Derivation of Eq. `\label{eq:mayo.im.special}` (Appendix A.3,
+/-- **Explicit Location-Shift Derivation of Eq. (12) (Appendix A.3,
 lines 958–962)**: for a location-shift test statistic $S(Y, \theta) = S(Y, 0) - \theta$ whose
 null distribution under $P_\theta$ has continuous strictly increasing CDF $F : \mathbb{R} \to
 (0, 1)$ with $(1 - \alpha)$-quantiles $s_\alpha$ ($F(s_\alpha) = 1 - \alpha$ for
@@ -756,6 +811,21 @@ theorem uniform_probing_forbids_superset_support {Sample : Type*} [MeasurableSpa
   have hle : (P ϑ).real E ≤ α :=
     (measureReal_mono hsub (measure_ne_top (P ϑ) _)).trans (hvalid ϑ α hα)
   linarith
+
+/-- **Non-Rejection Event Form of `uniform_probing_forbids_superset_support` (Section 4.3,
+lines 580–586)**: under uniform probing error control, whenever $\vartheta > \theta$ makes the
+non-rejection event $E_{\theta_0} = \{Y \mid \alpha_0 < \pval_Y^{\le}(\theta_0)\}$ have
+$P_\vartheta$-probability strictly exceeding $\alpha$, no probing scheme can assign support
+at least $1 - \alpha$ to $\{\Theta \le \theta\}$ across all $Y \in E_{\theta_0}$. -/
+theorem uniform_probing_forbids_superset_support_on_nonrejected {Sample : Type*}
+    [MeasurableSpace Sample] (P : ℝ → Measure Sample) [∀ ϑ, IsProbabilityMeasure (P ϑ)]
+    (S : Sample → ℝ → ℝ) (supp : Sample → Set ℝ → ℝ)
+    (hvalid : ∀ ϑ : ℝ, ∀ α ∈ Icc (0 : ℝ) 1,
+      (P ϑ).real (⋃ (H : Set ℝ) (_ : ϑ ∉ H), {Y : Sample | 1 - α ≤ supp Y H}) ≤ α)
+    {θ₀ θ ϑ α₀ α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) (hθϑ : θ < ϑ)
+    (hE_prob : α < (P ϑ).real {Y : Sample | α₀ < pvalLeft P S Y θ₀}) :
+    ¬ ∀ Y : Sample, α₀ < pvalLeft P S Y θ₀ → 1 - α ≤ supp Y (Iic θ) :=
+  uniform_probing_forbids_superset_support P supp hvalid hα hθϑ hE_prob
 
 /-- **Test-Based IM Achieves Uniform Probing Control and Zero Superset Support (Section 4.3,
 lines 580–588)**: when $Y \mapsto S(Y, \theta)$ is $P_\theta$-a.e. measurable, the test-based

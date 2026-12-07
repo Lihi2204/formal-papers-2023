@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v1),
-https://arxiv.org/abs/2305.00569v1. Original paper copyright (c) 2023 Antal Joós,
+"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v2),
+https://arxiv.org/abs/2305.00569v2. Original paper copyright (c) 2023 Antal Joós,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -23,7 +23,7 @@ Formalization of the parallel-facet and vertex-adjacent-facet non-co-containment
 hypercube Hamming-diameter cardinality bounds in dimensions $d = 4$ and $d = 5$, the exact
 covering functional $\gamma_{2d + 3}(K^d) = (d - 1) / d$ for $d \in \{4, 5\}$, the monotonicity
 upper bounds for $d \ge 6$, and the conditional unification with Joós's $(2d + 3)$-covering
-conjecture from Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v1`).
+conjecture from Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ conjecture from Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2305.00569v1`, lines 280–471):
+Corresponds to `main.tex` (`arXiv:2305.00569v2`, lines 280–471):
 
 - `\label{lem:diagonal}` (lines 280–288):
   `Papers.arxiv_2305_00569.not_mem_homotheticTranslate_of_areParallelCrossFacets`,

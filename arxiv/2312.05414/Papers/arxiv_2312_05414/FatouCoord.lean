@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 # Section 6.1: Univalent Fatou Coordinate on the Right Half-Plane
 
 Formalization of Section 6.1 of Shaosong Liu, *Fisher Zeros and its Critical Behavior for the
-Ising Model on Sierpinski Gasket* (`arXiv:2312.05414`), under standard Lean axioms.
+Ising Model on Sierpinski Gasket* (`arXiv:2312.05414v2`), under standard Lean axioms.
 
 We prove the asymptotic logarithmic injectivity criterion on right half-planes (Lemma 6.3) and
 establish uniform convergence of the approximants
@@ -54,18 +54,19 @@ $|F(x) - x - 4\log x| \le C \log \Re(x) / \Re(x)$, and preservation of the real 
 
 ## Source correspondence
 
-- `\label{injection lemma}` (Lemma 6.3): `injOn_of_asymptotic_log`.
-- `\label{definition of F}` (Proposition 6.2, eqs. (6.1)–(6.2)): `fatouApprox`,
+- Lemma 6.3 (eq. (6.3)): `injOn_of_asymptotic_log`.
+- Proposition 6.2 (eqs. (6.1)–(6.2)): `fatouApprox`,
   `fatouCoordF`, `tendstoUniformlyOn_fatouApprox`, `tendsto_fatouApprox`,
   `differentiableOn_fatouCoordF`, `fatouCoordF_invBranchH`, `fatouCoordF_iterate_invBranchH`,
   `norm_fatouCoordF_sub_bound`, `injOn_fatouCoordF`, `fatouCoordF_im_eq_zero`.
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for the omitted distinctness qualifier $x_1 \neq x_2$ in
+Lemma 6.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -314,7 +315,7 @@ theorem injOn_of_asymptotic_log {E : ℂ → ℂ} {C' : ℝ}
 /-- The $n$-th Fatou coordinate approximant
 $F_n(x) = h^{\circ n}(x) - 4n + 4\log(x + 4n)$ on $\mathbb{H}_0$
 (Proposition 6.2). -/
-noncomputable def fatouApprox (n : ℕ) (x : ℂ) : ℂ :=
+@[expose] noncomputable def fatouApprox (n : ℕ) (x : ℂ) : ℂ :=
   invBranchH^[n] x - 4 * (n : ℂ) + 4 * Complex.log (x + 4 * (n : ℂ))
 
 theorem fatouApprox_def (n : ℕ) (x : ℂ) :
@@ -326,7 +327,7 @@ theorem fatouApprox_apply (n : ℕ) (x : ℂ) :
 
 /-- The Fatou coordinate $F(x) = \lim_{n \to \infty} (h^{\circ n}(x) - 4n + 4\log(x + 4n))$ on
 $\mathbb{H}_0$ (Proposition 6.2). -/
-noncomputable def fatouCoordF (x : ℂ) : ℂ :=
+@[expose] noncomputable def fatouCoordF (x : ℂ) : ℂ :=
   limUnder Filter.atTop (fun n ↦ fatouApprox n x)
 
 theorem fatouCoordF_def (x : ℂ) :

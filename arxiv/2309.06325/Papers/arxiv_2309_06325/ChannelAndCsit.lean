@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.Matrix
 import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 /-!
-# STIN Network Geometry, Multi-Path UPA Channels, and LMMSE CSIT (`arXiv:2309.06325v1`)
+# STIN Network Geometry, Multi-Path UPA Channels, and LMMSE CSIT (`arXiv:2309.06325v4`)
 
 Mathematical properties of the satellite-terrestrial integrated network (STIN) user counts,
 physical link-budget parameters, Doppler/delay compensation and multi-path line-of-sight (LoS)
@@ -65,13 +65,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section II-A (lines 218–230): network user sets, satellite coverage count `K^{sat}`, Z-channel
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section II-A (lines 240–262): network user sets, satellite coverage count `K^{sat}`, Z-channel
   specialization (`K_s = K_t = 1`, `K_t^{int} = K_t`), and UPA dimensions `M = M₁ M₂`, `N = N₁ N₂`.
-- Section II-B.1 & II-B.2, Eqs. (1)–(9) (lines 236–305): multi-path LoS collapse after Doppler
+- Section II-B.1 & II-B.2, Eqs. (1)–(5) (lines 267–337): multi-path LoS collapse after Doppler
   and delay compensation, UPA steering vectors, Rician (`κ_s = 0` Rayleigh and `κ_s → ∞` LoS
   regimes) and Rayleigh NLoS spatial covariances.
-- Section II-B.3, Eqs. (10)–(13) (lines 308–334): TDD uplink pilot LMMSE error covariances
+- Section II-B.3, Eqs. (6)–(9) (lines 340–375): TDD uplink pilot LMMSE error covariances
   `Ψ_u^{sat}`, `Φ_k^{sat}`, `Φ_k^{bs}` and iCSI (`τ p^{pi} → ∞`) / sCSI (`τ p^{pi} → 0`) limits.
 
 ## Formalization Notes
@@ -86,7 +86,7 @@ namespace Papers.arxiv_2309_06325
 open Filter Finset Matrix MeasureTheory
 open scoped ComplexOrder Kronecker Matrix.Norms.Frobenius Topology
 
-/-! ### 1. Network Geometry and Z-Channel Specialization (Section II-A, lines 218–230) -/
+/-! ### 1. Network Geometry and Z-Channel Specialization (Section II-A, lines 240–262) -/
 
 /-- The number of interfered terrestrial users is at most the total number of terrestrial users. -/
 theorem interferedTerUsers_card_le {K_t : ℕ} (K_t_int : Finset (Fin K_t)) :
@@ -121,7 +121,7 @@ antenna elements. -/
 theorem upaAntennas_card (n₁ n₂ : ℕ) : Fintype.card (Fin n₁ × Fin n₂) = n₁ * n₂ := by
   simp
 
-/-! ### 2. Link Budget Positivity and Doppler/Delay/LoS Collapse (Section II-B, lines 237–285) -/
+/-! ### 2. Link Budget Positivity and Doppler/Delay/LoS Collapse (Section II-B, lines 267–337) -/
 
 /-- Carrier wavelength `c / f_c` is strictly positive for positive propagation speed and carrier
 frequency. -/
@@ -225,7 +225,7 @@ theorem multipath_los_collapse (n₁ n₂ L_s : ℕ) (lam d₁ d₂ theta phi ν
           upaSteeringVec n₁ n₂ lam d₁ d₂ theta phi ij := by
           rw [doppler_compensation_cancel, mul_one]
 
-/-! ### 3. UPA Steering Vector and Covariance Properties (Section II-B, lines 264–305) -/
+/-! ### 3. UPA Steering Vector and Covariance Properties (Section II-B, lines 304–337) -/
 
 /-- Every entry of the horizontal UPA steering vector has unit modulus. -/
 theorem norm_upaHorizSteering_apply (n : ℕ) (lam d₁ theta phi : ℝ) (i : Fin n) :
@@ -660,7 +660,7 @@ theorem trace_bsSpatialCov (n₁ n₂ L : ℕ) (lam d₁ d₂ : ℝ)
   push_cast
   field_simp [hLne]
 
-/-! ### 5. LMMSE Pilot Estimation, Woodbury, and iCSI/sCSI Asymptotics (Eqs. (10)–(13)) -/
+/-! ### 5. LMMSE Pilot Estimation, Woodbury, and iCSI/sCSI Asymptotics (Eqs. (6)–(9)) -/
 
 /-- Mean-square error covariance `E[(h - W y)(h - W y)ᴴ]` of a linear estimator `ĥ = W y` applied
 to uplink pilot observation `y = √p_eff h + n` with channel covariance `Q` and uncorrelated noise

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -51,7 +51,7 @@ import TauCeti.Topology.MetricSpace.SeparatedBalls
 # Delineability of Varieties for Equational Constraints (Section 5)
 
 Formalization of Section 5 of Davenport, England, McCallum, and Uncu,
-*Iterated Resultants and Rational Functions in Real Quantifier Elimination* (`arXiv:2312.16210v1`),
+*Iterated Resultants and Rational Functions in Real Quantifier Elimination* (`arXiv:2312.16210v2`),
 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Refutation of uncorrected Theorem 5.2** (`refute_theorem_5_2_uncorrected`): the original
@@ -67,20 +67,20 @@ strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
    division (`P = P₁ * u`, `T = P₁ * Q + T*`), root containment, fixed-bound Sylvester resultant
    `R* = res_y(P₁, T*)`, the principal-ideal Rückert Nullstellensatz, McCallum's order-constancy
    propagation lemma, and unique-root identification.
-3. **Conjecture 5.4 and unconditional `t = 1` case** (`conjecture_5_4_statement`,
+3. **Conjecture 5.4 and unconditional `t = 1` case** (`conjecture54Statement`,
    `conjecture_5_4_fin_one`, `conjecture_5_4_fin_one_of_orderAt_discr_eq`): statement of the
    general `t ≥ 1` equational variety delineability conjecture and unconditional proofs for `t = 1`.
 
 ## Source correspondence
 
-* `arXiv:2312.16210v1`, Section 5.1 (`[McCallumBrown2009, Theorem 4.2 with omission]`):
+* `arXiv:2312.16210v2`, Section 5.1 (`[McCallumBrown2009, Theorem 4.2 with omission]`):
   `Theorem52UncorrectedStatement`, `sec52PolyF`, `sec52PolyG`, `sec52PolyH`, `sec52PolyR`,
   `sec52Section`, `refute_theorem_5_2_uncorrected`, `not_signInvariant_of_independent_R`,
   `empty_variety_of_rename_inl_mem_span_of_eval_ne_zero`.
-* `arXiv:2312.16210v1`, Section 5.1–5.2 (`[McCallumBrown2009, Theorem 4.2 corrected]`):
+* `arXiv:2312.16210v2`, Section 5.1–5.2 (`[McCallumBrown2009, Theorem 4.2 corrected]`):
   `theorem_5_3_signInvariant_on_section`, `theorem_5_3_all_sections`.
-* `arXiv:2312.16210v1`, Section 5.3 (Conjecture 5.4 and `t = 1` base case):
-  `conjecture_5_4_statement`, `conjecture_5_4_fin_one`,
+* `arXiv:2312.16210v2`, Section 5.3 (Conjecture 5.4 and `t = 1` base case):
+  `conjecture54Statement`, `conjecture_5_4_fin_one`,
   `conjecture_5_4_fin_one_of_orderAt_discr_eq`.
 
 ## Formalization Notes
@@ -100,7 +100,7 @@ open AlgebraicGeometry Filter Function Metric Polynomial Set Topology
 section UncorrectedTheorem52
 
 /-- The uncorrected version of McCallum–Brown (2009) Theorem 4.2 (Theorem 5.2 in
-`arXiv:2312.16210v1`), in which `R(x)` is assumed only to be a nonzero order-invariant generalized
+`arXiv:2312.16210v2`), in which `R(x)` is assumed only to be a nonzero order-invariant generalized
 discriminant of `f` and `g` (leaving `h` unconstrained apart from positive fiber degree). -/
 def Theorem52UncorrectedStatement : Prop :=
   ∀ {d dim : ℕ} (f g h : MvPolynomial (Fin d ⊕ Fin 2) ℝ) (R : MvPolynomial (Fin d) ℝ)
@@ -1106,13 +1106,13 @@ end CorrectedTheorem53
 
 section Conjecture54
 
-/-- Conjecture 5.4 of `arXiv:2312.16210v1`, equivalent to
+/-- Conjecture 5.4 of `arXiv:2312.16210v2`, equivalent to
 `AlgebraicGeometry.EquationalVarietyDelineabilityConjecture`. -/
-def conjecture_5_4_statement : Prop := EquationalVarietyDelineabilityConjecture
+def conjecture54Statement : Prop := EquationalVarietyDelineabilityConjecture
 
 theorem conjecture_5_4_statement_iff :
-    conjecture_5_4_statement ↔ EquationalVarietyDelineabilityConjecture := by
-  rw [conjecture_5_4_statement]
+    conjecture54Statement ↔ EquationalVarietyDelineabilityConjecture := by
+  rw [conjecture54Statement]
 
 private lemma eval_specializeBase_fin_one_ofReal {d : ℕ} (f : MvPolynomial (Fin d ⊕ Fin 1) ℝ)
     (x : Fin d → ℝ) (w : Fin 1 → ℂ) :

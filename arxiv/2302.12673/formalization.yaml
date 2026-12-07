@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2302.12673"
     source_category: "arxiv"
     arxiv: "2302.12673"
-    arxiv_version: "v2"
+    arxiv_version: "v5"
     doi: "10.1063/5.0160514"
     venue: "Journal of Mathematical Physics 65 (2024) 012107"
 

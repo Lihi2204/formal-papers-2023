@@ -43,11 +43,10 @@ axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`):
-- Subsection 2.1 (`\label{Born rule}`, lines 130–266): `bornProb`,
+- Subsection 2.1 (Equations (1)–(24), lines 130–266): `bornProb`,
   `schwartzFunctionalCalculus`, `qjsd`, `qjpdOfQJSD`, `qjpd`, `quantize`, `qjpdOfQJSD_pureState`,
   `qjpd_apply_eq_trace_quantize`.
-- Subsection 2.3 (`\label{discritization of probability}`, lines 308–321): `bornDist`,
-  `bornProb_nonneg`, `sum_bornProb`.
+- Subsection 2.3 (Equation (30), lines 308–321): `bornDist`, `bornProb_nonneg`, `sum_bornProb`.
 
 ## Formalization notes
 

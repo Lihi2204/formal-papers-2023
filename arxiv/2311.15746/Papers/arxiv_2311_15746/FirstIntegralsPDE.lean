@@ -48,9 +48,9 @@ integrals.
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`):
-- `\label{PropFirstOrder}`: `eq_zero_of_linear_firstIntegral`,
+- Proposition 3.2: `eq_zero_of_linear_firstIntegral`,
   `eq_zero_and_const_of_affine_firstIntegral`.
-- `\label{AppendixIntegrals}` & `\eqref{EqForIntegral}`: `keplerIntegralLieDeriv`,
+- Appendix A & Eq. (A.1): `keplerIntegralLieDeriv`,
   `keplerIntegralLieDeriv_eq_coord`, `keplerIntegralLieDeriv_eq_coord_rpow`,
   `const_on_trajectory_of_keplerIntegralLieDeriv_eq_zero`, `quadratic_firstIntegral_splitting`,
   `eq_zero_of_quadratic_firstIntegral_linear_part`.
@@ -60,11 +60,11 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
-open Set
+open PaperLib Set
 open scoped Topology
 
 namespace HeisenbergKepler
@@ -132,10 +132,10 @@ noncomputable def keplerIntegralLieDeriv (k : ℝ) (F : (Fin 5 → ℝ) → ℝ)
   fderiv ℝ F u (cylKeplerField k u)
 
 lemma keplerIntegralLieDeriv_def (k : ℝ) (F : (Fin 5 → ℝ) → ℝ) (u : Fin 5 → ℝ) :
-    keplerIntegralLieDeriv k F u = fderiv ℝ F u (cylKeplerField k u) := rfl
+    keplerIntegralLieDeriv k F u = fderiv ℝ F u (cylKeplerField k u) := by rfl
 
 @[simp, grind =] lemma keplerIntegralLieDeriv_apply (k : ℝ) (F : (Fin 5 → ℝ) → ℝ)
-    (u : Fin 5 → ℝ) : keplerIntegralLieDeriv k F u = fderiv ℝ F u (cylKeplerField k u) := rfl
+    (u : Fin 5 → ℝ) : keplerIntegralLieDeriv k F u = fderiv ℝ F u (cylKeplerField k u) := by rfl
 
 /-- Coordinate PDE expansion of `keplerIntegralLieDeriv k F u` with denominator `d * √d` where
 `d = r^4 + 16 z^2`. -/
@@ -378,11 +378,11 @@ private def negMomCLM : (Fin 5 → ℝ) →L[ℝ] (Fin 5 → ℝ) := ContinuousL
     ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 ↦ ℝ) 2,
     -ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 ↦ ℝ) 3,
     -ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 ↦ ℝ) 4]
-@[simp] private lemma negMomCLM_zero (u : Fin 5 → ℝ) : negMomCLM u 0 = u 0 := rfl
-@[simp] private lemma negMomCLM_one (u : Fin 5 → ℝ) : negMomCLM u 1 = u 1 := rfl
-@[simp] private lemma negMomCLM_two (u : Fin 5 → ℝ) : negMomCLM u 2 = u 2 := rfl
-@[simp] private lemma negMomCLM_three (u : Fin 5 → ℝ) : negMomCLM u 3 = -u 3 := rfl
-@[simp] private lemma negMomCLM_four (u : Fin 5 → ℝ) : negMomCLM u 4 = -u 4 := rfl
+@[simp] private lemma negMomCLM_zero (u : Fin 5 → ℝ) : negMomCLM u 0 = u 0 := by rfl
+@[simp] private lemma negMomCLM_one (u : Fin 5 → ℝ) : negMomCLM u 1 = u 1 := by rfl
+@[simp] private lemma negMomCLM_two (u : Fin 5 → ℝ) : negMomCLM u 2 = u 2 := by rfl
+@[simp] private lemma negMomCLM_three (u : Fin 5 → ℝ) : negMomCLM u 3 = -u 3 := by rfl
+@[simp] private lemma negMomCLM_four (u : Fin 5 → ℝ) : negMomCLM u 4 = -u 4 := by rfl
 private lemma cylKeplerField_negMomCLM (k : ℝ) (u : Fin 5 → ℝ) :
     cylKeplerField k (negMomCLM u) = -negMomCLM (cylKeplerField k u) := by
   ext i; fin_cases i <;> simp [cylKeplerField_zero, cylKeplerField_one, cylKeplerField_two,

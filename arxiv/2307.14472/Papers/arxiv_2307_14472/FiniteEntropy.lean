@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Finite-Volume R\'enyi Entropy, Hill Numbers, and R\'enyi Divergence
 
 Formalizes finite-volume diversity measures and R\'enyi divergences on the zeta-urn Gibbs
-ensemble from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+ensemble from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * Finite-volume R\'enyi entropy `zetaUrnRenyi` (`Eqs. (HZ)`, `(HF)`, `(8)`), special orders
   `λ = 0, 1, ∞`, order limits `λ → 0⁺, 1, ∞`, and monotonicity in both `λ` and `β ≥ 0`.
@@ -50,7 +50,7 @@ ensemble from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eq. `(\ref{diversities})` (`L69-L84`): `zetaUrnRenyi`, `zetaUrnTsallis`, `zetaUrnGiniSimpson`.
   - Eqs. `(2)`--`(5)` (`L86-L107`): `zetaUrnHill`, `leinsterCobboldHill`,
     `zetaUrnHill_zero`, `zetaUrnHill_two`, `zetaUrnHill_uniform`.

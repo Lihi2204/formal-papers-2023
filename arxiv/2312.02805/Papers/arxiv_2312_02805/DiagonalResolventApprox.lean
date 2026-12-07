@@ -14,30 +14,28 @@ module
 public import Papers.arxiv_2312_02805.DiagonalResolventStep
 
 /-!
-# Proposition 4.5 Rate Bounds and Averaged Recursion Corollaries
+# Section 4.1 Proposition 1.4 Rate Bounds and Averaged Recursion Corollaries
 
-Ensemble-level Proposition 4.5 diagonal resolvent Bessel–Khorunzhy expansion under exact scaling
-`ε_N = λ / N` and general `IsSparseScaling`, together with the averaged recursions `Eq. (4.17)` and
-`Eq. (4.31)` (`arXiv:2312.02805v1`), proved under standard Lean axioms.
+Ensemble-level Section 4.1 Proposition 1.4 diagonal resolvent Bessel–Khorunzhy expansion under
+exact scaling `ε_N = λ / N` and general `IsSparseScaling`, together with the averaged recursions
+`Eq. (4.23)` and `Eq. (4.45)` (`arXiv:2312.02805v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2312.02805».prop_analyticStep1_exact_rate`: Proposition 4.5
-  (`\label{pap1-analyticstep1}`, `\label{pap1-expBesselinterpolated}`) under exact scaling
-  `ε_N = λ / N`, with `O(√u / √N)` error.
-* `Papers.«arxiv-2312.02805».prop_analyticStep1_sparse`: Proposition 4.5 under general
+* `Papers.«arxiv-2312.02805».prop_analyticStep1_exact_rate`: Section 4.1 Proposition 1.4
+  (Eq. `(4.7)`) under exact scaling `ε_N = λ / N`, with `O(√u / √N)` error.
+* `Papers.«arxiv-2312.02805».prop_analyticStep1_sparse`: Section 4.1 Proposition 1.4 under general
   `IsSparseScaling ε lam`, with explicit `O(√u * ((N + 1)^{-1/2} + |(N + 1) ε_{N+1} - λ|))`
   remainder.
 * `Papers.«arxiv-2312.02805».expected_weightedResolventFunctional_approx`: averaged kernel-weighted
-  recursion corollary (`Eq. (4.17)`, `\label{pap1-initialrecursion}`).
+  recursion corollary (`Eq. (4.23)`).
 * `Papers.«arxiv-2312.02805».expected_resolventFunctionalG_approx`: averaged diagonal resolvent
-  functional corollary (`Eq. (4.31)`, `\label{pap1-eq:G_N}`).
+  functional corollary (`Eq. (4.45)`).
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`), Section 4.1:
-* Proposition 4.5 (`\label{pap1-analyticstep1}`, `\label{pap1-expBesselinterpolated}`), Eq. (4.17)
-  (`\label{pap1-initialrecursion}`), and Eq. (4.31) (`\label{pap1-eq:G_N}`). See
+* Proposition 1.4 (`main.tex:1649–1663`, Eq. `(4.7)`), Eq. (4.23), and Eq. (4.45). See
   `Papers/arxiv-2312.02805/DiagonalResolventRate.lean` for
   `analyticStep1_missing_iu_counterexample` and `analyticStep1_slow_scaling_rate_counterexample`.
 -/
@@ -82,7 +80,7 @@ private lemma integral_finset_sum_local {ι X E : Type*} [MeasurableSpace X]
       ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi)]
 
 
-/-! ### Section 3: Proposition 4.5 for exact `λ / N` and general sparse scalings -/
+/-! ### Section 3: Section 4.1 Proposition 1.4 for exact `λ / N` and general sparse scalings -/
 
 private abbrev diagBesselGap {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     (P : Measure Ω) (M : Ω → Matrix (Fin N) (Fin N) ℝ) (f : ℝ → ℝ → ℝ) (w : ℕ → ℕ → ℝ)
@@ -393,8 +391,9 @@ private lemma sparse_exp_matResolvent_triv {Ω : Type*} [MeasurableSpace Ω] {N 
           add_le_add h1 h2
     _ = (5 / Real.sqrt z.im) * Real.sqrt u := by ring
 
-/-- **Proposition 4.5 (Exact `ε_N = λ / N` rate)**: diagonal resolvent Bessel–Khorunzhy expansion
-for `ε_N = lam / N` with explicit `O(√u / √N)` error bound. -/
+/-- **Section 4.1 Proposition 1.4 (`main.tex:1649`, exact `ε_N = λ / N` rate)**:
+diagonal resolvent Bessel–Khorunzhy expansion for `ε_N = lam / N` with explicit `O(√u / √N)`
+error bound. -/
 theorem prop_analyticStep1_exact_rate {Ω : Type*} [MeasurableSpace Ω] {N : ℕ} [NeZero N]
     {P : Measure Ω} {M : Ω → Matrix (Fin N) (Fin N) ℝ} {f : ℝ → ℝ → ℝ} {lam C_f : ℝ}
     (hlam : 0 < lam) (hf : IsIERKernel f) (hCf : 0 < C_f)
@@ -534,8 +533,9 @@ theorem prop_analyticStep1_exact_rate {Ω : Type*} [MeasurableSpace Ω] {N : ℕ
     have : 0 ≤ (8 * lam * C_f ^ 2 + 6 * C_f) / (z.im ^ 2 * Real.sqrt z.im) := by positivity
     linarith
 
-/-- **Proposition 4.5 (General sparse scaling `N * ε_N → λ`)**: uniform-in-`(j, u)` diagonal
-resolvent expansion with explicit `O(√u * ((N + 1)^{-1/2} + |(N + 1) * ε_{N+1} - lam|))` error. -/
+/-- **Section 4.1 Proposition 1.4 (`main.tex:1649`, general sparse scaling
+`N * ε_N → λ`)**: uniform-in-`(j, u)` diagonal resolvent expansion with explicit
+`O(√u * ((N + 1)^{-1/2} + |(N + 1) * ε_{N+1} - lam|))` error. -/
 theorem prop_analyticStep1_sparse {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {lam : ℝ}
@@ -724,10 +724,11 @@ theorem prop_analyticStep1_sparse {Ω : ℕ → Type*} [∀ N, MeasurableSpace (
     calc _ ≤ C * Real.sqrt u * nR⁻¹.sqrt := by gcongr
       _ ≤ C * Real.sqrt u * (nR⁻¹.sqrt + |nR * ε (N + 1) - lam|) := by gcongr
 
-/-! ### Section 4: Averaged recursion corollaries (Eqs. (4.17) and (4.31)) -/
+/-! ### Section 4: Averaged recursion corollaries (Eqs. (4.23) and (4.45)) -/
 
-/-- Averaged kernel-weighted resolvent recursion (`Eq. (4.17)`, `\label{pap1-initialrecursion}`):
-multiplying Proposition 4.5 by `f x (w (N + 1) j)` and averaging over `j : Fin (N + 1)`. -/
+/-- Averaged kernel-weighted resolvent recursion (`Eq. (4.23)`):
+multiplying Section 4.1 Proposition 1.4 by `f x (w (N + 1) j)` and averaging over
+`j : Fin (N + 1)`. -/
 theorem expected_weightedResolventFunctional_approx {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {lam : ℝ}
@@ -789,8 +790,8 @@ theorem expected_weightedResolventFunctional_approx {Ω : ℕ → Type*} [∀ N,
           ((((N + 1 : ℕ) : ℝ))⁻¹.sqrt + |((N + 1 : ℕ) : ℝ) * ε (N + 1) - lam|) := by
         dsimp [err]; ring
 
-/-- Averaged diagonal resolvent expansion (`Eq. (4.31)`, `\label{pap1-eq:G_N}`): averaging
-Proposition 4.5 over `j : Fin (N + 1)`. -/
+/-- Averaged diagonal resolvent expansion (`Eq. (4.45)`): averaging
+Section 4.1 Proposition 1.4 over `j : Fin (N + 1)`. -/
 theorem expected_resolventFunctionalG_approx {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {P : ∀ N, Measure (Ω N)} {M : ∀ N, Ω N → Matrix (Fin N) (Fin N) ℝ}
     {ε : ℕ → ℝ} {f : ℝ → ℝ → ℝ} {w : ℕ → ℕ → ℝ} {lam : ℝ}

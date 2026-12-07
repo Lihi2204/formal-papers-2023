@@ -1,5 +1,7 @@
 # Formalization of *"An $LDL^T$ Trust-Region Quasi-Newton Method"* (`arXiv:2312.06884v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, derivations, complexity bounds, and convergence results of Johannes J. Brust and Philip E. Gill, *"An $LDL^T$ Trust-Region Quasi-Newton Method"*, `arXiv:2312.06884v1` (2023-12-11).
 
 All declarations live in `namespace Papers.arxiv_2312_06884` and depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or unproved conjecture hypotheses.

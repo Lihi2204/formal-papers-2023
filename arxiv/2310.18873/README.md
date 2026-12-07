@@ -1,5 +1,7 @@
 # Combined Exponential Patterns in Multiplicative $IP^{\star}$ Sets (`arXiv:2310.18873v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Pintu Debnath and Sayan Goswami**, *"Combined exponential patterns in multiplicative $IP^{\star}$ sets"*, `arXiv:2310.18873v1` (2023-10-28).
 
 All definitions, lemmas, and theorems of the paper — together with the cited prerequisite theorems of Bergelson–Hindman (1994), Hindman–Strauss (2012, Theorems 2.5, 16.32, and 19.35), and Sisto (2011, Lemma 13 and Corollary 16) — are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external pillar assumptions, and zero open-conjecture hypotheses.

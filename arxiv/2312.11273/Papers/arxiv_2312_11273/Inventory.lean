@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lotte van Hezewijk, Nico Dellaert, Willem
    van Jaarsveld, "On non-negative auto-correlated integer demand processes", arXiv:2312.11273
-   (v1), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ pathwise and probabilistic in-stock and fill-rate service metrics, Graves' lead-
 variance inflation under simple exponential smoothing (SES) via standard normal quantiles, and the
 empirical quantile base-stock rule on `L`-period lead-time demand scenarios from van Hezewijk,
 Dellaert, and van Jaarsveld (2023), *On non-negative auto-correlated integer demand processes*
-(`arXiv:2312.11273v1`), proved completely under standard Lean axioms.
+(`arXiv:2312.11273v2`), proved completely under standard Lean axioms.
 
 ## Main declarations
 

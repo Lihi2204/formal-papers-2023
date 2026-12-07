@@ -26,7 +26,7 @@ import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 # Exhaustion Family, Disjoint Charts, and Base Map (Step 1)
 
 This module formalizes Step 1 of the proof of Theorem 2.2 in Shunsuke
-Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
+Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v2`),
 constructing the target coordinate diffeomorphism $(V, \psi)$, exhausting shells, pairwise
 disjoint coordinate charts $(U_\alpha, \varphi_\alpha)$, nested shrinking balls $U_\alpha'$,
 compactly supported cutoff functions $\rho_\alpha$, rational enumeration $\gamma$, and the base

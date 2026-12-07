@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Li, Hanxiang Shen, Weiguo Gao,
    Yingzhou Li, "Resource Efficient Boolean Function Solver on Quantum Computer",
-   arXiv:2310.05013 (v1), https://arxiv.org/abs/2310.05013, DOI:
+   arXiv:2310.05013 (v3), https://arxiv.org/abs/2310.05013, DOI:
    https://doi.org/10.22331/q-2024-10-10-1500. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Greedy Oracle Compression and Parallel Layer Scheduling
 
 Formalization of Section 3.3 (`\label{sec:oracle-compression}`, Algorithm 3 /
-`\label{alg:rearrange}`, and Figure 11 / `\label{fig:rearrange-example}`) of `arXiv:2310.05013v1`
+`\label{alg:rearrange}`, and Figure 11 / `\label{fig:rearrange-example}`) of `arXiv:2310.05013v3`
 under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` and `myCircuits.tex` (`arXiv:2310.05013v1`):
+From `main.tex` and `myCircuits.tex` (`arXiv:2310.05013v3`):
 - Section 3.3 (`\label{sec:oracle-compression}`): adjoint characterization
   (`OracleGate.mcx_eval_eq_symm_iff`), Algorithm 3 (`\label{alg:rearrange}`): `sortGates`,
   `cancelAdjPairs`, `extractGreedyLayer`, `greedyLayers`, `greedyCompress`, conflict-degree bound

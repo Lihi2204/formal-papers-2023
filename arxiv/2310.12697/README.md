@@ -1,5 +1,7 @@
 # Closed-form formulas, determinantal expressions, recursive relations, power series, and special values of several functions used in Clark--Ismail's two conjectures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yan-Fang Li, Dongkyu Lim, and Feng Qi, *Closed-form formulas, determinantal expressions, recursive relations, power series, and special values of several functions used in Clark--Ismail's two conjectures*, `arXiv:2310.12697v1` (*Applied and Computational Mathematics*, vol. 22 (2023), No. 4, 443--465).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Modules over invertible 1-cocycles (`arXiv:2311.05233`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of José Manuel Fernández Vilaboa, Ramón González Rodríguez,
 Brais Ramos Pérez, and Ana Belén Rodríguez Raposo, *Modules over invertible 1-cocycles*
 (`arXiv:2311.05233`, single version submitted `2023-11-09`, published under DOI
@@ -10,7 +12,7 @@ Brais Ramos Pérez, and Ana Belén Rodríguez Raposo, *Modules over invertible 1
 - **Title**: *Modules over invertible 1-cocycles*
 - **Author(s)**: José Manuel Fernández Vilaboa, Ramón González Rodríguez, Brais Ramos Pérez, Ana Belén Rodríguez Raposo
 - **Copyright**: Copyright © 2023 José Manuel Fernández Vilaboa, Ramón González Rodríguez, Brais Ramos Pérez, Ana Belén Rodríguez Raposo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.05233 (`arXiv:2311.05233`); DOI: https://doi.org/10.55730/1300-0098.3504; Published (math.RA, DOI 10.55730/1300-0098.3504)
+- **Source**: https://arxiv.org/abs/2311.05233 (`arXiv:2311.05233v1`); DOI: https://doi.org/10.55730/1300-0098.3504; Published (math.RA, DOI 10.55730/1300-0098.3504)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

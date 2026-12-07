@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renan F. F. da Silva, Yulle G. F. Borges,
    Rafael C. S. Schouery, "Fast Neighborhood Search Heuristics for the Colored Bin Packing
-   Problem", arXiv:2310.04471 (v1), https://arxiv.org/abs/2310.04471. Original paper copyright
+   Problem", arXiv:2310.04471 (v2), https://arxiv.org/abs/2310.04471. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_04471.Defs
+public import PaperLib.Optimization.Combinatorial.ColoredBinPacking
+
+import Papers.arxiv_2310_04471.Defs
 
 import Mathlib.Tactic.Linarith
 
@@ -23,7 +25,7 @@ import Mathlib.Tactic.Linarith
 # Best Fit and Best Fit Decreasing Heuristics for the Colored Bin Packing Problem
 
 Formalization of common list/bin helpers and Section 5.1 of da Silva, Borges, and Schouery,
-*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v1`):
+*Fast Neighborhood Search Heuristics for the Colored Bin Packing Problem* (`arXiv:2310.04471v2`):
 
 1. **Selection, frequency, and packing-invariant helpers**: `listArgminBy?`, `listArgmaxBy?`,
    `mostFreqColor`, `isPattern_insert_iff`, `replaceBin`, and `PackInv`.
@@ -260,7 +262,7 @@ theorem packInv_empty {ι κ : Type*} [Fintype ι] (inst : CBPPInstance ι κ) :
   ⟨by simp, List.Pairwise.nil, by simp, by simp, by simp⟩
 
 /-- Convert a complete packing state `PackInv inst bins ∅` into a feasible `CBPPPacking`. -/
-@[expose] def packInv_toPacking {ι κ : Type*} [Fintype ι] {inst : CBPPInstance ι κ}
+@[expose] def packInvToPacking {ι κ : Type*} [Fintype ι] {inst : CBPPInstance ι κ}
     {bins : List (Finset ι)} (h : PackInv inst bins ∅) : CBPPPacking inst :=
   { bins := bins
     nonempty := h.1
@@ -484,7 +486,7 @@ theorem bestFitFoldl_packInv_univ {inst : CBPPInstance ι κ} [DecidableEq ι]
     (order : List ι) (hperm : order.Perm (Finset.univ : Finset ι).toList) :
     CBPPPacking inst := by
   classical
-  exact packInv_toPacking (bestFitFoldl_packInv_univ order hperm)
+  exact packInvToPacking (bestFitFoldl_packInv_univ order hperm)
 
 /-- Definitional formula for the bins of `bestFitPackingFromOrder`. -/
 theorem bestFitPackingFromOrder_bins (inst : CBPPInstance ι κ)

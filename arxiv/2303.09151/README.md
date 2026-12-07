@@ -1,5 +1,7 @@
 # Performance Analysis of Passive Retro-Reflector Based Tracking in Free-Space Optical Communications with Pointing Errors
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Hyung-Joo Moon, Chan-Byoung Chae, Mohamed-Slim Alouini
 - **Source**: `arXiv:2303.09151v1` ([https://arxiv.org/abs/2303.09151](https://arxiv.org/abs/2303.09151))
 - **Publication**: *IEEE Transactions on Vehicular Technology*, DOI: [`10.1109/TVT.2023.3255894`](https://doi.org/10.1109/TVT.2023.3255894)

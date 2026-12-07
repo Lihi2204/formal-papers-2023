@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leilei Yu, Yunghsiang S. Han, Jiasheng
    Yuan, Zhongpei Zhang, "Variant Codes Based on A Special Polynomial Ring and Their Fast
-   Computations", arXiv:2310.08271 (v1), https://arxiv.org/abs/2310.08271v1, DOI:
+   Computations", arXiv:2310.08271 (v2), https://arxiv.org/abs/2310.08271v2, DOI:
    https://doi.org/10.1109/TCOMM.2024.3383849. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Papers.arxiv_2310_08271.SquareBlockRank
 # Proof-Step Errata, Sharp Repairs, and Joint Non-Vacuity Witnesses (`p = 5`)
 
 This module formalizes counterexamples and sharp repairs for two proof-step discrepancies in
-Yu, Han, Yuan, and Zhang (`arXiv:2310.08271v1`, `main_arxiv.tex:933, 989-1000`), together with
+Yu, Han, Yuan, and Zhang (`arXiv:2310.08271v2`, `main_arxiv.tex:933, 989-1000`), together with
 joint non-vacuity witnesses on the intended domain (`p = 5`, $\lambda = 4$) under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -61,7 +61,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2310.08271v1`, lines 853, 933,
+* `main_arxiv.tex` (`arXiv:2310.08271v2`, lines 853, 933,
   989–1000).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Braden L. Crimmins, J. Alex Halderman,
    Bradley Sturt, "Improving the Security of United States Elections with Robust Optimization",
-   arXiv:2308.02306 (v1), https://arxiv.org/abs/2308.02306v1. Original paper copyright (c) 2023
+   arXiv:2308.02306 (v2), https://arxiv.org/abs/2308.02306v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the mixed-integer linear programming reformulation of the master subproblem `(RO-Σ̂-B)`
 (Section 4.2.1) and the binary linear reformulation of the separation problem `(CUT)`
-(Section 4.2.2) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v1`) under standard Lean
+(Section 4.2.2) from Crimmins, Halderman, and Sturt (`arXiv:2308.02306v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.02306v1`), lines 639–695
+- `main.tex` (`arXiv:2308.02306v2`), lines 639–695
   (`appx:mip:robust-subset`, `prob:complete_transposition`, `appx:mip:oracle`, `prob:oracle_mip`).
 
 ## Formalization Notes

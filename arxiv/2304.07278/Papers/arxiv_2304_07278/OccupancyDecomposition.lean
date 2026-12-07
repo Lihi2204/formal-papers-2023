@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2304_07278.OccupancyLemma
-public import Papers.arxiv_2304_07278.AugmentedMDP
 
+import Papers.arxiv_2304_07278.AugmentedMDP
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
@@ -35,7 +35,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `analysis.tex`: `\label{sec:proof-lemma-occupancy}`, Step 2.1, Step 2.2, Step 2.3.1, Step 2.3.2.
+- `analysis.tex`: Section 6.3 (Proof of Lemma 4), Step 2.1, Step 2.2, Step 2.3.1, Step 2.3.2.
 
 ## Formalization Notes
 
@@ -153,7 +153,8 @@ def betaStepTerm {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     (s : S) (a : A) : ℝ :=
   if hj : j.val < h.val then
     let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-    let sVec := (data.2 j).1; let aVec := (data.2 j).2.1; let Z := (data.2 j).2.2
+    let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+    let sVec := r.1; let aVec := r.2.1; let Z := r.2.2
     ∑ s_j : S, ∑ a_j : A,
       if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
         (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -172,7 +173,8 @@ theorem betaStepTerm_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     betaStepTerm P ξ data π j h = fun s a ↦
       if hj : j.val < h.val then
         let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-        let sVec := (data.2 j).1; let aVec := (data.2 j).2.1; let Z := (data.2 j).2.2
+        let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+        let sVec := r.1; let aVec := r.2.1; let Z := r.2.2
         ∑ s_j : S, ∑ a_j : A,
           if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
             (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -192,7 +194,8 @@ theorem betaStepTerm_apply {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     betaStepTerm P ξ data π j h s a =
       if hj : j.val < h.val then
         let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-        let sVec := (data.2 j).1; let aVec := (data.2 j).2.1; let Z := (data.2 j).2.2
+        let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+        let sVec := r.1; let aVec := r.2.1; let Z := r.2.2
         ∑ s_j : S, ∑ a_j : A,
           if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
             (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -254,17 +257,19 @@ section TelescopingIdentity
 
 private lemma stageOneOnePKernel_sub_toReal {H N : ℕ} {S A : Type*}
     [DecidableEq S] [DecidableEq A] (P : Fin H → S → A → PMF S) {ξ : ℝ} (hξ : 0 ≤ ξ)
-    (data : StageOneOneData H N S A) (j : Fin H) (s_j : S) (a_j : A) (s : S) :
+    (data : StageOneOneData H N S A) {j : Fin H} (hjH : j.val < H - 1)
+    (s_j : S) (a_j : A) (s : S) :
     stageOneOnePKernel ξ data j s_j a_j s - (P j s_j a_j s).toReal =
-      if ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) then
-        (1 / (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)) *
-          ∑ n : Fin N, if (data.2 j).1 n = s_j ∧ (data.2 j).2.1 n = a_j then
-            ((if (data.2 j).2.2 s_j a_j n = s then (1 : ℝ) else 0) -
-              (P j s_j a_j s).toReal)
+      let r := data.2 ⟨j.val, hjH⟩
+      if ξ < (visitCount r.1 r.2.1 s_j a_j : ℝ) then
+        (1 / (visitCount r.1 r.2.1 s_j a_j : ℝ)) *
+          ∑ n : Fin N, if r.1 n = s_j ∧ r.2.1 n = a_j then
+            ((if r.2.2 s_j a_j n = s then (1 : ℝ) else 0) - (P j s_j a_j s).toReal)
           else 0
       else -(P j s_j a_j s).toReal := by
-  let sVec := (data.2 j).1; let aVec := (data.2 j).2.1; let Z := (data.2 j).2.2
-  rw [stageOneOnePKernel_apply]
+  let r := data.2 ⟨j.val, hjH⟩
+  let sVec := r.1; let aVec := r.2.1; let Z := r.2.2
+  rw [stageOneOnePKernel_lt _ _ hjH]
   by_cases hgt : ξ < (visitCount sVec aVec s_j a_j : ℝ)
   · rw [ite_eq_left_iff.mpr fun h ↦ absurd hgt h, threshEmpiricalKernel_eq_div_of_gt hξ hgt]
     have hne : (visitCount sVec aVec s_j a_j : ℝ) ≠ 0 := (hξ.trans_lt hgt).ne'
@@ -276,12 +281,12 @@ private lemma stageOneOnePKernel_sub_toReal {H N : ℕ} {S A : Type*}
     conv_lhs => rhs; rw [← mul_div_cancel_left₀ (P j s_j a_j s).toReal hne, ← hcnt]
     rw [← sub_div, ← Finset.sum_sub_distrib, one_div, div_eq_inv_mul]
     congr 1; refine Finset.sum_congr rfl fun n _ ↦ ?_
-    dsimp only [sVec, aVec, Z]
-    by_cases hna : (data.2 j).1 n = s_j ∧ (data.2 j).2.1 n = a_j
-    · simp [hna.1, hna.2]
-    · have hnot : ¬((data.2 j).1 n = s_j ∧ (data.2 j).2.1 n = a_j ∧
-          (data.2 j).2.2 ((data.2 j).1 n) ((data.2 j).2.1 n) n = s) := fun h ↦ hna ⟨h.1, h.2.1⟩
-      simp [hna, hnot]
+    by_cases hna : sVec n = s_j ∧ aVec n = a_j
+    · have hs : (data.2 ⟨j.val, hjH⟩).1 n = s_j := hna.1
+      have ha : (data.2 ⟨j.val, hjH⟩).2.1 n = a_j := hna.2
+      simp [hna.1, hna.2, hs, ha]
+    · have hna' : ¬((data.2 ⟨j.val, hjH⟩).1 n = s_j ∧ (data.2 ⟨j.val, hjH⟩).2.1 n = a_j) := hna
+      simp [← and_assoc, hna, hna']
   · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hgt,
       threshEmpiricalKernel_eq_zero_of_le (not_lt.mp hgt), zero_sub]
 
@@ -364,14 +369,20 @@ private lemma sum_step_stageOneOneLowVisitErr {H N : ℕ} {S A : Type*} [Fintype
     ∑ s_j : S, ∑ a_j : A, stageOneOneLowVisitErr P ξ data π j s_j a_j *
         stateActionTrans P (detToMarkovPolicy π) j s_j a_j h s a =
       ∑ k ∈ Finset.univ.filter (fun k : Fin H ↦ k.val < j.val),
-        ∑ s_k : S, ∑ a_k : A,
-          if (visitCount (data.2 k).1 (data.2 k).2.1 s_k a_k : ℝ) ≤ ξ then
-            stageOneOneEmpOcc ξ data π k s_k a_k *
-              stateActionTrans P (detToMarkovPolicy π) k s_k a_k h s a
-          else 0 := by
+        if hk : k.val < h.val then
+          let r := data.2 ⟨k.val, Nat.lt_of_lt_of_le hk (Nat.le_sub_one_of_lt h.isLt)⟩
+          ∑ s_k : S, ∑ a_k : A,
+            if (visitCount r.1 r.2.1 s_k a_k : ℝ) ≤ ξ then
+              stageOneOneEmpOcc ξ data π k s_k a_k *
+                stateActionTrans P (detToMarkovPolicy π) k s_k a_k h s a
+            else 0
+        else 0 := by
   simp_rw [stageOneOneLowVisitErr_def, Finset.sum_mul]; rw [sum_comm_pair]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hkj : k.val < j.val := (Finset.mem_filter.mp hk).2
+  have hkh : k.val < h.val := lt_of_lt_of_le hkj hjh
+  simp only [dite_eq_left hkj, dite_eq_left hkh]
+  simp_rw [Finset.sum_mul]
   rw [sum_comm_pair]; refine Finset.sum_congr rfl fun s_k _ ↦ ?_
   rw [sum_comm_pair]; refine Finset.sum_congr rfl fun a_k _ ↦ ?_
   split_ifs
@@ -404,6 +415,8 @@ theorem stageOneOneEmpOcc_sub_detOcc_eq {H N : ℕ} {S A : Type*} [Fintype S] [F
     let hCurr : Fin H := ⟨m + 1, hm⟩
     have hh_val : hCurr.val = jLast.val + 1 := rfl
     have h_cast : hCurr.castSucc = jLast.succ := Fin.ext rfl
+    have hj_lt : jLast.val < hCurr.val := Nat.lt_succ_self m
+    have hjH : jLast.val < H - 1 := Nat.lt_of_lt_of_le hj_lt (Nat.le_sub_one_of_lt hCurr.isLt)
     have hdet : detOcc P ρ π hCurr s a = (if π hCurr s = a then 1 else 0) *
         ∑ s_j : S, ∑ a_j : A, detOcc P ρ π jLast s_j a_j * (P jLast s_j a_j s).toReal := by
       rw [detOcc_apply, h_cast, detStateOcc_succ]
@@ -439,46 +452,49 @@ theorem stageOneOneEmpOcc_sub_detOcc_eq {H N : ℕ} {S A : Type*} [Fintype S] [F
         (stageOneOnePKernel ξ data jLast s_j a_j s - (P jLast s_j a_j s).toReal) *
         (if π hCurr s = a then 1 else 0)) =
         betaStepTerm P ξ data π jLast hCurr s a -
-          ∑ s_j : S, ∑ a_j : A,
-            if (visitCount (data.2 jLast).1 (data.2 jLast).2.1 s_j a_j : ℝ) ≤ ξ then
-              stageOneOneEmpOcc ξ data π jLast s_j a_j *
-                stateActionTrans P (detToMarkovPolicy π) jLast s_j a_j hCurr s a
-            else 0 := by
-      have hj_lt : jLast.val < hCurr.val := Nat.lt_succ_self m
+          if hj : jLast.val < hCurr.val then
+            let r := data.2 ⟨jLast.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt hCurr.isLt)⟩
+            ∑ s_j : S, ∑ a_j : A,
+              if (visitCount r.1 r.2.1 s_j a_j : ℝ) ≤ ξ then
+                stageOneOneEmpOcc ξ data π jLast s_j a_j *
+                  stateActionTrans P (detToMarkovPolicy π) jLast s_j a_j hCurr s a
+              else 0
+          else 0 := by
       have hsucc : (⟨jLast.val + 1, Nat.lt_of_le_of_lt hj_lt hCurr.isLt⟩ : Fin H) = hCurr :=
         Fin.ext rfl
-      rw [betaStepTerm_apply, dite_eq_left hj_lt, ← Finset.sum_sub_distrib]
+      simp only [betaStepTerm_apply, dite_eq_left hj_lt]
+      rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun s_j _ ↦ ?_
       rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun a_j _ ↦ ?_
-      rw [stageOneOnePKernel_sub_toReal P hξ data jLast s_j a_j s,
+      rw [stageOneOnePKernel_sub_toReal P hξ data hjH s_j a_j s,
         stateActionTrans_det_step_one P π hh_val]
-      by_cases hgt : ξ < (visitCount (data.2 jLast).1 (data.2 jLast).2.1 s_j a_j : ℝ)
-      · have hnotle : ¬ (visitCount (data.2 jLast).1 (data.2 jLast).2.1 s_j a_j : ℝ) ≤ ξ :=
-          not_le.mpr hgt
+      dsimp only
+      let r := data.2 ⟨jLast.val, hjH⟩
+      by_cases hgt : ξ < (visitCount r.1 r.2.1 s_j a_j : ℝ)
+      · have hnotle : ¬ (visitCount r.1 r.2.1 s_j a_j : ℝ) ≤ ξ := not_le.mpr hgt
         rw [ite_eq_left_iff.mpr fun h ↦ absurd hgt h, ite_eq_left_iff.mpr fun h ↦ absurd hgt h,
           ite_eq_right_iff.mpr fun h ↦ absurd h hnotle, sub_zero]
-        have hinner (n : Fin N) :
-            (∑ s' : S, ((if (data.2 jLast).2.2 s_j a_j n = s' then (1 : ℝ) else 0) -
+        have hinner (sNext : S) :
+            (∑ s' : S, ((if sNext = s' then (1 : ℝ) else 0) -
               (P jLast s_j a_j s').toReal) *
               stateActionTrans P (detToMarkovPolicy π) hCurr s' (π hCurr s') hCurr s a) =
-              ((if (data.2 jLast).2.2 s_j a_j n = s then (1 : ℝ) else 0) -
+              ((if sNext = s then (1 : ℝ) else 0) -
                 (P jLast s_j a_j s).toReal) * (if π hCurr s = a then 1 else 0) := by
           rw [Finset.sum_eq_single s]
           · rw [stateActionTrans_self]; by_cases ha : π hCurr s = a <;> simp [ha, Ne.symm]
           · intro s' _ hs'; rw [stateActionTrans_self]; simp [hs'.symm]
           · simp
         simp_rw [hsucc, hinner]
-        have hpull : (∑ n : Fin N, if (data.2 jLast).1 n = s_j ∧ (data.2 jLast).2.1 n = a_j then
-            ((if (data.2 jLast).2.2 s_j a_j n = s then (1 : ℝ) else 0) -
+        have hpull : (∑ n : Fin N, if r.1 n = s_j ∧ r.2.1 n = a_j then
+            ((if r.2.2 s_j a_j n = s then (1 : ℝ) else 0) -
               (P jLast s_j a_j s).toReal) * (if π hCurr s = a then 1 else 0) else 0) =
-            (∑ n : Fin N, if (data.2 jLast).1 n = s_j ∧ (data.2 jLast).2.1 n = a_j then
-              ((if (data.2 jLast).2.2 s_j a_j n = s then (1 : ℝ) else 0) -
+            (∑ n : Fin N, if r.1 n = s_j ∧ r.2.1 n = a_j then
+              ((if r.2.2 s_j a_j n = s then (1 : ℝ) else 0) -
                 (P jLast s_j a_j s).toReal) else 0) * (if π hCurr s = a then 1 else 0) := by
           rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun n _ ↦ by split_ifs <;> ring
         rw [hpull]; ring
-      · have hle : (visitCount (data.2 jLast).1 (data.2 jLast).2.1 s_j a_j : ℝ) ≤ ξ :=
-          not_lt.mp hgt
+      · have hle : (visitCount r.1 r.2.1 s_j a_j : ℝ) ≤ ξ := not_lt.mp hgt
         rw [ite_eq_right_iff.mpr fun h ↦ absurd h hgt,
           ite_eq_right_iff.mpr fun h ↦ absurd h hgt,
           ite_eq_left_iff.mpr fun h ↦ absurd hle h, zero_sub]
@@ -490,11 +506,14 @@ theorem stageOneOneEmpOcc_sub_detOcc_eq {H N : ℕ} {S A : Type*} [Fintype S] [F
           (∑ k ∈ Finset.univ.filter (fun k : Fin H ↦ k.val < jLast.val),
             betaStepTerm P ξ data π k hCurr s a) -
           ∑ k ∈ Finset.univ.filter (fun k : Fin H ↦ k.val < jLast.val),
-            ∑ s_k : S, ∑ a_k : A,
-              if (visitCount (data.2 k).1 (data.2 k).2.1 s_k a_k : ℝ) ≤ ξ then
-                stageOneOneEmpOcc ξ data π k s_k a_k *
-                  stateActionTrans P (detToMarkovPolicy π) k s_k a_k hCurr s a
-              else 0 := by
+            if hk : k.val < hCurr.val then
+              let r := data.2 ⟨k.val, Nat.lt_of_lt_of_le hk (Nat.le_sub_one_of_lt hCurr.isLt)⟩
+              ∑ s_k : S, ∑ a_k : A,
+                if (visitCount r.1 r.2.1 s_k a_k : ℝ) ≤ ξ then
+                  stageOneOneEmpOcc ξ data π k s_k a_k *
+                    stateActionTrans P (detToMarkovPolicy π) k s_k a_k hCurr s a
+                else 0
+            else 0 := by
       have hih s_j a_j : stageOneOneEmpOcc ξ data π jLast s_j a_j - detOcc P ρ π jLast s_j a_j =
           initPropErr P ρ data.1 π jLast s_j a_j + stageOneOneBetaErr P ξ data π jLast s_j a_j -
             stageOneOneLowVisitErr P ξ data π jLast s_j a_j :=
@@ -540,34 +559,34 @@ theorem extendPrefixData_fst {H N k : ℕ} {S A : Type*} (τ : StageOneOnePrefix
 /-- Round `i` of `extendPrefixData` recovers `τ.2` when `i.val < k` and pads otherwise. -/
 @[simp, grind =]
 theorem extendPrefixData_snd {H N k : ℕ} {S A : Type*} (τ : StageOneOnePrefix N S A k)
-    (sFill : S) (aFill : A) (i : Fin H) :
+    (sFill : S) (aFill : A) (i : Fin (H - 1)) :
     (extendPrefixData (H := H) τ sFill aFill).2 i =
       if hi : i.val < k then τ.2 ⟨i.val, hi⟩ else
         (fun _ ↦ sFill, fun _ ↦ aFill, fun _ _ _ ↦ sFill) := by rfl
 
 /-- Round `i` of `extendPrefixData` equals `τ.2 ⟨i.val, hi⟩` for `i.val < k`. -/
 theorem extendPrefixData_snd_lt {H N k : ℕ} {S A : Type*} (τ : StageOneOnePrefix N S A k)
-    (sFill : S) (aFill : A) {i : Fin H} (hi : i.val < k) :
+    (sFill : S) (aFill : A) {i : Fin (H - 1)} (hi : i.val < k) :
     (extendPrefixData (H := H) τ sFill aFill).2 i = τ.2 ⟨i.val, hi⟩ := by
   rw [extendPrefixData_snd, dite_eq_left hi]
 
 /-- Prefix agreement on initial states `data₁.1 = data₂.1` and rounds `i.val < m`. -/
 def prefixRoundEq {H N : ℕ} {S A : Type*}
     (data₁ data₂ : StageOneOneData H N S A) (m : ℕ) : Prop :=
-  data₁.1 = data₂.1 ∧ ∀ i : Fin H, i.val < m → data₁.2 i = data₂.2 i
+  data₁.1 = data₂.1 ∧ ∀ i : Fin (H - 1), i.val < m → data₁.2 i = data₂.2 i
 
 /-- Definitional unfolding of `Papers.arxiv_2304_07278.prefixRoundEq`. -/
 theorem prefixRoundEq_def {H N : ℕ} {S A : Type*}
     (data₁ data₂ : StageOneOneData H N S A) (m : ℕ) :
     prefixRoundEq data₁ data₂ m =
-      (data₁.1 = data₂.1 ∧ ∀ i : Fin H, i.val < m → data₁.2 i = data₂.2 i) := by rfl
+      (data₁.1 = data₂.1 ∧ ∀ i : Fin (H - 1), i.val < m → data₁.2 i = data₂.2 i) := by rfl
 
 /-- Characterization of `Papers.arxiv_2304_07278.prefixRoundEq`. -/
-@[simp, grind =]
+@[grind =]
 theorem prefixRoundEq_iff {H N : ℕ} {S A : Type*}
     (data₁ data₂ : StageOneOneData H N S A) (m : ℕ) :
     prefixRoundEq data₁ data₂ m ↔
-      data₁.1 = data₂.1 ∧ ∀ i : Fin H, i.val < m → data₁.2 i = data₂.2 i := by rfl
+      data₁.1 = data₂.1 ∧ ∀ i : Fin (H - 1), i.val < m → data₁.2 i = data₂.2 i := by rfl
 
 /-- Monotonicity of `prefixRoundEq` to shorter prefixes. -/
 theorem prefixRoundEq_mono {H N : ℕ} {S A : Type*} {data₁ data₂ : StageOneOneData H N S A}
@@ -583,23 +602,30 @@ theorem prefixRoundEq_extendPrefixData {H N k : ℕ} {S A : Type*}
   refine ⟨rfl, fun i hi ↦ ?_⟩
   rw [extendPrefixData_snd_lt _ _ _ hi, extendPrefixData_snd_lt _ _ _ hi]
 
-/-- `stageOneOnePKernel ξ data j` depends only on `data.2 j`. -/
+/-- `stageOneOnePKernel ξ data j` depends only on `data.2 ⟨j.val, hjH⟩` when `j.val < H - 1`. -/
 theorem stageOneOnePKernel_congr {H N : ℕ} {S A : Type*} [DecidableEq S] [DecidableEq A]
-    (ξ : ℝ) {data₁ data₂ : StageOneOneData H N S A} {j : Fin H} (hj : data₁.2 j = data₂.2 j) :
+    (ξ : ℝ) {data₁ data₂ : StageOneOneData H N S A} {j : Fin H}
+    (hj : ∀ hjH : j.val < H - 1, data₁.2 ⟨j.val, hjH⟩ = data₂.2 ⟨j.val, hjH⟩) :
     stageOneOnePKernel ξ data₁ j = stageOneOnePKernel ξ data₂ j := by
-  ext s a s'; simp only [stageOneOnePKernel_apply, hj]
+  by_cases hjH : j.val < H - 1
+  · ext s a s'; simp only [stageOneOnePKernel_apply, hjH, ↓reduceDIte, hj hjH]
+  · rw [stageOneOnePKernel_ge _ _ (not_lt.mp hjH),
+      stageOneOnePKernel_ge _ _ (not_lt.mp hjH)]
 
-/-- `stageOneOnePKernel` on `extendPrefixData` at `j.val < k` agrees with
+/-- `stageOneOnePKernel` on `extendPrefixData` at `j.val < k` (with `j.val < H - 1`) agrees with
 `threshEmpiricalKernel` on `τ.2 ⟨j.val, hj⟩`. -/
 theorem stageOneOnePKernel_extendPrefixData_lt {H N k : ℕ} {S A : Type*}
     [DecidableEq S] [DecidableEq A] (ξ : ℝ) (τ : StageOneOnePrefix N S A k)
-    (sFill : S) (aFill : A) {j : Fin H} (hj : j.val < k) :
+    (sFill : S) (aFill : A) {j : Fin H} (hjH : j.val < H - 1) (hj : j.val < k) :
     stageOneOnePKernel ξ (extendPrefixData (H := H) τ sFill aFill) j =
       threshEmpiricalKernel ξ (τ.2 ⟨j.val, hj⟩).1 (τ.2 ⟨j.val, hj⟩).2.1
         (fun n ↦ (τ.2 ⟨j.val, hj⟩).2.2 ((τ.2 ⟨j.val, hj⟩).1 n)
           ((τ.2 ⟨j.val, hj⟩).2.1 n) n) := by
   ext s a s'
-  rw [stageOneOnePKernel_apply, extendPrefixData_snd_lt _ _ _ hj]
+  rw [stageOneOnePKernel_apply, dite_eq_left hjH]
+  exact congr_arg (fun r ↦ threshEmpiricalKernel ξ r.1 r.2.1
+      (fun n ↦ r.2.2 (r.1 n) (r.2.1 n) n) s a s')
+    (extendPrefixData_snd_lt τ sFill aFill (i := ⟨j.val, hjH⟩) hj)
 
 /-- `stageOneOneEmpOcc ξ data π j` depends only on `(data.1, fun i ↦ i.val < j.val → data.2 i)`.
 -/
@@ -611,7 +637,7 @@ theorem stageOneOneEmpOcc_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A
   ext s a
   rw [stageOneOneEmpOcc_apply, stageOneOneEmpOcc_apply, hpre.1]
   exact congr_fun (congr_fun (empOcc_congr_le fun i hi ↦
-    stageOneOnePKernel_congr ξ (hpre.2 i hi)) s) a
+    stageOneOnePKernel_congr ξ fun hiH ↦ hpre.2 ⟨i.val, hiH⟩ hi) s) a
 
 /-- `stageOneOneEmpOcc` at step `j.val ≤ k` on `extendPrefixData` is independent of fill. -/
 theorem stageOneOneEmpOcc_extendPrefixData {H N k : ℕ} {S A : Type*} [Fintype S] [Fintype A]
@@ -628,9 +654,10 @@ theorem stageOneOneExplorePolicy_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fi
     {data₁ data₂ : StageOneOneData H N S A} {j : Fin H}
     (hpre : prefixRoundEq data₁ data₂ j.val) :
     stageOneOneExplorePolicy K ξ data₁ j = stageOneOneExplorePolicy K ξ data₂ j := by
-  rw [stageOneOneExplorePolicy_def, stageOneOneExplorePolicy_def]
-  congr 1; funext π s a
-  exact congr_fun (congr_fun (stageOneOneEmpOcc_congr ξ π hpre) s) a
+  rw [prefixRoundEq_iff] at hpre
+  rw [stageOneOneExplorePolicy_def, stageOneOneExplorePolicy_def, hpre.1]
+  exact algSubroutineStepDP_congr_lt K (initEmpStateDist data₂.1) fun i hi ↦
+    stageOneOnePKernel_congr ξ fun hiH ↦ hpre.2 ⟨i.val, hiH⟩ hi
 
 /-- `stageOneOneEmpMeanOcc K ξ data j` depends only on `prefixRoundEq` up to `j.val`. -/
 theorem stageOneOneEmpMeanOcc_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
@@ -649,10 +676,13 @@ theorem betaStepTerm_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     {data₁ data₂ : StageOneOneData H N S A} (π : Fin H → S → A) {j h : Fin H}
     (hpre : prefixRoundEq data₁ data₂ (j.val + 1)) (s : S) (a : A) :
     betaStepTerm P ξ data₁ π j h s a = betaStepTerm P ξ data₂ π j h s a := by
-  have hj_eq : data₁.2 j = data₂.2 j :=
-    ((prefixRoundEq_iff _ _ _).mp hpre).2 j (Nat.lt_succ_self _)
-  have hocc := stageOneOneEmpOcc_congr ξ π (prefixRoundEq_mono (Nat.le_succ _) hpre)
-  simp only [betaStepTerm_apply, hj_eq, hocc]
+  by_cases hj : j.val < h.val
+  · have hjH : j.val < H - 1 := Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)
+    have hj_eq : data₁.2 ⟨j.val, hjH⟩ = data₂.2 ⟨j.val, hjH⟩ :=
+      ((prefixRoundEq_iff _ _ _).mp hpre).2 ⟨j.val, hjH⟩ (Nat.lt_succ_self _)
+    have hocc := stageOneOneEmpOcc_congr ξ π (prefixRoundEq_mono (Nat.le_succ _) hpre)
+    simp only [betaStepTerm_apply, dite_eq_left hj, hj_eq, hocc]
+  · simp only [betaStepTerm_apply, dite_eq_right hj]
 
 /-- `stageOneOneBetaErr P ξ data π h s a` depends only on `prefixRoundEq` up to `h.val`. -/
 theorem stageOneOneBetaErr_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
@@ -674,9 +704,11 @@ theorem stageOneOneLowVisitErr_congr {H N : ℕ} {S A : Type*} [Fintype S] [Fint
   simp only [stageOneOneLowVisitErr_def]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hjh : j.val < h.val := (Finset.mem_filter.mp hj).2
-  have hj_eq : data₁.2 j = data₂.2 j := ((prefixRoundEq_iff _ _ _).mp hpre).2 j hjh
+  have hjH : j.val < H - 1 := Nat.lt_of_lt_of_le hjh (Nat.le_sub_one_of_lt h.isLt)
+  have hj_eq : data₁.2 ⟨j.val, hjH⟩ = data₂.2 ⟨j.val, hjH⟩ :=
+    ((prefixRoundEq_iff _ _ _).mp hpre).2 ⟨j.val, hjH⟩ hjh
   have hocc := stageOneOneEmpOcc_congr ξ π (prefixRoundEq_mono hjh.le hpre)
-  simp only [hj_eq, hocc]
+  simp only [dite_eq_left hjh, hj_eq, hocc]
 
 end PrefixCongruence
 
@@ -686,15 +718,15 @@ section LowVisitSumBound
 
 private lemma sum_stageOneOneEmpOcc_div_le {H N K : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty S] [Nonempty A] (hK : 1 ≤ K) (hH : 1 ≤ H)
-    (hN : 1 ≤ N) {ξ : ℝ} (hξ : 0 ≤ ξ) (data : StageOneOneData H N S A) (π : Fin H → S → A)
+    (hN : 1 ≤ N) {ξ : ℝ} (_hξ : 0 ≤ ξ) (data : StageOneOneData H N S A) (π : Fin H → S → A)
     (j : Fin H) :
     ∑ s : S, ∑ a : A, stageOneOneEmpOcc ξ data π j s a /
         (1 / ((K : ℝ) * (H : ℝ)) + stageOneOneEmpMeanOcc K ξ data j s a) ≤
       2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) := by
   simp_rw [stageOneOneEmpMeanOcc_apply, stageOneOneExplorePolicy_def, stageOneOneEmpOcc_apply]
-  exact (algSubroutineStep_empOcc_ratio_le hK hH (initEmpStateDist_nonneg data.1)
+  exact (algSubroutineStepDP_empOcc_ratio_le hK hH (initEmpStateDist_nonneg data.1)
     (sum_initEmpStateDist_eq_one hN data.1).le (stageOneOnePKernel_nonneg ξ data)
-    (sum_stageOneOnePKernel_le_one hξ data) j π).1
+    (sum_stageOneOnePKernel_le_one_all ξ data) j π).1
 
 /-- Deterministic Step 2.2 sum bound on `stageOneOneLowVisitErr` given low-visit bounds on
 `stageOneOneEmpMeanOcc`. -/
@@ -703,8 +735,8 @@ theorem sum_stageOneOneLowVisitErr_le {H N K : ℕ} {S A : Type*} [Fintype S] [F
     (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) {ξ : ℝ} (hξ : 0 ≤ ξ)
     (P : Fin H → S → A → PMF S) (data : StageOneOneData H N S A) (π : Fin H → S → A)
     (h : Fin H)
-    (hlow : ∀ j : Fin H, j.val < h.val → ∀ s_j a_j,
-      (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ →
+    (hlow : ∀ (j : Fin H) (hjH : j.val < H - 1), j.val < h.val → ∀ s_j a_j,
+      (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤ ξ →
       stageOneOneEmpMeanOcc K ξ data j s_j a_j ≤ (6.5 : ℝ) * ξ / (N : ℝ)) :
     ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
       2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
@@ -715,26 +747,31 @@ theorem sum_stageOneOneLowVisitErr_le {H N K : ℕ} {S A : Type*} [Fintype S] [F
   let ε : ℝ := 1 / ((K : ℝ) * (H : ℝ))
   let flt := Finset.univ.filter (fun j : Fin H ↦ j.val < h.val)
   have hswap : (∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a) =
-      ∑ j ∈ flt, ∑ s_j : S, ∑ a_j : A,
-        if (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ then
-          stageOneOneEmpOcc ξ data π j s_j a_j else 0 := by
+      ∑ j ∈ flt, if hjH : j.val < H - 1 then
+        ∑ s_j : S, ∑ a_j : A,
+          if (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤ ξ then
+            stageOneOneEmpOcc ξ data π j s_j a_j else 0
+      else 0 := by
     simp_rw [stageOneOneLowVisitErr_def]; rw [sum_comm_pair]
     refine Finset.sum_congr rfl fun j hj ↦ ?_
     have hjh : j.val < h.val := (Finset.mem_filter.mp hj).2
+    have hjH : j.val < H - 1 := Nat.lt_of_lt_of_le hjh (Nat.le_sub_one_of_lt h.isLt)
+    simp only [dite_eq_left hjh, dite_eq_left hjH]
     rw [sum_comm_pair]; refine Finset.sum_congr rfl fun s_j _ ↦ ?_
     rw [sum_comm_pair]; refine Finset.sum_congr rfl fun a_j _ ↦ ?_
     split_ifs
     · simp_rw [← Finset.mul_sum, sum_stateActionTrans_eq_one P _ hjh.le s_j a_j, mul_one]
     · simp
-  have hj_le (j : Fin H) (hjh : j.val < h.val) :
+  have hj_le (j : Fin H) (hjH : j.val < H - 1) (hjh : j.val < h.val) :
       (∑ s_j : S, ∑ a_j : A,
-        if (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ then
+        if (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤ ξ then
           stageOneOneEmpOcc ξ data π j s_j a_j else 0) ≤
         (ε + (6.5 : ℝ) * ξ / (N : ℝ)) * (2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) := by
     let d := stageOneOneEmpOcc ξ data π j
     let m := stageOneOneEmpMeanOcc K ξ data j
+    let sVec := (data.2 ⟨j.val, hjH⟩).1; let aVec := (data.2 ⟨j.val, hjH⟩).2.1
     calc ∑ s_j : S, ∑ a_j : A,
-          (if (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ then d s_j a_j else 0)
+          (if (visitCount sVec aVec s_j a_j : ℝ) ≤ ξ then d s_j a_j else 0)
         ≤ ∑ s_j : S, ∑ a_j : A, (ε + (6.5 : ℝ) * ξ / (N : ℝ)) *
             (d s_j a_j / (ε + m s_j a_j)) := by
           refine Finset.sum_le_sum fun s_j _ ↦ Finset.sum_le_sum fun a_j _ ↦ ?_
@@ -743,7 +780,7 @@ theorem sum_stageOneOneLowVisitErr_le {H N K : ℕ} {S A : Type*} [Fintype S] [F
             (stageOneOneEmpMeanOcc_nonneg K ξ data j s_j a_j)
           split_ifs with hle
           · have hnum : ε + m s_j a_j ≤ ε + (6.5 : ℝ) * ξ / (N : ℝ) :=
-              add_le_add le_rfl (hlow j hjh s_j a_j hle)
+              add_le_add le_rfl (hlow j hjH hjh s_j a_j hle)
             calc d s_j a_j = (ε + m s_j a_j) * (d s_j a_j / (ε + m s_j a_j)) :=
                   (mul_div_cancel₀ _ hden.ne').symm
               _ ≤ (ε + (6.5 : ℝ) * ξ / (N : ℝ)) * (d s_j a_j / (ε + m s_j a_j)) :=
@@ -759,8 +796,13 @@ theorem sum_stageOneOneLowVisitErr_le {H N K : ℕ} {S A : Type*} [Fintype S] [F
       (Fintype.card_fin H)
   calc ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a
       ≤ ∑ _j ∈ flt, (ε + (6.5 : ℝ) * ξ / (N : ℝ)) *
-          (2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) :=
-        hswap ▸ Finset.sum_le_sum fun j hj ↦ hj_le j (Finset.mem_filter.mp hj).2
+          (2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ)) := by
+        rw [hswap]
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        have hjh : j.val < h.val := (Finset.mem_filter.mp hj).2
+        have hjH : j.val < H - 1 := Nat.lt_of_lt_of_le hjh (Nat.le_sub_one_of_lt h.isLt)
+        rw [dite_eq_left hjH]
+        exact hj_le j hjH hjh
     _ = (flt.card : ℝ) * ((ε + (6.5 : ℝ) * ξ / (N : ℝ)) *
           (2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ))) := by
         simp [Finset.sum_const, nsmul_eq_mul]
@@ -778,8 +820,8 @@ theorem sum_stageOneOneLowVisitErr_le_of_meanD_bound {H N K : ℕ} {S A : Type*}
     (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) {ξ : ℝ} (hξ : 0 ≤ ξ)
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (data : StageOneOneData H N S A)
     (π : Fin H → S → A) (h : Fin H)
-    (hmeanD : ∀ j : Fin H, j.val < h.val → ∀ s_j a_j,
-      (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ →
+    (hmeanD : ∀ (j : Fin H) (hjH : j.val < H - 1), j.val < h.val → ∀ s_j a_j,
+      (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤ ξ →
       (∑ π' : Fin H → S → A,
         (stageOneOneExplorePolicy K ξ data j π').toReal * detOcc P ρ π' j s_j a_j) ≤
         3 * ξ / (N : ℝ))
@@ -789,7 +831,7 @@ theorem sum_stageOneOneLowVisitErr_le_of_meanD_bound {H N K : ℕ} {S A : Type*}
     ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
       2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
         13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ) := by
-  refine sum_stageOneOneLowVisitErr_le hK hH hN hξ P data π h fun j hj s_j a_j hle ↦ ?_
+  refine sum_stageOneOneLowVisitErr_le hK hH hN hξ P data π h fun j hjH hj s_j a_j hle ↦ ?_
   have hhalf : (1 / 2 : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j - ξ / (4 * (N : ℝ)) ≤
       3 * ξ / (N : ℝ) := by
     calc (1 / 2 : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j - ξ / (4 * (N : ℝ))
@@ -802,7 +844,7 @@ theorem sum_stageOneOneLowVisitErr_le_of_meanD_bound {H N K : ℕ} {S A : Type*}
             detOcc P ρ π' j s_j a_j :=
           Finset.sum_le_sum fun π' _ ↦
             mul_le_mul_of_nonneg_left (hIH j hj π' s_j a_j) ENNReal.toReal_nonneg
-      _ ≤ 3 * ξ / (N : ℝ) := hmeanD j hj s_j a_j hle
+      _ ≤ 3 * ξ / (N : ℝ) := hmeanD j hjH hj s_j a_j hle
   have h65 : (6.5 : ℝ) * ξ / (N : ℝ) = 2 * (3 * ξ / (N : ℝ) + ξ / (4 * (N : ℝ))) := by ring
   linarith
 
@@ -820,7 +862,8 @@ def betaStepSummand {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     (s : S) (a : A) (n : Fin N) (sNext : S) : ℝ :=
   if hj : j.val < h.val then
     let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-    let sVec := (data.2 j).1; let aVec := (data.2 j).2.1
+    let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+    let sVec := r.1; let aVec := r.2.1
     let s_j := sVec n; let a_j := aVec n
     if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
       (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -837,7 +880,8 @@ theorem betaStepSummand_def {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     betaStepSummand P ξ data π j h s a = fun n sNext ↦
       if hj : j.val < h.val then
         let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-        let sVec := (data.2 j).1; let aVec := (data.2 j).2.1
+        let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+        let sVec := r.1; let aVec := r.2.1
         let s_j := sVec n; let a_j := aVec n
         if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
           (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -855,7 +899,8 @@ theorem betaStepSummand_apply {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     betaStepSummand P ξ data π j h s a n sNext =
       if hj : j.val < h.val then
         let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
-        let sVec := (data.2 j).1; let aVec := (data.2 j).2.1
+        let r := data.2 ⟨j.val, Nat.lt_of_lt_of_le hj (Nat.le_sub_one_of_lt h.isLt)⟩
+        let sVec := r.1; let aVec := r.2.1
         let s_j := sVec n; let a_j := aVec n
         if ξ < (visitCount sVec aVec s_j a_j : ℝ) then
           (stageOneOneEmpOcc ξ data π j s_j a_j / (visitCount sVec aVec s_j a_j : ℝ)) *
@@ -867,30 +912,31 @@ theorem betaStepSummand_apply {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
 /-- Exact equality writing `betaStepTerm` as the sum over `n : Fin N` of `betaStepSummand`. -/
 theorem betaStepTerm_eq_sum_betaStepSummand {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] (P : Fin H → S → A → PMF S) (ξ : ℝ)
-    (data : StageOneOneData H N S A) (π : Fin H → S → A) (j h : Fin H)
-    (s : S) (a : A) :
+    (data : StageOneOneData H N S A) (π : Fin H → S → A) {j : Fin H} (hjH : j.val < H - 1)
+    (h : Fin H) (s : S) (a : A) :
     betaStepTerm P ξ data π j h s a =
       ∑ n : Fin N, betaStepSummand P ξ data π j h s a n
-        ((data.2 j).2.2 ((data.2 j).1 n) ((data.2 j).2.1 n) n) := by
+        ((data.2 ⟨j.val, hjH⟩).2.2 ((data.2 ⟨j.val, hjH⟩).1 n)
+          ((data.2 ⟨j.val, hjH⟩).2.1 n) n) := by
   by_cases hj : j.val < h.val
   · simp only [betaStepTerm_apply, betaStepSummand_apply, dite_eq_left hj]
-    have hmove s_j a_j :
-        (if ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) then
+    have hmove (r : StageOneRound S A N) s_j a_j :
+        (if ξ < (visitCount r.1 r.2.1 s_j a_j : ℝ) then
           (stageOneOneEmpOcc ξ data π j s_j a_j /
-            (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)) *
-            ∑ n : Fin N, if (data.2 j).1 n = s_j ∧ (data.2 j).2.1 n = a_j then
-              ∑ s' : S, ((if (data.2 j).2.2 s_j a_j n = s' then (1 : ℝ) else 0) -
+            (visitCount r.1 r.2.1 s_j a_j : ℝ)) *
+            ∑ n : Fin N, if r.1 n = s_j ∧ r.2.1 n = a_j then
+              ∑ s' : S, ((if r.2.2 s_j a_j n = s' then (1 : ℝ) else 0) -
                 (P j s_j a_j s').toReal) *
                 stateActionTrans P (detToMarkovPolicy π)
                   ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩ s'
                   (π ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩ s') h s a
             else 0
         else 0) =
-        ∑ n : Fin N, if (data.2 j).1 n = s_j ∧ (data.2 j).2.1 n = a_j then
-          if ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) then
+        ∑ n : Fin N, if r.1 n = s_j ∧ r.2.1 n = a_j then
+          if ξ < (visitCount r.1 r.2.1 s_j a_j : ℝ) then
             (stageOneOneEmpOcc ξ data π j s_j a_j /
-              (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)) *
-              ∑ s' : S, ((if (data.2 j).2.2 s_j a_j n = s' then (1 : ℝ) else 0) -
+              (visitCount r.1 r.2.1 s_j a_j : ℝ)) *
+              ∑ s' : S, ((if r.2.2 s_j a_j n = s' then (1 : ℝ) else 0) -
                 (P j s_j a_j s').toReal) *
                 stateActionTrans P (detToMarkovPolicy π)
                   ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩ s'
@@ -900,9 +946,10 @@ theorem betaStepTerm_eq_sum_betaStepSummand {H N : ℕ} {S A : Type*} [Fintype S
       split_ifs
       · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun n _ ↦ by split_ifs <;> simp
       · simp
-    simp_rw [hmove]; rw [sum_comm_pair]; refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [Finset.sum_eq_single ((data.2 j).1 n)]
-    · rw [Finset.sum_eq_single ((data.2 j).2.1 n)]
+    simp_rw [hmove (data.2 ⟨j.val, _⟩)]; rw [sum_comm_pair]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [Finset.sum_eq_single ((data.2 ⟨j.val, hjH⟩).1 n)]
+    · rw [Finset.sum_eq_single ((data.2 ⟨j.val, hjH⟩).2.1 n)]
       · exact ite_eq_left_iff.mpr fun hnot ↦ absurd ⟨rfl, rfl⟩ hnot
       · intro a_j _ ha; exact ite_eq_right_iff.mpr fun h ↦ absurd h.2 ha.symm
       · simp
@@ -954,11 +1001,12 @@ private lemma sum_pmf_mul_sub_sq_le {S : Type*} [Fintype S] (p : PMF S) {T : S �
 private lemma stageOneOneEmpOcc_div_visitCount_le {H N K : ℕ} {S A : Type*} [Fintype S]
     [Fintype A] [DecidableEq S] [DecidableEq A] [Nonempty A]
     (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) (hNKH : N ≤ K * H) {ξ : ℝ} (hξ : 0 ≤ ξ)
-    (data : StageOneOneData H N S A) (π : Fin H → S → A) (j : Fin H) {s_j : S} {a_j : A}
+    (data : StageOneOneData H N S A) (π : Fin H → S → A) {j : Fin H} (hjH : j.val < H - 1)
+    {s_j : S} {a_j : A}
     (hvisit : (1 / 8 : ℝ) * ((N : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j + 1) ≤
-      (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)) :
+      (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ)) :
     stageOneOneEmpOcc ξ data π j s_j a_j /
-        (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤
+        (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤
       16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ) := by
   let _ : Nonempty S := ⟨s_j⟩
   have hKpos : (0 : ℝ) < K := Nat.cast_pos.mpr hK
@@ -968,7 +1016,7 @@ private lemma stageOneOneEmpOcc_div_visitCount_le {H N K : ℕ} {S A : Type*} [F
   let ε : ℝ := 1 / ((K : ℝ) * (H : ℝ))
   let m : ℝ := stageOneOneEmpMeanOcc K ξ data j s_j a_j
   let d : ℝ := stageOneOneEmpOcc ξ data π j s_j a_j
-  let cnt : ℝ := (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)
+  let cnt : ℝ := (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ)
   have hd_nn : 0 ≤ d := stageOneOneEmpOcc_nonneg ξ data π j s_j a_j
   have hε_pos : 0 < ε := div_pos one_pos (mul_pos hKpos hHpos)
   have hεm_pos : 0 < ε + m := add_pos_of_pos_of_nonneg hε_pos (stageOneOneEmpMeanOcc_nonneg ..)
@@ -999,19 +1047,20 @@ private lemma stageOneOneEmpOcc_div_visitCount_le {H N K : ℕ} {S A : Type*} [F
         mul_le_mul_of_nonneg_left hterm (by positivity)
     _ = 16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ) := by ring
 
-/-- Conditional mean zero of `betaStepSummand` given `P j ((data.2 j).1 n) ((data.2 j).2.1 n)`. -/
+/-- Conditional mean zero of `betaStepSummand` given `P j sVec n aVec n`. -/
 theorem sum_P_mul_betaStepSummand_eq_zero {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] (P : Fin H → S → A → PMF S) (ξ : ℝ)
-    (data : StageOneOneData H N S A) (π : Fin H → S → A) (j h : Fin H)
-    (s : S) (a : A) (n : Fin N) :
-    ∑ sNext : S, (P j ((data.2 j).1 n) ((data.2 j).2.1 n) sNext).toReal *
-        betaStepSummand P ξ data π j h s a n sNext = 0 := by
+    (data : StageOneOneData H N S A) (π : Fin H → S → A) {j : Fin H} (hjH : j.val < H - 1)
+    (h : Fin H) (s : S) (a : A) (n : Fin N) :
+    ∑ sNext : S,
+        (P j ((data.2 ⟨j.val, hjH⟩).1 n) ((data.2 ⟨j.val, hjH⟩).2.1 n) sNext).toReal *
+          betaStepSummand P ξ data π j h s a n sNext = 0 := by
   by_cases hj : j.val < h.val
   · simp only [betaStepSummand_apply, dite_eq_left hj]
     split_ifs with hgt
     · let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
       simp_rw [sum_ite_sub_pmf_mul]
-      let p := P j ((data.2 j).1 n) ((data.2 j).2.1 n)
+      let p := P j ((data.2 ⟨j.val, hjH⟩).1 n) ((data.2 ⟨j.val, hjH⟩).2.1 n)
       let T s' := stateActionTrans P (detToMarkovPolicy π) jSucc s' (π jSucc s') h s a
       have hinner : (∑ sNext : S, (p sNext).toReal * (T sNext - ∑ s' : S, (p s').toReal * T s')) =
           0 := by
@@ -1027,16 +1076,18 @@ theorem abs_betaStepSummand_le {H N K : ℕ} {S A : Type*} [Fintype S] [Fintype 
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) (hNKH : N ≤ K * H)
     {ξ : ℝ} (hξ : 0 ≤ ξ) (P : Fin H → S → A → PMF S) (data : StageOneOneData H N S A)
-    (π : Fin H → S → A) (j h : Fin H) (s : S) (a : A) (n : Fin N) (sNext : S)
-    (hvisit : ∀ s_j a_j, ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) →
+    (π : Fin H → S → A) {j : Fin H} (hjH : j.val < H - 1) (h : Fin H) (s : S) (a : A)
+    (n : Fin N) (sNext : S)
+    (hvisit : ∀ s_j a_j,
+      ξ < (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) →
       (1 / 8 : ℝ) * ((N : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j + 1) ≤
-        (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ)) :
+        (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ)) :
     |betaStepSummand P ξ data π j h s a n sNext| ≤
       16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ) := by
   by_cases hj : j.val < h.val
   · simp only [betaStepSummand_apply, dite_eq_left hj]
     split_ifs with hgt
-    · let sVec := (data.2 j).1; let aVec := (data.2 j).2.1
+    · let sVec := (data.2 ⟨j.val, hjH⟩).1; let aVec := (data.2 ⟨j.val, hjH⟩).2.1
       let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
       let T s' := stateActionTrans P (detToMarkovPolicy π) jSucc s' (π jSucc s') h s a
       rw [sum_ite_sub_pmf_mul (P j (sVec n) (aVec n)) T sNext, abs_mul]
@@ -1044,7 +1095,8 @@ theorem abs_betaStepSummand_le {H N K : ℕ} {S A : Type*} [Fintype S] [Fintype 
           (visitCount sVec aVec (sVec n) (aVec n) : ℝ) :=
         div_nonneg (stageOneOneEmpOcc_nonneg ξ data π j _ _) (Nat.cast_nonneg _)
       rw [abs_of_nonneg hc_nn]
-      have hc_le := stageOneOneEmpOcc_div_visitCount_le hK hH hN hNKH hξ data π j (hvisit _ _ hgt)
+      have hc_le :=
+        stageOneOneEmpOcc_div_visitCount_le hK hH hN hNKH hξ data π hjH (hvisit _ _ hgt)
       have hdiff_le : |T sNext - ∑ s' : S, (P j (sVec n) (aVec n) s').toReal * T s'| ≤ 1 :=
         abs_sub_sum_pmf_mul_le_one (P j (sVec n) (aVec n)) (fun s' ↦
           ⟨stateActionTrans_nonneg P _ jSucc s' _ h s a,
@@ -1063,20 +1115,23 @@ theorem sum_P_mul_betaStepSummand_sq_le {H N K : ℕ} {S A : Type*} [Fintype S] 
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (hK : 1 ≤ K) (hH : 1 ≤ H) (hN : 1 ≤ N) (hNKH : N ≤ K * H)
     {ξ : ℝ} (hξ : 0 ≤ ξ) (P : Fin H → S → A → PMF S) (ρ : PMF S)
-    (data : StageOneOneData H N S A) (π : Fin H → S → A) (j h : Fin H) (s : S) (a : A)
-    (hvisit : ∀ s_j a_j, ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) →
+    (data : StageOneOneData H N S A) (π : Fin H → S → A) {j : Fin H} (hjH : j.val < H - 1)
+    (h : Fin H) (s : S) (a : A)
+    (hvisit : ∀ s_j a_j,
+      ξ < (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) →
       (1 / 8 : ℝ) * ((N : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j + 1) ≤
-        (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ))
+        (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ))
     (hocc : ∀ s_j a_j, stageOneOneEmpOcc ξ data π j s_j a_j ≤
       2 * detOcc P ρ π j s_j a_j + ξ / (2 * (N : ℝ))) :
-    (∑ n : Fin N, ∑ sNext : S, (P j ((data.2 j).1 n) ((data.2 j).2.1 n) sNext).toReal *
-        (betaStepSummand P ξ data π j h s a n sNext) ^ 2) ≤
+    (∑ n : Fin N, ∑ sNext : S,
+        (P j ((data.2 ⟨j.val, hjH⟩).1 n) ((data.2 ⟨j.val, hjH⟩).2.1 n) sNext).toReal *
+          (betaStepSummand P ξ data π j h s a n sNext) ^ 2) ≤
       (16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ)) *
         (2 * detOcc P ρ π h s a +
           (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * ξ / (2 * (N : ℝ))) := by
   have hdet_nn : 0 ≤ detOcc P ρ π h s a := by rw [detOcc_def]; exact occ_nonneg P ρ _ h s a
   by_cases hj : j.val < h.val
-  · let sVec := (data.2 j).1; let aVec := (data.2 j).2.1
+  · let sVec := (data.2 ⟨j.val, hjH⟩).1; let aVec := (data.2 ⟨j.val, hjH⟩).2.1
     let jSucc : Fin H := ⟨j.val + 1, Nat.lt_of_le_of_lt hj h.isLt⟩
     let T s' := stateActionTrans P (detToMarkovPolicy π) jSucc s' (π jSucc s') h s a
     let L : ℝ := 16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ)
@@ -1105,7 +1160,7 @@ theorem sum_P_mul_betaStepSummand_sq_le {H N K : ℕ} {S A : Type*} [Fintype S] 
         have hc_nn : 0 ≤ c :=
           div_nonneg (stageOneOneEmpOcc_nonneg ξ data π j _ _) (Nat.cast_nonneg _)
         have hc_le : c ≤ L :=
-          stageOneOneEmpOcc_div_visitCount_le hK hH hN hNKH hξ data π j (hvisit _ _ hgt)
+          stageOneOneEmpOcc_div_visitCount_le hK hH hN hNKH hξ data π hjH (hvisit _ _ hgt)
         have hsum_eq : (∑ sNext : S, (P j (sVec n) (aVec n) sNext).toReal *
             (c * ∑ s' : S, ((if sNext = s' then (1 : ℝ) else 0) -
               (P j (sVec n) (aVec n) s').toReal) * T s') ^ 2) =
@@ -1187,7 +1242,7 @@ theorem sum_P_mul_betaStepSummand_sq_le {H N K : ℕ} {S A : Type*} [Fintype S] 
             (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * ξ / (2 * (N : ℝ))) :=
           mul_le_mul_of_nonneg_left (hgroup.trans hocc_sum) (by positivity)
   · have hzero : (∑ n : Fin N, ∑ sNext : S,
-        (P j ((data.2 j).1 n) ((data.2 j).2.1 n) sNext).toReal *
+        (P j ((data.2 ⟨j.val, hjH⟩).1 n) ((data.2 ⟨j.val, hjH⟩).2.1 n) sNext).toReal *
           (betaStepSummand P ξ data π j h s a n sNext) ^ 2) = 0 := by
       simp_rw [betaStepSummand_apply, dite_eq_right hj]; simp
     rw [hzero]; positivity

@@ -1,5 +1,7 @@
 # Shifted Convolution Sums Motivated by String Theory (`arXiv:2307.03144`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ksenia Fedosova and Kim Klinger-Logan, *"Shifted convolution sums
 motivated by string theory"* (`arXiv:2307.03144`, 2023-07-06 arXiv preprint, unversioned source
 `Draft3.tex` — `SOURCE_LICENSE.txt` carries no `vN` version suffix; subsequently published in
@@ -264,7 +266,7 @@ under all standing hypotheses, and records the sharp amended theorem formalized 
 - **Title**: *Shifted convolution sums motivated by string theory*
 - **Author(s)**: Kim Klinger-Logan, Ksenia Fedosova (`Draft3.tex` lists Ksenia Fedosova & Kim Klinger-Logan)
 - **Copyright**: Copyright © 2024 Kim Klinger-Logan, Ksenia Fedosova (2024 published *Journal of Number Theory* DOI `10.1016/j.jnt.2024.01.012`; formalized from the 2023 arXiv preprint `arXiv:2307.03144`, submitted 2023-07-06, unversioned `Draft3.tex`; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.03144 (`arXiv:2307.03144`, 2023-07-06 preprint, `Draft3.tex` with no `vN` version suffix in `SOURCE_LICENSE.txt`); DOI: https://doi.org/10.1016/j.jnt.2024.01.012 (*Journal of Number Theory*, 2024)
+- **Source**: https://arxiv.org/abs/2307.03144 (`arXiv:2307.03144v1`, 2023-07-06 preprint, `Draft3.tex` with no `vN` version suffix in `SOURCE_LICENSE.txt`); DOI: https://doi.org/10.1016/j.jnt.2024.01.012 (*Journal of Number Theory*, 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the 2023 source preprint (`Draft3.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.

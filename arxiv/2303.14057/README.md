@@ -1,8 +1,10 @@
-# Reciprocals of Thinned Exponential Series (`arXiv:2303.14057v1`)
+# Reciprocals of Thinned Exponential Series (`arXiv:2303.14057v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All items below refer to the compiled source `4-arxiv-submission-2.tex` (`arXiv:2303.14057v1`, dated `2023-03-24`) of John Engbers, David Galvin, and Cliff Smyth, *"Reciprocals of thinned exponential series"*. Each discrepancy is accompanied by a compiling Lean 4 counterexample on genuine mathematical carriers under all standing assumptions of the paper and a sharp amended theorem.
+All items below refer to the compiled source `4-arxiv-submission-2.tex` (`arXiv:2303.14057v2`, dated `2023-03-24`) of John Engbers, David Galvin, and Cliff Smyth, *"Reciprocals of thinned exponential series"*. Each discrepancy is accompanied by a compiling Lean 4 counterexample on genuine mathematical carriers under all standing assumptions of the paper and a sharp amended theorem.
 
 ---
 
@@ -43,18 +45,18 @@ All items below refer to the compiled source `4-arxiv-submission-2.tex` (`arXiv:
 - **Title**: *Reciprocals of thinned exponential series*
 - **Author(s)**: David Galvin, John Engbers, Clifford Smyth (listed on the title page of `4-arxiv-submission-2.tex` as John Engbers, David Galvin, and Cliff Smyth)
 - **Copyright**: Copyright © 2023 David Galvin, John Engbers, Clifford Smyth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.14057 (`arXiv:2303.14057v1`, `4-arxiv-submission-2.tex`, `2023-03-24`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2303.14057 (`arXiv:2303.14057v2`, `4-arxiv-submission-2.tex`, `2023-03-24`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Engbers, Galvin, and Smyth, *"Reciprocals of thinned exponential series"* (`arXiv:2303.14057v1`, `4-arxiv-submission-2.tex`), inside `namespace Papers.arxiv_2303_14057` and exported via `Papers/arxiv_2303_14057.lean`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Engbers, Galvin, and Smyth, *"Reciprocals of thinned exponential series"* (`arXiv:2303.14057v2`, `4-arxiv-submission-2.tex`), inside `namespace Papers.arxiv_2303_14057` and exported via `Papers/arxiv_2303_14057.lean`.
 
 - **Axioms**: Every theorem and lemma in `Papers.arxiv_2303_14057` and its supporting `PaperLib` modules is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 - **Open Conjecture 1.7**: Conjecture 1.7 is an open problem in the source paper. It is formalized as the canonical `Prop` definition `Combinatorics.ThinnedExpReciprocalConjecture` in `PaperLib.Combinatorics.Analytic.ThinnedExp` (proved equivalent to the paper's formulation in `conj_sufficient_iff_thinnedExpReciprocalConjecture`), reduced to the extremal initial-gap series $(A_m, B_m)$ (`lem_conjreduce`, `cor_sufficientreduce`), and proved unconditionally under standard Lean axioms for $m = 1$ (`thm_analytic`, `conj_sufficient_m_one`) and $m = 2$ (`thm_analytic2`, `conj_sufficient_m_two`).
-- **Source Discrepancies (`## Formalization Notes`)**: Three minor statement discrepancies in `arXiv:2303.14057v1` (`4-arxiv-submission-2.tex`)—concerning the run weight $w_\ell$ in Example 3.14, the base block size $b$ vs. $1$ in Theorem 1.5, and the odd-degree remainder indices in the proof of Theorem 5.4—are documented in `## Formalization Notes` together with compiling Lean counterexamples and adjusted formulations.
+- **Source Discrepancies (`## Formalization Notes`)**: Three minor statement discrepancies in `arXiv:2303.14057v2` (`4-arxiv-submission-2.tex`)—concerning the run weight $w_\ell$ in Example 3.14, the base block size $b$ vs. $1$ in Theorem 1.5, and the odd-degree remainder indices in the proof of Theorem 5.4—are documented in `## Formalization Notes` together with compiling Lean counterexamples and adjusted formulations.
 
 ## Supporting `PaperLib` Modules
 

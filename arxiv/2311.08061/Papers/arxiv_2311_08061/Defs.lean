@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shital Saha and Suchandan Kayal,
 "Copula-based extropy measures, properties and dependence in bivariate distributions",
-arXiv:2311.08061 (v1), https://arxiv.org/abs/2311.08061.
+arXiv:2311.08061 (v2), https://arxiv.org/abs/2311.08061.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.Real
 /-!
 # Copula Reflections, Sklar Pushforwards, Density Bridges, and Copula Extropy
 
-Core definitions and transformation laws for Sections 1--2 of Saha and Kayal (`arXiv:2311.08061v1`),
+Core definitions and transformation laws for Sections 1--2 of Saha and Kayal (`arXiv:2311.08061v2`),
 including mixed-monotone coordinate reflections (`Copula.flipFst`, `Copula.flipSnd`), Sklar and
 survival copula pushforward identities, Radon--Nikodym copula densities, bivariate and multivariate
 copula extropy (`CEx`), copula entropy (`S_c`), continuous-density evaluation bridges, and

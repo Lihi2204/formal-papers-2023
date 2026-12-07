@@ -48,8 +48,8 @@ active-region Lyapunov ultimate-boundedness dissipation for `arXiv:2303.16251v1`
 
 ## Source correspondence
 
-* `\label{sec:apx:LMRAC}` (`application.tex:113–191`, `arXiv:2303.16251v1`):
-  `mracPlantVecField_eq_param` (`\label{eq:apx:plant}`), `IsMRACMatched`, `mracRefVecField`,
+* Section VI.B (`application.tex:113–191`, `arXiv:2303.16251v1`):
+  `mracPlantVecField_eq_param` (Eq. (27)), `IsMRACMatched`, `mracRefVecField`,
   `mracControlLaw`, `mracParamUpdate`, `hasDerivAt_mracTrackingError`, `mracLyapunov`,
   `hasDerivAt_mracLyapunov`, `mracLyapunov_deriv_le`, `mracLyapunov_deriv_le_of_posDef`,
   `mracLyapunov_le_of_active_Icc`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Convergence Theory for the Shooting-Newton and Simplified Shooting-Newton Procedures
 
 Establishes the local convergence, quadratic convergence, one-step linear convergence, simplified
-iteration convergence, and sharpness results of Section 2 for `arXiv:2312.08516v1` under standard
+iteration convergence, and sharpness results of Section 2 for `arXiv:2312.08516v5` under standard
 Lean axioms:
 
 - Pointwise Perron fixed-point theorem on `EuclideanSpace ℝ (Fin m)` via Schur-stable discrete
@@ -56,7 +56,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - Remark 1 (`\label{wellposed}`, `\label{delta}`, lines 266–277):
     `exists_closedBall_det_ne_zero`, `continuousAt_inv_of_continuousAt`,
     `differentiableAt_inv_of_differentiableAt`.

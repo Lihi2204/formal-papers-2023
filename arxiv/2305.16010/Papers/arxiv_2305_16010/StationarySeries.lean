@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the solution of the
    Kolmogorov-Feller equation arising in the model of biological evolution", arXiv:2305.16010
-   (v1), https://arxiv.org/abs/2305.16010v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.16010v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the pointwise convergence and finite-sum polynomial truncation of the
 stationary Laguerre series `\label{Gst}` (`Vestnik_eng.tex`, lines 205 and 210–213) of Olga S.
 Rozanova, *"On the solution of the Kolmogorov-Feller equation arising in the model of biological
-evolution"*, `arXiv:2305.16010v1`, under standard Lean axioms.
+evolution"*, `arXiv:2305.16010v2`, under standard Lean axioms.
 
 ## Main declarations
 

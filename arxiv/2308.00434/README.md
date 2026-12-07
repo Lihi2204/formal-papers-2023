@@ -1,5 +1,7 @@
 # Monotonicity of Equilibria in Nonatomic Congestion Games
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Roberto Cominetti, Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`, DOI: `10.1016/j.ejor.2024.01.050`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2308_00434`.
 
 ## Source & Attribution

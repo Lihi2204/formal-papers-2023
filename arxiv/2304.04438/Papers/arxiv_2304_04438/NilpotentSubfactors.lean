@@ -31,7 +31,9 @@ Deconinck and Karel Dekimpe, *Nielsen numbers of affine $n$-valued maps on nilma
   `existsUnique_lcsMatrix_and_reidemeisterNumber`: **Proposition 4.4**, **Remark 4.5**, and
   **Remark 4.6**.
 - `reidemeisterNumber_diagram_le`, `reidemeisterNumber_diagram_eq_top_of_quotient`,
-  `reidemeisterNumber_diagram_eq_top_of_ker`: **Lemma 4.7** (Gonçalves–Wong comparison).
+  `reidemeisterNumber_diagram_eq_top_of_ker`,
+  `reidemeisterNumber_shortExact_eq_top_of_quotient`, `reidemeisterNumber_shortExact_eq_top_of_ker`,
+  `reidemeisterNumber_shortExact_le_mul_of_le_center`: **Lemma 4.7** (Gonçalves–Wong comparison).
 - `HasEigenvalueOne`, `hasEigenvalueOne_lcsInducedHom_iff_reidemeisterNumber_eq_top`,
   `exists_hasEigenvalueOne_lcsInducedHom_of_infinite_fixedPoints`: **Lemma 4.9**.
 - `lcsTopQuotient`, `lcsQuotientSubgroup`, `lcsQuotientHom`,
@@ -51,7 +53,7 @@ open scoped commutatorElement Matrix
 
 section ExampleAndSubgroups
 
-/-- **Example 4.1** (`arXiv:2304.04438v1`, `\label{simple example}`, p. 8): on `ℤ`, for
+/-- **Example 4.1** (`arXiv:2304.04438v1`, p. 8): on `ℤ`, for
 `H = (d * m)ℤ` (`d, m > 0`) and `φ(z) = z / m`, $R(\phi) = \infty$ if $m = 1$ and $dm - d$
 otherwise. -/
 theorem example_int_zmultiples_div (d m : ℕ) (hd : 0 < d) (hm : 0 < m) :
@@ -394,7 +396,7 @@ private lemma lcsInducedHom_wd {N : Type*} [Group N] [Group.IsNilpotent N] {H : 
     rw [← map_inv, ← map_mul]; exact map_mem_lcsIsolator φ h1
   exact QuotientGroup.eq.mpr h2
 
-/-- **Lemma 4.3** (`arXiv:2304.04438v1`, `\label{induced morphism}`, p. 8): the induced factor
+/-- **Lemma 4.3** (`arXiv:2304.04438v1`, p. 8): the induced factor
 morphism $\phi_i : H_i N_{i+1} / N_{i+1} \to N_i / N_{i+1}$. -/
 noncomputable def lcsInducedHom {N : Type*} [Group N] [Group.IsNilpotent N] {H : Subgroup N}
     [H.FiniteIndex] (φ : H →* N) (i : ℕ) : lcsSubfactor H i →* lcsFactor N i where
@@ -450,7 +452,7 @@ theorem lcsInducedHom_mk {N : Type*} [Group N] [Group.IsNilpotent N] {H : Subgro
   let rep := exists_rep_mem_lcsSubfactor u
   exact lcsInducedHom_wd φ rep.choose_spec.choose hγ rep.choose_spec.choose_spec.symm
 
-/-- **Proposition 4.4** (`arXiv:2304.04438v1`, `\label{formule abels}`, p. 8): for `B ∈ ℤ^{k×k}`
+/-- **Proposition 4.4** (`arXiv:2304.04438v1`, p. 8): for `B ∈ ℤ^{k×k}`
 with `det B ≠ 0` and `ψ : B ℤ^k →+ ℤ^k` given by a rational matrix `M ∈ ℚ^{k×k}`,
 $R(\psi) = [\mathbb{Z}^k : B \mathbb{Z}^k] |\det(I_k - M)|_\infty$. -/
 theorem reidemeisterNumber_matrix_range_eq {k : ℕ} (B : Matrix (Fin k) (Fin k) ℤ) (hB : B.det ≠ 0) :
@@ -511,7 +513,7 @@ theorem ratMatrix_mul_intMatrix_integral {k : ℕ} (B : Matrix (Fin k) (Fin k) �
   rw [h2] at h1
   exact h1.symm
 
-/-- **Remark 4.6** (`arXiv:2304.04438v1`, `\label{def Mi}`, p. 8): existence and uniqueness of
+/-- **Remark 4.6** (`arXiv:2304.04438v1`, p. 8): existence and uniqueness of
 the rational factor matrix $M_i \in \mathbb{Q}^{k_i \times k_i}$ for $\phi_i$ and Abels' factor
 formula $R(\phi_i) = [N_i/N_{i+1} : H_i N_{i+1}/N_{i+1}] |\det(I_{k_i} - M_i)|_\infty$. -/
 theorem existsUnique_lcsMatrix_and_reidemeisterNumber {N : Type*} [Group N]
@@ -578,7 +580,7 @@ end InducedMorphismsAndMatrices
 
 section DiagramAndEigenvalueOne
 
-/-- **Lemma 4.7(1)** (`arXiv:2304.04438v1`, `\label{connection Reidemeister numbers}`, p. 9):
+/-- **Lemma 4.7(1)** (`arXiv:2304.04438v1`, p. 9):
 if $R(\bar\varphi) = \infty$, then $R(\varphi) = \infty$. -/
 theorem reidemeisterNumber_diagram_eq_top_of_quotient {A₂ B₂ : Type*} [Group A₂] [Group B₂]
     (_ι : A₂ →* B₂) (_hι : Function.Injective _ι) [_ι.range.Normal]
@@ -588,7 +590,7 @@ theorem reidemeisterNumber_diagram_eq_top_of_quotient {A₂ B₂ : Type*} [Group
     Group.reidemeisterNumber φ = ⊤ :=
   Group.reidemeisterNumber_eq_top_of_quotient φ hφ hquot
 
-/-- **Lemma 4.7(2)** (`arXiv:2304.04438v1`, `\label{connection Reidemeister numbers}`, p. 9):
+/-- **Lemma 4.7(2)** (`arXiv:2304.04438v1`, p. 9):
 if $|\mathrm{Fix}(\bar\varphi)| < \infty$ and $R(\varphi') = \infty$, then $R(\varphi) = \infty$. -/
 theorem reidemeisterNumber_diagram_eq_top_of_ker {B₂ : Type*} [Group B₂] {A₂ : Subgroup B₂}
     [A₂.Normal] {B₁ : Subgroup B₂} (φ : B₁ →* B₂) (hφ : ∀ a : B₁, (a : B₂) ∈ A₂ → φ a ∈ A₂)
@@ -598,7 +600,7 @@ theorem reidemeisterNumber_diagram_eq_top_of_ker {B₂ : Type*} [Group B₂] {A�
     Group.reidemeisterNumber φ = ⊤ :=
   Group.reidemeisterNumber_eq_top_of_ker_of_finite_fixedPoints φ hφ hfix hker
 
-/-- **Lemma 4.7(3)** (`arXiv:2304.04438v1`, `\label{connection Reidemeister numbers}`, p. 9):
+/-- **Lemma 4.7(3)** (`arXiv:2304.04438v1`, p. 9):
 if $A_2 \le Z(B_2)$, then $R(\varphi) \le R(\bar\varphi) R(\varphi')$. -/
 theorem reidemeisterNumber_diagram_le {B₂ : Type*} [Group B₂] {A₂ : Subgroup B₂}
     [A₂.Normal] {B₁ : Subgroup B₂} (φ : B₁ →* B₂) (hφ : ∀ a : B₁, (a : B₂) ∈ A₂ → φ a ∈ A₂)
@@ -701,7 +703,7 @@ theorem hasEigenvalueOne_lcsInducedHom_iff_reidemeisterNumber_eq_top {N : Type*}
       rw [show (e x.1).toAdd = eAdd (eL.symm y).1 from rfl, hcoe_y]
       exact hy_fix
 
-/-- **Lemma 4.9** (`arXiv:2304.04438v1`, `\label{eigv 1}`, p. 10):
+/-- **Lemma 4.9** (`arXiv:2304.04438v1`, p. 10):
 if $|\mathrm{Fix}(\phi)| = \infty$, then there exists $i \in \{1, \dots, c\}$ such that $\phi_i$
 has eigenvalue $1$. -/
 theorem exists_hasEigenvalueOne_lcsInducedHom_of_infinite_fixedPoints {N : Type*} [Group N]
@@ -801,7 +803,7 @@ theorem lcsQuotientHom_mk {N : Type*} [Group N] [Group.IsNilpotent N] {H : Subgr
     fun a ha ↦ map_mem_lcsIsolator φ ((lcsIsolator_subgroup_eq_subgroupOf H c).symm ▸ ha)
   exact Group.quotientInducedHom_mk φ hφc γ
 
-/-- **Lemma 4.10(1)** (`arXiv:2304.04438v1`, `\label{overline N H}`, p. 10):
+/-- **Lemma 4.10(1)** (`arXiv:2304.04438v1`, p. 10):
 $\overline{(N_i)} = (\overline{N})_i$ for $i \le c$. -/
 theorem map_lcsIsolator_lcsTopQuotient {N : Type*} [Group N] [Group.IsNilpotent N]
     [IsMulTorsionFree N] {k i : ℕ} (hc : Group.nilpotencyClass N ≤ k) (hi : i ≤ k) :
@@ -834,7 +836,7 @@ theorem map_lcsIsolator_lcsTopQuotient {N : Type*} [Group N] [Group.IsNilpotent 
         (Group.antitone_lowerCentralFiltration hi hβl)⟩
     exact Subgroup.mem_map_of_mem π hyi
 
-/-- **Lemma 4.10(2)** (`arXiv:2304.04438v1`, `\label{overline N H}`, p. 10):
+/-- **Lemma 4.10(2)** (`arXiv:2304.04438v1`, p. 10):
 $(\overline{H})_i = \overline{(H_i)}$ for $i \le c$. -/
 theorem map_lcsIsolator_lcsQuotientSubgroup {N : Type*} [Group N] [Group.IsNilpotent N]
     [IsMulTorsionFree N] {H : Subgroup N} [H.FiniteIndex] {k i : ℕ}
@@ -854,7 +856,7 @@ theorem map_lcsIsolator_lcsQuotientSubgroup {N : Type*} [Group N] [Group.IsNilpo
       exact (lcsIsolator N i).mul_mem hyNi (antitone_lcsIsolator hi hdiff)
     exact ⟨x, ⟨hxH, hxNi⟩, rfl⟩
 
-/-- **Lemma 4.11** (`arXiv:2304.04438v1`, `\label{R phi bar}`, p. 10): for $i < c$,
+/-- **Lemma 4.11** (`arXiv:2304.04438v1`, p. 10): for $i < c$,
 $R((\overline{\phi})_i) = R(\phi_i)$. -/
 theorem reidemeisterNumber_lcsInducedHom_lcsQuotientHom {N : Type*} [Group N]
     [Group.IsNilpotent N] [IsMulTorsionFree N] {H : Subgroup N} [H.FiniteIndex] (φ : H →* N)

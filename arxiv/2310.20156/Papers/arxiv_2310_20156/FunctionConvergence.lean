@@ -55,10 +55,11 @@ the linear-norm (`‖K‖`) and squared-norm (`‖K‖ ^ 2`) parameter regimes.
 
 ## Source correspondence
 
-Formalizes the first half of Section 4 (`\section{Linear Convergence of Function Values}`) of
-`ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`):
+Formalizes the first half of Section 4 ("Linear Convergence of Function Values",
+`ccspp_proximity_stronglyconvex.tex:2466-2974`, `arXiv:2310.20156v1`):
 
-- Ergodic sequence `\label{eq:x_ky_k}`: `geomErgodicX`, `geomErgodicY`.
+- Ergodic sequence `Eq. (4.1)` (`ccspp_proximity_stronglyconvex.tex:2471-2478`):
+  `geomErgodicX`, `geomErgodicY`.
 - `Lemma 4.1`: `geomErgodic_saddleFun_left_le`,
   `geomErgodic_saddleFun_right_le`, `geomErgodicX_normSq_sub_eq`, `geomErgodicY_normSq_sub_eq`,
   `geomErgodic_saddleFun_sub_le_sub_var`, `geomErgodic_saddleFun_sub_le` (plus `toReal_*`
@@ -73,7 +74,7 @@ Formalizes the first half of Section 4 (`\section{Linear Convergence of Function
 
 ## Formalization Notes
 
-In the proof of `Proposition 4.2` (Eq. `\label{eq:prop:linearconvergeineq:xi}`, line 2939 of
+In the proof of `Proposition 4.2` (`Eq. (4.4)`, `ccspp_proximity_stronglyconvex.tex:2939` of
 `arXiv:2310.20156v1`), the intermediate geometric-sum identity writes
 `(1 - ξ ^ k) / (1 - ξ)` instead of `(1 - ξ ^ (k + 1)) / (1 - ξ)` (which fails at `k = 0`; see
 `counterexample_geom_sum_formula_literal` in `Papers/arxiv_2310_20156/Errata.lean`). Here the lower
@@ -81,7 +82,7 @@ bound `∑_{j=0}^k ξ⁻¹ ^ j ≥ ξ⁻¹ ^ k` is proved directly from nonnegat
 for every `ξ > 0` without requiring `ξ < 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_20156
 
@@ -215,12 +216,12 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H�
 
 /-- Geometrically weighted primal ergodic average
 $\hat{x}_k = \bigl(\sum_{j=0}^k \xi^{-j}\bigr)^{-1} \sum_{i=0}^k \xi^{-i} x^{i+1}$. -/
-noncomputable def geomErgodicX (ξ : ℝ) (k : ℕ) : H₁ :=
+@[expose] noncomputable def geomErgodicX (ξ : ℝ) (k : ℕ) : H₁ :=
   weightedErgodicAvg (fun j ↦ ξ⁻¹ ^ j) (apmmX K g h τ σ α β x₀ y₀) k
 
 /-- Geometrically weighted dual ergodic average
 $\hat{y}_k = \bigl(\sum_{j=0}^k \xi^{-j}\bigr)^{-1} \sum_{i=0}^k \xi^{-i} y^{i+1}$. -/
-noncomputable def geomErgodicY (ξ : ℝ) (k : ℕ) : H₂ :=
+@[expose] noncomputable def geomErgodicY (ξ : ℝ) (k : ℕ) : H₂ :=
   weightedErgodicAvg (fun j ↦ ξ⁻¹ ^ j) (apmmY K g h τ σ α β x₀ y₀) k
 
 /-- Definitional unfolding of `geomErgodicX`. -/

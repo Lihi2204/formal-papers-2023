@@ -1,7 +1,9 @@
 # Global Convergence of Algorithms Based on Unions of Nonexpansive Maps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alexander J. Zaslavski, *Global Convergence of Algorithms Based on
-Unions of Nonexpansive Maps* (`arXiv:2304.09537`).
+Unions of Nonexpansive Maps* (`arXiv:2304.09537v1`).
 
 ## Source & Attribution
 

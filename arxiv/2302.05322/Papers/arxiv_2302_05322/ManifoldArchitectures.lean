@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Zelig, Shai Dekel, "Numerical Methods
    For PDEs Over Manifolds Using Spectral Physics Informed Neural Networks", arXiv:2302.05322
-   (v1), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
+   (v3), https://arxiv.org/abs/2302.05322. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -35,7 +35,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 # Spectral PINN Architectures for Allen–Cahn on $\mathbb{S}^2$ and $\mathbb{T}$
 
 Formalization of Sections 5 and 6 of Yuval Zelig and Shai Dekel, *Numerical Methods For PDEs Over
-Manifolds Using Spectral Physics Informed Neural Networks* (`arXiv:2302.05322v1`), proved under
+Manifolds Using Spectral Physics Informed Neural Networks* (`arXiv:2302.05322v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - **Section 5.1**: `spherePoint`, `spherePointUnit`, `sphereCoordLaplacian`,
   `laplaceBeltrami_unitSphereTwo_eq_sphereCoordLaplacian`, `sphereAllenCahnResidual`,

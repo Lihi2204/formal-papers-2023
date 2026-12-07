@@ -13,8 +13,8 @@ module
 public import PaperLib.Analysis.SeveralComplexVariables.BorelUnitSum
 public import PaperLib.Analysis.SeveralComplexVariables.FiniteOrderEntire
 public import Papers.arxiv_2307_05549.Equations
-public import Papers.arxiv_2307_05549.Lemmas
 
+import Papers.arxiv_2307_05549.Lemmas
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -26,38 +26,41 @@ import Mathlib.Tactic.Ring
 # Theorem 3.1, Remark 3.1(iii), and Corollary 3.1
 
 This module formalizes Theorem 3.1, Remark 3.1(iii), and Corollary 3.1 of
-`arXiv:2307.05549`, characterizing finite-order transcendental entire solutions
+`arXiv:2307.05549v1`, characterizing finite-order transcendental entire solutions
 `f : (Fin n → ℂ) → ℂ` of the Fermat-type difference equation
 `a * (f z) ^ 2 + b * (eval z P) ^ 2 * (a₁ * f (z + c) + a₀ * f z) ^ 2 = eval z Q * exp (eval z g)`.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_05549.theorem31`: complete classification of finite-order transcendental
-  entire solutions of `\eqref{Meq-1.1}` on $\mathbb{C}^n$, separating the
+  entire solutions of equation (2.2) (`main.tex:342`) on $\mathbb{C}^n$, separating the
   non-constant exponent-difference branch (where `P` reduces to a nonzero constant and `f` is a
   two-term polynomial-exponential sum with `c`-shift-invariant coefficients and phases) from the
   constant exponent-difference branch (`f(z) = β(z) exp(L₂₁(z) + H₀(z))`).
 * `Papers.arxiv_2307_05549.remark31_no_solution_of_diff`: non-existence of finite-order
   transcendental entire solutions when `a₁ = 1`, `a₀ = -1`, and `g = C (2 * k * π * I)`
-  (Remark 3.1(iii)).
+  (Remark 3.1(iii) at `main.tex:386`).
 * `Papers.arxiv_2307_05549.corollary31`: specialization of `theorem31` to $\mathbb{C}^2$
   (`Fin 2 → ℂ`) expressing `c`-shift-invariant polynomials in `s = c₂ z₁ - c₁ z₂`.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`, Section 3 & Section 4.1):
+In `main.tex` (`arXiv:2307.05549v1`, Section 3 & Section 4.1):
 
-* `\label{th-2.1}`: `theorem31`.
-* Remark 3.1(iii): `remark31_no_solution_of_diff`.
-* Corollary 3.1: `corollary31`.
+* Theorem 3.1 (`main.tex:363-377`): `theorem31`.
+* Remark 3.1(iii) (`main.tex:386`): `remark31_no_solution_of_diff`.
+* Corollary 3.1 (`main.tex:417-431`): `corollary31`.
 
 ## Formalization Notes
 
-In `main.tex` (Theorem 3.1), the statement
-places the reduction of `P(z)` to a nonzero constant before the disjunction between forms (i) and
-(ii), and omits `a₁ ≠ 0` and polynomiality of `β(z)` in form (ii); in Case (ii) (when
-`h₂ - h₁` is constant), `P(z)` need not be constant (see `Papers.arxiv_2307_05549.Errata`).
-`theorem31` states the exact Case (i) / Case (ii) dichotomy proved in Section 4.1.
+In `main.tex` (Theorem 3.1 at `main.tex:363-377`), the statement places the reduction of `P(z)`
+to a nonzero constant before the disjunction between forms (i) and (ii), omits `a₁ ≠ 0`, omits
+the `c`-shift-invariant exponent remainder and polynomiality of `β(z)` in form (ii), and
+writes `c`-shift-invariant polynomials as univariate polynomials `H(s)` in a single linear form
+`s` (which holds for `n = 2` in `corollary31` but fails for `n ≥ 3`). In Case (ii) (`h₂ - h₁`
+constant), `P(z)` need not be constant (see `Papers.arxiv_2307_05549.Errata`). `theorem31`
+states the exact Case (i) / Case (ii) dichotomy proved in Section 4.1 (`main.tex:712-813`) using
+`IsShiftInvariant c` for arbitrary `n`.
 -/
 
 public section
@@ -232,7 +235,7 @@ private lemma not_three_term_zero_sum_of_nonconst {n : ℕ}
     have hc₁' : d₃ - d₂ = C c₁ := by simpa [gv] using hc₁
     exact hd₂₁ (c₀ - c₁) (by rw [map_sub, ← hc₀', ← hc₁']; ring)
 
-/-- **Theorem 3.1 (`\label{th-2.1}`, Ahamed–Mandal 2023).**
+/-- **Theorem 3.1 (`main.tex:363-377`, Ahamed–Mandal 2023).**
 Let `c ∈ ℂⁿ \ {0}`, `a * b ≠ 0`, `a₁ ≠ 0`, and `P, Q, g ∈ ℂ[z₁, ..., zₙ]` with `P ≠ 0` and
 `Q ≠ 0`. If `f : (Fin n → ℂ) → ℂ` is a transcendental entire function of finite multivariate
 order satisfying `SatisfiesEq31 n a b a₁ a₀ c P Q g f`, then either:

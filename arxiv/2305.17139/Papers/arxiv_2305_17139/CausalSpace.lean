@@ -20,7 +20,7 @@ import Mathlib.Probability.Kernel.Composition.Prod
 
 This module formalizes Section 2 and Theorem 2.6 in Appendix F of Park, Buchholz, Schölkopf, and
 Muandet,
-*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v1`), built on
+*A Measure-Theoretic Axiomatisation of Causality* (`arXiv:2305.17139v3`), built on
 `ProbabilityTheory.CausalSpace` (`PaperLib.Statistics.Causal.CausalSpace`), under standard
 Lean axioms:
 

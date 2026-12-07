@@ -508,8 +508,8 @@ theorem contract_root (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c) :
 /-- The vertex set of `T.contract c hc`. -/
 theorem contract_verts (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c) :
     (T.contract c hc).verts =
-      if T.IsPrunedByContract c then (T.verts.erase c).erase (T.parent c) else T.verts.erase c := by
-  rfl
+      if T.IsPrunedByContract c then (T.verts.erase c).erase (T.parent c)
+      else T.verts.erase c := by rfl
 
 /-- Surviving vertices of `T.contract c hc` are a subset of `T.verts`. -/
 theorem contract_verts_subset (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c) :
@@ -537,8 +537,7 @@ theorem contract_parent (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c) (v 
       if T.IsPrunedByContract c then
         if T.parent v = T.parent c then T.parent (T.parent c) else T.parent v
       else
-        if T.parent v = c then T.parent c else T.parent v := by
-  rfl
+        if T.parent v = c then T.parent c else T.parent v := by rfl
 
 /-- The edge weight function of `T.contract c hc`. -/
 theorem contract_weight (T : EdgeMergeTree V) (c : V) (hc : T.CanContract c) (v : V) :

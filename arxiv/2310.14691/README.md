@@ -1,5 +1,7 @@
 # Identifiability of Total Effects from Abstractions of Time Series Causal Graphs (`arXiv:2310.14691`)
 
+> This formalization is of v8 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Charles K. Assaad, Emilie Devijver, Eric Gaussier, Gregor Gössler, and
 Anouar Meynaoui, *"Identifiability of total effects from abstractions of time series causal
 graphs"* (`arXiv:2310.14691`, UAI 2024 camera-ready LaTeX sources
@@ -17,7 +19,7 @@ the compiled source are documented with compiling counterexamples and sharp repa
 - **Title**: *Identifiability of total effects from abstractions of time series causal graphs*
 - **Author(s)**: Charles K. Assaad, Emilie Devijver, Eric Gaussier, Gregor Gössler, Anouar Meynaoui
 - **Copyright**: Copyright © 2023 Charles K. Assaad, Emilie Devijver, Eric Gaussier, Gregor Gössler, Anouar Meynaoui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.14691 (`arXiv:2310.14691`); arXiv math.ST (2023)
+- **Source**: https://arxiv.org/abs/2310.14691 (`arXiv:2310.14691v8`); arXiv math.ST (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

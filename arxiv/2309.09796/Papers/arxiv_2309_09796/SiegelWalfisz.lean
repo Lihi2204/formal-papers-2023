@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding, Wenguang Zhai, and Lilu Zhao,
    "On a conjecture of Ramírez Alfonsín and Skałba II",
-   arXiv:2309.09796 (v1), https://arxiv.org/abs/2309.09796v1.
+   arXiv:2309.09796 (v2), https://arxiv.org/abs/2309.09796v2.
    Copyright (c) 2023 Yuchen Ding, Wenguang Zhai, and Lilu Zhao, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -31,14 +31,14 @@ import TauCeti.NumberTheory.Multiquadratic.Quadratic.Discriminant
 import TauCeti.NumberTheory.NumberField.Global.RayClass.Character.Dirichlet
 
 /-!
-# Siegel–Walfisz Theorem and Section 5 Small-`c` Asymptotics (`arXiv:2309.09796v1`)
+# Siegel–Walfisz Theorem and Section 5 Small-`c` Asymptotics (`arXiv:2309.09796v2`)
 
 This module proves (in Lean with standard axioms) the primitive-character zero-free region
 combining Weiss's explicit zero-free region and Siegel's ineffective lower bound, deduces the
 uniform Siegel–Walfisz theorem for twisted Chebyshev sums and
 `Papers.arxiv_2309_09796.apVonMangoldtSum`, and establishes the small-`c` asymptotic formula
  from Section 5 of Yuchen Ding, Wenguang Zhai, and Lilu Zhao, *On a conjecture of
-Ramírez Alfonsín and Skałba II* (`arXiv:2309.09796v1`, `main.tex`).
+Ramírez Alfonsín and Skałba II* (`arXiv:2309.09796v2`, `main.tex`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masato Kobayashi, "Applications of
-   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v1),
+   Ramanujan's work on Eisenstein series", arXiv:2304.13978 (v2),
    https://arxiv.org/abs/2304.13978. Original paper copyright (c) 2023 Masato Kobayashi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.ModularForms.RamanujanFormula
 
 This module formalizes Sections 1.1 and 1.3 (including Fact `\label{f0}`) of Masato Kobayashi,
 *Applications of Ramanujan's work on Eisenstein series*
-(`main.tex`, `arXiv:2304.13978v1`), strictly within
+(`main.tex`, `arXiv:2304.13978v2`), strictly within
 `namespace Papers.«arxiv-2304.13978»`:
 
 1. **Bernoulli values and normalized Eisenstein series on the unit disc**: small Bernoulli values
@@ -60,7 +60,7 @@ This module formalizes Sections 1.1 and 1.3 (including Fact `\label{f0}`) of Mas
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2304.13978v1`):
+Corresponds to `main.tex` (`arXiv:2304.13978v2`):
 
 * Section 1.1 (lines 1168–1196): `bernoulli_small_values`, `eisensteinSeriesDisk`, `ramanujanP`,
   `ramanujanQ`, `ramanujanR`, `ramanujanP_eq_tsum`, `ramanujanQ_eq_tsum`, `ramanujanR_eq_tsum`.

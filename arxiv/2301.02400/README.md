@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.02400v1`: Direct Construction of Optimal 2D-ZCACS
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gobinda Ghosh, Sudhan Majhi, and Shubhabrata Paul, *"A Direct
 Construction of Optimal 2D-ZCACS with Flexible Array Size and Large Set Size"*
 (`arXiv:2301.02400v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`,
@@ -27,45 +29,6 @@ witnesses) for every refuted claim. See [Formalization Notes](#formalization-not
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-* **Lemma 3 (`sn-article.tex:336-342`, `arXiv:2301.02400v1`)**: The constructed inner
-  array family `cccArrayA` fails to be a 2D-CCC whenever any prime base $p_{i_0} \ge 2$ has
-  $k_{i_0} \ge 2$ or any prime base $q_{j_0} \ge 2$ has $r_{j_0} \ge 2$, because zero-lag
-  inner products depend only on the terminal digits $\gamma_{i,\pi_i(m_i)}$ and
-  $\mu_{j,\sigma_j(n_j)}$. Refuted by `Papers.arxiv_2301_02400.lemma3_disproof_of_exponent_ge_two`
-  and `Papers.arxiv_2301_02400.lemma3_literal_false`, with joint non-vacuity witness
-  `Papers.arxiv_2301_02400.lemma3_standing_hypotheses_nonvacuous`; see [Formalization Notes](#formalization-notes).
-* **Theorem 1 (`sn-article.tex:448-451`, `arXiv:2301.02400v1`)**:
-  Inherits Lemma 3's zero-lag collision whenever $2 \le p_{i_0} \land 2 \le k_{i_0}$ or
-  $2 \le q_{j_0} \land 2 \le r_{j_0}$, so `proposedFamilyS` is neither a 2D-ZCACS nor optimal
-  outside the unit-exponent regime. Refuted by
-  `Papers.arxiv_2301_02400.theorem1_disproof_of_exponent_ge_two` and
-  `Papers.arxiv_2301_02400.theorem1_literal_false`, with joint non-vacuity witness
-  `Papers.arxiv_2301_02400.theorem1_standing_hypotheses_nonvacuous`; see [Formalization Notes](#formalization-notes).
-* **Remark 1 (`sn-article.tex:763-764`, `arXiv:2301.02400v1`)**: The 1D-ZCCS specialization with
-  $q_1 = 2$ and $r_1 \ge 2$ fails the Type-I ZCCS property; refuted by
-  `Papers.arxiv_2301_02400.remark1_false`; see [Formalization Notes](#formalization-notes).
-* **Remark 3 ($s \ge 1$, `sn-article.tex:771-774`, `arXiv:2301.02400v1`)**: The 1D-ZCCS
-  specialization with $q_1 = 2$ and $r_1 = s + 1 \ge 2$ fails the Type-I ZCCS property; refuted
-  by `Papers.arxiv_2301_02400.remark3_false_of_s_ge_one` (the valid $s = 0$ case is proved in
-  `Papers.arxiv_2301_02400.remark3_of_s_eq_zero`); see [Formalization Notes](#formalization-notes).
-* **Remark 4 (`sn-article.tex:775-777`, `arXiv:2301.02400v1`)** and **Remark 5 ($r_j \ge 2$,
-  `sn-article.tex:778-781`, `arXiv:2301.02400v1`)**: While the set-size formula holds unconditionally
-  (`Papers.arxiv_2301_02400.remark4_cardinality_eq`), optimality fails outside the unit-exponent
-  regime via `Papers.arxiv_2301_02400.theorem1_disproof_of_exponent_ge_two` and is sharply
-  characterized by `Papers.arxiv_2301_02400.remark4_optimality_iff` and
-  `Papers.arxiv_2301_02400.remark5_optimal_1DZCCS_iff`; see [Formalization Notes](#formalization-notes).
-* **Remark 6 ($b \ge 1$, `sn-article.tex:782-784`, `arXiv:2301.02400v1`)**: The specialization with
-  $r_1 = \dots = r_b = 2$ fails the 2D-ZCACS property for every $b \ge 1$; refuted by
-  `Papers.arxiv_2301_02400.remark6_false_of_pos`; see [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Lemma 3 and Theorem 1):
-positive 2D-CCC claims for `cccArrayA` when some prime base has
-exponent $\ge 2$, positive 2D-ZCACS and optimality claims for `proposedFamilyS` in Theorem 1,
-Remarks 1, 3 ($s \ge 1$), 4, 5 ($r_j \ge 2$), 6 ($b \ge 1$) outside the unit-exponent regime,
-and the *Thm 2* summary row in Table 1 (`sn-article.tex:757`).
 
 ## Shared Mathematical Foundations (`PaperLib`)
 
@@ -246,3 +209,9 @@ paper.
   property whenever $b \ge 1$ (`Papers.arxiv_2301_02400.remark6_false_of_pos`). Note also the
   symbol typo $t_j \ge 1$ for $r_j \ge 1$ in `sn-article.tex:783` (and in Abstract
   `sn-article.tex:171`), and *Thm 2* for Theorem 1 in Table 1 (`sn-article.tex:757`).
+
+Downstream results not formalized (depend on Lemma 3 and Theorem 1 outside the unit-exponent
+regime): positive 2D-CCC claims for `cccArrayA` when some prime base has exponent $\ge 2$,
+positive 2D-ZCACS and optimality claims for `proposedFamilyS` in Theorem 1, Remarks 1, 3
+($s \ge 1$), 4, 5 ($r_j \ge 2$), 6 ($b \ge 1$) outside the unit-exponent regime, and the
+*Thm 2* summary row in Table 1 (`sn-article.tex:757`).

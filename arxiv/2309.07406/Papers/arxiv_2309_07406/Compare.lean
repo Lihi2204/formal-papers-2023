@@ -143,33 +143,202 @@ theorem count_ofFn_eq_card_filter {α : Type*} [DecidableEq α] {N : ℕ}
     rw [List.ofFn_succ, List.count_cons, ih, Fin.card_filter_univ_succ]
     by_cases hx : l 0 = x <;> simp [hx, Nat.add_comm]
 
-private theorem count_ofFn_cast {α : Type*} [DecidableEq α] {N M : ℕ} (h : N = M)
-    (l : Fin N → α) (x : α) :
-    (List.ofFn (fun i : Fin M => l (Fin.cast h.symm i))).count x = (List.ofFn l).count x := by
-  subst h
-  rfl
+/-- All-ones (maximum) `σ`-bit string `1^σ` under `bitStringToNat`, used to pad sorting arrays to
+a power of two. -/
+def allOnesBitString (σ : ℕ) : BitString σ :=
+  fun _ => true
+
+/-- Every coordinate of `allOnesBitString σ` is `true`. -/
+@[simp]
+theorem allOnesBitString_apply (σ : ℕ) (i : Fin σ) : allOnesBitString σ i = true := by rfl
+
+/-- `allOnesBitString σ` achieves the maximum `bitStringToNat` value among `σ`-bit strings. -/
+theorem bitStringToNat_le_allOnes :
+    {σ : ℕ} → (x : BitString σ) → bitStringToNat x ≤ bitStringToNat (allOnesBitString σ)
+  | 0, x => by simp only [bitStringToNat_zero, le_refl]
+  | σ + 1, x => by
+    rw [bitStringToNat_succ x, bitStringToNat_succ (allOnesBitString (σ + 1))]
+    simp only [allOnesBitString_apply, ↓reduceIte]
+    have ih := bitStringToNat_le_allOnes (Fin.init x)
+    have hinit : Fin.init (allOnesBitString (σ + 1)) = allOnesBitString σ := rfl
+    rw [hinit]
+    cases hx : x (Fin.last σ)
+    · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
+      exact ih.trans (Nat.le_add_right _ _)
+    · simp only [↓reduceIte]
+      exact Nat.add_le_add_right ih (2 ^ σ)
+
+private theorem bitStringToNat_lt_allOnes_of_ne {σ : ℕ} {x : BitString σ}
+    (hx : x ≠ allOnesBitString σ) :
+    bitStringToNat x < bitStringToNat (allOnesBitString σ) :=
+  lt_of_le_of_ne (bitStringToNat_le_allOnes x) fun heq => hx (bitStringToNat_injective heq)
+
+private theorem sum_count_ofFn_eq_card {α : Type*} [Fintype α] [DecidableEq α] {N : ℕ}
+    (u : Fin N → α) : ∑ y : α, (List.ofFn u).count y = N := by
+  simp_rw [count_ofFn_eq_card_filter]
+  have h := Finset.card_eq_sum_card_fiberwise (s := (Finset.univ : Finset (Fin N)))
+    (t := (Finset.univ : Finset α)) (f := u) (fun _ _ => Finset.mem_univ _)
+  simpa using h.symm
+
+/-- Padding an arbitrary-length array `v : Fin N → BitString σ` with `allOnesBitString σ` up to
+`2 ^ p` (`N ≤ 2 ^ p`), running Algorithm 1 (`kbs`), and slicing the first `N` entries produces a
+monotone permutation of `v`. -/
+theorem kbs_padMax_prefix_perm {N p σ : ℕ} (hN : N ≤ 2 ^ p) (k : ℕ)
+    (v : Fin N → BitString σ) :
+    let input : Fin (2 ^ p) → BitString σ := fun idx =>
+      if h : idx.val < N then v ⟨idx.val, h⟩ else allOnesBitString σ
+    let sorted : Fin N → BitString σ := fun idx =>
+      kbs bitStringToNat k p input (Fin.castLE hN idx)
+    (List.ofFn sorted).Perm (List.ofFn v) ∧
+      Monotone (fun idx => bitStringToNat (sorted idx)) := by
+  intro input sorted
+  let fullSorted : Fin (2 ^ p) → BitString σ := kbs bitStringToNat k p input
+  have hperm_full : (List.ofFn fullSorted).Perm (List.ofFn input) :=
+    kbs_perm bitStringToNat k p input
+  have hmono_full : Monotone (fun idx => bitStringToNat (fullSorted idx)) :=
+    monotone_kbs bitStringToNat k p input
+  refine ⟨?_, fun i j hij => hmono_full (show Fin.castLE hN i ≤ Fin.castLE hN j from hij)⟩
+  have hlt_N : ∀ (x : BitString σ), x ≠ allOnesBitString σ →
+      ∀ j : Fin (2 ^ p), fullSorted j = x → j.val < N := by
+    intro x hx j hj
+    by_contra hge
+    have hj_ge : N ≤ j.val := by omega
+    have hN1_le : N + 1 ≤ 2 ^ p := by omega
+    have hcard_lt : N + 1 ≤
+        (Finset.univ.filter fun i : Fin (2 ^ p) => fullSorted i ≠ allOnesBitString σ).card := by
+      let emb : Fin (N + 1) ↪ Fin (2 ^ p) :=
+        ⟨Fin.castLE hN1_le, Fin.castLE_injective hN1_le⟩
+      have hsub : Finset.univ.map emb ⊆
+          Finset.univ.filter fun i : Fin (2 ^ p) => fullSorted i ≠ allOnesBitString σ := by
+        intro i hi
+        rw [Finset.mem_map] at hi
+        obtain ⟨t, _, rfl⟩ := hi
+        rw [Finset.mem_filter]
+        refine ⟨Finset.mem_univ _, ?_⟩
+        have hle : emb t ≤ j := show (emb t).val ≤ j.val by simp [emb]; omega
+        have hnat_lt : bitStringToNat (fullSorted (emb t)) <
+            bitStringToNat (allOnesBitString σ) := by
+          have h1 : bitStringToNat (fullSorted (emb t)) ≤ bitStringToNat (fullSorted j) :=
+            hmono_full hle
+          rw [hj] at h1
+          exact lt_of_le_of_lt h1 (bitStringToNat_lt_allOnes_of_ne hx)
+        intro heq
+        rw [heq] at hnat_lt
+        exact lt_irrefl _ hnat_lt
+      calc
+        N + 1 = (Finset.univ : Finset (Fin (N + 1))).card := (Fintype.card_fin (N + 1)).symm
+        _ = (Finset.univ.map emb).card := (Finset.card_map _).symm
+        _ ≤ _ := Finset.card_le_card hsub
+    have hne_card_eq :
+        (Finset.univ.filter fun i : Fin (2 ^ p) => fullSorted i ≠ allOnesBitString σ).card =
+        (Finset.univ.filter fun i : Fin (2 ^ p) => input i ≠ allOnesBitString σ).card := by
+      have hcnt := List.perm_iff_count.mp hperm_full (allOnesBitString σ)
+      rw [count_ofFn_eq_card_filter, count_ofFn_eq_card_filter] at hcnt
+      have hcomp1 :=
+        Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin (2 ^ p))))
+          (p := fun i => fullSorted i = allOnesBitString σ)
+      have hcomp2 :=
+        Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin (2 ^ p))))
+          (p := fun i => input i = allOnesBitString σ)
+      simp only [Finset.card_univ, Fintype.card_fin] at hcomp1 hcomp2
+      simp only [ne_eq]
+      omega
+    have hinput_le :
+        (Finset.univ.filter fun i : Fin (2 ^ p) => input i ≠ allOnesBitString σ).card ≤ N := by
+      have hsub : (Finset.univ.filter fun i : Fin (2 ^ p) => input i ≠ allOnesBitString σ) ⊆
+          Finset.univ.map ⟨Fin.castLE hN, Fin.castLE_injective hN⟩ := by
+        intro i hi
+        have hne := (Finset.mem_filter.mp hi).2
+        have hilt : i.val < N := by
+          by_contra hgei
+          apply hne
+          simp [input, hgei]
+        rw [Finset.mem_map]
+        exact ⟨⟨i.val, hilt⟩, Finset.mem_univ _, Fin.ext rfl⟩
+      calc
+        _ ≤ (Finset.univ.map ⟨Fin.castLE hN, Fin.castLE_injective hN⟩).card :=
+          Finset.card_le_card hsub
+        _ = (Finset.univ : Finset (Fin N)).card := Finset.card_map _
+        _ = N := Fintype.card_fin N
+    omega
+  have hcount_ne : ∀ (x : BitString σ), x ≠ allOnesBitString σ →
+      (List.ofFn sorted).count x = (List.ofFn v).count x := by
+    intro x hx
+    have hc1 : (List.ofFn sorted).count x = (List.ofFn fullSorted).count x := by
+      rw [count_ofFn_eq_card_filter, count_ofFn_eq_card_filter]
+      refine Finset.card_bij (fun i _ => Fin.castLE hN i)
+        (fun i hi => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩)
+        (fun a _ b _ hab => Fin.ext (Fin.mk.inj hab))
+        (fun j hj => ?_)
+      have hjx := (Finset.mem_filter.mp hj).2
+      have hjlt := hlt_N x hx j hjx
+      exact ⟨⟨j.val, hjlt⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjx⟩, Fin.ext rfl⟩
+    have hc2 : (List.ofFn input).count x = (List.ofFn v).count x := by
+      rw [count_ofFn_eq_card_filter, count_ofFn_eq_card_filter]
+      symm
+      refine Finset.card_bij (fun i _ => Fin.castLE hN i)
+        (fun i hi => ?_) (fun a _ b _ hab => Fin.ext (Fin.mk.inj hab)) (fun j hj => ?_)
+      · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+        simp only [input, Fin.val_castLE, i.isLt, ↓reduceDIte]
+        exact (Finset.mem_filter.mp hi).2
+      · have hjx := (Finset.mem_filter.mp hj).2
+        have hjlt : j.val < N := by
+          by_contra hgej
+          apply hx
+          rw [← hjx]
+          simp [input, hgej]
+        refine ⟨⟨j.val, hjlt⟩,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, Fin.ext rfl⟩
+        simpa [input, hjlt] using hjx
+    rw [hc1, List.perm_iff_count.mp hperm_full x, hc2]
+  rw [List.perm_iff_count]
+  intro x
+  by_cases hx : x = allOnesBitString σ
+  · subst hx
+    have hs1 := sum_count_ofFn_eq_card sorted
+    have hs2 := sum_count_ofFn_eq_card v
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (allOnesBitString σ))] at hs1 hs2
+    have hsum_eq :
+        ∑ y ∈ Finset.univ.erase (allOnesBitString σ), (List.ofFn sorted).count y =
+        ∑ y ∈ Finset.univ.erase (allOnesBitString σ), (List.ofFn v).count y :=
+      Finset.sum_congr rfl fun y hy => hcount_ne y (Finset.mem_erase.mp hy).1
+    omega
+  · exact hcount_ne x hx
 
 /-- **Stage 1 → Stage 2 Bridge**: sorting the concatenated duplicate-free inputs of `m` parties via
-Algorithm 1 (`kbs`) satisfies `IsSortedUnion` with respect to `bitStringToNat` ordering. -/
-theorem isSortedUnion_kbs {m n p σ : ℕ} (hmn : m * n = 2 ^ p) (k : ℕ)
+Algorithm 1 (`kbs`) — padded with `allOnesBitString σ` when `m * n < 2 ^ p` — satisfies
+`IsSortedUnion` with respect to `bitStringToNat` ordering for arbitrary `m` and `n`
+(`m * n ≤ 2 ^ p`). -/
+theorem isSortedUnion_kbs {m n p σ : ℕ} (hmn : m * n ≤ 2 ^ p) (k : ℕ)
     (sets : Fin m → Finset (BitString σ)) (hcard : ∀ q : Fin m, (sets q).card = n)
     (enum : Fin m → Fin n → BitString σ)
     (henum_bij : ∀ q : Fin m, ∀ x : BitString σ,
       (Finset.univ.filter fun j : Fin n => enum q j = x).card = if x ∈ sets q then 1 else 0) :
     let input : Fin (2 ^ p) → BitString σ := fun idx =>
-      let qr := finProdFinEquiv.symm (Fin.cast hmn.symm idx)
-      enum qr.1 qr.2
+      if h : idx.val < m * n then
+        let qr := finProdFinEquiv.symm ⟨idx.val, h⟩
+        enum qr.1 qr.2
+      else
+        allOnesBitString σ
     let sorted : Fin (m * n) → BitString σ := fun idx =>
-      kbs bitStringToNat k p input (Fin.cast hmn idx)
+      kbs bitStringToNat k p input (Fin.castLE hmn idx)
     IsSortedUnion (α := Fin (2 ^ σ))
       (fun q => (sets q).image (bitStringEquivFin σ))
       (fun idx => bitStringEquivFin σ (sorted idx)) := by
   intro input sorted
+  let v : Fin (m * n) → BitString σ := fun idx =>
+    let qr := finProdFinEquiv.symm idx
+    enum qr.1 qr.2
+  have hinput_eq : input = fun idx : Fin (2 ^ p) =>
+      if h : idx.val < m * n then v ⟨idx.val, h⟩ else allOnesBitString σ := rfl
+  have hpref := kbs_padMax_prefix_perm hmn k v
+  change (List.ofFn sorted).Perm (List.ofFn v) ∧
+    Monotone (fun idx => bitStringToNat (sorted idx)) at hpref
   refine ⟨?_, ?_, ?_⟩
   · intro i j hij
     change (bitStringEquivFin σ (sorted i)).val ≤ (bitStringEquivFin σ (sorted j)).val
     simp only [bitStringEquivFin_val]
-    exact monotone_kbs bitStringToNat k p input (show Fin.cast hmn i ≤ Fin.cast hmn j from hij)
+    exact hpref.2 hij
   · intro q
     rw [Finset.card_image_of_injective _ (bitStringEquivFin σ).injective, hcard q]
   · intro y
@@ -180,23 +349,19 @@ theorem isSortedUnion_kbs {m n p σ : ℕ} (hmn : m * n = 2 ^ p) (k : ℕ)
         (Finset.univ.filter fun j : Fin (m * n) => sorted j = x) := by
       ext j
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, ← hy, Equiv.apply_eq_iff_eq]
-    rw [hfilt, ← count_ofFn_eq_card_filter, count_ofFn_cast hmn.symm,
-      List.perm_iff_count.mp (kbs_perm bitStringToNat k p input) x,
+    rw [hfilt, ← count_ofFn_eq_card_filter, List.perm_iff_count.mp hpref.1 x,
       count_ofFn_eq_card_filter]
     have hcast_card :
-        (Finset.univ.filter fun j : Fin (2 ^ p) => input j = x).card =
+        (Finset.univ.filter fun idx : Fin (m * n) => v idx = x).card =
         (Finset.univ.filter fun qr : Fin m × Fin n => enum qr.1 qr.2 = x).card := by
-      refine Finset.card_bij (fun j _ => finProdFinEquiv.symm (Fin.cast hmn.symm j))
-        (fun j hj => ?_) (fun a _ b _ hab => ?_) (fun qr hqr => ?_)
-      · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hj).2⟩
-      · have h1 := congrArg (Fin.cast hmn) (finProdFinEquiv.symm.injective hab)
-        simpa using h1
-      · refine ⟨Fin.cast hmn (finProdFinEquiv qr), ?_, by simp⟩
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        have hcc : Fin.cast hmn.symm (Fin.cast hmn (finProdFinEquiv qr)) = finProdFinEquiv qr :=
-          Fin.ext rfl
-        simp only [input, hcc, Equiv.symm_apply_apply]
-        exact (Finset.mem_filter.mp hqr).2
+      refine Finset.card_bij (fun idx _ => finProdFinEquiv.symm idx)
+        (fun idx hidx =>
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hidx).2⟩)
+        (fun a _ b _ hab => finProdFinEquiv.symm.injective hab)
+        (fun qr hqr => ⟨finProdFinEquiv qr, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+          dsimp [v]
+          rw [Equiv.symm_apply_apply]
+          exact (Finset.mem_filter.mp hqr).2⟩, by simp⟩)
     rw [hcast_card]
     have hsum :
         (Finset.univ.filter fun qr : Fin m × Fin n => enum qr.1 qr.2 = x).card =

@@ -1,5 +1,7 @@
 # Belief, Knowledge and Evidence (`arXiv:2304.01283`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the epistemic-evidence modal logic **S5BKE**, its algebraic Boolean-filter
 semantics, its relational neighborhood-style frame-based semantics, and the soundness, completeness,
 and representation theorems from Steffen Lewitzka and Vinícius Pinto, *"Belief, knowledge and
@@ -13,7 +15,7 @@ Every compiled definition, fact, lemma, theorem, remark, and corollary in
 - **Title**: *Belief, knowledge and evidence*
 - **Author(s)**: Steffen Lewitzka, Vinícius Pinto
 - **Copyright**: Copyright © 2023 Steffen Lewitzka, Vinícius Pinto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.01283 (`arXiv:2304.01283`)
+- **Source**: https://arxiv.org/abs/2304.01283 (`arXiv:2304.01283v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

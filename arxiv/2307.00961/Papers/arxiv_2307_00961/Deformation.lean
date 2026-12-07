@@ -6,7 +6,7 @@ public import Papers.arxiv_2307_00961.Witnesses
 /-!
 # Linear Deformations of Embedding Tensors on 3-Hom-Lie Algebras
 
-Formalization of Section 4 of *Embedding tensors on 3-Hom-Lie algebras* (`arXiv:2307.00961`):
+Formalization of Section 4 of *Embedding tensors on 3-Hom-Lie algebras* (`arXiv:2307.00961v1`):
 linear deformations `T_t = T + t • I` of an embedding tensor `T`, their characterization via
 Eqs. (4.1)–(4.4) over fields of characteristic `0`, the fact that the infinitesimal `I` is an
 embedding tensor and a `1`-cocycle in `Z¹_T(V, L)` (Proposition 4.2), equivalence of linear
@@ -57,7 +57,7 @@ concrete non-degenerate intended-domain witness on the 4-dimensional regular 3-H
   - Theorem 4.4 (lines 609–620): `EmbeddingTensor.cohomologyClass1_eq_of_equivalent`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_00961
 
@@ -141,13 +141,13 @@ def IsLinearDeformation.deformAt {T : EmbeddingTensor A R} {I : V →ₗ[K] L}
     (hI : IsLinearDeformation T I) (t : K) :
     EmbeddingTensor A R where
   toLinearMap := T.toLinearMap + t • I
-  map_twist := (hI t).1
-  bracket_map := (hI t).2
+  map_twist := ((isEmbeddingTensor_iff R _).mp (hI t)).1
+  bracket_map := ((isEmbeddingTensor_iff R _).mp (hI t)).2
 
 @[simp]
 lemma IsLinearDeformation.deformAt_apply {T : EmbeddingTensor A R} {I : V →ₗ[K] L}
     (hI : IsLinearDeformation T I) (t : K) (u : V) :
-    hI.deformAt t u = T u + t • I u := rfl
+    hI.deformAt t u = T u + t • I u := by rfl
 
 /-- The linear endomorphism `Id_L + t • α⁻¹ ∘ ad(a, b) : L →ₗ[K] L` associated to a pair `(a, b)`
 and parameter `t : K` on a regular 3-Hom-Lie algebra. -/
@@ -158,7 +158,7 @@ noncomputable def deformationHomL (A : ThreeHomLieAlgebra K L) (hA : A.IsRegular
 @[simp]
 lemma deformationHomL_apply (A : ThreeHomLieAlgebra K L) (hA : A.IsRegular)
     (a b : L) (t : K) (x : L) :
-    deformationHomL A hA a b t x = x + t • (A.twistEquiv hA).symm (A.br a b x) := rfl
+    deformationHomL A hA a b t x = x + t • (A.twistEquiv hA).symm (A.br a b x) := by rfl
 
 /-- The linear endomorphism `Id_V + t • β⁻¹ ∘ ρ(a, b) : V →ₗ[K] V` associated to a pair `(a, b)`
 and parameter `t : K` on a regular representation. -/
@@ -169,7 +169,7 @@ noncomputable def deformationHomV (R : ThreeHomLieRep A V) (hR : R.IsRegular)
 @[simp]
 lemma deformationHomV_apply (R : ThreeHomLieRep A V) (hR : R.IsRegular)
     (a b : L) (t : K) (u : V) :
-    deformationHomV R hR a b t u = u + t • (R.twistEquiv hR).symm (R.act a b u) := rfl
+    deformationHomV R hR a b t u = u + t • (R.twistEquiv hR).symm (R.act a b u) := by rfl
 
 lemma deformationHomL_comm_twist (A : ThreeHomLieAlgebra K L) (hA : A.IsRegular)
     {a b : L} (ha : A.twist a = a) (hb : A.twist b = b) (t : K) (x : L) :
@@ -306,7 +306,7 @@ theorem isLinearDeformation_iff (T : EmbeddingTensor A R) (I : V →ₗ[K] L) :
   · intro hI
     have h41 : ∀ u : V, I (R.twist u) = A.twist (I u) := by
       intro u
-      have h1 := (hI 1).1 u
+      have h1 := ((isEmbeddingTensor_iff R _).mp (hI 1)).1 u
       simp only [LinearMap.add_apply, one_smul, map_add, T.map_twist] at h1
       exact add_left_cancel h1
     have hcoeff : ∀ u v w : V,
@@ -318,7 +318,7 @@ theorem isLinearDeformation_iff (T : EmbeddingTensor A R) (I : V →ₗ[K] L) :
       intro u v w
       apply eq_zero_of_cubic_eq_zero (K := K)
       intro t
-      have ht := (hI t).2 u v w
+      have ht := ((isEmbeddingTensor_iff R _).mp (hI t)).2 u v w
       simp only [LinearMap.add_apply, LinearMap.smul_apply] at ht
       change A.br (T u + t • I u) (T v + t • I v) (T w + t • I w) =
         T (R.act (T u + t • I u) (T v + t • I v) w) +
@@ -348,6 +348,7 @@ theorem isLinearDeformation_iff (T : EmbeddingTensor A R) (I : V →ₗ[K] L) :
       fun u v w ↦ sub_eq_zero.mp (hcoeff u v w).2.1,
       fun u v w ↦ sub_eq_zero.mp (hcoeff u v w).2.2⟩
   · rintro ⟨h41, h42, h43, h44⟩ t
+    rw [isEmbeddingTensor_iff]
     refine ⟨?_, ?_⟩
     · intro u
       simp only [LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul, T.map_twist, h41]
@@ -370,7 +371,9 @@ def IsLinearDeformation.toEmbeddingTensor {T : EmbeddingTensor A R} {I : V →�
 /-- The generator `I` of a linear deformation of `T` as a `1`-cochain in `C¹_T(V, L)`. -/
 def IsLinearDeformation.infinitesimalCochain {T : EmbeddingTensor A R} {I : V →ₗ[K] L}
     (hI : IsLinearDeformation T I) : T.Cochain1 :=
-  ⟨I, fun u ↦ (((isLinearDeformation_iff T I).mp hI).1 u).symm⟩
+  ⟨I, (T.inducedRep.mem_cochain1_iff I).mpr fun u ↦ by
+    simp only [EmbeddingTensor.inducedRep_twist, EmbeddingTensor.inducedThreeHomLeibniz_twist]
+    exact (((isLinearDeformation_iff T I).mp hI).1 u).symm⟩
 
 /-- If `T_t = T + t • I` is a linear deformation of an embedding tensor `T` over a field of
 characteristic `0`, then `I ∈ C¹_T(V, L)` is a `1`-cocycle of `T` (i.e. `δ_T I = 0`). -/
@@ -491,12 +494,15 @@ theorem detThreeHomLie_equivalent_deformations_witness :
         T.cohomologyClass1 hR h₂.infinitesimalCocycle := by
   let A := detThreeHomLie ℚ 1 2 3
   have hA : A.IsRegular := detThreeHomLie_isRegular ℚ (by norm_num) (by norm_num) (by norm_num)
-  have hR : A.adjointRep.IsRegular := hA
+  have hR : A.adjointRep.IsRegular := (ThreeHomLieAlgebra.adjointRep_isRegular_iff A).mpr hA
   let T : EmbeddingTensor A A.adjointRep := EmbeddingTensor.idAdjoint A
   let I : (Fin 4 → ℚ) →ₗ[ℚ] (Fin 4 → ℚ) := LinearMap.id
   have hdef : IsLinearDeformation T I := by
     intro t
+    rw [isEmbeddingTensor_iff]
     refine ⟨fun u ↦ by simp [T, I], fun u v w ↦ ?_⟩
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, T, I, EmbeddingTensor.idAdjoint_apply,
+      LinearMap.id_coe, id_eq]
     change A.br (u + t • u) (v + t • v) (w + t • w) =
       A.br (u + t • u) (v + t • v) w + t • A.br (u + t • u) (v + t • v) w
     simp only [ThreeHomLieAlgebra.br_add_right, ThreeHomLieAlgebra.br_smul_right]
@@ -548,7 +554,8 @@ theorem detThreeHomLie_distinct_deformations_witness :
       rho_twist := fun _ _ ↦ by apply LinearMap.ext; intro _; simp
       rho_comm := fun _ _ _ _ ↦ by apply LinearMap.ext; intro _; simp
       rho_jacobi := fun _ _ _ _ ↦ by apply LinearMap.ext; intro _; simp }
-  have hR : R.IsRegular := hA
+  have hR : R.IsRegular :=
+    (ThreeHomLieRep.isRegular_iff R).mpr ((ThreeHomLieAlgebra.isRegular_iff A).mp hA)
   have hR_act : ∀ x y u, R.act x y u = 0 := fun _ _ _ ↦ rfl
   let q₂ : (Fin 4 → ℚ) →ₗ[ℚ] (Fin 4 → ℚ) :=
     (LinearMap.single ℚ (fun _ : Fin 4 ↦ ℚ) (2 : Fin 4)).comp

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Corentin Léna, Jonathan Rohleder,
    "Estimates for the lowest Neumann eigenvalues of parallelograms and domains of constant
-   width", arXiv:2305.11799 (v1), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
+   width", arXiv:2305.11799 (v4), https://arxiv.org/abs/2305.11799. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Sobolev.W1p.Zero
 Proves that if a non-trivial cosinoidal trial function `cosTrial α β` belongs to a weighted
 generalized eigenspace of the constant-width pullback operator on `Q = (0, 1)²`, then the domain
 `D : ConstantWidthDomain` is necessarily a rectangle (`isRectangle_of_cosTrial_mem_genEigenspace`),
-for Section 4 (`thm:constantWidth`) of `arXiv:2305.11799v1` under standard Lean axioms.
+for Section 4 (`thm:constantWidth`) of `arXiv:2305.11799v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ for Section 4 (`thm:constantWidth`) of `arXiv:2305.11799v1` under standard Lean 
 ## Source correspondence
 
 Corresponds to the equality analysis of Theorem 4.2 (`main.tex:851-884`) in
-`main.tex` (`arXiv:2305.11799v1`).
+`main.tex` (`arXiv:2305.11799v4`).
 -/
 
 public section

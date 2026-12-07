@@ -57,7 +57,7 @@ Southern Europe amoxicillin *E. coli* optimal control witness, under standard Le
 
 ## Source correspondence
 
-* `Main.tex` (`arXiv:2302.02280v1`):
+* `Main.tex` (`arXiv:2302.02280v2`):
   * Section 4: Properties (i)–(iii), Pontryagin
     Hamiltonian, adjoint system, clamped control formulas, and optimal control existence.
   * Appendix A.3: partial-derivative derivation of the adjoint system,

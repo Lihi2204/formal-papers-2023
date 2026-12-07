@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_09398.DyadicTower
 
 This module formalizes Section 5 (*Construction of multi-permutation solutions*) of Arpan Kanrar
 and Saikat Panja, *Cycle matrices: A combinatorial approach to the solutions of Quantum Yang-Baxter
-Equations* (`arXiv:2303.09398v1`), constructing explicit finite cycle matrices and involutive
+Equations* (`arXiv:2303.09398v2`), constructing explicit finite cycle matrices and involutive
 non-degenerate Yang--Baxter solutions of exact multipermutation level $r$ for every $r \ge 1$ under
 standard Lean axioms, scoped inside `Papers.arxiv_2303_09398`:
 

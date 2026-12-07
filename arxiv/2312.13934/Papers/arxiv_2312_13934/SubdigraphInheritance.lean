@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import PaperLib.Dynamics.LinearDynamics.Chaos.Hypercyclicity
 
 This module provides linear-dynamics bridges connecting topological mixing, weak mixing,
 hypercyclicity, and semiconjugacies, and proves the subdigraph inheritance principle on weighted
-$\ell^p(V, \mu)$ and $c_0(V, \mu)$ spaces (`arXiv:2312.13934v1`,
+$\ell^p(V, \mu)$ and $c_0(V, \mu)$ spaces (`arXiv:2312.13934v2`,
 Sections 1 and 5).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Sections 1 and 5).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`):
 
 - Section 1 (linear dynamics equivalences and transitivity): `isHypercyclic_of_prodMap`,
   `isHypercyclic_prodMap_iff_isTopologicallyWeaklyMixing`,

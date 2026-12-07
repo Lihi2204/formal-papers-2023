@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Pruned Pair Row Matrices and Odd-Length Threshold Bound
 
-Formalizes the remainder of Section 3.6 of Briët–Castro-Silva (`arXiv:2304.03234v2`), completing
+Formalizes the remainder of Section 3.6 of Briët–Castro-Silva (`arXiv:2304.03234v3`), completing
 the odd progression case `k = 2 * r + 1` (`r ≥ 1`, `k ≥ 3`) by combining the `ℓ∞ → ℓ¹` lower bound
 from `avg_inftyToOneNorm_pairMatrix_ge`, the pruning tail estimate `pairHypergraph_prune_tail`, and
 `Matrix.rademacher_bool_sum_l2_opNorm_le_ten` to establish `m ≪_k (log |G|)^{2k + 1} |G|^{1 - 2/k}`
@@ -44,7 +44,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`): Section 3.6 (pp. 14–16,
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`): Section 3.6 (pp. 14–16,
   lines 889–982).
 
 ## Formalization Notes

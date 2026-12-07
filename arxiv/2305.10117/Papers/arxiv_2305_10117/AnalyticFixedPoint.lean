@@ -10,12 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Complex.BohrRadius.Basic
 public import PaperLib.Analysis.Complex.HardySpace.Disk
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.MetricSpace.Contracting
 public import Papers.arxiv_2305_10117.Defs
 public import Papers.arxiv_2305_10117.Verification
@@ -23,11 +20,16 @@ public import Papers.arxiv_2305_10117.Verification
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.OpenMapping
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Normed.Operator.CompleteCodomain
+import Mathlib.Analysis.Normed.Operator.NormedSpace
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Analysis.PSeriesComplex
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Topology.Algebra.InfiniteSum.Group
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -35,8 +37,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Analytic Fixed-Point Theory on the Unit Disk and Dirichlet Series
 
-This module formalizes Sections 6 and 7 (`\label{sec:analytic}` and `\label{sec:attempts}`) of
-Masetti (`arXiv:2305.10117v1`):
+This module formalizes Sections 6 and 7 of Masetti (`arXiv:2305.10117v1`):
 
 1. **Banach space $H^{\infty}(\mathbb{D})$ (`BoundedAnalyticUnitDisk`)**:
    - Bounded holomorphic functions on `Complex.openUnitDisk` (`Metric.ball (0 : ℂ) 1`), built on
@@ -44,24 +45,30 @@ Masetti (`arXiv:2305.10117v1`):
      `DifferentiableOn ℂ (Function.extend Subtype.val f 0) Complex.openUnitDisk`.
    - Completeness (`CompleteSpace BoundedAnalyticUnitDisk`) proved via closedness in the sup-norm
      and `TendstoLocallyUniformlyOn.differentiableOn`.
-2. **Transfer operators $H_1, H_2, H$ and Banach contraction (`analyticArrivalFn`)**:
+2. **Transfer operators $H_1, H_2, H$ and Neumann series (`analyticArrivalFn`)**:
    - Continuous linear operators `opH1`, `opH2`, and `opH wb wf = wb • opH1 + wf • opH2`
-     (Eqs. 14–16 `\label{H1}`).
-   - Sharp operator norm bounds `‖opH1 g‖ ≤ ‖g‖`, `‖opH2 g‖ ≤ ‖g‖`, exact norm attainments
-     `‖opH1 constOneUnitDisk‖ = 1` and `‖opH2 (monomialUnitDisk 1)‖ = 1` (showing
-     `‖opH1‖ = ‖opH2‖ = 1`), `‖opH wb wf g‖ ≤ (‖wb‖ + ‖wf‖) * ‖g‖`, and non-commutativity
-     `opH1.comp opH2 ≠ opH2.comp opH1`.
-   - Contraction mapping `ContractingWith` for `g ↦ opH wb wf g + monomialUnitDisk k` when
-     `‖wb‖ + ‖wf‖ < 1`, unique holomorphic fixed point `analyticArrivalFn wb wf k` solving
-     Eq. (9), sup-norm convergence of `iterateApprox wb wf k i`, convergent
-     power-series expansion `HasSum` with coefficients `weightedArrival wb wf k n`, derivative
-     `deriv (analyticArrivalFnExtend wb wf k) 0 = weightedArrival wb wf k 1`, real-valuedness on
-     $(-1, 1)$ for real weights, and equivalence
-     `analyticArrivalFPSConjecture_iff_collatzConjecture` (Conjecture 4 `\label{conj:arrival_fps}`).
-3. **Dirichlet series and local injectivity criterion (Section 7 `\label{sec:attempts}`)**:
+     (Eqs. 14–16).
+   - Sharp operator norm bounds `‖opH1 g‖ ≤ ‖g‖`, `‖opH2 g‖ ≤ ‖g‖`, exact norm equalities
+     `‖opH1‖ = 1` and `‖opH2‖ = 1` (attained on `constOneUnitDisk` and `monomialUnitDisk 1`),
+     `‖opH wb wf‖ ≤ ‖wb‖ + ‖wf‖`, and non-commutativity `opH1.comp opH2 ≠ opH2.comp opH1`.
+   - Construction of `analyticArrivalFn wb wf k` as the norm-convergent series
+     $\sum_{m \ge 0} W_{k,m}(w_b, w_f) z^{d_{k,m}}$ under the sharp Kuczma condition
+     `max ‖wb‖ ‖wf‖ < 1` (`main.tex:436`), solving Eq. (9) with sup-norm convergence of
+     `iterateApprox wb wf k i`, convergent power-series expansion `HasSum`, derivative
+     `deriv (analyticArrivalFnExtend wb wf k) 0 = weightedArrival wb wf k 1`, real-valuedness
+     on $(-1, 1)$ for real weights, and equivalence
+     `analyticArrivalFPSConjecture_iff_collatzConjecture` with `PaperLib.Nat.CollatzConjecture`
+     (Conjecture 4).
+   - Under Masetti's Section 6 operator-norm hypothesis `‖wb‖ + ‖wf‖ < 1`, contraction
+     `ContractingWith` for `g ↦ opH wb wf g + monomialUnitDisk k`, fixed-point uniqueness,
+     operator invertibility `IsUnit (1 - opH wb wf)`, and the Neumann series Eq. (17)
+     `Ring.inverse (1 - opH wb wf) = ∑' n, (opH wb wf)^n` and
+     `analyticArrivalFn wb wf k = Ring.inverse (1 - opH wb wf) (monomialUnitDisk k)`
+     `= ∑' n, (opH wb wf)^n (monomialUnitDisk k)`.
+3. **Dirichlet series and local injectivity criterion (Section 7)**:
    - Definition of `arrivalDirichletSeries wb wf k s`, absolute convergence and holomorphicity
      (`DifferentiableOn ℂ`) on `{s : ℂ | 1 < s.re}` via comparison with the real $p$-series
-     `∑' n : ℕ, 1 / (n : ℝ) ^ s.re`.
+     `∑' n : ℕ, 1 / (n : ℝ) ^ s.re` under `max ‖wb‖ ‖wf‖ < 1`.
    - Local-injectivity derivative lemma `deriv_ne_zero_of_analyticAt_of_injOn`.
 
 ## Main declarations
@@ -71,18 +78,21 @@ Masetti (`arXiv:2305.10117v1`):
   `Papers.arxiv_2305_10117.boundedAnalyticExtend`:
   the Banach space $H^{\infty}(\mathbb{D})$ of bounded analytic functions on the open unit disk.
 - `Papers.arxiv_2305_10117.opH1`, `Papers.arxiv_2305_10117.opH2`,
-  `Papers.arxiv_2305_10117.opH`, `Papers.arxiv_2305_10117.norm_opH1_one`,
-  `Papers.arxiv_2305_10117.norm_opH2_id`,
+  `Papers.arxiv_2305_10117.opH`, `Papers.arxiv_2305_10117.norm_opH1_eq_one`,
+  `Papers.arxiv_2305_10117.norm_opH2_eq_one`, `Papers.arxiv_2305_10117.isUnit_one_sub_opH`,
   `Papers.arxiv_2305_10117.opH1_comp_opH2_ne_opH2_comp_opH1`:
-  the transfer operators $H_1, H_2, H$, exact norm attainments, and non-commutativity.
+  the transfer operators $H_1, H_2, H$, exact operator norms, invertibility of $I - H$, and
+  non-commutativity.
 - `Papers.arxiv_2305_10117.analyticArrivalFn`,
   `Papers.arxiv_2305_10117.analyticArrivalFnExtend`,
+  `Papers.arxiv_2305_10117.analyticArrivalFn_eq_inv_one_sub_opH`,
+  `Papers.arxiv_2305_10117.hasSum_opH_pow_monomialUnitDisk`,
   `Papers.arxiv_2305_10117.hasSum_analyticArrivalFnExtend`,
   `Papers.arxiv_2305_10117.deriv_analyticArrivalFnExtend_zero`,
   `Papers.arxiv_2305_10117.AnalyticArrivalFPSConjecture`,
   `Papers.arxiv_2305_10117.analyticArrivalFPSConjecture_iff_collatzConjecture`:
-  the analytic arrival generating function $A_k(z)$ and equivalence of Conjecture 4 with the
-  Collatz conjecture.
+  the analytic arrival generating function $A_k(z)$, Eq. (17) Neumann series, and equivalence of
+  Conjecture 4 with the Collatz conjecture.
 - `Papers.arxiv_2305_10117.arrivalDirichletSeries`,
   `Papers.arxiv_2305_10117.differentiableOn_arrivalDirichletSeries`,
   `Papers.arxiv_2305_10117.deriv_ne_zero_of_analyticAt_of_injOn`:
@@ -93,10 +103,13 @@ Masetti (`arXiv:2305.10117v1`):
 
 In `main.tex` (`arXiv:2305.10117v1`):
 
-- Section 6, Eqs. (14)–(16):
-  `BoundedAnalyticUnitDisk`, `opH1`, `opH2`, `opH`.
+- Section 6, `main.tex:435-436`: Kuczma regime `max ‖wb‖ ‖wf‖ < 1`.
+- Eqs. (14)–(16): `BoundedAnalyticUnitDisk`, `opH1`, `opH2`, `opH`, `norm_opH1_eq_one`,
+  `norm_opH2_eq_one`.
+- Eq. (17) and `main.tex:450-455`: `isUnit_one_sub_opH`, `hasSum_opH_pow_inv`,
+  `analyticArrivalFn_eq_inv_one_sub_opH`, `hasSum_opH_pow_monomialUnitDisk`.
 - Line 456: `opH1_comp_opH2_ne_opH2_comp_opH1`.
-- Eq. (9), Eq. (17), and Conjecture 4: `analyticArrivalFn`, `analyticArrivalFnExtend_eq_functional`,
+- Eq. (9) and Conjecture 4: `analyticArrivalFn`, `analyticArrivalFnExtend_eq_functional`,
   `hasSum_analyticArrivalFnExtend`, `deriv_analyticArrivalFnExtend_zero`,
   `analyticArrivalFPSConjecture_iff_collatzConjecture`.
 - Lines 482–483: `analyticArrivalFnExtend_im_eq_zero`.
@@ -105,7 +118,7 @@ In `main.tex` (`arXiv:2305.10117v1`):
 - Line 514 (citing Conway Theorem 7.4): `deriv_ne_zero_of_analyticAt_of_injOn`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology BoundedContinuousFunction
 open scoped ENNReal NNReal
@@ -120,7 +133,8 @@ noncomputable def boundedAnalyticExtend (f : Complex.openUnitDisk →ᵇ ℂ) : 
 
 /-- Definitional unfolding of `boundedAnalyticExtend`. -/
 lemma boundedAnalyticExtend_def (f : Complex.openUnitDisk →ᵇ ℂ) :
-    boundedAnalyticExtend f = Function.extend Subtype.val f 0 := rfl
+    boundedAnalyticExtend f = Function.extend Subtype.val f 0 := by
+  unfold boundedAnalyticExtend; rfl
 
 @[simp]
 theorem boundedAnalyticExtend_coe (f : Complex.openUnitDisk →ᵇ ℂ) (z : Complex.openUnitDisk) :
@@ -200,7 +214,8 @@ noncomputable def mkBoundedAnalytic (h : ℂ → ℂ)
 theorem mkBoundedAnalytic_apply (h : ℂ → ℂ)
     (hd : DifferentiableOn ℂ h Complex.openUnitDisk) (C : ℝ)
     (hC : ∀ z ∈ Complex.openUnitDisk, ‖h z‖ ≤ C) (z : Complex.openUnitDisk) :
-    (mkBoundedAnalytic h hd C hC).1 z = h z := rfl
+    (mkBoundedAnalytic h hd C hC).1 z = h z := by
+  unfold mkBoundedAnalytic; rfl
 
 /-! ### 2. Transfer Operators $H_1$, $H_2$, and $H$ on $H^{\infty}(\mathbb{D})$ -/
 
@@ -213,9 +228,9 @@ lemma norm_complex_sqrt_lt_one {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
     exact hz
   nlinarith [norm_nonneg (Complex.sqrt z)]
 
-lemma differentiableOn_ball_of_hasSum_unitDisk {f : ℂ → ℂ} {a : ℕ → ℂ}
+lemma hasFPowerSeriesOnBall_of_hasSum_unitDisk {f : ℂ → ℂ} {a : ℕ → ℂ}
     (hsum : ∀ z ∈ Complex.openUnitDisk, HasSum (fun n : ℕ ↦ a n * z ^ n) (f z)) :
-    DifferentiableOn ℂ f Complex.openUnitDisk := by
+    HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ a) 0 1 := by
   have heball : Metric.eball (0 : ℂ) 1 = Complex.openUnitDisk := by
     simpa [Complex.openUnitDisk_def] using Metric.eball_ofReal (x := (0 : ℂ)) (ε := 1)
   have hrad : (1 : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars ℂ a).radius := by
@@ -230,7 +245,7 @@ lemma differentiableOn_ball_of_hasSum_unitDisk {f : ℂ → ℂ} {a : ℕ → �
       simpa [FormalMultilinearSeries.ofScalars_norm, norm_mul, norm_pow, Complex.norm_real,
         Real.norm_of_nonneg ρ.coe_nonneg, Real.norm_of_nonneg (norm_nonneg _)] using
         mem_closedBall_zero_iff.mp (hC ⟨n, rfl⟩)
-  have hp : HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℂ a) 0 1 :=
+  exact
     { r_le := hrad
       r_pos := zero_lt_one
       hasSum := fun {y} hy ↦ by
@@ -238,23 +253,40 @@ lemma differentiableOn_ball_of_hasSum_unitDisk {f : ℂ → ℂ} {a : ℕ → �
         rw [zero_add]
         exact (hsum y hy).congr_fun fun n ↦ by
           rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] }
+
+lemma differentiableOn_ball_of_hasSum_unitDisk {f : ℂ → ℂ} {a : ℕ → ℂ}
+    (hsum : ∀ z ∈ Complex.openUnitDisk, HasSum (fun n : ℕ ↦ a n * z ^ n) (f z)) :
+    DifferentiableOn ℂ f Complex.openUnitDisk := by
+  have heball : Metric.eball (0 : ℂ) 1 = Complex.openUnitDisk := by
+    simpa [Complex.openUnitDisk_def] using Metric.eball_ofReal (x := (0 : ℂ)) (ε := 1)
   rw [← heball]
-  exact hp.analyticOnNhd.differentiableOn
+  exact (hasFPowerSeriesOnBall_of_hasSum_unitDisk hsum).analyticOnNhd.differentiableOn
 
 lemma differentiableOn_even_sqrt_avg (g : BoundedAnalyticUnitDisk) :
     DifferentiableOn ℂ
       (fun z : ℂ ↦ (1 / 2 : ℂ) *
         (boundedAnalyticExtend g.1 (Complex.sqrt z) + boundedAnalyticExtend g.1 (-Complex.sqrt z)))
       Complex.openUnitDisk := by
-  let c : ℕ → ℂ := Complex.taylorCoeffZero (boundedAnalyticExtend g.1)
+  let c : ℕ → ℂ := fun n ↦ (n.factorial : ℂ)⁻¹ * iteratedDeriv n (boundedAnalyticExtend g.1) 0
   refine differentiableOn_ball_of_hasSum_unitDisk (a := fun m : ℕ ↦ c (2 * m)) fun z hz ↦ ?_
   have hs1 : Complex.sqrt z ∈ Metric.ball (0 : ℂ) 1 :=
     Complex.mem_openUnitDisk_iff.mpr (norm_complex_sqrt_lt_one hz)
   have hs2 : -Complex.sqrt z ∈ Metric.ball (0 : ℂ) 1 := by
     rw [mem_ball_zero_iff, norm_neg]
     exact norm_complex_sqrt_lt_one hz
-  have h1 := Complex.hasSum_taylorCoeffZero_mul_pow g.2 hs1
-  have h2 := Complex.hasSum_taylorCoeffZero_mul_pow g.2 hs2
+  have hg_diff : DifferentiableOn ℂ (boundedAnalyticExtend g.1) Complex.openUnitDisk := g.2
+  have hg2 : DifferentiableOn ℂ (boundedAnalyticExtend g.1) (Metric.ball (0 : ℂ) 1) :=
+    hg_diff.mono (le_of_eq Complex.openUnitDisk_def.symm)
+  have h1 : HasSum (fun n : ℕ ↦ c n * (Complex.sqrt z) ^ n)
+      (boundedAnalyticExtend g.1 (Complex.sqrt z)) :=
+    (Complex.hasSum_taylorSeries_on_ball hg2 hs1).congr_fun fun n ↦ by
+      simp only [c, sub_zero, smul_eq_mul]
+      ring
+  have h2 : HasSum (fun n : ℕ ↦ c n * (-Complex.sqrt z) ^ n)
+      (boundedAnalyticExtend g.1 (-Complex.sqrt z)) :=
+    (Complex.hasSum_taylorSeries_on_ball hg2 hs2).congr_fun fun n ↦ by
+      simp only [c, sub_zero, smul_eq_mul]
+      ring
   have havg := (h1.add h2).mul_left (1 / 2 : ℂ)
   have hinj : Function.Injective (fun m : ℕ ↦ 2 * m) := mul_right_injective₀ (by decide)
   refine ((hinj.hasSum_iff ?_).mpr havg).congr_fun fun m ↦ ?_
@@ -339,7 +371,7 @@ noncomputable def opH1Linear : BoundedAnalyticUnitDisk →ₗ[ℂ] BoundedAnalyt
     ring
 
 /-- The backward averaging operator $(H_1 g)(z) = \frac{1}{2}(g(\sqrt{z}) + g(-\sqrt{z}))$ on
-`BoundedAnalyticUnitDisk` (Eq. 14 `\label{H1}`). -/
+`BoundedAnalyticUnitDisk` (Eq. 14). -/
 noncomputable def opH1 : BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDisk :=
   opH1Linear.mkContinuous 1 fun g ↦ by
     rw [one_mul]
@@ -351,7 +383,8 @@ noncomputable def opH1 : BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDi
 theorem opH1_apply (g : BoundedAnalyticUnitDisk) (z : Complex.openUnitDisk) :
     (opH1 g).1 z = (1 / 2 : ℂ) *
       (boundedAnalyticExtend g.1 (Complex.sqrt z) +
-        boundedAnalyticExtend g.1 (-Complex.sqrt z)) := rfl
+        boundedAnalyticExtend g.1 (-Complex.sqrt z)) := by
+  unfold opH1 opH1Linear mkBoundedAnalytic; rfl
 
 lemma norm_cube_lt_one {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
     ‖z ^ 3‖ < 1 := by
@@ -435,7 +468,7 @@ noncomputable def opH2Linear : BoundedAnalyticUnitDisk →ₗ[ℂ] BoundedAnalyt
     ring
 
 /-- The forward cubic operator $(H_2 g)(z) = \frac{z}{2}(g(z^3) - g(-z^3))$ on
-`BoundedAnalyticUnitDisk` (Eq. 15 `\label{H2}`). -/
+`BoundedAnalyticUnitDisk` (Eq. 15). -/
 noncomputable def opH2 : BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDisk :=
   opH2Linear.mkContinuous 1 fun g ↦ by
     rw [one_mul]
@@ -447,10 +480,11 @@ noncomputable def opH2 : BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDi
 theorem opH2_apply (g : BoundedAnalyticUnitDisk) (z : Complex.openUnitDisk) :
     (opH2 g).1 z = ((z : ℂ) / 2) *
       (boundedAnalyticExtend g.1 ((z : ℂ) ^ 3) -
-        boundedAnalyticExtend g.1 (-((z : ℂ) ^ 3))) := rfl
+        boundedAnalyticExtend g.1 (-((z : ℂ) ^ 3))) := by
+  unfold opH2 opH2Linear mkBoundedAnalytic; rfl
 
 /-- The combined weighted transfer operator $H = w_b H_1 + w_f H_2$ on `BoundedAnalyticUnitDisk`
-(Eq. 16 `\label{H}`). -/
+(Eq. 16). -/
 noncomputable def opH (wb wf : ℂ) : BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDisk :=
   wb • opH1 + wf • opH2
 
@@ -469,13 +503,14 @@ noncomputable def constOneUnitDisk : BoundedAnalyticUnitDisk :=
   mkBoundedAnalytic (fun _ ↦ 1) (differentiableOn_const 1) 1 (fun _ _ ↦ by simp)
 
 @[simp]
-theorem constOneUnitDisk_apply (z : Complex.openUnitDisk) : constOneUnitDisk.1 z = 1 := rfl
+theorem constOneUnitDisk_apply (z : Complex.openUnitDisk) : constOneUnitDisk.1 z = 1 := by
+  unfold constOneUnitDisk mkBoundedAnalytic; rfl
 
 /-- Unit norm of `constOneUnitDisk`. -/
 theorem norm_constOneUnitDisk : ‖constOneUnitDisk‖ = 1 := by
   have hne : Nonempty Complex.openUnitDisk := ⟨⟨0, mem_ball_self one_pos⟩⟩
   change ‖constOneUnitDisk.1‖ = 1
-  have h1 : constOneUnitDisk.1 = 1 := by ext z; rfl
+  have h1 : constOneUnitDisk.1 = 1 := by ext z; simp [constOneUnitDisk_apply]
   rw [h1, norm_one]
 
 /-- Exact norm attainment for `opH1`: `opH1 constOneUnitDisk = constOneUnitDisk` and
@@ -495,6 +530,14 @@ theorem norm_opH1_one :
     ring
   exact ⟨h1, by rw [h1, norm_constOneUnitDisk]⟩
 
+/-- Exact operator norm of `opH1`: `‖opH1‖ = 1`. -/
+theorem norm_opH1_eq_one : ‖opH1‖ = 1 := by
+  refine le_antisymm (opH1.opNorm_le_bound zero_le_one fun x ↦ by
+    simpa using norm_opH1_apply_le x) ?_
+  have h := opH1.le_opNorm constOneUnitDisk
+  rw [norm_opH1_one.2, norm_constOneUnitDisk, mul_one] at h
+  exact h
+
 /-- The monomial element $z \mapsto z^k$ in `BoundedAnalyticUnitDisk` for `k : ℕ+`. -/
 noncomputable def monomialUnitDisk (k : ℕ+) : BoundedAnalyticUnitDisk :=
   mkBoundedAnalytic (fun z : ℂ ↦ z ^ (k : ℕ))
@@ -504,7 +547,8 @@ noncomputable def monomialUnitDisk (k : ℕ+) : BoundedAnalyticUnitDisk :=
 
 @[simp]
 theorem monomialUnitDisk_apply (k : ℕ+) (z : Complex.openUnitDisk) :
-    (monomialUnitDisk k).1 z = (z : ℂ) ^ (k : ℕ) := rfl
+    (monomialUnitDisk k).1 z = (z : ℂ) ^ (k : ℕ) := by
+  unfold monomialUnitDisk mkBoundedAnalytic; rfl
 
 /-- Unit norm of `monomialUnitDisk k` for every `k : ℕ+`. -/
 theorem norm_monomialUnitDisk (k : ℕ+) : ‖monomialUnitDisk k‖ = 1 := by
@@ -560,6 +604,14 @@ theorem norm_opH2_id :
     ring
   exact ⟨h4, by rw [h4, norm_monomialUnitDisk]⟩
 
+/-- Exact operator norm of `opH2`: `‖opH2‖ = 1`. -/
+theorem norm_opH2_eq_one : ‖opH2‖ = 1 := by
+  refine le_antisymm (opH2.opNorm_le_bound zero_le_one fun x ↦ by
+    simpa using norm_opH2_apply_le x) ?_
+  have h := opH2.le_opNorm (monomialUnitDisk 1)
+  rw [norm_opH2_id.2, norm_monomialUnitDisk 1, mul_one] at h
+  exact h
+
 /-- Operator norm bound `‖opH wb wf g‖ ≤ (‖wb‖ + ‖wf‖) * ‖g‖`. -/
 theorem norm_opH_apply_le (wb wf : ℂ) (g : BoundedAnalyticUnitDisk) :
     ‖opH wb wf g‖ ≤ (‖wb‖ + ‖wf‖) * ‖g‖ := by
@@ -571,6 +623,38 @@ theorem norm_opH_apply_le (wb wf : ℂ) (g : BoundedAnalyticUnitDisk) :
         add_le_add (mul_le_mul_of_nonneg_left (norm_opH1_apply_le g) (norm_nonneg wb))
           (mul_le_mul_of_nonneg_left (norm_opH2_apply_le g) (norm_nonneg wf))
     _ = (‖wb‖ + ‖wf‖) * ‖g‖ := by ring
+
+/-- Operator norm bound `‖opH wb wf‖ ≤ ‖wb‖ + ‖wf‖`. -/
+theorem norm_opH_le (wb wf : ℂ) : ‖opH wb wf‖ ≤ ‖wb‖ + ‖wf‖ :=
+  (opH wb wf).opNorm_le_bound (add_nonneg (norm_nonneg wb) (norm_nonneg wf))
+    (norm_opH_apply_le wb wf)
+
+/-- When `‖wb‖ + ‖wf‖ < 1`, the transfer operator `opH wb wf` is strictly contractive in operator
+norm (`‖opH wb wf‖ < 1`). -/
+theorem norm_opH_lt_one {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) : ‖opH wb wf‖ < 1 :=
+  (norm_opH_le wb wf).trans_lt hw
+
+/-- Invertibility of $I - H$ (`1 - opH wb wf`) in the Banach operator algebra
+`BoundedAnalyticUnitDisk →L[ℂ] BoundedAnalyticUnitDisk` when `‖wb‖ + ‖wf‖ < 1`
+(Section 6, `main.tex:450`). -/
+theorem isUnit_one_sub_opH {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) :
+    IsUnit (1 - opH wb wf) :=
+  (Units.oneSub (opH wb wf) (norm_opH_lt_one hw)).isUnit
+
+/-- Neumann series expansion $(I - H)^{-1} = \sum_{n \ge 0} H^n$ in operator norm when
+`‖wb‖ + ‖wf‖ < 1` (Section 6, `main.tex:450`). -/
+theorem hasSum_opH_pow_inv {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) :
+    HasSum (fun n : ℕ ↦ (opH wb wf) ^ n) (Ring.inverse (1 - opH wb wf)) :=
+  hasSum_geom_series_inverse (opH wb wf) (norm_opH_lt_one hw)
+
+/-- Application of operator powers `((opH wb wf) ^ n) g` equals `n`-fold iteration
+`(opH wb wf)^[n] g`. -/
+theorem opH_pow_apply (wb wf : ℂ) (n : ℕ) (g : BoundedAnalyticUnitDisk) :
+    ((opH wb wf) ^ n) g = (opH wb wf)^[n] g := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih, Function.iterate_succ_apply']
 
 /-- Non-commutativity of $H_1$ and $H_2$: `opH1.comp opH2 ≠ opH2.comp opH1` (line 456). -/
 theorem opH1_comp_opH2_ne_opH2_comp_opH1 : opH1.comp opH2 ≠ opH2.comp opH1 := by
@@ -611,7 +695,7 @@ theorem opH1_comp_opH2_ne_opH2_comp_opH1 : opH1.comp opH2 ≠ opH2.comp opH1 := 
     zhalf] at hval
   norm_num at hval
 
-/-! ### 3. Contraction Fixed Point $A_k(z)$ and Power-Series Equivalence -/
+/-! ### 3. Analytic Series, Contraction Fixed Point $A_k(z)$, and Eq. (17) Neumann Series -/
 
 /-- The affine transfer operator $g \mapsto H(g) + z^k$ on `BoundedAnalyticUnitDisk`. -/
 noncomputable def arrivalAffineOp (wb wf : ℂ) (k : ℕ+) (g : BoundedAnalyticUnitDisk) :
@@ -627,44 +711,29 @@ theorem contractingWith_arrivalAffineOp {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ 
   rw [dist_eq_norm, arrivalAffineOp, arrivalAffineOp, add_sub_add_right_eq_sub, ← map_sub]
   exact (norm_opH_apply_le wb wf (g₁ - g₂)).trans_eq (by rw [dist_eq_norm]; rfl)
 
-/-- The unique bounded analytic fixed point $A_k \in H^{\infty}(\mathbb{D})$ solving Eq. (9)
-for `‖wb‖ + ‖wf‖ < 1` (and `0` outside that parameter regime). -/
+/-- Absolute summability in `BoundedAnalyticUnitDisk` of the orbit-weighted monomial series
+`∑' m, orbitWeight wb wf k m • monomialUnitDisk (departureSeq k m)` under the sharp Kuczma
+condition `max ‖wb‖ ‖wf‖ < 1`. -/
+theorem summable_orbitWeight_smul_monomialUnitDisk {wb wf : ℂ}
+    (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
+    Summable (fun m : ℕ ↦ orbitWeight wb wf k m • monomialUnitDisk (departureSeq k m)) := by
+  have hmax0 : 0 ≤ max ‖wb‖ ‖wf‖ := le_trans (norm_nonneg wb) (le_max_left _ _)
+  refine Summable.of_norm_bounded (summable_geometric_of_lt_one hmax0 hw) fun m ↦ ?_
+  rw [norm_smul, norm_monomialUnitDisk, mul_one]
+  exact norm_orbitWeight_le wb wf k m
+
+/-- The bounded analytic generating function $A_k \in H^{\infty}(\mathbb{D})$ solving Eq. (9),
+defined via the norm-convergent orbit series for `max ‖wb‖ ‖wf‖ < 1` (Kuczma regime,
+`main.tex:436`) and `0` outside that parameter regime. -/
 noncomputable def analyticArrivalFn (wb wf : ℂ) (k : ℕ+) : BoundedAnalyticUnitDisk :=
-  if hw : ‖wb‖ + ‖wf‖ < 1 then
-    (contractingWith_arrivalAffineOp hw k).fixedPoint (arrivalAffineOp wb wf k)
+  if _hw : max ‖wb‖ ‖wf‖ < 1 then
+    ∑' m : ℕ, orbitWeight wb wf k m • monomialUnitDisk (departureSeq k m)
   else 0
 
 /-- The zero-extended function $A_k : \mathbb{C} \to \mathbb{C}$ corresponding to
 `analyticArrivalFn wb wf k`. -/
 noncomputable def analyticArrivalFnExtend (wb wf : ℂ) (k : ℕ+) : ℂ → ℂ :=
   boundedAnalyticExtend (analyticArrivalFn wb wf k).1
-
-/-- For `‖wb‖ + ‖wf‖ < 1`, `analyticArrivalFn wb wf k` is a fixed point of
-`g ↦ opH wb wf g + monomialUnitDisk k`. -/
-theorem analyticArrivalFn_eq_fixedPt {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
-    analyticArrivalFn wb wf k = opH wb wf (analyticArrivalFn wb wf k) + monomialUnitDisk k := by
-  rw [analyticArrivalFn, dite_eq_left hw]
-  exact ((contractingWith_arrivalAffineOp hw k).fixedPoint_isFixedPt).symm
-
-/-- Uniqueness of the fixed point in `BoundedAnalyticUnitDisk` when `‖wb‖ + ‖wf‖ < 1`. -/
-theorem analyticArrivalFn_unique {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
-    {g : BoundedAnalyticUnitDisk} (hg : g = opH wb wf g + monomialUnitDisk k) :
-    g = analyticArrivalFn wb wf k := by
-  rw [analyticArrivalFn, dite_eq_left hw]
-  exact (contractingWith_arrivalAffineOp hw k).fixedPoint_unique hg.symm
-
-/-- Pointwise functional equation Eq. (9) on `Complex.openUnitDisk`:
-$$A_k(z) = \frac{w_b}{2}\big(A_k(\sqrt{z}) + A_k(-\sqrt{z})\big) +
-  \frac{w_f}{2} z \big(A_k(z^3) - A_k(-z^3)\big) + z^k.$$ -/
-theorem analyticArrivalFnExtend_eq_functional {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
-    {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
-    analyticArrivalFnExtend wb wf k z =
-      functionalStep wb wf k (analyticArrivalFnExtend wb wf k) z := by
-  have hfp := congrArg (fun g : BoundedAnalyticUnitDisk ↦ g.1 ⟨z, hz⟩)
-    (analyticArrivalFn_eq_fixedPt hw k)
-  rw [analyticArrivalFnExtend, boundedAnalyticExtend_coe _ ⟨z, hz⟩, hfp]
-  simp [opH, add_apply, SetLike.val_smul, smul_apply, smul_eq_mul, functionalStep_def]
-  ring
 
 /-- `analyticArrivalFnExtend wb wf k` is complex differentiable on `Complex.openUnitDisk`. -/
 theorem differentiableOn_analyticArrivalFnExtend (wb wf : ℂ) (k : ℕ+) :
@@ -708,17 +777,125 @@ private lemma iterate_arrivalAffineOp_apply (wb wf : ℂ) (k : ℕ+) (i : ℕ)
     simp only [gi, ih]
     ring
 
+/-- Exact orbit-sum identity for the `i`-th affine iterate in `BoundedAnalyticUnitDisk`. -/
+theorem iterate_arrivalAffineOp_eq_sum (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
+    (arrivalAffineOp wb wf k)^[i] (monomialUnitDisk k) =
+      ∑ m ∈ Finset.range (i + 1),
+        orbitWeight wb wf k m • monomialUnitDisk (departureSeq k m) := by
+  ext z
+  rw [iterate_arrivalAffineOp_apply, iterateApprox_eq_sum]
+  simp only [Submodule.coe_sum, FunLike.coe_sum, Finset.sum_apply,
+    SetLike.val_smul, smul_apply, smul_eq_mul, monomialUnitDisk_apply]
+
+/-- Exact $H$-power partial-sum identity for the `i`-th affine iterate:
+`(arrivalAffineOp wb wf k)^[i] (monomialUnitDisk k) = ∑ n ≤ i, H^n (monomialUnitDisk k)`. -/
+theorem iterate_arrivalAffineOp_eq_sum_opH (wb wf : ℂ) (k : ℕ+) (i : ℕ) :
+    (arrivalAffineOp wb wf k)^[i] (monomialUnitDisk k) =
+      ∑ n ∈ Finset.range (i + 1), ((opH wb wf) ^ n) (monomialUnitDisk k) := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    rw [Function.iterate_succ_apply', ih]
+    dsimp only [arrivalAffineOp]
+    rw [map_sum, add_comm]
+    conv_rhs => rw [Finset.sum_range_succ', add_comm]
+    have h0 : ((opH wb wf) ^ 0) (monomialUnitDisk k) = monomialUnitDisk k := by simp
+    rw [h0]
+    exact congrArg (monomialUnitDisk k + ·) (Finset.sum_congr rfl fun n _ ↦ by
+      rw [pow_succ', mul_apply_eq_comp])
+
 /-- Sup-norm convergence of the polynomial iterates `iterateApprox wb wf k i` to
-`analyticArrivalFn wb wf k` on `Complex.openUnitDisk` when `‖wb‖ + ‖wf‖ < 1`. -/
-theorem tendsto_iterateApprox_analyticArrivalFn {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+`analyticArrivalFn wb wf k` on `Complex.openUnitDisk` when `max ‖wb‖ ‖wf‖ < 1`. -/
+theorem tendsto_iterateApprox_analyticArrivalFn {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     Tendsto (fun i : ℕ ↦ (arrivalAffineOp wb wf k)^[i] (monomialUnitDisk k))
       atTop (𝓝 (analyticArrivalFn wb wf k)) := by
   rw [analyticArrivalFn, dite_eq_left hw]
-  exact (contractingWith_arrivalAffineOp hw k).tendsto_iterate_fixedPoint (monomialUnitDisk k)
+  simp_rw [iterate_arrivalAffineOp_eq_sum]
+  exact (summable_orbitWeight_smul_monomialUnitDisk hw k).hasSum.tendsto_sum_nat.comp
+    (tendsto_add_atTop_nat 1)
+
+/-- For `max ‖wb‖ ‖wf‖ < 1`, `analyticArrivalFn wb wf k` is a fixed point of
+`g ↦ opH wb wf g + monomialUnitDisk k`. -/
+theorem analyticArrivalFn_eq_fixedPt {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
+    analyticArrivalFn wb wf k = opH wb wf (analyticArrivalFn wb wf k) + monomialUnitDisk k := by
+  have hlim := tendsto_iterateApprox_analyticArrivalFn hw k
+  have hlim_succ :
+      Tendsto (fun i : ℕ ↦ (arrivalAffineOp wb wf k)^[i + 1] (monomialUnitDisk k))
+        atTop (𝓝 (analyticArrivalFn wb wf k)) :=
+    hlim.comp (tendsto_add_atTop_nat 1)
+  have hcont : Continuous (arrivalAffineOp wb wf k) :=
+    (opH wb wf).continuous.add continuous_const
+  have hlim_app :
+      Tendsto
+        (fun i : ℕ ↦ arrivalAffineOp wb wf k ((arrivalAffineOp wb wf k)^[i] (monomialUnitDisk k)))
+        atTop (𝓝 (arrivalAffineOp wb wf k (analyticArrivalFn wb wf k))) :=
+    (hcont.tendsto _).comp hlim
+  simp_rw [Function.iterate_succ_apply'] at hlim_succ
+  exact tendsto_nhds_unique hlim_succ hlim_app
+
+/-- Uniqueness of the fixed point in `BoundedAnalyticUnitDisk` when `‖wb‖ + ‖wf‖ < 1`. -/
+theorem analyticArrivalFn_unique {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
+    {g : BoundedAnalyticUnitDisk} (hg : g = opH wb wf g + monomialUnitDisk k) :
+    g = analyticArrivalFn wb wf k := by
+  have hw_max : max ‖wb‖ ‖wf‖ < 1 := max_lt
+    ((le_add_of_nonneg_right (norm_nonneg wf)).trans_lt hw)
+    ((le_add_of_nonneg_left (norm_nonneg wb)).trans_lt hw)
+  have h1 := (contractingWith_arrivalAffineOp hw k).fixedPoint_unique hg.symm
+  have h2 := (contractingWith_arrivalAffineOp hw k).fixedPoint_unique
+    (analyticArrivalFn_eq_fixedPt hw_max k).symm
+  exact h1.trans h2.symm
+
+/-- **Eq. (17) (`(I - H)^{-1}` representation, `main.tex:450-455`)**: for `‖wb‖ + ‖wf‖ < 1`,
+$A_k = (I - H)^{-1} (z \mapsto z^k)$ in `BoundedAnalyticUnitDisk`. -/
+theorem analyticArrivalFn_eq_inv_one_sub_opH {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+    analyticArrivalFn wb wf k = Ring.inverse (1 - opH wb wf) (monomialUnitDisk k) := by
+  have hw_max : max ‖wb‖ ‖wf‖ < 1 := max_lt
+    ((le_add_of_nonneg_right (norm_nonneg wf)).trans_lt hw)
+    ((le_add_of_nonneg_left (norm_nonneg wb)).trans_lt hw)
+  have hfix := analyticArrivalFn_eq_fixedPt hw_max k
+  have hsub : (1 - opH wb wf) (analyticArrivalFn wb wf k) = monomialUnitDisk k := by
+    rw [sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, add_comm]
+    exact hfix
+  obtain ⟨u, hu⟩ := isUnit_one_sub_opH hw
+  rw [← hsub, ← hu, Ring.inverse_unit, ← mul_apply_eq_comp, ← Units.val_mul,
+    inv_mul_cancel, Units.val_one, one_apply_eq_self]
+
+/-- **Eq. (17) (Neumann series expansion in $H^{\infty}(\mathbb{D})$, `main.tex:450-455`)**:
+for `‖wb‖ + ‖wf‖ < 1`, $A_k = \sum_{n \ge 0} H^n (z \mapsto z^k)$ in `BoundedAnalyticUnitDisk`. -/
+theorem hasSum_opH_pow_monomialUnitDisk {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+    HasSum (fun n : ℕ ↦ ((opH wb wf) ^ n) (monomialUnitDisk k)) (analyticArrivalFn wb wf k) := by
+  rw [analyticArrivalFn_eq_inv_one_sub_opH hw k]
+  exact (hasSum_opH_pow_inv hw).map
+    (ContinuousLinearMap.apply ℂ BoundedAnalyticUnitDisk (monomialUnitDisk k))
+    (ContinuousLinearMap.apply ℂ BoundedAnalyticUnitDisk (monomialUnitDisk k)).continuous
+
+/-- **Eq. (17) (pointwise Neumann series on $\mathbb{D}$)**: for `‖wb‖ + ‖wf‖ < 1` and
+`z ∈ Complex.openUnitDisk`, $A_k(z) = \sum_{n \ge 0} (H^n (w \mapsto w^k))(z)$. -/
+theorem hasSum_opH_pow_monomialUnitDisk_apply {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
+    (z : Complex.openUnitDisk) :
+    HasSum (fun n : ℕ ↦ (((opH wb wf) ^ n) (monomialUnitDisk k)).1 z)
+      (analyticArrivalFnExtend wb wf k z) := by
+  let evalZ : BoundedAnalyticUnitDisk →L[ℂ] ℂ :=
+    (BoundedContinuousFunction.evalCLM ℂ z).comp (Submodule.subtypeL _)
+  rw [analyticArrivalFnExtend, boundedAnalyticExtend_coe _ z]
+  exact (hasSum_opH_pow_monomialUnitDisk hw k).map evalZ evalZ.continuous
+
+/-- Pointwise functional equation Eq. (9) on `Complex.openUnitDisk` under `max ‖wb‖ ‖wf‖ < 1`:
+$$A_k(z) = \frac{w_b}{2}\big(A_k(\sqrt{z}) + A_k(-\sqrt{z})\big) +
+  \frac{w_f}{2} z \big(A_k(z^3) - A_k(-z^3)\big) + z^k.$$ -/
+theorem analyticArrivalFnExtend_eq_functional {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+)
+    {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
+    analyticArrivalFnExtend wb wf k z =
+      functionalStep wb wf k (analyticArrivalFnExtend wb wf k) z := by
+  have hfp := congrArg (fun g : BoundedAnalyticUnitDisk ↦ g.1 ⟨z, hz⟩)
+    (analyticArrivalFn_eq_fixedPt hw k)
+  rw [analyticArrivalFnExtend, boundedAnalyticExtend_coe _ ⟨z, hz⟩, hfp]
+  simp [opH, add_apply, SetLike.val_smul, smul_apply, smul_eq_mul, functionalStep_def]
+  ring
 
 /-- Pointwise convergence `iterateApprox wb wf k i z → analyticArrivalFnExtend wb wf k z` on
-`Complex.openUnitDisk` when `‖wb‖ + ‖wf‖ < 1`. -/
-theorem tendsto_iterateApprox_apply {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
+`Complex.openUnitDisk` when `max ‖wb‖ ‖wf‖ < 1`. -/
+theorem tendsto_iterateApprox_apply {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+)
     {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
     Tendsto (fun i : ℕ ↦ iterateApprox wb wf k i z) atTop
       (𝓝 (analyticArrivalFnExtend wb wf k z)) := by
@@ -732,16 +909,16 @@ theorem tendsto_iterateApprox_apply {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
   exact iterate_arrivalAffineOp_apply wb wf k i zpt
 
 /-- Convergent power-series expansion of `analyticArrivalFnExtend wb wf k` on
-`Complex.openUnitDisk` when `‖wb‖ + ‖wf‖ < 1`:
+`Complex.openUnitDisk` when `max ‖wb‖ ‖wf‖ < 1`:
 $$A_k(z) = \sum_{n=1}^{\infty} a_{k,n}(w_b, w_f) \, z^n.$$ -/
-theorem hasSum_analyticArrivalFnExtend {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+)
+theorem hasSum_analyticArrivalFnExtend {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+)
     {z : ℂ} (hz : z ∈ Complex.openUnitDisk) :
     HasSum (fun n : ℕ+ ↦ weightedArrival wb wf k n * z ^ (n : ℕ))
       (analyticArrivalFnExtend wb wf k z) := by
   have hz_lt : ‖z‖ < 1 := Complex.mem_openUnitDisk_iff.mp hz
   have hz_le : ‖z‖ ≤ 1 := hz_lt.le
-  let r : ℝ := ‖wb‖ + ‖wf‖
-  have hr_nonneg : 0 ≤ r := add_nonneg (norm_nonneg wb) (norm_nonneg wf)
+  let r : ℝ := max ‖wb‖ ‖wf‖
+  have hr_nonneg : 0 ≤ r := le_trans (norm_nonneg wb) (le_max_left _ _)
   have hterm_le : ∀ m : ℕ,
       ‖orbitWeight wb wf k m * z ^ (departureSeq k m : ℕ)‖ ≤ r ^ m := fun m ↦ by
     rw [norm_mul, norm_pow]
@@ -797,12 +974,12 @@ theorem hasSum_analyticArrivalFnExtend {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ <
   rw [← htsum_eq]
   exact hsum_pnat.hasSum
 
-/-- First derivative at the origin: $A'_k(0) = a_{k,1}(w_b, w_f)$ whenever `‖wb‖ + ‖wf‖ < 1`. -/
-theorem deriv_analyticArrivalFnExtend_zero {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+/-- First derivative at the origin: $A'_k(0) = a_{k,1}(w_b, w_f)$ whenever `max ‖wb‖ ‖wf‖ < 1`. -/
+theorem deriv_analyticArrivalFnExtend_zero {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     deriv (analyticArrivalFnExtend wb wf k) 0 = weightedArrival wb wf k 1 := by
   let a : ℕ → ℂ := fun n ↦
     if hn : 0 < n then weightedArrival wb wf k ⟨n, hn⟩ else 0
-  have hsum_nat : ∀ z ∈ Metric.ball (0 : ℂ) 1,
+  have hsum_nat : ∀ z ∈ Complex.openUnitDisk,
       HasSum (fun n : ℕ ↦ a n * z ^ n) (analyticArrivalFnExtend wb wf k z) := by
     intro z hz
     have hsp := hasSum_analyticArrivalFnExtend hw k hz
@@ -815,9 +992,9 @@ theorem deriv_analyticArrivalFnExtend_zero {wb wf : ℂ} (hw : ‖wb‖ + ‖wf�
     · dsimp only [Function.comp_apply, a]
       rw [dite_eq_left n.pos]
       exact congrArg (fun m ↦ weightedArrival wb wf k m * z ^ (n : ℕ)) (Subtype.ext rfl)
-  have hcoeff := Complex.taylorCoeffZero_eq_of_hasSum_on_ball hsum_nat 1
-  rw [Complex.taylorCoeffZero_one] at hcoeff
-  simpa [a] using hcoeff
+  have hderiv := (hasFPowerSeriesOnBall_of_hasSum_unitDisk hsum_nat).hasFPowerSeriesAt.deriv
+  rw [FormalMultilinearSeries.ofScalars_apply_eq, pow_one, smul_eq_mul, mul_one] at hderiv
+  simpa [a] using hderiv
 
 /-- **Conjecture 4**: for every starting state $k \in \mathbb{N}^+$,
 the derivative at the origin of the analytic arrival generating function $A_k(z)$ is nonzero. -/
@@ -827,24 +1004,25 @@ def AnalyticArrivalFPSConjecture (wb wf : ℝ) : Prop :=
 /-- Definitional unfolding of `AnalyticArrivalFPSConjecture`. -/
 lemma analyticArrivalFPSConjecture_def (wb wf : ℝ) :
     AnalyticArrivalFPSConjecture wb wf ↔
-      ∀ k : ℕ+, deriv (analyticArrivalFnExtend (wb : ℂ) (wf : ℂ) k) 0 ≠ 0 := Iff.rfl
+      ∀ k : ℕ+, deriv (analyticArrivalFnExtend (wb : ℂ) (wf : ℂ) k) 0 ≠ 0 := by
+  unfold AnalyticArrivalFPSConjecture; rfl
 
 /-- **Equivalence with the Collatz conjecture**: for strictly positive real weights $w_b, w_f > 0$
-with $w_b + w_f < 1$, `AnalyticArrivalFPSConjecture wb wf` holds if and only if
-`NumberTheory.CollatzConjecture` holds. -/
+with $\max(w_b, w_f) < 1$ (i.e. $w_b < 1$ and $w_f < 1$), `AnalyticArrivalFPSConjecture wb wf`
+holds if and only if `PaperLib.Nat.CollatzConjecture` holds. -/
 theorem analyticArrivalFPSConjecture_iff_collatzConjecture {wb wf : ℝ} (hwb : 0 < wb)
-    (hwf : 0 < wf) (hw : wb + wf < 1) :
-    AnalyticArrivalFPSConjecture wb wf ↔ NumberTheory.CollatzConjecture := by
-  have hnorm : ‖(wb : ℂ)‖ + ‖(wf : ℂ)‖ < 1 := by
+    (hwf : 0 < wf) (hw : max wb wf < 1) :
+    AnalyticArrivalFPSConjecture wb wf ↔ PaperLib.Nat.CollatzConjecture := by
+  have hnorm : max ‖(wb : ℂ)‖ ‖(wf : ℂ)‖ < 1 := by
     simpa [Complex.norm_real, Real.norm_of_nonneg hwb.le, Real.norm_of_nonneg hwf.le] using hw
-  rw [analyticArrivalFPSConjecture_def, NumberTheory.collatzConjecture_iff]
+  rw [analyticArrivalFPSConjecture_def, PaperLib.Nat.collatzConjecture_iff_pnat]
   refine forall_congr' fun k ↦ ?_
   rw [deriv_analyticArrivalFnExtend_zero hnorm k]
   exact weightedArrival_ne_zero_iff hwb hwf hw k 1
 
 /-- Real-valuedness on $(-1, 1)$ (lines 482–483): for real weights $w_b, w_f \in \mathbb{R}$ with
-$|w_b| + |w_f| < 1$ and any real $x \in (-1, 1)$, $A_k(x) \in \mathbb{R}$. -/
-theorem analyticArrivalFnExtend_im_eq_zero {wb wf : ℝ} (hw : ‖(wb : ℂ)‖ + ‖(wf : ℂ)‖ < 1)
+`max ‖(wb : ℂ)‖ ‖(wf : ℂ)‖ < 1` and any real $x \in (-1, 1)$, $A_k(x) \in \mathbb{R}$. -/
+theorem analyticArrivalFnExtend_im_eq_zero {wb wf : ℝ} (hw : max ‖(wb : ℂ)‖ ‖(wf : ℂ)‖ < 1)
     (k : ℕ+) {x : ℝ} (hx : |x| < 1) :
     (analyticArrivalFnExtend (wb : ℂ) (wf : ℂ) k (x : ℂ)).im = 0 := by
   have hx_mem : (x : ℂ) ∈ Complex.openUnitDisk := by
@@ -860,21 +1038,22 @@ theorem analyticArrivalFnExtend_im_eq_zero {wb wf : ℝ} (hw : ‖(wb : ℂ)‖ 
 /-! ### 4. Arrival Dirichlet Series and Local Injectivity Criterion -/
 
 /-- The arrival Dirichlet series $D_k(s) := \sum_{n=1}^{\infty} a_{k,n}(w_b, w_f) n^{-s}$
-(Section 7 `\label{sec:attempts}`, line 497). -/
+(Section 7, line 497). -/
 noncomputable def arrivalDirichletSeries (wb wf : ℂ) (k : ℕ+) (s : ℂ) : ℂ :=
   ∑' n : ℕ+, weightedArrival wb wf k n * ((n : ℕ) : ℂ) ^ (-s)
 
 /-- Definitional unfolding of `arrivalDirichletSeries`. -/
 lemma arrivalDirichletSeries_def (wb wf : ℂ) (k : ℕ+) (s : ℂ) :
     arrivalDirichletSeries wb wf k s =
-      ∑' n : ℕ+, weightedArrival wb wf k n * ((n : ℕ) : ℂ) ^ (-s) := rfl
+      ∑' n : ℕ+, weightedArrival wb wf k n * ((n : ℕ) : ℂ) ^ (-s) := by
+  unfold arrivalDirichletSeries; rfl
 
 /-- Absolute convergence of `arrivalDirichletSeries` on the half-plane $\{\mathrm{Re}(s) > 1\}$
 via comparison with the real $p$-series $\sum_{n \ge 1} n^{-\mathrm{Re}(s)}$. -/
-theorem summable_norm_arrivalDirichletSeries_term {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
+theorem summable_norm_arrivalDirichletSeries_term {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1)
     (k : ℕ+) {s : ℂ} (hs : 1 < s.re) :
     Summable (fun n : ℕ+ ↦ ‖weightedArrival wb wf k n * ((n : ℕ) : ℂ) ^ (-s)‖) := by
-  let C : ℝ := (1 - (‖wb‖ + ‖wf‖))⁻¹
+  let C : ℝ := (1 - max ‖wb‖ ‖wf‖)⁻¹
   have hC : 0 ≤ C := inv_nonneg.mpr (by linarith)
   have hp : Summable (fun m : ℕ ↦ 1 / (m : ℝ) ^ s.re) :=
     Real.summable_one_div_nat_rpow.mpr hs
@@ -887,14 +1066,14 @@ theorem summable_norm_arrivalDirichletSeries_term {wb wf : ℂ} (hw : ‖wb‖ +
   exact mul_le_mul_of_nonneg_right (norm_weightedArrival_le hw k n) (by positivity)
 
 /-- Summability of `arrivalDirichletSeries` terms on $\{\mathrm{Re}(s) > 1\}$. -/
-theorem summable_arrivalDirichletSeries_term {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1)
+theorem summable_arrivalDirichletSeries_term {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1)
     (k : ℕ+) {s : ℂ} (hs : 1 < s.re) :
     Summable (fun n : ℕ+ ↦ weightedArrival wb wf k n * ((n : ℕ) : ℂ) ^ (-s)) :=
   (summable_norm_arrivalDirichletSeries_term hw k hs).of_norm
 
 /-- Holomorphicity of `arrivalDirichletSeries wb wf k` on the open half-plane
 $\{s \in \mathbb{C} : \mathrm{Re}(s) > 1\}$ (Section 7, footnote 3). -/
-theorem differentiableOn_arrivalDirichletSeries {wb wf : ℂ} (hw : ‖wb‖ + ‖wf‖ < 1) (k : ℕ+) :
+theorem differentiableOn_arrivalDirichletSeries {wb wf : ℂ} (hw : max ‖wb‖ ‖wf‖ < 1) (k : ℕ+) :
     DifferentiableOn ℂ (arrivalDirichletSeries wb wf k) {s : ℂ | 1 < s.re} := by
   intro s₀ hs₀
   rw [Set.mem_ofPred_eq] at hs₀
@@ -904,7 +1083,7 @@ theorem differentiableOn_arrivalDirichletSeries {wb wf : ℂ} (hw : ‖wb‖ + �
   let U : Set ℂ := {s : ℂ | σ₀ < s.re}
   have hU_open : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
   have hs₀U : s₀ ∈ U := hσ₀_lt
-  let C : ℝ := (1 - (‖wb‖ + ‖wf‖))⁻¹
+  let C : ℝ := (1 - max ‖wb‖ ‖wf‖)⁻¹
   have hC : 0 ≤ C := inv_nonneg.mpr (by linarith)
   let u : ℕ+ → ℝ := fun n ↦ C * (1 / ((n : ℕ) : ℝ) ^ σ₀)
   have hu : Summable u :=

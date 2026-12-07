@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_04177.ScalingThenStandard
 
 This module formalizes Section 6 (Theorem 6.1) of Bravetti, Grillo, Marrero, and Padrón,
 *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard symmetries"*
-(`arXiv:2307.04177v1`).
+(`arXiv:2307.04177v3`).
 
 ## Mathematical overview
 
@@ -56,8 +56,7 @@ standard (`G`) principal quotient symmetries forming a `CommutingDoubleQuotient`
 
 ## Source correspondence
 
-- `arXiv:2307.04177v1`, Section 6 (Theorem 6.1 `\label{equiv}`, `\label{HG}`, `\label{iso}`,
-  `\label{psi}`, `\label{Psi}`).
+- `arXiv:2307.04177v3`, Section 6 (Theorem 6.1, Eqs. (50)–(53)).
 
 ## Formalization notes
 
@@ -716,6 +715,18 @@ def primalLineBundleEquiv
     rw [LinearEquiv.eq_symm_apply, Units.mulLeftLinearEquiv_apply, Units.val_inv_eq_inv_val,
       ← χ.eval_def, ← mul_assoc, inv_mul_cancel₀ (χ.eval_ne_zero _), one_mul]
 
+omit [LieGroup IG ∞ G] [ContMDiffConstSMul IM ∞ S_grp S] [ContMDiffConstSMul IM ∞ G S] in
+@[simp] theorem baseDiffeomorph_primalLineBundleEquiv
+    {q_std : SmoothPrincipalQuotient IG G IM S IP P}
+    {q_S : SmoothPrincipalQuotient IS S_grp IM S IC C}
+    {q_P : SmoothPrincipalQuotient IS S_grp IP P IK₁ K₁}
+    {q_C : SmoothPrincipalQuotient IG G IC C IK₂ K₂}
+    (dq : CommutingDoubleQuotient q_std q_S q_P q_C)
+    (χ : SmoothRealCharacter IS S_grp) :
+    (dq.primalLineBundleEquiv χ).baseDiffeomorph = dq.baseDiffeomorph := by
+  change dq.baseDiffeomorph = dq.baseDiffeomorph
+  rfl
+
 /-! #### Dual line bundle isomorphism `Ψ*` and duality with `Ψ` -/
 
 /-- Pullback of a smooth section `sec` of `IterQuotientDualLine → K₂` to a smooth section of
@@ -978,6 +989,18 @@ def dualLineBundleEquiv
       exact hH _ _
     rw [hHP_val, ← dq.fiberScaleRatio_smul_localSection k₁, hHP_scale,
       LinearEquiv.eq_symm_apply, Units.mulLeftLinearEquiv_apply, ← χ.eval_def]
+
+omit [ContMDiffConstSMul IM ∞ S_grp S] in
+@[simp] theorem baseDiffeomorph_dualLineBundleEquiv
+    {q_std : SmoothPrincipalQuotient IG G IM S IP P}
+    {q_S : SmoothPrincipalQuotient IS S_grp IM S IC C}
+    {q_P : SmoothPrincipalQuotient IS S_grp IP P IK₁ K₁}
+    {q_C : SmoothPrincipalQuotient IG G IC C IK₂ K₂}
+    (dq : CommutingDoubleQuotient q_std q_S q_P q_C)
+    (χ : SmoothRealCharacter IS S_grp) :
+    (dq.dualLineBundleEquiv χ).baseDiffeomorph = dq.baseDiffeomorph := by
+  change dq.baseDiffeomorph = dq.baseDiffeomorph
+  rfl
 
 omit [ContMDiffConstSMul IM ∞ S_grp S] in
 /-- Duality between `dualLineBundleEquiv` and `primalLineBundleEquiv`: pairing

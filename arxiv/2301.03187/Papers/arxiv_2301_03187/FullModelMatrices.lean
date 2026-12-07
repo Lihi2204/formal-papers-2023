@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalizes the $18 \times 18$ Coriolis/damping matrices, generalized force vectors, torque input
 matrices, and generalized momentum time derivative from Section 5.3 (`\label{eq28}`, lines 350–445)
-of `arXiv:2301.03187v1`, using only standard Lean axioms (see `FullModel` for the Euler–Lagrange
+of `arXiv:2301.03187v2`, using only standard Lean axioms (see `FullModel` for the Euler–Lagrange
 equivalences and `FullModelPassivity` for structural passivity and energy balance):
 
 - **Coriolis/centrifugal matrices**: `coriolisSkewBlock`, `coriolisSkewMat` ($S(\xi)$),
@@ -36,7 +36,7 @@ equivalences and `FullModelPassivity` for structural passivity and energy balanc
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2301.03187v1`, lines 396–407), the
+In `main.tex` (`arXiv:2301.03187v2`, lines 396–407), the
 printed formulas for blocks $\mathbf{N}_{31}$, $\mathbf{N}_{32}$, and $\mathbf{N}_{j(k+2)}$
 contain algebraic/indexing discrepancies (spurious sums over `i`, an untransposed `A_i`, a doubled
 centrifugal term, and off-diagonal wing blocks). This module defines `coriolisNBlock` with the

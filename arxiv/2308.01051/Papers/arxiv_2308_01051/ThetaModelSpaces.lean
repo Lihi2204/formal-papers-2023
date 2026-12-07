@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jobst Ziebell, "$\theta$-splitting
-   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v1,
+   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v2,
    DOI: https://doi.org/10.1007/s11005-024-01799-8. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 Formalization of $\theta$-model spaces, Example 3.6 & Remark 3.7, Definition 3.8
 (`def:ThetaSplittingGeneral`), Corollary 3.9, and Example 3.10 ($\phi^4$ Euclidean interaction on
 Schwartz space) of Ziebell (*$\theta$-splitting Densities and Reflection Positivity*,
-`arXiv:2308.01051v1`).
+`arXiv:2308.01051v2`).
 
 ## Main declarations
 

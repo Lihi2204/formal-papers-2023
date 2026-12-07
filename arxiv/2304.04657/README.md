@@ -1,13 +1,15 @@
-# Formalization of *On the strong stability of ergodic iterations* (`arXiv:2304.04657v2`)
+# Formalization of *On the strong stability of ergodic iterations* (`arXiv:2304.04657v4`)
 
-Lean 4 formalization of László Györfi, Attila Lovas, and Miklós Rásonyi, *On the strong stability of ergodic iterations* (`main.tex`, `arXiv:2304.04657v2`, originally posted 2023; *Journal of Applied Probability*, 2024, DOI `10.1017/jpr.2024.70`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of László Györfi, Attila Lovas, and Miklós Rásonyi, *On the strong stability of ergodic iterations* (`main.tex`, `arXiv:2304.04657v4`, originally posted 2023; *Journal of Applied Probability*, 2024, DOI `10.1017/jpr.2024.70`).
 
 ## Source & Attribution
 
 - **Title**: *On the strong stability of ergodic iterations*
 - **Author(s)**: László Györfi, Attila Lovas, Miklós Rásonyi
 - **Copyright**: Copyright © 2023 László Györfi, Attila Lovas, Miklós Rásonyi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.04657 (`arXiv:2304.04657v2`, first posted 2023); DOI: https://doi.org/10.1017/jpr.2024.70; *Journal of Applied Probability* (2024)
+- **Source**: https://arxiv.org/abs/2304.04657 (`arXiv:2304.04657v4`, first posted 2023); DOI: https://doi.org/10.1017/jpr.2024.70; *Journal of Applied Probability* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) below are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,11 +64,11 @@ Lean 4 formalization of László Györfi, Attila Lovas, and Miklós Rásonyi, *O
 
 ## Formalization Notes
 
-This section documents mathematical statement discrepancies found while formalizing László Györfi, Attila Lovas, and Miklós Rásonyi, *On the strong stability of ergodic iterations* (`arXiv:2304.04657v2`, *Journal of Applied Probability*, 2024, DOI `10.1017/jpr.2024.70`), based on `main.tex`. Every item below is accompanied by a verified counterexample theorem and a sharp repaired theorem in `Papers/arxiv_2304_04657/`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section documents mathematical statement discrepancies found while formalizing László Györfi, Attila Lovas, and Miklós Rásonyi, *On the strong stability of ergodic iterations* (`arXiv:2304.04657v4`, *Journal of Applied Probability*, 2024, DOI `10.1017/jpr.2024.70`), based on `main.tex`. Every item below is accompanied by a verified counterexample theorem and a sharp repaired theorem in `Papers/arxiv_2304_04657/`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 1. Theorem 1 (Section 2, `main.tex:222–345`, `arXiv:2304.04657v2`)
+### 1. Theorem 1 (Section 2, `main.tex:222–345`, `arXiv:2304.04657v4`)
 
 - **Statement discrepancy**: In the compiled statement of Theorem 1 (`main.tex:228–230`), the integrability condition `%\EXP\{ |F(0,Z_1)|\}<\infty \quad \mbox{and} \quad` is commented out, leaving only $\mathbb{E}[(\log \|F_1\|)^+] < \infty$ and $\mathbb{E}[\log \|F_n \circ \dots \circ F_1\|] < 0$ (Eq. (3)). However, the proof at `main.tex:330–336` explicitly invokes integrability of $\lambda \ln^+ |F(0, Z_{-1})|$ for $\lambda > 0$ (equivalently $\mathbb{E}[\log^+ |F(0, Z_1)|] < \infty$). Without this kick-integrability hypothesis, Theorem 1 fails even for deterministic contractions.
 - **Formalized counterexample (`Papers.arxiv_2304_04657.not_isStronglyStable_unamended_theorem1`, `ContractiveIterations.lean`)**: On `EuclideanSpace ℝ (Fin 1)`, the $1/2$-contraction `unamendedCounterexampleStep x z = (1 / 2) • x + EuclideanSpace.single 0 z` driven by the i.i.d. geometric($1/2$) double-exponential kick `unamendedHeavyTailDrive i ω = 2 ^ (2 ^ (ω i))` under `unamendedHeavyTailProb` satisfies all unamended hypotheses of Theorem 1 (`lipSeminorm = 1/2`, finite positive-log Lipschitz integrability, and negative one-step log contraction), yet fails `IsStronglyStable`.
@@ -74,7 +76,7 @@ This section documents mathematical statement discrepancies found while formaliz
 
 ---
 
-### 2. Remark 2 (following Eq. (9), `main.tex:437–440`, `arXiv:2304.04657v2`)
+### 2. Remark 2 (following Eq. (9), `main.tex:437–440`, `arXiv:2304.04657v4`)
 
 - **Statement discrepancy**: In Remark 2 (after Eq. (9)), passing from the series $\sum_{k=0}^\infty \mathbb{E}[\|F_0 \circ \dots \circ F_{-k+1}\| \cdot |F(0, Z_{-k})|]$ (`main.tex:422`) to $\sup_z |F(0, z)|\,\mathbb{E}[\sum_{k=1}^\infty \|F_1\|^k] \le C\,\mathbb{E}[\|F_1\| / (1 - \|F_1\|)]$ (`main.tex:437–440`) omits the $k = 0$ summand $1$ (since $\|F_1\|^0 = 1$).
 - **Formalized counterexample (`Papers.arxiv_2304_04657.remark2_omitted_k0_counterexample`, `ContractiveMoments.lean`)**: On `EuclideanSpace ℝ (Fin 1)` driven by fair coin flips, the constant map `F _ _ = EuclideanSpace.single 0 1` satisfies all hypotheses with $C = 1$ and $\|F_1\| = 0$, giving $C\,\mathbb{E}[\|F_1\| / (1 - \|F_1\|)] = 0 < 1 = \mathbb{E}[\|V^*\|]$.
@@ -82,7 +84,7 @@ This section documents mathematical statement discrepancies found while formaliz
 
 ---
 
-### 3. Remark 3 (Section 2, `main.tex:481–496`, `arXiv:2304.04657v2`)
+### 3. Remark 3 (Section 2, `main.tex:481–496`, `arXiv:2304.04657v4`)
 
 - **Statement discrepancy**: Remark 3 considers the homogeneous linear recursion $X_{n+1} = Z_{n+1} X_n$ with $X_0 = v > 0$ and i.i.d. multipliers $\mathbb{P}(Z_0 = e^{-2}) = 2/3$, $\mathbb{P}(Z_0 = e^2) = 1/3$, notes that $\mathbb{E}[\log Z_0] = -2/3 < 0$ while $\mathbb{E}[X_{n+1}] = (\frac{2}{3}e^{-2} + \frac{1}{3}e^2)^{n+1} v \to \infty$, and infers $\mathbb{E}[V^*] = \infty$. However, for the purely linear recursion without an additive kick, $X_n(v) \to 0$ a.s., so the unique invariant limit is $V^* = 0$ a.s. and $\mathbb{E}[V^*] = 0$ (Fatou's lemma only yields $0 \le \liminf \mathbb{E}[X_n(v)] = \infty$, not equality).
 - **Formalized counterexample (`Papers.arxiv_2304_04657.remark3_linear_witness_ae_zero_and_integrable`, paired with `remark3_linear_stronglyStable_and_integral_div`, `ContractivePerpetuity.lean`)**: Proves that `remark3LinearStep` driven by `remark3Drive` under `remark3Prob` is strongly stable and has $\mathbb{E}[X_n(v)_0] = (\frac{2}{3}e^{-2} + \frac{1}{3}e^2)^n v_0 \to \infty$ for $v_0 > 0$, yet every ergodic witness $V^*$ satisfies $V^* = 0$ a.s. and $\mathbb{E}[\|V^*\|] = 0$.
@@ -90,7 +92,7 @@ This section documents mathematical statement discrepancies found while formaliz
 
 ---
 
-### 4. Proposition 2 (Section 2, `main.tex:505–558`, `arXiv:2304.04657v2`)
+### 4. Proposition 2 (Section 2, `main.tex:505–558`, `arXiv:2304.04657v4`)
 
 - **Statement discrepancy**: Under monotonicity (Eq. (11), `main.tex:509`), conditional Foster–Lyapunov drift (Eq. (12): $\mathbb{E}[|F(x, Z_1)|_p \mid \mathcal{F}_0] \le \rho |x|_p + K$, `main.tex:514`), and Eq. (13) (`main.tex:518`), the proof (`main.tex:530–557`) establishes $\sup_n \mathbb{E}[|X_0^{(-n)}(0)|_p] \le K / (1 - \rho) < \infty$ and almost sure monotone convergence of $X_0^{(-n)}(0)$ to an integrable stationary process $V^*$. Those assumptions alone do not rule out multiple fixed points or guarantee convergence from arbitrary initializations $V$ (`IsStronglyStable` / SLLN). (Minor typographical slips also appear at `main.tex:516`, writing $x \in \mathbb{R}^d$ instead of $\mathbb{R}_+^d$, and at `main.tex:555`, writing $X_{-n}^{(n)}(0)$ instead of $X_{-n}^{(-n)}(0)$.)
 - **Formalized valid core & counterexample (`bounded_negIter_and_ae_tendsto_of_fosterLyapunov` and `not_isStronglyStable_unamended_prop2`, `MonotoneIterations.lean`)**: `bounded_negIter_and_ae_tendsto_of_fosterLyapunov` formalizes the complete unamended Foster–Lyapunov $L^1$ bound and almost sure monotone limit (even without continuity on `F`). Meanwhile `not_isStronglyStable_unamended_prop2` shows that `prop2CounterexampleMap x b = min(x, 1)` on `NonnegOrthant 1` driven by i.i.d. fair coin flips satisfies all unamended hypotheses ($p = 1$, $\rho = 1/2$, $K = 2$), yet every $v \in [0, 1]$ is a fixed point, refuting both `IsStronglyStable` and `SatisfiesSLLNMap`.
@@ -98,7 +100,7 @@ This section documents mathematical statement discrepancies found while formaliz
 
 ---
 
-### 5. Remark 4 (Section 2, `main.tex:560–569`, `arXiv:2304.04657v2`)
+### 5. Remark 4 (Section 2, `main.tex:560–569`, `arXiv:2304.04657v4`)
 
 - **Statement discrepancy**: Remark 4 replaces the constant $\rho$ in Eq. (14) with an $\mathcal{F}_t$-adapted stationary process $\rho(t)$ satisfying $\limsup_{n\to\infty} (\mathbb{E}[\rho(1)\cdots\rho(n)])^{1/n} < 1$. Because $\rho(t)$ is only assumed $\mathcal{F}_t$-adapted and not independent of future increments $Z_{t+1}$, positive correlation between $\rho(t)$ and the action of $Z_{t+1}$ prevents the expectation bound $\mathbb{E}[|X_{t+1}|_p] \le \mathbb{E}[\rho(t) |X_t|_p] + K$ from telescoping via $\mathbb{E}[\rho(t)] \mathbb{E}[|X_t|_p]$, allowing $L^1$ divergence and failure of SLLN.
 - **Formalized counterexample (`Papers.arxiv_2304_04657.not_satisfiesSLLN_unamended_remark4`, `MonotoneRandomMultipliers.lean`)**: On `NonnegOrthant 1`, taking i.i.d. $\mathrm{Bernoulli}(1/4)$ variables $\varepsilon_i$, adjacent-pair drive $Z_t = (\varepsilon_t, \varepsilon_{t-1})$, $\mathcal{F}_t$-adapted multiplier $\rho(t) = 2\varepsilon_t$ (so $(\mathbb{E}[\prod_{j=1}^n \rho(j)])^{1/n} = 1/2 < 1$), and `remark4CounterexampleMap x (z₁, z₂) = 8 z₁⁺ z₂⁺ x + 1` satisfies $\mathbb{E}[|F(x, Z_{t+1})|_1 \mid \mathcal{F}_t] \le \rho(t)|x|_1 + 1$ for all $x \in \mathbb{R}_+^1$, yet $\mathbb{E}[|X_0^{(-n)}(0)|_1] \ge \frac{1}{4} 2^{n-1} \to \infty$ and `¬ SatisfiesSLLNMap`.

@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: L. Angelani and R. Garra,
-"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v1),
+"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v2),
 https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ Formalizes the survival probability $\mathbb{P}(t) = \int_\Omega u(\mathbf{r}, t
 spatial mode integrals $\Phi_n = \int_\Omega \phi_n(\mathbf{r})\,d\mathbf{r}$, first-passage time
 distribution (FPTD) $\varphi(t) = -\frac{d\mathbb{P}}{dt}(t)$, and mean first-passage time (MFPT)
 $\tau = \int_0^\infty t\,\varphi(t)\,dt$ for $g$-fractional diffusion on bounded open domains in
-$\mathbb{R}^{d+1}$ (`arXiv:2301.12501v1`, Section 3). Proves asymptotic extinction
+$\mathbb{R}^{d+1}$ (`arXiv:2301.12501v2`, Section 3). Proves asymptotic extinction
 $\lim_{t \to \infty} \mathbb{P}(t) = 0$ when $g(t) \to +\infty$, the exact modal series
 representation of $\varphi(t)$, the long-time asymptotic
 $\varphi(t) \sim -(D \Gamma(-\alpha))^{-1} g'(t) g(t)^{-(\alpha + 1)}

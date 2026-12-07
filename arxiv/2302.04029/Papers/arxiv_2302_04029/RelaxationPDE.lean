@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Baruch Meerson, "Geometrical optics of
-   first-passage functionals of random acceleration", arXiv:2302.04029 (v1),
-   https://arxiv.org/abs/2302.04029v1, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
+   first-passage functionals of random acceleration", arXiv:2302.04029 (v3),
+   https://arxiv.org/abs/2302.04029v3, DOI: https://doi.org/10.1103/PhysRevE.107.064122. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Papers.arxiv_2302_04029.VariationalDerivation
 
 This module formalizes the analytical properties of the artificial relaxation PDE
 $\partial_\tau X(t, \tau) = -\partial_t^4 X(t, \tau) - n X(t, \tau)^{n-1}$
-used in Section III.E (, Eq. ) of `arXiv:2302.04029v1`
+used in Section III.E (, Eq. ) of `arXiv:2302.04029v3`
 (`M6.tex`):
 
 - Steady states ($\partial_\tau X = 0$) coincide with solutions of the Euler-Lagrange equation
@@ -54,7 +54,7 @@ used in Section III.E (, Eq. ) of `arXiv:2302.04029v1`
 
 Formalizes Section III.E (, Eq. ) of Baruch Meerson,
 *Geometrical optics of first-passage functionals of random acceleration*,
-`arXiv:2302.04029v1` (`M6.tex`).
+`arXiv:2302.04029v3` (`M6.tex`).
 
 ## Formalization Notes
 

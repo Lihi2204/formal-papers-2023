@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Piotr Bialas, Zdzislaw Burda, Desmond A.
-   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v1),
+   Johnston, "R\'enyi Entropy of Zeta-Urns", arXiv:2307.14472 (v3),
    https://arxiv.org/abs/2307.14472, DOI: https://doi.org/10.1103/PhysRevE.108.064108. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalizes joint `C^∞` smoothness of `Real.polylog β (Real.exp (-α))`, `rMap`, and
 `generatingFun` on `ℝ × Set.Ioi 0`, and defines and studies the unique fluid-phase saddle-point
-solution `saddleAlpha β r` (`α(β, r)`) from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v1`):
+solution `saddleAlpha β r` (`α(β, r)`) from *R\'enyi Entropy of Zeta-Urns* (`arXiv:2307.14472v3`):
 
 * `contDiffAt_polylog_exp_neg`, `contDiffAt_rMap`, `contDiffAt_generatingFun`: joint `C^∞`
   smoothness on `ℝ × Set.Ioi 0` via smooth bump functions and `contDiff_tsum`.
@@ -48,7 +48,7 @@ solution `saddleAlpha β r` (`α(β, r)`) from *R\'enyi Entropy of Zeta-Urns* (`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2307.14472v1`):
+* `main.tex` (`arXiv:2307.14472v3`):
   - Eqs. `(\ref{pr1})`--`(\ref{rc})` (`L284-L304`): `saddleAlpha`, `rMap_saddleAlpha`.
   - Section 3 (`L540-L558`) and Appendix (`L572-L600`): `contDiffAt_saddleAlpha`,
     `hasDerivAt_saddleAlpha_r`, `tendsto_saddleAlpha_nhdsGT_critR`.

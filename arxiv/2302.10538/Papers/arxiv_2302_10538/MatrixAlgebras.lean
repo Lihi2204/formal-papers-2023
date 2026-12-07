@@ -55,17 +55,16 @@ level-$t$ $\mathcal{S}_+$- and $\mathcal{DNN}$-isomorphism maps (`thm:partially-
 
 ## Source correspondence
 
-Corresponds to Section 5 (`sec:matrix-algebras`, `def:pce`, `def:ce`,
-`thm:partially-equivalent`, `thm:equivalent`), Extended Preliminaries (`lem:mg-A.1`),
-and Appendix `app:proof-matrix-isos` of `lasserre-arxiv.tex`
-(`arXiv:2302.10538`).
+Corresponds to Section 2.1 (Lemma 2.3 / `lem:mg-A.1`) and Section 3.4 (`sec:matrix-algebras`,
+Definitions 3.10, 3.12 / `def:pce`, `def:ce`, Theorems 3.11, 3.13 / `thm:partially-equivalent`,
+`thm:equivalent`) of `final-theoretics.tex` (`arXiv:2302.10538v3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -129,7 +128,7 @@ end Helpers
 section MatrixAlgebras
 /-- A unital self-adjoint matrix algebra is `S`-partially coherent if it contains the all-ones
 matrix and is closed under Schur products with elements of `S`. -/
-def IsPartialCoherent {n : Type*} [Fintype n] [DecidableEq n]
+@[expose] def IsPartialCoherent {n : Type*} [Fintype n] [DecidableEq n]
     (S : Set (Matrix n n ℂ)) (𝒜 : StarSubalgebra ℂ (Matrix n n ℂ)) : Prop :=
   allOnes n ∈ 𝒜 ∧ ∀ A ∈ S, ∀ M ∈ 𝒜, A ⊙ M ∈ 𝒜
 lemma isPartialCoherent_def {n : Type*} [Fintype n] [DecidableEq n]
@@ -140,7 +139,7 @@ lemma isPartialCoherent_def {n : Type*} [Fintype n] [DecidableEq n]
     IsPartialCoherent S 𝒜 ↔ allOnes n ∈ 𝒜 ∧ ∀ A ∈ S, ∀ M ∈ 𝒜, A ⊙ M ∈ 𝒜 := Iff.rfl
 /-- A matrix $*$-subalgebra on `Fin t → V` is self-symmetrical if it is invariant under label
 permutations in $\mathfrak{S}_{2t}$. -/
-def IsSelfSymmetrical {t : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def IsSelfSymmetrical {t : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
     (𝒜 : StarSubalgebra ℂ (Matrix (Fin t → V) (Fin t → V) ℂ)) : Prop :=
   ∀ (σ : Equiv.Perm (Fin (2 * t))) (M : Matrix (Fin t → V) (Fin t → V) ℂ),
     M ∈ 𝒜 → permActMatrix σ M ∈ 𝒜
@@ -156,7 +155,7 @@ lemma isSelfSymmetrical_def {t : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
 /-- The $t$-partially coherent algebra $\widehat{\mathcal{A}}_G^t$ of a finite simple graph
 `G`, defined as the smallest self-symmetrical $*$-subalgebra containing `allOnes` and closed
 under Schur products with atomic homomorphism tensors. -/
-def partialCoherentAlgebra (t : ℕ) {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def partialCoherentAlgebra (t : ℕ) {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) : StarSubalgebra ℂ (Matrix (Fin t → V) (Fin t → V) ℂ) :=
   sInf {𝒜 : StarSubalgebra ℂ (Matrix (Fin t → V) (Fin t → V) ℂ) |
     IsPartialCoherent {M | ∃ A : BilabelledGraph t t, IsAtomic A ∧ M = A.homTensor G} 𝒜 ∧
@@ -308,7 +307,7 @@ theorem mem_partialCoherentAlgebra_iff_mem_span_lasserre (t : ℕ) {V : Type*} [
         exact homTensor_mem_partialCoherentAlgebra_of_inLasserre G hF) hM
 
 /-- View an `AssociationScheme.CoherentAlgebra` as a `StarSubalgebra` of complex matrices. -/
-def coherentAlgebraStarSubalgebra {X : Type*} [Fintype X] [DecidableEq X]
+@[expose] def coherentAlgebraStarSubalgebra {X : Type*} [Fintype X] [DecidableEq X]
     (W : AssociationScheme.CoherentAlgebra X) : StarSubalgebra ℂ (Matrix X X ℂ) where
   toSubalgebra := W.toSubalgebra; star_mem' hM := W.conjTranspose_mem hM
 
@@ -318,7 +317,7 @@ def coherentAlgebraStarSubalgebra {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- The $t$-adjacency coherent algebra $\mathcal{A}_G^t$ of a finite simple graph `G`, defined
 as the smallest self-symmetrical coherent algebra containing all atomic homomorphism tensors. -/
-def adjacencyCoherentAlgebra (t : ℕ) {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def adjacencyCoherentAlgebra (t : ℕ) {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) : AssociationScheme.CoherentAlgebra (Fin t → V) :=
   sInf {W : AssociationScheme.CoherentAlgebra (Fin t → V) |
     (∀ A : BilabelledGraph t t, IsAtomic A → A.homTensor G ∈ W) ∧
@@ -458,7 +457,7 @@ lemma PartialTEquiv.map_allOnes {t : ℕ} {V W : Type*} [Fintype V] [Fintype W]
     hφ.map_atomic (atomicJ t) (isAtomic_atomicJ t), allOnes_eq_homTensor_atomicJ]
 /-- Two finite simple graphs `G` and `H` are partially $t$-equivalent if there exists a partial
 $t$-equivalence between $\widehat{\mathcal{A}}_G^t$ and $\widehat{\mathcal{A}}_H^t$. -/
-def PartiallyTEquivalent (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def PartiallyTEquivalent (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ := Fintype.ofFinite V; let _ := Fintype.ofFinite W
   let _ := Classical.decEq V; let _ := Classical.decEq W
@@ -538,7 +537,7 @@ lemma TEquiv.map_atomic_hadamard {t : ℕ} {V W : Type*} [Fintype V] [Fintype W]
     hφ.map_atomic A hA]
 /-- Two finite simple graphs `G` and `H` are $t$-equivalent if there exists a $t$-equivalence
 between $\mathcal{A}_G^t$ and $\mathcal{A}_H^t$. -/
-def TEquivalent (t : ℕ) {V W : Type*} [Finite V] [Finite W]
+@[expose] def TEquivalent (t : ℕ) {V W : Type*} [Finite V] [Finite W]
     (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   let _ := Fintype.ofFinite V; let _ := Fintype.ofFinite W
   let _ := Classical.decEq V; let _ := Classical.decEq W

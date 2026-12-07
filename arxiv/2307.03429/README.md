@@ -1,5 +1,7 @@
 # MLE-Equivariance, Data Transformations and Invariant Tests of Fit (`arXiv:2307.03429v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, identities, propositions, and invariance theorems in Muneya Matsui and Simos Meintanis, *"Mle-equivariance, data transformations and invariant tests of fit"* (`arXiv:2307.03429v1`, compiled source `GOF_Weibull_arxiv.tex`, lines 1–552).
 
 ## Scope

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of `Section/Reducing_P_sleep.tex` (`section:successive_sleep`,
 `theor:successive_sleep_mode`) and `Section/Appendix.tex`
-(`Appendix:proof_theorem_successive_sleep_mode`) of `arXiv:2303.17898v1`, under standard Lean
+(`Appendix:proof_theorem_successive_sleep_mode`) of `arXiv:2303.17898v2`, under standard Lean
 axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ axioms.
 `avgConsPower_ge_mode_lower_bound`).
 
 ## Formalization Notes
-In `Section/Reducing_P_sleep.tex` (`arXiv:2303.17898v1`), `\mathcal{S}_R` restricts `s` to
+In `Section/Reducing_P_sleep.tex` (`arXiv:2303.17898v2`), `\mathcal{S}_R` restricts `s` to
 `{0, ..., S - 1}`, omitting mode `s = S` (`feasibleModesTrunc_excludes_constSleep`,
 `feasibleModesTrunc_suboptimal_counterexample`); `feasibleModes` (`0, ..., S`) restores `O(1 / N)`
 optimality (`theor_successive_sleep_mode`).

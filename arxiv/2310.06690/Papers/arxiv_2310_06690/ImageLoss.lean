@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufei Bo, Yiheng Duan, Shuo Shao, Meixia
    Tao, "Joint Coding-Modulation for Digital Semantic Communications via Variational
-   Autoencoder", arXiv:2310.06690 (v1), https://arxiv.org/abs/2310.06690. Original paper
+   Autoencoder", arXiv:2310.06690 (v2), https://arxiv.org/abs/2310.06690. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.StrongLaw
 # Loss Function for Image Semantic Communications
 
 Formalizes Section III-C (Eqs. (11)–(13), Corollary 1 `\label{corollaryImage}`) and Appendix D
-(Eqs. (29)–(32)) of `arXiv:2310.06690v1`, under
+(Eqs. (29)–(32)) of `arXiv:2310.06690v2`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2310.06690v1`, Appendix D Eq. (32) (`\label{emp2}`, lines 1529–1530) omits
+In `arXiv:2310.06690v2`, Appendix D Eq. (32) (`\label{emp2}`, lines 1529–1530) omits
 $+ k \sigma_1^2$ from the empirical MSE limit under Eq. (11) ($\sigma_1 > 0$; repaired in
 `tendsto_emp_sourceMse_gaussianPosterior_ae`, witnessed by
 `emp_sourceMse_ne_posteriorMeanMse_counterexample`); under weight $2 \sigma_2^2 \lambda$ it cancels

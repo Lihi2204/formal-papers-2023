@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. V. Talalov, "The turbulence development
-   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v1),
+   at its initial stage: a scenario based on the idea of vortices decay", arXiv:2303.05908 (v3),
    https://arxiv.org/abs/2303.05908, DOI: https://doi.org/10.1063/5.0145537. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the physical constants, characteristic scales, modified local induction
 equation, circular vortex ring solution, dimensional filament kinematics, and internal core flow
 from Section 2 of S. V. Talalov, *"The turbulence development at its initial stage: a scenario
-based on the idea of vortices decay"*, `arXiv:2303.05908v1`, proved under standard Lean axioms.
+based on the idea of vortices decay"*, `arXiv:2303.05908v3`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,20 +59,21 @@ based on the idea of vortices decay"*, `arXiv:2303.05908v1`, proved under standa
 
 ## Source correspondence
 
-- `arXiv:2303.05908v1` (`Talalov_2023_revised2.tex`, Section 2):
+- `arXiv:2303.05908v3` (`Talalov_2023_revised2.tex`, Section 2):
   - Dimensional parameters $\varrho_0, v_0, R_0, \mu_0, \beta_1, \beta_2$ and derived scales
     $\tilde\mu_0 = \varrho_0 R_0^3$, $\alpha_{\mathrm{ph}} = \mu_0 / \tilde\mu_0$,
-    $t_0 = R_0 / v_0$, $\mathcal{E}_0 = \mu_0 v_0^2$:
+    $t_0 = R_0 / v_0$, $\mathcal{E}_0 = \mu_0 v_0^2$ (`Talalov_2023_revised2.tex:76-86`):
     `Papers.arxiv_2303_05908.VortexFluidConstants`,
     `Papers.arxiv_2303_05908.IsPhysicalConstants`,
     `Papers.arxiv_2303_05908.refMass`, `Papers.arxiv_2303_05908.couplingRatio`,
     `Papers.arxiv_2303_05908.timeScale`, `Papers.arxiv_2303_05908.energyScale`,
     `Papers.arxiv_2303_05908.domainScaleSet`.
-  - `\label{LIE_str}`: `Papers.arxiv_2303_05908.ModifiedLIEAt`,
+  - Eq. (1) (`Talalov_2023_revised2.tex:98-104`): `Papers.arxiv_2303_05908.ModifiedLIEAt`,
     `Papers.arxiv_2303_05908.IsModifiedLIESolution`.
-  - `\label{our_sol}`: `Papers.arxiv_2303_05908.circularVortexRing`,
+  - Eq. (2) (`Talalov_2023_revised2.tex:112-115`): `Papers.arxiv_2303_05908.circularVortexRing`,
     `Papers.arxiv_2303_05908.isModifiedLIESolution_circularVortexRing`.
-  - `\label{Flow_class}`: `Papers.arxiv_2303_05908.dimCircularFilament`,
+  - Internal core flow display (`Talalov_2023_revised2.tex:120-125`):
+    `Papers.arxiv_2303_05908.dimCircularFilament`,
     `Papers.arxiv_2303_05908.vortexRingVelocity`,
     `Papers.arxiv_2303_05908.hasDerivAt_dimCircularFilament_t`,
     `Papers.arxiv_2303_05908.norm_toLp_vortexRingVelocity`,
@@ -120,7 +121,7 @@ lemma isPhysicalConstants_def (c : VortexFluidConstants) :
     IsPhysicalConstants c ↔
       0 < c.ρ₀ ∧ 0 < c.v₀ ∧ 0 < c.R₀ ∧ 0 < c.μ₀ ∧ 0 < c.β₁ ∧ 0 < c.β₂ := by rfl
 
-@[simp] lemma isPhysicalConstants_iff {c : VortexFluidConstants} :
+lemma isPhysicalConstants_iff {c : VortexFluidConstants} :
     IsPhysicalConstants c ↔
       0 < c.ρ₀ ∧ 0 < c.v₀ ∧ 0 < c.R₀ ∧ 0 < c.μ₀ ∧ 0 < c.β₁ ∧ 0 < c.β₂ := by rfl
 
@@ -227,7 +228,7 @@ lemma domainScaleSet_def (V : Set (Fin 3 → ℝ)) :
     domainScaleSet V =
       { R : ℝ | ∃ r₁ ∈ V, ∃ r₂ ∈ V, R = ‖WithLp.toLp 2 (r₁ - r₂)‖ } := by rfl
 
-@[simp] lemma mem_domainScaleSet_iff {V : Set (Fin 3 → ℝ)} {R : ℝ} :
+lemma mem_domainScaleSet_iff {V : Set (Fin 3 → ℝ)} {R : ℝ} :
     R ∈ domainScaleSet V ↔ ∃ r₁ ∈ V, ∃ r₂ ∈ V, R = ‖WithLp.toLp 2 (r₁ - r₂)‖ := by rfl
 
 /-- Every scale $R \in \mathrm{domainScaleSet}(V)$ is non-negative. -/
@@ -319,7 +320,7 @@ lemma modifiedLIEAt_def (β₁ β₂ : ℝ) (r : ℝ → ℝ → Fin 3 → ℝ) 
         HasDerivAt (deriv (deriv (r τ))) r_ξξξ ξ ∧
         r_τ = modifiedLIERHS β₁ β₂ r_ξ r_ξξ r_ξξξ := by rfl
 
-@[simp] lemma modifiedLIEAt_iff {β₁ β₂ : ℝ} {r : ℝ → ℝ → Fin 3 → ℝ} {τ ξ : ℝ} :
+lemma modifiedLIEAt_iff {β₁ β₂ : ℝ} {r : ℝ → ℝ → Fin 3 → ℝ} {τ ξ : ℝ} :
     ModifiedLIEAt β₁ β₂ r τ ξ ↔
       ∃ r_τ r_ξ r_ξξ r_ξξξ : Fin 3 → ℝ,
         HasDerivAt (fun s ↦ r s ξ) r_τ τ ∧
@@ -337,7 +338,7 @@ def IsModifiedLIESolution (β₁ β₂ : ℝ) (r : ℝ → ℝ → Fin 3 → ℝ
 lemma isModifiedLIESolution_def (β₁ β₂ : ℝ) (r : ℝ → ℝ → Fin 3 → ℝ) :
     IsModifiedLIESolution β₁ β₂ r ↔ ∀ τ ξ : ℝ, ModifiedLIEAt β₁ β₂ r τ ξ := by rfl
 
-@[simp] lemma isModifiedLIESolution_iff {β₁ β₂ : ℝ} {r : ℝ → ℝ → Fin 3 → ℝ} :
+lemma isModifiedLIESolution_iff {β₁ β₂ : ℝ} {r : ℝ → ℝ → Fin 3 → ℝ} :
     IsModifiedLIESolution β₁ β₂ r ↔ ∀ τ ξ : ℝ, ModifiedLIEAt β₁ β₂ r τ ξ := by rfl
 
 /-- Scale-invariant circular vortex ring solution of the modified local induction equation:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_03187.FullModel
 
 Formalizes the 6-DOF / 12-DOF block decomposition of the full 18-DOF ornithopter dynamical system
 (`FullModel`) and the $6 \times 12$ torque-elimination matrix $K(\mathfrak{g}_w)$ from Appendix D
-(`\label{apen4}`, lines 891–923) of `arXiv:2301.03187v1`, proved under standard Lean axioms:
+(`\label{apen4}`, lines 891–923) of `arXiv:2301.03187v2`, proved under standard Lean axioms:
 
 - **Block submatrices & vectors**: `massSub11`, `massSub12`, `massSub21`,
   `massSub22`, `coriolisSkewSub11`, `coriolisSkewSub22`, `coriolisNSub11`, `coriolisNSub12`,
@@ -30,7 +30,7 @@ Formalizes the 6-DOF / 12-DOF block decomposition of the full 18-DOF ornithopter
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2301.03187v1`, Appendix D, lines 911–921),
+In `main.tex` (`arXiv:2301.03187v2`, Appendix D, lines 911–921),
 block $(1, 3)$ of $K$ is printed as $+A_4$ instead of $-A_4$, and $\tilde{F}_{u2}$,
 $\tilde{F}_{g2}$ are misprinted with duplicated `1`-subscripts. Here `torqueElimBlock` uses
 $-A_c$ for all four wings (`c : Fin 4`), as verified by `torqueElimMat_mul_torqueInput_wing` and

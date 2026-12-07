@@ -1,5 +1,7 @@
 # Sharp Coefficient Bounds for Starlike Functions Associated with Gregory Coefficients
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the preprint *Sharp coefficients bounds for Starlike functions associated with Gregory coefficients* (`arXiv:2306.02431`, v1, 2023-06-04) by Erhan Deniz, Sercan Kazımoğlu, and Hari Mohan Srivastava.
 
 All declarations live in `namespace Papers.arxiv_2306_02431` and every theorem is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Every compiled definition, preliminary lemma, theorem, remark, sharpness statement, and open conjecture formulation in `Gregory1.tex` is formalized, with two intermediate algebraic coefficient typos corrected and accompanied by formal counterexamples (see [Formalization Notes](#formalization-notes)).
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_2306_02431` and every theorem i
 - **Title**: *Sharp coefficients bounds for Starlike functions associated with Gregory coefficients*
 - **Author(s)**: Erhan Deniz, Sercan Kazımoğlu, Hari Mohan Srivastava
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2306.02431 (`arXiv:2306.02431`, v1, 2023-06-04); arXiv math.CV
+- **Source**: https://arxiv.org/abs/2306.02431 (`arXiv:2306.02431v1`, v1, 2023-06-04); arXiv math.CV
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

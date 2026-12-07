@@ -27,7 +27,7 @@ polyform repair of Corollary 4.10.
 ## Main declarations
 
 - **Polyform/quasi-injective endomorphisms & Corollary 4.10 disproof + repair (Lem 4.8–Cor 4.13)**:
-  `isPolyform_iff_rationalHull`, `endRingEquivRationalHullOfIsQuasiInjective_paper`,
+  `isPolyform_iff_rationalHull`, `endRingEquivRationalHullOfIsQuasiInjectivePaper`,
   `isQuasiInjective_iff_bijective_endToRationalHull_of_isPolyform_paper`,
   `not_isRightSelfInjective_end_ratModInt`,
   `isEmpty_maximalRightQuotientEnd_ringEquiv_endRationalHull_ratModInt`,
@@ -41,14 +41,14 @@ polyform repair of Corollary 4.10.
   `endToInjectiveHullOfIsNonsingular`, `endToInjectiveHullOfIsNonsingular_injective`,
   `isQuasiInjective_iff_bijective_endToInjectiveHull`,
   `endRingEquivOfIsNonsingular`, `endRingEquivOfInjectiveProjective`,
-  `endRingEquivInjectiveHull_of_isNonsingular_of_isQuasiInjective`,
-  `endRingEquivRationalHull_of_isQuasiInjective_of_injective_projective`.
+  `endRingEquivInjectiveHullOfIsNonsingularOfIsQuasiInjective`,
+  `endRingEquivRationalHullOfIsQuasiInjectiveOfInjectiveProjective`.
 
 ## Source correspondence
 
 - `main.tex`, Section 4 part 2 (lines 633–708):
-  - Lem 4.8 (`\label{perknmhr}`, 634–653): `isPolyform_iff_rationalHull`.
-  - Prop 4.9 (`\label{qiiso}`, 658–670): `endRingEquivRationalHullOfIsQuasiInjective_paper`,
+  - Lem 4.8 (634–653): `isPolyform_iff_rationalHull`.
+  - Prop 4.9 (658–670): `endRingEquivRationalHullOfIsQuasiInjectivePaper`,
     `isQuasiInjective_iff_bijective_endToRationalHull_of_isPolyform_paper`.
   - Cor 4.10 (673–678): `not_isRightSelfInjective_end_ratModInt`,
     `isEmpty_maximalRightQuotientEnd_ringEquiv_endRationalHull_ratModInt`,
@@ -65,8 +65,8 @@ polyform repair of Corollary 4.10.
     `isQuasiInjective_iff_bijective_endToInjectiveHull`.
   - Cor 4.13(i)–(iv) (701–708): `endRingEquivOfIsNonsingular`,
     `endRingEquivOfInjectiveProjective`,
-    `endRingEquivInjectiveHull_of_isNonsingular_of_isQuasiInjective`,
-    `endRingEquivRationalHull_of_isQuasiInjective_of_injective_projective`.
+    `endRingEquivInjectiveHullOfIsNonsingularOfIsQuasiInjective`,
+    `endRingEquivRationalHullOfIsQuasiInjectiveOfInjectiveProjective`.
 
 ## Formalization notes
 
@@ -101,16 +101,16 @@ theorem isPolyform_iff_rationalHull (R : Type u) (M : Type u) [Ring R] [AddCommG
         Module.IsQuasiInjective Rᵐᵒᵖ (Module.RationalHull Rᵐᵒᵖ M) :=
   @Module.isPolyform_iff_rationalHull Rᵐᵒᵖ M _ _ _
 
-/-- **Proposition 4.9 (`\label{qiiso}`, forward direction)**: if $M$ is a quasi-injective right
+/-- **Proposition 4.9 (forward direction)**: if $M$ is a quasi-injective right
 $R$-module, then the canonical embedding
 $\Omega : \mathrm{End}_R(M) \to \mathrm{End}_R(\widetilde{E}(M))$ is an isomorphism of rings. -/
-noncomputable def endRingEquivRationalHullOfIsQuasiInjective_paper
+noncomputable def endRingEquivRationalHullOfIsQuasiInjectivePaper
     (R : Type u) (M : Type u) [Ring R] [AddCommGroup M] [Module Rᵐᵒᵖ M]
     [Module.IsQuasiInjective Rᵐᵒᵖ M] :
     Module.End Rᵐᵒᵖ M ≃+* Module.End Rᵐᵒᵖ (Module.RationalHull Rᵐᵒᵖ M) :=
   @Module.endRingEquivRationalHullOfIsQuasiInjective Rᵐᵒᵖ M _ _ _ _
 
-/-- **Proposition 4.9 (`\label{qiiso}`, polyform converse)**: when $M$ is a polyform right
+/-- **Proposition 4.9 (polyform converse)**: when $M$ is a polyform right
 $R$-module, $M$ is quasi-injective if and only if $\Omega : \mathrm{End}_R(M) \to
 \mathrm{End}_R(\widetilde{E}(M))$ is bijective. -/
 theorem isQuasiInjective_iff_bijective_endToRationalHull_of_isPolyform_paper
@@ -835,7 +835,7 @@ def endRingEquivOfIsNonsingular {R : Type u} {H : Type v} {M : Type w}
     [AddCommGroup M] [Module Hᵐᵒᵖ M]
     (hns : @Module.IsNonsingular Rᵐᵒᵖ M _ _ (Module.compHom M ι.op)) :
     Module.End Hᵐᵒᵖ M ≃+* @Module.End Rᵐᵒᵖ M _ _ (Module.compHom M ι.op) :=
-  endRingEquivOfIsRelDense_of_isRightQuotientRing hι
+  endRingEquivOfIsRelDenseOfIsRightQuotientRing hι
     (@isRelDense_rightRangeSubmodule_of_isNonsingular R H M _ _ ι hι _
       (Module.compHom M ι.op) hns)
 
@@ -847,14 +847,14 @@ def endRingEquivOfInjectiveProjective {R : Type u} {H : Type v} {M P : Type w}
     [AddCommGroup M] [Module Hᵐᵒᵖ M] [AddCommGroup P] [Module Hᵐᵒᵖ P]
     [Module.Projective Hᵐᵒᵖ P] {f : M →ₗ[Hᵐᵒᵖ] P} (hf : Function.Injective f) :
     Module.End Hᵐᵒᵖ M ≃+* @Module.End Rᵐᵒᵖ M _ _ (Module.compHom M ι.op) :=
-  endRingEquivOfIsRelDense_of_isRightQuotientRing hι
+  endRingEquivOfIsRelDenseOfIsRightQuotientRing hι
     (isRelDense_rightRangeSubmodule_of_injective_projective hι hf)
 
 /-- **Corollary 4.13(iii)**: if $M$ is a right $H$-module over a right ring of quotients
 $\iota : R \to+* H$ that is nonsingular and quasi-injective as a right $R$-module, then
 $\mathrm{End}_R(M) \simeq \mathrm{End}_R(E_R(M))$ and
 $\mathrm{End}_H(M) \simeq \mathrm{End}_H(E_H(M))$. -/
-noncomputable def endRingEquivInjectiveHull_of_isNonsingular_of_isQuasiInjective
+noncomputable def endRingEquivInjectiveHullOfIsNonsingularOfIsQuasiInjective
     {R H M : Type u} [Ring R] [Ring H]
     {ι : R →+* H} (hι : ι.IsRightQuotientRing)
     [AddCommGroup M] [Module Hᵐᵒᵖ M]
@@ -885,7 +885,7 @@ $\iota : R \to+* H$ that is quasi-injective as a right $R$-module and embeds
 $H^{\mathrm{op}}$-linearly into a projective right $H$-module $P$, then
 $\mathrm{End}_R(M) \simeq \mathrm{End}_R(\widetilde{E}_R(M))$ and
 $\mathrm{End}_H(M) \simeq \mathrm{End}_H(\widetilde{E}_H(M))$. -/
-noncomputable def endRingEquivRationalHull_of_isQuasiInjective_of_injective_projective
+noncomputable def endRingEquivRationalHullOfIsQuasiInjectiveOfInjectiveProjective
     {R H M P : Type u} [Ring R] [Ring H]
     {ι : R →+* H} (hι : ι.IsRightQuotientRing)
     [AddCommGroup M] [Module Hᵐᵒᵖ M] [AddCommGroup P] [Module Hᵐᵒᵖ P]

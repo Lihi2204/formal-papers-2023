@@ -11,6 +11,9 @@ module
 
 public import Papers.arxiv_2309_03986.NoisyMaxAlgo
 
+import Papers.arxiv_2309_03986.CheckBit
+import Papers.arxiv_2309_03986.SeqCompose
+
 /-!
 # Remark 4.1 Sequential Knockout Strategy and Asymptotic Separation from `NoisyMax`
 
@@ -20,7 +23,7 @@ $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), under stand
 
 ## Main declarations
 
-- **Remark 4.1 sequential knockout strategy (`\label{sec:max-upper}`, line 546)**:
+- **Remark 4.1 sequential knockout strategy (line 546)**:
   - `naiveKnockoutFrom`, `naiveKnockoutSeq`, `naiveKnockoutSeq_def`, `naiveKnockoutPolicy`,
     `naiveKnockoutPolicy_def`.
   - Exact query and error bounds: `naiveKnockoutSeq_expectedTotalQueries_eq_of_one`,
@@ -35,7 +38,7 @@ $\mathsf{OR}$ and $\mathsf{MAX}$ Functions"* (`arXiv:2309.03986v1`), under stand
 ## Source correspondence
 
 - `journal_paper.tex`:
-  - Section 4.2 (`\label{sec:max-upper}`, Remark 4.1, lines 546–548).
+  - Section 4.2 (Remark 4.1, lines 546–548).
 
 ## Formalization Notes
 
@@ -143,13 +146,13 @@ private lemma naiveKnockoutFrom_expectedTotalQueries_eq {n : ℕ} {δ_step p : �
         naiveKnockoutFrom_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x (m + 1) (if b then i else c)
       obtain ⟨hfin, hexp⟩ := SeqStrategy.expectedTotalQueries_bind comp
         (fun b ↦ naiveKnockoutFrom δ_step p (if b then i else c) (m + 1))
-        hν hcomp_fin fun b ↦ (hrec b).1
+        hν hcomp_fin fun b ↦ (hrec b).left
       refine ⟨hfin, hexp.trans ?_⟩
       have hsum : ∑ b : Bool, comp.outputProb (maxQueryEnv p x) b *
           (naiveKnockoutFrom δ_step p (if b then i else c) (m + 1)).expectedTotalQueries
             (maxQueryEnv p x) =
           ((n - (m + 1) : ℕ) : ℝ) * checkBitExpectedQueries δ_step p := by
-        simp_rw [fun b ↦ (hrec b).2, ← Finset.sum_mul,
+        simp_rw [fun b ↦ (hrec b).right, ← Finset.sum_mul,
           ext_sum_outputProb_eq_one_fin comp hν hcomp_fin, one_mul]
       rw [hsum, show comp.expectedTotalQueries (maxQueryEnv p x) = checkBitExpectedQueries δ_step p
         from hcomp_eq, show n - m = 1 + (n - (m + 1)) by omega, Nat.cast_add, Nat.cast_one]
@@ -162,20 +165,20 @@ termination_by m _ => n - m
 private lemma naiveKnockoutFrom_sum_maxIndices_ge {n : ℕ} {δ_step p : ℝ}
     (hδ0 : 0 < δ_step) (hδ12 : δ_step < 1 / 2) (hp0 : 0 < p) (hp12 : p < 1 / 2)
     (x : Fin n → ℝ) :
-    ∀ (m : ℕ) (c : Fin n), (∀ j : Fin n, j.1 < m → x j ≤ x c) →
+    ∀ (m : ℕ) (c : Fin n), (∀ j : Fin n, j.val < m → x j ≤ x c) →
       1 - ((n - m : ℕ) : ℝ) * checkBitErrorProb δ_step p ≤
         ∑ a ∈ maxIndices x,
           (naiveKnockoutFrom δ_step p c m).outputProb (maxQueryEnv p x) a
   | m, c, hpref => by
     have hν := ext_maxQueryEnv_mem_Icc hp0.le (by linarith) x
     have herr_nn : 0 ≤ checkBitErrorProb δ_step p :=
-      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).1
+      (checkBit_error_and_queries_bounds hδ0 hδ12 hp0 hp12).left
     unfold naiveKnockoutFrom; split_ifs with hmn
     · let i : Fin n := ⟨m, hmn⟩; let comp := noisyCompareSeq δ_step p c i
       obtain ⟨hcomp_fin, _⟩ :=
         noisyCompareSeq_expectedTotalQueries_eq hδ0 hδ12 hp0 hp12 x c i
       by_cases hxeq : x c = x i
-      · have hpref_next : ∀ b : Bool, ∀ j : Fin n, j.1 < m + 1 →
+      · have hpref_next : ∀ b : Bool, ∀ j : Fin n, j.val < m + 1 →
             x j ≤ x (if b then i else c) := fun b j hj ↦ by
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hj_lt | hj_eq
           · have hle := hpref j hj_lt; split_ifs <;> linarith
@@ -192,7 +195,8 @@ private lemma naiveKnockoutFrom_sum_maxIndices_ge {n : ℕ} {δ_step p : ℝ}
       · let b₀ : Bool := decide (x c < x i)
         have hcomp_err := noisyCompareSeq_errorProb_eq hδ0 hδ12 hp0 hp12 x c i
         rw [SeqStrategy.errorProb_def] at hcomp_err
-        have hpref_next : ∀ j : Fin n, j.1 < m + 1 → x j ≤ x (if b₀ then i else c) := fun j hj ↦ by
+        have hpref_next : ∀ j : Fin n, j.val < m + 1 →
+            x j ≤ x (if b₀ then i else c) := fun j hj ↦ by
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hj_lt | hj_eq
           · have hle := hpref j hj_lt; dsimp only [b₀]
             by_cases hlt : x c < x i
@@ -212,7 +216,7 @@ private lemma naiveKnockoutFrom_sum_maxIndices_ge {n : ℕ} {δ_step p : ℝ}
           rw [show n - m = 1 + (n - (m + 1)) by omega, Nat.cast_add, Nat.cast_one]; ring
         linarith
     · have hc_mem : c ∈ maxIndices x := mem_maxIndices_iff.mpr fun j ↦
-        hpref j (Nat.lt_of_lt_of_le j.2 (not_lt.mp hmn))
+        hpref j (Nat.lt_of_lt_of_le j.isLt (not_lt.mp hmn))
       have hsum : ∑ a ∈ maxIndices x,
           (SeqStrategy.pure c : SeqStrategy (Fin n × Fin n) (Fin n)).outputProb
             (maxQueryEnv p x) a = 1 := by
@@ -243,7 +247,7 @@ theorem naiveKnockoutSeq_sum_maxIndices_ge_of_one (δ p : ℝ) (x : Fin 1 → �
   simp_rw [SeqStrategy.outputProb_pure]
   rw [Finset.sum_ite_eq]; simp [h0_mem]
 
-/-- **Remark 4.1 Exact Query Count (`\label{sec:max-upper}`, line 546)**:
+/-- **Remark 4.1 Exact Query Count (line 546)**:
 for all $n \ge 2$, $\delta \in (0, 1/2)$, $p \in (0, 1/2)$, and $x : \mathrm{Fin}\ n \to
 \mathbb{R}$,
 `naiveKnockoutSeq n δ p` terminates a.s. with finite expected queries equal to
@@ -260,7 +264,7 @@ theorem naiveKnockoutSeq_expectedTotalQueries_eq {n : ℕ} [NeZero n] (hn : 2 �
   rw [naiveKnockoutSeq_def, naiveKnockoutExpectedQueries_def]
   exact naiveKnockoutFrom_expectedTotalQueries_eq htol0 htol12 hp0 hp12 x 1 0
 
-/-- **Remark 4.1 Success Probability without Injectivity (`\label{sec:max-upper}`, line 546)**:
+/-- **Remark 4.1 Success Probability without Injectivity (line 546)**:
 for all $n \ge 2$, $\delta \in (0, 1/2)$, $p \in (0, 1/2)$, and any $x : \mathrm{Fin}\ n \to
 \mathbb{R}$,
 `naiveKnockoutSeq n δ p` returns a maximizing index with probability at least
@@ -289,7 +293,7 @@ theorem naiveKnockoutSeq_errorProb_le_of_strictMaxIndex {n : ℕ} [NeZero n] (hn
   have hge := naiveKnockoutSeq_sum_maxIndices_ge hn hδ0 hδ12 hp0 hp12 x
   rw [sum_maxIndices_eq_of_strictMaxIndex hstrict] at hge
   rw [SeqStrategy.errorProb_def]
-  exact ⟨by linarith, (naiveKnockout_error_and_queries_bounds hn hδ0 hδ12 hp0 hp12).2.1⟩
+  exact ⟨by linarith, (naiveKnockout_error_and_queries_bounds hn hδ0 hδ12 hp0 hp12).right.left⟩
 
 /-- **Remark 4.1 Error Bound for Injective Inputs**:
 `errorProb ≤ naiveKnockoutErrorBound n δ p ≤ δ`. -/
@@ -309,7 +313,7 @@ theorem naiveKnockoutPolicy_errorProb_le {n : ℕ} [NeZero n] (hn : 2 ≤ n)
     (naiveKnockoutPolicy n δ p).errorProb (maxQueryEnv p x) (maxIndex x) ≤ δ := by
   rw [naiveKnockoutPolicy_def, RandSeqPolicy.deterministic_errorProb]
   have h := naiveKnockoutSeq_errorProb_le hn hδ0 hδ12 hp0 hp12 hinj
-  exact h.1.trans h.2
+  exact h.left.trans h.right
 
 /-- `RandSeqPolicy` expected-query identity for `naiveKnockoutPolicy`. -/
 theorem naiveKnockoutPolicy_expectedTotalQueries_eq {n : ℕ} [NeZero n] (hn : 2 ≤ n)
@@ -444,7 +448,7 @@ theorem naiveKnockout_asymptotic_queries_sub_one {p : ℝ} (hp0 : 0 < p) (hp12 :
   filter_upwards [hδ0, hn_tendsto.eventually (eventually_ge_atTop 2)] with k hk0 hnk
   have hn1 : ((n k - 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (by omega : n k - 1 ≠ 0)
   rw [naiveKnockoutExpectedQueries_def, show 1 / u k = ((n k - 1 : ℕ) : ℝ) / δ k by
-    dsimp [u]; rw [one_div_div]]
+    dsimp only [u]; rw [one_div_div]]
   field_simp [hn1]; ring
 
 /-- **Remark 4.1 Asymptotic Query Ratio ($n\log(n/\delta)$ Form, line 547)**:
@@ -600,14 +604,15 @@ theorem naiveKnockout_separation_from_noisyMax {p : ℝ} (hp0 : 0 < p) (hp12 : p
   have hn2 : 2 ≤ n k := by omega
   have hbd_pos := noisyMaxTotalExpectedQueriesBound_pos hk3 (δ := δ k / 3)
     (div_pos hk0 (by norm_num)) (by linarith) hp0 hp12
-  rw [(naiveKnockoutSeq_expectedTotalQueries_eq hn2 hk0 hk12 hp0 hp12 x).2]
+  rw [(naiveKnockoutSeq_expectedTotalQueries_eq hn2 hk0 hk12 hp0 hp12 x).right]
   have hC_le : C * noisyMaxTotalExpectedQueriesBound (n k) (δ k / 3) p ≤
       naiveKnockoutExpectedQueries (n k) (δ k) p := (le_div_iff₀ hbd_pos).mp hsep_k
   by_cases hC_nn : 0 ≤ C
-  · exact (mul_le_mul_of_nonneg_left (hq_x x).2.2.2.2 hC_nn).trans hC_le
+  · obtain ⟨_, _, _, _, hq_bd⟩ := hq_x x
+    exact (mul_le_mul_of_nonneg_left hq_bd hC_nn).trans hC_le
   · have hpol_nn : 0 ≤ pol.expectedTotalQueries (maxQueryEnv p x) := by
       rw [RandSeqPolicy.expectedTotalQueries_def]; exact ENNReal.toReal_nonneg
-    exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hC_nn) hpol_nn).trans
-      (naiveKnockout_error_and_queries_bounds hn2 hk0 hk12 hp0 hp12).2.2.1
+    obtain ⟨_, _, hnk_qnn, _⟩ := naiveKnockout_error_and_queries_bounds hn2 hk0 hk12 hp0 hp12
+    exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hC_nn) hpol_nn).trans hnk_qnn
 
 end Papers.arxiv_2309_03986

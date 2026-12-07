@@ -80,23 +80,24 @@ problems, parametrized over any nonnegative operator-norm bound `normK ≥ 0` (c
 
 Formalizes `Lemma 2.2` and the constant-parameter selection
 steps used in `Corollaries 3.1, 3.2, and 4.1` of
-`ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`):
+`ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`, lines 904–1038):
 
-- `\label{lemma:infsupconstants:munu}`: `exists_stepSizes_of_pos`.
-- `\label{lemma:infsupconstants:alpha}`: `exists_extrapol_alpha_of_lt`,
+- `Lemma 2.2(i)` (`ccspp_proximity_stronglyconvex.tex:920-923`): `exists_stepSizes_of_pos`.
+- `Lemma 2.2(ii)` (`ccspp_proximity_stronglyconvex.tex:924-932`): `exists_extrapol_alpha_of_lt`,
   `extrapol_alpha_iSup_mul_lt_one`, `extrapol_alpha_iSup_seq_mul_lt_one`.
-- `\label{lemma:infsupconstants:beta}`: `exists_extrapol_beta_of_lt`.
-- `\label{lemma:infsupconstants:nu}`: `strongConvexity_nu_ge_of_alpha_ge`,
-  `strongConvexity_nu_ge_of_alpha_ge_norm`, `strongConvexity_nu_ge_of_alpha_ge_normSq`.
-- `\label{lemma:infsupconstants:eta4}`: `exists_eta4_of_lt`, `eta4_iSup_le`,
-  `inv_iSup_sigma_sub_eta4_pos`.
-- `\label{lemma:infsupconstants:eta3:a}` and `\label{lemma:infsupconstants:eta3:b}`:
+- `Lemma 2.2(iii)` (`ccspp_proximity_stronglyconvex.tex:934-939`): `exists_extrapol_beta_of_lt`.
+- `Lemma 2.2(iv)` (`ccspp_proximity_stronglyconvex.tex:941-949`):
+  `strongConvexity_nu_ge_of_alpha_ge`, `strongConvexity_nu_ge_of_alpha_ge_norm`,
+  `strongConvexity_nu_ge_of_alpha_ge_normSq`.
+- `Lemma 2.2(v)` (`ccspp_proximity_stronglyconvex.tex:951-956`): `exists_eta4_of_lt`,
+  `eta4_iSup_le`, `inv_iSup_sigma_sub_eta4_pos`.
+- `Lemma 2.2(vi)(a)–(b)` (`ccspp_proximity_stronglyconvex.tex:964-988`):
   `exists_eta3_norm`, `strongConvexity_mu_ge_of_eta3_norm`, `exists_eta3_normSq`,
   `strongConvexity_mu_ge_of_eta3_normSq`.
-- `\label{lemma:infsupconstants:eta1a}` and `\label{lemma:infsupconstants:eta1b}` (repaired):
+- `Lemma 2.2(vii)–(viii)` (`ccspp_proximity_stronglyconvex.tex:1000-1019`; (viii) repaired):
   `exists_eta1_norm`, `eta1_eta3_norm_le_inv_iSup_sigma`, `exists_eta1_normSq`,
   `eta1_eta3_inv_sum_le_inv_iSup_sigma`.
-- `\label{lemma:infsupconstants:eta2a}` and `\label{lemma:infsupconstants:eta2b}` (repaired):
+- `Lemma 2.2(ix)–(x)` (`ccspp_proximity_stronglyconvex.tex:1021-1036`; (x) repaired):
   `exists_eta2_norm`, `eta2_norm_le_alpha_div_iSup_tau`, `exists_eta2_normSq`,
   `eta2_normSq_le_inv_iSup_tau`.
 
@@ -105,23 +106,25 @@ steps used in `Corollaries 3.1, 3.2, and 4.1` of
 Two statement discrepancies in `Lemma 2.2` of `arXiv:2310.20156v1`
 are repaired here so that every declaration holds for all `normK ≥ 0`:
 
-1. **`\label{lemma:infsupconstants:eta1b}` (line 1016)**: The compiled statement writes
+1. **`Lemma 2.2(viii)` (`ccspp_proximity_stronglyconvex.tex:1016`)**: The compiled statement writes
    `η₁ ≥ σ * η₃ / (η₃ - σ * ‖K‖)`, which fails when `‖K‖ ≠ 1` (for instance, `‖K‖ = 2`,
    `σ = 1`, `α = 1 / 8`, `τ = 1`, `η₃ = 2.1` satisfies `1 - α * τ * σ * ‖K‖ ^ 2 = 1 / 2 > 0`
    and `η₃ > 2 = σ / (1 - α * τ * σ * ‖K‖ ^ 2)`, but `η₁ ≥ 2.1 / 0.1 = 21` forces
-   `α * τ * η₁ * ‖K‖ ^ 2 ≥ 10.5 > 1`). The source proof (line 1192) and `Corollaries 3.2 and 4.1`
-   (lines 2379 and 3218) use `η₁ ≥ σ * η₃ / (η₃ - σ)`, which is formalized in `exists_eta1_normSq`
-   and `eta1_eta3_inv_sum_le_inv_iSup_sigma`.
-2. **`\label{lemma:infsupconstants:eta2b}` (line 1033)**: The compiled statement writes
+   `α * τ * η₁ * ‖K‖ ^ 2 ≥ 10.5 > 1`). The source proof (`ccspp_proximity_stronglyconvex.tex:1192`)
+   and `Corollaries 3.2 and 4.1` (`ccspp_proximity_stronglyconvex.tex:2379, 3218`) use
+   `η₁ ≥ σ * η₃ / (η₃ - σ)`, which is formalized in `exists_eta1_normSq` and
+   `eta1_eta3_inv_sum_le_inv_iSup_sigma`.
+2. **`Lemma 2.2(x)` (`ccspp_proximity_stronglyconvex.tex:1033`)**: The compiled statement writes
    `η₂ ≥ τ / (α - τ * η₁ * ‖K‖ * α ^ 2)` (missing the exponent `2` on `‖K‖`), which fails when
    `‖K‖ ≠ 1` (for instance, `‖K‖ = 1 / 2`, `α = 1 / 2`, `τ = 1`, `η₁ = 6` satisfies
    `α * τ * η₁ * ‖K‖ ^ 2 = 3 / 4 < 1`, whereas `α - τ * η₁ * ‖K‖ * α ^ 2 = -1 / 4 < 0`). The
-   source proof (line 1222) and `Corollaries 3.2 and 4.1` (lines 2382 and 3221) use
+   source proof (`ccspp_proximity_stronglyconvex.tex:1222`) and `Corollaries 3.2 and 4.1`
+   (`ccspp_proximity_stronglyconvex.tex:2382, 3221`) use
    `η₂ ≥ τ / (α - τ * η₁ * ‖K‖ ^ 2 * α ^ 2) = τ / (α * (1 - α * τ * η₁ * ‖K‖ ^ 2))`, which is
    formalized in `exists_eta2_normSq` and `eta2_normSq_le_inv_iSup_tau`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_20156
 

@@ -1,10 +1,12 @@
-# Formalization of *The doubly asymmetric simple exclusion process, the colored Boolean process, and the restricted random growth model* (`arXiv:2312.09427v1`)
+# Formalization of *The doubly asymmetric simple exclusion process, the colored Boolean process, and the restricted random growth model* (`arXiv:2312.09427v2`)
 
-Lean 4 (`v4.36.0`) formalization of Yuhan Jiang's paper `dasep.tex` (`arXiv:2312.09427v1`), built on `Mathlib`, `TauCeti`, and `PaperLib` and proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero open-conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Yuhan Jiang's paper `dasep.tex` (`arXiv:2312.09427v2`), built on `Mathlib`, `TauCeti`, and `PaperLib` and proved entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero open-conjecture hypotheses.
 
 ## Formalization Notes
 
-1. **Overlapping interior and wrap-around swap clauses at $n = 2, q = 1$ (Definitions 1.1 & 2.1, Figure 1 left, `dasep.tex:116–162, 313–327`, `arXiv:2312.09427v1`)**:
+1. **Overlapping interior and wrap-around swap clauses at $n = 2, q = 1$ (Definitions 1.1 & 2.1, Figure 1 left, `dasep.tex:116–162, 313–327`, `arXiv:2312.09427v2`)**:
    - **Boundary discrepancy**: Both Definition 1.1 (`DASEP(n, p, q)`, `dasep.tex:117`) and Definition 2.1 (`CBP(n, p, q)`, `dasep.tex:314`) range over all positive integers $n, p, q$ with $n > q$, which permits $n = 2, q = 1$. When $n = 2$, the interior swap clause ($\mu_k \leftrightarrow \mu_{k+1}$, `dasep.tex:122` / `320`) and the wrap-around swap clause ($\mu_n \leftrightarrow \mu_1$, `dasep.tex:123` / `321`) address the same pair of sites (`Papers.arxiv_2312_09427.state10_swapBondDASEP_zero_and_one`, `Papers.arxiv_2312_09427.word10_swapBondWord_zero_and_one`). Taking the piecewise first-matching clause—matching the single-edge weights $1/6$ and $t/6$ in Figure 1 left (, `dasep.tex:138–161`) for $\mathrm{DASEP}(2, 2, 1)$—yields `Papers.arxiv_2312_09427.dasepPiecewiseFirstMatrix`.
    - **Formalized counterexample (standard Lean axioms only)**: In [`Errata.lean`](Papers/arxiv_2312_09427/Errata.lean), `Papers.arxiv_2312_09427.isStochasticMatrix_dasepPiecewiseFirstMatrix_221`, `Papers.arxiv_2312_09427.isIrreducible_dasepPiecewiseFirstMatrix_221`, `Papers.arxiv_2312_09427.not_cycShift_invariant_dasepPiecewiseFirstMatrix_221`, `Papers.arxiv_2312_09427.dasepPiecewiseFirstPoly_state01_ne_state10`, and `Papers.arxiv_2312_09427.stationary_dasepPiecewiseFirstMatrix_221_ne` prove that `dasepPiecewiseFirstMatrix` at $(n, p, q) = (2, 2, 1)$ and $(u, t) = (1, 1/2)$ satisfies all standing hypotheses yet violates cyclic-shift invariance (Remark 1.2, ) and Theorem 1.4(1): its primitive stationary vector is $(t, 1, u t, u)$, giving $2 \pi(\mathtt{01}) = \pi(\mathtt{10})$ and $\pi(\mathtt{01}) \neq \pi(\mathtt{10})$ (`dasepPiecewiseFirstMatrix_221_offDiag` matches all eight off-diagonal weights of Figure 1 left).
    - **Sharp repair**: Defining the swap contribution as a uniform sum over all $n$ cyclic bonds `(r, (r + 1) mod n)` (`Papers.arxiv_2312_09427.dasepMatrix` and `Papers.arxiv_2312_09427.cbpMatrix` in [`Defs.lean`](Papers/arxiv_2312_09427/Defs.lean)) agrees identically with the piecewise formulas for all $n \ge 3$ (`dasepMatrix_eq_piecewise_of_three_le`, `cbpMatrix_eq_piecewise_of_three_le`, `dasepPiecewiseFirstMatrix_eq_dasepMatrix_of_three_le`), while preserving cyclic invariance (`dasepMatrix_cycShift`, `dasepStationaryPoly_cycShift`), strong lumpability (`isRingStronglyLumpable_dasepMatrix`), and Theorem 1.4 at $n = 2$ (`dasepStationaryPoly_221`, `dasepStationaryPoly_221_state01_eq_state10`, giving primitive stationary vector $(1, 1, u, u)$ on `DASEP(2, 2, 1)`).
@@ -14,14 +16,14 @@ Lean 4 (`v4.36.0`) formalization of Yuhan Jiang's paper `dasep.tex` (`arXiv:2312
 - **Title**: *The doubly asymmetric simple exclusion process, the colored Boolean process, and the restricted random growth model*
 - **Author(s)**: Yuhan Jiang
 - **Copyright**: Copyright © 2023 Yuhan Jiang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.09427 (`arXiv:2312.09427v1`, pinned to `arXiv:2312.09427v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2312.09427 (`arXiv:2312.09427v2`, pinned to `arXiv:2312.09427v2`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled definitions, theorems, propositions, corollaries, remarks, tables, concrete examples, and state diagrams in `dasep.tex` (`arXiv:2312.09427v1`) are formalized in `namespace Papers.arxiv_2312_09427` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All compiled definitions, theorems, propositions, corollaries, remarks, tables, concrete examples, and state diagrams in `dasep.tex` (`arXiv:2312.09427v2`) are formalized in `namespace Papers.arxiv_2312_09427` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In addition, stochasticity, irreducibility, primitive polynomial stationary vectors, lumpings, and homomesy also hold without requiring $1 \le q$ (including the singleton $q = 0$ boundary), and in the proof of Theorem 4.1 (`dasep.tex:570`), equation `(4.3)` prints $q_1^+ + q_1^-$ where the downgrade sum is $q_0^+ + q_0^-$ while the theorem statement itself holds unconditionally for all $n \ge 3$.
 

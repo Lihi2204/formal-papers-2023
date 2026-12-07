@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Physics Claire Kluber, "Trotterization in
-   Quantum Theory", arXiv:2310.13296 (v1), https://arxiv.org/abs/2310.13296. Original paper
+   Quantum Theory", arXiv:2310.13296 (v3), https://arxiv.org/abs/2310.13296. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,19 +24,19 @@ import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 Formalizes Section 3 (`main.tex:238-260`):
 
-* `Papers.«arxiv-2310.13296».hermitian_pow_spectral` and `hermitian_exp_spectral`: spectral
+* `Papers.arxiv_2310_13296.hermitian_pow_spectral` and `hermitian_exp_spectral`: spectral
   diagonalization $A = U D U^\dagger$, $A^m = U D^m U^\dagger$, and $e^A = U e^D U^\dagger$
-  (Equation `(14)`, `\label{eq:slow}`, `main.tex:239-242`).
-* `Papers.«arxiv-2310.13296».tendsto_trotter_exp_mul_exp`,
-  `Papers.«arxiv-2310.13296».one_add_mul_one_add_eq`,
-  `Papers.«arxiv-2310.13296».tendsto_trotter_firstOrder_prod`, and
-  `Papers.«arxiv-2310.13296».tendsto_trotter_euler_sum`: Banach-algebra Lie–Trotter and
+  (Equation `(14)`, `main.tex:239-242`).
+* `Papers.arxiv_2310_13296.tendsto_trotter_exp_mul_exp`,
+  `Papers.arxiv_2310_13296.one_add_mul_one_add_eq`,
+  `Papers.arxiv_2310_13296.tendsto_trotter_firstOrder_prod`, and
+  `Papers.arxiv_2310_13296.tendsto_trotter_euler_sum`: Banach-algebra Lie–Trotter and
   first-order Euler product formulas (`main.tex:245-255`).
-* `Papers.«arxiv-2310.13296».matrix_tendsto_trotter_exp`,
-  `Papers.«arxiv-2310.13296».matrix_tendsto_trotter_firstOrder_prod`, and
-  `Papers.«arxiv-2310.13296».matrix_tendsto_trotter_euler_sum`: finite-dimensional $n \times n$
+* `Papers.arxiv_2310_13296.matrix_tendsto_trotter_exp`,
+  `Papers.arxiv_2310_13296.matrix_tendsto_trotter_firstOrder_prod`, and
+  `Papers.arxiv_2310_13296.matrix_tendsto_trotter_euler_sum`: finite-dimensional $n \times n$
   complex matrix specializations (`main.tex:245-255`).
-* `Papers.«arxiv-2310.13296».real_exp_eq_lim_one_add_div_pow`: real Euler exponential limit
+* `Papers.arxiv_2310_13296.real_exp_eq_lim_one_add_div_pow`: real Euler exponential limit
   $e^x = \lim_{n \to \infty} (1 + x / n)^n$ (`main.tex:258`).
 -/
 
@@ -92,7 +92,7 @@ theorem hermitian_pow_spectral {A : Matrix n n ℂ} (hA : A.IsHermitian) (m : �
       _ = U * (D ^ m * D) * Uᴴ := by simp only [Matrix.mul_one, Matrix.mul_assoc]
       _ = U * D ^ (m + 1) * Uᴴ := by rw [← pow_succ]
 
-/-- Equation `(14)` (`\label{eq:slow}`, `main.tex:240-242`):
+/-- Equation `(14)` (`main.tex:240-242`):
 the exponential of a Hermitian matrix satisfies `e^A = U * e^D * Uᴴ`. -/
 theorem hermitian_exp_spectral {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     NormedSpace.exp A =

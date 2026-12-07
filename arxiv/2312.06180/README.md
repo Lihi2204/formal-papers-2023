@@ -1,5 +1,7 @@
 # Contraction Analysis of Time-Varying DAE Systems via Auxiliary ODE Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hao Yin, Bayu Jayawardhana, and Stephan Trenn, *Contraction analysis of time-varying DAE systems via auxiliary ODE systems* (`arXiv:2312.06180v1`, `ieeecolor.tex` lines 1–1299 up to `\end{document}`), written under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ This section records mathematical discrepancies and explicit hypothesis clarific
 - **Compiled statements (`arXiv:2312.06180v1`)**: Theorem III.4 assumes boundedness of `‖M⁻¹‖ ‖M‖` (evaluated at the same time `t`), and line 866 bounds `‖M(t)⁻¹ p(t)‖ ≤ e^{-β t} ‖M⁻¹‖ ‖M‖ ‖(ξ_γ(0), ν_γ(0))‖`. Similarly, Corollary IV.2 (lines 999–1010) omits an explicit uniform bound on `‖M(w,z)⁻¹‖ ‖M(w,z)‖` in its statement, and line 1008 writes `ν = [(∂g/∂z)]⁻¹ (∂g/∂w) ξ` without a minus sign.
 - **Note**: Because Coppel's inequality gives `‖M(t) col(ξ_γ(t), ν_γ(t))‖_q ≤ e^{-β(t - t₀)} ‖M(t₀) col(ξ_γ(t₀), ν_γ(t₀))‖_q`, pulling back to `(ξ_γ(t), ν_γ(t))` yields the **two-time** condition ratio `‖M(t)⁻¹‖_q ‖M(t₀)‖_q` rather than the same-time condition number `‖M(t)⁻¹‖_q ‖M(t)‖_q`. For `M(t) = e^{-2t} I`, `‖M(t)⁻¹‖_q ‖M(t)‖_q = 1` identically, yet `‖M(t)⁻¹‖_q ‖M(t₀)‖_q = e^{2(t - t₀)}` grows unboundedly. In addition, line 1008 omits the minus sign in `ν = -F⁻¹ E ξ`.
 - **Counterexample (`Counterexamples.lean`)**: `Papers.arxiv_2312_06180.thm1WeightCounterexampleDAE` (`ẇ = 0`, `0 = -z`) with `M(t) = e^{-2t} I₂` satisfies `‖M(t)⁻¹‖_q ‖M(t)‖_q = 1` and `μ_q(J_M(t)) = -2` identically (`thm1WeightCounterexample_weightedJacobian_lpLogNorm`), yet admits constant nonzero solutions `w(t) = w₀` and is not contracting (`not_isContracting_thm1WeightCounterexampleDAE`).
-- **Repair (`AuxiliaryODEStability.lean`, `ReducedContraction.lean`)**: Theorem III.4 (`auxiliaryODE_exp_decay_of_lpLogNorm_le`, `TimeVaryingDAE.isContracting_of_weightedAuxiliaryJacobian_lpLogNorm_le`, `TimeVaryingDAE.isContracting_of_lpLogNorm_weightedAuxiliaryJacobianAt_le`) requires the uniform two-time condition bound `‖M(t)⁻¹‖_q ‖M(t₀)‖_q ≤ C_M`. Corollary IV.2 (`reduced_and_variational_exp_decay_of_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.isContractingOn_of_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.isContractingOn_of_const_weightedReducedJacobian_lpLogNorm_le`) imposes the uniform condition bound on `W × Z` (automatically satisfied for nonsingular constant `M`) and uses `ν = -F⁻¹ E ξ`.
+- **Repair (`AuxiliaryODEStability.lean`, `ReducedContraction.lean`)**: Theorem III.4 (`auxiliaryODE_exp_decay_of_lpLogNorm_le`, `TimeVaryingDAE.isContracting_of_weightedAuxiliaryJacobian_lpLogNorm_le`, `TimeVaryingDAE.isContracting_of_lpLogNorm_weightedAuxiliaryJacobianAt_le`) requires the uniform two-time condition bound `‖M(t)⁻¹‖_q ‖M(t₀)‖_q ≤ C_M`. Corollary IV.2 (`reduced_and_variational_exp_decay_of_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.isContractingOn_of_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.isContractingOn_of_const_weightedReducedJacobian_lpLogNorm_le`) imposes the uniform two-point condition bound `‖M(w₁, z₁)⁻¹‖_q ‖M(w₂, z₂)‖_q ≤ C_M` on `W × Z` (automatically satisfied for nonsingular constant `M`) and uses `ν = -F⁻¹ E ξ`.
 
 ---
 
@@ -76,7 +78,7 @@ This section records mathematical discrepancies and explicit hypothesis clarific
 - **Compiled display (`arXiv:2312.06180v1`)**: Line 1078 writes
   $$\delta\dot{P} = \left(-3 + \frac{\sin\theta - \cos\theta}{2V}\right)\delta P - \frac{\sin\theta + \cos\theta}{2V}\delta\theta.$$
 - **Note**: Substituting `δν = -F⁻¹ E (δP, δQ)ᵀ` into `δṖ = -3 δP - δθ` yields `δQ` (not `δθ`) as the second variable multiplying `-(sin θ + cos θ)/(2V)`. Line 1091 prints the correct `(1, 2)` entry of the reduced Jacobian matrix `J_M(V, θ)`.
-- **Verification (`InverterPowerSystem.lean`)**: `inverterPowerNumericalDAE_reducedVariationalMatrix` verifies the exact `2 × 2` reduced variational matrix matching `inverterReducedJM` (`ieeecolor.tex:1091`), and `isContractingOn_inverterPowerNumericalDAE` / `exp_convergence_inverterPowerNumericalDAE` prove local contraction and exponential convergence to `(P*, Q*, θ*, V*) = (1, -1, 0, 1)` on `inverterOperatingW × inverterOperatingZ = ([0.98, 1.02] × [-1.02, -0.98]) × ([-π/2, π/2] × [0.95, 1.05])` (where `inverterOperatingZ` corresponds to `(V, θ) ∈ [0.95, 1.05] × [-π/2, π/2]`).
+- **Verification (`InverterPowerSystem.lean`)**: `inverterPowerNumericalDAE_reducedVariationalMatrix` verifies the exact `2 × 2` reduced variational matrix matching `inverterReducedJM` (`ieeecolor.tex:1091`); `isContractingOn_inverterPowerNumericalDAE_of_convex` / `exp_convergence_inverterPowerNumericalDAE_of_convex` prove local contraction and exponential convergence to `(P*, Q*, θ*, V*) = (1, -1, 0, 1)` for any convex operating region `W` with `0 < P - Q` and `√((P² + Q²)/2) ∈ [0.95, 1.05]` paired with `inverterOperatingZ = [-π/2, π/2] × [0.95, 1.05]`, instantiated concretely by `isContractingOn_inverterPowerNumericalDAE` / `exp_convergence_inverterPowerNumericalDAE` on `inverterOperatingW = [0.98, 1.02] × [-1.02, -0.98]`.
 
 ---
 
@@ -96,11 +98,11 @@ This section records mathematical discrepancies and explicit hypothesis clarific
 ### 9. Corollary IV.4 (`TimeVaryingObserver.isObserver_of_lpLogNorm_le`)
 
 - **Compiled statement (`arXiv:2312.06180v1`)**: Corollary IV.4 applies Theorem III.4 to the observer DAE system (treating the output `y = h(t, w)` as an algebraic constraint) to conclude that the observer achieves global exponential state tracking `‖ŵ(t) - w(t)‖ ≤ c e^{-α(t - t₀)} ‖ŵ(t₀) - w(t₀)‖`.
-- **Note**: Because Corollary IV.4 relies on Theorem III.4 and Proposition III.1, its formalization requires the corresponding uniform regularity bounds, together with an initial output Lipschitz bound to convert the joint DAE state–output contraction inequality `‖(ŵ(t) - w(t), ŷ(t) - y(t))‖_p ≤ C e^{-α(t - t₀)} ‖(ŵ(t₀) - w(t₀), h(t₀, ŵ(t₀)) - h(t₀, w(t₀)))‖_p` into a pure state tracking bound in terms of `‖ŵ(t₀) - w(t₀)‖_p`.
-- **Repair (`ObserverDesign.lean`)**: `TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le` and `TimeVaryingObserver.isObserver_of_lpLogNorm_le` state three explicit hypotheses in addition to the $C^1$ global flow assumptions:
+- **Note**: Because Corollary IV.4 invokes Theorem III.4 and Proposition III.1 on the observer DAE, it requires the two-time weight condition-number bound `hM_cond` and the uniform initial output-Jacobian bound `hH_bound` at `t₀`. In `ObserverDesign.lean`, the initial output Lipschitz bound `‖h(t₀, ŵ₀) - h(t₀, w(t₀))‖_q ≤ K₀ ‖ŵ₀ - w(t₀)‖_q` follows directly from `hH_bound` via the Mean Value Theorem, so no separate Lipschitz hypothesis is needed in `TimeVaryingObserver.isObserver_of_lpLogNorm_le` (whereas `TimeVaryingObserver.exp_tracking_state_of_isContracting`, which assumes only `IsContracting`, retains `hh_lip`). Conversely, `hH_bound` itself cannot be dropped even when `M = I` and the observer DAE is globally contracting.
+- **Counterexample (`Counterexamples.lean`)**: `Papers.arxiv_2312_06180.cor4CounterexampleObserver` (`ẇ₁ = -2 w₁`, `ẇ₂ = -2 w₂`, `y = w₂³`, innovation `l(t, ẑ, z) = (ẑ - z, 0)`) has constant `M = I₃`, `‖M(t)⁻¹‖₁ ‖M(t₀)‖₁ = 1`, `μ₁(J_M(t)) = -2` identically for `γ = 6` (`cor4CounterexampleObserver_weightedJacobian_lpLogNorm`), and a globally `ℓ¹`-contracting observer DAE (`isContracting_cor4CounterexampleObserver`), yet fails uniform exponential state tracking (`not_isObserver_cor4CounterexampleObserver`) because `∂h/∂w(0, w) = [0, 3 w₂²]` is unbounded.
+- **Repair (`ObserverDesign.lean`)**: `TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le` and `TimeVaryingObserver.isObserver_of_lpLogNorm_le` state the two sharp regularity bounds in addition to the $C^1$ global flow assumptions:
   1. `hM_cond`: the uniform two-time condition-number bound `‖M(t)⁻¹‖_q ‖M(t₀)‖_q ≤ C_M` inherited from Theorem III.4;
-  2. `hH_bound`: a uniform bound on the initial output Jacobian `∂h/∂w` at `t₀` inherited from Proposition III.1's initial algebraic sensitivity bound;
-  3. `hh_lip`: a Lipschitz bound on `w₀ ↦ h(t₀, w₀)` at `t₀` used to bound the initial output discrepancy `‖h(t₀, ŵ(t₀)) - h(t₀, w(t₀))‖_p` by a constant multiple of `‖ŵ(t₀) - w(t₀)‖_p`.
+  2. `hH_bound`: the uniform bound `‖(∂h/∂w)(t₀, w₀)‖_q ≤ K₀` at `t₀` inherited from Proposition III.1's initial algebraic sensitivity bound, which also supplies the initial output Lipschitz bound `L_h = K₀`.
 
 ## Source & Attribution
 
@@ -126,7 +128,7 @@ During formalization, mathematical discrepancies and explicit hypothesis clarifi
 6. **Example IV.1 (lines 948–965)**: at `γ = 0, M = I₃`, the `(3,2)` and `(3,3)` entries of `J_M(t)` were misprinted, giving `μ₁(J_M(π/2)) = 3/28 > 0` at an admissible state; global `ℓ¹` contraction (`α = 1/35`) is proved directly via the reduced secant system (`isContracting_ex1DAE`).
 7. **Example IV.3 (line 1078)**: inline `δṖ` writes `δθ` for `δQ` (matrix `J_M` on line 1091 is accurate).
 8. **Example IV.5 (lines 1188–1200)**: with `M(t) = e⁻ᵗ I₃`, `J_M` lacks an `e⁻²ᵗ` factor, `e⁻²ᵗ K(t) ≤ -I₃` fails for all `t > 0`, and `‖M(t)⁻¹‖₂ ‖M(t₀)‖₂ = e^(t - t₀)` is unbounded; global exponential tracking is proved via a bounded `π`-periodic quadratic Lyapunov metric (`ex3Observer_isContracting`, `ex3Observer_exp_tracking`).
-9. **Corollary IV.4**: `TimeVaryingObserver.isObserver_of_lpLogNorm_le` adds the explicit hypotheses `hM_cond` (two-time condition-number bound), `hH_bound` (initial output-Jacobian bound), and `hh_lip` (initial output Lipschitz bound) to establish global exponential state tracking.
+9. **Corollary IV.4**: `TimeVaryingObserver.isObserver_of_lpLogNorm_le` adds the explicit hypotheses `hM_cond` (two-time condition-number bound) and `hH_bound` (initial output-Jacobian bound, which implies initial output Lipschitz continuity via the Mean Value Theorem and is witnessed necessary by `cor4CounterexampleObserver`) to establish global exponential state tracking.
 
 Post-`\end{document}` draft fragments (lines 1300–1921) and numerical simulation trajectory plots (`Fig. 1`–`Fig. 3`) are outside formalization scope (the underlying analytical trajectories, contraction bounds, and observer convergence guarantees are formalized directly).
 
@@ -134,12 +136,11 @@ Post-`\end{document}` draft fragments (lines 1300–1921) and numerical simulati
 
 | Module | Contents | Source coverage (`ieeecolor.tex`) |
 |:--- |:--- |:--- |
-| [Papers/arxiv_2312_06180.lean](Papers/arxiv_2312_06180/) | Umbrella module re-exporting all submodules | Sections II–IV (`lines 1–1299`) |
 | [Papers/arxiv_2312_06180/MatrixMeasure.lean](Papers/arxiv_2312_06180/MatrixMeasure.lean) | Matrix measures `μ₁`, `μ₂`, `μ_∞` and block `ℓᵖ` norm inequalities | Eqs. (8)–(9), Footnotes 1–2 |
 | [Papers/arxiv_2312_06180/Defs.lean](Papers/arxiv_2312_06180/Defs.lean) | `TimeVaryingDAE`, `TimeInvariantDAE`, `TimeVaryingPlant`, `TimeVaryingObserver` | Eq. (1), Defs. II.1–II.2, time-invariant DAE, time-varying plant & observer |
 | [Papers/arxiv_2312_06180/Preliminaries.lean](Papers/arxiv_2312_06180/Preliminaries.lean) | Variational elimination, `timeVaryingCounterexampleDAE`, auxiliary ODE, Lemma III.2, `exam3DAE`, Coppel decay | Eq. (7), Eq. (28), Lemma III.2, Eq. (31), Eq. (40) |
 | [Papers/arxiv_2312_06180/VariationalEquivalence.lean](Papers/arxiv_2312_06180/VariationalEquivalence.lean) | Matrix-inverse regularity, implicit algebraic velocity, Proposition III.1, reduced-system decay | Proposition III.1, Eq. (6), Lemma III.2 |
-| [Papers/arxiv_2312_06180/Counterexamples.lean](Papers/arxiv_2312_06180/Counterexamples.lean) | Real-carrier counterexamples and algebraic identities for source discrepancies | Proposition III.1, line 596, Theorem III.4, Remark III.5 |
+| [Papers/arxiv_2312_06180/Counterexamples.lean](Papers/arxiv_2312_06180/Counterexamples.lean) | Real-carrier counterexamples and algebraic identities for source discrepancies | Proposition III.1, line 596, Theorem III.4, Remark III.5, Corollary IV.4 |
 | [Papers/arxiv_2312_06180/ReducedContraction.lean](Papers/arxiv_2312_06180/ReducedContraction.lean) | Time-invariant DAE equilibria, local contraction, and exponential stability | Corollary IV.2 (reduced Jacobian criterion) |
 | [Papers/arxiv_2312_06180/AuxiliaryODEStability.lean](Papers/arxiv_2312_06180/AuxiliaryODEStability.lean) | Parameter threshold for `γ`, state-space total derivatives, weighted Jacobian contraction, Riccati criterion | Proposition III.3, Theorem III.4, Remark III.5 (Eq. (44)) |
 | [Papers/arxiv_2312_06180/InverterPowerSystem.lean](Papers/arxiv_2312_06180/InverterPowerSystem.lean) | Droop-controlled inverter power source stabilization and polar constraint inverse | Example IV.3 (droop-controlled inverter power system) |
@@ -163,8 +164,8 @@ Post-`\end{document}` draft fragments (lines 1300–1921) and numerical simulati
 | Remark III.5 (Eq. (44)) | `lpLogNorm_two_weightedAuxiliaryJacobian_le_iff_riccati`, `riccati_congruence_weightedAuxiliaryJacobian`, `riccati_factor_counterexample` |
 | Example IV.1 | `ex1DAE`, `contDiff_ex1DAE`, `isIndexOne_ex1DAE`, `ex1DAE_weightedJacobian_lpLogNorm_one_at_pi_div_two`, `isContracting_ex1DAE` |
 | Corollary IV.2 | `TimeInvariantDAE.isContractingOn_of_const_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.exp_convergence_of_const_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.isContractingOn_of_weightedReducedJacobian_lpLogNorm_le`, `TimeInvariantDAE.exp_convergence_of_weightedReducedJacobian_lpLogNorm_le` |
-| Example IV.3 | `inverterPowerDAE`, `inverterPowerNumericalDAE`, `isEquilibrium_inverterPowerNumericalDAE`, `lpLogNorm_one_inverterReducedJM_lt`, `isContractingOn_inverterPowerNumericalDAE`, `exp_convergence_inverterPowerNumericalDAE` |
-| Corollary IV.4 | `TimeVaryingObserver.toDAE`, `TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le`, `TimeVaryingObserver.isObserver_of_lpLogNorm_le` |
+| Example IV.3 | `inverterPowerDAE`, `inverterPowerNumericalDAE`, `isEquilibrium_inverterPowerNumericalDAE`, `lpLogNorm_one_inverterReducedJM_lt`, `isContractingOn_inverterPowerNumericalDAE_of_convex`, `exp_convergence_inverterPowerNumericalDAE_of_convex`, `isContractingOn_inverterPowerNumericalDAE`, `exp_convergence_inverterPowerNumericalDAE` |
+| Corollary IV.4 | `TimeVaryingObserver.toDAE`, `TimeVaryingObserver.isContracting_toDAE_of_lpLogNorm_le`, `TimeVaryingObserver.isObserver_of_lpLogNorm_le`, `cor4CounterexampleObserver`, `not_isObserver_cor4CounterexampleObserver` |
 | Example IV.5 | `ex3Plant`, `ex3Observer`, `hasDerivAt_khalilPlant_unstable_trajectory`, `ex3DisplayedMatrix_not_le_neg_one`, `ex3Observer_exp_weight_cond_unbounded`, `ex3Observer_isContracting`, `ex3Observer_exp_tracking`, `ex3Observer_tracks_khalilUnstableTrajectory` |
 
 ## Verification
@@ -172,6 +173,6 @@ Post-`\end{document}` draft fragments (lines 1300–1921) and numerical simulati
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2312_06180
-lake exe axioms --module Papers.arxiv_2312_06180
+lake exe module-system Papers.arxiv_2312_06180.MatrixMeasure Papers.arxiv_2312_06180.Defs Papers.arxiv_2312_06180.Preliminaries Papers.arxiv_2312_06180.VariationalEquivalence Papers.arxiv_2312_06180.Counterexamples Papers.arxiv_2312_06180.AuxiliaryODEStability Papers.arxiv_2312_06180.ReducedContraction Papers.arxiv_2312_06180.InverterPowerSystem Papers.arxiv_2312_06180.NonlinearExample Papers.arxiv_2312_06180.ObserverDesign
+lake exe axioms --module Papers.arxiv_2312_06180.ObserverDesign
 ```

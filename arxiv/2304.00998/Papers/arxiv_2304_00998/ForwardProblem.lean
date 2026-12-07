@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravshan Ashurov, Yusuf Fayziev, Muattar
    Khudoykulova, "Forward and Inverse Problems for Subdiffusion Equation with Time-Dependent
-   Coefficients", arXiv:2304.00998 (v1), https://arxiv.org/abs/2304.00998. Original paper copyright
+   Coefficients", arXiv:2304.00998 (v2), https://arxiv.org/abs/2304.00998. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 # Forward Riemann–Liouville Subdiffusion Problem: Existence and Uniqueness
 
 Formalizes Section 3 and Theorem 1.2 (`\label{th1}`, `\label{ux1}`, `main.tex:205-216`, `333-501`)
-of `arXiv:2304.00998v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+of `arXiv:2304.00998v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - Term-by-term commutation of `forwardSolutionSeries` with the Riemann–Liouville fractional
   integral $I_{0^+}^{1-\alpha}$ and fractional derivative $\partial_t^\alpha$, initial boundary

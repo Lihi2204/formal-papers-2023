@@ -30,7 +30,7 @@ regularity of `Hypernetwork.auxImplicitBranch`, the iterative Puiseux truncation
 universal $O(\lambda^{\bar{p}})$ reluctant difference bound, and
 the universal lower bound `genericComponentOrder xS` on auxiliary branch exponents from Section 4 of
 Sören von der Gracht, Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant"
-synchrony breaking* (`arXiv:2311.17186v2`), under standard Lean axioms.
+synchrony breaking* (`arXiv:2311.17186v3`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -20,11 +20,11 @@ import Mathlib.Data.EReal.Operations
 import TauCeti.Analysis.Convex.Polyhedron.Basic
 
 /-!
-# Follower Weak Duality and Polyhedral KKT Characterization (`arXiv:2309.13502v1`)
+# Follower Weak Duality and Polyhedral KKT Characterization (`arXiv:2309.13502v3`)
 
 Follower Lagrangian weak duality, exact four-term complementarity slack decomposition, and
 polyhedral Abadie–Farkas KKT necessity and sufficiency for the follower variational inequality and
-Lagrangian dual optimality in Section 2 and Section 3 of Goyal and Richard (`arXiv:2309.13502v1`).
+Lagrangian dual optimality in Section 2 and Section 3 of Goyal and Richard (`arXiv:2309.13502v3`).
 
 ## Main declarations
 

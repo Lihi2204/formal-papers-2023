@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalization of Section 2 of Brooks A. Butler and Philip E. Paré,
 *"Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems"*
-(`arXiv:2310.03289v1`), constructed over genuine Euclidean and Hilbert $L^2$ carriers under
+(`arXiv:2310.03289v3`), constructed over genuine Euclidean and Hilbert $L^2$ carriers under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **State and control spaces (`NodeState`, `NodeControl`, `NetState`, `NetControl`)**:
@@ -57,24 +57,24 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `netActuation`, `netVectorField`, `netControlSet`.
 * `lieDerivMap`, `lieDerivVec`, `inner_lieDerivVec`.
 * `nodeSafeSet`, `networkSafeSet`, `IsNetworkTrajectoryOn`, `IsNodeTrajectoryOn`,
-  `IsNodeViabilityDomain`, `IsNetworkViabilityDomain`.
+  `IsNodeViabilityDomain`, `IsNetworkViabilityDomain`,
+  `isNetworkViabilityDomain_of_closedLoop_forward`.
 * `witnessGraph`, `witnessNet`, `witnessBarriers`, `witnessNetwork_isViabilityDomain`.
 
 ## Source correspondence
 
 * `main.tex`:
-  - `\label{sec:sub:networked_model}` (`lines 202–220`): `inNeighbors`, `outNeighbors`,
+  - Section 2.2 (`lines 202–220`): `inNeighbors`, `outNeighbors`,
     `allNeighbors`, `NodeState`, `NodeControl`, `NetState`, `NetControl`, `InNeighborState`,
     `OneHopState`, `TwoHopState`.
-  - `\label{eq:sys_dyn_net}` (`line 218`): `ControlAffineNetwork`, `nodeVectorField`,
+  - Eq. (6) (`line 218`): `ControlAffineNetwork`, `nodeVectorField`,
     `IsLocallyLipschitzNetwork`.
-  - `\label{sec:sub:safety_def}`,
-    `\label{eq:safe_set_net_fullstate}` (`lines 222–236`): `nodeSafeSet`, `networkSafeSet`.
+  - Section 2.3, Eq. (8) (`lines 222–236`): `nodeSafeSet`, `networkSafeSet`.
   - Definition 1 (`lines 240–243`): `IsNodeViabilityDomain`.
-  - `\label{eq:full_sys_dyn_net}` (`lines 246–253`): `netDrift`, `netActuation`, `netVectorField`,
+  - Eq. (9) (`lines 246–253`): `netDrift`, `netActuation`, `netVectorField`,
     `netControlSet`.
   - Definition 2 (`lines 254–256`): `IsNetworkViabilityDomain`.
-  - `\label{sec:problem_statement}` (`lines 261–265`): `closedLoopNetField` and forward
+  - Section 2.4 (`lines 261–265`): `closedLoopNetField` and forward
     invariance bridges.
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace NNReal
@@ -112,7 +112,7 @@ abbrev NetControl {n : ℕ} (M : Fin n → ℕ) : Type :=
   PiLp 2 (fun i : Fin n ↦ NodeControl M i)
 
 /-- Bundle a family of continuous linear maps `f i : E →L[ℝ] β i` into `E →L[ℝ] PiLp 2 β`. -/
-noncomputable def piLpMkCLM {E : Type*} {ι : Type*}
+@[expose] noncomputable def piLpMkCLM {E : Type*} {ι : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {β : ι → Type*} [∀ i, NormedAddCommGroup (β i)] [∀ i, NormedSpace ℝ (β i)]
     (f : ∀ i : ι, E →L[ℝ] β i) : E →L[ℝ] PiLp 2 β :=
@@ -129,7 +129,7 @@ theorem piLpMkCLM_apply {E : Type*} {ι : Type*}
   simp [piLpMkCLM]
 
 /-- Embed a single coordinate into `PiLp 2 β` as a continuous linear map. -/
-noncomputable def piLpSingleCLM {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def piLpSingleCLM {ι : Type*} [Fintype ι] [DecidableEq ι]
     (β : ι → Type*) [∀ i, NormedAddCommGroup (β i)] [∀ i, NormedSpace ℝ (β i)]
     (i : ι) : β i →L[ℝ] PiLp 2 β :=
   LinearMap.mkContinuous
@@ -157,7 +157,7 @@ theorem piLpSingleCLM_apply_ne {ι : Type*} [Fintype ι] [DecidableEq ι]
   dsimp [piLpSingleCLM]; exact PiLp.single_eq_of_ne 2 hij a
 
 /-- Continuous linear projection from the full network state to node `i`'s state. -/
-noncomputable def nodeStateProj {n : ℕ} (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def nodeStateProj {n : ℕ} (N : Fin n → ℕ) (i : Fin n) :
     NetState N →L[ℝ] NodeState N i :=
   PiLp.proj 2 (fun k ↦ NodeState N k) i
 
@@ -174,7 +174,7 @@ theorem hasFDerivAt_nodeStateProj {n : ℕ} (N : Fin n → ℕ) (i : Fin n) (x :
   (nodeStateProj N i).hasFDerivAt
 
 /-- Continuous linear embedding of node `i`'s state into the full network state. -/
-noncomputable def nodeStateSingle {n : ℕ} (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def nodeStateSingle {n : ℕ} (N : Fin n → ℕ) (i : Fin n) :
     NodeState N i →L[ℝ] NetState N :=
   piLpSingleCLM (fun k ↦ NodeState N k) i
 
@@ -200,7 +200,7 @@ theorem nodeStateProj_comp_nodeStateSingle_ne {n : ℕ} (N : Fin n → ℕ) {i j
   ext a; simp [hij]
 
 /-- Continuous linear projection from the full network control to node `i`'s control. -/
-noncomputable def nodeControlProj {n : ℕ} (M : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def nodeControlProj {n : ℕ} (M : Fin n → ℕ) (i : Fin n) :
     NetControl M →L[ℝ] NodeControl M i :=
   PiLp.proj 2 (fun k ↦ NodeControl M k) i
 
@@ -217,7 +217,7 @@ theorem hasFDerivAt_nodeControlProj {n : ℕ} (M : Fin n → ℕ) (i : Fin n) (u
   (nodeControlProj M i).hasFDerivAt
 
 /-- Continuous linear embedding of node `i`'s control into the full network control. -/
-noncomputable def nodeControlSingle {n : ℕ} (M : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def nodeControlSingle {n : ℕ} (M : Fin n → ℕ) (i : Fin n) :
     NodeControl M i →L[ℝ] NetControl M :=
   piLpSingleCLM (fun k ↦ NodeControl M k) i
 
@@ -244,7 +244,7 @@ theorem nodeControlProj_comp_nodeControlSingle_ne {n : ℕ} (M : Fin n → ℕ) 
   ext a; simp [hij]
 
 /-- Update the `i`-th node state coordinate of `x : NetState N` to `xi`. -/
-def updateNetState {n : ℕ} {N : Fin n → ℕ} (x : NetState N) (i : Fin n)
+@[expose] def updateNetState {n : ℕ} {N : Fin n → ℕ} (x : NetState N) (i : Fin n)
     (xi : NodeState N i) : NetState N :=
   WithLp.toLp 2 (Function.update x.ofLp i xi)
 
@@ -289,7 +289,7 @@ theorem hasFDerivAt_updateNetState {n : ℕ} {N : Fin n → ℕ} (x : NetState N
   exact (zero_add _).symm
 
 /-- Update the `i`-th node control coordinate of `u : NetControl M` to `ui`. -/
-def updateNetControl {n : ℕ} {M : Fin n → ℕ} (u : NetControl M) (i : Fin n)
+@[expose] def updateNetControl {n : ℕ} {M : Fin n → ℕ} (u : NetControl M) (i : Fin n)
     (ui : NodeControl M i) : NetControl M :=
   WithLp.toLp 2 (Function.update u.ofLp i ui)
 
@@ -378,16 +378,19 @@ section GraphNeighborhoods
 
 /-- Incoming neighbors $\mathcal{N}_i^+ = \{j \in [n] \setminus \{i\} : (i, j) \in \mathcal{E}\}$
 whose states enter node `i`'s dynamics. -/
-noncomputable def inNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) : Finset (Fin n) := by
+@[expose] noncomputable def inNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+    Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ j ≠ i ∧ G.Adj i j
 
 /-- Outgoing neighbors $\mathcal{N}_i^- = \{j \in [n] \setminus \{i\} : (j, i) \in \mathcal{E}\}$
 whose dynamics depend on node `i`'s state and control. -/
-noncomputable def outNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) : Finset (Fin n) := by
+@[expose] noncomputable def outNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+    Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ j ≠ i ∧ G.Adj j i
 
 /-- Complete neighbor set $\mathcal{N}_i = \mathcal{N}_i^+ \cup \mathcal{N}_i^-$ of node `i`. -/
-noncomputable def allNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) : Finset (Fin n) := by
+@[expose] noncomputable def allNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+    Finset (Fin n) := by
   classical exact inNeighbors G i ∪ outNeighbors G i
 
 theorem inNeighbors_def {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
@@ -399,45 +402,46 @@ theorem outNeighbors_def {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
 theorem allNeighbors_def {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
     allNeighbors G i = by classical exact inNeighbors G i ∪ outNeighbors G i := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_inNeighbors_iff {n : ℕ} {G : Digraph (Fin n)} {i j : Fin n} :
     j ∈ inNeighbors G i ↔ j ≠ i ∧ G.Adj i j := by
   classical simp [inNeighbors]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_outNeighbors_iff {n : ℕ} {G : Digraph (Fin n)} {i j : Fin n} :
     j ∈ outNeighbors G i ↔ j ≠ i ∧ G.Adj j i := by
   classical simp [outNeighbors]
 
-@[simp, grind =]
+@[grind =]
 theorem mem_allNeighbors_iff {n : ℕ} {G : Digraph (Fin n)} {i j : Fin n} :
     j ∈ allNeighbors G i ↔ j ∈ inNeighbors G i ∨ j ∈ outNeighbors G i := by
   classical simp [allNeighbors]
 
 /-- No node belongs to its own incoming-neighbor set `inNeighbors G i`. -/
 theorem self_notMem_inNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
-    i ∉ inNeighbors G i := by simp
+    i ∉ inNeighbors G i := by simp [mem_inNeighbors_iff]
 
 /-- No node belongs to its own outgoing-neighbor set `outNeighbors G i`. -/
 theorem self_notMem_outNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
-    i ∉ outNeighbors G i := by simp
+    i ∉ outNeighbors G i := by simp [mem_outNeighbors_iff]
 
 /-- No node belongs to its own combined neighbor set `allNeighbors G i`. -/
 theorem self_notMem_allNeighbors {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
-    i ∉ allNeighbors G i := by simp
+    i ∉ allNeighbors G i := by
+  simp [mem_allNeighbors_iff, mem_inNeighbors_iff, mem_outNeighbors_iff]
 
 /-- **Reciprocity duality**: `j ∈ inNeighbors G i` if and only if `i ∈ outNeighbors G j`. -/
 theorem mem_inNeighbors_iff_mem_outNeighbors {n : ℕ} {G : Digraph (Fin n)} {i j : Fin n} :
     j ∈ inNeighbors G i ↔ i ∈ outNeighbors G j := by
-  simp [ne_comm]
+  simp [mem_inNeighbors_iff, mem_outNeighbors_iff, ne_comm]
 
-@[simp]
-theorem inNeighbors_reverse {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
-    inNeighbors G.reverse i = outNeighbors G i := by ext j; simp
+@[simp] theorem inNeighbors_reverse {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+    inNeighbors G.reverse i = outNeighbors G i := by
+  ext j; simp [mem_inNeighbors_iff, mem_outNeighbors_iff]
 
-@[simp]
-theorem outNeighbors_reverse {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
-    outNeighbors G.reverse i = inNeighbors G i := by ext j; simp
+@[simp] theorem outNeighbors_reverse {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+    outNeighbors G.reverse i = inNeighbors G i := by
+  ext j; simp [mem_inNeighbors_iff, mem_outNeighbors_iff]
 
 /-- Fubini sum-exchange over directed edges: summing over `i` and `j ∈ inNeighbors G i` equals
 summing over `j` and `k ∈ outNeighbors G j`. -/
@@ -457,7 +461,7 @@ theorem sum_inNeighbors_eq_sum_outNeighbors {n : ℕ} {α : Type*} [AddCommMonoi
   simp_rw [h1, h2]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
-  simp [ne_comm]
+  simp [mem_inNeighbors_iff, mem_outNeighbors_iff, ne_comm]
 
 end GraphNeighborhoods
 
@@ -491,7 +495,7 @@ abbrev TwoHopState {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin 
   WithLp 2 (OneHopState G N i × TwoHopNeighborStates G N i)
 
 /-- Pack a node state `xi` and incoming-neighbor state `xnb` into `OneHopState G N i`. -/
-noncomputable def oneHopPack {n : ℕ} {G : Digraph (Fin n)} {N : Fin n → ℕ} {i : Fin n}
+@[expose] noncomputable def oneHopPack {n : ℕ} {G : Digraph (Fin n)} {N : Fin n → ℕ} {i : Fin n}
     (xi : NodeState N i) (xnb : InNeighborState G N i) : OneHopState G N i :=
   WithLp.toLp 2 (xi, xnb)
 
@@ -515,8 +519,8 @@ theorem oneHopState_ext {n : ℕ} {G : Digraph (Fin n)} {N : Fin n → ℕ} {i :
 
 /-- Continuous linear equivalence between `NodeState N i × InNeighborState G N i` and
 `OneHopState G N i`. -/
-noncomputable def oneHopPackL {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
-    (NodeState N i × InNeighborState G N i) ≃L[ℝ] OneHopState G N i :=
+@[expose] noncomputable def oneHopPackL {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+    (i : Fin n) : (NodeState N i × InNeighborState G N i) ≃L[ℝ] OneHopState G N i :=
   (WithLp.prodContinuousLinearEquiv 2 ℝ (NodeState N i) (InNeighborState G N i)).symm
 
 @[simp]
@@ -525,12 +529,12 @@ theorem oneHopPackL_apply {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i
     oneHopPackL G N i p = oneHopPack p.1 p.2 := rfl
 
 /-- Continuous linear projection from `OneHopState G N i` onto node `i`'s state. -/
-noncomputable def oneHopFst {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def oneHopFst {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
     OneHopState G N i →L[ℝ] NodeState N i :=
   WithLp.fstL 2 ℝ (NodeState N i) (InNeighborState G N i)
 
 /-- Continuous linear projection from `OneHopState G N i` onto the incoming-neighbor state. -/
-noncomputable def oneHopSnd {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def oneHopSnd {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
     OneHopState G N i →L[ℝ] InNeighborState G N i :=
   WithLp.sndL 2 ℝ (NodeState N i) (InNeighborState G N i)
 
@@ -543,14 +547,14 @@ theorem oneHopSnd_apply {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i :
     (z : OneHopState G N i) : oneHopSnd G N i z = z.snd := rfl
 
 /-- Continuous linear inclusion of `NodeState N i` into the first slot of `OneHopState G N i`. -/
-noncomputable def oneHopInl {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def oneHopInl {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
     NodeState N i →L[ℝ] OneHopState G N i :=
   (oneHopPackL G N i).toContinuousLinearMap.comp
     (ContinuousLinearMap.inl ℝ (NodeState N i) (InNeighborState G N i))
 
 /-- Continuous linear inclusion of `InNeighborState G N i` into the second slot of
 `OneHopState G N i`. -/
-noncomputable def oneHopInr {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
+@[expose] noncomputable def oneHopInr {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
     InNeighborState G N i →L[ℝ] OneHopState G N i :=
   (oneHopPackL G N i).toContinuousLinearMap.comp
     (ContinuousLinearMap.inr ℝ (NodeState N i) (InNeighborState G N i))
@@ -584,8 +588,9 @@ theorem hasFDerivAt_oneHopPack_right {n : ℕ} (G : Digraph (Fin n)) (N : Fin n 
   simpa using (hasFDerivAt_const (oneHopInl G N i xi) xnb).add (oneHopInr G N i).hasFDerivAt
 
 /-- Coordinate projection from `InNeighborState G N i` to neighbor `j : inNeighbors G i`. -/
-noncomputable def inNeighborStateCoordProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
-    (i : Fin n) (j : inNeighbors G i) : InNeighborState G N i →L[ℝ] NodeState N j.1 :=
+@[expose] noncomputable def inNeighborStateCoordProj {n : ℕ} (G : Digraph (Fin n))
+    (N : Fin n → ℕ) (i : Fin n) (j : inNeighbors G i) :
+    InNeighborState G N i →L[ℝ] NodeState N j.1 :=
   PiLp.proj 2 (fun k : inNeighbors G i ↦ NodeState N k.1) j
 
 @[simp, grind =]
@@ -594,7 +599,7 @@ theorem inNeighborStateCoordProj_apply {n : ℕ} (G : Digraph (Fin n)) (N : Fin 
     inNeighborStateCoordProj G N i j xnb = xnb j := rfl
 
 /-- Single-neighbor embedding from `NodeState N j.1` into `InNeighborState G N i`. -/
-noncomputable def inNeighborStateSingle {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+@[expose] noncomputable def inNeighborStateSingle {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
     (i : Fin n) (j : inNeighbors G i) : NodeState N j.1 →L[ℝ] InNeighborState G N i :=
   piLpSingleCLM (fun k : inNeighbors G i ↦ NodeState N k.1) j
 
@@ -609,8 +614,9 @@ theorem inNeighborStateSingle_apply_ne {n : ℕ} (G : Digraph (Fin n)) (N : Fin 
     inNeighborStateSingle G N i j a k = 0 := by simp [inNeighborStateSingle, hkj]
 
 /-- Coordinate projection from `InNeighborControl G M i` to neighbor `j : inNeighbors G i`. -/
-noncomputable def inNeighborControlCoordProj {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ)
-    (i : Fin n) (j : inNeighbors G i) : InNeighborControl G M i →L[ℝ] NodeControl M j.1 :=
+@[expose] noncomputable def inNeighborControlCoordProj {n : ℕ} (G : Digraph (Fin n))
+    (M : Fin n → ℕ) (i : Fin n) (j : inNeighbors G i) :
+    InNeighborControl G M i →L[ℝ] NodeControl M j.1 :=
   PiLp.proj 2 (fun k : inNeighbors G i ↦ NodeControl M k.1) j
 
 @[simp, grind =]
@@ -619,8 +625,9 @@ theorem inNeighborControlCoordProj_apply {n : ℕ} (G : Digraph (Fin n)) (M : Fi
     inNeighborControlCoordProj G M i j unb = unb j := rfl
 
 /-- Single-neighbor embedding from `NodeControl M j.1` into `InNeighborControl G M i`. -/
-noncomputable def inNeighborControlSingle {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ)
-    (i : Fin n) (j : inNeighbors G i) : NodeControl M j.1 →L[ℝ] InNeighborControl G M i :=
+@[expose] noncomputable def inNeighborControlSingle {n : ℕ} (G : Digraph (Fin n))
+    (M : Fin n → ℕ) (i : Fin n) (j : inNeighbors G i) :
+    NodeControl M j.1 →L[ℝ] InNeighborControl G M i :=
   piLpSingleCLM (fun k : inNeighbors G i ↦ NodeControl M k.1) j
 
 @[simp, grind =]
@@ -634,7 +641,7 @@ theorem inNeighborControlSingle_apply_ne {n : ℕ} (G : Digraph (Fin n)) (M : Fi
     inNeighborControlSingle G M i j a k = 0 := by simp [inNeighborControlSingle, hkj]
 
 /-- Continuous linear restriction from `NetState N` to `InNeighborState G N i`. -/
-noncomputable def inNeighborStateProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+@[expose] noncomputable def inNeighborStateProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
     (i : Fin n) : NetState N →L[ℝ] InNeighborState G N i :=
   piLpMkCLM fun j : inNeighbors G i ↦ nodeStateProj N j.1
 
@@ -644,7 +651,7 @@ theorem inNeighborStateProj_apply {n : ℕ} (G : Digraph (Fin n)) (N : Fin n →
     inNeighborStateProj G N i x j = x j.1 := by simp [inNeighborStateProj]
 
 /-- Continuous linear restriction from `NetControl M` to `InNeighborControl G M i`. -/
-noncomputable def inNeighborControlProj {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ)
+@[expose] noncomputable def inNeighborControlProj {n : ℕ} (G : Digraph (Fin n)) (M : Fin n → ℕ)
     (i : Fin n) : NetControl M →L[ℝ] InNeighborControl G M i :=
   piLpMkCLM fun j : inNeighbors G i ↦ nodeControlProj M j.1
 
@@ -655,8 +662,8 @@ theorem inNeighborControlProj_apply {n : ℕ} (G : Digraph (Fin n)) (M : Fin n �
 
 /-- Continuous linear restriction from `NetState N` to the 1-hop neighborhood state
 `OneHopState G N i`. -/
-noncomputable def oneHopProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
-    NetState N →L[ℝ] OneHopState G N i :=
+@[expose] noncomputable def oneHopProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+    (i : Fin n) : NetState N →L[ℝ] OneHopState G N i :=
   (oneHopPackL G N i).toContinuousLinearMap.comp
     ((nodeStateProj N i).prod (inNeighborStateProj G N i))
 
@@ -717,8 +724,8 @@ theorem oneHopProj_comp_nodeStateSingle_of_not_mem {n : ℕ} (G : Digraph (Fin n
 
 /-- Continuous linear restriction from `NetState N` to the 2-hop neighborhood state
 `TwoHopState G N i`. -/
-noncomputable def twoHopProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
-    NetState N →L[ℝ] TwoHopState G N i :=
+@[expose] noncomputable def twoHopProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+    (i : Fin n) : NetState N →L[ℝ] TwoHopState G N i :=
   (WithLp.prodContinuousLinearEquiv 2 ℝ (OneHopState G N i)
     (TwoHopNeighborStates G N i)).symm.toContinuousLinearMap.comp
     ((oneHopProj G N i).prod (piLpMkCLM fun j : inNeighbors G i ↦
@@ -736,8 +743,8 @@ theorem twoHopProj_snd {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : 
   simp [twoHopProj]
 
 /-- Forgetful continuous linear projection from `TwoHopState G N i` to `OneHopState G N i`. -/
-noncomputable def twoHopToOneHop {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ) (i : Fin n) :
-    TwoHopState G N i →L[ℝ] OneHopState G N i :=
+@[expose] noncomputable def twoHopToOneHop {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+    (i : Fin n) : TwoHopState G N i →L[ℝ] OneHopState G N i :=
   WithLp.fstL 2 ℝ (OneHopState G N i) (TwoHopNeighborStates G N i)
 
 @[simp, grind =]
@@ -751,7 +758,7 @@ theorem twoHopToOneHop_comp_twoHopProj {n : ℕ} (G : Digraph (Fin n)) (N : Fin 
 
 /-- Canonical continuous linear projection from `TwoHopState G N i` to the 1-hop state
 `OneHopState G N j.1` of an incoming neighbor `j : inNeighbors G i`. -/
-noncomputable def twoHopToNeighborOneHop {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
+@[expose] noncomputable def twoHopToNeighborOneHop {n : ℕ} (G : Digraph (Fin n)) (N : Fin n → ℕ)
     (i : Fin n) (j : inNeighbors G i) : TwoHopState G N i →L[ℝ] OneHopState G N j.1 :=
   (oneHopPackL G N j.1).toContinuousLinearMap.comp
     (((inNeighborStateCoordProj G N i j).comp ((oneHopSnd G N i).comp (twoHopToOneHop G N i))).prod
@@ -792,7 +799,7 @@ structure ControlAffineNetwork (n : ℕ) (N M : Fin n → ℕ) where
   controlSet : (i : Fin n) → Set (NodeControl M i)
 
 /-- Local Lipschitz regularity of all node drift maps `f_i` and actuation maps `g_i`. -/
-def IsLocallyLipschitzNetwork {n : ℕ} {N M : Fin n → ℕ}
+@[expose] def IsLocallyLipschitzNetwork {n : ℕ} {N M : Fin n → ℕ}
     (net : ControlAffineNetwork n N M) : Prop :=
   (∀ i : Fin n, LocallyLipschitz (net.drift i)) ∧
     ∀ i : Fin n, LocallyLipschitz (net.actuation i)
@@ -803,16 +810,16 @@ theorem isLocallyLipschitzNetwork_def {n : ℕ} {N M : Fin n → ℕ}
       ((∀ i : Fin n, LocallyLipschitz (net.drift i)) ∧
         ∀ i : Fin n, LocallyLipschitz (net.actuation i)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLocallyLipschitzNetwork_iff {n : ℕ} {N M : Fin n → ℕ}
     (net : ControlAffineNetwork n N M) :
     IsLocallyLipschitzNetwork net ↔
       (∀ i : Fin n, LocallyLipschitz (net.drift i)) ∧
-        ∀ i : Fin n, LocallyLipschitz (net.actuation i) := Iff.rfl
+        ∀ i : Fin n, LocallyLipschitz (net.actuation i) := by rfl
 
 /-- Node-level control-affine vector field
 $f_i(x_i, x_{\mathcal{N}_i^+}) + g_i(x_i) u_i$. -/
-def nodeVectorField {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+@[expose] def nodeVectorField {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (i : Fin n) (xOneHop : OneHopState net.graph N i) (ui : NodeControl M i) :
     NodeState N i :=
   net.drift i xOneHop + net.actuation i xOneHop.fst ui
@@ -823,7 +830,7 @@ theorem nodeVectorField_def {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffine
   rfl
 
 /-- Composed full-network drift vector field $f : \mathbb{R}^N \to \mathbb{R}^N$. -/
-noncomputable def netDrift {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+@[expose] noncomputable def netDrift {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (x : NetState N) : NetState N :=
   WithLp.toLp 2 (fun i : Fin n ↦ net.drift i (oneHopProj net.graph N i x))
 
@@ -838,19 +845,21 @@ theorem netDrift_apply {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwo
     netDrift net x i = net.drift i (oneHopProj net.graph N i x) := rfl
 
 /-- Composed full-network actuation operator $g(x) : \mathbb{R}^M \to \mathbb{R}^N$. -/
-noncomputable def netActuation {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
-    (x : NetState N) : NetControl M →L[ℝ] NetState N :=
+@[expose] noncomputable def netActuation {n : ℕ} {N M : Fin n → ℕ}
+    (net : ControlAffineNetwork n N M) (x : NetState N) : NetControl M →L[ℝ] NetState N :=
   piLpMkCLM fun i : Fin n ↦ (net.actuation i (x i)).comp (nodeControlProj M i)
 
 @[simp, grind =]
 theorem netActuation_apply {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (x : NetState N) (u : NetControl M) (i : Fin n) :
     netActuation net x u i = net.actuation i (x i) (u i) := by
-  simp [netActuation]
+  change (piLpMkCLM fun k : Fin n ↦ (net.actuation k (x k)).comp (nodeControlProj M k)) u i =
+    net.actuation i (x i) (u i)
+  simp
 
 /-- Composed full-network control-affine vector field $f(x) + g(x) u$. -/
-noncomputable def netVectorField {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
-    (x : NetState N) (u : NetControl M) : NetState N :=
+@[expose] noncomputable def netVectorField {n : ℕ} {N M : Fin n → ℕ}
+    (net : ControlAffineNetwork n N M) (x : NetState N) (u : NetControl M) : NetState N :=
   netDrift net x + netActuation net x u
 
 theorem netVectorField_def {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
@@ -861,18 +870,19 @@ theorem netVectorField_def {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineN
 theorem netVectorField_apply {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (x : NetState N) (u : NetControl M) (i : Fin n) :
     netVectorField net x u i = nodeVectorField net i (oneHopProj net.graph N i x) (u i) := by
-  simp [netVectorField, nodeVectorField]
+  rw [netVectorField_def net, PiLp.add_apply, netDrift_apply net, netActuation_apply net]
+  rfl
 
 /-- Product control constraint set $\mathcal{U} = \mathcal{U}_1 \times \cdots \times
 \mathcal{U}_n \subseteq \mathbb{R}^M$. -/
-def netControlSet {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M) :
+@[expose] def netControlSet {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M) :
     Set (NetControl M) :=
   {u | ∀ i : Fin n, u i ∈ net.controlSet i}
 
 theorem netControlSet_def {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M) :
     netControlSet net = {u | ∀ i : Fin n, u i ∈ net.controlSet i} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_netControlSet_iff {n : ℕ} {N M : Fin n → ℕ} {net : ControlAffineNetwork n N M}
     {u : NetControl M} : u ∈ netControlSet net ↔ ∀ i : Fin n, u i ∈ net.controlSet i := Iff.rfl
 
@@ -977,7 +987,7 @@ variable {E U F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Multi-input directional Lie derivative `L_G φ(x) : U →L[ℝ] F`, sending `u` to
 `fderiv ℝ φ x (G x u)`. -/
-noncomputable def lieDerivMap (G : E → (U →L[ℝ] E)) (φ : E → F) (x : E) : U →L[ℝ] F :=
+@[expose] noncomputable def lieDerivMap (G : E → (U →L[ℝ] E)) (φ : E → F) (x : E) : U →L[ℝ] F :=
   (fderiv ℝ φ x).comp (G x)
 
 theorem lieDerivMap_def (G : E → (U →L[ℝ] E)) (φ : E → F) (x : E) :
@@ -991,7 +1001,7 @@ end LieDerivMap
 
 /-- Hilbert-space Riesz representative $\mathcal{L}_G \varphi(x) \in U$ of the scalar multi-input
 Lie derivative `lieDerivMap G φ x : U →L[ℝ] ℝ`. -/
-noncomputable def lieDerivVec {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def lieDerivVec {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
     (G : E → (U →L[ℝ] E)) (φ : E → ℝ) (x : E) : U :=
   (InnerProductSpace.toDual ℝ U).symm (lieDerivMap G φ x)
@@ -1026,8 +1036,8 @@ theorem lieDeriv_netDrift_nodeBarrier {n : ℕ} {N M : Fin n → ℕ}
   have hcomp : HasFDerivAt (fun z : NetState N ↦ h_i (z i))
       ((fderiv ℝ h_i (x i)).comp (nodeStateProj N i)) x :=
     hh.hasFDerivAt.comp x (hasFDerivAt_nodeStateProj N i x)
-  rw [Dynamics.lieDeriv_def, hcomp.fderiv]
-  simp
+  rw [Dynamics.lieDeriv_def, hcomp.fderiv, ContinuousLinearMap.comp_apply, nodeStateProj_apply,
+    netDrift_apply net]
 
 /-- Actuation derivative of a node-level barrier `h_i` along `netActuation net x u` equals
 `⟪lieDerivVec (net.actuation i) h_i (x i), u i⟫_ℝ`. -/
@@ -1039,7 +1049,7 @@ theorem fderiv_nodeBarrier_netActuation {n : ℕ} {N M : Fin n → ℕ}
   have hcomp : HasFDerivAt (fun z : NetState N ↦ h_i (z i))
       ((fderiv ℝ h_i (x i)).comp (nodeStateProj N i)) x :=
     hh.hasFDerivAt.comp x (hasFDerivAt_nodeStateProj N i x)
-  rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, nodeStateProj_apply, netActuation_apply,
+  rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, nodeStateProj_apply, netActuation_apply net,
     inner_lieDerivVec_eq_fderiv]
 
 end LieDerivatives
@@ -1049,7 +1059,7 @@ end LieDerivatives
 section SafeSetsAndViability
 
 /-- Node-level safe set $\mathcal{C}_i = \{x_i \in \mathbb{R}^{N_i} : h_i(x_i) \ge 0\}$. -/
-def nodeSafeSet {n : ℕ} {N : Fin n → ℕ} {i : Fin n} (h_i : NodeState N i → ℝ) :
+@[expose] def nodeSafeSet {n : ℕ} {N : Fin n → ℕ} {i : Fin n} (h_i : NodeState N i → ℝ) :
     Set (NodeState N i) :=
   {x_i | 0 ≤ h_i x_i}
 
@@ -1073,14 +1083,14 @@ theorem isClosed_nodeSafeSet {n : ℕ} {N : Fin n → ℕ} {i : Fin n} {h_i : No
   isClosed_Ici.preimage hh
 
 /-- Product network safe set $\mathcal{C} = \mathcal{C}_1 \times \cdots \times \mathcal{C}_n$. -/
-def networkSafeSet {n : ℕ} {N : Fin n → ℕ} (h : (i : Fin n) → NodeState N i → ℝ) :
+@[expose] def networkSafeSet {n : ℕ} {N : Fin n → ℕ} (h : (i : Fin n) → NodeState N i → ℝ) :
     Set (NetState N) :=
   {x | ∀ i : Fin n, x i ∈ nodeSafeSet (h i)}
 
 theorem networkSafeSet_def {n : ℕ} {N : Fin n → ℕ} (h : (i : Fin n) → NodeState N i → ℝ) :
     networkSafeSet h = {x | ∀ i : Fin n, x i ∈ nodeSafeSet (h i)} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_networkSafeSet_iff {n : ℕ} {N : Fin n → ℕ}
     {h : (i : Fin n) → NodeState N i → ℝ} {x : NetState N} :
     x ∈ networkSafeSet h ↔ ∀ i : Fin n, x i ∈ nodeSafeSet (h i) := Iff.rfl
@@ -1090,13 +1100,13 @@ theorem isClosed_networkSafeSet {n : ℕ} {N : Fin n → ℕ}
     {h : (i : Fin n) → NodeState N i → ℝ} (hh : ∀ i : Fin n, Continuous (h i)) :
     IsClosed (networkSafeSet h) := by
   have heq : networkSafeSet h = ⋂ i : Fin n, (fun x : NetState N ↦ x i) ⁻¹' nodeSafeSet (h i) := by
-    ext x; simp
+    ext x; simp [mem_networkSafeSet_iff]
   rw [heq]
   exact isClosed_iInter fun i ↦
     (isClosed_nodeSafeSet (hh i)).preimage (nodeStateProj N i).continuous
 
 /-- Full-network controlled trajectory predicate on time horizon `T : Set ℝ`. -/
-def IsNetworkTrajectoryOn {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+@[expose] def IsNetworkTrajectoryOn {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (T : Set ℝ) (x : ℝ → NetState N) (u : ℝ → NetControl M) : Prop :=
   ∀ t ∈ T, u t ∈ netControlSet net ∧ HasDerivWithinAt x (netVectorField net (x t) (u t)) T t
 
@@ -1107,7 +1117,7 @@ theorem isNetworkTrajectoryOn_def {n : ℕ} {N M : Fin n → ℕ}
       (∀ t ∈ T, u t ∈ netControlSet net ∧
         HasDerivWithinAt x (netVectorField net (x t) (u t)) T t) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNetworkTrajectoryOn_iff {n : ℕ} {N M : Fin n → ℕ}
     {net : ControlAffineNetwork n N M} {T : Set ℝ} {x : ℝ → NetState N}
     {u : ℝ → NetControl M} :
@@ -1117,7 +1127,7 @@ theorem isNetworkTrajectoryOn_iff {n : ℕ} {N M : Fin n → ℕ}
 
 /-- Node-level controlled trajectory predicate on time horizon `T : Set ℝ` driven by incoming
 neighbor trajectory `x_nb`. -/
-def IsNodeTrajectoryOn {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+@[expose] def IsNodeTrajectoryOn {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (i : Fin n) (T : Set ℝ) (x_i : ℝ → NodeState N i)
     (x_nb : ℝ → InNeighborState net.graph N i) (u_i : ℝ → NodeControl M i) : Prop :=
   ∀ t ∈ T, u_i t ∈ net.controlSet i ∧
@@ -1132,7 +1142,7 @@ theorem isNodeTrajectoryOn_def {n : ℕ} {N M : Fin n → ℕ}
         HasDerivWithinAt x_i (nodeVectorField net i (oneHopPack (x_i t) (x_nb t)) (u_i t)) T t) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNodeTrajectoryOn_iff {n : ℕ} {N M : Fin n → ℕ}
     {net : ControlAffineNetwork n N M} {i : Fin n} {T : Set ℝ}
     {x_i : ℝ → NodeState N i} {x_nb : ℝ → InNeighborState net.graph N i}
@@ -1180,14 +1190,15 @@ theorem IsNodeTrajectoryOn.hasDerivWithinAt_barrier {n : ℕ} {N M : Fin n → �
 
 /-- **Node-level viability domain**: `S_i ⊆ nodeSafeSet h_i` such that for every `t₀ ∈ T` and
 `x₀ ∈ S_i`, there exists a node trajectory `(x_i, u_i)` driven by `x_nb` passing through
-`x_i t₀ = x₀` and staying in `S_i` for all `t ∈ T`. -/
-def IsNodeViabilityDomain {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+`x_i t₀ = x₀` and staying in `S_i` for all forward times `t ∈ T ∩ Ici t₀`. -/
+@[expose] def IsNodeViabilityDomain {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (i : Fin n) (h_i : NodeState N i → ℝ) (T : Set ℝ)
     (x_nb : ℝ → InNeighborState net.graph N i) (S_i : Set (NodeState N i)) : Prop :=
   S_i ⊆ nodeSafeSet h_i ∧
     ∀ t₀ ∈ T, ∀ x₀ ∈ S_i,
       ∃ (x_i : ℝ → NodeState N i) (u_i : ℝ → NodeControl M i),
-        x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i T x_i x_nb u_i ∧ ∀ t ∈ T, x_i t ∈ S_i
+        x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i (T ∩ Ici t₀) x_i x_nb u_i ∧
+          ∀ t ∈ T ∩ Ici t₀, x_i t ∈ S_i
 
 theorem isNodeViabilityDomain_def {n : ℕ} {N M : Fin n → ℕ}
     (net : ControlAffineNetwork n N M) (i : Fin n) (h_i : NodeState N i → ℝ)
@@ -1197,10 +1208,11 @@ theorem isNodeViabilityDomain_def {n : ℕ} {N M : Fin n → ℕ}
       (S_i ⊆ nodeSafeSet h_i ∧
         ∀ t₀ ∈ T, ∀ x₀ ∈ S_i,
           ∃ (x_i : ℝ → NodeState N i) (u_i : ℝ → NodeControl M i),
-            x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i T x_i x_nb u_i ∧ ∀ t ∈ T, x_i t ∈ S_i) :=
+            x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i (T ∩ Ici t₀) x_i x_nb u_i ∧
+              ∀ t ∈ T ∩ Ici t₀, x_i t ∈ S_i) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNodeViabilityDomain_iff {n : ℕ} {N M : Fin n → ℕ}
     {net : ControlAffineNetwork n N M} {i : Fin n} {h_i : NodeState N i → ℝ}
     {T : Set ℝ} {x_nb : ℝ → InNeighborState net.graph N i}
@@ -1209,18 +1221,20 @@ theorem isNodeViabilityDomain_iff {n : ℕ} {N M : Fin n → ℕ}
       S_i ⊆ nodeSafeSet h_i ∧
         ∀ t₀ ∈ T, ∀ x₀ ∈ S_i,
           ∃ (x_i : ℝ → NodeState N i) (u_i : ℝ → NodeControl M i),
-            x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i T x_i x_nb u_i ∧ ∀ t ∈ T, x_i t ∈ S_i :=
+            x_i t₀ = x₀ ∧ IsNodeTrajectoryOn net i (T ∩ Ici t₀) x_i x_nb u_i ∧
+              ∀ t ∈ T ∩ Ici t₀, x_i t ∈ S_i :=
   Iff.rfl
 
 /-- **Network viability domain**: `S ⊆ networkSafeSet h` such that for every `t₀ ∈ T` and
 `x₀ ∈ S`, there exists a network trajectory `(x, u)` passing through `x t₀ = x₀` and staying in
-`S` for all `t ∈ T`. -/
-def IsNetworkViabilityDomain {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
+`S` for all forward times `t ∈ T ∩ Ici t₀`. -/
+@[expose] def IsNetworkViabilityDomain {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ) (T : Set ℝ) (S : Set (NetState N)) : Prop :=
   S ⊆ networkSafeSet h ∧
     ∀ t₀ ∈ T, ∀ x₀ ∈ S,
       ∃ (x : ℝ → NetState N) (u : ℝ → NetControl M),
-        x t₀ = x₀ ∧ IsNetworkTrajectoryOn net T x u ∧ ∀ t ∈ T, x t ∈ S
+        x t₀ = x₀ ∧ IsNetworkTrajectoryOn net (T ∩ Ici t₀) x u ∧
+          ∀ t ∈ T ∩ Ici t₀, x t ∈ S
 
 theorem isNetworkViabilityDomain_def {n : ℕ} {N M : Fin n → ℕ}
     (net : ControlAffineNetwork n N M) (h : (i : Fin n) → NodeState N i → ℝ)
@@ -1229,10 +1243,11 @@ theorem isNetworkViabilityDomain_def {n : ℕ} {N M : Fin n → ℕ}
       (S ⊆ networkSafeSet h ∧
         ∀ t₀ ∈ T, ∀ x₀ ∈ S,
           ∃ (x : ℝ → NetState N) (u : ℝ → NetControl M),
-            x t₀ = x₀ ∧ IsNetworkTrajectoryOn net T x u ∧ ∀ t ∈ T, x t ∈ S) :=
+            x t₀ = x₀ ∧ IsNetworkTrajectoryOn net (T ∩ Ici t₀) x u ∧
+              ∀ t ∈ T ∩ Ici t₀, x t ∈ S) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNetworkViabilityDomain_iff {n : ℕ} {N M : Fin n → ℕ}
     {net : ControlAffineNetwork n N M} {h : (i : Fin n) → NodeState N i → ℝ}
     {T : Set ℝ} {S : Set (NetState N)} :
@@ -1240,7 +1255,8 @@ theorem isNetworkViabilityDomain_iff {n : ℕ} {N M : Fin n → ℕ}
       S ⊆ networkSafeSet h ∧
         ∀ t₀ ∈ T, ∀ x₀ ∈ S,
           ∃ (x : ℝ → NetState N) (u : ℝ → NetControl M),
-            x t₀ = x₀ ∧ IsNetworkTrajectoryOn net T x u ∧ ∀ t ∈ T, x t ∈ S :=
+            x t₀ = x₀ ∧ IsNetworkTrajectoryOn net (T ∩ Ici t₀) x u ∧
+              ∀ t ∈ T ∩ Ici t₀, x t ∈ S :=
   Iff.rfl
 
 /-- Binary unions of node-level viability domains are node-level viability domains. -/
@@ -1284,22 +1300,22 @@ theorem isNetworkViabilityDomain_iUnion {n : ℕ} {N M : Fin n → ℕ} {ι : So
   exact ⟨x, u, hinit, htraj, fun t ht ↦ mem_iUnion.mpr ⟨k, hstay t ht⟩⟩
 
 /-- Projecting a viable network trajectory inside a product set `{x | ∀ i, x i ∈ S_i i}` yields
-a node-level viable trajectory for each node `i`. -/
+a node-level viable trajectory for each node `i` on `T ∩ Ici t₀`. -/
 theorem exists_nodeTrajectory_of_isNetworkViabilityDomain {n : ℕ} {N M : Fin n → ℕ}
     {net : ControlAffineNetwork n N M} {h : (i : Fin n) → NodeState N i → ℝ}
     {T : Set ℝ} {S_i : (i : Fin n) → Set (NodeState N i)}
     (hnet : IsNetworkViabilityDomain net h T {x | ∀ i : Fin n, x i ∈ S_i i})
     {t₀ : ℝ} (ht₀ : t₀ ∈ T) {x₀ : NetState N} (hx₀ : ∀ i : Fin n, x₀ i ∈ S_i i) :
     ∃ (x : ℝ → NetState N) (u : ℝ → NetControl M),
-      x t₀ = x₀ ∧ (∀ t ∈ T, ∀ i : Fin n, x t i ∈ S_i i) ∧
-        ∀ i : Fin n, IsNodeTrajectoryOn net i T (fun t ↦ x t i)
+      x t₀ = x₀ ∧ (∀ t ∈ T ∩ Ici t₀, ∀ i : Fin n, x t i ∈ S_i i) ∧
+        ∀ i : Fin n, IsNodeTrajectoryOn net i (T ∩ Ici t₀) (fun t ↦ x t i)
           (fun t ↦ inNeighborStateProj net.graph N i (x t)) (fun t ↦ u t i) := by
   obtain ⟨x, u, hinit, htraj, hstay⟩ := hnet.2 t₀ ht₀ x₀ hx₀
   exact ⟨x, u, hinit, hstay, fun i ↦ htraj.nodeTrajectoryOn i⟩
 
 /-- Closed-loop autonomous vector field induced by a state-feedback law
 `k : NetState N → NetControl M`. -/
-noncomputable def closedLoopNetField {n : ℕ} {N M : Fin n → ℕ}
+@[expose] noncomputable def closedLoopNetField {n : ℕ} {N M : Fin n → ℕ}
     (net : ControlAffineNetwork n N M) (k : NetState N → NetControl M) (x : NetState N) :
     NetState N :=
   netVectorField net x (k x)
@@ -1330,6 +1346,28 @@ theorem isForwardInvariantOn_networkSafeSet_of_subset {n : ℕ} {N M : Fin n →
         ∀ t, 0 ≤ t → x t ∈ networkSafeSet h :=
   fun x₀ hx₀ x hx t ht ↦ hsub (hinv x₀ hx₀ x hx t ht)
 
+/-- Autonomous forward global trajectories preserving `S ⊆ networkSafeSet h` make `S` a
+`IsNetworkViabilityDomain` on any time horizon `T : Set ℝ`. -/
+theorem isNetworkViabilityDomain_of_closedLoop_forward {n : ℕ} {N M : Fin n → ℕ}
+    {net : ControlAffineNetwork n N M} {h : (i : Fin n) → NodeState N i → ℝ}
+    {k : NetState N → NetControl M} {T : Set ℝ} {S : Set (NetState N)}
+    (hsub : S ⊆ networkSafeSet h) (hk : ∀ x ∈ S, k x ∈ netControlSet net)
+    (hsol : ∀ x₀ ∈ S, ∃ x : ℝ → NetState N,
+      ODE.IsGlobalForwardODESol (closedLoopNetField net k) S x₀ x) :
+    IsNetworkViabilityDomain net h T S := by
+  refine ⟨hsub, fun t₀ _ x₀ hx₀ ↦ ?_⟩
+  obtain ⟨x, hx⟩ := hsol x₀ hx₀
+  let y : ℝ → NetState N := fun t ↦ x (t - t₀)
+  refine ⟨y, fun t ↦ k (y t), by simp [y, hx.1], fun t ht ↦ ?_,
+    fun t ht ↦ hx.mem_domain (sub_nonneg.mpr ht.2)⟩
+  refine ⟨hk (y t) (hx.mem_domain (sub_nonneg.mpr ht.2)), ?_⟩
+  have hshift : HasDerivWithinAt (fun s : ℝ ↦ s - t₀) 1 (T ∩ Ici t₀) t := by
+    simpa using (hasDerivWithinAt_id t (T ∩ Ici t₀)).sub_const t₀
+  have hhd := (hx.hasDerivWithinAt (sub_nonneg.mpr ht.2)).scomp t hshift
+    (fun s hs ↦ sub_nonneg.mpr hs.2)
+  rw [one_smul] at hhd
+  convert hhd <;> rfl
+
 /-- Autonomous global two-sided trajectories preserving `S ⊆ networkSafeSet h` make `S` a
 `IsNetworkViabilityDomain` on any time horizon `T : Set ℝ`. -/
 theorem isNetworkViabilityDomain_of_closedLoop_global {n : ℕ} {N M : Fin n → ℕ}
@@ -1356,7 +1394,7 @@ end SafeSetsAndViability
 section NonVacuityWitness
 
 /-- Bidirectional 2-node coupling digraph (`0 ↔ 1`, no self-loops). -/
-def witnessGraph : Digraph (Fin 2) where
+@[expose] def witnessGraph : Digraph (Fin 2) where
   Adj i j := i ≠ j
 
 /-- Scalar state and control dimensions (`fun _ ↦ 1`) for the 2-node benchmark witness. -/
@@ -1364,10 +1402,10 @@ abbrev witnessDim : Fin 2 → ℕ := fun _ ↦ 1
 
 /-- In `witnessGraph`, the opposite node `1 - i` belongs to `inNeighbors witnessGraph i`. -/
 lemma witness_other_mem (i : Fin 2) : (1 - i) ∈ inNeighbors witnessGraph i := by
-  fin_cases i <;> simp [witnessGraph]
+  fin_cases i <;> simp [mem_inNeighbors_iff, witnessGraph]
 
 /-- Continuous linear extraction of the opposite node's state `x_{1 - i}` in the 2-node witness. -/
-noncomputable def witnessNeighborLinear (i : Fin 2) :
+@[expose] noncomputable def witnessNeighborLinear (i : Fin 2) :
     InNeighborState witnessGraph witnessDim i →L[ℝ] NodeState witnessDim i :=
   inNeighborStateCoordProj witnessGraph witnessDim i ⟨1 - i, witness_other_mem i⟩
 
@@ -1378,15 +1416,14 @@ lemma witnessNeighborLinear_apply (i : Fin 2)
 
 /-- Concrete 2-node coupled network with dynamics
 $\dot{x}_i = -x_i + \frac{1}{2} x_{1-i} + u_i$ and control bounds $|u_i| \le 2$. -/
-noncomputable def witnessNet : ControlAffineNetwork 2 witnessDim witnessDim where
+@[expose] noncomputable def witnessNet : ControlAffineNetwork 2 witnessDim witnessDim where
   graph := witnessGraph
   drift i x_oh := -x_oh.fst + ((1 / 2 : ℝ) • witnessNeighborLinear i x_oh.snd)
   actuation i _ := ContinuousLinearMap.id ℝ (NodeState witnessDim i)
   controlSet i := {u_i : NodeControl witnessDim i | |u_i 0| ≤ 2}
 
 /-- Smooth node-level barriers $h_i(x_i) = 1 - x_i(0)^2$ defining $[-1, 1]^2$. -/
-def witnessBarriers (i : Fin 2) (x_i : NodeState witnessDim i) : ℝ :=
-  1 - x_i 0 ^ 2
+@[expose] def witnessBarriers (i : Fin 2) (x_i : NodeState witnessDim i) : ℝ := 1 - x_i 0 ^ 2
 
 /-- The 2-node coupled benchmark network satisfies `IsLocallyLipschitzNetwork`. -/
 theorem witnessNet_isLocallyLipschitz : IsLocallyLipschitzNetwork witnessNet := by
@@ -1394,12 +1431,8 @@ theorem witnessNet_isLocallyLipschitz : IsLocallyLipschitzNetwork witnessNet := 
   let L : OneHopState witnessGraph witnessDim i →L[ℝ] NodeState witnessDim i :=
     -(oneHopFst witnessGraph witnessDim i) +
       ((1 / 2 : ℝ) • (witnessNeighborLinear i).comp (oneHopSnd witnessGraph witnessDim i))
-  have hL : witnessNet.drift i = L := by
-    funext x_oh
-    dsimp [witnessNet, L]
-    rfl
-  rw [hL]
-  exact L.lipschitzWith.locallyLipschitz
+  have hL : witnessNet.drift i = L := by funext x_oh; rfl
+  rw [hL]; exact L.lipschitzWith.locallyLipschitz
 
 /-- The 2-node safe set `networkSafeSet witnessBarriers` is a `IsNetworkViabilityDomain` on
 `Set.univ`. -/
@@ -1407,32 +1440,24 @@ theorem witnessNetwork_isViabilityDomain :
     IsNetworkViabilityDomain witnessNet witnessBarriers Set.univ
       (networkSafeSet witnessBarriers) := by
   refine ⟨Subset.rfl, fun t₀ _ x₀ hx₀ ↦ ?_⟩
-  let u₀ : NetControl witnessDim :=
-    WithLp.toLp 2 fun i ↦
-      x₀ i - ((1 / 2 : ℝ) • inNeighborStateProj witnessGraph witnessDim i x₀
-        ⟨1 - i, witness_other_mem i⟩)
+  let u₀ : NetControl witnessDim := WithLp.toLp 2 fun i ↦
+    x₀ i - ((1 / 2 : ℝ) • inNeighborStateProj witnessGraph witnessDim i x₀
+      ⟨1 - i, witness_other_mem i⟩)
   have hu₀ : u₀ ∈ netControlSet witnessNet := fun i ↦ by
-    have hi : |x₀ i 0| ≤ 1 := by
-      have h0 : 0 ≤ 1 - x₀ i 0 ^ 2 := hx₀ i
-      exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    have ho : |x₀ (1 - i) 0| ≤ 1 := by
-      have h0 : 0 ≤ 1 - x₀ (1 - i) 0 ^ 2 := hx₀ (1 - i)
-      exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    change |x₀ i 0 - (1 / 2 : ℝ) * x₀ (1 - i) 0| ≤ 2
-    calc |x₀ i 0 - (1 / 2 : ℝ) * x₀ (1 - i) 0|
-        ≤ |x₀ i 0| + |(1 / 2 : ℝ) * x₀ (1 - i) 0| := abs_sub _ _
-      _ = |x₀ i 0| + (1 / 2 : ℝ) * |x₀ (1 - i) 0| := by
-          rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      _ ≤ 1 + (1 / 2 : ℝ) * 1 := by linarith
-      _ ≤ 2 := by norm_num
+    have hi0 : 0 ≤ 1 - x₀ i 0 ^ 2 := hx₀ i
+    have ho0 : 0 ≤ 1 - x₀ (1 - i) 0 ^ 2 := hx₀ (1 - i)
+    have hi : |x₀ i 0| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    have ho : |x₀ (1 - i) 0| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    have htri := abs_sub (x₀ i 0) ((1 / 2 : ℝ) * x₀ (1 - i) 0)
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at htri
+    change |x₀ i 0 - (1 / 2 : ℝ) * x₀ (1 - i) 0| ≤ 2; linarith
   refine ⟨fun _ ↦ x₀, fun _ ↦ u₀, rfl, fun t _ ↦ ⟨hu₀, ?_⟩, fun _ _ ↦ hx₀⟩
   have hvec : netVectorField witnessNet x₀ u₀ = 0 := by
     ext i k
     change (-(x₀ i k) + (1 / 2 : ℝ) * x₀ (1 - i) k) +
       (x₀ i k - (1 / 2 : ℝ) * x₀ (1 - i) k) = 0
     ring
-  rw [hvec]
-  exact hasDerivWithinAt_const t Set.univ x₀
+  rw [hvec]; exact hasDerivWithinAt_const t _ x₀
 
 /-- For any constant safe neighbor trajectory `x_nb`, `nodeSafeSet (witnessBarriers i)` is a
 `IsNodeViabilityDomain` on `Set.univ`. -/
@@ -1445,37 +1470,27 @@ theorem witnessNode_isViabilityDomain (i : Fin 2)
   let u_i : NodeControl witnessDim i :=
     x₀ - ((1 / 2 : ℝ) • x_nb_const ⟨1 - i, witness_other_mem i⟩)
   have hu_i : u_i ∈ witnessNet.controlSet i := by
-    have hi : |x₀ 0| ≤ 1 := by
-      have h0 : 0 ≤ 1 - x₀ 0 ^ 2 := hx₀
-      exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-    change |x₀ 0 - (1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ 0| ≤ 2
-    calc |x₀ 0 - (1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ 0|
-        ≤ |x₀ 0| + |(1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ 0| := abs_sub _ _
-      _ = |x₀ 0| + (1 / 2 : ℝ) * |x_nb_const ⟨1 - i, witness_other_mem i⟩ 0| := by
-          rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      _ ≤ 1 + (1 / 2 : ℝ) * 1 := by linarith
-      _ ≤ 2 := by norm_num
+    have hi0 : 0 ≤ 1 - x₀ 0 ^ 2 := hx₀
+    have hi : |x₀ 0| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    have htri := abs_sub (x₀ 0) ((1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ 0)
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at htri
+    change |x₀ 0 - (1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ 0| ≤ 2; linarith
   refine ⟨fun _ ↦ x₀, fun _ ↦ u_i, rfl, fun t _ ↦ ⟨hu_i, ?_⟩, fun _ _ ↦ hx₀⟩
   have hvec : nodeVectorField witnessNet i (oneHopPack x₀ x_nb_const) u_i = 0 := by
     ext k
     change (-(x₀ k) + (1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ k) +
       (x₀ k - (1 / 2 : ℝ) * x_nb_const ⟨1 - i, witness_other_mem i⟩ k) = 0
     ring
-  rw [hvec]
-  exact hasDerivWithinAt_const t Set.univ x₀
+  rw [hvec]; exact hasDerivWithinAt_const t _ x₀
 
 /-- The 2-node benchmark safe set is nonempty and strictly contained in `NetState witnessDim`. -/
 theorem witnessSafeSet_nonempty_and_ssubset :
-    (networkSafeSet witnessBarriers).Nonempty ∧
-      networkSafeSet witnessBarriers ⊂ Set.univ := by
+    (networkSafeSet witnessBarriers).Nonempty ∧ networkSafeSet witnessBarriers ⊂ Set.univ := by
   refine ⟨⟨0, fun i ↦ by simp [witnessBarriers]⟩, ssubset_univ_iff.mpr fun huniv ↦ ?_⟩
   let x_bad : NetState witnessDim :=
     WithLp.toLp 2 (fun _ : Fin 2 ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ (2 : ℝ)))
-  have hmem : x_bad ∈ networkSafeSet witnessBarriers := by rw [huniv]; exact mem_univ _
-  have h0 : 0 ≤ witnessBarriers 0 (x_bad 0) := hmem 0
-  have hval : witnessBarriers 0 (x_bad 0) = -3 := by
-    simp [witnessBarriers, x_bad]
-    norm_num
+  have h0 : 0 ≤ witnessBarriers 0 (x_bad 0) := (huniv ▸ mem_univ x_bad) 0
+  have hval : witnessBarriers 0 (x_bad 0) = -3 := by simp [witnessBarriers, x_bad]; norm_num
   linarith
 
 end NonVacuityWitness

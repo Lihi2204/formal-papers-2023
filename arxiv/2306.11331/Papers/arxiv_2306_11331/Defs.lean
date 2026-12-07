@@ -86,7 +86,7 @@ Two statement discrepancies in `arXiv:2306.11331v1` are addressed here:
 1. Corollary 1 states $\log \lambda_0 < \log n + 1/n^2$, which is false
    at $n = 3$ (`erratum_cor_root_logs_counterexample`) and is repaired to $\log n + 2/n^2$ in
    `cor_root_logs_repaired`.
-2. Siegel's identity (`\eqref{eq: Siegel}`) prints $\alpha_l$ in place of $\beta_l$ in its middle
+2. Siegel's identity (Equation (7)) prints $\alpha_l$ in place of $\beta_l$ in its middle
    term; `eq_siegel` formalizes the standard identity with $\beta_l$.
 -/
 

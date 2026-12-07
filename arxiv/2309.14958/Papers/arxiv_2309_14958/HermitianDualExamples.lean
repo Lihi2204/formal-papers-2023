@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 This module formalizes the complex extremal matrix constructions for the spectral-norm distance to
 the real diagonal subspace from Section 5 (Remark 4) and Section 6 of Mostafa Einollahzadeh,
 *Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal*
-(`arXiv:2309.14958v1`), covering the normalized roots-of-unity phase matrix, its diagonal unitary
+(`arXiv:2309.14958v2`), covering the normalized roots-of-unity phase matrix, its diagonal unitary
 conjugation to the imaginary skew-sign tournament matrix $E$, the exact spectral norm
 $\|E\| = \cot(\frac{\pi}{2n})$ via discrete Fourier eigenvectors, and the trace-duality lower
 bound establishing that zero is a nearest real diagonal matrix to $E$.
@@ -56,7 +56,7 @@ bound establishing that zero is a nearest real diagonal matrix to $E$.
 ## Source correspondence
 
 Source: Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with
-zero diagonal*, `arXiv:2309.14958v1`. All declarations below
+zero diagonal*, `arXiv:2309.14958v2`. All declarations below
 reside in `namespace Papers.arxiv_2309_14958`.
 
 - Section 5, Remark 4 (equation `\label{remf}`): `rootsOfUnityPhaseMatrix` through

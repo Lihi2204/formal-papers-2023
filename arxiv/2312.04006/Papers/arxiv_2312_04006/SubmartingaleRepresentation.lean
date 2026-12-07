@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luc Tri Tuyen, Vu Thai Luan, "A
-   representation theorem for set-valued submartingales", arXiv:2312.04006v1,
+   representation theorem for set-valued submartingales", arXiv:2312.04006v2,
    https://arxiv.org/abs/2312.04006. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import PaperLib.Probability.SetValuedMartingale.MartingaleSelection
 # Section 3.1: Integral Representation for Trivial Initial Set-Valued Submartingales
 
 This module formalizes Section 3.1 of Luc T. Tuyen and Vu T. Luan,
-*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v1`):
+*"A representation theorem for set-valued submartingales"* (`arXiv:2312.04006v2`):
 
 * **Lemma 3.1**: Castaing martingale family
   $\{f_{r, t}^k : t \ge 0, r \ge 0, k \in \mathbb{N}\}$ for an $L^p$-integrably bounded

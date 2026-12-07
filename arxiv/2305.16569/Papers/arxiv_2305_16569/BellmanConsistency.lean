@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of the Bellman operator monotonicity and kernel nonexpansiveness p
 general monotone iteration chains under `ancVI`, the abstract affine residual identity, one-sided
 residual bounds, and `thm::Anc-VIE` with Taylor expansions, rate comparisons against
 standard Value Iteration, and distance-to-solution bounds for both `V`- and `Q`-value iterations
-in Lee and Ryu (`arXiv:2305.16569v1`), under standard Lean axioms.
+in Lee and Ryu (`arXiv:2305.16569v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ in Lee and Ryu (`arXiv:2305.16569v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - `lem::monotonicity` (`L769–L771`): `bellman_monotonicity_V`, `bellman_monotonicity_Q`,
     `optBellman_monotonicity_V`, `optBellman_monotonicity_Q`.
   - `lem::nonexp_prob_kernel` (`L772–L789`): `policyVTransition_nonexp_mono`,

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuxia Liang, Jonathan R. Partington,
-   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v1,
+   "Cyclic nearly invariant subspaces for semigroups of isometries", arXiv:2309.08306v2,
    https://arxiv.org/abs/2309.08306v1, DOI: https://doi.org/10.1007/s00209-024-03534-4. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,11 +25,11 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Rational Multipliers, Proposition 3.11, and Examples 3.12–3.13
 
-Formalization of rational Cayley $H^\infty(\mathbb{C}_+)$ multipliers, Proposition 3.11
-(`\label{prop G}`), Example 3.12 (`\label{exm invert}`, `\label{M123}`), and Example 3.13
-(`\label{s+2n}`) from Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
+Formalization of rational Cayley $H^\infty(\mathbb{C}_+)$ multipliers, Proposition 3.11,
+Example 3.12, and Example 3.13
+from Section 3 of Y. Liang and J. R. Partington, *Cyclic nearly invariant
 subspaces for semigroups of isometries* (`main.tex`,
-lines 385–413, arXiv:2309.08306v1), under standard Lean axioms.
+lines 385–413, arXiv:2309.08306v2), under standard Lean axioms.
 
 ## Main declarations
 - `Papers.arxiv_2309_08306.halfPlaneShiftFactor`, `Papers.arxiv_2309_08306.halfPlaneInvShift`,
@@ -39,16 +39,16 @@ lines 385–413, arXiv:2309.08306v1), under standard Lean axioms.
 - `Papers.arxiv_2309_08306.halfPlaneSpanN_halfPlaneToeplitz_rationalPower_eq_halfPlaneModelSpace`,
   `Papers.arxiv_2309_08306.prop_rational_invertible_ker_toeplitz_iff`,
   `Papers.arxiv_2309_08306.halfPlaneSpanN_halfPlaneToeplitz_rationalPower_eq_ker_of_ae`:
-  Proposition 3.11 (`\label{prop G}`).
+  Proposition 3.11.
 - `Papers.arxiv_2309_08306.ex312Multiplier`, `Papers.arxiv_2309_08306.ex312Gen`,
   `Papers.arxiv_2309_08306.not_eq_halfPlaneModelSpace_ex312Gen`,
   `Papers.arxiv_2309_08306.exists_ker_toeplitz_ex312Gen`:
-  Example 3.12 (`\label{exm invert}`, `\label{M123}`).
+  Example 3.12.
 - `Papers.arxiv_2309_08306.ex313Gen`, `Papers.arxiv_2309_08306.halfPlaneSpanN_ex313Gen`,
-  `Papers.arxiv_2309_08306.diskSpanA_ex313Gen`: Example 3.13 (`\label{s+2n}`).
+  `Papers.arxiv_2309_08306.diskSpanA_ex313Gen`: Example 3.13.
 
 ## Source correspondence
-`main.tex` (arXiv:2309.08306v1), Section 3 (lines 385–413).
+`main.tex` (arXiv:2309.08306v2), Section 3 (lines 385–413).
 -/
 
 public section
@@ -403,7 +403,7 @@ theorem halfPlaneFunction_halfPlaneToeplitz_halfPlaneBlaschkeFactor (c : ℝ) (h
 
 end RationalCayleyMultipliers
 
-/-! ### Proposition 3.11 (`\label{prop G}`, `main.tex:386–390`) -/
+/-! ### Proposition 3.11 (`main.tex:386–390`) -/
 
 section Proposition311
 
@@ -429,7 +429,7 @@ theorem halfPlaneSpanN_halfPlaneToeplitz_rationalPower_eq_halfPlaneModelSpace
   rw [halfPlaneSpanN_halfPlaneToeplitz_of_isUnit hG hu,
     halfPlaneSpanN_rationalPower_eq_halfPlaneModelSpace_halfPlaneModelInner n hδ]
 
-/-- **Proposition 3.11** (`\label{prop G}`, `main.tex:386–390`): for invertible
+/-- **Proposition 3.11** (`main.tex:386–390`): for invertible
 $G \in H^\infty(\mathbb{C}_+)$ and $h \in L^\infty(\mathbb{R})$,
 $N(G(s)/(1 + s)^{n+1}) = \ker T_h$ if and only if $G \in \mathcal{C}(K_{\theta_{n,\delta}})$,
 $G^{-1} \in \mathcal{C}(\ker T_h)$, and $h = \overline{\theta_{n,\delta}} (\overline{G}/G)
@@ -475,7 +475,7 @@ theorem halfPlaneSpanN_halfPlaneToeplitz_rationalPower_eq_ker_of_ae
 
 end Proposition311
 
-/-! ### Example 3.12 (`\label{exm invert}`, `\label{M123}`, `main.tex:392–403`) -/
+/-! ### Example 3.12 (`main.tex:392–403`) -/
 
 section Example312
 
@@ -510,7 +510,7 @@ theorem halfPlaneSpanN_ex312Gen {δ : ℝ} (hδ : 0 < δ) :
   halfPlaneSpanN_halfPlaneToeplitz_rationalPower_eq_halfPlaneModelSpace 0 hδ
     (halfPlaneRatRatio_mem_halfPlaneMultiplierAlgebra 3 (by norm_num))
     (halfPlaneRatRatio_mul_symm (a := 3) (b := 2) (by norm_num) (by norm_num))
-/-- Non-model-space property in Example 3.12 (`\label{exm invert}`): for every $\delta > 0$ and
+/-- Non-model-space property in Example 3.12: for every $\delta > 0$ and
 every half-plane inner multiplier $\psi$, `halfPlaneSpanN δ ex312Gen ≠ halfPlaneModelSpace ψ`. -/
 theorem not_eq_halfPlaneModelSpace_ex312Gen {δ : ℝ} (hδ : 0 < δ) :
     ∀ ψ : Lp ℂ ∞ (volume : Measure ℝ), IsHalfPlaneInnerMultiplier ψ →
@@ -646,7 +646,7 @@ theorem ae_ex312Symbol_eq (δ : ℝ) :
     I_mul_add_ne_zero 2 (by norm_num) y, I_mul_add_ne_zero 3 (by norm_num) y,
     sub_I_mul_ne_zero 2 (by norm_num) y, sub_I_mul_ne_zero 3 (by norm_num) y]
   ring
-/-- Exact Toeplitz-kernel identification in Example 3.12 (`\label{M123}`):
+/-- Exact Toeplitz-kernel identification in Example 3.12:
 $N((s + 3)/((1 + s)(s + 2))) = \ker T_{\mathrm{ex312Symbol}\,\delta}$ for $\delta > 0$. -/
 theorem halfPlaneSpanN_ex312Gen_eq_ker_ex312Symbol {δ : ℝ} (hδ : 0 < δ) :
     halfPlaneSpanN δ ex312Gen =
@@ -657,7 +657,7 @@ theorem halfPlaneSpanN_ex312Gen_eq_ker_ex312Symbol {δ : ℝ} (hδ : 0 < δ) :
     (halfPlaneRatRatio_mul_symm (a := 3) (b := 2) (by norm_num) (by norm_num))
     isOuterHalfPlane_halfPlaneRationalPower_zero isOuterHalfPlane_halfPlaneRationalPower_zero
     (ae_ex312Symbol_eq_ratio δ)
-/-- **Example 3.12** (`\label{exm invert}`, `\label{M123}`, `main.tex:392–403`):
+/-- **Example 3.12** (`main.tex:392–403`):
 $N\left(\frac{s + 3}{(1 + s)(s + 2)}\right)$ is a Toeplitz kernel $\ker T_h$ with outer
 $p, q \in H^2(\mathbb{C}_+)$ and unimodular symbol $h = \overline{\theta}\frac{\overline{G}}{G}
 \frac{\overline{q}}{\overline{p}}$, while not a model space. -/
@@ -676,7 +676,7 @@ theorem exists_ker_toeplitz_ex312Gen {δ : ℝ} (hδ : 0 < δ) :
     ex312Symbol δ, ae_norm_ex312Symbol hδ.le, ae_ex312Symbol_eq_ratio δ,
     halfPlaneSpanN_ex312Gen_eq_ker_ex312Symbol hδ⟩
 end Example312
-/-! ### Example 3.13 (`\label{s+2n}`, `main.tex:405–413`) -/
+/-! ### Example 3.13 (`main.tex:405–413`) -/
 section Example313
 /-- Cyclic generator $\frac{1}{(1 + s)(s + 2)} = \frac{1 + s}{s + 2} \cdot \frac{1}{(1 + s)^2}
 \in H^2(\mathbb{C}_+)$ of Example 3.13. -/
@@ -693,7 +693,7 @@ theorem halfPlaneFunction_ex313Gen {s : ℂ} (hs : 0 < s.re) :
     halfPlaneFunction_halfPlaneToeplitz_halfPlaneInvShift (b := 2) (by norm_num) _ hs,
     halfPlaneFunction_halfPlaneRationalPower 1 hs]
   field_simp [one_add_ne_zero_of_re_pos hs, add_re_pos_ne_zero hs.le (b := 2) (by norm_num)]
-/-- **Example 3.13** (`\label{s+2n}`, `main.tex:405–413`):
+/-- **Example 3.13** (`main.tex:405–413`):
 $$N\left(\frac{1}{(1 + s)(s + 2)}\right) =
   K_{\frac{1 - s}{1 + s}\frac{2 - s}{2 + s} e^{-\delta s}}.$$ -/
 theorem halfPlaneSpanN_ex313Gen {δ : ℝ} (hδ : 0 < δ) :

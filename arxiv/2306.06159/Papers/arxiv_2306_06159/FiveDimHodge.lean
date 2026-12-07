@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,12 +19,12 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import TauCeti.Analysis.Convex.Exposed
 
 /-!
-# Five-Dimensional Polyhedral Hodge Numbers and Duality (`arXiv:2306.06159v1`)
+# Five-Dimensional Polyhedral Hodge Numbers and Duality (`arXiv:2306.06159v2`)
 
 General intrinsic-interior vanishing lemmas, polar face-to-singleton uniqueness, polyhedral
 relative-interior characterizations, active-determinant exposed singletons, codimension-1 facet
 Hodge sum formulas, Calabi--Yau four-fold relations (Footnote 8), and Conjecture 4.1 for
-Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v1`) under standard Lean axioms.
+Berglund--He--Heyes--Hirst--Jejjala--Lukas (`arXiv:2306.06159v2`) under standard Lean axioms.
 
 In `PaperLib.Geometry.Toric.ReflexivePolytope.BatyrevHodge`, `batyrevH11`, `batyrevHDual1`,
 and `batyrevH12Fourfold` are defined combinatorially via Batyrev--Dais face-sum lattice-point

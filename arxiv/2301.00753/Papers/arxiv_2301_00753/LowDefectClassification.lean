@@ -36,7 +36,7 @@ Dastbasteh and Shivji (`arXiv:2301.00753v1`):
   `f₁ = X - 2`, `f₂ = X - 3`, `C_{f₁} = N_{f₁}`, `C_{f₂} = ⟨u_{f₂}⟩`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial Submodule
 

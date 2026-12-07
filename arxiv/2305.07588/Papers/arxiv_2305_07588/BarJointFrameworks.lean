@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joannes Vermant, Klara Stokes, "Structural
-   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v1),
-   https://arxiv.org/abs/2305.07588v1. Original paper copyright (c) 2023 the author(s), licensed
+   rigidity and flexibility using graphs of groups", arXiv:2305.07588 (v3),
+   https://arxiv.org/abs/2305.07588v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 2.3 (bar-joint framework flexes and rigidity definitions) and Section 4.1.1
 (equivalence of global, local, and infinitesimal rigidity) of Vermant and Stokes
-(`arXiv:2305.07588v1`).
+(`arXiv:2305.07588v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Formalizes Section 2.3 (bar-joint framework flexes and rigidity definitions) and
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (L188–229) and Section 4.1.1 (L853–1035) of `arXiv:2305.07588v1`
+Corresponds to Section 2.3 (L188–229) and Section 4.1.1 (L853–1035) of `arXiv:2305.07588v3`
 (`First_revision27August2024.tex`).
 
 ## Formalization Notes

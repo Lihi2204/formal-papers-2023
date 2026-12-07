@@ -42,7 +42,7 @@ import TauCeti.Analysis.ODE.LocalFlow
 This module formalizes under standard Lean axioms the Majorana forward transformation and
 Sommerfeld singular solution, Esposito's back-transformation and augmented free boundary value
 problem, and local solution existence for arbitrary initial slopes via the augmented
-phase-portrait flow developed in Sections 4.1–4.2 of Seiler and Seiss (`arXiv:2301.01041v1`).
+phase-portrait flow developed in Sections 4.1–4.2 of Seiler and Seiss (`arXiv:2301.01041v2`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ phase-portrait flow developed in Sections 4.1–4.2 of Seiler and Seiss (`arXiv:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.01041v1`), Section 4.1–4.2
+- `main.tex` (`arXiv:2301.01041v2`), Section 4.1–4.2
   (lines 846–888, 1001–1021, 1131–1175, 1231–1238, 1264–1289):
   - Majorana transformation `(eq:majtrafo)`, slope correspondence `(eq:tfslope)`, ODE reduction
     `(eq:tfmaj)`, and Sommerfeld singular solution (Footnote 2): Section 1.

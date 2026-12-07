@@ -21,10 +21,13 @@ public import Papers.arxiv_2307_05878.FredholmOperators
 
 Semilogarithmic quadrature discretization on $(t_{\mathrm{min}}, t_{\mathrm{max}})$, parametrized
 Laplace and NMR kernel matrices, second divided-difference stabilizing operators $L_2$,
-unconditional trivial joint kernel theorems, four-parameter generalized cross-validation (GCV)
-minimization, and non-exactness of coinciding regularized reconstructions from Sections 3 and 4 of
-Vladimir V. Kryzhniy, *Exponential relaxation data analysis by parametrized regularization of
-severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.05878v3`).
+unconditional trivial joint kernel theorems (both for the canonical midpoint/$L_2$ instantiation and
+for general strictly increasing positive quadratures and affine-kernel stabilizers), four-parameter
+generalized cross-validation (GCV) minimization with necessity proofs for its regularity
+hypotheses, and underdetermined non-exactness from Sections 3 and 4 of Vladimir V. Kryzhniy,
+*Exponential relaxation data analysis by parametrized regularization of severely ill-posed Fredholm
+integral equations of the first kind* (`arXiv:2307.05878v3`). Overdetermined nonzero-data
+injective non-exactness theorems are proved in `OverdeterminedNonExactness.lean`.
 
 ## Main declarations
 
@@ -40,19 +43,30 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
 * `secondDivDiffMatrix`, `secondDivDiffMatrix_mulVec_eq_zero_iff_affine`,
   `finrank_ker_secondDivDiffMatrix_le_two`, `semilogSecondDiff`,
   `ker_fornbergDiffMatrix_two_eq_ker_secondDivDiffMatrix`,
+  `hasJointTrivialKernel_of_strictMono_ratio_of_ker_affine`,
+  `hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine`,
+  `hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine`,
+  `hasJointTrivialKernel_laplaceQuadMatrix_fornberg`,
+  `hasJointTrivialKernel_nmrQuadMatrix_fornberg`,
   `hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff`,
-  `hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff`: $L_2$ stabilizer and
-  unconditional trivial joint kernel.
+  `hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff`,
+  `not_hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff_of_const`,
+  `not_hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff_of_const`: $L_2$ stabilizer,
+  general/canonical trivial joint kernel theorems, and necessity of non-constant $s$.
 * `paramTikhonovIdSol`, `paramTikhonovL2Sol`,
   `laplaceParamGcvId`, `laplaceParamGcvL2`,
   `nmrParamGcvId`, `nmrParamGcvL2`,
+  `residualDoF_laplaceQuadMatrix_pos_of_ker_affine`,
+  `residualDoF_nmrQuadMatrix_pos_of_ker_affine`,
+  `residualDoF_paramLaplaceMatrix_semilogSecondDiff_eq_zero_of_card_le_two`,
+  `residualDoF_paramNmrMatrix_semilogSecondDiff_eq_zero_of_card_le_two`,
   `exists_isMinOn_laplaceParamGcvId`,
   `exists_isMinOn_laplaceParamGcvL2`,
   `exists_isMinOn_nmrParamGcvId`,
-  `exists_isMinOn_nmrParamGcvL2`: Tikhonov solutions and 4-parameter GCV.
+  `exists_isMinOn_nmrParamGcvL2`: Tikhonov solutions, DoF positivity/necessity, and 4-parameter GCV.
 * `exists_underdetermined_tikhonov_far_from_exact`,
   `exists_laplace_close_regularized_far_from_exact`,
-  `paramLaplace_nmr_fin_three_witness`: non-exactness and $m = 3, n = 3$ witness.
+  `paramLaplace_nmr_fin_three_witness`: underdetermined non-exactness and $m = 3, n = 3$ witness.
 
 ## Source correspondence
 
@@ -64,23 +78,35 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
   `paramLaplaceMatrix_pos`, `paramNmrMatrix_pos`, `continuousOn_paramLaplaceMatrix`,
   `continuousOn_paramNmrMatrix`, `tendsto_paramLaplaceMatrix_mulVec`,
   `tendsto_paramNmrMatrix_mulVec`.
-* Section 3, `\label{81}` (lines 118--126) and Section 4 (lines 145--147): `secondDivDiffMatrix`,
+* Section 3, Eq. (9) (lines 118--126) and Section 4 (lines 145--147): `secondDivDiffMatrix`,
   `secondDivDiffMatrix_mulVec`, `secondDivDiffMatrix_mulVec_quadratic`,
   `secondDivDiffMatrix_mulVec_uniform`, `secondDivDiffMatrix_mulVec_eq_zero_iff_affine`,
   `finrank_ker_secondDivDiffMatrix_le_two`, `secondDivDiffMatrix_mul_left`, `semilogSecondDiff`,
   `semilogSecondDiff_mul_left`, `semilogSecondDiff_mul_left_ne_self`,
   `ker_fornbergDiffMatrix_two_eq_ker_secondDivDiffMatrix`,
+  `hasJointTrivialKernel_of_strictMono_ratio_of_ker_affine`,
+  `hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine`,
+  `hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine`,
+  `hasJointTrivialKernel_laplaceQuadMatrix_fornberg`,
+  `hasJointTrivialKernel_nmrQuadMatrix_fornberg`,
   `hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff`,
-  `hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff`, `paramTikhonovIdSol`,
+  `hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff`,
+  `not_hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff_of_const`,
+  `not_hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff_of_const`, `paramTikhonovIdSol`,
   `paramTikhonovL2Sol`, `isMinOn_tikhonovPenalty_iff_eq_paramTikhonovIdSol`,
   `existsUnique_isMinOn_paramTikhonovId`, `isMinOn_laplace_l2Penalty_iff_eq_paramTikhonovL2Sol`,
   `existsUnique_isMinOn_laplace_l2Penalty`, `isMinOn_nmr_l2Penalty_iff_eq_paramTikhonovL2Sol`,
   `existsUnique_isMinOn_nmr_l2Penalty`.
-* Section 3, `\label{9}` (lines 127--141): `laplaceParamGcvId`, `laplaceParamGcvL2`,
+* Section 3, Eq. (10) (lines 127--141): `laplaceParamGcvId`, `laplaceParamGcvL2`,
   `nmrParamGcvId`, `nmrParamGcvL2`, `laplaceParamGcvId_eq_div`, `laplaceParamGcvL2_eq_div`,
   `nmrParamGcvId_eq_div`, `nmrParamGcvL2_eq_div`, `residualDoF_paramLaplaceMatrix_one_pos`,
-  `residualDoF_paramNmrMatrix_one_pos`, `residualDoF_paramLaplaceMatrix_semilogSecondDiff_pos`,
-  `residualDoF_paramNmrMatrix_semilogSecondDiff_pos`, `continuousOn_laplaceParamGcvId`,
+  `residualDoF_paramNmrMatrix_one_pos`, `residualDoF_laplaceQuadMatrix_pos_of_ker_affine`,
+  `residualDoF_nmrQuadMatrix_pos_of_ker_affine`,
+  `residualDoF_paramLaplaceMatrix_semilogSecondDiff_pos`,
+  `residualDoF_paramNmrMatrix_semilogSecondDiff_pos`,
+  `residualDoF_paramLaplaceMatrix_semilogSecondDiff_eq_zero_of_card_le_two`,
+  `residualDoF_paramNmrMatrix_semilogSecondDiff_eq_zero_of_card_le_two`,
+  `continuousOn_laplaceParamGcvId`,
   `continuousOn_laplaceParamGcvL2`, `continuousOn_nmrParamGcvId`, `continuousOn_nmrParamGcvL2`,
   `exists_isMinOn_laplaceParamGcvId`, `exists_isMinOn_laplaceParamGcvL2`,
   `exists_isMinOn_nmrParamGcvId`, `exists_isMinOn_nmrParamGcvL2`.
@@ -89,12 +115,27 @@ severely ill-posed Fredholm integral equations of the first kind* (`arXiv:2307.0
 
 ## Formalization Notes
 
-None.
+* Section 3 (`kryzhniy_ArXiv_v3.tex`, lines 115--117) and Section 4 (line 146) leave the exact
+  semilogarithmic quadrature rule and discrete second-derivative matrix $L_2$ unspecified. This
+  module instantiates midpoint semilogarithmic quadrature (`semilogNode`, `semilogWeight`) and the
+  three-point second divided-difference stencil (`secondDivDiffMatrix`, `semilogSecondDiff`), and
+  also proves quadrature- and stencil-general trivial joint kernel and residual-DoF positivity
+  theorems for arbitrary strictly increasing positive grids and affine-kernel stabilizers (including
+  `fornbergDiffMatrix t 2`).
+* Section 3, Eq. (10) (`kryzhniy_ArXiv_v3.tex`, lines 129--136) states the 4-parameter GCV
+  minimization without specifying parameter bounds; global minimizer existence is proved over a
+  nonempty finite candidate grid-size set `ns` and a nonempty compact domain
+  `P ⊆ {0 < α ∧ 0 < tMin < tMax}`, with the mathematically necessary hypotheses `2 < |m|` and
+  non-constant `s` for $\Omega = L_2$.
+* Section 4 (`kryzhniy_ArXiv_v3.tex`, lines 209--211) observes that agreement of $f_r^{(I)}$ and
+  $f_r^{(L)}$ does not guarantee proximity to the exact solution; this module proves the
+  underdetermined nullspace witness, while `OverdeterminedNonExactness.lean` proves overdetermined
+  full-column-rank nonzero-data NMR and general injective-operator theorems.
 -/
 
-@[expose] public section
+public section
 
-open Filter MeasureTheory NumericalAnalysis PaperLib Set
+open Filter Matrix MeasureTheory NumericalAnalysis PaperLib Set
 open scoped Matrix Polynomial Topology
 
 namespace Papers.arxiv_2307_05878
@@ -105,14 +146,14 @@ section SemilogDiscretization
 
 /-- Semilogarithmic midpoint node
 $t_j = t_{\mathrm{min}} (t_{\mathrm{max}} / t_{\mathrm{min}})^{(j + 1/2)/n}$. -/
-noncomputable def semilogNode (n : ℕ) (tMin tMax : ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def semilogNode (n : ℕ) (tMin tMax : ℝ) (j : Fin n) : ℝ :=
   tMin * (tMax / tMin) ^ (((j : ℝ) + 1 / 2) / (n : ℝ))
 theorem semilogNode_def (n : ℕ) (tMin tMax : ℝ) (j : Fin n) :
     semilogNode n tMin tMax j = tMin * (tMax / tMin) ^ (((j : ℝ) + 1 / 2) / (n : ℝ)) := rfl
 
 /-- Semilogarithmic midpoint quadrature weight
 $w_j = t_j \log(t_{\mathrm{max}} / t_{\mathrm{min}}) / n$. -/
-noncomputable def semilogWeight (n : ℕ) (tMin tMax : ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def semilogWeight (n : ℕ) (tMin tMax : ℝ) (j : Fin n) : ℝ :=
   semilogNode n tMin tMax j * (Real.log (tMax / tMin) / (n : ℝ))
 theorem semilogWeight_def (n : ℕ) (tMin tMax : ℝ) (j : Fin n) : semilogWeight n tMin tMax j =
     semilogNode n tMin tMax j * (Real.log (tMax / tMin) / (n : ℝ)) := rfl
@@ -297,7 +338,7 @@ private lemma continuousOn_matrix {X α β : Type*} [TopologicalSpace X] {U : Se
 variable {m : Type*} (s : m → ℝ)
 
 /-- Parametrized Laplace Fredholm kernel matrix on the $n$-point semilogarithmic grid. -/
-noncomputable def paramLaplaceMatrix (n : ℕ) (tMin tMax : ℝ) : Matrix m (Fin n) ℝ :=
+@[expose] noncomputable def paramLaplaceMatrix (n : ℕ) (tMin tMax : ℝ) : Matrix m (Fin n) ℝ :=
   laplaceQuadMatrix s (semilogNode n tMin tMax) (semilogWeight n tMin tMax)
 theorem paramLaplaceMatrix_def (n : ℕ) (tMin tMax : ℝ) : paramLaplaceMatrix s n tMin tMax =
     laplaceQuadMatrix s (semilogNode n tMin tMax) (semilogWeight n tMin tMax) := rfl
@@ -306,7 +347,7 @@ theorem paramLaplaceMatrix_def (n : ℕ) (tMin tMax : ℝ) : paramLaplaceMatrix 
       semilogWeight n tMin tMax j * Real.exp (-s i * semilogNode n tMin tMax j) := rfl
 
 /-- Parametrized NMR relaxometry Fredholm kernel matrix on the $n$-point semilogarithmic grid. -/
-noncomputable def paramNmrMatrix (n : ℕ) (tMin tMax : ℝ) : Matrix m (Fin n) ℝ :=
+@[expose] noncomputable def paramNmrMatrix (n : ℕ) (tMin tMax : ℝ) : Matrix m (Fin n) ℝ :=
   nmrQuadMatrix s (semilogNode n tMin tMax) (semilogWeight n tMin tMax)
 theorem paramNmrMatrix_def (n : ℕ) (tMin tMax : ℝ) : paramNmrMatrix s n tMin tMax =
     nmrQuadMatrix s (semilogNode n tMin tMax) (semilogWeight n tMin tMax) := rfl
@@ -369,6 +410,7 @@ section SecondDivDiffMatrix
 
 /-- Three-point second divided-difference matrix $L_2 \in \mathbb{R}^{(n - 2) \times n}$ on an
 arbitrary grid $x : \mathrm{Fin}\, n \to \mathbb{R}$. -/
+@[expose]
 noncomputable def secondDivDiffMatrix {n : ℕ} (x : Fin n → ℝ) : Matrix (Fin (n - 2)) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     let x₀ := x ⟨i.1, by omega⟩; let x₁ := x ⟨i.1 + 1, by omega⟩; let x₂ := x ⟨i.1 + 2, by omega⟩
@@ -519,6 +561,7 @@ end SecondDivDiffMatrix
 section SemilogSecondDiffAndJointKernel
 
 /-- Second divided-difference stabilizing matrix $L_2$ on `semilogNode n tMin tMax`. -/
+@[expose]
 noncomputable def semilogSecondDiff (n : ℕ) (tMin tMax : ℝ) : Matrix (Fin (n - 2)) (Fin n) ℝ :=
   secondDivDiffMatrix (semilogNode n tMin tMax)
 theorem semilogSecondDiff_def (n : ℕ) (tMin tMax : ℝ) :
@@ -624,12 +667,17 @@ private lemma affine_zero_of_orthog_strictMono {n : ℕ} (hn : 2 ≤ n) {x p q :
   exact ⟨(mul_eq_zero.mp hc0_mul).resolve_left hdet_ne,
     (mul_eq_zero.mp hc1_mul).resolve_left hdet_ne⟩
 
-private lemma joint_ker_of_strictMono_ratio {m : Type*} {n : ℕ} {tMin tMax : ℝ}
-    (htMin : 0 < tMin) (htMax : tMin < tMax) (K : Matrix m (Fin n) ℝ) (r₁ r₂ : m)
-    (q : Fin n → ℝ) (hpos : ∀ j : Fin n, 0 < K r₁ j) (hq : StrictMono q)
+/-- **General trivial joint kernel criterion**: if `t : Fin n → ℝ` is strictly increasing, every
+vector in $\ker \Omega$ is affine on `t`, and some pair of rows $r_1, r_2$ of $K$ satisfies
+$K_{r_2, j} = K_{r_1, j} q_j$ with $K_{r_1, j} > 0$ and `StrictMono q`, then $K$ and $\Omega$
+have trivial joint kernel. -/
+theorem hasJointTrivialKernel_of_strictMono_ratio_of_ker_affine {m p : Type*} {n : ℕ}
+    (t : Fin n → ℝ) (ht : StrictMono t) (K : Matrix m (Fin n) ℝ) (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j)
+    (r₁ r₂ : m) (q : Fin n → ℝ) (hpos : ∀ j : Fin n, 0 < K r₁ j) (hq : StrictMono q)
     (hratio : ∀ j : Fin n, K r₂ j = K r₁ j * q j) :
-    Matrix.HasJointTrivialKernel K (semilogSecondDiff n tMin tMax) := by
-  rw [Matrix.hasJointTrivialKernel_iff]; intro f hK hL
+    Matrix.HasJointTrivialKernel K Ω := by
+  rw [Matrix.hasJointTrivialKernel_iff]; intro f hK hΩf
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · interval_cases n
     · ext j; exact Fin.elim0 j
@@ -637,14 +685,71 @@ private lemma joint_ker_of_strictMono_ratio {m : Type*} {n : ℕ} {tMin tMax : �
       rw [Matrix.mulVec, dotProduct, Fin.sum_univ_one, Pi.zero_apply] at hrow
       ext j; simpa only [Subsingleton.elim j 0, Pi.zero_apply] using
         (mul_eq_zero.mp hrow).resolve_left (hpos 0).ne'
-  · have hx := strictMono_semilogNode (n := n) htMin htMax
-    rcases (secondDivDiffMatrix_mulVec_eq_zero_iff_affine hx f).mp hL with ⟨c₀, c₁, haff⟩
-    have hrow1 : ∑ j : Fin n, K r₁ j * (c₀ + c₁ * semilogNode n tMin tMax j) = 0 := by
+  · rcases hΩ f hΩf with ⟨c₀, c₁, haff⟩
+    have hrow1 : ∑ j : Fin n, K r₁ j * (c₀ + c₁ * t j) = 0 := by
       simpa only [Matrix.mulVec, dotProduct, haff, Pi.zero_apply] using congrFun hK r₁
-    have hrow2 : ∑ j : Fin n, K r₁ j * q j * (c₀ + c₁ * semilogNode n tMin tMax j) = 0 := by
+    have hrow2 : ∑ j : Fin n, K r₁ j * q j * (c₀ + c₁ * t j) = 0 := by
       simpa only [Matrix.mulVec, dotProduct, hratio, haff, Pi.zero_apply] using congrFun hK r₂
-    obtain ⟨rfl, rfl⟩ := affine_zero_of_orthog_strictMono hn2 hx hpos hq hrow1 hrow2
+    obtain ⟨rfl, rfl⟩ := affine_zero_of_orthog_strictMono hn2 ht hpos hq hrow1 hrow2
     ext j; simp [haff j]
+
+/-- **Quadrature- and stencil-general trivial joint kernel for `laplaceQuadMatrix`**: holds for
+arbitrary strictly increasing nodes `t`, positive weights `w`, non-constant `s`, and any stabilizer
+$\Omega$ whose kernel is affine on `t`. -/
+theorem hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine {m p : Type*} {s : m → ℝ}
+    (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ} {t w : Fin n → ℝ} (ht : StrictMono t)
+    (hw : ∀ j : Fin n, 0 < w j) (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j) :
+    Matrix.HasJointTrivialKernel (laplaceQuadMatrix s t w) Ω := by
+  have hlt : ∀ {i₁ i₂ : m}, s i₁ < s i₂ →
+      Matrix.HasJointTrivialKernel (laplaceQuadMatrix s t w) Ω := fun {i₁ i₂} hsi ↦
+    hasJointTrivialKernel_of_strictMono_ratio_of_ker_affine t ht _ Ω hΩ i₂ i₁
+      (fun j ↦ Real.exp ((s i₂ - s i₁) * t j)) (fun j ↦ mul_pos (hw j) (Real.exp_pos _))
+      (fun _ _ hab ↦ Real.exp_strictMono (mul_lt_mul_of_pos_left (ht hab) (sub_pos.mpr hsi)))
+      fun j ↦ by simp only [laplaceQuadMatrix_apply, mul_assoc, ← Real.exp_add]; congr 2; ring
+  rcases hs with ⟨i₁, i₂, hne⟩; rcases lt_or_gt_of_ne hne with h | h <;> exact hlt h
+
+/-- **Quadrature- and stencil-general trivial joint kernel for `nmrQuadMatrix`**: holds for
+arbitrary positive strictly increasing nodes `t`, positive weights `w`, non-constant `s`, and any
+stabilizer $\Omega$ whose kernel is affine on `t`. -/
+theorem hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine {m p : Type*} {s : m → ℝ}
+    (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ} {t w : Fin n → ℝ} (ht_pos : ∀ j : Fin n, 0 < t j)
+    (ht : StrictMono t) (hw : ∀ j : Fin n, 0 < w j) (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j) :
+    Matrix.HasJointTrivialKernel (nmrQuadMatrix s t w) Ω := by
+  have hlt : ∀ {i₁ i₂ : m}, s i₁ < s i₂ →
+      Matrix.HasJointTrivialKernel (nmrQuadMatrix s t w) Ω := fun {i₁ i₂} hsi ↦
+    hasJointTrivialKernel_of_strictMono_ratio_of_ker_affine t ht _ Ω hΩ i₁ i₂
+      (fun j ↦ Real.exp (-(s i₂ - s i₁) / t j)) (fun j ↦ mul_pos (hw j) (Real.exp_pos _))
+      (fun a _ hab ↦ Real.exp_strictMono (by
+        simpa only [neg_div] using neg_lt_neg (div_lt_div_of_pos_left (sub_pos.mpr hsi)
+          (ht_pos a) (ht hab))))
+      fun j ↦ by simp only [nmrQuadMatrix_apply, mul_assoc, ← Real.exp_add]; congr 2; ring
+  rcases hs with ⟨i₁, i₂, hne⟩; rcases lt_or_gt_of_ne hne with h | h <;> exact hlt h
+
+/-- **Fornberg-stencil trivial joint kernel for `laplaceQuadMatrix`** on any strictly increasing
+grid `t` with positive weights `w` and non-constant `s`. -/
+theorem hasJointTrivialKernel_laplaceQuadMatrix_fornberg {m : Type*} {s : m → ℝ}
+    (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ} {t w : Fin n → ℝ} (ht : StrictMono t)
+    (hw : ∀ j : Fin n, 0 < w j) :
+    Matrix.HasJointTrivialKernel (laplaceQuadMatrix s t w) (fornbergDiffMatrix t 2) :=
+  hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine hs ht hw (fornbergDiffMatrix t 2)
+    fun f hf ↦ (secondDivDiffMatrix_mulVec_eq_zero_iff_affine ht f).mp <| by
+      rw [← Matrix.mulVecLin_apply, ← LinearMap.mem_ker,
+        ← ker_fornbergDiffMatrix_two_eq_ker_secondDivDiffMatrix ht]
+      exact LinearMap.mem_ker.mpr hf
+
+/-- **Fornberg-stencil trivial joint kernel for `nmrQuadMatrix`** on any positive strictly
+increasing grid `t` with positive weights `w` and non-constant `s`. -/
+theorem hasJointTrivialKernel_nmrQuadMatrix_fornberg {m : Type*} {s : m → ℝ}
+    (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ} {t w : Fin n → ℝ} (ht_pos : ∀ j : Fin n, 0 < t j)
+    (ht : StrictMono t) (hw : ∀ j : Fin n, 0 < w j) :
+    Matrix.HasJointTrivialKernel (nmrQuadMatrix s t w) (fornbergDiffMatrix t 2) :=
+  hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine hs ht_pos ht hw (fornbergDiffMatrix t 2)
+    fun f hf ↦ (secondDivDiffMatrix_mulVec_eq_zero_iff_affine ht f).mp <| by
+      rw [← Matrix.mulVecLin_apply, ← LinearMap.mem_ker,
+        ← ker_fornbergDiffMatrix_two_eq_ker_secondDivDiffMatrix ht]
+      exact LinearMap.mem_ker.mpr hf
 
 /-- **Unconditional trivial joint kernel for `paramLaplaceMatrix` and `semilogSecondDiff`** when
 $s_{i_1} \ne s_{i_2}$ and $0 < t_{\mathrm{min}} < t_{\mathrm{max}}$. -/
@@ -652,16 +757,11 @@ theorem hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff {m : Type*} {
     (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) (n : ℕ) {tMin tMax : ℝ}
     (htMin : 0 < tMin) (htMax : tMin < tMax) :
     Matrix.HasJointTrivialKernel (paramLaplaceMatrix s n tMin tMax)
-      (semilogSecondDiff n tMin tMax) := by
-  have hlt : ∀ {i₁ i₂ : m}, s i₁ < s i₂ → Matrix.HasJointTrivialKernel
-      (paramLaplaceMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) := fun {i₁ i₂} hsi ↦
-    joint_ker_of_strictMono_ratio htMin htMax _ i₂ i₁
-      (fun j ↦ Real.exp ((s i₂ - s i₁) * semilogNode n tMin tMax j))
-      (paramLaplaceMatrix_pos s htMin htMax i₂)
-      (fun _ _ hab ↦ Real.exp_strictMono
-        (mul_lt_mul_of_pos_left (strictMono_semilogNode htMin htMax hab) (sub_pos.mpr hsi)))
-      fun j ↦ by simp only [paramLaplaceMatrix_apply, mul_assoc, ← Real.exp_add]; congr 2; ring
-  rcases hs with ⟨i₁, i₂, hne⟩; rcases lt_or_gt_of_ne hne with h | h <;> exact hlt h
+      (semilogSecondDiff n tMin tMax) :=
+  hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine hs (strictMono_semilogNode htMin htMax)
+    (semilogWeight_pos htMin htMax) (semilogSecondDiff n tMin tMax)
+    fun f hf ↦ (secondDivDiffMatrix_mulVec_eq_zero_iff_affine
+      (strictMono_semilogNode htMin htMax) f).mp hf
 
 /-- **Unconditional trivial joint kernel for `paramNmrMatrix` and `semilogSecondDiff`** when
 $s_{i_1} \ne s_{i_2}$ and $0 < t_{\mathrm{min}} < t_{\mathrm{max}}$. -/
@@ -669,17 +769,75 @@ theorem hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff {m : Type*} {s : 
     (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) (n : ℕ) {tMin tMax : ℝ}
     (htMin : 0 < tMin) (htMax : tMin < tMax) :
     Matrix.HasJointTrivialKernel (paramNmrMatrix s n tMin tMax)
-      (semilogSecondDiff n tMin tMax) := by
-  have hlt : ∀ {i₁ i₂ : m}, s i₁ < s i₂ → Matrix.HasJointTrivialKernel
-      (paramNmrMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) := fun {i₁ i₂} hsi ↦
-    joint_ker_of_strictMono_ratio htMin htMax _ i₁ i₂
-      (fun j ↦ Real.exp (-(s i₂ - s i₁) / semilogNode n tMin tMax j))
-      (paramNmrMatrix_pos s htMin htMax i₁)
-      (fun a _ hab ↦ Real.exp_strictMono (by
-        simpa only [neg_div] using neg_lt_neg (div_lt_div_of_pos_left (sub_pos.mpr hsi)
-          (semilogNode_pos htMin htMax a) (strictMono_semilogNode htMin htMax hab))))
-      fun j ↦ by simp only [paramNmrMatrix_apply, mul_assoc, ← Real.exp_add]; congr 2; ring
-  rcases hs with ⟨i₁, i₂, hne⟩; rcases lt_or_gt_of_ne hne with h | h <;> exact hlt h
+      (semilogSecondDiff n tMin tMax) :=
+  hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine hs (semilogNode_pos htMin htMax)
+    (strictMono_semilogNode htMin htMax) (semilogWeight_pos htMin htMax)
+    (semilogSecondDiff n tMin tMax) fun f hf ↦ (secondDivDiffMatrix_mulVec_eq_zero_iff_affine
+      (strictMono_semilogNode htMin htMax) f).mp hf
+
+private lemma not_hasJointTrivialKernel_of_const_rows {m : Type*} {n : ℕ} {t : Fin n → ℝ}
+    (hn : 2 ≤ n) (ht : StrictMono t) (K : Matrix m (Fin n) ℝ)
+    (hconst : ∀ i₁ i₂ : m, K i₁ = K i₂) :
+    ¬ Matrix.HasJointTrivialKernel K (secondDivDiffMatrix t) := by
+  intro hker; rw [Matrix.hasJointTrivialKernel_iff] at hker
+  rcases isEmpty_or_nonempty m with hm | hne
+  · have hzero := hker (fun _ ↦ 1) (by ext i; exact hm.elim i)
+      ((secondDivDiffMatrix_mulVec_eq_zero_iff_affine ht _).mpr ⟨1, 0, fun _ ↦ by ring⟩)
+    have h0 := congrFun hzero ⟨0, by omega⟩; norm_num at h0
+  · obtain ⟨i₀⟩ := hne
+    let A₀ : ℝ := ∑ j : Fin n, K i₀ j
+    let A₁ : ℝ := ∑ j : Fin n, K i₀ j * t j
+    let f : Fin n → ℝ := fun j ↦ A₀ * t j - A₁
+    have hKf : K *ᵥ f = 0 := by
+      ext i; rw [Matrix.mulVec, dotProduct, Pi.zero_apply, hconst i i₀]
+      simp only [f, mul_sub, Finset.sum_sub_distrib]
+      have h1 : ∑ j : Fin n, K i₀ j * (A₀ * t j) = A₀ * A₁ := by
+        simp only [A₁, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      have h2 : ∑ j : Fin n, K i₀ j * A₁ = A₀ * A₁ := by
+        rw [← Finset.sum_mul]
+      rw [h1, h2, sub_self]
+    have hLf : secondDivDiffMatrix t *ᵥ f = 0 :=
+      (secondDivDiffMatrix_mulVec_eq_zero_iff_affine ht f).mpr
+        ⟨-A₁, A₀, fun j ↦ by simp only [f]; ring⟩
+    have hf0 := hker f hKf hLf
+    let j₀ : Fin n := ⟨0, by omega⟩; let j₁ : Fin n := ⟨1, by omega⟩
+    have hf0_diff : f j₁ - f j₀ = 0 := by rw [hf0]; simp
+    have hA₀ : A₀ = 0 := by
+      have hmul : A₀ * (t j₁ - t j₀) = 0 := by
+        simpa only [f, sub_sub_sub_cancel_right, ← mul_sub] using hf0_diff
+      exact (mul_eq_zero.mp hmul).resolve_right
+        (sub_ne_zero.mpr (ht (show j₀ < j₁ by change 0 < 1; omega)).ne')
+    have hA₁ : A₁ = 0 := by
+      have hf0_j₀ : A₀ * t j₀ - A₁ = 0 := congrFun hf0 j₀
+      rwa [hA₀, zero_mul, zero_sub, neg_eq_zero] at hf0_j₀
+    have hKf_const : K *ᵥ (fun _ ↦ 1) = 0 := by
+      ext i; rw [Matrix.mulVec, dotProduct, Pi.zero_apply, hconst i i₀]
+      simpa only [mul_one] using hA₀
+    have hLf_const : secondDivDiffMatrix t *ᵥ (fun _ ↦ 1) = 0 :=
+      (secondDivDiffMatrix_mulVec_eq_zero_iff_affine ht _).mpr ⟨1, 0, fun _ ↦ by ring⟩
+    have h1 := congrFun (hker (fun _ ↦ 1) hKf_const hLf_const) j₀; norm_num at h1
+
+/-- **Necessity of non-constant $s$ for Laplace $L_2$ Tikhonov uniqueness**: if $s$ is constant and
+$n \ge 2$, then `paramLaplaceMatrix s n tMin tMax` and `semilogSecondDiff n tMin tMax` share a
+nontrivial joint kernel vector. -/
+theorem not_hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff_of_const {m : Type*}
+    {s : m → ℝ} (hconst : ∀ i₁ i₂ : m, s i₁ = s i₂) {n : ℕ} (hn : 2 ≤ n) {tMin tMax : ℝ}
+    (htMin : 0 < tMin) (htMax : tMin < tMax) :
+    ¬ Matrix.HasJointTrivialKernel (paramLaplaceMatrix s n tMin tMax)
+      (semilogSecondDiff n tMin tMax) :=
+  not_hasJointTrivialKernel_of_const_rows hn (strictMono_semilogNode htMin htMax) _
+    fun i₁ i₂ ↦ by ext j; simp [paramLaplaceMatrix_apply, hconst i₁ i₂]
+
+/-- **Necessity of non-constant $s$ for NMR $L_2$ Tikhonov uniqueness**: if $s$ is constant and
+$n \ge 2$, then `paramNmrMatrix s n tMin tMax` and `semilogSecondDiff n tMin tMax` share a
+nontrivial joint kernel vector. -/
+theorem not_hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff_of_const {m : Type*}
+    {s : m → ℝ} (hconst : ∀ i₁ i₂ : m, s i₁ = s i₂) {n : ℕ} (hn : 2 ≤ n) {tMin tMax : ℝ}
+    (htMin : 0 < tMin) (htMax : tMin < tMax) :
+    ¬ Matrix.HasJointTrivialKernel (paramNmrMatrix s n tMin tMax)
+      (semilogSecondDiff n tMin tMax) :=
+  not_hasJointTrivialKernel_of_const_rows hn (strictMono_semilogNode htMin htMax) _
+    fun i₁ i₂ ↦ by ext j; simp [paramNmrMatrix_apply, hconst i₁ i₂]
 
 end SemilogSecondDiffAndJointKernel
 
@@ -691,6 +849,7 @@ variable {m : Type*} [Fintype m]
 
 /-- Standard ($\Omega = I$) parametrized Tikhonov regularized solution
 $f_r^{(I)} = (K^\top K + \alpha I)^{-1} K^\top g$. -/
+@[expose]
 noncomputable def paramTikhonovIdSol {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → ℝ) (α : ℝ) :
     Fin n → ℝ := Matrix.genTikhonovRegMatrix K (1 : Matrix (Fin n) (Fin n) ℝ) α *ᵥ g
 theorem paramTikhonovIdSol_def {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → ℝ) (α : ℝ) :
@@ -704,7 +863,7 @@ theorem paramTikhonovIdSol_def {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → �
 
 /-- Second-derivative ($\Omega = L_2$) parametrized Tikhonov regularized solution
 $f_r^{(L)} = (K^\top K + \alpha L_2^\top L_2)^{-1} K^\top g$. -/
-noncomputable def paramTikhonovL2Sol {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → ℝ)
+@[expose] noncomputable def paramTikhonovL2Sol {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → ℝ)
     (α tMin tMax : ℝ) : Fin n → ℝ :=
   Matrix.genTikhonovRegMatrix K (semilogSecondDiff n tMin tMax) α *ᵥ g
 theorem paramTikhonovL2Sol_def {n : ℕ} (K : Matrix m (Fin n) ℝ) (g : m → ℝ) (α tMin tMax : ℝ) :
@@ -830,7 +989,7 @@ private lemma continuousOn_semilogSecondDiff (n : ℕ) :
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
 /-- Four-parameter GCV objective for the Laplace relaxation equation with $\Omega = I$. -/
-noncomputable def laplaceParamGcvId (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
+@[expose] noncomputable def laplaceParamGcvId (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
   Matrix.gcvScore (paramLaplaceMatrix s n tMin tMax)
     (Matrix.genTikhonovRegMatrix (paramLaplaceMatrix s n tMin tMax)
       (1 : Matrix (Fin n) (Fin n) ℝ) α) g
@@ -839,7 +998,7 @@ theorem laplaceParamGcvId_def (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax 
       (Matrix.genTikhonovRegMatrix (paramLaplaceMatrix s n tMin tMax)
         (1 : Matrix (Fin n) (Fin n) ℝ) α) g := rfl
 /-- Four-parameter GCV objective for the Laplace relaxation equation with $\Omega = L_2$. -/
-noncomputable def laplaceParamGcvL2 (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
+@[expose] noncomputable def laplaceParamGcvL2 (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
   Matrix.gcvScore (paramLaplaceMatrix s n tMin tMax) (Matrix.genTikhonovRegMatrix
     (paramLaplaceMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) α) g
 theorem laplaceParamGcvL2_def (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) :
@@ -847,7 +1006,7 @@ theorem laplaceParamGcvL2_def (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax 
       (Matrix.genTikhonovRegMatrix (paramLaplaceMatrix s n tMin tMax)
         (semilogSecondDiff n tMin tMax) α) g := rfl
 /-- Four-parameter GCV objective for the NMR relaxometry equation with $\Omega = I$. -/
-noncomputable def nmrParamGcvId (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
+@[expose] noncomputable def nmrParamGcvId (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
   Matrix.gcvScore (paramNmrMatrix s n tMin tMax)
     (Matrix.genTikhonovRegMatrix (paramNmrMatrix s n tMin tMax)
       (1 : Matrix (Fin n) (Fin n) ℝ) α) g
@@ -856,7 +1015,7 @@ theorem nmrParamGcvId_def (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : �
       (Matrix.genTikhonovRegMatrix (paramNmrMatrix s n tMin tMax)
         (1 : Matrix (Fin n) (Fin n) ℝ) α) g := rfl
 /-- Four-parameter GCV objective for the NMR relaxometry equation with $\Omega = L_2$. -/
-noncomputable def nmrParamGcvL2 (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
+@[expose] noncomputable def nmrParamGcvL2 (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) : ℝ :=
   Matrix.gcvScore (paramNmrMatrix s n tMin tMax) (Matrix.genTikhonovRegMatrix
     (paramNmrMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) α) g
 theorem nmrParamGcvL2_def (s g : m → ℝ) (α : ℝ) (n : ℕ) (tMin tMax : ℝ) :
@@ -910,6 +1069,46 @@ theorem residualDoF_paramNmrMatrix_one_pos [Nonempty m] (s : m → ℝ) (n : ℕ
       (Matrix.genTikhonovRegMatrix (paramNmrMatrix s n tMin tMax)
         (1 : Matrix (Fin n) (Fin n) ℝ) α) :=
   Matrix.residualDoF_genTikhonovRegMatrix_one_pos (paramNmrMatrix s n tMin tMax) hα
+private lemma finrank_ker_le_two_of_ker_affine {p : Type*} {n : ℕ} (t : Fin n → ℝ)
+    (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j) :
+    Module.finrank ℝ (LinearMap.ker Ω.mulVecLin) ≤ 2 := by
+  let L : (ℝ × ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+    { toFun := fun q j ↦ q.1 + q.2 * t j, map_add' := fun _ _ ↦ by ext; simp; ring
+      map_smul' := fun _ _ ↦ by ext; simp; ring }
+  have hle : LinearMap.ker Ω.mulVecLin ≤ LinearMap.range L := fun f hf ↦ by
+    rcases hΩ f (LinearMap.mem_ker.mp hf) with ⟨c₀, c₁, haff⟩
+    exact ⟨(c₀, c₁), funext fun j ↦ (haff j).symm⟩
+  exact (Submodule.finrank_mono hle).trans
+    (L.finrank_range_le.trans_eq (by rw [Module.finrank_prod, Module.finrank_self]))
+
+/-- **Quadrature- and stencil-general GCV denominator positivity for `laplaceQuadMatrix`** with
+any affine-kernel stabilizer $\Omega$ whenever $2 < |m|$, $s$ is non-constant, and $\alpha > 0$. -/
+theorem residualDoF_laplaceQuadMatrix_pos_of_ker_affine {p : Type*} [Fintype p]
+    (hm : 2 < Fintype.card m) {s : m → ℝ} (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ}
+    {t w : Fin n → ℝ} (ht : StrictMono t) (hw : ∀ j : Fin n, 0 < w j) (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j)
+    {α : ℝ} (hα : 0 < α) :
+    0 < Matrix.residualDoF (laplaceQuadMatrix s t w)
+      (Matrix.genTikhonovRegMatrix (laplaceQuadMatrix s t w) Ω α) :=
+  Matrix.residualDoF_genTikhonovRegMatrix_pos_of_finrank_ker_lt
+    (hasJointTrivialKernel_laplaceQuadMatrix_of_ker_affine hs ht hw Ω hΩ) hα
+    (lt_of_le_of_lt (finrank_ker_le_two_of_ker_affine t Ω hΩ) hm)
+
+/-- **Quadrature- and stencil-general GCV denominator positivity for `nmrQuadMatrix`** with any
+affine-kernel stabilizer $\Omega$ whenever $2 < |m|$, $s$ is non-constant, and $\alpha > 0$. -/
+theorem residualDoF_nmrQuadMatrix_pos_of_ker_affine {p : Type*} [Fintype p]
+    (hm : 2 < Fintype.card m) {s : m → ℝ} (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ}
+    {t w : Fin n → ℝ} (ht_pos : ∀ j : Fin n, 0 < t j) (ht : StrictMono t)
+    (hw : ∀ j : Fin n, 0 < w j) (Ω : Matrix p (Fin n) ℝ)
+    (hΩ : ∀ f : Fin n → ℝ, Ω *ᵥ f = 0 → ∃ c₀ c₁ : ℝ, ∀ j : Fin n, f j = c₀ + c₁ * t j)
+    {α : ℝ} (hα : 0 < α) :
+    0 < Matrix.residualDoF (nmrQuadMatrix s t w)
+      (Matrix.genTikhonovRegMatrix (nmrQuadMatrix s t w) Ω α) :=
+  Matrix.residualDoF_genTikhonovRegMatrix_pos_of_finrank_ker_lt
+    (hasJointTrivialKernel_nmrQuadMatrix_of_ker_affine hs ht_pos ht hw Ω hΩ) hα
+    (lt_of_le_of_lt (finrank_ker_le_two_of_ker_affine t Ω hΩ) hm)
+
 /-- **Strict positivity of the GCV denominator for `paramLaplaceMatrix` ($\Omega = L_2$)**. -/
 theorem residualDoF_paramLaplaceMatrix_semilogSecondDiff_pos (hm : 2 < Fintype.card m)
     {s : m → ℝ} (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) (n : ℕ) {α tMin tMax : ℝ}
@@ -930,6 +1129,73 @@ theorem residualDoF_paramNmrMatrix_semilogSecondDiff_pos (hm : 2 < Fintype.card 
     (hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff hs n htMin htMax) hα
     (lt_of_le_of_lt
       (finrank_ker_secondDivDiffMatrix_le_two (strictMono_semilogNode htMin htMax)) hm)
+
+private lemma residualDoF_semilogSecondDiff_eq_zero_of_card_le_two (hm : Fintype.card m ≤ 2)
+    {n : ℕ} (hn : 2 ≤ n) {tMin tMax : ℝ} (htMin : 0 < tMin) (htMax : tMin < tMax)
+    (K : Matrix m (Fin n) ℝ)
+    (hker : Matrix.HasJointTrivialKernel K (semilogSecondDiff n tMin tMax))
+    {α : ℝ} (hα : 0 < α) :
+    Matrix.residualDoF K (Matrix.genTikhonovRegMatrix K (semilogSecondDiff n tMin tMax) α) = 0 := by
+  have hnn := Matrix.residualDoF_genTikhonovRegMatrix_nonneg hker hα
+  refine le_antisymm (le_of_not_gt fun hpos ↦ ?_) hnn
+  rcases (Matrix.residualDoF_genTikhonovRegMatrix_pos_iff hker hα).mp hpos with ⟨y, hy⟩
+  let S := LinearMap.ker (semilogSecondDiff n tMin tMax).mulVecLin
+  let L : (ℝ × ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
+    { toFun := fun q j ↦ q.1 + q.2 * semilogNode n tMin tMax j
+      map_add' := fun _ _ ↦ by ext; simp; ring
+      map_smul' := fun _ _ ↦ by ext; simp; ring }
+  have hmem : ∀ q : ℝ × ℝ, L q ∈ S := fun q ↦ LinearMap.mem_ker.mpr
+    ((secondDivDiffMatrix_mulVec_eq_zero_iff_affine (strictMono_semilogNode htMin htMax) (L q)).mpr
+      ⟨q.1, q.2, fun _ ↦ rfl⟩)
+  have hLinj : Function.Injective L := (injective_iff_map_eq_zero L).mpr fun q hq ↦ by
+    let j₀ : Fin n := ⟨0, by omega⟩; let j₁ : Fin n := ⟨1, by omega⟩
+    have h0 : q.1 + q.2 * semilogNode n tMin tMax j₀ = 0 := congrFun hq j₀
+    have h1 : q.1 + q.2 * semilogNode n tMin tMax j₁ = 0 := congrFun hq j₁
+    have hne : semilogNode n tMin tMax j₁ - semilogNode n tMin tMax j₀ ≠ 0 :=
+      sub_ne_zero.mpr (strictMono_semilogNode htMin htMax (show j₀ < j₁ by change 0 < 1; omega)).ne'
+    have hq2 : q.2 = 0 := (mul_eq_zero.mp (by linear_combination h1 - h0)).resolve_right hne
+    have hq1 : q.1 = 0 := by simpa [hq2] using h0
+    exact Prod.ext hq1 hq2
+  have hS_ge : 2 ≤ Module.finrank ℝ S := by
+    have hfin := LinearMap.finrank_le_finrank_of_injective
+      (fun a b hab ↦ hLinj (congrArg Subtype.val hab))
+      (f := L.codRestrict S hmem)
+    simpa only [Module.finrank_prod, Module.finrank_self] using hfin
+  let φ : S →ₗ[ℝ] (m → ℝ) := K.mulVecLin.domRestrict S
+  have hφ_inj : Function.Injective φ := (injective_iff_map_eq_zero φ).mpr fun ⟨x, hx⟩ hKx ↦ by
+    exact Subtype.ext (Matrix.hasJointTrivialKernel_iff.mp hker x hKx (LinearMap.mem_ker.mp hx))
+  have hrank_le : Module.finrank ℝ (LinearMap.range φ) ≤ Module.finrank ℝ (m → ℝ) :=
+    Submodule.finrank_le (LinearMap.range φ)
+  have hrank_ge : 2 ≤ Module.finrank ℝ (LinearMap.range φ) := by
+    rw [LinearMap.finrank_range_of_inj hφ_inj]; exact hS_ge
+  have hrank_eq : Module.finrank ℝ (LinearMap.range φ) = Module.finrank ℝ (m → ℝ) := by
+    have hm_rank : Module.finrank ℝ (m → ℝ) = Fintype.card m := Module.finrank_pi ℝ
+    omega
+  have htop : LinearMap.range φ = ⊤ :=
+    Submodule.eq_top_of_finrank_eq hrank_eq
+  have hy_mem : y ∈ LinearMap.range φ := htop ▸ Submodule.mem_top
+  rcases hy_mem with ⟨⟨x, hx⟩, hKx⟩
+  exact hy x (LinearMap.mem_ker.mp hx) hKx
+
+/-- **Necessity of $2 < |m|$ for Laplace $\Omega = L_2$ GCV**: when $|m| \le 2$ and $n \ge 2$, the
+effective residual DoF vanishes identically so the GCV denominator in Eq. (10) is zero. -/
+theorem residualDoF_paramLaplaceMatrix_semilogSecondDiff_eq_zero_of_card_le_two
+    (hm : Fintype.card m ≤ 2) {s : m → ℝ} (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ}
+    (hn : 2 ≤ n) {α tMin tMax : ℝ} (hα : 0 < α) (htMin : 0 < tMin) (htMax : tMin < tMax) :
+    Matrix.residualDoF (paramLaplaceMatrix s n tMin tMax) (Matrix.genTikhonovRegMatrix
+      (paramLaplaceMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) α) = 0 :=
+  residualDoF_semilogSecondDiff_eq_zero_of_card_le_two hm hn htMin htMax _
+    (hasJointTrivialKernel_paramLaplaceMatrix_semilogSecondDiff hs n htMin htMax) hα
+
+/-- **Necessity of $2 < |m|$ for NMR $\Omega = L_2$ GCV**: when $|m| \le 2$ and $n \ge 2$, the
+effective residual DoF vanishes identically so the GCV denominator in Eq. (10) is zero. -/
+theorem residualDoF_paramNmrMatrix_semilogSecondDiff_eq_zero_of_card_le_two
+    (hm : Fintype.card m ≤ 2) {s : m → ℝ} (hs : ∃ i₁ i₂ : m, s i₁ ≠ s i₂) {n : ℕ}
+    (hn : 2 ≤ n) {α tMin tMax : ℝ} (hα : 0 < α) (htMin : 0 < tMin) (htMax : tMin < tMax) :
+    Matrix.residualDoF (paramNmrMatrix s n tMin tMax) (Matrix.genTikhonovRegMatrix
+      (paramNmrMatrix s n tMin tMax) (semilogSecondDiff n tMin tMax) α) = 0 :=
+  residualDoF_semilogSecondDiff_eq_zero_of_card_le_two hm hn htMin htMax _
+    (hasJointTrivialKernel_paramNmrMatrix_semilogSecondDiff hs n htMin htMax) hα
 
 private lemma continuousOn_gcvScore_genTikhonovRegMatrix {X p N : Type*} [TopologicalSpace X]
     [Fintype p] [Fintype N] [DecidableEq N] {U : Set X} {K : X → Matrix m N ℝ}

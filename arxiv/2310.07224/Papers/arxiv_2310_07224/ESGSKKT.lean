@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Convex.Subdifferential
 Subdifferential structure of the top-$k$-sum operator, reduced $2 \times 2$ KKT candidate system,
 and linking/contiguity/difference identities from Section 3.2, Appendix B.2, and Appendix C.2 of
 Jake Roth and Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint*
-(`arXiv:2310.07224v1`):
+(`arXiv:2310.07224v2`):
 
 1. **Subdifferential of `topKSum` and KKT sufficiency**: characterizations of
    `TauCeti.subdifferential` of `topKSum` via `phiSet` and `(alphaIdx, betaIdx, gammaIdx)`, and KKT
@@ -50,7 +50,7 @@ Jake Roth and Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-su
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 - Section 3.2 & Appendix C.2:
   `mem_subdifferential_topKSum_of_antitone_iff`, `mem_subdifferential_topKSum_iff`,
   `eq_projTopKSumBall_of_kkt`, `esgsRho`, `esgsTheta`, `esgsLambda`, `esgsThetaAddLambda`,

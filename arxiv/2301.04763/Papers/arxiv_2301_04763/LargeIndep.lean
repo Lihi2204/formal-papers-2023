@@ -15,11 +15,11 @@ public import PaperLib.RingTheory.StanleyReisner.EdgeRingDepth
 public import Papers.arxiv_2301_04763.Defs
 
 /-!
-# Graphs with Large Independence Number (`arXiv:2301.04763v1`, Sections 1–3)
+# Graphs with Large Independence Number (`arXiv:2301.04763v2`, Sections 1–3)
 
 This module formalizes the homological and combinatorial results on depth–dimension pairs of edge
 rings of connected graphs with large independence number from Akihiro Higashitani, Akane Kanno, and
-Ryota Ueji, *Behaviors of pairs of dimensions and depths of edge ideals* (`arXiv:2301.04763v1`).
+Ryota Ueji, *Behaviors of pairs of dimensions and depths of edge ideals* (`arXiv:2301.04763v2`).
 
 1. **Homological bridges, single-vertex boundary, and standing coordinate bounds**:
    Characterizations `mem_graphDepthDim_iff_edgeRing` and `mem_chordalGraphDepthDim_iff_edgeRing`
@@ -60,7 +60,7 @@ Ryota Ueji, *Behaviors of pairs of dimensions and depths of edge ideals* (`arXiv
 
 ## Source correspondence
 
-- Source document: `main.tex` (`arXiv:2301.04763v1`).
+- Source document: `main.tex` (`arXiv:2301.04763v2`).
 - Section 1 (`\label{main1}`, lines 153–186): `mem_graphDepthDim_iff_edgeRing`,
   `mem_chordalGraphDepthDim_iff_edgeRing`, `graphDepthDim_one`, `chordalGraphDepthDim_one`,
   `bounds_of_mem_graphDepthDim`, `mem_cStar_of_mem_graphDepthDim_of_sub_three_le`.

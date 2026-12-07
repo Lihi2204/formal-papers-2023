@@ -47,7 +47,7 @@ Lebesgue-almost-everywhere functional independence of any three of $H, F_1, F_2,
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`):
-- `\label{PropSecondOrder}` & `\label{EqIntegralRelation}`: `firstIntegral_grad_relation`,
+- Theorem 3.3 & Eq. (3.2): `firstIntegral_grad_relation`,
   `not_linearIndependent_fourIntegrals_grad`, `ae_linearIndependent_grad_any_three`,
   `ae_linearIndependent_grad_H_F1_F2`, `ae_linearIndependent_grad_H_F1_F3`,
   `ae_linearIndependent_grad_H_F2_F3`, `ae_linearIndependent_grad_F1_F2_F3`.
@@ -57,11 +57,11 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
 
-open MeasureTheory Set
+open PaperLib MeasureTheory Set
 open scoped Topology
 
 namespace HeisenbergKepler
@@ -97,11 +97,11 @@ noncomputable def fourIntegrals (k : ℝ) : Fin 4 → (Fin 5 → ℝ) → ℝ :=
   ![cylHamiltonian k, firstIntegralF1 k, firstIntegralF2 k, firstIntegralF3 k]
 
 lemma fourIntegrals_def (k : ℝ) : fourIntegrals k =
-    ![cylHamiltonian k, firstIntegralF1 k, firstIntegralF2 k, firstIntegralF3 k] := rfl
-@[simp, grind =] lemma fourIntegrals_zero (k : ℝ) : fourIntegrals k 0 = cylHamiltonian k := rfl
-@[simp, grind =] lemma fourIntegrals_one (k : ℝ) : fourIntegrals k 1 = firstIntegralF1 k := rfl
-@[simp, grind =] lemma fourIntegrals_two (k : ℝ) : fourIntegrals k 2 = firstIntegralF2 k := rfl
-@[simp, grind =] lemma fourIntegrals_three (k : ℝ) : fourIntegrals k 3 = firstIntegralF3 k := rfl
+    ![cylHamiltonian k, firstIntegralF1 k, firstIntegralF2 k, firstIntegralF3 k] := by rfl
+@[simp, grind =] lemma fourIntegrals_zero (k : ℝ) : fourIntegrals k 0 = cylHamiltonian k := by rfl
+@[simp, grind =] lemma fourIntegrals_one (k : ℝ) : fourIntegrals k 1 = firstIntegralF1 k := by rfl
+@[simp, grind =] lemma fourIntegrals_two (k : ℝ) : fourIntegrals k 2 = firstIntegralF2 k := by rfl
+@[simp, grind =] lemma fourIntegrals_three (k : ℝ) : fourIntegrals k 3 = firstIntegralF3 k := by rfl
 
 /-- Gradient differential of the relation `F₁^2 + F₂^2 = 2 H F₃ + k^2` on `{u | u 0 ≠ 0}`:
 `F₁ ∇F₁ + F₂ ∇F₂ = F₃ ∇H + H ∇F₃`. -/

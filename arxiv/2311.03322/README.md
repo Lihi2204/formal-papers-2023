@@ -1,20 +1,22 @@
 # Infinite Primes From Integer Partitions
 
-Formalization in Lean 4 of Anton Shakov's *"Infinite Primes From Integer Partitions"* (`arXiv:2311.03322v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Anton Shakov's *"Infinite Primes From Integer Partitions"* (`arXiv:2311.03322v3`).
 
 ## Source & Attribution
 
 - **Title**: *Infinite Primes From Integer Partitions*
 - **Author(s)**: Anton Shakov
 - **Copyright**: Copyright © 2023 Anton Shakov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.03322 (`arXiv:2311.03322v1`); arXiv math.GM (2023)
+- **Source**: https://arxiv.org/abs/2311.03322 (`arXiv:2311.03322v3`); arXiv math.GM (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every formalizable definition, example, lemma, theorem, and corollary in the compiled source (`main.tex`, `arXiv:2311.03322v1`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using Mathlib's `YoungDiagram` for Ferrers diagrams and `Nat.primeCounting` for $\pi(x)$.
+Every formalizable definition, example, lemma, theorem, and corollary in the compiled source (`main.tex`, `arXiv:2311.03322v3`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using Mathlib's `YoungDiagram` for Ferrers diagrams and `Nat.primeCounting` for $\pi(x)$.
 
 ## Module Overview
 

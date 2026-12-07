@@ -1,5 +1,7 @@
 # Oscillatory Behaviour of the RBF-FD Approximation Accuracy under Increasing Stencil Size
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical problem formulation, cubic polyharmonic spline (PHS)
 radial-basis-function-generated finite-difference (RBF-FD) discretization, sparse Dirichlet
 collocation error equations, and signed-count error indicator from `arXiv:2303.02252v3`.

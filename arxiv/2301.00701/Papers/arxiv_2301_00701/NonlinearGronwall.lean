@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Nonlinear Gronwall, Averaging, and Asymptotic Lemmas
 
 Analytic helper results for closed-loop time scaling of gradient dynamics and proximal algorithms,
-formalized from Attouch, Boț, and Nguyen (`arXiv:2301.00701v1`): continuous and discrete nonlinear
+formalized from Attouch, Boț, and Nguyen (`arXiv:2301.00701v2`): continuous and discrete nonlinear
 Gronwall-type lower bounds for time-scaling functions, discrete and continuous weighted Cesàro
 averaging, and `o`-rate estimates for nonnegative antitone sequences and functions.
 

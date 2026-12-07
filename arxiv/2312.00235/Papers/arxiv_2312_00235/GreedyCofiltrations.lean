@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ public import Papers.arxiv_2312_00235.Cofiltrations
 
 This module formalizes the general (possibly infinite complex) version of Theorem 1.2
 (`\label{thm:intro-main}`, lines 128–131) of Fritz Grimpen and Anastasios Stefanou,
-*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>).
+*Cofiltrations of spanning trees in multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -33,14 +33,14 @@ This module formalizes the general (possibly infinite complex) version of Theore
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 1.5, lines 128–131):
+* `arXiv:2312.00235v2` (`stp.tex`, Section 1.5, lines 128–131):
   - Theorem 1.2 (`\label{thm:intro-main}`, lines 128–131, cofiltration repair without finiteness):
     `exists_cofiltrationOfSpanningTrees_general`.
 
 ## Formalization Notes
 
 * **Filtration vs. cofiltration and omitted finiteness hypothesis in Theorem 1.2
-  (`\label{thm:intro-main}`, lines 128–131 of `stp.tex`, `arXiv:2312.00235v1`)**: See
+  (`\label{thm:intro-main}`, lines 128–131 of `stp.tex`, `arXiv:2312.00235v2`)**: See
   `Papers/arxiv_2312_00235/Cofiltrations.lean` and `README.md#formalization-notes`. While the
   literal filtration assertion is refuted by
   `not_exists_filtration_and_cofiltration_counterexample3x3`, replacing `filtration` by

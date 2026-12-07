@@ -1,5 +1,7 @@
 # `arxiv-2309.11746`: Discrete Spinning Tops — Difference Equations for Euler, Lagrange, and Kowalevski Tops
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled LaTeX source `dKgeneric.tex`
@@ -91,7 +93,7 @@ for Euler, Lagrange, and Kowalevski tops*, `arXiv:2309.11746` (DOI: `10.7566/JPS
 - **Title**: *Discrete Spinning Tops -- Difference equations for Euler, Lagrange, and Kowalevski tops*
 - **Author**: Kiyoshi Sogo
 - **Copyright**: Copyright © 2023 Kiyoshi Sogo (retained by the author under the CC BY 4.0 license)
-- **Source**: [https://arxiv.org/abs/2309.11746](https://arxiv.org/abs/2309.11746) (`arXiv:2309.11746`; published in *Journal of the Physical Society of Japan*, 92 (2023) No. 11, 114002; DOI: `10.7566/JPSJ.92.114002`)
+- **Source**: [https://arxiv.org/abs/2309.11746](https://arxiv.org/abs/2309.11746) (`arXiv:2309.11746v1`; published in *Journal of the Physical Society of Japan*, 92 (2023) No. 11, 114002; DOI: `10.7566/JPSJ.92.114002`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is provided without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, and `README.md` constitute an AI-generated formalization adapted from the source preprint `dKgeneric.tex`, translating the mathematical definitions, differential/difference equations, conservation laws, and algebraic arguments into machine-checked Lean 4 proofs and adding formal counterexamples and repairs for the discrepancies noted in `## Formalization Notes`. No endorsement by or affiliation with the original author or copyright holder is implied.

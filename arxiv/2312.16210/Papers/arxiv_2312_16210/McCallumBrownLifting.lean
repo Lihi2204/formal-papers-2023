@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James H. Davenport, Matthew England, Scott
    McCallum, Ali K. Uncu, "Iterated Resultants and Rational Functions in Real Quantifier
-   Elimination", arXiv:2312.16210 (v1), https://arxiv.org/abs/2312.16210, DOI:
+   Elimination", arXiv:2312.16210 (v2), https://arxiv.org/abs/2312.16210, DOI:
    https://doi.org/10.1007/s11786-025-00606-4. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,12 +16,12 @@ public import PaperLib.AlgebraicGeometry.Real.VarietyDelineability.McCallumBrown
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Basic.Real.Basic
-public import Papers.arxiv_2312_16210.VarietyDelineability
 public import TauCeti.Analysis.Analytic.Submanifold.Basic
 public import TauCeti.Geometry.RealAlgebraic.SignInvariant
 public import TauCeti.RingTheory.MvPolynomial.OrderAt
 
 import Mathlib.Topology.Connected.Basic
+import Papers.arxiv_2312_16210.VarietyDelineability
 
 /-!
 # McCallum–Brown Two-Equation Lifting Pipeline (Section 5.1)
@@ -29,12 +29,14 @@ import Mathlib.Topology.Connected.Basic
 Formalization of Theorem 5.1 (`[McCallumBrown2009, Theorem 4.1]`) and its combination with
 Corrected Theorem 5.3 (`[McCallumBrown2009, Theorem 4.2 corrected]`) from Section 5 of Davenport,
 England, McCallum, and Uncu, *Iterated Resultants and Rational Functions in Real Quantifier
-Elimination* (`arXiv:2312.16210v1`).
+Elimination* (`arXiv:2312.16210v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_2312_16210.theorem_5_1_variety_delineable`: Theorem 5.1 (`[McCallumBrown2009,
-  Theorem 4.1]`), establishing analytic variety delineability of `V(f, g)` over `S`.
+  Theorem 4.1]`), establishing analytic variety delineability of `V(f, g)` over `S` via
+  `PaperLib`'s unconditional proof `AlgebraicGeometry.mcCallumBrown_variety_delineability` under
+  standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 * `Papers.arxiv_2312_16210.mccallum_brown_two_equation_lifting`: combined two-equation lifting
   theorem showing that under the hypotheses of Theorem 5.1 and Theorem 5.3, `V(f, g)` is analytic
   variety delineable on `S` and `h` is sign-invariant on every section of `V(f, g)` over `S`.
@@ -44,14 +46,17 @@ Elimination* (`arXiv:2312.16210v1`).
 
 ## Source correspondence
 
-* `arXiv:2312.16210v1`, Section 5.1 (`[McCallumBrown2009, Theorem 4.1]`):
+* `arXiv:2312.16210v2`, Section 5.1 (`[McCallumBrown2009, Theorem 4.1]`):
   `theorem_5_1_variety_delineable`.
-* `arXiv:2312.16210v1`, Section 5 intro & Section 5.1 (two-equation CAD lifting step combining
+* `arXiv:2312.16210v2`, Section 5 intro & Section 5.1 (two-equation CAD lifting step combining
   Theorems 4.1 and 4.2): `mccallum_brown_two_equation_lifting`, `mccallum_brown_lifting_witness`.
 
 ## Formalization Notes
 
-None.
+None. `AlgebraicGeometry.mcCallumBrown_variety_delineability` is proved unconditionally in
+`PaperLib.AlgebraicGeometry.Real.VarietyDelineability.McCallumBrown` under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`), so every declaration in this module holds without
+megatheorem or custom axioms.
 -/
 
 public section
@@ -66,7 +71,9 @@ generalized discriminant of `f` and `g`, and let `S ⊆ ℝ^d` be a simply conne
 real analytic submanifold over which `f` and `g` have constant finite total complex multiplicity
 `N`, `D` is order-invariant, and no common real zero of `f` and `g` in `S × ℝ^2` annihilates all
 four fiber partial derivatives `f_y, f_z, g_y, g_z`. Then the real variety `V` of `f` and `g` is
-analytic delineable on `S` with respect to `y` and `z`. -/
+analytic delineable on `S` with respect to `y` and `z`. Instantiates
+`AlgebraicGeometry.mcCallumBrown_variety_delineability` (proved unconditionally in `PaperLib` under
+standard Lean axioms). -/
 theorem theorem_5_1_variety_delineable {d dim N : ℕ}
     {f g : MvPolynomial (Fin d ⊕ Fin 2) ℝ}
     (hf_deg : 0 < fiberTotalDegree f) (hg_deg : 0 < fiberTotalDegree g)
@@ -129,7 +136,7 @@ theorem mccallum_brown_two_equation_lifting {d dim N : ℕ}
 /-- **Joint-hypothesis non-vacuity witness under standard Lean axioms**: for `d = 1`, `p(x) = x₀`,
 `q(x) = x₀^2`, `f = y - x₀`, `g = z - x₀^2`, `h = (y - x₀) * z + 1`, `D = 1`, `R = 1`, and
 `S = Set.univ`, every hypothesis and conclusion of Theorems 5.1 and 5.3 holds simultaneously
-without relying on external megatheorems. -/
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). -/
 theorem mccallum_brown_lifting_witness :
     let p : MvPolynomial (Fin 1) ℝ := MvPolynomial.X 0
     let q : MvPolynomial (Fin 1) ℝ := MvPolynomial.X 0 ^ 2

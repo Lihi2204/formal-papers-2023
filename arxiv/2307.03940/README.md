@@ -1,5 +1,7 @@
 # Uncovering the limits of uniqueness in sampled Gabor phase retrieval: A dense set of counterexamples in $L^2(\mathbb{R})$ (`arXiv:2307.03940v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Overview
 
 This directory formalizes in Lean 4 all definitions, constructions, intermediate calculations, theorems, lemmas, remarks, and explicit mathematical examples from:

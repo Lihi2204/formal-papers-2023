@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Topology.VectorBundle.Riemannian.Basic
 
 Foundational definitions, linearized-flow invariance, linear independence of distinct exponents,
 nondegeneracy, Riemannian metric-independence, and unit-norm normalization for Sections 2–3 of
-Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
+Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v3`
 (`lyapunov.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -50,18 +50,22 @@ Massimo Marino and Doriano Brogioli, `arXiv:2301.12543v2`
 
 ## Source correspondence
 
-* Section 2 (`\label{def:clv}`, lines 154–303 of `arXiv:2301.12543v2`):
+* Section 2 (Def. 2.1, `lyapunov.tex` lines 297–339 of `arXiv:2301.12543v3`):
   `IsFlowInvariant`, `IsCovariantLyapunovVector`, `IsCovariantLyapunovVector.mfderiv_flowOf`,
   `linearIndependent_of_isCovariantLyapunovVector`, `isCovariantLyapunovVector_withMetric_iff`,
   `isCovariantLyapunovVector_withMetric_iff_of_compactSpace`, `IsNondegenerateLyapunovExponentOn`,
   `nondegenerateCLVSubmodule`, `finrank_nondegenerateCLVSubmodule`.
-* Section 3 (`\label{def:lvf}`, lines 380–415, 660–664 of
-  `arXiv:2301.12543v2`): `IsCovariantLyapunovField`, `normalizeVectorField`,
+* Section 3 (Def. 3.1, `lyapunov.tex` lines 455–465 of `arXiv:2301.12543v3`):
+  `IsCovariantLyapunovField`, `normalizeVectorField`,
   `IsCovariantLyapunovField.normalizeVectorField`, `contDiff_norm_flowOf_of_contMDiffOn`.
 
 ## Formalization notes
 
-None.
+* `IsCovariantLyapunovField` requires `ContDiff ℝ 1` flow-trajectory norm regularity
+  (`fun t ↦ ‖v (TauCeti.flowOf F t x)‖`) rather than bare differentiability (`lyapunov.tex`,
+  line 460), as `IntervalIntegrable` and FTC in Lemma 4.2 fail under bare differentiability (see
+  `Papers.arxiv_2301_12543.TrajectoryNormCounterexample`). Ambient manifolds, Riemannian metrics,
+  and generating vector fields `F` are taken smooth (`C^∞`).
 -/
 
 public section
@@ -736,8 +740,9 @@ variable [IsManifold I 1 X]
 variable (I) in
 /-- A vector field `v` is a covariant Lyapunov field on `D ⊆ X` with Lyapunov exponent `lam` for
 `F` if `D` is flow-invariant, `v` is continuous on `D` as a section into `TangentBundle I X`, its
-norm along every trajectory in `D` is `C¹` in time, and `v x` is a CLV with exponent `lam` on
-`D`. -/
+norm along every trajectory in `D` is `C¹` in time (`ContDiff ℝ 1`, sharpening bare
+differentiability in Definition 3.1 of `lyapunov.tex` at line 460 so FTC holds in Lemma 4.2; see
+`TrajectoryNormCounterexample`), and `v x` is a CLV with exponent `lam` on `D`. -/
 def IsCovariantLyapunovField (F : (x : X) → TangentSpace I x) (D : Set X)
     (v : (x : X) → TangentSpace I x) (lam : ℝ) : Prop :=
   IsFlowInvariant F D ∧ ContinuousOn (fun x ↦ (⟨x, v x⟩ : TangentBundle I X)) D ∧

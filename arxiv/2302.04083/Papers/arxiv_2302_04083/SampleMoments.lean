@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 
 Expectation functionals along stochastic `DFedSAM-MGS` rollouts together with joint measurability
 and `MemLp · 2 μ` second-moment bounds for mini-batch gradients, sharpness-aware perturbations,
-inner local SAM iterates, and communication-round iterates in `arXiv:2302.04083v1`
+inner local SAM iterates, and communication-round iterates in `arXiv:2302.04083v2`
 (*Improving the Model Consistency of Decentralized Federated Learning*).
 
 ## Main declarations
@@ -54,7 +54,7 @@ inner local SAM iterates, and communication-round iterates in `arXiv:2302.04083v
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Expectation quantities in Theorem `\label{th:conve_DFedSAM}` (`main.tex:382-407`) and Lemmas
   `\label{y_x_delta}`, `\label{bounded_e_x_MG}` (`main.tex:799-999`):

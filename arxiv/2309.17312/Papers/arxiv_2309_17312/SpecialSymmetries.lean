@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Sections 5.2–5.5 and the indefiniteness of any nonzero coupling tensor `B` (Sections 1,
 5, and 6) in P. Vannucci, *Elastic bounds of the coupling tensor of anisotropic composite laminates:
-a polar approach* (`arXiv:2309.17312v1`): indefiniteness of `B ≠ 0`, square-symmetric coupling
+a polar approach* (`arXiv:2309.17312v3`): indefiniteness of `B ≠ 0`, square-symmetric coupling
 (`R₁^B = 0`), fully square-symmetric laminates (`R₁^A = R₁^B = R₁^D = 0`), `R₀`-orthotropic
 laminates (`R₀^A = R₀^B = R₀^D = 0`), and coupled isotropic laminates
 (`R₀^A = R₁^A = R₀^D = R₁^D = 0`).
@@ -49,7 +49,7 @@ laminates (`R₀^A = R₀^B = R₀^D = 0`), and coupled isotropic laminates
 
 ## Source correspondence
 
-- `article_bounds.tex` (`arXiv:2309.17312v1`): Sections 1, 5, and 6
+- `article_bounds.tex` (`arXiv:2309.17312v3`): Sections 1, 5, and 6
   lines 159, 533, 790 (indefiniteness of `B`), Section 5.2 (Eqs. (47)–(50), lines 619–661),
   Section 5.3 (Eqs. (51)–(53), lines 663–693), Section 5.4 (Eqs. (54)–(57), lines 695–738),
   Section 5.5 (Eqs. (58)–(61), lines 739–779).

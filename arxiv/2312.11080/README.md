@@ -1,5 +1,7 @@
 # Formalization of *Assessment of cryptographic approaches for a quantum-resistant Galileo OSNMA* (`arXiv:2312.11080`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Assessment of cryptographic approaches for a quantum-resistant Galileo OSNMA* by Javier Junquera-Sánchez, Carlos Hernando-Ramiro, Óscar Gamallo-Palomares, and José-Antonio Gómez-Sánchez (`arXiv:2312.11080`, published in *NAVIGATION: Journal of the Institute of Navigation*, Jun 2024, 71(2), DOI `10.33012/navi.648`).
 
 ## Scope & Overview
@@ -13,7 +15,7 @@ Where NIST post-quantum standards, hash/MAC primitives, Merkle trees, and Grover
 - **Title**: *Assessment of cryptographic approaches for a quantum-resistant Galileo OSNMA*
 - **Author(s)**: Javier Junquera-Sánchez, Carlos Hernando-Ramiro, Óscar Gamallo-Palomares, José-Antonio Gómez-Sánchez
 - **Copyright**: Copyright © 2023 Javier Junquera-Sánchez, Carlos Hernando-Ramiro, Óscar Gamallo-Palomares, José-Antonio Gómez-Sánchez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.11080 (`arXiv:2312.11080`); DOI: https://doi.org/10.33012/navi.648
+- **Source**: https://arxiv.org/abs/2312.11080 (`arXiv:2312.11080v2`); DOI: https://doi.org/10.33012/navi.648
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

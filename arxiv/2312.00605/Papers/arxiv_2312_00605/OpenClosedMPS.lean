@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Wong, "Edge modes, extended TQFT,
-   and measurement based quantum computation", arXiv:2312.00605 (v1),
-   https://arxiv.org/abs/2312.00605v1, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
+   and measurement based quantum computation", arXiv:2312.00605 (v4),
+   https://arxiv.org/abs/2312.00605v4, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 # Section 4: Extended Equivariant TQFT, Teleportation, and MPS Intertwiners
 
 Formalization of Sections 4.1–4.3 (`sec:ETQFT`) of Gabriel Wong's *"Edge modes, extended TQFT,
-and measurement based quantum computation"* (`arXiv:2312.00605v1`) under standard Lean axioms
+and measurement based quantum computation"* (`arXiv:2312.00605v4`) under standard Lean axioms
 (with Section 5.1 formalized in `Papers/arxiv_2312_00605/CoproductEncoding.lean`):
 1. **Sec. 4.1**: Boundary category `BoundarySpace` as a `CategoryTheory.DaggerCategory`, open
    interval Hilbert space `Dual ℂ (EuclideanSpace ℂ a.ι) ⊗[ℂ] EuclideanSpace ℂ b.ι`, matrix

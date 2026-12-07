@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Section 4 of Tapas Mondal, Akshay Kumar Ojha, and Sabyasachi Pani,
 *Geometric Programming Problems with Triangular and Trapezoidal Two-fold Uncertainty Distributions*
-(`arXiv:2302.01710v1`):
+(`arXiv:2302.01710v2`):
 
 1. **Multivariate Operational Law & Theorem 12**: for any nonempty finite family of independent
    measurable uncertain variables with regular uncertainty distributions and any continuous
@@ -80,19 +80,19 @@ This module formalizes Section 4 of Tapas Mondal, Akshay Kumar Ojha, and Sabyasa
 ## Source correspondence
 
 * `\label{thm.12}`, `\label{eq.4}` (`Reduction_of_Type-2_Uncertainty.tex`,
-  `arXiv:2302.01710v1`): `chanceConstrained_le_iff_invUD`,
+  `arXiv:2302.01710v2`): `chanceConstrained_le_iff_invUD`,
   `expectedVal_comp_eq_intervalIntegral_invUD`, `isChanceConstrainedOpt_iff_detQuantile`,
   `isChanceConstrainedOpt_iff_detQuantile_of_strictMono`, and the sharpness counterexample
   `exists_strictMono_discontinuous_counterexample_thm12`.
 * `\label{eq.1}`, `\label{eq.7}`
-  (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v1`): `uncertainPosynomialEval`,
+  (`Reduction_of_Type-2_Uncertainty.tex`, `arXiv:2302.01710v2`): `uncertainPosynomialEval`,
   `IsUncertainGPFeasible`, `IsUncertainGPOpt`, `detEquivalentGP`,
   `isUncertainGPFeasible_iff_detEquivalentGP`, `isUncertainGPOpt_iff_detEquivalentGP`,
   `isUncertainGPOpt_iff_exists_gpDualOpt_of_slater`, and `exists_uncertainGP_of_reducedUDs`.
 
 ## Formalization Notes
 
-In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v1`, lines 971--988),
+In `Reduction_of_Type-2_Uncertainty.tex` (`arXiv:2302.01710v2`, lines 971--988),
 Theorem 12 is stated assuming only that the objective and constraint functions are strictly
 increasing with respect to `\xi_1, \dots, \xi_n`, omitting continuity in `(\xi_1, \dots, \xi_n)`
 (and integrability of the quantile integrand for the expected-value objective). When a constraint

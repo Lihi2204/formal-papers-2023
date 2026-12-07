@@ -1,5 +1,7 @@
 # Towards Solid Abelian Groups: A Formal Proof of Nöbeling's Theorem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No substantive mathematical divergences from the source paper. The formalization exposes the Mathlib proofs (`Profinite.NobelingProof.*` and `LocallyConstant.freeOfProfinite`) in `LocallyConstant S ℤ` and pairs them with the explicit `ℤ`-linear equivalence `continuousMapIntLinearEquiv : C(S, ℤ) ≃ₗ[ℤ] LocallyConstant S ℤ` to obtain the `C(S, ℤ)` continuous-map statements.
@@ -9,7 +11,7 @@ No substantive mathematical divergences from the source paper. The formalization
 - **Title**: *Towards solid abelian groups: A formal proof of Nöbeling's theorem*
 - **Author**: Dagur Asgeirsson
 - **Copyright**: Copyright © 2023 Dagur Asgeirsson (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2309.07252](https://arxiv.org/abs/2309.07252) (`arXiv:2309.07252`; published in *15th International Conference on Interactive Theorem Proving (ITP 2024)*, DOI: [10.4230/LIPIcs.ITP.2024.6](https://doi.org/10.4230/LIPIcs.ITP.2024.6), compiled source `nobeling.tex`)
+- **Source**: [https://arxiv.org/abs/2309.07252](https://arxiv.org/abs/2309.07252) (`arXiv:2309.07252v2`; published in *15th International Conference on Interactive Theorem Proving (ITP 2024)*, DOI: [10.4230/LIPIcs.ITP.2024.6](https://doi.org/10.4230/LIPIcs.ITP.2024.6), compiled source `nobeling.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties of any kind (see Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2309_07252.lean`, `Papers/arxiv_2309_07252/*.lean`, and `README.md`) is an AI-generated adaptation of the source paper translating its mathematical statements and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

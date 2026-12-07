@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ whose explicit 25-assertion saturated completion (`example2Completion`) is clash
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 4: derivable
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 4: derivable
   rules $\vee_A$, $\wedge_X$, $\mathrm{adj}_\Box$, $\mathrm{adj}_\Diamond$ (lines 550–600),
   Example 1 (`example1ABox`, `example1_reaches_clash`, lines 608–642), and Example 2
   (`example2ABox`, `example2Completion`, `example2_reaches_complete`, lines 644–666).
@@ -43,7 +43,7 @@ whose explicit 25-assertion saturated completion (`example2Completion`) is clash
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09561
 

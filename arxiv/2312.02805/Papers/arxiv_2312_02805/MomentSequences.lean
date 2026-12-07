@@ -20,17 +20,17 @@ import TauCeti.Combinatorics.Enumerative.Catalan
 # Sparse and Dense Limiting Moment Sequences and Empirical Partition Sums
 
 Limiting sparse (`sparseMomentSeq`) and dense (`denseMomentSeq`) spectral moment sequences,
-noncrossing-pairing decompositions, Remark 2.7 second-moment identity, sparse-to-dense convergence
-`lam → ∞` (`Theorem 2.6(b)` ingredient), and finite-`N` kernel sums `empiricalPartitionSum`
+noncrossing-pairing decompositions, Remark 2.8 second-moment identity, sparse-to-dense convergence
+`lam → ∞` (`Theorem 2.7(b)` ingredient), and finite-`N` kernel sums `empiricalPartitionSum`
 (`arXiv:2312.02805v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1 (`\label{moments:zhu}`): `denseMomentSeq`.
-* Section 2.2 (`\label{pap1-limitingmomentexpression}`, Remark 2.7, Theorem 2.6(b)):
+* Section 2.1 (Proposition 1.2(a), Eq. `(2.4)`): `denseMomentSeq`.
+* Section 2.2 (Eq. `(2.9)`, Remark 2.8, Theorem 2.7(b)):
   `sparseMomentSeq`, `sparseMomentSeq_two`, `tendsto_sparseMomentSeq_atTop`.
-* Section 3.1 (`\label{pap1-expectedmoments}`, `\label{pap1-integrability}`):
+* Section 3.1 (Lemma 1.1, Lemma 1.7):
   `empiricalPartitionSum`, `abs_empiricalPartitionSum_le`.
 -/
 
@@ -159,7 +159,7 @@ theorem specialSymmetricFinset_two_eq_singleton :
   rw [hV, Finpartition.parts_top (by decide : (univ : Finset (Fin 2)) ≠ ⊥)]
   congr 1; have hsup := π.sup_parts; rwa [hV, sup_singleton, id_eq] at hsup
 
-/-- Remark 2.7: the second sparse limiting moment equals `∫ ∫ f(x, y) dμ_w(y) dμ_w(x)`. -/
+/-- Remark 2.8: the second sparse limiting moment equals `∫ ∫ f(x, y) dμ_w(y) dμ_w(x)`. -/
 theorem sparseMomentSeq_two {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f) {μ_w : ProbabilityMeasure ℝ}
     (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (lam : ℝ) :
     sparseMomentSeq f μ_w lam 2 =

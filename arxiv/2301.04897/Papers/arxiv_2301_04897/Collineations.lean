@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Faizuddin Ahmed, Biswa
    Ranjan Datta, "Geometrical Properties of a Point-like Global Monopole Spacetime",
-   arXiv:2301.04897 (v1), https://arxiv.org/abs/2301.04897v1. Original paper copyright (c) 2023
+   arXiv:2301.04897 (v2), https://arxiv.org/abs/2301.04897v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ inheritance along `∂_r`, `∂_θ`, and `lam ∂_r + mu ∂_θ`, and `(1, 3)` v
   `curvatureInheritance_13_vs_04_inequivalent`.
 
 ## Source correspondence & errata
-`main.tex` (`arXiv:2301.04897v1`): Def. 2.13 (,
+`main.tex` (`arXiv:2301.04897v2`): Def. 2.13 (,
 ll. 279–283) and Sect. 5 (ll. 752–868). Sect. 2 (l. 120) matches Eq. (5.1) (`R̃^3_{434}`) and
 Eq. (5.2), whereas: (1) Eq. (5.1) prints `R̃^3_{334}` for `R̃^4_{334}`; (2) Eq. (5.3) prints
 `-(1 - α²) sin(2θ)` for `+(1 - α²) sin(2θ) = tr(£_{∂_θ} R̃)`; (3) Eq. (5.4) and the `(0, 4)`

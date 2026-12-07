@@ -17,7 +17,7 @@ public import PaperLib.LinearAlgebra.Matrix.Metzler
 
 This module formalizes the discrete-time financial network model of cascading failures and its
 orthant-wise positive-systems reformulation from Stefanny Ramirez, Maaike Odijk, and Dario Bauso,
-*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v1`), Section 2, together
+*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v2`), Section 2, together
 with the healthy/failed index partitions, block-partition submatrices, safe subspaces, and bounded
 negative-state hyperboxes used throughout the positive-invariance, equilibrium, and control
 analyses.
@@ -81,7 +81,7 @@ A financial network of `n` organizations and `m` primitive assets is specified b
 
 ## Source correspondence
 
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 2:
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 2:
   - Line 126 (cross-holdings $C$, external shares $\hat{c}_{ii}$, diagonal matrix $\hat{C}$):
     `externalShare`, `IsCrossHoldingMatrix`, `externalDiag`.
   - `\label{eq:equity_value_model_1}` (lines 127–133): `failurePenaltyVec`, `failurePenalty`,
@@ -98,7 +98,7 @@ A financial network of `n` organizations and `m` primitive assets is specified b
     `structureMatrix`, `offsetVec`, `orthantErrorStep`, `orthantErrorTrajectory`,
     `orthantMarketOutput`, `orthantErrorStep_signMatrix_mulVec`,
     `orthantErrorTrajectory_signMatrix_mulVec`, `orthantMarketOutput_orthantErrorTrajectory`.
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 3 block-partition definitions:
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 3 block-partition definitions:
   - Line 274 ($\mathcal{P}^{(r)}$, $\mathcal{N}^{(r)}$, $b^{(r)}_+$): `posIndexSet`,
     `negIndexSet`, `offsetVecPos`.
   - Lines 333–334, 372, 467 ($\hat{A}^{(r)}$, $A^{(r)}_+$, $A^{(r)}_-$, $X_+$, $X_-$):

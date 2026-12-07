@@ -18,16 +18,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Numerical Examples and Comparison Between Revised and Standard Finite Differences
 
-Formalization of Sections `\label{sec:numericalResults}` and `\label{sec:FDM2}` of Duan, Liu,
-and Yue (`CDF20231015.tex`, `arXiv:2310.17117`): discrete error metrics and boundary fixation
-errors; initial uniform/Gaussian CDFs and pure-drift conservation (Examples 1–2); natural
-selection $\theta$-moment, integration by parts, discrete trapezoidal weights, and unweighted
-expectation non-conservation (Example 3); Muller's ratchet exact steady state via Taussky's
-theorem (Example 4); two-way mutation recovered PDF and power-law exponent (Example 5); and the
-standard finite-difference scheme `sFDM` (`\eqref{equ:FDM2}`) with M-matrix/stability/positivity
-properties, exact residual discrepancies `\Lambda_1` and `\Lambda_{K-1}`, pure-drift expectation
-non-conservation, and strict monotonicity of steady states (showing `sFDM` fails to capture
-constant interior fixation plateaus).
+Formalization of Sections 4 and 5 of Duan, Liu, and Yue (`CDF20231015.tex`, `arXiv:2310.17117v1`):
+discrete error metrics and boundary fixation errors; initial uniform/Gaussian CDFs and pure-drift
+conservation (Examples 1–2); natural selection $\theta$-moment, integration by parts, discrete
+trapezoidal weights, and unweighted expectation non-conservation (Example 3); Muller's ratchet exact
+steady state via Taussky's theorem (Example 4); two-way mutation recovered PDF and power-law
+exponent (Example 5); and the standard finite-difference scheme `sFDM` (Eq. (5.1)) with
+M-matrix/stability/positivity properties, exact residual discrepancies `\Lambda_1` and
+`\Lambda_{K-1}`, pure-drift expectation non-conservation, and strict monotonicity of steady states
+(showing `sFDM` fails to capture constant interior fixation plateaus).
 
 ## Main declarations
 
@@ -63,7 +62,7 @@ constant interior fixation plateaus).
     pure-drift expectation non-conservation, and `StrictMono` steady-state theorem.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -151,6 +150,7 @@ end TridiagonalHelper
 section DiscreteErrors
 
 /-- Discrete $\ell^2$ error $\|e\|_2 = (\sum_{i=k_1}^{k_2} (F_i - F_{e,i})^2 h)^{1/2}$. -/
+@[expose]
 noncomputable def discreteL2Error (K : ℕ) (k₁ k₂ : Fin (K + 1)) (F Fe : Fin (K + 1) → ℝ) : ℝ :=
   Real.sqrt (∑ i ∈ Finset.Icc k₁ k₂, (F i - Fe i) ^ 2 * gridStep K)
 theorem discreteL2Error_def (K : ℕ) (k₁ k₂ : Fin (K + 1)) (F Fe : Fin (K + 1) → ℝ) :
@@ -177,6 +177,7 @@ theorem discreteL2Error_eq_zero_iff {K : ℕ} (hK : 1 ≤ K) (k₁ k₂ : Fin (K
 
 /-- Discrete $\ell^\infty$ error $\|e\|_\infty = \max_{k_1 \le i \le k_2} |F_i - F_{e,i}|$
 (`0` when `k₂ < k₁`). -/
+@[expose]
 noncomputable def discreteLInfError (K : ℕ) (k₁ k₂ : Fin (K + 1)) (F Fe : Fin (K + 1) → ℝ) : ℝ :=
   if h : (Finset.Icc k₁ k₂).Nonempty then (Finset.Icc k₁ k₂).sup' h (fun i ↦ |F i - Fe i|) else 0
 theorem discreteLInfError_def (K : ℕ) (k₁ k₂ : Fin (K + 1)) (F Fe : Fin (K + 1) → ℝ) :
@@ -240,6 +241,7 @@ theorem discreteL2Error_le_mul_discreteLInfError (K : ℕ) (k₁ k₂ : Fin (K +
           rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (discreteLInfError_nonneg K k₁ k₂ F Fe)]
 
 /-- Left boundary fixation error `e_{left} = |F_1 - F_0 - a^∞|` (`0` if `K = 0`). -/
+@[expose]
 def fixationErrorLeft (K : ℕ) (F : Fin (K + 1) → ℝ) (aInf : ℝ) : ℝ :=
   if hK : 1 ≤ K then |F ⟨1, by omega⟩ - F 0 - aInf| else 0
 theorem fixationErrorLeft_def (K : ℕ) (F : Fin (K + 1) → ℝ) (aInf : ℝ) :
@@ -253,6 +255,7 @@ theorem fixationErrorLeft_nonneg (K : ℕ) (F : Fin (K + 1) → ℝ) (aInf : ℝ
     0 ≤ fixationErrorLeft K F aInf := by by_cases hK : 1 ≤ K <;> simp [fixationErrorLeft_def, hK]
 
 /-- Right boundary fixation error `e_{right} = |F_K - F_{K-1} - b^∞|` (`0` if `K = 0`). -/
+@[expose]
 def fixationErrorRight (K : ℕ) (F : Fin (K + 1) → ℝ) (bInf : ℝ) : ℝ :=
   if hK : 1 ≤ K then |F (Fin.last K) - F ⟨K - 1, by omega⟩ - bInf| else 0
 theorem fixationErrorRight_def (K : ℕ) (F : Fin (K + 1) → ℝ) (bInf : ℝ) :
@@ -282,7 +285,8 @@ end DiscreteErrors
 
 section ExamplesOneTwo
 
-/-- Gaussian initial density `\eqref{equ:Nini}`: `(√(2π) σ)⁻¹ exp(-(x - x₀)² / (2σ²))`. -/
+/-- Gaussian initial density (Eq. (4.5)): `(√(2π) σ)⁻¹ exp(-(x - x₀)² / (2σ²))`. -/
+@[expose]
 noncomputable def gaussianPdf (σ x₀ x : ℝ) : ℝ :=
   (Real.sqrt (2 * Real.pi) * σ)⁻¹ * Real.exp (-((x - x₀) ^ 2 / (2 * σ ^ 2)))
 theorem gaussianPdf_def (σ x₀ x : ℝ) : gaussianPdf σ x₀ x =
@@ -308,6 +312,7 @@ theorem continuous_gaussianPdf (σ x₀ : ℝ) : Continuous (gaussianPdf σ x₀
   fun_prop
 
 /-- Initial grid CDF induced by `f₀(x) = 1`: `F₀ i = ∫₀^{x_i} 1 ds = gridPoint K i.1`. -/
+@[expose]
 noncomputable def uniformInitCdf (K : ℕ) (i : Fin (K + 1)) : ℝ := gridPoint K i.1
 theorem uniformInitCdf_def (K : ℕ) (i : Fin (K + 1)) :
     uniformInitCdf K i = gridPoint K i.1 := rfl
@@ -354,6 +359,7 @@ theorem discreteExpectation_rFdmIter_pureDrift_uniform {K : ℕ} (hK : 1 ≤ K) 
   rw [discreteExpectation_rFdmIter_pureDrift hK hτ, discreteExpectation_uniformInitCdf hK]
 
 /-- Initial grid CDF induced by `gaussianPdf σ x₀`: `F₀ i = ∫₀^{x_i} gaussianPdf σ x₀`. -/
+@[expose]
 noncomputable def gaussianInitCdf (K : ℕ) (σ x₀ : ℝ) (i : Fin (K + 1)) : ℝ :=
   ∫ x in (0 : ℝ)..gridPoint K i.1, gaussianPdf σ x₀ x
 theorem gaussianInitCdf_def (K : ℕ) (σ x₀ : ℝ) (i : Fin (K + 1)) :
@@ -397,12 +403,14 @@ end ExamplesOneTwo
 section ExampleThree
 
 /-- Fixation probability weight $\theta(x)$ for selection drift $M(x) = x(1-x)(\eta x + \beta)$. -/
+@[expose]
 noncomputable def selectionThetaFun : ℝ → ℝ → ℝ → ℝ := TauCeti.PDE.kimuraFixationProb
 theorem selectionThetaFun_def : selectionThetaFun = TauCeti.PDE.kimuraFixationProb := rfl
 @[simp, grind =] theorem selectionThetaFun_apply (η β x : ℝ) :
     selectionThetaFun η β x = TauCeti.PDE.kimuraFixationProb η β x := rfl
 
 /-- Selection moment $\mathcal{E}^\theta = \int_0^1 f(x)\,\theta(x)\,dx$ for density $f$. -/
+@[expose]
 noncomputable def selectionMoment (η β : ℝ) (f : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, f x * TauCeti.PDE.kimuraFixationProb η β x
 theorem selectionMoment_def (η β : ℝ) (f : ℝ → ℝ) :
@@ -446,6 +454,7 @@ theorem selectionMoment_eq_one_sub_integral (η β : ℝ) {f F : ℝ → ℝ}
 
 /-- Trapezoidal normalization denominator $A$ approximating $\int_0^1 e^{-\frac{\eta}{2}x^2 -
 \beta x}\,dx$ on `gridPoint K` (Example 3). -/
+@[expose]
 noncomputable def discreteThetaDenom (K : ℕ) (η β : ℝ) : ℝ :=
   (∑ i : Fin (K + 1), if 0 < i.1 ∧ i.1 < K then
       gridStep K * Real.exp (-(η / 2) * (gridPoint K i.1) ^ 2 - β * gridPoint K i.1) else 0) +
@@ -481,6 +490,7 @@ theorem discreteThetaDenom_pos {K : ℕ} (hK : 1 ≤ K) (η β : ℝ) :
 
 /-- Discrete trapezoidal $\theta$-moment $\mathcal{E}_h^{\theta}$ approximating
 $1 - \int_0^1 F(x)\,\theta'(x)\,dx$ (Example 3). -/
+@[expose]
 noncomputable def discreteThetaExpectation (K : ℕ) (η β : ℝ) (F : Fin (K + 1) → ℝ) : ℝ :=
   1 - (discreteThetaDenom K η β)⁻¹ * ((∑ i : Fin (K + 1), if 0 < i.1 ∧ i.1 < K then
       gridStep K * F i * Real.exp (-(η / 2) * (gridPoint K i.1) ^ 2 - β * gridPoint K i.1) else 0) +
@@ -721,8 +731,9 @@ theorem mullerRatchet_steady_fixationError {K : ℕ} (hK : 2 ≤ K) {τ γ : ℝ
     norm_num
   · rw [discreteExpectation_apply, hsum, hF0, hFK]; ring
 
-/-- Recovered probability density `f_i` for the two-way mutation case `\eqref{equf_TwoWay}`
-(`0` if `K = 0`). -/
+/-- Recovered probability density `f_i` for the two-way mutation case (Eq. (4.8), `0` if `K = 0`).
+-/
+@[expose]
 noncomputable def recoveredPdfTwoWay (K : ℕ) (F : Fin (K + 1) → ℝ) (i : Fin (K + 1)) : ℝ :=
   if hK : 1 ≤ K then
     if hi0 : i.1 = 0 then (F ⟨1, by omega⟩ - F 0) / gridStep K
@@ -779,6 +790,7 @@ theorem recoveredPdfTwoWay_eq_rFdmRecoveredPdf_interior {K : ℕ} (hK : 3 ≤ K)
     rFdmRecoveredPdf_interior hK F hi2 hiK]
 
 /-- Discrete boundary power-law exponent extraction formula `log (a / b) / log 2`. -/
+@[expose]
 noncomputable def boundaryPowerLawExponent (a b : ℝ) : ℝ := Real.log (a / b) / Real.log 2
 theorem boundaryPowerLawExponent_def (a b : ℝ) :
     boundaryPowerLawExponent a b = Real.log (a / b) / Real.log 2 := rfl
@@ -800,6 +812,7 @@ end ExamplesFourFive
 section StandardFdm
 
 /-- Standard finite-difference diffusion coefficient `a_{i - 1/2} = a(x_{i - 1/2})`. -/
+@[expose]
 noncomputable def sFdmDiffCoeff (K i : ℕ) : ℝ := diffCoeff (midPoint K i)
 theorem sFdmDiffCoeff_def (K i : ℕ) : sFdmDiffCoeff K i = diffCoeff (midPoint K i) := rfl
 @[simp, grind =] theorem sFdmDiffCoeff_apply (K i : ℕ) :
@@ -836,8 +849,8 @@ theorem sFdmDiffCoeff_eq_rFdmDiffCoeff_of_interior {K i : ℕ} (hi2 : 2 ≤ i) (
     sFdmDiffCoeff K i = rFdmDiffCoeff K i := by
   rw [sFdmDiffCoeff_apply, rFdmDiffCoeff_of_interior hi2 hiK]
 
-/-- Residual of the standard finite-difference equation `\eqref{equ:FDM2}` at node `i`. -/
-noncomputable def sFdmResidual (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
+/-- Residual of the standard finite-difference equation Eq. (5.1) at node `i`. -/
+@[expose] noncomputable def sFdmResidual (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
     (Fprev Fnext : Fin (K + 1) → ℝ) (i : Fin (K + 1)) : ℝ :=
   (Fnext i - Fprev i) / τ - (sFdmDiffCoeff K (i.1 + 1) * forwardDiff K Fnext (i.1 + 1) -
       sFdmDiffCoeff K i.1 * forwardDiff K Fnext i.1) / gridStep K +
@@ -855,7 +868,8 @@ theorem sFdmResidual_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ)
         sFdmDiffCoeff K i.1 * forwardDiff K Fnext i.1) / gridStep K +
       M (gridPoint K i.1) * upwindDiff K M Fnext i.1 := rfl
 
-/-- Interior discrete equation of the standard finite-difference scheme `\eqref{equ:FDM2}`. -/
+/-- Interior discrete equation of the standard finite-difference scheme Eq. (5.1). -/
+@[expose]
 def sFdmEquation (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : Fin (K + 1) → ℝ) : Prop :=
   ∀ i : Fin (K + 1), 0 < i.1 → i.1 < K → sFdmResidual K τ M Fprev Fnext i = 0
 theorem sFdmEquation_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev Fnext : Fin (K + 1) → ℝ) :
@@ -888,9 +902,9 @@ private lemma sCPlus_nonneg (K : ℕ) {τ : ℝ} (hτ : 0 ≤ τ) (M : ℝ → �
       (mul_nonneg (div_nonneg hτ (gridStep_pos (by omega)).le) (le_max_right _ _))
   · simp [sCPlus, hi]
 
-/-- Tridiagonal linear-system matrix of the standard finite-difference scheme `\eqref{equ:FDM2}`.
+/-- Tridiagonal linear-system matrix of the standard finite-difference scheme Eq. (5.1).
 -/
-noncomputable def sFdmStepMatrix (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) :
+@[expose] noncomputable def sFdmStepMatrix (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) :
     Matrix (Fin (K + 1)) (Fin (K + 1)) ℝ :=
   Matrix.of fun i j ↦ if i.1 = 0 ∨ i.1 = K then if i = j then 1 else 0 else
     let cm := (τ / (gridStep K) ^ 2) * sFdmDiffCoeff K i.1 +
@@ -1001,7 +1015,8 @@ theorem sFdmStepMatrix_mulVec_eq_iff {K : ℕ} (hK : 1 ≤ K) {τ : ℝ} (hτ : 
         have hmul := congrArg (τ * ·) hres; rw [mul_zero] at hmul; field_simp [hτ.ne'] at hmul
         linarith
 
-/-- One implicit time step of the standard finite-difference scheme `\eqref{equ:FDM2}`. -/
+/-- One implicit time step of the standard finite-difference scheme Eq. (5.1). -/
+@[expose]
 noncomputable def sFdmStep (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1) → ℝ) :
     Fin (K + 1) → ℝ := (sFdmStepMatrix K τ M)⁻¹ *ᵥ Fprev
 theorem sFdmStep_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1) → ℝ) :
@@ -1010,6 +1025,7 @@ theorem sFdmStep_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (Fprev : Fin (K + 1)
     (Fprev : Fin (K + 1) → ℝ) : sFdmStep K τ M Fprev = (sFdmStepMatrix K τ M)⁻¹ *ᵥ Fprev := rfl
 
 /-- Time-step iteration of the standard finite-difference scheme. -/
+@[expose]
 noncomputable def sFdmIter (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (F₀ : Fin (K + 1) → ℝ) (n : ℕ) :
     Fin (K + 1) → ℝ := (sFdmStep K τ M)^[n] F₀
 theorem sFdmIter_def (K : ℕ) (τ : ℝ) (M : ℝ → ℝ) (F₀ : Fin (K + 1) → ℝ) (n : ℕ) :

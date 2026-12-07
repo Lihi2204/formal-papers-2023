@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module proves the two-sided Abel transform inversion theorems for Section 3 of Alexei Rybkin,
 Efim Pelinovsky, and Noah Palmer, *Inverse problem for the nonlinear long wave runup on a plane
-sloping beach* (`arXiv:2304.04975v1`, Section 3).
+sloping beach* (`arXiv:2304.04975v2`, Section 3).
 
 Using the canonical $n = 3$ Abel–Funk kernel Fubini swap
 (`MeasureTheory.integral_abel_funk_kernel_swap` from
@@ -52,7 +52,7 @@ both operators on $(0, X)$ and $[0, X]$.
 
 ## Source correspondence
 
-- Source file: `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`),
+- Source file: `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`),
   Section 3 (*The shoreline equation*), unnumbered Abel transform pair and inversion identities.
 
 ## Formalization Notes

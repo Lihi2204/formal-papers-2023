@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2308.03046"
-  description: "Lean 4 formalization of \"On a factorization result of \\c{S}tef\\u{a}nescu -- II\" (arXiv:2308.03046v1)."
+  description: "Lean 4 formalization of \"On a factorization result of \\c{S}tef\\u{a}nescu -- II\" (arXiv:2308.03046v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,18 +14,19 @@ sources:
     authors:
       - "Sanjeev Kumar"
       - "Jitender Singh"
-    id: "https://arxiv.org/abs/2308.03046v1"
+    id: "https://arxiv.org/abs/2308.03046v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2308.03046v1"
+    url: "https://arxiv.org/abs/2308.03046v2"
     source_category: "arxiv"
-    arxiv: "2308.03046v1"
+    arxiv: "2308.03046"
+    arxiv_version: "v2"
     submitted_date: "2023-08-06"
-    updated_date: "2023-08-06"
+    updated_date: "2023-09-15"
 
 classification:
   arxiv:

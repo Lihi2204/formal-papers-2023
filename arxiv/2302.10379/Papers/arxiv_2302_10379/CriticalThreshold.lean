@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mumtaz Hussain, Junjie Shi, "An
-   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v1.
+   exponentially shrinking problem", arXiv:2302.10379, https://arxiv.org/abs/2302.10379v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2302_10379.AdditiveShrinking
 This module formalizes the two contrasting regimes at the critical logarithmic denominator-growth
 threshold $h = \mathrm{logGrowthLiminf}(q) = \tau + 1$ for the homogeneous exponentially shrinking
 Diophantine set $\Lambda_d^{\mathbf{0}}(\tau)$ in *An exponentially shrinking problem* by Mumtaz
-Hussain and Junjie Shi (`arXiv:2302.10379v1`):
+Hussain and Junjie Shi (`arXiv:2302.10379v2`):
 
 1. **Critical-threshold finiteness under uniform step bounds**: when $\tau > 0$, $8 < q_1^\tau$,
    and every step satisfies $\frac{1}{8} q_j^{\tau + 1} \le q_{j+1} \le \frac{1}{4} q_j^{\tau + 1}$

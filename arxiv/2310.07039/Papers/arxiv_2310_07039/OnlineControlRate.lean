@@ -63,29 +63,29 @@ multi-dimensional boundary noise, verified under standard Lean axioms.
   prediction-error rate `convRateSeq d α η n` on snowflaked `PiLp` input spaces under
   `IsRegularSampling` and `IsMultiBoundaryNoise`.
 - `Papers.arxiv_2310_07039.cor_multi_online`: recursive multi-dimensional plant specialization
-  (`Corollary \ref{cor:multi online}`, `autosam.tex:1136-1143`) with ambient dimension
+  (Corollary A.1, `autosam.tex:1136-1143`) with ambient dimension
   `d_y * l + (d_u + 1) * s`.
 - `Papers.arxiv_2310_07039.online_tracking_contraction_rate`,
   `Papers.arxiv_2310_07039.online_tracking_spectral_rate`: causal tracking-error convergence
   rates for nonlinear $\ell^1$ contractions and Schur-stable linear recurrences.
 - `Papers.arxiv_2310_07039.thm_online_theorem2`,
   `Papers.arxiv_2310_07039.cor_online_theorem2`: closed-loop tracking-error convergence rates
-  on `ξ n ω - multiNarOutput f y_init u n ω` (`Theorem \ref{thm: online theorem2}`,
-  `autosam.tex:1152-1159`, and its Schur-stable matrix specialization).
+  on `ξ n ω - multiNarOutput f y_init u n ω` (Theorem A.2, `autosam.tex:1152-1159`, and its
+  Schur-stable matrix specialization).
 - `Papers.arxiv_2310_07039.onlineControlRate_nonvacuity`: joint intended-domain witness
   simultaneously instantiating `cor_multi_online`, `thm_online_theorem2`, and
   `cor_online_theorem2` on a genuine non-constant stochastic plant.
 
 ## Source correspondence
 
-- `\label{cor:multi online}` (`autosam.tex:1136-1150`): `IsMultiBoundaryNoise`,
+- Corollary A.1 (`autosam.tex:1136-1150`): `IsMultiBoundaryNoise`,
   `multi_online_convergence_rate`, `limsup_multi_online_convergence_rate`, `cor_multi_online`.
-- `\label{thm: online theorem2}` (`autosam.tex:1152-1164`): `online_tracking_contraction_rate`,
+- Theorem A.2 (`autosam.tex:1152-1164`): `online_tracking_contraction_rate`,
   `online_tracking_spectral_rate`, `thm_online_theorem2`, `cor_online_theorem2`. Note that
   `autosam.tex:1156-1158` writes `e_n - e_*` inside the display by a minor notation slip for the
-  tracking error `\zeta_n - \zeta_*` (`\xi_n - y_n - \zeta_*`) defined in Section 6
-  (`autosam.tex:703-705, 768-771`); `thm_online_theorem2` states the rate directly on the
-  tracking error `ξ n ω - multiNarOutput f y_init u n ω`.
+  tracking error $\zeta_n - \zeta_*$ ($\xi_n - y_n - \zeta_*$) defined in Section 6
+  (`autosam.tex:703-705`, `autosam.tex:768-771`); `thm_online_theorem2` states the rate directly
+  on the tracking error `ξ n ω - multiNarOutput f y_init u n ω`.
 -/
 
 public section
@@ -115,7 +115,7 @@ theorem isMultiBoundaryNoise_def {Ω : Type*} [MeasurableSpace Ω] {l : ℕ}
         ∀ j : Fin l, IsBoundaryNoise (fun k ω ↦ e k ω j) P (ebar j) η) := by rfl
 
 /-- Logical equivalence characterizing `IsMultiBoundaryNoise`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMultiBoundaryNoise_iff {Ω : Type*} [MeasurableSpace Ω] {l : ℕ}
     (e : ℕ → Ω → Fin l → ℝ) (P : Measure Ω) (ebar : Fin l → ℝ) (η : ℝ) :
     IsMultiBoundaryNoise e P ebar η ↔
@@ -314,6 +314,12 @@ theorem limsup_multi_online_convergence_rate {Ω : Type*} {mΩ : MeasurableSpace
       ∀ (f : PiLp p (fun _ : Fin d ↦ ℝ) → Fin l → ℝ),
         LipschitzOnWith Lstar (WithLp.toLp 1 ∘ f ∘ ofSnowflaking)
           (toSnowflaking '' 𝓧_all : Set (Metric.Snowflaking _ α hα₀ hα₁)) →
+        Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq d α η n)⁻¹ *
+          ∫ ω, (∑ j : Fin l, |f (x (n + 1) ω) j -
+            multiLipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+              (Finset.range (n + 1)) (rangeSucc_nonempty n)
+              (fun i ↦ toSnowflaking (x i ω)) (fun i r ↦ f (x i ω) r + e i ω r) L
+              (toSnowflaking (x (n + 1) ω)) j|) ∂P) ∧
         Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ * ∫ ω, (∑ j : Fin l, |f (x (n + 1) ω) j -
           multiLipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
             (Finset.range (n + 1)) (rangeSucc_nonempty n)
@@ -321,10 +327,11 @@ theorem limsup_multi_online_convergence_rate {Ω : Type*} {mΩ : MeasurableSpace
             (toSnowflaking (x (n + 1) ω)) j|) ∂P) atTop ≤ C := by
   obtain ⟨C, hC_nn, hev⟩ := multi_online_convergence_rate ℱ hα₀ hα₁ hbdd_all hsub_bar h𝓧bar
     hx_meas hx_all hreg he_meas he_indep hnoise hL
-  refine ⟨C, hC_nn, fun f hf ↦ Filter.limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop
-    (x := 0) (Filter.Eventually.of_forall fun n ↦ mul_nonneg (inv_nonneg.mpr
-      (convRateSeq_nonneg d α η n)) (integral_nonneg fun _ ↦
-        Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))) (hev.mono fun _ hn ↦ hn f hf)⟩
+  refine ⟨C, hC_nn, fun f hf ↦ ⟨⟨C, hev.mono fun _ hn ↦ hn f hf⟩,
+    Filter.limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop (x := 0)
+      (Filter.Eventually.of_forall fun n ↦ mul_nonneg (inv_nonneg.mpr
+        (convRateSeq_nonneg d α η n)) (integral_nonneg fun _ ↦
+          Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))) (hev.mono fun _ hn ↦ hn f hf)⟩⟩
 
 private lemma multiNar_piLp_confinement {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {d_y d_u l s : ℕ} (p : ℝ≥0∞) [Fact (1 ≤ p)] {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1)
@@ -422,6 +429,16 @@ theorem cor_multi_online {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω
     (hreg : IsRegularSampling ℱ
       (fun k ω ↦ multiNarPiLpEquiv d_y d_u l s p (multiNarState f y_init u k ω)) P 𝓧bar) :
     ∃ C : ℝ, 0 ≤ C ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
+        ∫ ω, (∑ j : Fin l, |f (multiNarState f y_init u (n + 1) ω) j -
+          multiLipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+            (Finset.range (n + 1)) (rangeSucc_nonempty n)
+            (fun i ↦ toSnowflaking (multiNarPiLpEquiv d_y d_u l s p
+              (multiNarState f y_init u i ω)))
+            (fun i r ↦ multiNarOutput f y_init u i ω r + e i ω r) L
+            (toSnowflaking (multiNarPiLpEquiv d_y d_u l s p
+              (multiNarState f y_init u (n + 1) ω))) j|) ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
         ∫ ω, (∑ j : Fin l, |f (multiNarState f y_init u (n + 1) ω) j -
           multiLipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
@@ -476,13 +493,15 @@ private lemma continuous_of_l1_contraction {l : ℕ} {φ : (Fin l → ℝ) → (
 private lemma limsup_scaled_le_of_eventually_le {d : ℕ} {α η B : ℝ} {q q' : ℕ → ℝ}
     (hq_nn : ∀ n, 0 ≤ q n) (heq : ∀ n, q n = q' n)
     (hev : ∀ᶠ n in atTop, q' n ≤ B * convRateSeq d α η n) :
-    Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ * q n) atTop ≤ B := by
-  refine Filter.limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop (x := 0)
+    Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq d α η n)⁻¹ * q n) ∧
+      Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ * q n) atTop ≤ B := by
+  have hev' : ∀ᶠ n in atTop, (convRateSeq d α η n)⁻¹ * q n ≤ B := by
+    filter_upwards [hev, eventually_ge_atTop 2] with n hn hn2
+    rw [heq n, inv_mul_le_iff₀ (convRateSeq_pos_of_two_le d (α := α) (η := η) hn2), mul_comm]
+    exact hn
+  exact ⟨⟨B, hev'⟩, Filter.limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop (x := 0)
     (Filter.Eventually.of_forall fun n ↦
-      mul_nonneg (inv_nonneg.mpr (convRateSeq_nonneg d α η n)) (hq_nn n))) ?_
-  filter_upwards [hev, eventually_ge_atTop 2] with n hn hn2
-  rw [heq n, inv_mul_le_iff₀ (convRateSeq_pos_of_two_le d (α := α) (η := η) hn2), mul_comm]
-  exact hn
+      mul_nonneg (inv_nonneg.mpr (convRateSeq_nonneg d α η n)) (hq_nn n))) hev'⟩
 
 private lemma d_pred_integrable_and_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     (ℱ : Filtration ℕ mΩ) {d l : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {α : ℝ}
@@ -555,6 +574,8 @@ theorem online_tracking_contraction_rate {Ω : Type*} {mΩ : MeasurableSpace Ω}
         (fun i ↦ toSnowflaking (x i ω)) (fun i r ↦ f (x i ω) r + e i ω r) L
         (toSnowflaking (x (n + 1) ω)))) :
     ∃ B : ℝ, 0 ≤ B ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq d α η n)⁻¹ *
+        ∫ ω, (∑ j : Fin l, |ζ n ω j - ζ_star j|) ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ *
         ∫ ω, (∑ j : Fin l, |ζ n ω j - ζ_star j|) ∂P) atTop ≤ B := by
   let d_pred : ℕ → Ω → Fin l → ℝ := fun n ω ↦ f (x (n + 1) ω) -
@@ -650,6 +671,7 @@ theorem online_tracking_spectral_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
     {M : Matrix (Fin l_ζ) (Fin l_ζ) ℝ} (hM : matrixSpectralRadius M < 1)
     (B_d : Matrix (Fin l_ζ) (Fin l) ℝ)
     {ζ : ℕ → Ω → Fin l_ζ → ℝ}
+    (hζ₀_meas : AEMeasurable (ζ 0) P)
     (hint₀ : Integrable (fun ω ↦ ∑ j : Fin l_ζ, |ζ 0 ω j|) P)
     (hrec : ∀ n, ∀ᵐ ω ∂P, ζ (n + 1) ω = M *ᵥ ζ n ω + B_d *ᵥ
       (f (x (n + 1) ω) - multiLipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
@@ -657,6 +679,8 @@ theorem online_tracking_spectral_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
         (fun i ↦ toSnowflaking (x i ω)) (fun i r ↦ f (x i ω) r + e i ω r) L
         (toSnowflaking (x (n + 1) ω)))) :
     ∃ B : ℝ, 0 ≤ B ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop (fun n ↦ (convRateSeq d α η n)⁻¹ *
+        ∫ ω, (∑ j : Fin l_ζ, |ζ n ω j|) ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq d α η n)⁻¹ *
         ∫ ω, (∑ j : Fin l_ζ, |ζ n ω j|) ∂P) atTop ≤ B := by
   let d_pred : ℕ → Ω → Fin l → ℝ := fun n ω ↦ f (x (n + 1) ω) -
@@ -695,7 +719,8 @@ theorem online_tracking_spectral_rate {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
       _ = (K_B * C_b) * convRateSeq d α η n := (mul_assoc _ _ _).symm
   obtain ⟨B, hB_nn, hev_B⟩ :=
     exists_eventually_l1_expectation_le_mul_of_matrixSpectralRadius_lt_one
-      (ζ := ζ') (d := d') (a := convRateSeq d α η) (fun _ _ ↦ rfl) hM hint₀ hint_d'
+      (ζ := ζ') (d := d') (a := convRateSeq d α η) (fun _ _ ↦ rfl) hM
+      hζ₀_meas hint₀ (fun n ↦ hB_cont.measurable.comp_aemeasurable (haem_d n)) hint_d'
       ((eventually_ge_atTop 2).mono fun _ hn ↦ convRateSeq_pos_of_two_le d hn)
       (tendsto_convRateSeq_div_succ d α η) hd'_rate
   exact ⟨B, hB_nn, limsup_scaled_le_of_eventually_le
@@ -777,6 +802,10 @@ theorem thm_online_theorem2 {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure
               (toSnowflaking (multiNarPiLpEquiv d_y d_u l s p
                 (multiNarState f y_init u (n + 1) ω))))) :
     ∃ B : ℝ, 0 ≤ B ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
+          ∫ ω, (∑ j : Fin l,
+            |(ξ n ω - multiNarOutput f y_init u n ω) j - ζ_star j|) ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
         ∫ ω, (∑ j : Fin l,
           |(ξ n ω - multiNarOutput f y_init u n ω) j - ζ_star j|) ∂P) atTop ≤ B := by
@@ -831,17 +860,20 @@ theorem cor_online_theorem2 {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure
               (toSnowflaking (multiNarPiLpEquiv d_y d_u l s p
                 (multiNarState f y_init u (n + 1) ω))))) :
     ∃ B : ℝ, 0 ≤ B ∧
+      Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
+          ∫ ω, (∑ j : Fin l, |(ξ n ω - multiNarOutput f y_init u n ω) j|) ∂P) ∧
       Filter.limsup (fun n ↦ (convRateSeq (d_y * l + (d_u + 1) * s) α η n)⁻¹ *
         ∫ ω, (∑ j : Fin l, |(ξ n ω - multiNarOutput f y_init u n ω) j|) ∂P) atTop ≤ B := by
   have : IsProbabilityMeasure P :=
     (isMultiNoise_iff e P ebar).mp hnoise.isMultiNoise |>.2.1.isProbabilityMeasure
   obtain ⟨hf_cont, hx_meas, 𝓧_all, hbdd_all, hsub_bar, hx_all⟩ :=
     multiNar_piLp_confinement p hα₀ hα₁ ℱ h𝒰 hu_meas hu_ae hy_meas hy_bdd hf hf_bdd h𝓧bar
-  obtain ⟨_, hint₀⟩ := integrable_init_nar_err ℱ hf_cont hf_bdd hy_meas hu_meas
+  obtain ⟨hζ₀_m, hint₀⟩ := integrable_init_nar_err ℱ hf_cont hf_bdd hy_meas hu_meas
     (hξ_meas 0) (hξ_bdd 0) 0
   exact online_tracking_spectral_rate ℱ hα₀ hα₁ hbdd_all hsub_bar h𝓧bar hx_meas hx_all hreg
     he_meas he_indep hnoise (f := f ∘ (multiNarPiLpEquiv d_y d_u l s p).symm)
-    hf.lipschitzOnWith hL hM (1 : Matrix (Fin l) (Fin l) ℝ)
+    hf.lipschitzOnWith hL hM (1 : Matrix (Fin l) (Fin l) ℝ) hζ₀_m.aemeasurable
     (by simpa only [Pi.zero_apply, sub_zero] using hint₀) fun n ↦ by
       simpa only [Function.comp_def, Equiv.symm_apply_apply, multiNarOutput_eq, Matrix.one_mulVec]
         using hrec n
@@ -871,20 +903,15 @@ private noncomputable def witnessPlantFn
 
 private lemma abs_clamp_sub_le (a b : ℝ) :
     |max (-1 : ℝ) (min 1 a) - max (-1 : ℝ) (min 1 b)| ≤ |a - b| := by
-  have hmin : |min 1 a - min 1 b| ≤ |a - b| := by
-    rw [← neg_sub_neg (min 1 b) (min 1 a), ← max_neg_neg 1 b, ← max_neg_neg 1 a,
-      max_comm (-1) (-b), max_comm (-1) (-a)]
-    exact (abs_max_sub_max_le_abs (-b) (-a) (-1)).trans (by rw [neg_sub_neg])
-  rw [max_comm (-1) (min 1 a), max_comm (-1) (min 1 b)]
-  exact (abs_max_sub_max_le_abs (min 1 a) (min 1 b) (-1)).trans hmin
+  simpa only [Real.dist_eq, NNReal.coe_one, one_mul, id_eq] using
+    ((LipschitzWith.id.const_min (1 : ℝ)).const_max (-1 : ℝ)).dist_le_mul a b
 
 private lemma lipschitzWith_witnessPlantFn :
     have : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
     LipschitzWith 1 (WithLp.toLp 1 ∘ witnessPlantFn ∘ (multiNarPiLpEquiv 1 0 1 1 1).symm ∘
       (ofSnowflaking : Metric.Snowflaking (PiLp 1 (fun _ : Fin (1 * 1 + (0 + 1) * 1) ↦ ℝ))
         1 zero_lt_one le_rfl → _)) := by
-  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
-  refine LipschitzWith.of_dist_le_mul fun u v ↦ ?_
+  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩; refine LipschitzWith.of_dist_le_mul fun u v ↦ ?_
   have hdist_uv : dist u v = dist (ofSnowflaking u) (ofSnowflaking v) := by
     change dist (toSnowflaking (ofSnowflaking u)) (toSnowflaking (ofSnowflaking v)) = _
     rw [Metric.Snowflaking.dist_toSnowflaking_toSnowflaking, Real.rpow_one]
@@ -904,14 +931,16 @@ private lemma lipschitzWith_witnessPlantFn :
     show dist (ofSnowflaking u) (ofSnowflaking v) =
       |ofSnowflaking u 0 - ofSnowflaking v 0| + |ofSnowflaking u 1 - ofSnowflaking v 1| from by
       rw [dist_eq_norm, PiLp.norm_eq_of_L1, Fin.sum_univ_two]; simp [Real.norm_eq_abs]]
-  set x := ofSnowflaking u; set y := ofSnowflaking v
-  calc |max (-1 : ℝ) (min 1 ((1 / 2) * x 0 + x 1)) -
-        max (-1 : ℝ) (min 1 ((1 / 2) * y 0 + y 1))|
-      ≤ |((1 / 2 : ℝ) * x 0 + x 1) - ((1 / 2 : ℝ) * y 0 + y 1)| := abs_clamp_sub_le _ _
-    _ = |(1 / 2 : ℝ) * (x 0 - y 0) + (x 1 - y 1)| := by ring_nf
-    _ ≤ |(1 / 2 : ℝ) * (x 0 - y 0)| + |x 1 - y 1| := abs_add_le _ _
-    _ = (1 / 2 : ℝ) * |x 0 - y 0| + |x 1 - y 1| := by rw [abs_mul]; norm_num
-    _ ≤ |x 0 - y 0| + |x 1 - y 1| := by linarith [abs_nonneg (x 0 - y 0)]
+  have h := abs_clamp_sub_le ((1 / 2 : ℝ) * ofSnowflaking u 0 + ofSnowflaking u 1)
+    ((1 / 2 : ℝ) * ofSnowflaking v 0 + ofSnowflaking v 1)
+  have ha := abs_add_le ((1 / 2 : ℝ) * (ofSnowflaking u 0 - ofSnowflaking v 0))
+    (ofSnowflaking u 1 - ofSnowflaking v 1)
+  rw [show (1 / 2 : ℝ) * ofSnowflaking u 0 + ofSnowflaking u 1 -
+      ((1 / 2 : ℝ) * ofSnowflaking v 0 + ofSnowflaking v 1) =
+      (1 / 2 : ℝ) * (ofSnowflaking u 0 - ofSnowflaking v 0) +
+      (ofSnowflaking u 1 - ofSnowflaking v 1) by ring] at h
+  rw [abs_mul, show |(1 / 2 : ℝ)| = 1 / 2 by norm_num] at ha
+  linarith [abs_nonneg (ofSnowflaking u 0 - ofSnowflaking v 0)]
 
 private lemma hasRegularBallGeom_witnessBox :
     let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
@@ -939,9 +968,8 @@ private lemma hasRegularBallGeom_witnessBox :
     simp only [PiLp.sub_apply, Real.norm_eq_abs] at hy
     have h0 := abs_le.mp (le_trans (le_add_of_nonneg_right (abs_nonneg (y 1 - x 1))) hy.le)
     have h1 := abs_le.mp (le_trans (le_add_of_nonneg_left (abs_nonneg (y 0 - x 0))) hy.le)
-    fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue]; exact ⟨by linarith [h0.1], by linarith [h0.2]⟩
-    · simp only [Fin.mk_one, Fin.isValue]; exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
+    fin_cases i <;> dsimp <;> [exact ⟨by linarith [h0.1], by linarith [h0.2]⟩;
+      exact ⟨by linarith [h1.1], by linarith [h1.2]⟩]
   have hU_vol : haarPiLp 1 2 U = ENNReal.ofReal (4 * r ^ 2) := by
     rw [haarPiLp_def, Measure.map_apply (WithLp.measurable_toLp 1 _)
         ((MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).preimage
@@ -958,7 +986,7 @@ private lemma hasRegularBallGeom_witnessBox :
     have hcoord_lt : ∀ i : Fin 2, |y i - x i| < r / 2 := fun i ↦ by
       have hyi := hy i (Set.mem_univ i); dsimp [lo, hi] at hyi
       split_ifs at hyi <;> rw [abs_lt] <;>
-        exact ⟨by linarith [hyi.1, hyi.2], by linarith [hyi.1, hyi.2]⟩
+        exact ⟨by linarith [hyi.1, hr.1], by linarith [hyi.2, hr.1]⟩
     have hy0 := hy 0 (Set.mem_univ 0); have hy1 := hy 1 (Set.mem_univ 1); dsimp [lo, hi] at hy0 hy1
     refine ⟨?_, ?_, ?_⟩
     · rw [Metric.mem_ball, dist_eq_norm, PiLp.norm_eq_of_L1, Fin.sum_univ_two]
@@ -997,7 +1025,7 @@ private lemma unitIntervalUnif_prod_doeblin {y₀ : ℝ} (hy₀ : y₀ ∈ Set.I
         {t : ℝ × ℝ | (max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * y₀ + 2 * t.1)), 2 * t.2) ∈ A₂} := by
   have : IsProbabilityMeasure unitIntervalUnif := isProbabilityMeasure_unitIntervalUnif
   let ψ : ℝ × ℝ → ℝ × ℝ := fun t ↦ ((1 / 2 : ℝ) * y₀ + 2 * t.1, 2 * t.2)
-  have hpre_sub_box : ψ ⁻¹' A₂ ⊆ Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1 := fun t ht ↦ by
+  have hpre_sub : ψ ⁻¹' A₂ ⊆ Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1 := fun t ht ↦ by
     obtain ⟨hz1, hz2⟩ := hA₂_sub ht; dsimp only [ψ] at hz1 hz2
     exact ⟨⟨by linarith [hz1.1, hy₀.2], by linarith [hz1.2, hy₀.1]⟩,
       ⟨by linarith [hz2.1], by linarith [hz2.2]⟩⟩
@@ -1013,19 +1041,18 @@ private lemma unitIntervalUnif_prod_doeblin {y₀ : ℝ} (hy₀ : y₀ ∈ Set.I
         ENNReal.ofReal (1 / 4 : ℝ) * g ((1 / 2 : ℝ) * y₀ + 2 * t₁) := fun t₁ ↦ by
       rw [unitIntervalUnif, withDensity_apply _ (hpre_m.preimage measurable_prodMk_left),
         lintegral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
-        Set.inter_eq_self_of_subset_right (s := Set.Icc (-1 : ℝ) 1)
-          (fun _ ht₂ ↦ (hpre_sub_box ht₂).2), setLIntegral_const,
-        show Prod.mk t₁ ⁻¹' (ψ ⁻¹' A₂) = (fun t₂ : ℝ ↦ 0 + 2 * t₂) ⁻¹'
+        Set.inter_eq_self_of_subset_right (s := Set.Icc (-1 : ℝ) 1) (fun _ ht₂ ↦ (hpre_sub ht₂).2),
+        setLIntegral_const, show Prod.mk t₁ ⁻¹' (ψ ⁻¹' A₂) = (fun t₂ : ℝ ↦ 0 + 2 * t₂) ⁻¹'
           {z₂ | ((1 / 2) * y₀ + 2 * t₁, z₂) ∈ A₂} from by ext t₂; simp [ψ],
         volume_preimage_affine_two 0]
       change ENNReal.ofReal (1 / 2 : ℝ) * (ENNReal.ofReal (1 / 2 : ℝ) * g _) = _
       rw [← mul_assoc, ← ENNReal.ofReal_mul (by norm_num)]; norm_num
     have hg_supp : ∀ t₁ ∉ Set.Icc (-1 : ℝ) 1, g ((1 / 2 : ℝ) * y₀ + 2 * t₁) = 0 := fun t₁ ht₁ ↦ by
-      have hempty : {z₂ : ℝ | ((1 / 2 : ℝ) * y₀ + 2 * t₁, z₂) ∈ A₂} = ∅ :=
+      dsimp only [g]
+      rw [show {z₂ : ℝ | ((1 / 2 : ℝ) * y₀ + 2 * t₁, z₂) ∈ A₂} = ∅ from
         Set.eq_empty_of_forall_notMem fun _ hz₂ ↦ ht₁ <| by
           obtain ⟨hz1, _⟩ := hA₂_sub hz₂
-          exact ⟨by linarith [hz1.1, hy₀.2], by linarith [hz1.2, hy₀.1]⟩
-      dsimp only [g]; rw [hempty, measure_empty]
+          exact ⟨by linarith [hz1.1, hy₀.2], by linarith [hz1.2, hy₀.1]⟩, measure_empty]
     simp_rw [hsec_eq]
     rw [lintegral_const_mul _ hga_m, unitIntervalUnif,
       lintegral_withDensity_eq_lintegral_mul volume (measurable_const.indicator measurableSet_Icc)
@@ -1049,9 +1076,8 @@ private lemma unitIntervalUnif_prod_doeblin {y₀ : ℝ} (hy₀ : y₀ ∈ Set.I
     change (max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * y₀ + 2 * t.1)), 2 * t.2) ∈ A₂
     rwa [min_eq_right hz1.2, max_eq_right hz1.1]
 
-private noncomputable def witnessRefSeq
-    (u y_init : ℤ → (ℕ → ℝ) → Fin 1 → ℝ) (e : ℕ → (ℕ → ℝ) → Fin 1 → ℝ)
-    (M : Matrix (Fin 1) (Fin 1) ℝ) : ℕ → (ℕ → ℝ) → Fin 1 → ℝ
+private noncomputable def witnessRefSeq (u y_init : ℤ → (ℕ → ℝ) → Fin 1 → ℝ)
+    (e : ℕ → (ℕ → ℝ) → Fin 1 → ℝ) (M : Matrix (Fin 1) (Fin 1) ℝ) : ℕ → (ℕ → ℝ) → Fin 1 → ℝ
   | 0, _ => fun _ ↦ 2
   | n + 1, ω =>
     have : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
@@ -1072,24 +1098,18 @@ private lemma measurable_finset_inf_sup {Ω ι : Type*} {m : MeasurableSpace Ω}
       Measurable[m] (fun ω ↦ s.sup' hs fun i ↦ g i ω) := by
   classical
   induction hs using Finset.Nonempty.cons_induction with
-  | singleton a => simp only [Finset.inf'_singleton, Finset.sup'_singleton]
-                   exact ⟨hg a (Finset.mem_singleton_self a), hg a (Finset.mem_singleton_self a)⟩
+  | singleton a => simp [hg a (Finset.mem_singleton_self a)]
   | cons a t hat hne ih =>
-    have hmem := fun i hi ↦ hg i (Finset.mem_cons_of_mem hi)
-    exact ⟨(show (fun ω ↦ (Finset.cons a t hat).inf' (Finset.cons_nonempty hat) fun i ↦ g i ω) =
-        fun ω ↦ min (g a ω) (t.inf' hne fun i ↦ g i ω) from funext fun _ ↦
-        Finset.inf'_cons hne _) ▸ (hg a (Finset.mem_cons_self a t)).min (ih hmem).1,
-      (show (fun ω ↦ (Finset.cons a t hat).sup' (Finset.cons_nonempty hat) fun i ↦ g i ω) =
-        fun ω ↦ max (g a ω) (t.sup' hne fun i ↦ g i ω) from funext fun _ ↦
-        Finset.sup'_cons hne _) ▸ (hg a (Finset.mem_cons_self a t)).max (ih hmem).2⟩
+    have hm := fun i hi ↦ hg i (Finset.mem_cons_of_mem hi)
+    exact ⟨by simp_rw [Finset.inf'_cons hne]; exact (hg a (by simp)).min (ih hm).1,
+      by simp_rw [Finset.sup'_cons hne]; exact (hg a (by simp)).max (ih hm).2⟩
 
 private noncomputable def witnessMap
     (f : ((Fin 1 → Fin 1 → ℝ) × (Fin (0 + 1) → Fin 1 → ℝ)) → Fin 1 → ℝ)
-    (y_init u : ℤ → (ℕ → ℝ) → Fin 1 → ℝ) :
-    ℕ → (ℕ → ℝ) → have : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
-      PiLp 1 (fun _ : Fin (1 * 1 + (0 + 1) * 1) ↦ ℝ) := fun k ω ↦
-  let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
-  multiNarPiLpEquiv 1 0 1 1 1 (multiNarState f y_init u k ω)
+    (y_init u : ℤ → (ℕ → ℝ) → Fin 1 → ℝ) : ℕ → (ℕ → ℝ) →
+    have : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩; PiLp 1 (fun _ : Fin (1 * 1 + (0 + 1) * 1) ↦ ℝ) :=
+  fun k ω ↦ let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
+    multiNarPiLpEquiv 1 0 1 1 1 (multiNarState f y_init u k ω)
 
 private lemma witness_hy_out_mem (y_init u : ℤ → (ℕ → ℝ) → Fin 1 → ℝ)
     (hf_bdd : ∀ z, ∑ r : Fin 1, |witnessPlantFn z r| ≤ (1 : ℝ)) (k : ℕ) (ω : ℕ → ℝ) :
@@ -1114,14 +1134,14 @@ private lemma witness_isRegularSampling (P : Measure (ℕ → ℝ)) (Z : ℕ →
   let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
   have hP : IsProbabilityMeasure P := hZ_indep.isProbabilityMeasure
   let X := witnessMap witnessPlantFn y_init u
-  have hst_fst_zero : ∀ ω, (multiNarState witnessPlantFn y_init u 0 ω).1 0 0 = 0 := fun ω ↦ by
+  have hst0 : ∀ ω, (multiNarState witnessPlantFn y_init u 0 ω).1 0 0 = 0 := fun ω ↦ by
     simp [multiNarState_def, hy_eq]
-  have hst_fst_succ : ∀ m ω, (multiNarState witnessPlantFn y_init u (m + 1) ω).1 0 0 =
+  have hstS : ∀ m ω, (multiNarState witnessPlantFn y_init u (m + 1) ω).1 0 0 =
       multiNarOutput witnessPlantFn y_init u m ω 0 := fun m ω ↦ by
     rw [multiNarState_def]; dsimp only
     rw [show ((m + 1 : ℕ) : ℤ) - (1 : ℕ) + ((0 : Fin 1) : ℕ) = (m : ℕ) by omega,
       ite_eq_left_iff.mpr (fun h ↦ (h (by omega : (0 : ℤ) ≤ m)).elim), Int.toNat_natCast]
-  have hst_snd : ∀ k ω, (multiNarState witnessPlantFn y_init u k ω).2 0 0 = 2 * ω (2 * k) :=
+  have hst2 : ∀ k ω, (multiNarState witnessPlantFn y_init u k ω).2 0 0 = 2 * ω (2 * k) :=
     fun k ω ↦ by
       rw [multiNarState_def]; dsimp only
       rw [hu_eq, ite_eq_left_iff.mpr (fun h ↦ (h (by omega)).elim),
@@ -1139,9 +1159,8 @@ private lemma witness_isRegularSampling (P : Measure (ℕ → ℝ)) (Z : ℕ →
     filter_upwards [hZ_ae (2 * k)] with ω hω
     change (X k ω).ofLp 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ (X k ω).ofLp 1 ∈ Set.Icc (-2 : ℝ) 2
     rw [hX_coords k ω]; refine ⟨?_, ?_⟩
-    · cases k with
-      | zero => simp [hst_fst_zero] | succ m => simpa [hst_fst_succ] using hy_out_mem m ω
-    · rw [WithLp.ofLp_toLp, Matrix.cons_val_one, Matrix.cons_val_zero, hst_snd]
+    · cases k with | zero => simp [hst0] | succ m => simpa [hstS] using hy_out_mem m ω
+    · rw [WithLp.ofLp_toLp, Matrix.cons_val_one, Matrix.cons_val_zero, hst2]
       exact ⟨by linarith [hω.1], by linarith [hω.2]⟩,
     1 / 16, by norm_num, fun k _ F hF A hA𝓧 hAm ↦ ?_⟩
   let U : (ℕ → ℝ) → ℝ × ℝ :=
@@ -1151,9 +1170,8 @@ private lemma witness_isRegularSampling (P : Measure (ℕ → ℝ)) (Z : ℕ →
     (measurable_const.indicator hF).prodMk ((measurable_pi_apply 0).comp
       (measurable_multiNarState_and_output ℱ hf_cont.measurable hy_meas hu_meas k).2)
   have hV_mT : Measurable[blockSigma Z {2 * k + 2, 2 * k + 4}] V :=
-    (measurable_blockSigma_of_mem (Z := Z) (i := 2 * k + 2) (Set.mem_insert _ _)).prodMk
-      (measurable_blockSigma_of_mem (Z := Z) (i := 2 * k + 4)
-        (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
+    (measurable_blockSigma_of_mem (Set.mem_insert _ _)).prodMk
+      (measurable_blockSigma_of_mem (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
   have hU_top := hU_mS.mono (blockSigma_le _ fun i _ ↦ hZ_meas i) le_rfl
   have hV_top := hV_mT.mono (blockSigma_le _ fun i _ ↦ hZ_meas i) le_rfl
   have hmap_UV : Measure.map (fun ω ↦ (U ω, V ω)) P = (Measure.map U P).prod (Measure.map V P) :=
@@ -1172,11 +1190,10 @@ private lemma witness_isRegularSampling (P : Measure (ℕ → ℝ)) (Z : ℕ →
   have hX_eq_Φ : ∀ ω, X (k + 2) ω = Φ (U ω).2 (V ω) := fun ω ↦ by
     rw [hX_coords (k + 2) ω]; congr 1; ext r; fin_cases r
     · dsimp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, U, V]
-      rw [hst_fst_succ (k + 1) ω, multiNarOutput_eq]; dsimp only [witnessPlantFn]
-      rw [hst_fst_succ k ω, hst_snd (k + 1) ω, hZ_eq (2 * k + 2) ω,
-        show 2 * (k + 1) = 2 * k + 2 by omega]
+      rw [hstS (k + 1) ω, multiNarOutput_eq]; dsimp only [witnessPlantFn]
+      rw [hstS k ω, hst2 (k + 1) ω, hZ_eq (2 * k + 2) ω, show 2 * (k + 1) = 2 * k + 2 by omega]
     · dsimp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, V]
-      rw [hst_snd (k + 2) ω, hZ_eq (2 * k + 4) ω, show 2 * (k + 2) = 2 * k + 4 by omega]
+      rw [hst2 (k + 2) ω, hZ_eq (2 * k + 4) ω, show 2 * (k + 2) = 2 * k + 4 by omega]
   let E_set : Set ((ℝ × ℝ) × (ℝ × ℝ)) := {q | q.1.1 = 1 ∧ Φ q.1.2 q.2 ∈ A}
   have hE_meas : MeasurableSet E_set := ((measurable_fst.comp measurable_fst)
     (measurableSet_singleton 1)).inter (hAm.preimage <| (WithLp.measurable_toLp 1 _).comp <|
@@ -1200,22 +1217,20 @@ private lemma witness_isRegularSampling (P : Measure (ℕ → ℝ)) (Z : ℕ →
           hX_eq_Φ ω]
         exact ⟨fun ⟨h1, h2⟩ ↦ ⟨Set.indicator_of_mem h1 _, h2⟩, fun ⟨h1, h2⟩ ↦
           ⟨by by_contra hn; rw [Set.indicator_of_notMem hn] at h1; norm_num at h1, h2⟩⟩,
-      ← Measure.map_apply (hU_top.prodMk hV_top) hE_meas, hmap_UV, Measure.prod_apply hE_meas]
-    calc ENNReal.ofReal (1 / 16 : ℝ) * haarPiLp 1 2 A * P F
-        = ENNReal.ofReal (1 / 16 : ℝ) * haarPiLp 1 2 A * (Measure.map U P) G_U := by
-          rw [Measure.map_apply hU_top hG_U_m, show U ⁻¹' G_U = F from by
-            ext ω; simp only [Set.mem_preimage, G_U, Set.mem_ofPred_eq, U, hy_out_mem k ω,
-              and_true]
-            exact ⟨fun h1 ↦ by by_contra h; rw [Set.indicator_of_notMem h] at h1; norm_num at h1,
-              fun hFω ↦ Set.indicator_of_mem hFω _⟩]
-      _ = ∫⁻ _ in G_U, ENNReal.ofReal (1 / 16 : ℝ) * haarPiLp 1 2 A ∂(Measure.map U P) :=
+      ← Measure.map_apply (hU_top.prodMk hV_top) hE_meas, hmap_UV, Measure.prod_apply hE_meas,
+      show P F = (Measure.map U P) G_U from by
+        rw [Measure.map_apply hU_top hG_U_m, show U ⁻¹' G_U = F from by
+          ext ω; simp only [Set.mem_preimage, G_U, Set.mem_ofPred_eq, U, hy_out_mem k ω, and_true]
+          exact ⟨fun h1 ↦ by by_contra h; rw [Set.indicator_of_notMem h] at h1; norm_num at h1,
+            fun hFω ↦ Set.indicator_of_mem hFω _⟩]]
+    calc ENNReal.ofReal (1 / 16 : ℝ) * haarPiLp 1 2 A * (Measure.map U P) G_U
+        = ∫⁻ _ in G_U, ENNReal.ofReal (1 / 16 : ℝ) * haarPiLp 1 2 A ∂(Measure.map U P) :=
           (setLIntegral_const G_U _).symm
       _ ≤ ∫⁻ uv in G_U, (Measure.map V P) (Prod.mk uv ⁻¹' E_set) ∂(Measure.map U P) :=
           setLIntegral_mono' hG_U_m fun uv huv ↦ by
             rw [show Prod.mk uv ⁻¹' E_set = {t | Φ uv.2 t ∈ A} from by ext t; simp [E_set, huv.1],
-              hmap_V, ← hA₂_vol, show {t : ℝ × ℝ | Φ uv.2 t ∈ A} =
-                  {t : ℝ × ℝ | (max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * uv.2 + 2 * t.1)),
-                    2 * t.2) ∈ A₂} from by
+              hmap_V, ← hA₂_vol, show {t : ℝ × ℝ | Φ uv.2 t ∈ A} = {t : ℝ × ℝ |
+                (max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * uv.2 + 2 * t.1)), 2 * t.2) ∈ A₂} from by
                 ext t; simp only [Set.mem_ofPred_eq, A₂, Set.mem_preimage, Φ]
                 rw [show e₂.symm (max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * uv.2 + 2 * t.1)), 2 * t.2) =
                     ![max (-1 : ℝ) (min 1 ((1 / 2 : ℝ) * uv.2 + 2 * t.1)), 2 * t.2] by
@@ -1241,7 +1256,6 @@ private lemma witness_measurable_refSeq (ℱ : Filtration ℕ inferInstance)
   have hX_m : ∀ i, Measurable[ℱ i] (X i) := fun i ↦
     (continuous_multiNarPiLpEquiv 1 0 1 1 1).measurable.comp
       (measurable_multiNarState_and_output ℱ hf_cont.measurable hy_meas hu_meas i).1
-  have hM_cont : Continuous (fun v : Fin 1 → ℝ ↦ M *ᵥ v) := by fun_prop
   induction k with
   | zero => exact measurable_const
   | succ n ih =>
@@ -1260,34 +1274,26 @@ private lemma witness_measurable_refSeq (ℱ : Filtration ℕ inferInstance)
       (Finset.range (n + 1)) (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (X i ω))
       (fun i r ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) 1
       (toSnowflaking (X (n + 1) ω))
-    have hinterp_m : Measurable[ℱ (n + 1)] interp := by
-      refine @Measurable.of_eval _ _ _ (ℱ (n + 1)) _ _ fun r ↦ ?_
-      have hterm : ∀ i ∈ Finset.range (n + 1), Measurable[ℱ (n + 1)]
-          (fun ω ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) := fun i hi ↦
-        have := Finset.mem_range.mp hi
-        ((measurable_pi_apply r).comp ((hy_m i).mono (ℱ.mono (by omega)) le_rfl)).add
-          ((measurable_pi_apply r).comp ((he_meas i).mono (ℱ.mono (by omega)) le_rfl))
-      let ce : (ℕ → ℝ) → ℝ := fun ω ↦ (Finset.range (n + 1)).inf' (rangeSucc_nonempty n)
-        fun i ↦ (multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) +
-          1 * dist (toSnowflaking (X (n + 1) ω) : S) (toSnowflaking (X i ω))
-      let fl : (ℕ → ℝ) → ℝ := fun ω ↦ (Finset.range (n + 1)).sup' (rangeSucc_nonempty n)
-        fun i ↦ (multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) -
-          1 * dist (toSnowflaking (X (n + 1) ω) : S) (toSnowflaking (X i ω))
-      have hce : Measurable[ℱ (n + 1)] ce := (measurable_finset_inf_sup (Finset.range (n + 1))
-        (rangeSucc_nonempty n) _ fun i hi ↦
-          (hterm i hi).add (measurable_const.mul (hdist_m i hi))).1
-      have hfl : Measurable[ℱ (n + 1)] fl := (measurable_finset_inf_sup (Finset.range (n + 1))
-        (rangeSucc_nonempty n) _ fun i hi ↦
-          (hterm i hi).sub (measurable_const.mul (hdist_m i hi))).2
-      refine (show (fun ω ↦ interp ω r) = fun ω ↦ (ce ω + fl ω) / 2 from funext fun ω ↦ by
-        dsimp only [interp, ce, fl]; rw [multiLipschitzInterp_apply, lipschitzInterp_def,
-          lipschitzCeiling_def, lipschitzFloor_def]) ▸ (hce.add hfl).div_const 2
-    let rhs : (ℕ → ℝ) → Fin 1 → ℝ := fun ω ↦ multiNarOutput witnessPlantFn y_init u (n + 1) ω +
-      M *ᵥ (witnessRefSeq u y_init e M n ω - multiNarOutput witnessPlantFn y_init u n ω) +
-      (multiNarOutput witnessPlantFn y_init u (n + 1) ω - interp ω)
-    have hrhs_eq : witnessRefSeq u y_init e M (n + 1) = rhs := funext fun ω ↦ by
-      ext r; dsimp [witnessRefSeq, rhs, interp, X, witnessMap]; rw [multiNarOutput_eq]
-    rw [hrhs_eq]; exact ((hy_m (n + 1)).add (hM_cont.measurable.comp
+    have hinterp_m : Measurable[ℱ (n + 1)] interp := @Measurable.of_eval _ _ _ (ℱ (n + 1)) _ _
+      fun r ↦ by
+        have hterm : ∀ i ∈ Finset.range (n + 1), Measurable[ℱ (n + 1)]
+            (fun ω ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) := fun i hi ↦
+          have := Finset.mem_range.mp hi
+          ((measurable_pi_apply r).comp ((hy_m i).mono (ℱ.mono (by omega)) le_rfl)).add
+            ((measurable_pi_apply r).comp ((he_meas i).mono (ℱ.mono (by omega)) le_rfl))
+        exact (show (fun ω ↦ interp ω r) = fun ω ↦ ((_ + _ : ℝ)) / 2 from funext fun ω ↦ by
+          dsimp only [interp]; rw [multiLipschitzInterp_apply, lipschitzInterp_def,
+            lipschitzCeiling_def, lipschitzFloor_def]) ▸
+          ((measurable_finset_inf_sup (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i hi ↦
+            (hterm i hi).add (measurable_const.mul (hdist_m i hi))).1.add
+          (measurable_finset_inf_sup (Finset.range (n + 1)) (rangeSucc_nonempty n) _ fun i hi ↦
+            (hterm i hi).sub (measurable_const.mul (hdist_m i hi))).2).div_const 2
+    rw [show witnessRefSeq u y_init e M (n + 1) = fun ω ↦
+        multiNarOutput witnessPlantFn y_init u (n + 1) ω +
+          M *ᵥ (witnessRefSeq u y_init e M n ω - multiNarOutput witnessPlantFn y_init u n ω) +
+          (multiNarOutput witnessPlantFn y_init u (n + 1) ω - interp ω) from funext fun ω ↦ by
+        ext r; dsimp [witnessRefSeq, interp, X, witnessMap]; rw [multiNarOutput_eq]]
+    exact ((hy_m (n + 1)).add ((by fun_prop : Continuous fun v : Fin 1 → ℝ ↦ M *ᵥ v).measurable.comp
       ((ih.mono (ℱ.mono (Nat.le_succ n)) le_rfl).sub
         ((hy_m n).mono (ℱ.mono (Nat.le_succ n)) le_rfl)))).add ((hy_m (n + 1)).sub hinterp_m)
 
@@ -1334,22 +1340,32 @@ theorem onlineControlRate_nonvacuity :
       φ 0 = 0 ∧ matrixSpectralRadius M < 1 ∧
       (∀ n, ∀ᵐ ω ∂P, ξ (n + 1) ω - y_out (n + 1) ω = φ (ξ n ω - y_out n ω) + d_pred n ω) ∧
       (∀ n, ∀ᵐ ω ∂P, ξ (n + 1) ω - y_out (n + 1) ω = M *ᵥ (ξ n ω - y_out n ω) + d_pred n ω) ∧
-      (∃ C : ℝ, 0 ≤ C ∧ Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
-        ∫ ω, (∑ j : Fin 1, |d_pred n ω j|) ∂P) atTop ≤ C) ∧
-      (∃ B : ℝ, 0 ≤ B ∧ Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
-        ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j - (0 : Fin 1 → ℝ) j|) ∂P) atTop ≤ B) ∧
-      (∃ B : ℝ, 0 ≤ B ∧ Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
-        ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j|) ∂P) atTop ≤ B) := by
+      (∃ C : ℝ, 0 ≤ C ∧
+        Filter.IsBoundedUnder (· ≤ ·) atTop
+          (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+            ∫ ω, (∑ j : Fin 1, |d_pred n ω j|) ∂P) ∧
+        Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+          ∫ ω, (∑ j : Fin 1, |d_pred n ω j|) ∂P) atTop ≤ C) ∧
+      (∃ B : ℝ, 0 ≤ B ∧
+        Filter.IsBoundedUnder (· ≤ ·) atTop
+          (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+            ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j - (0 : Fin 1 → ℝ) j|) ∂P) ∧
+        Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+          ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j - (0 : Fin 1 → ℝ) j|) ∂P) atTop ≤ B) ∧
+      (∃ B : ℝ, 0 ≤ B ∧
+        Filter.IsBoundedUnder (· ≤ ·) atTop
+          (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+            ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j|) ∂P) ∧
+        Filter.limsup (fun n ↦ (convRateSeq (1 * 1 + (0 + 1) * 1) 1 1 n)⁻¹ *
+          ∫ ω, (∑ j : Fin 1, |(ξ n ω - y_out n ω) j|) ∂P) atTop ≤ B) := by
   let _ : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
   have hμ₀ : IsProbabilityMeasure unitIntervalUnif := isProbabilityMeasure_unitIntervalUnif
   let P : Measure (ℕ → ℝ) := Measure.infinitePi fun _ : ℕ ↦ unitIntervalUnif
   let Z : ℕ → (ℕ → ℝ) → ℝ := fun m ω ↦ ω m
   have hZ_indep : iIndepFun Z P := iIndepFun_eval_infinitePi _
-  have hZ_map : ∀ m : ℕ, Measure.map (Z m) P = unitIntervalUnif :=
-    fun m ↦ Measure.infinitePi_map_eval (fun _ : ℕ ↦ unitIntervalUnif) m
+  have hZ_map : ∀ m, Measure.map (Z m) P = unitIntervalUnif := Measure.infinitePi_map_eval _
   have hZ_ae : ∀ m : ℕ, ∀ᵐ ω ∂P, ω m ∈ Set.Icc (-1 : ℝ) 1 := fun m ↦ by
-    rw [ae_iff, show {ω : ℕ → ℝ | ¬ ω m ∈ Set.Icc (-1 : ℝ) 1} =
-        Z m ⁻¹' (Set.Icc (-1 : ℝ) 1)ᶜ from rfl,
+    rw [ae_iff, show {ω | ¬ ω m ∈ Set.Icc (-1 : ℝ) 1} = Z m ⁻¹' (Set.Icc (-1 : ℝ) 1)ᶜ from rfl,
       ← Measure.map_apply (measurable_pi_apply m) isClosed_Icc.measurableSet.compl, hZ_map m,
       unitIntervalUnif, withDensity_apply _ isClosed_Icc.measurableSet.compl]
     exact le_antisymm ((setLIntegral_mono' isClosed_Icc.measurableSet.compl fun t ht ↦
@@ -1366,14 +1382,13 @@ theorem onlineControlRate_nonvacuity :
   let M : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (1 / 2 : ℝ)
   let φ : (Fin 1 → ℝ) → (Fin 1 → ℝ) := fun v ↦ M *ᵥ v
   let ξ := witnessRefSeq u y_init e M
-  have hu_meas : ∀ i : ℤ, Measurable[ℱ i.toNat] (u i) := fun i ↦
-    @Measurable.of_eval _ _ _ (ℱ i.toNat) _ _ fun _ ↦ by
+  have hu_meas : ∀ i : ℤ, Measurable[ℱ i.toNat] (u i) := fun i ↦ @Measurable.of_eval _ _ _
+    (ℱ i.toNat) _ _ fun _ ↦ by
       by_cases hi : 0 ≤ i
-      · exact (funext fun ω ↦ by simp [u, Z, hi] : (fun ω : ℕ → ℝ ↦ u i ω 0) =
+      · exact (funext fun ω ↦ by simp [u, Z, hi] : (fun ω ↦ u i ω 0) =
           fun ω ↦ 2 * Z (2 * i.toNat) ω) ▸ measurable_const.mul
-            (measurable_blockSigma_of_mem (Z := Z) (i := 2 * i.toNat) (Set.mem_Iic.mpr le_rfl))
-      · exact (funext fun ω ↦ by simp [u, hi] : (fun ω : ℕ → ℝ ↦ u i ω 0) = fun _ ↦ 0) ▸
-          measurable_const
+            (measurable_blockSigma_of_mem (Set.mem_Iic.mpr le_rfl))
+      · exact (funext fun ω ↦ by simp [u, hi] : (fun ω ↦ u i ω 0) = fun _ ↦ 0) ▸ measurable_const
   have hu_ae : ∀ i : ℤ, ∀ᵐ ω ∂P, u i ω ∈ 𝒰 := fun i ↦ by
     by_cases hi : 0 ≤ i
     · filter_upwards [hZ_ae (2 * i.toNat)] with ω hω
@@ -1381,17 +1396,16 @@ theorem onlineControlRate_nonvacuity :
       simp only [hi, ↓reduceIte]; exact abs_le.mpr ⟨by linarith [hω.1], by linarith [hω.2]⟩
     · filter_upwards with ω; dsimp [u]; simp [𝒰, hi]
   have hy_meas : ∀ i : ℤ, Measurable[ℱ 0] (y_init i) := fun _ ↦ measurable_const
-  have hy_bdd : ∀ i : ℤ, ∀ᵐ ω ∂P, ∑ r : Fin 1, |y_init i ω r| ≤ (0 : ℝ) := fun _ ↦
-    Eventually.of_forall fun _ ↦ by simp [y_init]
-  have he_meas : ∀ k, Measurable[ℱ (k + 1)] (e k) := fun k ↦
-    @Measurable.of_eval _ _ _ (ℱ (k + 1)) _ _ fun _ ↦
-      measurable_blockSigma_of_mem (Z := Z) (i := 2 * k + 1) (Set.mem_Iic.mpr (by omega))
+  have hy_bdd : ∀ i : ℤ, ∀ᵐ ω ∂P, ∑ r : Fin 1, |y_init i ω r| ≤ (0 : ℝ) :=
+    fun _ ↦ Eventually.of_forall fun _ ↦ by simp [y_init]
+  have he_meas : ∀ k, Measurable[ℱ (k + 1)] (e k) := fun k ↦ @Measurable.of_eval _ _ _
+    (ℱ (k + 1)) _ _ fun _ ↦ measurable_blockSigma_of_mem (Z := Z) (S := Set.Iic (2 * (k + 1)))
+      (by simp only [Set.mem_Iic]; omega)
   have he_indep : ∀ k, Indep (ℱ k) (MeasurableSpace.comap (e k) inferInstance) P := fun k ↦
     indep_of_indep_of_le_right (indep_blockSigma_of_disjoint hZ_indep measurable_pi_apply
       (Set.disjoint_singleton_right.mpr (by simp only [Set.mem_Iic]; omega) :
-        Disjoint (Set.Iic (2 * k)) {2 * k + 1}))
-      (@Measurable.of_eval _ _ _ (blockSigma Z {2 * k + 1}) _ _ fun _ ↦
-        measurable_blockSigma_of_mem (Z := Z) (i := 2 * k + 1) (Set.mem_singleton _)).comap_le
+        Disjoint (Set.Iic (2 * k)) {2 * k + 1})) (@Measurable.of_eval _ _ _ (blockSigma Z
+          {2 * k + 1}) _ _ fun _ ↦ measurable_blockSigma_of_mem (Set.mem_singleton _)).comap_le
   have hindep_odd := hZ_indep.precomp fun i j (h : 2 * i + 1 = 2 * j + 1) ↦ by omega
   have hbn_scalar : IsBoundaryNoise (fun k ω ↦ ω (2 * k + 1)) P 1 1 :=
     isBoundaryNoise_of_uniform one_pos hindep_odd (fun k ↦ measurable_pi_apply (2 * k + 1))
@@ -1406,54 +1420,50 @@ theorem onlineControlRate_nonvacuity :
         ((hZ_map (2 * k₁ + 1)).trans (hZ_map (2 * k₂ + 1)).symm)).comp hcm,
       fun k _ ↦ hgen'.2.2.2.1 k, fun _ ↦ hgen'.2.2.2.2⟩, one_pos, fun _ ↦ hbn_scalar⟩
   have hf_bdd : ∀ z, ∑ r : Fin 1, |witnessPlantFn z r| ≤ (1 : ℝ) := fun z ↦ by
-    rw [Fin.sum_univ_one, abs_le]; dsimp [witnessPlantFn]
-    exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
-  have hf_cont : Continuous witnessPlantFn :=
-    (multiNar_piLp_confinement 1 zero_lt_one le_rfl ℱ Metric.isBounded_closedBall hu_meas hu_ae
-      hy_meas hy_bdd lipschitzWith_witnessPlantFn hf_bdd hasRegularBallGeom_witnessBox).1
+    rw [Fin.sum_univ_one, abs_le]; exact ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  have hf_cont : Continuous witnessPlantFn := (multiNar_piLp_confinement 1 zero_lt_one le_rfl ℱ
+    Metric.isBounded_closedBall hu_meas hu_ae hy_meas hy_bdd lipschitzWith_witnessPlantFn hf_bdd
+    hasRegularBallGeom_witnessBox).1
   have hreg := witness_isRegularSampling P Z (fun _ _ ↦ rfl) measurable_pi_apply hZ_indep hZ_map
     hZ_ae ℱ (fun _ ↦ rfl) u y_init (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) hu_meas hy_meas hf_cont hf_bdd
   let X := witnessMap witnessPlantFn y_init u
-  have hM_cont : Continuous (fun v : Fin 1 → ℝ ↦ M *ᵥ v) := by fun_prop
   have hξ_meas := witness_measurable_refSeq ℱ u y_init e M hf_cont hu_meas hy_meas he_meas
   have hrec_M : ∀ n, ∀ᵐ ω ∂P, ξ (n + 1) ω - multiNarOutput witnessPlantFn y_init u (n + 1) ω =
       M *ᵥ (ξ n ω - multiNarOutput witnessPlantFn y_init u n ω) +
         (witnessPlantFn (multiNarState witnessPlantFn y_init u (n + 1) ω) -
-          multiLipschitzInterp (X := Metric.Snowflaking _ 1 zero_lt_one le_rfl)
-            (Finset.range (n + 1)) (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (X i ω))
-            (fun i r ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) 1
+          multiLipschitzInterp (X := Metric.Snowflaking _ 1 zero_lt_one le_rfl) (Finset.range
+            (n + 1)) (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (X i ω)) (fun i r ↦
+              multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) 1
             (toSnowflaking (X (n + 1) ω))) := fun n ↦
     Eventually.of_forall fun ω ↦ by ext r; dsimp [ξ, witnessRefSeq, X, witnessMap]; ring
   have hy_out_mem := witness_hy_out_mem y_init u hf_bdd
   have hξ_bdd : ∀ k, ∀ᵐ ω ∂P, ∑ r : Fin 1, |ξ k ω r| ≤ (7 : ℝ) := fun k ↦ by
-    have hζ_bdd : ∀ k, ∀ᵐ ω ∂P,
-        |ξ k ω 0 - multiNarOutput witnessPlantFn y_init u k ω 0| ≤ 6 := fun m ↦ by
-      induction m with
+    have hζ_bdd : ∀ k, ∀ᵐ ω ∂P, |ξ k ω 0 - multiNarOutput witnessPlantFn y_init u k ω 0| ≤ 6 :=
+      fun m ↦ by induction m with
       | zero =>
-        exact Eventually.of_forall fun ω ↦ by
-          have hy0 := hy_out_mem 0 ω; dsimp [ξ, witnessRefSeq]
-          rw [abs_le]; exact ⟨by linarith [hy0.2], by linarith [hy0.1]⟩
+        refine Eventually.of_forall fun ω ↦ ?_
+        have hy0 := hy_out_mem 0 ω; rw [abs_le]; dsimp [ξ, witnessRefSeq]
+        exact ⟨by linarith [hy0.2], by linarith [hy0.1]⟩
       | succ n ih =>
         filter_upwards [ih, (eventually_all_finset (Finset.range (n + 1))).mpr fun i _ ↦
           ((isMultiNoise_iff e P _).mp hnoise.isMultiNoise).2.2.2.1 i 0, hrec_M n]
           with ω hζn heω hrecω
         have hrec0 := congr_fun hrecω 0
-        simp only [Pi.sub_apply, Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_one,
-          M, Matrix.of_apply] at hrec0
+        simp only [Pi.sub_apply, Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_one, M,
+          Matrix.of_apply] at hrec0
         have hinterp_le := abs_multiLipschitzInterp_apply_le
           (X := Metric.Snowflaking _ 1 zero_lt_one le_rfl) (Finset.range (n + 1))
           (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (X i ω))
-          (y := fun i r ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) (B := 2)
-          (j := 0) (fun i hi ↦ abs_le.mpr ⟨by linarith [(hy_out_mem i ω).1, (heω i hi).1],
+          (y := fun i r ↦ multiNarOutput witnessPlantFn y_init u i ω r + e i ω r) (B := 2) (j := 0)
+          (fun i hi ↦ abs_le.mpr ⟨by linarith [(hy_out_mem i ω).1, (heω i hi).1],
             by linarith [(hy_out_mem i ω).2, (heω i hi).2]⟩) 1 (toSnowflaking (X (n + 1) ω))
         have hf_n1 : |witnessPlantFn (multiNarState witnessPlantFn y_init u (n + 1) ω) 0| ≤ 1 := by
           simpa [Fin.sum_univ_one] using hf_bdd (multiNarState witnessPlantFn y_init u (n + 1) ω)
         rw [hrec0]; refine ((abs_add_le _ _).trans (add_le_add le_rfl (abs_sub _ _))).trans ?_
         rw [abs_mul, show |(1 / 2 : ℝ)| = 1 / 2 by norm_num]; linarith
     filter_upwards [hζ_bdd k] with ω hω
-    rw [Fin.sum_univ_one]; have hyk := abs_le.mpr (hy_out_mem k ω)
-    have htri := abs_sub_le (ξ k ω 0) (multiNarOutput witnessPlantFn y_init u k ω 0) 0
-    simp only [sub_zero] at htri; linarith
+    rw [Fin.sum_univ_one, abs_le]; have hyk := hy_out_mem k ω; rw [abs_le] at hω
+    exact ⟨by linarith [hω.1, hyk.1], by linarith [hω.2, hyk.2]⟩
   have hφ_lip : ∀ v w : Fin 1 → ℝ,
       ∑ j : Fin 1, |φ v j - φ w j| ≤ (1 / 2 : ℝ) * ∑ j : Fin 1, |v j - w j| := fun v w ↦ by
     simp only [Fin.sum_univ_one, φ, Matrix.mulVec, dotProduct, M, Matrix.of_apply]
@@ -1461,19 +1471,19 @@ theorem onlineControlRate_nonvacuity :
   have hM_spec : matrixSpectralRadius M < 1 := by
     rw [← isEventuallyContracting_mulVecLin_iff_matrixSpectralRadius_lt_one M,
       isEventuallyContracting_iff]
-    refine ⟨(PiLp.continuous_toLp 1 _).comp (hM_cont.comp (PiLp.continuous_ofLp 1 _)),
-      1, le_rfl, 1 / 2, ⟨by norm_num, by norm_num⟩, fun x y ↦ ?_⟩
+    refine ⟨(PiLp.continuous_toLp 1 _).comp ((by fun_prop : Continuous fun v ↦ M *ᵥ v).comp
+        (PiLp.continuous_ofLp 1 _)), 1, le_rfl, 1 / 2, ⟨by norm_num, by norm_num⟩, fun x y ↦ ?_⟩
     simp only [Function.iterate_one, dist_eq_norm, ← WithLp.toLp_sub, ← Matrix.mulVec_sub,
       PiLp.norm_eq_of_L1, Fin.sum_univ_one, Real.norm_eq_abs, Matrix.mulVec, dotProduct, M,
       Matrix.of_apply, Pi.sub_apply, PiLp.sub_apply]; rw [abs_mul]; norm_num
   exact ⟨ℕ → ℝ, inferInstance, P, ℱ, 𝒰, u, y_init, e, witnessPlantFn, 𝓧bar, ξ, φ, M,
     inferInstance, Metric.isBounded_closedBall, hu_meas, hu_ae, hy_meas, hy_bdd, he_meas,
-    he_indep, hnoise, lipschitzWith_witnessPlantFn, hf_bdd, ⟨by simp [witnessPlantFn],
-      by simp [witnessPlantFn]⟩, hasRegularBallGeom_witnessBox, hreg, hξ_meas, hξ_bdd,
-    fun ω ↦ by have := (hy_out_mem 0 ω).2; dsimp [ξ, witnessRefSeq]; linarith,
+    he_indep, hnoise, lipschitzWith_witnessPlantFn, hf_bdd,
+    ⟨by simp [witnessPlantFn], by simp [witnessPlantFn]⟩, hasRegularBallGeom_witnessBox, hreg,
+    hξ_meas, hξ_bdd, fun ω ↦ by have := (hy_out_mem 0 ω).2; dsimp [ξ, witnessRefSeq]; linarith,
     hφ_lip, Matrix.mulVec_zero M, hM_spec, hrec_M, hrec_M,
-    cor_multi_online ℱ 1 0 1 1 zero_lt_one le_rfl Metric.isBounded_closedBall hu_meas hu_ae
-      hy_meas hy_bdd he_meas he_indep hnoise lipschitzWith_witnessPlantFn hf_bdd le_rfl
+    cor_multi_online ℱ 1 0 1 1 zero_lt_one le_rfl Metric.isBounded_closedBall hu_meas hu_ae hy_meas
+      hy_bdd he_meas he_indep hnoise lipschitzWith_witnessPlantFn hf_bdd le_rfl
       hasRegularBallGeom_witnessBox hreg,
     thm_online_theorem2 ℱ 1 0 1 1 zero_lt_one le_rfl Metric.isBounded_closedBall hu_meas hu_ae
       hy_meas hy_bdd he_meas he_indep hnoise lipschitzWith_witnessPlantFn hf_bdd le_rfl

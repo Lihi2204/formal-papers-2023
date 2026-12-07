@@ -1,5 +1,7 @@
 # Polynomial Systems Admitting a Simultaneous Solution (`arXiv:2306.02085v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Austin Conner, Mateusz Michałek, Michael Schindler, and Balázs Szendrői,
 *Polynomial systems admitting a simultaneous solution*, `arXiv:2306.02085v3` (published in
 *Journal of Algebra*, DOI `10.1016/j.jalgebra.2024.12.015`, licensed under CC BY 4.0).

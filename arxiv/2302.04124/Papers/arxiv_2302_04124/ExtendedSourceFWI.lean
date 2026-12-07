@@ -11,42 +11,40 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2302_04124.FWIFormulation
-public import Mathlib.Topology.Algebra.Order.Field
-public import Mathlib.Topology.Instances.Matrix
+public import Papers.arxiv_2302_04124.PenaltyCovariance
 
 /-!
 # Extended-Source FWI and Multi-Frequency Generalized Sylvester Equation
 
-This module formalizes Section 4 ("Application to extended-source FWI", Equations (30)–(40) and
-Table 1) and Section 5 Equation (41) (`GSE`, lines 450–456) of Ali Gholami, *An extended
-Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v1`):
+This module formalizes Section 4 ("Application of EGN to extended source FWI", Equations (31)–(40)
+and Table 1) and Section 5 Equation (41) (`GSE`, lines 501–506) of Ali Gholami, *An extended
+Gauss-Newton method for full waveform inversion* (`arXiv:2302.04124v2`):
 
-- **Equations (30)–(31)** (`penaltyDataCov`, `weightedVecNormSq`, `penaltyMisfitObjective`,
-  `posDef_penaltyDataCov`, `penaltyMisfitObjective_re_nonneg`, `tendsto_penaltyDataCov_atTop`,
-  `tendsto_penaltyMisfitObjective_atTop`):
-  variable-projection penalty covariance `Q(m) = λ⁻¹ S Sᴴ + I`, weighted misfit `E_λ(m)`,
-  positivity for `λ > 0`, and convergence `Q(m) → I`, `E_λ(m) → E(m)` as `λ → ∞`.
-- **Equations (33), (35), (40)** (`wriWavefieldObj`, `extendedSourcePerturb`,
+- **Equations (31)–(32)** (re-exported from `PenaltyCovariance.lean`):
+  variable-projection penalty covariance `Q(m) = β⁻¹ S Sᴴ + I`, weighted misfit `E_β(m)`,
+  positivity for `β > 0`, and convergence `Q(m) → I`, `E_β(m) → E(m)` as `β → ∞`.
+- **Equations (34a)–(34b), (36)** (`wriWavefieldObj`, `extendedSourcePerturb`,
   `extendedWavefield`, `helmholtzMatrix_mulVec_extendedWavefield`,
   `extendedWavefield_isGlobalMin_wriWavefieldObj`, `extendedSourceWavefieldMatrix`):
-  variational characterization of the extended wavefield `u_i^λ` as the unique global minimizer of
-  the WRI penalty functional `‖P u - d_i‖₂² + λ ‖A(m) u - b_i‖₂²`, source-extended Helmholtz
-  equation `A u_i^λ = b_i - λ⁻¹ Sᴴ Q⁻¹ δd_i`, and extended source wavefield matrix `U_λ`.
-- **Equations (32), (34), (37)–(39)** (`penaltyGnGradientVec`, `penaltyGnHessianMatrix`,
+  variational characterization of the extended wavefield `u_s^β` as the unique global minimizer of
+  the WRI penalty functional `‖P u - d_s‖₂² + β ‖A(m) u - b_s‖₂²`, source-extended Helmholtz
+  equation `A u_s^β = b_s - β⁻¹ Sᴴ Q⁻¹ δd_s`, and extended source wavefield matrix `U_β`.
+- **Equations (33), (35), (37)–(40)** (`penaltyGnGradientVec`, `penaltyGnHessianMatrix`,
   `penaltyGaussNewton_system_iff_diag_eq`, `penaltyEgnDirection_eq_deblur`,
   `tendsto_penaltyEgnDirection_atTop`):
-  penalty Gauss-Newton system, equivalence with `[Sᴴ Q⁻¹ S diag(δm) U_λᴴ U_λ]_{jj} =
-  [Sᴴ Q⁻¹ Δd U_λ]_{jj}`, closed-form Guttman/Woodbury deblurring solution for `Δm`, and
-  convergence to the reduced EGN search direction as `λ → ∞`.
-- **Sparse WRI Hessian & Table 1** (`wri_sparse_hessian_deblur`, `parametricReceiverHessian`,
-  `parametricEGNDirection`, `table1_reduced_instantiation`, `table1_penalty_instantiation`):
-  sparse WRI receiver-side Hessian reduction `H_r = S Sᴴ + λ I` and unified parameterization of
+  penalty Gauss-Newton system, equivalence with `[Sᴴ Q⁻¹ S diag(δm) U_βᴴ U_β]_{jj} =
+  [Sᴴ Q⁻¹ Δd U_β]_{jj}`, closed-form Guttman/Woodbury deblurring solution for `Δm`, and
+  convergence to the reduced EGN search direction as `β → ∞`.
+- **Sparse WRI Hessian & Table 1** (`wri_sparse_hessian_deblur`, `wri_sparse_hessian_egn_direction`,
+  `parametricReceiverHessian`, `parametricEGNDirection`, `table1_reduced_instantiation`,
+  `table1_penalty_instantiation`):
+  sparse WRI receiver-side Hessian reduction `H_r = S Sᴴ + β I` and unified parameterization of
   the reduced and penalty EGN methods.
 - **Section 5 Equation (41)** (`multiFreqGSESideLHS`, `multiFreqGSESideRHS`,
-  `multiFreqGSESideRHS_im_eq_zero_of_symm`, `multiFreqEgnUpdate_im_eq_zero_of_symm`):
-  multi-frequency generalized Sylvester equation and automatic reality over symmetric frequency
-  sets `Ω = -Ω`.
+  `multiFreqGSESideRHS_im_eq_zero_of_symm`, `multiFreqGSE_solution_im_eq_zero_of_symm`,
+  `multiFreqEgnUpdate_im_eq_zero_of_symm`):
+  multi-frequency generalized Sylvester equation with frequency-dependent conjugate-symmetric
+  operators `(P_ω, Δ_ω, B_ω, D_ω)` and automatic reality over symmetric frequency sets `Ω = -Ω`.
 -/
 
 public section
@@ -55,10 +53,6 @@ namespace Papers.arxiv_2302_04124
 
 open Matrix Filter
 open scoped Matrix RCLike ComplexOrder Topology
-
-section PenaltyDataCovariance
-
-variable {n r : Type*}
 
 /-- Helper: matrix inverse commutes with nonzero real scalar multiplication. -/
 private theorem matrix_inv_ofReal_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -76,149 +70,6 @@ private theorem matrix_inv_ofReal_smul {ι : Type*} [Fintype ι] [DecidableEq ι
   change (u • M)⁻¹ = (u⁻¹ : ℂˣ).val • M⁻¹ at h1
   rwa [huinv] at h1
 
-/-- Variable-projection data covariance matrix `Q(m) = λ⁻¹ S Sᴴ + I` for extended-source FWI
-(`2022_EGN.tex`, Section 4, eq. `Q`, line 372). -/
-noncomputable def penaltyDataCov [Fintype n] [DecidableEq r]
-    (S : Matrix r n ℂ) (lam : ℝ) : Matrix r r ℂ :=
-  ((lam⁻¹ : ℝ) : ℂ) • (S * Sᴴ) + 1
-
-theorem penaltyDataCov_def [Fintype n] [DecidableEq r] (S : Matrix r n ℂ) (lam : ℝ) :
-    penaltyDataCov S lam = ((lam⁻¹ : ℝ) : ℂ) • (S * Sᴴ) + 1 := by
-  unfold penaltyDataCov; rfl
-
-@[simp]
-theorem penaltyDataCov_apply [Fintype n] [DecidableEq r] (S : Matrix r n ℂ) (lam : ℝ) (i j : r) :
-    penaltyDataCov S lam i j = ((lam⁻¹ : ℝ) : ℂ) * (S * Sᴴ) i j + if i = j then 1 else 0 := by
-  simp [penaltyDataCov, Matrix.one_apply]
-
-/-- Factorization `Q = λ⁻¹ (S Sᴴ + λ I)` for `λ ≠ 0`. -/
-theorem penaltyDataCov_eq_smul [Fintype n] [DecidableEq r] (S : Matrix r n ℂ)
-    {lam : ℝ} (hlam : lam ≠ 0) :
-    penaltyDataCov S lam = ((lam⁻¹ : ℝ) : ℂ) • (S * Sᴴ + (lam : ℂ) • 1) := by
-  rw [penaltyDataCov_def, smul_add, smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hlam,
-    Complex.ofReal_one, one_smul]
-
-/-- Inverse covariance formula `Q⁻¹ = λ (S Sᴴ + λ I)⁻¹` for `λ > 0`. -/
-theorem inv_penaltyDataCov_eq [Fintype n] [Fintype r] [DecidableEq r] (S : Matrix r n ℂ)
-    {lam : ℝ} (hlam : 0 < lam) :
-    (penaltyDataCov S lam)⁻¹ = (lam : ℂ) • (S * Sᴴ + (lam : ℂ) • 1)⁻¹ := by
-  rw [penaltyDataCov_eq_smul S hlam.ne']
-  have hunit : IsUnit (S * Sᴴ + (lam : ℂ) • (1 : Matrix r r ℂ)) :=
-    isUnit_mul_conjTranspose_add_smul_one S hlam
-  rw [matrix_inv_ofReal_smul (inv_ne_zero hlam.ne') hunit, inv_inv]
-
-/-- For `λ > 0`, `Q(m) = λ⁻¹ S Sᴴ + I` is Hermitian positive definite
-(`2022_EGN.tex`, eq. `Q`, line 372). -/
-theorem posDef_penaltyDataCov [Finite r] [Fintype n] [DecidableEq r] (S : Matrix r n ℂ)
-    {lam : ℝ} (hlam : 0 < lam) :
-    (penaltyDataCov S lam).PosDef := by
-  rw [penaltyDataCov_eq_smul S hlam.ne']
-  have hsmul :
-      ((lam⁻¹ : ℝ) : ℂ) • (S * Sᴴ + (lam : ℂ) • (1 : Matrix r r ℂ)) =
-        lam⁻¹ • (S * Sᴴ + (lam : ℂ) • (1 : Matrix r r ℂ)) := by
-    ext i j
-    simp [Complex.real_smul]
-    ring
-  rw [hsmul]
-  exact (posDef_mul_conjTranspose_add_smul_one S hlam).smul (inv_pos.mpr hlam)
-
-/-- For `λ > 0`, `Q(m)` is invertible (`IsUnit`). -/
-theorem isUnit_penaltyDataCov [Fintype r] [Fintype n] [DecidableEq r] (S : Matrix r n ℂ)
-    {lam : ℝ} (hlam : 0 < lam) :
-    IsUnit (penaltyDataCov S lam) :=
-  (posDef_penaltyDataCov S hlam).isUnit
-
-/-- Weighted squared norm `‖y‖_{Q⁻¹}² = yᴴ Q⁻¹ y` (`2022_EGN.tex`, eq. `primal_penalty_red`,
-line 370). -/
-noncomputable def weightedVecNormSq [Fintype r] (Qinv : Matrix r r ℂ) (y : r → ℂ) : ℂ :=
-  star y ⬝ᵥ (Qinv *ᵥ y)
-
-theorem weightedVecNormSq_def [Fintype r] (Qinv : Matrix r r ℂ) (y : r → ℂ) :
-    weightedVecNormSq Qinv y = star y ⬝ᵥ (Qinv *ᵥ y) := by
-  unfold weightedVecNormSq; rfl
-
-@[simp]
-theorem weightedVecNormSq_apply [Fintype r] (Qinv : Matrix r r ℂ) (y : r → ℂ) :
-    weightedVecNormSq Qinv y = ∑ i : r, star (y i) * ∑ j : r, Qinv i j * y j := by
-  simp [weightedVecNormSq, dotProduct, Matrix.mulVec]
-
-theorem weightedVecNormSq_one [Fintype r] [DecidableEq r] (y : r → ℂ) :
-    weightedVecNormSq (1 : Matrix r r ℂ) y = ((vecNormSq y : ℝ) : ℂ) := by
-  rw [weightedVecNormSq_def, Matrix.one_mulVec, ← vecInner_def]
-  exact vecInner_self_eq_ofReal y
-
-theorem weightedVecNormSq_re_nonneg_of_posDef [Fintype r]
-    {Qinv : Matrix r r ℂ} (hQ : Qinv.PosDef) (y : r → ℂ) :
-    0 ≤ (weightedVecNormSq Qinv y).re := by
-  rw [weightedVecNormSq_def]
-  by_cases hy : y = 0
-  · simp [hy]
-  · exact (Complex.pos_iff.mp (hQ.dotProduct_mulVec_pos hy)).1.le
-
-/-- Variable-projection extended-source FWI penalty objective
-`E_λ(m) = (1/2) ∑_{i=1}^{N_s} ‖F_i(m) - d_i‖_{Q(m)⁻¹}²` (`2022_EGN.tex`, eq.
-`primal_penalty_red`, line 368). -/
-noncomputable def penaltyMisfitObjective [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
-    [DecidableEq n] [DecidableEq r] (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
-    (B : Matrix n s ℂ) (D : Matrix r s ℂ) (lam : ℝ) (m : n → ℝ) : ℂ :=
-  ((1 / 2 : ℝ) : ℂ) * ∑ i : s,
-    weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-      (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m)
-
-theorem penaltyMisfitObjective_def [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
-    [DecidableEq n] [DecidableEq r] (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
-    (B : Matrix n s ℂ) (D : Matrix r s ℂ) (lam : ℝ) (m : n → ℝ) :
-    penaltyMisfitObjective P Δ ω B D lam m =
-      ((1 / 2 : ℝ) : ℂ) * ∑ i : s,
-        weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-          (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m) := by
-  unfold penaltyMisfitObjective; rfl
-
-/-- For `λ > 0`, the real part of the penalty objective `E_λ(m)` is nonnegative. -/
-theorem penaltyMisfitObjective_re_nonneg [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
-    [DecidableEq n] [DecidableEq r] (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
-    (B : Matrix n s ℂ) (D : Matrix r s ℂ) {lam : ℝ} (hlam : 0 < lam) (m : n → ℝ) :
-    0 ≤ (penaltyMisfitObjective P Δ ω B D lam m).re := by
-  rw [penaltyMisfitObjective_def]
-  have hQinv : (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹.PosDef :=
-    (posDef_penaltyDataCov _ hlam).inv
-  have hre :
-      (((1 / 2 : ℝ) : ℂ) * ∑ i : s,
-        weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-          (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m)).re =
-      (1 / 2 : ℝ) * ∑ i : s,
-        (weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-          (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m)).re := by
-    simp [Complex.mul_re]
-  rw [hre]
-  exact mul_nonneg (by norm_num)
-    (Finset.sum_nonneg fun i _ => weightedVecNormSq_re_nonneg_of_posDef hQinv _)
-
-/-- As `λ → ∞`, `Q(m) = λ⁻¹ S Sᴴ + I → I` (`2022_EGN.tex`, Section 4, line 374). -/
-theorem tendsto_penaltyDataCov_atTop [Fintype n] [DecidableEq r] (S : Matrix r n ℂ) :
-    Tendsto (fun lam : ℝ => penaltyDataCov S lam) atTop (𝓝 1) := by
-  have hinv : Tendsto (fun lam : ℝ => ((lam⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp tendsto_inv_atTop_zero
-  have hsmul : Tendsto (fun lam : ℝ => ((lam⁻¹ : ℝ) : ℂ) • (S * Sᴴ)) atTop (𝓝 0) := by
-    simpa using hinv.smul_const (S * Sᴴ)
-  simpa [penaltyDataCov_def] using hsmul.add_const (1 : Matrix r r ℂ)
-
-/-- As `λ → ∞`, `Q(m)⁻¹ → I`. -/
-theorem tendsto_inv_penaltyDataCov_atTop [Fintype r] [Fintype n] [DecidableEq r]
-    (S : Matrix r n ℂ) :
-    Tendsto (fun lam : ℝ => (penaltyDataCov S lam)⁻¹) atTop (𝓝 1) := by
-  have h1 : IsUnit (1 : Matrix r r ℂ).det := by
-    rw [Matrix.det_one]
-    exact isUnit_one
-  have hdet : ContinuousAt Ring.inverse (1 : Matrix r r ℂ).det :=
-    NormedRing.inverse_continuousAt h1.unit
-  have hinv_cont : ContinuousAt Inv.inv (1 : Matrix r r ℂ) :=
-    continuousAt_matrix_inv (1 : Matrix r r ℂ) hdet
-  have hcomp := hinv_cont.tendsto.comp (tendsto_penaltyDataCov_atTop S)
-  have h1_inv : (1 : Matrix r r ℂ)⁻¹ = 1 := by simp
-  rw [h1_inv] at hcomp
-  exact hcomp
-
 /-- Helper: finite sums of convergent `ℂ`-valued families converge to the sum of limits. -/
 private theorem tendsto_finset_sum_complex {ι : Type*} (s : Finset ι)
     {f : ι → ℝ → ℂ} {g : ι → ℂ}
@@ -232,68 +83,13 @@ private theorem tendsto_finset_sum_complex {ι : Type*} (s : Finset ι)
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-/-- As `λ → ∞`, the penalty objective `E_λ(m)` converges to the reduced FWI misfit `E(m)`
-(`2022_EGN.tex`, Section 4, line 374). -/
-theorem tendsto_penaltyMisfitObjective_atTop [Fintype n] {r s : Type*} [Fintype r] [Fintype s]
-    [DecidableEq n] [DecidableEq r] (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ)
-    (B : Matrix n s ℂ) (D : Matrix r s ℂ) (m : n → ℝ) :
-    Tendsto (fun lam : ℝ => penaltyMisfitObjective P Δ ω B D lam m) atTop
-      (𝓝 (misfitObjective P Δ ω B D m : ℂ)) := by
-  have hQinv := tendsto_inv_penaltyDataCov_atTop (receiverGreenMatrix P Δ ω m)
-  have hterm : ∀ i : s,
-      Tendsto (fun lam : ℝ =>
-        weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-          (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m)) atTop
-        (𝓝 ((vecNormSq (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m) : ℝ) : ℂ)) := by
-    intro i
-    let y := dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m
-    have hmulVec : Tendsto (fun lam : ℝ =>
-        (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹ *ᵥ y) atTop
-        (𝓝 ((1 : Matrix r r ℂ) *ᵥ y)) := by
-      rw [tendsto_pi_nhds]
-      intro k
-      simp only [Matrix.mulVec, dotProduct]
-      refine tendsto_finset_sum_complex Finset.univ fun l _ => ?_
-      have hentry : Tendsto (fun lam : ℝ =>
-          (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹ k l) atTop
-          (𝓝 ((1 : Matrix r r ℂ) k l)) :=
-        (continuous_apply l).continuousAt.tendsto.comp
-          ((continuous_apply k).continuousAt.tendsto.comp hQinv)
-      exact hentry.mul_const (y l)
-    have hdot : Tendsto (fun lam : ℝ =>
-        star y ⬝ᵥ ((penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹ *ᵥ y)) atTop
-        (𝓝 (star y ⬝ᵥ ((1 : Matrix r r ℂ) *ᵥ y))) := by
-      simp only [dotProduct]
-      refine tendsto_finset_sum_complex Finset.univ fun k _ => ?_
-      exact ((tendsto_pi_nhds.mp hmulVec) k).const_mul (star (y k))
-    have hlim : star y ⬝ᵥ ((1 : Matrix r r ℂ) *ᵥ y) = ((vecNormSq y : ℝ) : ℂ) := by
-      rw [← weightedVecNormSq_def, weightedVecNormSq_one]
-    rw [hlim] at hdot
-    exact hdot
-  have hsum : Tendsto (fun lam : ℝ =>
-      ∑ i : s, weightedVecNormSq (penaltyDataCov (receiverGreenMatrix P Δ ω m) lam)⁻¹
-        (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m)) atTop
-      (𝓝 (∑ i : s,
-        ((vecNormSq (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m) : ℝ) : ℂ))) :=
-    tendsto_finset_sum_complex Finset.univ fun i _ => hterm i
-  have hfull := hsum.const_mul ((1 / 2 : ℝ) : ℂ)
-  have htarget :
-      ((1 / 2 : ℝ) : ℂ) * ∑ i : s,
-        ((vecNormSq (dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m) : ℝ) : ℂ) =
-      (misfitObjective P Δ ω B D m : ℂ) := by
-    rw [misfitObjective_eq_sum_vecNormSq, Complex.ofReal_mul, Complex.ofReal_sum]
-  rw [htarget] at hfull
-  exact hfull
-
-end PenaltyDataCovariance
-
 section ExtendedWavefieldVariational
 
 variable {n r : Type*}
 
 /-- Wavefield reconstruction inversion (WRI) penalty functional
-`‖P u - d_i‖₂² + λ ‖A(m) u - b_i‖₂²` (`2022_EGN.tex`, Section 4, eq. `extended_u`,
-line 382). -/
+`‖P u - d_i‖₂² + β ‖A(m) u - b_i‖₂²` (`EGN_final_2024.tex`, Section 4, eq. `extended_u`,
+line 434). -/
 noncomputable def wriWavefieldObj [Fintype n] [Fintype r] (P : Matrix r n ℂ) (A : Matrix n n ℂ)
     (b : n → ℂ) (d : r → ℂ) (lam : ℝ) (u : n → ℂ) : ℝ :=
   vecNormSq (P *ᵥ u - d) + lam * vecNormSq (A *ᵥ u - b)
@@ -303,8 +99,8 @@ theorem wriWavefieldObj_def [Fintype n] [Fintype r] (P : Matrix r n ℂ) (A : Ma
     wriWavefieldObj P A b d lam u = vecNormSq (P *ᵥ u - d) + lam * vecNormSq (A *ᵥ u - b) := by
   unfold wriWavefieldObj; rfl
 
-/-- Extended source perturbation `δb_i = - λ⁻¹ Sᴴ Q⁻¹ δd_i` (`2022_EGN.tex`, eq. `ue_2`,
-line 415, and Table 1). -/
+/-- Extended source perturbation `δb_i = - β⁻¹ Sᴴ Q⁻¹ δd_i` (`EGN_final_2024.tex`, eq. `ue_2`,
+line 435, and Table 1). -/
 noncomputable def extendedSourcePerturb [Fintype n] [Fintype r] [DecidableEq r]
     (S : Matrix r n ℂ) (lam : ℝ) (δd : r → ℂ) : n → ℂ :=
   -(((lam⁻¹ : ℝ) : ℂ) • (Sᴴ *ᵥ ((penaltyDataCov S lam)⁻¹ *ᵥ δd)))
@@ -315,8 +111,8 @@ theorem extendedSourcePerturb_def [Fintype n] [Fintype r] [DecidableEq r]
       -(((lam⁻¹ : ℝ) : ℂ) • (Sᴴ *ᵥ ((penaltyDataCov S lam)⁻¹ *ᵥ δd))) := by
   unfold extendedSourcePerturb; rfl
 
-/-- Equivalent damped-Gramian form of the extended source perturbation for `λ > 0`:
-`δb_i = - Sᴴ (S Sᴴ + λ I)⁻¹ δd_i` (`2022_EGN.tex`, Table 1, line 439). -/
+/-- Equivalent damped-Gramian form of the extended source perturbation for `β > 0`:
+`δb_i = - Sᴴ (S Sᴴ + β I)⁻¹ δd_i` (`EGN_final_2024.tex`, Table 1, line 491). -/
 theorem extendedSourcePerturb_eq [Fintype n] [Fintype r] [DecidableEq r]
     (S : Matrix r n ℂ) {lam : ℝ} (hlam : 0 < lam) (δd : r → ℂ) :
     extendedSourcePerturb S lam δd =
@@ -325,8 +121,8 @@ theorem extendedSourcePerturb_eq [Fintype n] [Fintype r] [DecidableEq r]
     Matrix.mulVec_smul, smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hlam.ne',
     Complex.ofReal_one, one_smul]
 
-/-- Extended wavefield `u_i^λ = A(m)⁻¹ (b_i + δb_i)` (`2022_EGN.tex`, eqs. `extended_u` and
-`ue_2`, lines 382 and 415). -/
+/-- Extended wavefield `u_i^β = A(m)⁻¹ (b_i + δb_i)` (`EGN_final_2024.tex`, eqs. `extended_u` and
+`ue_2`, lines 434–435). -/
 noncomputable def extendedWavefield [Fintype n] [Fintype r] [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (d : r → ℂ)
     (lam : ℝ) (m : n → ℝ) : n → ℂ :=
@@ -342,8 +138,8 @@ theorem extendedWavefield_def [Fintype n] [Fintype r] [DecidableEq n] [Decidable
           (dataResidual P Δ ω b d m)) := by
   unfold extendedWavefield; rfl
 
-/-- **Equation (40)** (`2022_EGN.tex`, eq. `ue_2`, line 414): the extended wavefield solves the
-source-extended Helmholtz equation `A(m) u_i^λ = b_i - λ⁻¹ Sᴴ Q⁻¹ δd_i`. -/
+/-- **Equation (34b)** (`EGN_final_2024.tex`, eq. `ue_2`, line 435): the extended wavefield solves
+the source-extended Helmholtz equation `A(m) u_i^β = b_i - β⁻¹ Sᴴ Q⁻¹ δd_i`. -/
 theorem helmholtzMatrix_mulVec_extendedWavefield [Fintype n] [Fintype r]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (d : r → ℂ)
@@ -356,8 +152,8 @@ theorem helmholtzMatrix_mulVec_extendedWavefield [Fintype n] [Fintype r]
   rw [extendedWavefield_def, extendedSourcePerturb_def, Matrix.mulVec_mulVec,
     Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec, ← sub_eq_add_neg]
 
-/-- Normal equation satisfied by the extended wavefield `u_i^λ` for `λ > 0`:
-`(Pᴴ P + λ Aᴴ A) u_i^λ = Pᴴ d_i + λ Aᴴ b_i`. -/
+/-- Normal equation satisfied by the extended wavefield `u_i^β` for `β > 0`:
+`(Pᴴ P + β Aᴴ A) u_i^β = Pᴴ d_i + β Aᴴ b_i`. -/
 theorem extendedWavefield_normal_eq [Fintype n] [Fintype r]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (d : r → ℂ)
@@ -431,9 +227,9 @@ private theorem vecInner_mulVec_right [Fintype n] [Fintype r] (M : Matrix r n �
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
   ring
 
-/-- **Equation (34)** (`2022_EGN.tex`, eq. `extended_u`, line 382): for `λ > 0` and invertible
-`A(m)`, the extended wavefield `u_i^λ` is the unique global minimizer of the WRI penalty
-objective `u ↦ ‖P u - d_i‖₂² + λ ‖A(m) u - b_i‖₂²` over all `u : n → ℂ`. -/
+/-- **Equation (34a)** (`EGN_final_2024.tex`, eq. `extended_u`, line 434): for `β > 0` and
+invertible `A(m)`, the extended wavefield `u_i^β` is the unique global minimizer of the WRI penalty
+objective `u ↦ ‖P u - d_i‖₂² + β ‖A(m) u - b_i‖₂²` over all `u : n → ℂ`. -/
 theorem extendedWavefield_isGlobalMin_wriWavefieldObj [Fintype n] [Fintype r]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (d : r → ℂ)
@@ -510,9 +306,9 @@ theorem extendedWavefield_isGlobalMin_wriWavefieldObj [Fintype n] [Fintype r]
         _ = 0 := by rw [hA_zero, Matrix.mulVec_zero]
     exact sub_eq_zero.mp hdiff_zero
 
-/-- **Equation (36)** (`2022_EGN.tex`, line 390): extended source-side wavefield matrix
-`U_λ = ω² [B - λ⁻¹ Sᴴ Q⁻¹ Δd]ᴴ A⁻ᴴ` whose rows are the conjugate-scaled extended wavefields
-`u_i^λ`. -/
+/-- **Equation (36)** (`EGN_final_2024.tex`, line 445): extended source-side wavefield matrix
+`U_β = ω² [B - β⁻¹ Sᴴ Q⁻¹ Δd]ᴴ A⁻ᴴ` whose rows are the conjugate-scaled extended wavefields
+`u_i^β`. -/
 noncomputable def extendedSourceWavefieldMatrix [Fintype n] [Fintype r]
     [DecidableEq n] [DecidableEq r] {s : Type*}
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -533,7 +329,7 @@ theorem extendedSourceWavefieldMatrix_def [Fintype n] [Fintype r]
           dataResidualMatrix P Δ ω B D m)) m := by
   unfold extendedSourceWavefieldMatrix; rfl
 
-/-- Entrywise relation `(U_λ)_{ij} = star(ω²) star((u_i^λ)_j)` (`2022_EGN.tex`, line 388). -/
+/-- Entrywise relation `(U_β)_{ij} = star(ω²) star((u_i^β)_j)` (`EGN_final_2024.tex`, line 445). -/
 theorem extendedSourceWavefieldMatrix_apply [Fintype n] [Fintype r] {s : Type*}
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -562,8 +358,8 @@ section PenaltyGaussNewtonAndDeblurring
 
 variable {n r s : Type*}
 
-/-- Extended-wavefield single-source Jacobian matrix `(J_i^λ)_{kj} = - ω² S_{kj} u_{i,j}^λ`
-(`2022_EGN.tex`, Section 4, line 380). -/
+/-- Extended-wavefield single-source Jacobian matrix `(J_i^β)_{kj} = - ω² S_{kj} u_{i,j}^β`
+(`EGN_final_2024.tex`, Section 4, line 431). -/
 noncomputable def extendedJacobianMatrix [Fintype n] [Fintype r] [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (b : n → ℂ) (d : r → ℂ)
     (lam : ℝ) (m : n → ℝ) : Matrix r n ℂ :=
@@ -586,8 +382,8 @@ theorem extendedJacobianMatrix_apply [Fintype n] [Fintype r] [DecidableEq n] [De
       -(ω ^ 2) * receiverGreenMatrix P Δ ω m k j * extendedWavefield P Δ ω b d lam m j := by
   simp [extendedJacobianMatrix]
 
-/-- Penalty Gauss-Newton gradient vector `∑_{i=1}^{N_s} (J_i^λ)ᴴ Q⁻¹ δd_i`
-(`2022_EGN.tex`, eq. `Gauss_Newton_WRI`, line 378). -/
+/-- Penalty Gauss-Newton gradient vector `∑_{i=1}^{N_s} (J_i^β)ᴴ Q⁻¹ δd_i`
+(`EGN_final_2024.tex`, eq. `Gauss_Newton_WRI`, line 429). -/
 noncomputable def penaltyGnGradientVec [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -608,8 +404,8 @@ theorem penaltyGnGradientVec_def [Fintype n] [Fintype r] [Fintype s]
             dataResidual P Δ ω (fun k => B k i) (fun k => D k i) m) := by
   unfold penaltyGnGradientVec; rfl
 
-/-- Penalty Gauss-Newton Hessian matrix `∑_{i=1}^{N_s} (J_i^λ)ᴴ Q⁻¹ J_i^λ`
-(`2022_EGN.tex`, eq. `Gauss_Newton_WRI`, line 378). -/
+/-- Penalty Gauss-Newton Hessian matrix `∑_{i=1}^{N_s} (J_i^β)ᴴ Q⁻¹ J_i^β`
+(`EGN_final_2024.tex`, eq. `Gauss_Newton_WRI`, line 429). -/
 noncomputable def penaltyGnHessianMatrix [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -631,7 +427,7 @@ theorem penaltyGnHessianMatrix_def [Fintype n] [Fintype r] [Fintype s]
   unfold penaltyGnHessianMatrix; rfl
 
 /-- Diagonal matrix representation of the penalty Gauss-Newton gradient:
-`[∑_i (J_i^λ)ᴴ Q⁻¹ δd_i]_j = - [Sᴴ Q⁻¹ Δd U_λ]_{jj}` (`2022_EGN.tex`, line 386). -/
+`[∑_i (J_i^β)ᴴ Q⁻¹ δd_i]_j = - [Sᴴ Q⁻¹ Δd U_β]_{jj}` (`EGN_final_2024.tex`, line 440). -/
 theorem penaltyGnGradientVec_apply_eq_diag [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -652,7 +448,7 @@ theorem penaltyGnGradientVec_apply_eq_diag [Fintype n] [Fintype r] [Fintype s]
       Finset.sum_congr (M := ℂ) rfl fun k _ => by ring)
 
 /-- Hadamard factorization of the penalty Gauss-Newton Hessian:
-`∑_i (J_i^λ)ᴴ Q⁻¹ J_i^λ = (Sᴴ Q⁻¹ S) ⊙ (U_λᴴ U_λ)ᵀ`. -/
+`∑_i (J_i^β)ᴴ Q⁻¹ J_i^β = (Sᴴ Q⁻¹ S) ⊙ (U_βᴴ U_β)ᵀ`. -/
 theorem penaltyGnHessianMatrix_eq_hadamard_transpose [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -673,9 +469,9 @@ theorem penaltyGnHessianMatrix_eq_hadamard_transpose [Fintype n] [Fintype r] [Fi
   refine Finset.sum_congr (M := ℂ) rfl fun k _ => ?_
   ring
 
-/-- **Equation (35)** (`2022_EGN.tex`, eq. `Extended_GN_diag_pemalty`, line 386):
-`δm` solves the penalty Gauss-Newton system `(∑_i (J_i^λ)ᴴ Q⁻¹ J_i^λ) δm = - ∑_i (J_i^λ)ᴴ Q⁻¹ δd_i`
-if and only if `[Sᴴ Q⁻¹ S diag(δm) U_λᴴ U_λ]_{jj} = [Sᴴ Q⁻¹ Δd U_λ]_{jj}` for all `j`. -/
+/-- **Equation (35)** (`EGN_final_2024.tex`, eq. `Extended_GN_diag_pemalty`, line 440):
+`δm` solves the penalty Gauss-Newton system `(∑_i (J_i^β)ᴴ Q⁻¹ J_i^β) δm = - ∑_i (J_i^β)ᴴ Q⁻¹ δd_i`
+if and only if `[Sᴴ Q⁻¹ S diag(δm) U_βᴴ U_β]_{jj} = [Sᴴ Q⁻¹ Δd U_β]_{jj}` for all `j`. -/
 theorem penaltyGaussNewton_system_iff_diag_eq [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -705,7 +501,7 @@ theorem penaltyGaussNewton_system_iff_diag_eq [Fintype n] [Fintype r] [Fintype s
   rw [Matrix.transpose_transpose] at h1
   rw [← h1]
 
-/-- Effective damping ratio `ε = λ / (λ + μ_S)` (`2022_EGN.tex`, Section 4, line 411). -/
+/-- Effective damping ratio `ε = β / (β + μ_S)` (`EGN_final_2024.tex`, Section 4, line 463). -/
 noncomputable def penaltyEps (lam μS : ℝ) : ℝ :=
   lam / (lam + μS)
 
@@ -714,8 +510,8 @@ theorem penaltyEps_def (lam μS : ℝ) :
   unfold penaltyEps; rfl
 
 /-- Receiver-side Hessian matrix `H_r = ε⁻¹ (S Sᴴ + ε μ_S I)` so that
-`H_r⁻¹ = ε (S Sᴴ + ε μ_S I)⁻¹` in `Δd^e = H_r⁻¹ Δd H_s⁻¹` (`2022_EGN.tex`, eqs.
-`deblur_penalty`–`Hrs_penalty`, lines 405–409, and Table 1, line 432). -/
+`H_r⁻¹ = ε (S Sᴴ + ε μ_S I)⁻¹` in `Δd^e = H_r⁻¹ Δd H_s⁻¹` (`EGN_final_2024.tex`, eqs.
+`deblur_penalty`–`Hrs_penalty`, lines 456–462, and Table 1, line 484). -/
 noncomputable def penaltyReceiverHessian [Fintype n] [DecidableEq r]
     (S : Matrix r n ℂ) (lam μS : ℝ) : Matrix r r ℂ :=
   (((penaltyEps lam μS)⁻¹ : ℝ) : ℂ) •
@@ -728,8 +524,8 @@ theorem penaltyReceiverHessian_def [Fintype n] [DecidableEq r]
         (S * Sᴴ + ((penaltyEps lam μS * μS : ℝ) : ℂ) • 1) := by
   unfold penaltyReceiverHessian; rfl
 
-/-- Source-side Hessian matrix `H_s = U_λ U_λᴴ + μ_U I` (`2022_EGN.tex`, eq. `Hrs_penalty`,
-line 409). -/
+/-- Source-side Hessian matrix `H_s = U_β U_βᴴ + μ_U I` (`EGN_final_2024.tex`, eq. `Hrs_penalty`,
+line 461). -/
 noncomputable def penaltySourceHessian [Fintype n] [DecidableEq s]
     (U_lam : Matrix s n ℂ) (μU : ℝ) : Matrix s s ℂ :=
   U_lam * U_lamᴴ + (μU : ℂ) • 1
@@ -739,9 +535,9 @@ theorem penaltySourceHessian_def [Fintype n] [DecidableEq s]
     penaltySourceHessian U_lam μU = U_lam * U_lamᴴ + (μU : ℂ) • 1 := by
   unfold penaltySourceHessian; rfl
 
-/-- **Equations (37)–(39)** (`2022_EGN.tex`, eqs. `Delta_m_redp`–`Hrs_penalty`, lines 400–411):
-for `λ > 0`, `μ_S > 0`, and `μ_U > 0`, the damped penalty EGN solution reduces via the Guttman
-push-through identity to `Δm = Sᴴ (H_r⁻¹ Δd H_s⁻¹) U_λ`. -/
+/-- **Equations (37)–(40)** (`EGN_final_2024.tex`, eqs. `Delta_m_redp`–`Hrs_penalty`,
+lines 449–463): for `β > 0`, `μ_S > 0`, and `μ_U > 0`, the damped penalty EGN solution reduces via
+the Guttman push-through identity to `Δm = Sᴴ (H_r⁻¹ Δd H_s⁻¹) U_β`. -/
 theorem penaltyEgnDirection_eq_deblur [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r] [DecidableEq s]
     (S : Matrix r n ℂ) (U_lam : Matrix s n ℂ) (Δd : Matrix r s ℂ)
@@ -842,9 +638,9 @@ theorem penaltyEgnDirection_eq_deblur [Fintype n] [Fintype r] [Fintype s]
           (penaltySourceHessian U_lam μU)⁻¹) * U_lam := by
         simp only [Matrix.mul_assoc]
 
-/-- `1 × 1` witness confirming that `H_r⁻¹` in Equation (38) (`deblur_penalty`–`Hrs_penalty`,
-lines 405–409) carries `ε = λ / (λ + μ_S)` in the numerator (`H_r = ε⁻¹ (S Sᴴ + ε μ_S I)`),
-matching Table 1 (line 432), rather than `ε⁻¹`. -/
+/-- `1 × 1` witness confirming that `H_r⁻¹` in Equations (39)–(40) (`deblur_penalty`–
+`Hrs_penalty`, lines 456–462) carries `ε = β / (β + μ_S)` in the numerator
+(`H_r = ε⁻¹ (S Sᴴ + ε μ_S I)`), matching Table 1 (line 484), rather than `ε⁻¹`. -/
 theorem penaltyReceiverHessian_scale_counterexample :
     let S : Matrix (Fin 1) (Fin 1) ℂ := 1
     let lam : ℝ := 1
@@ -862,7 +658,7 @@ theorem penaltyReceiverHessian_scale_counterexample :
   have hQ : penaltyDataCov S lam = (2 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
     ext i j
     fin_cases i; fin_cases j
-    simp [penaltyDataCov, S, lam]
+    simp [penaltyDataCov_apply, S, lam]
     norm_num
   have hQinv : (penaltyDataCov S lam)⁻¹ = ((1 / 2 : ℝ) : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
     rw [hQ]
@@ -896,7 +692,7 @@ theorem penaltyReceiverHessian_scale_counterexample :
   rw [hLHS, hRHS]
   norm_num
 
-/-- As `λ → ∞`, `ε = λ / (λ + μ_S) → 1` (`2022_EGN.tex`, Section 4, line 412). -/
+/-- As `β → ∞`, `ε = β / (β + μ_S) → 1` (`EGN_final_2024.tex`, Section 4, line 464). -/
 theorem tendsto_penaltyEps_atTop (μS : ℝ) :
     Tendsto (fun lam : ℝ => penaltyEps lam μS) atTop (𝓝 1) := by
   have h1 : Tendsto (fun lam : ℝ => 1 + μS * lam⁻¹) atTop (𝓝 (1 + μS * 0)) :=
@@ -957,8 +753,8 @@ private theorem tendsto_matrix_conjTranspose {ι κ : Type*}
       ((continuous_apply j).continuousAt.tendsto.comp hf)
   exact Complex.continuous_conj.continuousAt.tendsto.comp hji
 
-/-- As `λ → ∞`, the extended source wavefield matrix `U_λ` converges to the reduced source
-wavefield matrix `U` (`2022_EGN.tex`, Section 4, line 412). -/
+/-- As `β → ∞`, the extended source wavefield matrix `U_β` converges to the reduced source
+wavefield matrix `U` (`EGN_final_2024.tex`, Section 4, line 464). -/
 theorem tendsto_extendedSourceWavefieldMatrix_atTop [Fintype n] [Fintype r]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -992,9 +788,9 @@ theorem tendsto_extendedSourceWavefieldMatrix_atTop [Fintype n] [Fintype r]
   simpa [extendedSourceWavefieldMatrix_def, sourceWavefieldMatrix_def, S, Δd, star_pow] using
     hmulA.const_smul ((star ω) ^ 2)
 
-/-- **Equation (38) asymptotic limit** (`2022_EGN.tex`, Section 4, line 412): for `μ_S > 0` and
-`μ_U > 0`, as `λ → ∞`, the penalty EGN search direction converges to the reduced EGN search
-direction `(Sᴴ S + μ_S I)⁻¹ Sᴴ Δd U (Uᴴ U + μ_U I)⁻¹`. -/
+/-- **Equations (38)–(40) asymptotic limit** (`EGN_final_2024.tex`, Section 4, line 464): for
+`μ_S > 0` and `μ_U > 0`, as `β → ∞`, the penalty EGN search direction converges to the reduced EGN
+search direction `(Sᴴ S + μ_S I)⁻¹ Sᴴ Δd U (Uᴴ U + μ_U I)⁻¹`. -/
 theorem tendsto_penaltyEgnDirection_atTop [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -1066,9 +862,9 @@ section SparseWRIAndTableUnification
 
 variable {n r s : Type*}
 
-/-- **Sparse WRI Hessian remark** (`2022_EGN.tex`, Section 4, line 419): under the sparse WRI
-Gauss-Newton Hessian approximation `H_r = S Sᴴ + λ I`, the receiver-side deblurred residual
-satisfies `Sᴴ H_r⁻¹ Δd = λ⁻¹ (Sᴴ Q⁻¹ Δd)` for `λ > 0`. -/
+/-- **Sparse WRI Hessian remark** (`EGN_final_2024.tex`, Section 4, line 466): under the sparse
+WRI Gauss-Newton Hessian approximation `H_r = S Sᴴ + β I`, the receiver-side deblurred residual
+satisfies `Sᴴ H_r⁻¹ Δd = β⁻¹ (Sᴴ Q⁻¹ Δd)` for `β > 0`. -/
 theorem wri_sparse_hessian_deblur [Fintype n] [Fintype r] [DecidableEq r]
     (S : Matrix r n ℂ) (Δd : Matrix r s ℂ) {lam : ℝ} (hlam : 0 < lam) :
     Sᴴ * (S * Sᴴ + (lam : ℂ) • 1)⁻¹ * Δd =
@@ -1076,8 +872,54 @@ theorem wri_sparse_hessian_deblur [Fintype n] [Fintype r] [DecidableEq r]
   rw [inv_penaltyDataCov_eq S hlam, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
     ← Complex.ofReal_mul, inv_mul_cancel₀ hlam.ne', Complex.ofReal_one, one_smul]
 
-/-- Unified parametric receiver-side Hessian `S Sᴴ + ε μ_S I` (`2022_EGN.tex`, Table 1,
-line 432). -/
+/-- **Sparse WRI extended search direction equivalence** (`EGN_final_2024.tex`, Section 4,
+line 466): replacing `Sᴴ Q⁻¹ S` in the penalty EGN system with the sparse WRI approximation
+`β I` yields the damped system `(β I) Δm (U_βᴴ U_β + μ_U I) = Sᴴ Q⁻¹ Δd U_β` if and only if
+`Δm = Sᴴ (H_r⁻¹ Δd H_s⁻¹) U_β` with modified receiver-side Hessian `H_r = S Sᴴ + β I` and
+source-side Hessian `H_s = U_β U_βᴴ + μ_U I`. -/
+theorem wri_sparse_hessian_egn_direction [Fintype n] [Fintype r] [Fintype s]
+    [DecidableEq n] [DecidableEq r] [DecidableEq s]
+    (S : Matrix r n ℂ) (U_lam : Matrix s n ℂ) (Δd : Matrix r s ℂ)
+    {lam μU : ℝ} (hlam : 0 < lam) (hμU : 0 < μU) (Δm : Matrix n n ℂ) :
+    ((lam : ℂ) • (1 : Matrix n n ℂ)) * Δm * (U_lamᴴ * U_lam + (μU : ℂ) • 1) =
+      Sᴴ * (penaltyDataCov S lam)⁻¹ * Δd * U_lam ↔
+    Δm = Sᴴ * ((S * Sᴴ + (lam : ℂ) • 1)⁻¹ * Δd *
+      (U_lam * U_lamᴴ + (μU : ℂ) • 1)⁻¹) * U_lam := by
+  have hU_det : IsUnit (U_lamᴴ * U_lam + (μU : ℂ) • (1 : Matrix n n ℂ)).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_conjTranspose_mul_add_smul_one U_lam hμU)
+  rw [Matrix.smul_mul, Matrix.one_mul, smul_mul_assoc]
+  have hrhs :
+      Sᴴ * ((S * Sᴴ + (lam : ℂ) • 1)⁻¹ * Δd * (U_lam * U_lamᴴ + (μU : ℂ) • 1)⁻¹) * U_lam =
+        ((lam⁻¹ : ℝ) : ℂ) • (Sᴴ * (penaltyDataCov S lam)⁻¹ * Δd * U_lam) *
+          (U_lamᴴ * U_lam + (μU : ℂ) • 1)⁻¹ := by
+    calc Sᴴ * ((S * Sᴴ + (lam : ℂ) • 1)⁻¹ * Δd * (U_lam * U_lamᴴ + (μU : ℂ) • 1)⁻¹) * U_lam
+        = (Sᴴ * (S * Sᴴ + (lam : ℂ) • 1)⁻¹ * Δd) *
+            ((U_lam * U_lamᴴ + (μU : ℂ) • 1)⁻¹ * U_lam) := by simp only [Matrix.mul_assoc]
+      _ = (((lam⁻¹ : ℝ) : ℂ) • (Sᴴ * (penaltyDataCov S lam)⁻¹ * Δd)) *
+            (U_lam * (U_lamᴴ * U_lam + (μU : ℂ) • 1)⁻¹) := by
+          have hpt : (U_lam * U_lamᴴ + (μU : ℂ) • 1)⁻¹ * U_lam =
+              U_lam * (U_lamᴴ * U_lam + (μU : ℂ) • 1)⁻¹ := by
+            simpa [RCLike.ofReal_eq_complex_ofReal] using
+              (mul_inv_conjTranspose_mul_add_smul (𝕜 := ℂ) U_lam hμU).symm
+          rw [wri_sparse_hessian_deblur S Δd hlam, hpt]
+      _ = _ := by simp only [Matrix.smul_mul, Matrix.mul_assoc]
+  rw [hrhs]
+  constructor
+  · intro h
+    have h1 : Δm * (U_lamᴴ * U_lam + (μU : ℂ) • 1) =
+        ((lam⁻¹ : ℝ) : ℂ) • (Sᴴ * (penaltyDataCov S lam)⁻¹ * Δd * U_lam) := by
+      have h' := congrArg (fun X => ((lam⁻¹ : ℝ) : ℂ) • X) h
+      rwa [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hlam.ne',
+        Complex.ofReal_one, one_smul] at h'
+    have h2 := congrArg (fun X => X * (U_lamᴴ * U_lam + (μU : ℂ) • 1)⁻¹) h1
+    rwa [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hU_det, Matrix.mul_one] at h2
+  · intro h
+    rw [h, Matrix.mul_assoc _ _ (U_lamᴴ * U_lam + (μU : ℂ) • 1),
+      Matrix.nonsing_inv_mul _ hU_det, Matrix.mul_one, smul_smul,
+      ← Complex.ofReal_mul, mul_inv_cancel₀ hlam.ne', Complex.ofReal_one, one_smul]
+
+/-- Unified parametric receiver-side Hessian `S Sᴴ + ε μ_S I` (`EGN_final_2024.tex`, Table 1,
+line 484). -/
 noncomputable def parametricReceiverHessian [Fintype n] [DecidableEq r]
     (ε μS : ℝ) (S : Matrix r n ℂ) : Matrix r r ℂ :=
   S * Sᴴ + ((ε * μS : ℝ) : ℂ) • 1
@@ -1088,7 +930,7 @@ theorem parametricReceiverHessian_def [Fintype n] [DecidableEq r]
   unfold parametricReceiverHessian; rfl
 
 /-- Unified parametric EGN search direction
-`Δm = ε Sᴴ (S Sᴴ + ε μ_S I)⁻¹ Δd (U Uᴴ + μ_U I)⁻¹ U` (`2022_EGN.tex`, Table 1, line 432). -/
+`Δm = ε Sᴴ (S Sᴴ + ε μ_S I)⁻¹ Δd (U Uᴴ + μ_U I)⁻¹ U` (`EGN_final_2024.tex`, Table 1, line 484). -/
 noncomputable def parametricEGNDirection [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq r] [DecidableEq s]
     (ε μS μU : ℝ) (S : Matrix r n ℂ) (U : Matrix s n ℂ) (Δd : Matrix r s ℂ) : Matrix n n ℂ :=
@@ -1103,7 +945,7 @@ theorem parametricEGNDirection_def [Fintype n] [Fintype r] [Fintype s]
         (Sᴴ * ((parametricReceiverHessian ε μS S)⁻¹ * Δd * (penaltySourceHessian U μU)⁻¹) * U) := by
   unfold parametricEGNDirection; rfl
 
-/-- **Table 1 (`reduced` row)** (`2022_EGN.tex`, Table 1, line 437): setting `ε = 1` and
+/-- **Table 1 (`reduced` row)** (`EGN_final_2024.tex`, Table 1, line 489): setting `ε = 1` and
 `δB = 0` yields the reduced source wavefield matrix `U` and the reduced EGN search direction
 `(Sᴴ S + μ_S I)⁻¹ Sᴴ Δd U (Uᴴ U + μ_U I)⁻¹`. -/
 theorem table1_reduced_instantiation [Fintype n] [Fintype r] [Fintype s]
@@ -1135,10 +977,10 @@ theorem table1_reduced_instantiation [Fintype n] [Fintype r] [Fintype s]
   simp only [Matrix.mul_assoc]
   rw [hU_push]
 
-/-- **Table 1 (`penalty` row)** (`2022_EGN.tex`, Table 1, line 439): setting
-`ε = λ / (λ + μ_S)` and `δB = - Sᴴ (S Sᴴ + λ I)⁻¹ Δd` yields the extended source wavefield
-matrix `U_λ` and the penalty EGN search direction
-`(Sᴴ Q⁻¹ S + μ_S I)⁻¹ Sᴴ Q⁻¹ Δd U_λ (U_λᴴ U_λ + μ_U I)⁻¹`. -/
+/-- **Table 1 (`penalty` row)** (`EGN_final_2024.tex`, Table 1, line 491): setting
+`ε = β / (β + μ_S)` and `δB = - Sᴴ (S Sᴴ + β I)⁻¹ Δd` yields the extended source wavefield
+matrix `U_β` and the penalty EGN search direction
+`(Sᴴ Q⁻¹ S + μ_S I)⁻¹ Sᴴ Q⁻¹ Δd U_β (U_βᴴ U_β + μ_U I)⁻¹`. -/
 theorem table1_penalty_instantiation [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n] [DecidableEq r] [DecidableEq s]
     (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (ω : ℂ) (B : Matrix n s ℂ)
@@ -1190,42 +1032,47 @@ section MultiFrequencyGSE
 variable {n r s : Type*}
 
 /-- Left-hand side of the multi-frequency generalized Sylvester equation
-`∑_{ω ∈ Ω} S_ωᴴ S_ω Δm U_ωᴴ U_ω` (`2022_EGN.tex`, Section 5, Equation (41), eq. `GSE`,
-line 450). -/
+`∑_{ω ∈ Ω} S_ωᴴ S_ω Δm U_ωᴴ U_ω` with frequency-dependent operators `(P_ω, Δ_ω, B_ω)`
+(`EGN_final_2024.tex`, Section 5, Equation (41), eq. `GSE`, lines 502–506). -/
 noncomputable def multiFreqGSESideLHS [Fintype n] [Fintype r] [Fintype s] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ)
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
     (m : n → ℝ) (Ω : Finset ℝ) (Δm : Matrix n n ℂ) : Matrix n n ℂ :=
   ∑ ω ∈ Ω,
-    (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ * receiverGreenMatrix P Δ (ω : ℂ) m * Δm *
-      ((sourceWavefieldMatrix Δ (ω : ℂ) B m)ᴴ * sourceWavefieldMatrix Δ (ω : ℂ) B m)
+    (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+      receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * Δm *
+      ((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ *
+        sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)
 
 theorem multiFreqGSESideLHS_def [Fintype n] [Fintype r] [Fintype s] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ)
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
     (m : n → ℝ) (Ω : Finset ℝ) (Δm : Matrix n n ℂ) :
     multiFreqGSESideLHS P Δ B m Ω Δm =
       ∑ ω ∈ Ω,
-        (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ * receiverGreenMatrix P Δ (ω : ℂ) m * Δm *
-          ((sourceWavefieldMatrix Δ (ω : ℂ) B m)ᴴ * sourceWavefieldMatrix Δ (ω : ℂ) B m) := by
+        (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+          receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * Δm *
+          ((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ *
+            sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m) := by
   unfold multiFreqGSESideLHS; rfl
 
 /-- Right-hand side of the multi-frequency generalized Sylvester equation
-`∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` (`2022_EGN.tex`, Section 5, eq. `GSE`, line 451). -/
+`∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` with frequency-dependent operators `(P_ω, Δ_ω, B_ω, D_ω)`
+(`EGN_final_2024.tex`, Section 5, Equation (41), eq. `GSE`, lines 502–506). -/
 noncomputable def multiFreqGSESideRHS [Fintype n] [Fintype r] [Fintype s] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (m : n → ℝ) (Ω : Finset ℝ) : Matrix n n ℂ :=
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (m : n → ℝ) (Ω : Finset ℝ) : Matrix n n ℂ :=
   ∑ ω ∈ Ω,
-    (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ *
-      dataResidualMatrix P Δ (ω : ℂ) B D m *
-      sourceWavefieldMatrix Δ (ω : ℂ) B m
+    (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+      dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m *
+      sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
 
 theorem multiFreqGSESideRHS_def [Fintype n] [Fintype r] [Fintype s] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (m : n → ℝ) (Ω : Finset ℝ) :
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (m : n → ℝ) (Ω : Finset ℝ) :
     multiFreqGSESideRHS P Δ B D m Ω =
       ∑ ω ∈ Ω,
-        (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ *
-          dataResidualMatrix P Δ (ω : ℂ) B D m *
-          sourceWavefieldMatrix Δ (ω : ℂ) B m := by
+        (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+          dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m *
+          sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m := by
   unfold multiFreqGSESideRHS; rfl
 
 /-- Helper: entrywise conjugation commutes with matrix multiplication over `ℂ`. -/
@@ -1245,246 +1092,373 @@ private theorem matrix_conjTranspose_map_conj {ι κ : Type*} (A : Matrix ι κ 
 private theorem matrix_inv_map_conj {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℂ) :
     (A.map (starRingEnd ℂ))⁻¹ = A⁻¹.map (starRingEnd ℂ) := by
-  by_cases hA : IsUnit A
-  · have hdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-    have hmul : A⁻¹.map (starRingEnd ℂ) * A.map (starRingEnd ℂ) = 1 := by
-      rw [← matrix_mul_map_conj, Matrix.nonsing_inv_mul A hdet]
-      ext i j
-      simp [Matrix.one_apply]
-    exact Matrix.inv_eq_left_inv hmul
-  · have hnot : ¬ IsUnit (A.map (starRingEnd ℂ)) := by
-      intro hA'
-      have hdet' : IsUnit (A.map (starRingEnd ℂ)).det :=
-        (Matrix.isUnit_iff_isUnit_det _).mp hA'
-      have hmul : (A.map (starRingEnd ℂ))⁻¹.map (starRingEnd ℂ) * A = 1 := by
-        have h1 :
-            (A.map (starRingEnd ℂ))⁻¹.map (starRingEnd ℂ) *
-              (A.map (starRingEnd ℂ)).map (starRingEnd ℂ) = 1 := by
-          rw [← matrix_mul_map_conj, Matrix.nonsing_inv_mul _ hdet']
-          ext i j
-          simp [Matrix.one_apply]
-        have hstar : (A.map (starRingEnd ℂ)).map (starRingEnd ℂ) = A := by
-          ext i j; simp
-        rwa [hstar] at h1
-      have hdetA : IsUnit A.det :=
-        isUnit_iff_exists_inv.mpr
-          ⟨((A.map (starRingEnd ℂ))⁻¹.map (starRingEnd ℂ)).det,
-            by rw [mul_comm, ← Matrix.det_mul, hmul, Matrix.det_one]⟩
-      exact hA ((Matrix.isUnit_iff_isUnit_det A).mpr hdetA)
-    have hdet_not : ¬ IsUnit (A.map (starRingEnd ℂ)).det :=
-      fun hd => hnot ((Matrix.isUnit_iff_isUnit_det _).mpr hd)
-    have hdetA_not : ¬ IsUnit A.det :=
-      fun hd => hA ((Matrix.isUnit_iff_isUnit_det A).mpr hd)
-    rw [Matrix.nonsing_inv_apply_not_isUnit _ hdet_not,
-      Matrix.nonsing_inv_apply_not_isUnit _ hdetA_not]
-    ext i j
-    simp
+  have hdet_map : (A.map (starRingEnd ℂ)).det = star A.det := by
+    simp [Matrix.det_apply']
+  by_cases hdet : IsUnit A.det
+  · refine Matrix.inv_eq_left_inv ?_
+    rw [← matrix_mul_map_conj, Matrix.nonsing_inv_mul A hdet]
+    ext i j; simp [Matrix.one_apply]
+  · have hdet' : ¬ IsUnit (A.map (starRingEnd ℂ)).det := by
+      rw [hdet_map]
+      intro h; exact hdet (by simpa using h.map (starRingEnd ℂ))
+    rw [Matrix.nonsing_inv_apply_not_isUnit _ hdet',
+      Matrix.nonsing_inv_apply_not_isUnit _ hdet]
+    ext i j; simp
 
-/-- Helper: for real `Δ` (`Δ.map star = Δ`) and real frequency `ω : ℝ`,
-`A(m)` at `-ω` equals `A(m).map star` at `ω`. -/
+/-- Helper: entrywise conjugation commutes with symmetric finite sums over `Ω = -Ω`. -/
+private theorem finset_sum_map_conj_eq_of_symm {ι : Type*}
+    (T : ℝ → Matrix ι ι ℂ) (Ω : Finset ℝ) (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω)
+    (hT : ∀ ω ∈ Ω, T (-ω) = (T ω).map star) :
+    (∑ ω ∈ Ω, T ω).map star = ∑ ω ∈ Ω, T ω := by
+  have hmap : (∑ ω ∈ Ω, T ω).map star = ∑ ω ∈ Ω, (T ω).map star := by
+    ext i j; simp [Matrix.sum_apply]
+  rw [hmap]
+  calc
+    ∑ ω ∈ Ω, (T ω).map star = ∑ ω ∈ Ω, T (-ω) :=
+      Finset.sum_congr rfl fun ω hω => (hT ω hω).symm
+    _ = ∑ ω ∈ Ω, T ω :=
+      Finset.sum_bij (fun ω _ => -ω) (fun ω hω => hΩ ω hω) (fun _ _ _ _ h => neg_injective h)
+        (fun ω hω => ⟨-ω, hΩ ω hω, neg_neg ω⟩) fun _ _ => rfl
+
+/-- Helper: conjugation commutes with `Xᴴ * X + (μ : ℂ) • 1` for real `μ`. -/
+private theorem gram_add_smul_map_conj {ι κ : Type*} [Fintype κ] [DecidableEq ι]
+    (X : Matrix κ ι ℂ) (μ : ℝ) :
+    (X.map (starRingEnd ℂ))ᴴ * X.map (starRingEnd ℂ) + (μ : ℂ) • 1 =
+      (Xᴴ * X + (μ : ℂ) • 1).map (starRingEnd ℂ) := by
+  ext a b
+  simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply]
+  split_ifs <;> simp
+
+/-- Helper: for conjugate-symmetric `Δ(-ω) = (Δ ω).map star` and real model `m : n → ℝ`,
+`A_{-ω}(m) = (A_ω(m)).map star`. -/
 private theorem helmholtzMatrix_neg_freq_eq_map_star [DecidableEq n]
-    (Δ : Matrix n n ℂ) (hΔ : Δ.map star = Δ) (m : n → ℝ) (ω : ℝ) :
-    helmholtzMatrix Δ ((-ω : ℝ) : ℂ) m = (helmholtzMatrix Δ (ω : ℂ) m).map star := by
+    (Δ : ℝ → Matrix n n ℂ) (ω : ℝ) (hΔ : Δ (-ω) = (Δ ω).map star) (m : n → ℝ) :
+    helmholtzMatrix (Δ (-ω)) ((-ω : ℝ) : ℂ) m =
+      (helmholtzMatrix (Δ ω) (ω : ℂ) m).map star := by
   ext i j
-  have hΔij : starRingEnd ℂ (Δ i j) = Δ i j := congrFun (congrFun hΔ i) j
+  have hΔij : Δ (-ω) i j = star (Δ ω i j) := congrFun (congrFun hΔ i) j
   by_cases hij : i = j
-  · subst hij
-    simp [helmholtzMatrix_apply, RCLike.star_def, hΔij]
-  · simp [helmholtzMatrix_apply, hij, RCLike.star_def, hΔij]
+  · subst hij; simp [helmholtzMatrix_apply, hΔij, RCLike.star_def]
+  · simp [helmholtzMatrix_apply, hij, hΔij, RCLike.star_def]
 
-/-- Conjugate symmetry `S(-ω) = S(ω).map star` of the receiver Green matrix for real `(P, Δ, m)`. -/
+/-- Conjugate symmetry `S_{-ω} = S_ω.map star` of the frequency-dependent receiver Green
+matrix when `P(-ω) = (P ω).map star` and `Δ(-ω) = (Δ ω).map star`. -/
 theorem receiverGreenMatrix_neg_freq_eq_map_star [Fintype n] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ)
-    (hP : P.map star = P) (hΔ : Δ.map star = Δ) (m : n → ℝ) (ω : ℝ) :
-    receiverGreenMatrix P Δ ((-ω : ℝ) : ℂ) m =
-      (receiverGreenMatrix P Δ (ω : ℂ) m).map star := by
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (ω : ℝ)
+    (hP : P (-ω) = (P ω).map star) (hΔ : Δ (-ω) = (Δ ω).map star) (m : n → ℝ) :
+    receiverGreenMatrix (P (-ω)) (Δ (-ω)) ((-ω : ℝ) : ℂ) m =
+      (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m).map star := by
   rw [receiverGreenMatrix_def, receiverGreenMatrix_def,
-    helmholtzMatrix_neg_freq_eq_map_star Δ hΔ m ω]
-  change P * ((helmholtzMatrix Δ (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ =
-    (P * (helmholtzMatrix Δ (ω : ℂ) m)⁻¹).map (starRingEnd ℂ)
+    helmholtzMatrix_neg_freq_eq_map_star Δ ω hΔ m, hP]
+  change (P ω).map (starRingEnd ℂ) *
+      ((helmholtzMatrix (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ =
+    (P ω * (helmholtzMatrix (Δ ω) (ω : ℂ) m)⁻¹).map (starRingEnd ℂ)
   rw [matrix_inv_map_conj, matrix_mul_map_conj]
-  exact congrArg (· * _) hP.symm
 
-/-- Conjugate symmetry `U(-ω) = U(ω).map star` of the source wavefield matrix for real
-`(Δ, B, m)`. -/
+/-- Conjugate symmetry `U_{-ω} = U_ω.map star` of the frequency-dependent source wavefield
+matrix when `Δ(-ω) = (Δ ω).map star` and `B(-ω) = (B ω).map star`. -/
 theorem sourceWavefieldMatrix_neg_freq_eq_map_star [Fintype n] [DecidableEq n]
-    (Δ : Matrix n n ℂ) (B : Matrix n s ℂ)
-    (hΔ : Δ.map star = Δ) (hB : B.map star = B) (m : n → ℝ) (ω : ℝ) :
-    sourceWavefieldMatrix Δ ((-ω : ℝ) : ℂ) B m =
-      (sourceWavefieldMatrix Δ (ω : ℂ) B m).map star := by
+    (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ) (ω : ℝ)
+    (hΔ : Δ (-ω) = (Δ ω).map star) (hB : B (-ω) = (B ω).map star) (m : n → ℝ) :
+    sourceWavefieldMatrix (Δ (-ω)) ((-ω : ℝ) : ℂ) (B (-ω)) m =
+      (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m).map star := by
   rw [sourceWavefieldMatrix_def, sourceWavefieldMatrix_def,
-    helmholtzMatrix_neg_freq_eq_map_star Δ hΔ m ω]
+    helmholtzMatrix_neg_freq_eq_map_star Δ ω hΔ m, hB]
   change star (((-ω : ℝ) : ℂ) ^ 2) •
-      (Bᴴ * ((helmholtzMatrix Δ (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ᴴ) =
-    (star ((ω : ℂ) ^ 2) • (Bᴴ * (helmholtzMatrix Δ (ω : ℂ) m)⁻¹ᴴ)).map (starRingEnd ℂ)
+      (((B ω).map (starRingEnd ℂ))ᴴ *
+        ((helmholtzMatrix (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ᴴ) =
+    (star ((ω : ℂ) ^ 2) •
+      ((B ω)ᴴ * (helmholtzMatrix (Δ ω) (ω : ℂ) m)⁻¹ᴴ)).map (starRingEnd ℂ)
   rw [matrix_inv_map_conj]
   ext i j
-  simp only [Matrix.smul_apply, Matrix.map_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    smul_eq_mul, Complex.ofReal_neg, neg_sq, map_mul]
-  rw [map_sum]
-  have hBij : ∀ k : s, ∀ l : n, starRingEnd ℂ (B l k) = B l k := fun k l =>
-    congrFun (congrFun hB l) k
-  congr 1
-  · simp [RCLike.star_def]
-  · refine Finset.sum_congr (M := ℂ) rfl fun k _ => ?_
-    simp only [RCLike.star_def, map_mul, hBij i k, starRingEnd_self_apply]
+  simp [Matrix.mul_apply, Matrix.conjTranspose_apply, RCLike.star_def]
 
-/-- Conjugate symmetry `Δd(-ω) = Δd(ω).map star` of the data residual matrix for real
-`(P, Δ, B, D, m)`. -/
+/-- Conjugate symmetry `Δd_{-ω} = Δd_ω.map star` of the frequency-dependent data residual
+matrix when `P, Δ, B, D` satisfy conjugate symmetry at `ω`. -/
 theorem dataResidualMatrix_neg_freq_eq_map_star [Fintype n] [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (hP : P.map star = P) (hΔ : Δ.map star = Δ) (hB : B.map star = B) (hD : D.map star = D)
-    (m : n → ℝ) (ω : ℝ) :
-    dataResidualMatrix P Δ ((-ω : ℝ) : ℂ) B D m =
-      (dataResidualMatrix P Δ (ω : ℂ) B D m).map star := by
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (ω : ℝ)
+    (hP : P (-ω) = (P ω).map star) (hΔ : Δ (-ω) = (Δ ω).map star)
+    (hB : B (-ω) = (B ω).map star) (hD : D (-ω) = (D ω).map star) (m : n → ℝ) :
+    dataResidualMatrix (P (-ω)) (Δ (-ω)) ((-ω : ℝ) : ℂ) (B (-ω)) (D (-ω)) m =
+      (dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m).map star := by
   rw [dataResidualMatrix_def, dataResidualMatrix_def, forwardMatrix_def, forwardMatrix_def,
-    helmholtzMatrix_neg_freq_eq_map_star Δ hΔ m ω]
-  change P * ((helmholtzMatrix Δ (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ * B - D =
-    (P * (helmholtzMatrix Δ (ω : ℂ) m)⁻¹ * B - D).map (starRingEnd ℂ)
-  rw [matrix_inv_map_conj]
-  ext i j
-  simp only [Matrix.sub_apply, Matrix.map_apply, map_sub]
-  have hDij : starRingEnd ℂ (D i j) = D i j := congrFun (congrFun hD i) j
-  rw [hDij]
-  congr 1
-  have hmul :
-      P * ((helmholtzMatrix Δ (ω : ℂ) m)⁻¹).map (starRingEnd ℂ) * B =
-        (P * (helmholtzMatrix Δ (ω : ℂ) m)⁻¹ * B).map (starRingEnd ℂ) := by
-    rw [matrix_mul_map_conj, matrix_mul_map_conj]
-    exact (congrArg (fun X => X * (helmholtzMatrix Δ (ω : ℂ) m)⁻¹.map (starRingEnd ℂ) * B)
-      hP.symm).trans
-      (congrArg (fun Y => P.map (starRingEnd ℂ) *
-        (helmholtzMatrix Δ (ω : ℂ) m)⁻¹.map (starRingEnd ℂ) * Y) hB.symm)
-  exact congrFun (congrFun hmul i) j
+    helmholtzMatrix_neg_freq_eq_map_star Δ ω hΔ m, hP, hB, hD]
+  change (P ω).map (starRingEnd ℂ) *
+      ((helmholtzMatrix (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))⁻¹ *
+      (B ω).map (starRingEnd ℂ) - (D ω).map (starRingEnd ℂ) =
+    (P ω * (helmholtzMatrix (Δ ω) (ω : ℂ) m)⁻¹ * B ω - D ω).map (starRingEnd ℂ)
+  rw [matrix_inv_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj]
+  ext i j; simp only [Matrix.sub_apply, Matrix.map_apply, map_sub]
 
-/-- **Section 5 Equation (41) conjugate invariance** (`2022_EGN.tex`, lines 451–455):
-when `Ω` is symmetric (`∀ ω ∈ Ω, -ω ∈ Ω`) and `(P, Δ, B, D, m)` are real, the right-hand side
-`∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` of the multi-frequency generalized Sylvester equation is invariant
-under entrywise complex conjugation. -/
+/-- **Section 5 Equation (41) conjugate invariance** (`EGN_final_2024.tex`, lines 501–506):
+when `Ω` is symmetric (`∀ ω ∈ Ω, -ω ∈ Ω`) and the frequency-dependent complex operators
+`(P_ω, Δ_ω, B_ω, D_ω)` satisfy conjugate symmetry `X(-ω) = (X ω).map star` on `Ω`, the
+right-hand side `∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` of the multi-frequency generalized Sylvester equation
+is invariant under entrywise complex conjugation. -/
 theorem multiFreqGSESideRHS_conj_eq_of_neg_mem [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (hP : P.map star = P) (hΔ : Δ.map star = Δ) (hB : B.map star = B) (hD : D.map star = D)
-    (m : n → ℝ) (Ω : Finset ℝ) (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) :
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (m : n → ℝ) (Ω : Finset ℝ)
+    (hP : ∀ ω ∈ Ω, P (-ω) = (P ω).map star)
+    (hΔ : ∀ ω ∈ Ω, Δ (-ω) = (Δ ω).map star)
+    (hB : ∀ ω ∈ Ω, B (-ω) = (B ω).map star)
+    (hD : ∀ ω ∈ Ω, D (-ω) = (D ω).map star)
+    (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) :
     (multiFreqGSESideRHS P Δ B D m Ω).map star = multiFreqGSESideRHS P Δ B D m Ω := by
-  let T : ℝ → Matrix n n ℂ := fun ω =>
-    (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ *
-      dataResidualMatrix P Δ (ω : ℂ) B D m *
-      sourceWavefieldMatrix Δ (ω : ℂ) B m
-  have hT_neg : ∀ ω : ℝ, T (-ω) = (T ω).map star := by
-    intro ω
-    dsimp [T]
-    rw [receiverGreenMatrix_neg_freq_eq_map_star P Δ hP hΔ m ω,
-      dataResidualMatrix_neg_freq_eq_map_star P Δ B D hP hΔ hB hD m ω,
-      sourceWavefieldMatrix_neg_freq_eq_map_star Δ B hΔ hB m ω]
-    change ((receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
-        (dataResidualMatrix P Δ (ω : ℂ) B D m).map (starRingEnd ℂ) *
-        (sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ) =
-      (T ω).map (starRingEnd ℂ)
-    rw [← matrix_conjTranspose_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj]
-  have hmap_sum : (∑ ω ∈ Ω, T ω).map star = ∑ ω ∈ Ω, (T ω).map star := by
-    ext i j
-    simp [Matrix.sum_apply]
-  change (∑ ω ∈ Ω, T ω).map star = ∑ ω ∈ Ω, T ω
-  rw [hmap_sum]
-  simp_rw [← hT_neg]
-  exact Finset.sum_bij (fun ω _ => -ω) (fun ω hω => hΩ ω hω)
-    (fun _ _ _ _ h => neg_injective h)
-    (fun ω hω => ⟨-ω, hΩ ω hω, neg_neg ω⟩)
-    (fun _ _ => rfl)
+  rw [multiFreqGSESideRHS_def]
+  refine finset_sum_map_conj_eq_of_symm _ Ω hΩ fun ω hω => ?_
+  rw [receiverGreenMatrix_neg_freq_eq_map_star P Δ ω (hP ω hω) (hΔ ω hω) m,
+    dataResidualMatrix_neg_freq_eq_map_star P Δ B D ω (hP ω hω) (hΔ ω hω) (hB ω hω) (hD ω hω) m,
+    sourceWavefieldMatrix_neg_freq_eq_map_star Δ B ω (hΔ ω hω) (hB ω hω) m]
+  change ((receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
+      (dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m).map (starRingEnd ℂ) *
+      (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m).map (starRingEnd ℂ) = _
+  rw [← matrix_conjTranspose_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj]
+  rfl
 
-/-- **Section 5 Equation (41) real-valuedness** (`2022_EGN.tex`, line 455): over a symmetric
-frequency set `Ω = -Ω` with real acquisition/medium operators, every entry of the multi-frequency
-generalized Sylvester right-hand side `∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` has zero imaginary part. -/
+/-- **Section 5 Equation (41) real-valuedness** (`EGN_final_2024.tex`, lines 501–506): over a
+symmetric frequency set `Ω = -Ω` with conjugate-symmetric frequency-dependent complex operators
+`(P_ω, Δ_ω, B_ω, D_ω)`, every entry of `∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` has zero imaginary part. -/
 theorem multiFreqGSESideRHS_im_eq_zero_of_symm [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (hP : P.map star = P) (hΔ : Δ.map star = Δ) (hB : B.map star = B) (hD : D.map star = D)
-    (m : n → ℝ) (Ω : Finset ℝ) (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) (j k : n) :
-    (multiFreqGSESideRHS P Δ B D m Ω j k).im = 0 := by
-  have hconj := congrFun (congrFun
-    (multiFreqGSESideRHS_conj_eq_of_neg_mem P Δ B D hP hΔ hB hD m Ω hΩ) j) k
-  exact Complex.conj_eq_iff_im.mp hconj
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (m : n → ℝ) (Ω : Finset ℝ)
+    (hP : ∀ ω ∈ Ω, P (-ω) = (P ω).map star)
+    (hΔ : ∀ ω ∈ Ω, Δ (-ω) = (Δ ω).map star)
+    (hB : ∀ ω ∈ Ω, B (-ω) = (B ω).map star)
+    (hD : ∀ ω ∈ Ω, D (-ω) = (D ω).map star)
+    (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) (j k : n) :
+    (multiFreqGSESideRHS P Δ B D m Ω j k).im = 0 :=
+  Complex.conj_eq_iff_im.mp (congrFun (congrFun
+    (multiFreqGSESideRHS_conj_eq_of_neg_mem P Δ B D m Ω hP hΔ hB hD hΩ) j) k)
 
-/-- Single-frequency EGN matrix update at real frequency `ω : ℝ` (`2022_EGN.tex`, Section 5,
-line 456). -/
+/-- **Section 5 Equation (41) LHS conjugate equivariance** (`EGN_final_2024.tex`, lines 501–506):
+over a symmetric frequency set `Ω = -Ω` with conjugate-symmetric `(P_ω, Δ_ω, B_ω)`, entrywise
+conjugation commutes with `multiFreqGSESideLHS`. -/
+theorem multiFreqGSESideLHS_conj_eq_of_neg_mem [Fintype n] [Fintype r] [Fintype s]
+    [DecidableEq n]
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (m : n → ℝ) (Ω : Finset ℝ)
+    (hP : ∀ ω ∈ Ω, P (-ω) = (P ω).map star)
+    (hΔ : ∀ ω ∈ Ω, Δ (-ω) = (Δ ω).map star)
+    (hB : ∀ ω ∈ Ω, B (-ω) = (B ω).map star)
+    (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) (Δm : Matrix n n ℂ) :
+    (multiFreqGSESideLHS P Δ B m Ω Δm).map star =
+      multiFreqGSESideLHS P Δ B m Ω (Δm.map star) := by
+  rw [multiFreqGSESideLHS_def, multiFreqGSESideLHS_def]
+  have hmap :
+      (∑ ω ∈ Ω,
+          (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+            receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * Δm *
+            ((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ *
+              sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)).map star =
+        ∑ ω ∈ Ω,
+          ((receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+            receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * Δm *
+            ((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ *
+              sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)).map star := by
+    ext i j; simp only [Matrix.map_apply, Matrix.sum_apply, star_sum]
+  rw [hmap]
+  refine (Finset.sum_congr rfl fun ω hω => ?_).trans
+    (Finset.sum_bij (fun ω _ => -ω) (fun ω hω => hΩ ω hω)
+      (fun _ _ _ _ h => neg_injective h) (fun ω hω => ⟨-ω, hΩ ω hω, neg_neg ω⟩)
+      fun _ _ => rfl)
+  let S := receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m
+  let U := sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
+  have hS : receiverGreenMatrix (P (-ω)) (Δ (-ω)) ((-ω : ℝ) : ℂ) m = S.map (starRingEnd ℂ) :=
+    receiverGreenMatrix_neg_freq_eq_map_star P Δ ω (hP ω hω) (hΔ ω hω) m
+  have hU : sourceWavefieldMatrix (Δ (-ω)) ((-ω : ℝ) : ℂ) (B (-ω)) m =
+      U.map (starRingEnd ℂ) :=
+    sourceWavefieldMatrix_neg_freq_eq_map_star Δ B ω (hΔ ω hω) (hB ω hω) m
+  change (Sᴴ * S * Δm * (Uᴴ * U)).map (starRingEnd ℂ) =
+    (receiverGreenMatrix (P (-ω)) (Δ (-ω)) ((-ω : ℝ) : ℂ) m)ᴴ *
+      receiverGreenMatrix (P (-ω)) (Δ (-ω)) ((-ω : ℝ) : ℂ) m * Δm.map (starRingEnd ℂ) *
+      ((sourceWavefieldMatrix (Δ (-ω)) ((-ω : ℝ) : ℂ) (B (-ω)) m)ᴴ *
+        sourceWavefieldMatrix (Δ (-ω)) ((-ω : ℝ) : ℂ) (B (-ω)) m)
+  rw [hS, hU, ← matrix_conjTranspose_map_conj, ← matrix_conjTranspose_map_conj,
+    ← matrix_mul_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj,
+    ← matrix_mul_map_conj]
+
+/-- **Section 5 Equation (41) solution reality** (`EGN_final_2024.tex`, lines 501–506):
+if `Δm` solves the multi-frequency generalized Sylvester equation
+`∑_{ω ∈ Ω} S_ωᴴ S_ω Δm U_ωᴴ U_ω = ∑_{ω ∈ Ω} S_ωᴴ Δd_ω U_ω` over a symmetric frequency
+set `Ω = -Ω` with conjugate-symmetric operators `(P_ω, Δ_ω, B_ω, D_ω)`, and for at least one
+`ω₀ ∈ Ω` the Gramians `S_{ω₀}ᴴ S_{ω₀}` and `U_{ω₀}ᴴ U_{ω₀}` are positive definite, then every
+entry of `Δm` is real-valued (`(Δm j k).im = 0`). -/
+theorem multiFreqGSE_solution_im_eq_zero_of_symm [Fintype n] [Fintype r] [Fintype s]
+    [DecidableEq n]
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (m : n → ℝ) (Ω : Finset ℝ)
+    (hP : ∀ ω ∈ Ω, P (-ω) = (P ω).map star)
+    (hΔ : ∀ ω ∈ Ω, Δ (-ω) = (Δ ω).map star)
+    (hB : ∀ ω ∈ Ω, B (-ω) = (B ω).map star)
+    (hD : ∀ ω ∈ Ω, D (-ω) = (D ω).map star)
+    (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω)
+    (hpos : ∃ ω₀ ∈ Ω,
+      ((receiverGreenMatrix (P ω₀) (Δ ω₀) (ω₀ : ℂ) m)ᴴ *
+        receiverGreenMatrix (P ω₀) (Δ ω₀) (ω₀ : ℂ) m).PosDef ∧
+      ((sourceWavefieldMatrix (Δ ω₀) (ω₀ : ℂ) (B ω₀) m)ᴴ *
+        sourceWavefieldMatrix (Δ ω₀) (ω₀ : ℂ) (B ω₀) m).PosDef)
+    (Δm : Matrix n n ℂ)
+    (hsol : multiFreqGSESideLHS P Δ B m Ω Δm = multiFreqGSESideRHS P Δ B D m Ω)
+    (j k : n) :
+    (Δm j k).im = 0 := by
+  let H : Matrix n n ℂ := Δm - Δm.map star
+  have hLHS_zero : multiFreqGSESideLHS P Δ B m Ω H = 0 := by
+    have hconj : multiFreqGSESideLHS P Δ B m Ω (Δm.map star) =
+        multiFreqGSESideRHS P Δ B D m Ω := by
+      rw [← multiFreqGSESideLHS_conj_eq_of_neg_mem P Δ B m Ω hP hΔ hB hΩ Δm, hsol,
+        multiFreqGSESideRHS_conj_eq_of_neg_mem P Δ B D m Ω hP hΔ hB hD hΩ]
+    have hsub : multiFreqGSESideLHS P Δ B m Ω H =
+        multiFreqGSESideLHS P Δ B m Ω Δm - multiFreqGSESideLHS P Δ B m Ω (Δm.map star) := by
+      simp only [multiFreqGSESideLHS_def, H, Matrix.mul_sub, Matrix.sub_mul, Finset.sum_sub_distrib]
+    rw [hsub, hsol, hconj, sub_self]
+  have hsum_frob :
+      (∑ ω ∈ Ω, frobNormSq
+        (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * H *
+          (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ)) = 0 := by
+    apply Complex.ofReal_eq_zero.mp
+    rw [Complex.ofReal_sum]
+    have hterm : ∀ ω : ℝ,
+        ((frobNormSq (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * H *
+          (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ) : ℝ) : ℂ) =
+        frobInner H ((receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m)ᴴ *
+          receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m * H *
+          ((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)ᴴ *
+            sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m)) := by
+      intro ω
+      let S := receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m
+      let U := sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
+      change ((frobNormSq (S * H * Uᴴ) : ℝ) : ℂ) = frobInner H (Sᴴ * S * H * (Uᴴ * U))
+      rw [← RCLike.ofReal_eq_complex_ofReal,
+        (frobInner_self_eq_ofReal (S * H * Uᴴ)).symm, frobInner_def, frobInner_def]
+      have hLHS : ((S * H * Uᴴ)ᴴ * (S * H * Uᴴ)).trace =
+          (U * (Hᴴ * (Sᴴ * (S * (H * Uᴴ))))).trace := by
+        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+      rw [hLHS, Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    simp_rw [hterm]
+    calc ∑ ω ∈ Ω, frobInner H _ = frobInner H (multiFreqGSESideLHS P Δ B m Ω H) := by
+          rw [multiFreqGSESideLHS_def, frobInner_def, Matrix.mul_sum, Matrix.trace_sum]
+          simp_rw [frobInner_def]
+      _ = 0 := by rw [hLHS_zero, frobInner_def, Matrix.mul_zero, Matrix.trace_zero]
+  rcases hpos with ⟨ω₀, hω₀, hS0, hU0⟩
+  let S₀ := receiverGreenMatrix (P ω₀) (Δ ω₀) (ω₀ : ℂ) m
+  let U₀ := sourceWavefieldMatrix (Δ ω₀) (ω₀ : ℂ) (B ω₀) m
+  have hSHU : S₀ * H * U₀ᴴ = 0 := (frobNormSq_eq_zero_iff _).mp
+    ((Finset.sum_eq_zero_iff_of_nonneg fun ω _ => frobNormSq_nonneg _).mp hsum_frob ω₀ hω₀)
+  have hS0_det : IsUnit (S₀ᴴ * S₀).det := (Matrix.isUnit_iff_isUnit_det _).mp hS0.isUnit
+  have hU0_det : IsUnit (U₀ᴴ * U₀).det := (Matrix.isUnit_iff_isUnit_det _).mp hU0.isUnit
+  have hHU0 : H * U₀ᴴ = 0 := calc
+    H * U₀ᴴ = (S₀ᴴ * S₀)⁻¹ * (S₀ᴴ * S₀) * (H * U₀ᴴ) := by
+        rw [Matrix.nonsing_inv_mul _ hS0_det, Matrix.one_mul]
+    _ = (S₀ᴴ * S₀)⁻¹ * (S₀ᴴ * (S₀ * H * U₀ᴴ)) := by simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [hSHU, Matrix.mul_zero, Matrix.mul_zero]
+  have hUH : U₀ * Hᴴ = 0 := by
+    simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hHU0
+  have hHconj : Hᴴ = 0 := calc
+    Hᴴ = (U₀ᴴ * U₀)⁻¹ * (U₀ᴴ * U₀) * Hᴴ := by
+        rw [Matrix.nonsing_inv_mul _ hU0_det, Matrix.one_mul]
+    _ = (U₀ᴴ * U₀)⁻¹ * (U₀ᴴ * (U₀ * Hᴴ)) := by simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [hUH, Matrix.mul_zero, Matrix.mul_zero]
+  have hH0 : H = 0 := by simpa using congrArg Matrix.conjTranspose hHconj
+  exact Complex.conj_eq_iff_im.mp (sub_eq_zero.mp (congrFun (congrFun hH0 j) k)).symm
+
+/-- Single-frequency EGN matrix update at real frequency `ω : ℝ` with frequency-dependent
+operators `(P_ω, Δ_ω, B_ω, D_ω)` (`EGN_final_2024.tex`, Section 5, lines 505–506). -/
 noncomputable def singleFreqEgnUpdate [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (μS μU : ℝ) (m : n → ℝ) (ω : ℝ) : Matrix n n ℂ :=
-  let S := receiverGreenMatrix P Δ (ω : ℂ) m
-  let U := sourceWavefieldMatrix Δ (ω : ℂ) B m
-  let Δd := dataResidualMatrix P Δ (ω : ℂ) B D m
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (μS μU : ℝ) (m : n → ℝ) (ω : ℝ) : Matrix n n ℂ :=
+  let S := receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m
+  let U := sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
+  let Δd := dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m
   (Sᴴ * S + (μS : ℂ) • 1)⁻¹ * Sᴴ * Δd * U * (Uᴴ * U + (μU : ℂ) • 1)⁻¹
 
-/-- **Section 5 symmetric-frequency EGN update reality** (`2022_EGN.tex`, line 456): summing the
-single-frequency EGN updates `Δm_ω` over a symmetric frequency set `Ω = -Ω` automatically
-produces a matrix with zero imaginary part. -/
+theorem singleFreqEgnUpdate_def [Fintype n] [Fintype r] [Fintype s]
+    [DecidableEq n]
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) (μS μU : ℝ) (m : n → ℝ) (ω : ℝ) :
+    singleFreqEgnUpdate P Δ B D μS μU m ω =
+      let S := receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m
+      let U := sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m
+      let Δd := dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m
+      (Sᴴ * S + (μS : ℂ) • 1)⁻¹ * Sᴴ * Δd * U * (Uᴴ * U + (μU : ℂ) • 1)⁻¹ := by
+  unfold singleFreqEgnUpdate; rfl
+
+/-- **Section 5 symmetric-frequency EGN update reality** (`EGN_final_2024.tex`, lines 501–506):
+for positive damping `μ_S, μ_U > 0`, summing the single-frequency EGN updates `Δm_ω` with
+conjugate-symmetric frequency-dependent complex operators `(P_ω, Δ_ω, B_ω, D_ω)` over a
+symmetric frequency set `Ω = -Ω` produces a real-valued matrix update (`im = 0`). -/
 theorem multiFreqEgnUpdate_im_eq_zero_of_symm [Fintype n] [Fintype r] [Fintype s]
     [DecidableEq n]
-    (P : Matrix r n ℂ) (Δ : Matrix n n ℂ) (B : Matrix n s ℂ) (D : Matrix r s ℂ)
-    (hP : P.map star = P) (hΔ : Δ.map star = Δ) (hB : B.map star = B) (hD : D.map star = D)
-    (μS μU : ℝ) (m : n → ℝ) (Ω : Finset ℝ) (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) (j k : n) :
+    (P : ℝ → Matrix r n ℂ) (Δ : ℝ → Matrix n n ℂ) (B : ℝ → Matrix n s ℂ)
+    (D : ℝ → Matrix r s ℂ) {μS μU : ℝ} (_hμS : 0 < μS) (_hμU : 0 < μU)
+    (m : n → ℝ) (Ω : Finset ℝ)
+    (hP : ∀ ω ∈ Ω, P (-ω) = (P ω).map star)
+    (hΔ : ∀ ω ∈ Ω, Δ (-ω) = (Δ ω).map star)
+    (hB : ∀ ω ∈ Ω, B (-ω) = (B ω).map star)
+    (hD : ∀ ω ∈ Ω, D (-ω) = (D ω).map star)
+    (hΩ : ∀ ω ∈ Ω, -ω ∈ Ω) (j k : n) :
     ((∑ ω ∈ Ω, singleFreqEgnUpdate P Δ B D μS μU m ω) j k).im = 0 := by
-  have hneg : ∀ ω : ℝ,
-      singleFreqEgnUpdate P Δ B D μS μU m (-ω) =
-        (singleFreqEgnUpdate P Δ B D μS μU m ω).map star := by
-    intro ω
-    dsimp [singleFreqEgnUpdate]
-    rw [receiverGreenMatrix_neg_freq_eq_map_star P Δ hP hΔ m ω,
-      sourceWavefieldMatrix_neg_freq_eq_map_star Δ B hΔ hB m ω,
-      dataResidualMatrix_neg_freq_eq_map_star P Δ B D hP hΔ hB hD m ω]
-    have h1 :
-        ((receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
-            (receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ) + (μS : ℂ) • 1 =
-          ((receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ *
-            receiverGreenMatrix P Δ (ω : ℂ) m + (μS : ℂ) • 1).map (starRingEnd ℂ) := by
-      rw [← matrix_conjTranspose_map_conj,
-        ← matrix_mul_map_conj (receiverGreenMatrix P Δ (ω : ℂ) m)ᴴ
-          (receiverGreenMatrix P Δ (ω : ℂ) m)]
-      ext a b
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul,
-        map_add, map_mul, Complex.conj_ofReal, Matrix.one_apply]
-      split_ifs <;> simp
-    have h2 :
-        ((sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ))ᴴ *
-            (sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ) + (μU : ℂ) • 1 =
-          ((sourceWavefieldMatrix Δ (ω : ℂ) B m)ᴴ *
-            sourceWavefieldMatrix Δ (ω : ℂ) B m + (μU : ℂ) • 1).map (starRingEnd ℂ) := by
-      rw [← matrix_conjTranspose_map_conj,
-        ← matrix_mul_map_conj (sourceWavefieldMatrix Δ (ω : ℂ) B m)ᴴ
-          (sourceWavefieldMatrix Δ (ω : ℂ) B m)]
-      ext a b
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul,
-        map_add, map_mul, Complex.conj_ofReal, Matrix.one_apply]
-      split_ifs <;> simp
-    change (((receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
-          (receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ) + (μS : ℂ) • 1)⁻¹ *
-        ((receiverGreenMatrix P Δ (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
-        (dataResidualMatrix P Δ (ω : ℂ) B D m).map (starRingEnd ℂ) *
-        (sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ) *
-        (((sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ))ᴴ *
-          (sourceWavefieldMatrix Δ (ω : ℂ) B m).map (starRingEnd ℂ) + (μU : ℂ) • 1)⁻¹ =
-      (singleFreqEgnUpdate P Δ B D μS μU m ω).map (starRingEnd ℂ)
-    rw [h1, h2, matrix_inv_map_conj, matrix_inv_map_conj, ← matrix_conjTranspose_map_conj,
-      ← matrix_mul_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj,
-      ← matrix_mul_map_conj]
-    rfl
-  have hmap_sum :
-      (∑ ω ∈ Ω, singleFreqEgnUpdate P Δ B D μS μU m ω).map star =
-        ∑ ω ∈ Ω, (singleFreqEgnUpdate P Δ B D μS μU m ω).map star := by
-    ext a b
-    simp [Matrix.sum_apply]
-  have hsum_eq :
-      (∑ ω ∈ Ω, singleFreqEgnUpdate P Δ B D μS μU m ω).map star =
-        ∑ ω ∈ Ω, singleFreqEgnUpdate P Δ B D μS μU m ω := by
-    rw [hmap_sum]
-    simp_rw [← hneg]
-    exact Finset.sum_bij (fun ω _ => -ω) (fun ω hω => hΩ ω hω)
-      (fun _ _ _ _ h => neg_injective h)
-      (fun ω hω => ⟨-ω, hΩ ω hω, neg_neg ω⟩)
-      (fun _ _ => rfl)
+  have hsum_eq := finset_sum_map_conj_eq_of_symm (singleFreqEgnUpdate P Δ B D μS μU m) Ω hΩ
+    fun ω hω => by
+      dsimp [singleFreqEgnUpdate]
+      rw [receiverGreenMatrix_neg_freq_eq_map_star P Δ ω (hP ω hω) (hΔ ω hω) m,
+        sourceWavefieldMatrix_neg_freq_eq_map_star Δ B ω (hΔ ω hω) (hB ω hω) m,
+        dataResidualMatrix_neg_freq_eq_map_star P Δ B D ω
+          (hP ω hω) (hΔ ω hω) (hB ω hω) (hD ω hω) m]
+      change (((receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
+            (receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ) +
+            (μS : ℂ) • 1)⁻¹ *
+          ((receiverGreenMatrix (P ω) (Δ ω) (ω : ℂ) m).map (starRingEnd ℂ))ᴴ *
+          (dataResidualMatrix (P ω) (Δ ω) (ω : ℂ) (B ω) (D ω) m).map (starRingEnd ℂ) *
+          (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m).map (starRingEnd ℂ) *
+          (((sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m).map (starRingEnd ℂ))ᴴ *
+            (sourceWavefieldMatrix (Δ ω) (ω : ℂ) (B ω) m).map (starRingEnd ℂ) +
+            (μU : ℂ) • 1)⁻¹ =
+        (singleFreqEgnUpdate P Δ B D μS μU m ω).map (starRingEnd ℂ)
+      rw [gram_add_smul_map_conj, gram_add_smul_map_conj, matrix_inv_map_conj,
+        matrix_inv_map_conj, ← matrix_conjTranspose_map_conj, ← matrix_mul_map_conj,
+        ← matrix_mul_map_conj, ← matrix_mul_map_conj, ← matrix_mul_map_conj]
+      rfl
   exact Complex.conj_eq_iff_im.mp (congrFun (congrFun hsum_eq j) k)
+
+/-- Non-triviality check: a complex frequency-dependent attenuated operator `Δ(ω) = iω • 1` has
+nonzero imaginary part at a single frequency `ω = 1`, which cancels over `Ω = {-1, 1}`. -/
+private example :
+    let P : ℝ → Matrix (Fin 1) (Fin 1) ℂ := fun _ => 1
+    let Δ : ℝ → Matrix (Fin 1) (Fin 1) ℂ := fun ω => (Complex.I * (ω : ℂ)) • 1
+    let B : ℝ → Matrix (Fin 1) (Fin 1) ℂ := fun _ => 1
+    let D : ℝ → Matrix (Fin 1) (Fin 1) ℂ := fun _ => 0
+    let m : Fin 1 → ℝ := fun _ => 1
+    (multiFreqGSESideRHS P Δ B D m {1} 0 0).im ≠ 0 ∧
+      (multiFreqGSESideRHS P Δ B D m ({-1, 1} : Finset ℝ) 0 0).im = 0 := by
+  intro P Δ B D m
+  have hA1 : helmholtzMatrix (Δ 1) (1 : ℂ) m = ((1 + Complex.I : ℂ)) • 1 := by
+    ext i j; fin_cases i; fin_cases j; simp [helmholtzMatrix_apply, Δ, m]; ring
+  have hinv1 : (helmholtzMatrix (Δ 1) (1 : ℂ) m)⁻¹ =
+      (((1 - Complex.I) / 2 : ℂ)) • 1 := by
+    apply Matrix.inv_eq_right_inv
+    rw [hA1, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.one_mul]
+    have hc : (1 + Complex.I) * ((1 - Complex.I) / 2 : ℂ) = 1 := by
+      apply Complex.ext <;> simp <;> norm_num
+    rw [hc, one_smul]
+  refine ⟨?_, ?_⟩
+  · simp only [multiFreqGSESideRHS_def, Finset.sum_singleton, receiverGreenMatrix_def,
+      dataResidualMatrix_def, forwardMatrix_def, sourceWavefieldMatrix_def, Complex.ofReal_one,
+      hinv1, P, B, D]
+    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.smul_apply]
+  · refine multiFreqGSESideRHS_im_eq_zero_of_symm P Δ B D m ({-1, 1} : Finset ℝ)
+      (fun _ _ => by ext i j; fin_cases i; fin_cases j; simp [P])
+      (fun ω _ => by ext i j; fin_cases i; fin_cases j; simp [Δ])
+      (fun _ _ => by ext i j; fin_cases i; fin_cases j; simp [B])
+      (fun _ _ => by ext i j; simp [D])
+      (fun ω hω => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hω ⊢
+        rcases hω with rfl | rfl <;> simp)
+      0 0
 
 end MultiFrequencyGSE
 

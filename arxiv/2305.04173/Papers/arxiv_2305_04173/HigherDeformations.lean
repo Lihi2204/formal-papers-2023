@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahico Saito, Emanuele Zappala,
-   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v3, https://arxiv.org/abs/2305.04173v3.
+   "Yang-Baxter Hochschild Cohomology", arXiv:2305.04173v5, https://arxiv.org/abs/2305.04173v5.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2305_04173.ThirdCohomology
 This module formalizes higher-order deformations of braided algebras, obstruction 3-cochains, the
 degree-$(n+1)$ extension criterion, the 3-cocycle property of Yang–Baxter Hochschild obstructions,
 and vanishing-$H^3_{\mathrm{YBH}}$ integrability (Section 6.3 and Appendix B of Masahico Saito and
-Emanuele Zappala, *Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v3`), under standard Lean
+Emanuele Zappala, *Yang-Baxter Hochschild Cohomology*, `arXiv:2305.04173v5`), under standard Lean
 axioms:
 
 1. **Definition 6.4**: `HigherDeformation A n`, coefficient accessors
@@ -57,7 +57,7 @@ axioms:
 
 ## Formalization Notes
 
-In `YBHoch_arXiv_v3.tex` (`arXiv:2305.04173v3`), lines 1568–1570 (inside the proof of Theorem 6.5),
+In `YBHoch_arXiv_v3.tex` (`arXiv:2305.04173v5`), lines 1568–1570 (inside the proof of Theorem 6.5),
 the display writes $\delta^2_{\mathrm{IY}}(\phi, \psi) + \Xi^{\mathrm{IY}}_{n+1} -
 \Omega^{\mathrm{IY}}_{n+1}$ before concluding $\delta^2_{\mathrm{YI}}(\phi_{n+1}, \psi_{n+1}) +
 \Xi^{\mathrm{YI}}_{n+1} - \Omega^{\mathrm{YI}}_{n+1} = 0$ on line 1573; as noted in `Cohomology2`,

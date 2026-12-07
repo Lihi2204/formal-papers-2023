@@ -186,8 +186,7 @@ noncomputable def cwSide (c : ProperDiskCurve) : Set ℂ :=
   TauCeti.jordanInside ((Subtype.val '' cwArc c.startPt c.endPt) ∪ c.image)
 
 theorem cwSide_def (c : ProperDiskCurve) :
-    c.cwSide = TauCeti.jordanInside ((Subtype.val '' cwArc c.startPt c.endPt) ∪ c.image) := by
-  rfl
+    c.cwSide = TauCeti.jordanInside ((Subtype.val '' cwArc c.startPt c.endPt) ∪ c.image) := by rfl
 
 /-- The open region of $\mathbb{D}^2 \setminus c$ bounded by the clockwise boundary arc from
 `c.endPt` to `c.startPt` together with `c`. -/
@@ -195,8 +194,7 @@ noncomputable def ccwSide (c : ProperDiskCurve) : Set ℂ :=
   TauCeti.jordanInside ((Subtype.val '' cwArc c.endPt c.startPt) ∪ c.image)
 
 theorem ccwSide_def (c : ProperDiskCurve) :
-    c.ccwSide = TauCeti.jordanInside ((Subtype.val '' cwArc c.endPt c.startPt) ∪ c.image) := by
-  rfl
+    c.ccwSide = TauCeti.jordanInside ((Subtype.val '' cwArc c.endPt c.startPt) ∪ c.image) := by rfl
 
 /-- The closed region bounded by the clockwise boundary arc from `c.startPt` to `c.endPt` and
 `c`. -/
@@ -205,8 +203,7 @@ noncomputable def cwClosedSide (c : ProperDiskCurve) : Set ℂ :=
 
 theorem cwClosedSide_def (c : ProperDiskCurve) :
     c.cwClosedSide =
-      TauCeti.filledHull ((Subtype.val '' cwArc c.startPt c.endPt) ∪ c.image) := by
-  rfl
+      TauCeti.filledHull ((Subtype.val '' cwArc c.startPt c.endPt) ∪ c.image) := by rfl
 
 /-- The closed region bounded by the clockwise boundary arc from `c.endPt` to `c.startPt` and
 `c`. -/
@@ -215,26 +212,27 @@ noncomputable def ccwClosedSide (c : ProperDiskCurve) : Set ℂ :=
 
 theorem ccwClosedSide_def (c : ProperDiskCurve) :
     c.ccwClosedSide =
-      TauCeti.filledHull ((Subtype.val '' cwArc c.endPt c.startPt) ∪ c.image) := by
-  rfl
+      TauCeti.filledHull ((Subtype.val '' cwArc c.endPt c.startPt) ∪ c.image) := by rfl
 
 @[simp]
 theorem cwSide_reverse (c : ProperDiskCurve) : c.reverse.cwSide = c.ccwSide := by
-  simp [cwSide_def, ccwSide_def]
+  rw [c.reverse.cwSide_def, c.ccwSide_def, c.startPt_reverse, c.endPt_reverse, c.image_reverse]
 
 @[simp]
 theorem ccwSide_reverse (c : ProperDiskCurve) : c.reverse.ccwSide = c.cwSide := by
-  simp [cwSide_def, ccwSide_def]
+  rw [c.reverse.ccwSide_def, c.cwSide_def, c.startPt_reverse, c.endPt_reverse, c.image_reverse]
 
 @[simp]
 theorem cwClosedSide_reverse (c : ProperDiskCurve) :
     c.reverse.cwClosedSide = c.ccwClosedSide := by
-  simp [cwClosedSide_def, ccwClosedSide_def]
+  rw [c.reverse.cwClosedSide_def, c.ccwClosedSide_def, c.startPt_reverse, c.endPt_reverse,
+    c.image_reverse]
 
 @[simp]
 theorem ccwClosedSide_reverse (c : ProperDiskCurve) :
     c.reverse.ccwClosedSide = c.cwClosedSide := by
-  simp [cwClosedSide_def, ccwClosedSide_def]
+  rw [c.reverse.ccwClosedSide_def, c.cwClosedSide_def, c.startPt_reverse, c.endPt_reverse,
+    c.image_reverse]
 
 theorem cwSide_eq_of_image_eq_same_start {c₁ c₂ : ProperDiskCurve}
     (himg : c₁.image = c₂.image) (hstart : c₁.startPt = c₂.startPt) :
@@ -328,18 +326,25 @@ theorem cwSide_isPathConnected (c : ProperDiskCurve) : IsPathConnected c.cwSide 
 theorem ccwSide_isPathConnected (c : ProperDiskCurve) : IsPathConnected c.ccwSide :=
   c.isJordanCurve_ccwBoundary.isPathConnected_jordanInside
 
-theorem disjoint_cwSide_ccwSide (c : ProperDiskCurve) : Disjoint c.cwSide c.ccwSide := by
+private lemma disjoint_cwSide_ccwSide_aux (c : ProperDiskCurve) : Disjoint c.cwSide c.ccwSide := by
   obtain ⟨htriad, hr₁, hr₂, -, hcross⟩ := c.thetaTriad_of_curve
   simpa only [cwSide_def, ccwSide_def, TauCeti.jordanInside_def, hr₁, hr₂, range_toPath] using
     htriad.disjoint_inside_of_crosscut hcross
 
-theorem disk_sdiff_image_eq_union (c : ProperDiskCurve) :
+theorem disjoint_cwSide_ccwSide (c : ProperDiskCurve) : Disjoint c.cwSide c.ccwSide :=
+  c.disjoint_cwSide_ccwSide_aux
+
+private lemma disk_sdiff_image_eq_union_aux (c : ProperDiskCurve) :
     Disk2D \ c.image = c.cwSide ∪ c.ccwSide := by
   obtain ⟨htriad, hr₁, hr₂, hunion, hcross⟩ := c.thetaTriad_of_curve
   have h := htriad.inside_sdiff_range_eq_union_of_crosscut hcross
   rw [hunion, TauCeti.filledHull_sphere 0 zero_le_one, Metric.closedBall_sdiff_sphere,
     hr₁, hr₂, range_toPath] at h
   simpa only [cwSide_def, ccwSide_def, TauCeti.jordanInside_def] using h
+
+theorem disk_sdiff_image_eq_union (c : ProperDiskCurve) :
+    Disk2D \ c.image = c.cwSide ∪ c.ccwSide :=
+  c.disk_sdiff_image_eq_union_aux
 
 theorem cwSide_subset_disk (c : ProperDiskCurve) : c.cwSide ⊆ Disk2D :=
   (subset_union_left.trans c.disk_sdiff_image_eq_union.symm.subset).trans sdiff_subset

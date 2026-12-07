@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nomvelo Karabo Sibisi, "A Probabilistic
    Perspective on Feller, Pollard and the Complete Monotonicity of the Mittag-Leffler Function",
-   arXiv:2301.01466v1, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
+   arXiv:2301.01466v2, https://arxiv.org/abs/2301.01466. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 This module completes the formalization of Section 5 (`\label{sec:genmain}`, `thm:ML3par`) of
 Nomvelo Karabo Sibisi, *A Probabilistic Perspective on Feller, Pollard and the Complete Monotonicity
-of the Mittag-Leffler Function* (`arXiv:2301.01466v1`).
+of the Mittag-Leffler Function* (`arXiv:2301.01466v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ All declarations below are in `Papers.arxiv_2301_01466`:
 
 ## Source correspondence
 
-In `MittagLeffler.tex` (`arXiv:2301.01466v1`, Section 5):
+In `MittagLeffler.tex` (`arXiv:2301.01466v2`, Section 5):
 * `\label{thm:ML3par}`, `\label{eq:ML3par}`: `gamma_mul_rpow_mul_prabhakar_eq_integral_wThree`,
   `gamma_mul_rpow_mul_prabhakar_eq_integral_scale`, `tendsto_genGammaMixtureDensity_eq_gamma_mul`,
   `prabhakar_neg_mul_rpow_eq_laplace_pollardThreeDensity`,

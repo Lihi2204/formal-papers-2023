@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 John Cao, Muhammad Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson, "Sensor Fault
 Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based Observers",
-arXiv:2304.08837 (v1), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
+arXiv:2304.08837 (v2), https://arxiv.org/abs/2304.08837. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes the ReLU neural network Lipschitz/contraction bound (Remark 2 and Remark 3)
 and the Kuramoto oscillator network benchmark and Kronecker-structured NN-KKL observer matrices
-from Section 4 of Cao, Niazi, Barreau, and Johansson (`arXiv:2304.08837v1`).
+from Section 4 of Cao, Niazi, Barreau, and Johansson (`arXiv:2304.08837v2`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ from Section 4 of Cao, Niazi, Barreau, and Johansson (`arXiv:2304.08837v1`).
 
 - Paper: John Cao, M. Umar B. Niazi, Matthieu Barreau, and Karl Henrik Johansson,
   "Sensor Fault Detection and Isolation in Autonomous Nonlinear Systems Using Neural Network-Based
-  Observers", `arXiv:2304.08837v1`.
+  Observers", `arXiv:2304.08837v2`.
 - Remark 2 and Remark 3 (ReLU Lipschitz constant and weight-norm product contraction criterion):
   `lipschitzWith_relu_scalar`, `norm_multidimAct_relu_sub_le`, `annChainWeightNormProd`,
   `annWeightNormProd`, `norm_realize_relu_sub_le`, `norm_realizeEuclidVec_relu_sub_le`,

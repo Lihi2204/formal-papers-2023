@@ -93,7 +93,7 @@ theorem cellComplexLossSq_nonneg (C : CellComplex2 G O)
 theorem cellComplexLoss_nonneg (C : CellComplex2 G O)
     (flows : List (EuclideanSpace ℝ G.edgeSet)) :
     0 ≤ cellComplexLoss C flows :=
-  Real.sqrt_nonneg _
+  Real.sqrt_nonneg (cellComplexLossSq C flows)
 
 /-- Squaring `cellComplexLoss` recovers `cellComplexLossSq`. -/
 theorem cellComplexLoss_sq (C : CellComplex2 G O)
@@ -105,40 +105,44 @@ theorem cellComplexLoss_sq (C : CellComplex2 G O)
 theorem cellComplexLoss_lt_iff (C : CellComplex2 G O)
     (flows : List (EuclideanSpace ℝ G.edgeSet)) {ε : ℝ} (hε : 0 < ε) :
     cellComplexLoss C flows < ε ↔ cellComplexLossSq C flows < ε ^ 2 := by
-  unfold cellComplexLoss
+  change Real.sqrt (cellComplexLossSq C flows) < ε ↔ cellComplexLossSq C flows < ε ^ 2
   rw [Real.sqrt_lt' hε]
 
 /-- Empty flow list has zero squared loss. -/
 @[simp]
 theorem cellComplexLossSq_nil (C : CellComplex2 G O) :
     cellComplexLossSq C [] = 0 := by
-  simp [cellComplexLossSq]
+  change (([] : List (EuclideanSpace ℝ G.edgeSet)).map fun f ↦ ‖C.harmProj f‖ ^ 2).sum = 0
+  simp
 
 /-- Empty flow list has zero loss. -/
 @[simp]
 theorem cellComplexLoss_nil (C : CellComplex2 G O) :
     cellComplexLoss C [] = 0 := by
-  simp [cellComplexLoss]
+  rw [cellComplexLoss, cellComplexLossSq_nil C, Real.sqrt_zero]
 
 /-- Single flow squared loss is `‖harm_𝒞(f)‖²`. -/
 @[simp]
 theorem cellComplexLossSq_singleton (C : CellComplex2 G O)
     (f : EuclideanSpace ℝ G.edgeSet) :
     cellComplexLossSq C [f] = ‖C.harmProj f‖ ^ 2 := by
-  simp [cellComplexLossSq]
+  change ([f].map fun x ↦ ‖C.harmProj x‖ ^ 2).sum = ‖C.harmProj f‖ ^ 2
+  simp
 
 /-- Single flow loss is `‖harm_𝒞(f)‖`. -/
 @[simp]
 theorem cellComplexLoss_singleton (C : CellComplex2 G O)
     (f : EuclideanSpace ℝ G.edgeSet) :
     cellComplexLoss C [f] = ‖C.harmProj f‖ := by
-  simp [cellComplexLoss, Real.sqrt_sq (norm_nonneg _)]
+  rw [cellComplexLoss, cellComplexLossSq_singleton C f, Real.sqrt_sq (norm_nonneg _)]
 
 /-- Cons expansion for squared loss. -/
 theorem cellComplexLossSq_cons (C : CellComplex2 G O)
     (f : EuclideanSpace ℝ G.edgeSet) (flows : List (EuclideanSpace ℝ G.edgeSet)) :
     cellComplexLossSq C (f :: flows) = ‖C.harmProj f‖ ^ 2 + cellComplexLossSq C flows := by
-  simp [cellComplexLossSq]
+  change ((f :: flows).map fun x ↦ ‖C.harmProj x‖ ^ 2).sum =
+    ‖C.harmProj f‖ ^ 2 + (flows.map fun x ↦ ‖C.harmProj x‖ ^ 2).sum
+  simp
 
 /-- Adding 2-cells monotonically decreases squared loss (`main.tex:270-276`). -/
 theorem cellComplexLossSq_le_of_subset {C₁ C₂ : CellComplex2 G O}
@@ -177,8 +181,7 @@ theorem cellComplexLoss_reorient (O₁ O₂ : EdgeOrientation G) (C : CellComple
     (flows : List (EuclideanSpace ℝ G.edgeSet)) :
     cellComplexLoss (C.reorient O₂) (flows.map (reorientFlow O₁ O₂)) =
       cellComplexLoss C flows := by
-  unfold cellComplexLoss
-  rw [cellComplexLossSq_reorient]
+  rw [cellComplexLoss, cellComplexLoss, cellComplexLossSq_reorient O₁ O₂ C flows]
 
 /-- **Decision Cell Selection predicate (`eq:DCS`, `main.tex:251-254`)**: there exists a regular
 2-dimensional cell complex `𝒞` extending `G` with at most `n` 2-cells and `loss(𝒞, F) < ε`. -/
@@ -190,8 +193,7 @@ def CellSelectionFeasible (O : EdgeOrientation G)
 theorem cellSelectionFeasible_iff (O : EdgeOrientation G)
     (flows : List (EuclideanSpace ℝ G.edgeSet)) (n : ℕ) (ε : ℝ) :
     CellSelectionFeasible O flows n ε ↔
-      ∃ C : CellComplex2 G O, C.cells.length ≤ n ∧ cellComplexLoss C flows < ε := by
-  rfl
+      ∃ C : CellComplex2 G O, C.cells.length ≤ n ∧ cellComplexLoss C flows < ε := by rfl
 
 /-- Feasibility is invariant under changing edge reference orientations. -/
 theorem cellSelectionFeasible_reorient (O₁ O₂ : EdgeOrientation G)
@@ -303,8 +305,7 @@ def encDCSInstance : DCSInstance ↪ List Bool where
 /-- Bitstring expansion of `encDCSInstance`. -/
 theorem encDCSInstance_apply (inst : DCSInstance) :
     encDCSInstance inst =
-      encDCSFields (inst.graph, (inst.flows, (inst.maxCells, inst.threshold))) := by
-  rfl
+      encDCSFields (inst.graph, (inst.flows, (inst.maxCells, inst.threshold))) := by rfl
 
 /-- Constructing a `DCSInstance` from polynomial-time fields is polynomial-time. -/
 theorem computableInPolyTime_dcsInstance_mk {α : Type} {encIn : α ↪ List Bool}
@@ -338,8 +339,7 @@ theorem orientedFlowOfList_apply (G : Cslib.Complexity.Graph)
       ∑ i : Fin G.edges.length,
         if G.edges[i] = ((O.dart e).fst.val, (O.dart e).snd.val) then (vals.getD i.val 0 : ℝ)
         else if G.edges[i] = ((O.dart e).snd.val, (O.dart e).fst.val) then -(vals.getD i.val 0 : ℝ)
-        else 0 := by
-  rfl
+        else 0 := by rfl
 
 /-- `orientedFlowOfList` transforms covariantly under changing edge reference orientations. -/
 theorem orientedFlowOfList_reorient (G : Cslib.Complexity.Graph)
@@ -385,8 +385,7 @@ noncomputable def DCSInstance.toFlows (inst : DCSInstance)
 /-- List-map formula for `DCSInstance.toFlows`. -/
 theorem DCSInstance.toFlows_eq (inst : DCSInstance)
     (O : EdgeOrientation inst.graph.induced) :
-    inst.toFlows O = inst.flows.map (orientedFlowOfList inst.graph O) := by
-  rfl
+    inst.toFlows O = inst.flows.map (orientedFlowOfList inst.graph O) := by rfl
 
 /-- `toFlows` transforms via `reorientFlow` under orientation changes. -/
 theorem DCSInstance.toFlows_reorient (inst : DCSInstance)
@@ -443,8 +442,7 @@ def DCSGradientFreeLanguage : Set DCSInstance :=
 
 /-- Characterization of membership in `DCSGradientFreeLanguage`. -/
 theorem mem_DCSGradientFreeLanguage_iff (inst : DCSInstance) :
-    inst ∈ DCSGradientFreeLanguage ↔ inst.IsGradientFree ∧ inst ∈ DCSLanguage := by
-  rfl
+    inst ∈ DCSGradientFreeLanguage ↔ inst.IsGradientFree ∧ inst ∈ DCSLanguage := by rfl
 
 end DecisionProblem
 

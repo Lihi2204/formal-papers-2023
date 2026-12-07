@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu. M. Poluektov, A. A. Soroka, "Quantum
    distribution functions in systems with an arbitrary number of particles", arXiv:2311.03003
-   (v1), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2311.03003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Section 2: Entropy and Distribution Function of Fermions
 
-Formalizes the single-level and asymptotic results of Section 2 of `arXiv:2311.03003v1`:
+Formalizes the single-level and asymptotic results of Section 2 of `arXiv:2311.03003v2`:
 combinatorial weight and entropy (`\label{01}`–`\label{02}`), coarse and refined Stirling
 formulas (`\label{03}`–`\label{04}`), Stirling-refined Fermi entropy and three-branch
 equilibrium equation (`\label{05}`, Fig. 1), standard Fermi–Dirac and first-order

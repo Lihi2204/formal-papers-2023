@@ -1,15 +1,17 @@
 # Reduced-Order Autodifferentiable Ensemble Kalman Filters
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, sequential Bayesian filtering identities,
 $O(N^3)$ Sherman–Morrison–Woodbury ensemble Kalman filter (EnKF) reformulations, spectral
 convolutional Fourier neural decoders, pathwise autodifferentiation theorems, and benchmark
 dynamical-system discretizations from Yuming Chen, Daniel Sanz-Alonso, and Rebecca Willett,
-*Reduced-Order Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961`).
+*Reduced-Order Autodifferentiable Ensemble Kalman Filters* (`arXiv:2301.11961v1`).
 
 ## Formalization Notes
 
 The following three statement discrepancies were identified in the compiled LaTeX source
-`ROAD-EnKF.tex` (`arXiv:2301.11961`, DOI
+`ROAD-EnKF.tex` (`arXiv:2301.11961v1`, DOI
 `10.1088/1361-6420/acff14`) during formalization. Each discrepancy is accompanied by a compiling
 counterexample on the intended mathematical carriers and a sharp amended theorem in
 `Papers/arxiv_2301_11961/`.
@@ -31,7 +33,9 @@ counterexample on the intended mathematical carriers and a sharp amended theorem
   part $1 \ne 0$.
 - **Formalized counterexample & adjusted formulation** (`Papers/arxiv_2301_11961/SpatialDFT.lean`):
   - Counterexamples: `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero`
-    (for every $d_u \ge 1$) and
+    (for every $d_u \ge 1$),
+    `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finOne` ($d_u = 1$),
+    and
     `Papers.arxiv_2301_11961.exists_footnoteOneWeightSymmetric_im_idft_ne_zero_finTwo` ($d_u = 2$).
   - Sharp characterization:
     `Papers.arxiv_2301_11961.isWeightConjugateSymmetric_iff_footnoteOne_and_dc_real` and
@@ -91,7 +95,7 @@ counterexample on the intended mathematical carriers and a sharp amended theorem
 - **Title**: *Reduced-order autodifferentiable ensemble Kalman filters*
 - **Author(s)**: Yuming Chen, Daniel Sanz-Alonso, Rebecca Willett
 - **Copyright**: Copyright © 2023 Yuming Chen, Daniel Sanz-Alonso, Rebecca Willett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.11961 (`arXiv:2301.11961`); DOI: https://doi.org/10.1088/1361-6420/acff14; *Inverse Problems*
+- **Source**: https://arxiv.org/abs/2301.11961 (`arXiv:2301.11961v1`); DOI: https://doi.org/10.1088/1361-6420/acff14; *Inverse Problems*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -102,20 +106,18 @@ counterexample on the intended mathematical carriers and a sharp amended theorem
   and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with
   zero `sorry`s and zero custom axioms.
 - The formalization covers all analytical and algorithmic results in Sections 2–5 and Appendix A
-  of `ROAD-EnKF.tex` (`arXiv:2301.11961`), together with three
+  of `ROAD-EnKF.tex` (`arXiv:2301.11961v1`), together with three
   statement discrepancies documented with compiling counterexamples and adjusted formulations in
   `## Formalization Notes`. Empirical wall-clock timings, stochastic training curves, and
-  experimental RMSE tables (`Tables 2–5` and experimental figures) are outside the scope of
+  experimental RMSE tables (`Tables 3–7` and experimental figures) are outside the scope of
   deductive proof.
 
 ## Module Structure
 
-- [`Papers/arxiv_2301_11961.lean`](Papers/arxiv_2301_11961/) — Top-level umbrella exporting all
-  formalized modules.
 - [`Papers/arxiv_2301_11961/StateSpaceModels.lean`](Papers/arxiv_2301_11961/StateSpaceModels.lean) — Full-order and reduced-order state-space
-  models (`FullOrderSSM`, `ReducedOrderSSM`), canonical product-measure realizations, autonomous
-  ODE flows, explicit Euler and fourth-order Runge–Kutta (`rk4Step`) integrators, and uniform
-  spatial grids (`Section 2`).
+  models (`FullOrderSSM`, `ReducedOrderSSM`), canonical product-measure realizations, finite-interval
+  autonomous ODE flows (`IsODEFlowMap`), explicit Euler and fourth-order Runge–Kutta (`rk4Step`)
+  integrators, and uniform spatial grids (`Section 2`).
 - [`Papers/arxiv_2301_11961/SequentialFiltering.lean`](Papers/arxiv_2301_11961/SequentialFiltering.lean) — Sequential Bayesian prediction and
   analysis density recursions, normalizing-constant decomposition of the marginal data
   log-likelihood (`log_ssmJointMarginalObsDensity_eq_sum`), and multivariate Gaussian pushforward
@@ -125,7 +127,8 @@ counterexample on the intended mathematical carriers and a sharp amended theorem
   (`specConvLayer`), circular-shift equivariance, and Footnote 1 analysis (`Section 4.1`).
 - [`Papers/arxiv_2301_11961/FourierDecoder.lean`](Papers/arxiv_2301_11961/FourierDecoder.lean) — Residual `FourierLayer` stacks, one-sided
   Hermitian latent lifting, `FourierNeuralDecoder` ($\mathcal{D}_\gamma$), Appendix A
-  `FourierDynamicsNet` ($F_\alpha$), and global $\mathbb{R}$-differentiability (`Section 4.1`,
+  `FourierDynamicsNet` ($F_\alpha$), pointwise (`DifferentiableAt ℝ`) & global (`Differentiable ℝ`)
+  differentiability, and Table 2 `relu` continuity and local differentiability (`Section 4.1`,
   `Appendix A`).
 - [`Papers/arxiv_2301_11961/WoodburyAndRegularization.lean`](Papers/arxiv_2301_11961/WoodburyAndRegularization.lean) — Empirical EnKF
   cross-covariances, $O(N^3)$ Sherman–Morrison–Woodbury matrix-inverse, Sylvester
@@ -137,7 +140,8 @@ counterexample on the intended mathematical carriers and a sharp amended theorem
   equivalence, and Truncated Backpropagation Through Time (TBPTT) multi-subwindow decomposition
   (`Sections 3.2, 4.2`).
 - [`Papers/arxiv_2301_11961/RoadEnkfAlgorithm.lean`](Papers/arxiv_2301_11961/RoadEnkfAlgorithm.lean) — Gaussian reparameterization trick,
-  pathwise Fréchet differentiability (`Differentiable ℝ`) of EnKF particle trajectories and
+  pointwise (`DifferentiableAt ℝ`, including Table 2 `relu` witnesses) and global
+  (`Differentiable ℝ`) pathwise Fréchet differentiability of EnKF particle trajectories and
   single-instance/mini-batch/TBPTT log-likelihoods, `Algorithm 2` (`ROAD-EnKF`) regularized
   training and open-loop forecasting, and empirical particle pushforwards (`Section 3.3`).
 - [`Papers/arxiv_2301_11961/EvaluationAndObservation.lean`](Papers/arxiv_2301_11961/EvaluationAndObservation.lean) — Burn-in reconstruction RMSE

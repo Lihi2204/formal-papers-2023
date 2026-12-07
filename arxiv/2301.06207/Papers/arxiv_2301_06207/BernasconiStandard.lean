@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Asymptotics.Defs
 /-!
 # Cubic Monomial Bounds for the Standard Bernasconi IP (Section 3.2, Proposition 9)
 
-This module formalizes Section 3.2 (Proposition 9, ) of
+This module formalizes Section 3.2 (Proposition 9) of
 Matthias Walter, *The Binary Linearization Complexity of Pseudo-Boolean Functions*
 (`arXiv:2301.06207v3`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
@@ -34,19 +34,19 @@ Matthias Walter, *The Binary Linearization Complexity of Pseudo-Boolean Function
      `thm_labs_monomials_cubic`) and `Asymptotics.IsTheta` bounds
      (`thm_labs_monomials_cubic_isTheta` and the classical Bernasconi specialization
      `thm_labs_monomials_cubic_isTheta_self`).
-3. **Case-1 boundary counterexamples for $R = 1$ and $R = 2$**:
+3. **Boundary counterexamples for $R = 1$ and $R = 2$**:
    `bernasconiFn_one_eq_zero`, `bernasconiFn_two_eq_const`, and
    `not_thm_labs_monomials_cubic_of_R_le_two`, showing that Proposition 9 requires $3 \le R \le N$.
 4. **Unconditional non-vacuity witness** (`nonvacuity_standard_ip`) on $(N, R) = (5, 3)$ and
    $(N, R) = (8, 8)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_06207
 
 open scoped BigOperators
-open Optimization.PseudoBoolean
+open PaperLib.Optimization.PseudoBoolean
 
 /-! ### Support Inclusions and Möbius Expansion Helpers -/
 
@@ -254,7 +254,7 @@ theorem card_bernasconiDeg4Monomials_le (N R : ℕ) :
     _ ≤ (Finset.univ : Finset (Fin N × Fin R × Fin (2 * R))).card := Finset.card_image_le
     _ = 2 * N * R ^ 2 := by simp [sq]; ring
 
-/-- Uniform $\mathcal{O}(N R^2)$ upper bound on binary variables in `\eqref{ip_bernasconi_standard}`
+/-- Uniform $\mathcal{O}(N R^2)$ upper bound on binary variables in the standard monomial IP (9)
 for $1 \le R$. -/
 theorem standardBernasconiIPNumVars_le {N R : ℕ} (hR : 1 ≤ R) :
     standardBernasconiIPNumVars N R ≤ 33 * N * R ^ 2 := by
@@ -265,7 +265,7 @@ theorem standardBernasconiIPNumVars_le {N R : ℕ} (hR : 1 ≤ R) :
     N + (bernasconiAllMonomials N R).card ≤ N * R ^ 2 + 32 * N * R ^ 2 := Nat.add_le_add hN hcard
     _ = 33 * N * R ^ 2 := by ring
 
-/-- Uniform $\mathcal{O}(N R^2)$ upper bound on constraints in `\eqref{ip_bernasconi_standard}`. -/
+/-- Uniform $\mathcal{O}(N R^2)$ upper bound on constraints in the standard monomial IP (9). -/
 theorem standardBernasconiIPNumConstraints_le (N R : ℕ) :
     standardBernasconiIPNumConstraints N R ≤ 160 * N * R ^ 2 := by
   change (∑ α ∈ bernasconiAllMonomials N R, (monomialDeg α + 1)) ≤ 160 * N * R ^ 2
@@ -595,7 +595,7 @@ theorem cubic_le_card_highDegSupport_bernasconiFn {N R : ℕ} (hR : 3 ≤ R) (hR
 For $3 \le R \le N$, the numbers of degree-$4$ monomials and total monomials of
 $f^{\text{bern}}_{N,R}$, its monomial linearization complexity
 $\mathrm{lc}_{\mathcal{M}}(f^{\text{bern}}_{N,R})$, and the numbers of variables and constraints
-in `\eqref{ip_bernasconi_standard}` all satisfy explicit $\Theta(N R^2)$ bounds. -/
+in the standard monomial IP (9) all satisfy explicit $\Theta(N R^2)$ bounds. -/
 theorem thm_labs_monomials_cubic (N R : ℕ) (hR : 3 ≤ R) (hRN : R ≤ N) :
     (N / 4) * (R / 4) ^ 2 ≤ (bernasconiDeg4Monomials N R).card ∧
       (bernasconiDeg4Monomials N R).card ≤ 2 * N * R ^ 2 ∧
@@ -653,7 +653,7 @@ private lemma isTheta_of_eventually_bounds (f g : ℕ → ℕ) (C₁ C₂ : ℕ)
     rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
     exact_mod_cast hN
 
-/-- **Proposition 9 (`Asymptotics.IsTheta` form, )**:
+/-- **Proposition 9 (`Asymptotics.IsTheta` form)**:
 for any interaction-range schedule $R : \mathbb{N} \to \mathbb{N}$ satisfying
 $3 \le R(N) \le N$ eventually, the high-degree support size,
 $\mathrm{lc}_{\mathcal{M}}(f^{\text{bern}}_{N,R(N)})$, total monomial count, and standard IP
@@ -743,7 +743,7 @@ theorem thm_labs_monomials_cubic_isTheta_self :
 
 end LowerBounds
 
-/-! ### Case-1 Boundary Counterexamples (`R = 1`, `R = 2`) and Non-Vacuity Witness -/
+/-! ### Boundary Counterexamples (`R = 1`, `R = 2`) and Non-Vacuity Witness -/
 
 section BoundaryAndNonvacuity
 
@@ -806,7 +806,7 @@ theorem standardBernasconiIPNumConstraints_two {N : ℕ} (hN : 2 ≤ N) :
   change (∑ α ∈ bernasconiAllMonomials N 2, (monomialDeg α + 1)) = 1
   rw [bernasconiAllMonomials_two_eq hN, Finset.sum_singleton, monomialDeg_zeroVec]
 
-/-- Case-1 boundary refutation of Proposition 9 for $R \le 2$: no constant $C \in \mathbb{N}$
+/-- Boundary refutation of Proposition 9 for $R \le 2$: no constant $C \in \mathbb{N}$
 satisfies $N R^2 \le C \cdot t$ or $N R^2 \le C \cdot \text{cons}$ uniformly over $N \ge 3$ and
 $1 \le R \le N$ (failing both at $R = 1$ and at $R = 2$ as $N \to \infty$). -/
 theorem not_thm_labs_monomials_cubic_of_R_le_two :
@@ -863,7 +863,7 @@ private lemma bernasconiFn_const_false_pos {N R : ℕ} (hR : 2 ≤ R) (hRN : R �
   linarith
 
 /-- Unconditional non-vacuity witness for Proposition 9 (`thm_labs_monomials_cubic`) and the
-standard monomial IP `\eqref{ip_bernasconi_standard}` on `(N, R) = (5, 3)` (Table 1 instance) and
+standard monomial IP (9) on `(N, R) = (5, 3)` (Table 1 instance) and
 `(N, R) = (8, 8)`. -/
 theorem nonvacuity_standard_ip :
     let x₅ : Fin 5 → Bool := fun _ ↦ false

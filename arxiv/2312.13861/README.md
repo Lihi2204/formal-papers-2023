@@ -1,5 +1,7 @@
 # Graph Partition Method Based on Finite Projective Planes (`arXiv:2312.13861v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, constrained partitioning bounds, finite projective plane (FPP) and Determined FPP (DFPP) partition algorithms, Kőnig perfect-matching existence, and worked Fano plane example of:
 
 > Oleg Kruglov, Anna Mastikhina, Oleg Senkevich, Dmitry Sirotkin, and Stanislav Moiseev, *"Graph partition method based on finite projective planes"*, `arXiv:2312.13861v1` (`math.CO`, 2023).

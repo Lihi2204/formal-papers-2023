@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikkel Bennedsen, Eric Hillebrand, Siem Jan
    Koopman, "A Regression-Based Approach to the CO2 Airborne Fraction: Enhancing Statistical
-   Precision and Tackling Zero Emissions", arXiv:2311.01053 (v1),
-   https://arxiv.org/abs/2311.01053v1. Original paper copyright (c) 2023 the author(s), licensed
+   Precision and Tackling Zero Emissions", arXiv:2311.01053 (v4),
+   https://arxiv.org/abs/2311.01053v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes under standard Lean axioms the deterministic-trend ($x_t = 0$,
 $z_t = z_0 + b t$) behavior of the ratio-based airborne fraction estimator $\hat{\alpha}_1$ and
 Proposition S4 in Section S1 of Bennedsen,
-Hillebrand, and Koopman (`arXiv:2311.01053v1`).
+Hillebrand, and Koopman (`arXiv:2311.01053v4`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Hillebrand, and Koopman (`arXiv:2311.01053v1`).
 ## Source correspondence
 
 All references point to `AF_analysis_NCC_v50_joint_R2_arxiv.tex`
-(`arXiv:2311.01053v1`, strictly before `\end{document}`):
+(`arXiv:2311.01053v4`, strictly before `\end{document}`):
 - Section S1, deterministic-trend mean, variance, scaling, and summand convergence in probability
   (lines 772–785):
   `integral_ratioEstimator_deterministicTrend`,
@@ -75,7 +75,7 @@ All references point to `AF_analysis_NCC_v50_joint_R2_arxiv.tex`
 
 ## Formalization Notes
 
-- Section S1, line 808 in the proof of Proposition S4(i) (`arXiv:2311.01053v1`) states without
+- Section S1, line 808 in the proof of Proposition S4(i) (`arXiv:2311.01053v4`) states without
   qualification on $z_0$ that $c_3 = \sum_{t=1}^\infty (z_0 + b t)^{-3} \neq 0$ whenever $b \neq 0$.
   When $z_0 + b t$ changes sign across $t \ge 1$, the alternating odd powers can cancel exactly even
   with $z_0 + b t \neq 0$ for all $t \ge 1$: `exists_linearTrend_tsum_cube_eq_zero` constructs an
@@ -859,7 +859,7 @@ theorem not_tendstoInDistribution_gaussianReal_of_integral_cube_ne_zero
 
 /-- Explicit counterexample showing that $c_3 = \sum_{t=1}^\infty (z_0 + b t)^{-3}$ can vanish for
 $b \neq 0$ even when $z_0 + b t \neq 0$ for all $t \ge 1$ (Section S1, line 808 of
-`arXiv:2311.01053v1`): taking $b = 1$ and $z_0 = -2 - \varepsilon_*$ for a suitable
+`arXiv:2311.01053v4`): taking $b = 1$ and $z_0 = -2 - \varepsilon_*$ for a suitable
 $\varepsilon_* \in [1/4, 3/4]$ makes $z_0 + t \neq 0$ for all $t \ge 1$ while $c_3 = 0$. -/
 theorem exists_linearTrend_tsum_cube_eq_zero :
     ∃ z₀ b : ℝ, b ≠ 0 ∧ (∀ t : ℕ, 1 ≤ t → z₀ + b * (t : ℝ) ≠ 0) ∧

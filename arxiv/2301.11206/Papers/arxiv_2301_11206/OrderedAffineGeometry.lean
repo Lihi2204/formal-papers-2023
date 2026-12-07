@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dafa Li, "Simplifying the axiomatization
    for the ordered affine geometry via a theorem prover", arXiv:2301.11206,
-   https://arxiv.org/abs/2301.11206v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2301.11206v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2301_11206.Defs
 # Geometric Realization of Directed-Line Axioms in Ordered Affine Spaces
 
 This module realizes Jan von Plato's (1998) directed-line axioms and geometric constructions from
-`arXiv:2301.11206v1` together with Dafa Li's simplified axiom system `IsSimplifiedDirectedAxioms`
+`arXiv:2301.11206v2` together with Dafa Li's simplified axiom system `IsSimplifiedDirectedAxioms`
 on Mathlib's `Module.Ray` and the canonical `OrderedAffineGeometry.DirectedAffineLine` carrier
 from `PaperLib.Geometry.OrderedAffine.PlaneModel`, proved under standard Lean axioms.
 
@@ -35,7 +35,7 @@ from `PaperLib.Geometry.OrderedAffine.PlaneModel`, proved under standard Lean ax
 - **Concrete Euclidean plane witnesses**: `isSimplifiedDirectedAxioms_euclideanPlane`,
   `interPt_xAxisLine_yAxisLine`, and `euclideanPlane_simplified_and_convergence`.
 
-## Source correspondence (`main.tex`, `arXiv:2301.11206v1`)
+## Source correspondence (`main.tex`, `arXiv:2301.11206v2`)
 
 - Section 1, lines 65–68 (`Undir`, `rev`, `par`, `ln`, `pt`): `DirectedAffineLine.Undir`,
   `DirectedAffineLine.rev`, `parLine`, `joinLine`, `interPt`.

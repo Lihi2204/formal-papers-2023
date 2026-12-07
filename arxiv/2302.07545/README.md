@@ -1,5 +1,7 @@
 # An Abstract Convergence Framework with Application to Inertial Inexact Forward--Backward Methods (`arXiv:2302.07545v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source of `arXiv:2302.07545v1` (Silvia Bonettini, Peter Ochs, Marco Prato, and Simone Rebegoldi, *"An abstract convergence framework with application to inertial inexact forward--backward methods"*, *Computational Optimization and Applications* **84** (2023), 319–361). In `paper.tex:27–41`, `definition` uses an independent counter (Definitions 1–3) while `theorem`, `proposition`, `lemma`, `condition`, and `corollary` share one theorem counter (`1`–`20`). Each item documents a minor hypothesis omission, boundary index convention, or remainder sign in `arXiv:2302.07545v1`, provides a compiling Lean 4 counterexample on canonical carriers satisfying the remaining assumptions, and cites the amended statement proved under standard Lean axioms.

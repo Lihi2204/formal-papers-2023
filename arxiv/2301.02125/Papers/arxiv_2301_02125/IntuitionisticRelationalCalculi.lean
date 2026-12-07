@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, David J. Pym,
-   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v1,
-   https://arxiv.org/abs/2301.02125v1. Original paper copyright (c) 2023 the author(s), licensed
+   "Defining Logical Systems via Algebraic Constraints on Proofs", arXiv:2301.02125v3,
+   https://arxiv.org/abs/2301.02125v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ Formalizes context predicates over `iplBotAlphabet`, world-variable renaming and
 $\Pi[x \mapsto y]$, the relational calculus $\mathrm{RJ}$ (Definition 6.15, Figure 13), its
 soundness and structural properties (world-permutation equivariance and weakening), and semantic
 admissibility of world-independent rule splitting from Section 6.4 of Alexander V. Gheorghiu and
-David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v1`).
+David J. Pym, *Defining Logical Systems via Algebraic Constraints on Proofs* (`arXiv:2301.02125v3`).
 
 ## Main declarations
 

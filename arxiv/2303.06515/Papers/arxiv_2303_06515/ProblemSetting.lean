@@ -18,7 +18,7 @@ import Mathlib.Probability.Kernel.Disintegration.Integral
 /-!
 # Multistage Stochastic Optimization Problem Setting and Penalty Formulation
 
-Formalizes Sections 2 and 6 (constraint penalization) of Dimitris Bertsimas and Kimberly Villalobos
+Formalizes Sections 2 and 7 (constraint penalization) of Dimitris Bertsimas and Kimberly Villalobos
 Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v1`).
 
 ## Main declarations
@@ -36,23 +36,23 @@ Carballo, *"Multistage Stochastic Optimization via Kernels"* (`arXiv:2303.06515v
   `Papers.arxiv_2303_06515.uncondExpectedCost_eq_integral_condKernel`,
   `Papers.arxiv_2303_06515.isMinOn_condExpectedCost_of_isMinOn_uncondExpectedCost_of_discrete`
   and `..._of_continuous`:
-  disintegration identity and equivalence between conditional problem `\eqref{main}` and
-  unconditional problem `\eqref{main_unconditional}`.
+  disintegration identity and equivalence between conditional problem Eq. (1) and
+  unconditional problem Eq. (2).
 * `Papers.arxiv_2303_06515.IsVecFeasible`, `Papers.arxiv_2303_06515.IsRuleFeasible`,
   `Papers.arxiv_2303_06515.constraintViolation`, `Papers.arxiv_2303_06515.penalizedLoss`:
-  constrained problem `\eqref{constrained_version}` and penalty loss `\eqref{augmented_loss}`.
+  constrained problem Eq. (19) and penalty loss Eq. (20).
 
 ## Source correspondence
 
-* Section 2 (`\label{sec:prob_setting}`, lines 229–250): `StandardRule`, `AugmentedRule`,
-  `\eqref{main}` (`condExpectedCost`), `\eqref{main_unconditional}` (`uncondExpectedCost`), and
+* Section 2 (lines 229–250): `StandardRule`, `AugmentedRule`,
+  Eq. (1) (`condExpectedCost`), Eq. (2) (`uncondExpectedCost`), and
   disintegration optimality transfer.
-* Section 6 (`\eqref{constrained_version}`, `\eqref{augmented_loss}`, lines 453–465):
+* Section 7 (Eq. (19), Eq. (20), lines 453–465):
   `IsVecFeasible`, `IsRuleFeasible`, `constraintViolation`, `penalizedLoss`.
 
 ## Formalization Notes
 
-None in Section 2 or equations `\eqref{constrained_version}`–`\eqref{augmented_loss}`.
+None in Section 2 or equations Eq. (19)–Eq. (20).
 -/
 
 public section
@@ -368,7 +368,7 @@ def IsVecFeasible {T Q : ℕ} {r : Fin T → ℕ} (g : Fin Q → DecisionVec T r
 theorem isVecFeasible_iff {T Q : ℕ} {r : Fin T → ℕ} (g : Fin Q → DecisionVec T r → ℝ)
     (v : DecisionVec T r) : IsVecFeasible g v ↔ ∀ q : Fin Q, g q v ≤ 0 := Iff.rfl
 
-/-- Feasibility of an augmented decision rule `\eqref{constrained_version}` over all realizations
+/-- Feasibility of an augmented decision rule Eq. (19) over all realizations
 $\mathbf{z} \in \mathcal{Z}$. -/
 def IsRuleFeasible {X : Type*} {T Q : ℕ} {W : Fin T → Type*} [TopologicalSpace X]
     [∀ t, TopologicalSpace (W t)] {r : Fin T → ℕ} (g : Fin Q → DecisionVec T r → ℝ)
@@ -414,7 +414,7 @@ theorem constraintViolation_eq_zero_iff {T Q : ℕ} {r : Fin T → ℕ}
   rw [constraintViolation_def, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
   simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff, max_eq_left_iff, isVecFeasible_iff]
 
-/-- Penalty loss `\eqref{augmented_loss}`:
+/-- Penalty loss Eq. (20):
 $c^\psi(\mathbf{u}(\mathbf{z}), \mathbf{z}) = c(\mathbf{u}(\mathbf{z}), \mathbf{z}) +
 \psi \sum_{q=1}^Q \max(0, g_q(\mathbf{u}(\mathbf{z})))^2$. -/
 def penalizedLoss {X : Type*} {T Q : ℕ} {W : Fin T → Type*} {r : Fin T → ℕ}
@@ -488,7 +488,7 @@ end ConstraintsAndPenalty
 
 section ObjectivesAndEquivalence
 
-/-- Conditional expected cost `\eqref{main}` given covariates $\mathbf{x}_0$ under conditional law
+/-- Conditional expected cost Eq. (1) given covariates $\mathbf{x}_0$ under conditional law
 $\mu_{\mathbf{w} \mid \mathbf{x}_0}$: $\mathbb{E}_{\mathbf{w} \mid \mathbf{x}}[
 c(\bar{\mathbf{u}}(\mathbf{w}), \mathbf{x}, \mathbf{w}) \mid \mathbf{x} = \mathbf{x}_0]$. -/
 def condExpectedCost {X : Type*} {T : ℕ} {W : Fin T → Type*}
@@ -504,7 +504,7 @@ theorem condExpectedCost_def {X : Type*} {T : ℕ} {W : Fin T → Type*}
     condExpectedCost c μ_cond x₀ uBar = ∫ w, c (evalStandardRule uBar w) (x₀, w) ∂μ_cond := by
   rw [condExpectedCost]
 
-/-- Unconditional expected cost `\eqref{main_unconditional}` over $\mathbf{z} = (\mathbf{x},
+/-- Unconditional expected cost Eq. (2) over $\mathbf{z} = (\mathbf{x},
 \mathbf{w})$: $\mathbb{E}_{\mathbf{z}}[c(\mathbf{u}(\mathbf{z}), \mathbf{z})]$. -/
 def uncondExpectedCost {X : Type*} {T : ℕ} {W : Fin T → Type*} [TopologicalSpace X]
     [∀ t, TopologicalSpace (W t)] [MeasurableSpace X] [MeasurableSpace (DisturbanceSeq W)]
@@ -534,7 +534,7 @@ theorem uncondExpectedCost_eq_integral_condKernel {X : Type*} {T : ℕ} {W : Fin
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   simp [condExpectedCost_def]
 
-/-- Conditional optimality of `evalAtCovariate uStar x₀` for `\eqref{main}` under `μ.condKernel x₀`
+/-- Conditional optimality of `evalAtCovariate uStar x₀` for Eq. (1) under `μ.condKernel x₀`
 when `uStar` minimizes `uncondExpectedCost` over `S` and `x₀` is a covariate atom
 `μ.fst {x₀} ≠ 0` such that patching at `x₀` remains in `S`. -/
 theorem isMinOn_condExpectedCost_of_isMinOn_uncondExpectedCost_of_discrete {X : Type*} {T : ℕ}
@@ -601,7 +601,7 @@ theorem isMinOn_condExpectedCost_of_isMinOn_uncondExpectedCost_of_discrete {X : 
   rw [huPatch_eq] at hval_le
   exact Set.mem_ofPred_eq.mpr (by linarith)
 
-/-- Conditional optimality of `evalAtCovariate uStar x₀` for `\eqref{main}` on a metric covariate
+/-- Conditional optimality of `evalAtCovariate uStar x₀` for Eq. (1) on a metric covariate
 space when `c` is convex in decisions, `x₀` belongs to the support of `μ.fst` (every ball
 around `x₀` has positive marginal measure), and conditional expectations vary continuously at
 `x₀`. -/

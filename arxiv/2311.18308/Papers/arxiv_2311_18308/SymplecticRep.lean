@@ -40,7 +40,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 # Symplectic Representation of 3D Incompressible Navier–Stokes and Euler Flows
 
 Formalization of Section 1 of Yongqian Han, *Symplectic Representation and Turbulent Global
-Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v1`),
+Solutions of Incompressible Navier-Stokes Equations in $\mathbb{R}^3$* (`arXiv:2311.18308v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, `arXiv:2311.18308v1`):
+* Section 1 (`main.tex`, `arXiv:2311.18308v2`):
   * Equations (1.1)–(1.2): `isSteadyEulerFlowOn_iff_isClassicalNavierStokesOn_zero`.
   * Equation (1.3) and $n$th-order symmetries: `fourierDivFreeSymbol`,
     `fourierIntegral_spatialDiv_eq`, `symplecticSymm1`, `symplecticSymm2`, `symplecticSymmN`,

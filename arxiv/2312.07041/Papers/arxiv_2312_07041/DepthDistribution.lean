@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041 (v1), https://arxiv.org/abs/2312.07041v1.
+   Abstract Branching Model", arXiv:2312.07041 (v4), https://arxiv.org/abs/2312.07041v4.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 
 This module formalizes the next-iteration depth recurrence `d*_{i+1}`, the measurable interval
 partition for the newly sampled dual gain `g_new`, and the discrete depth probability distribution
-`p_d` from Section 4.2 of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`), together
+`p_d` from Section 4.2 of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v4`), together
 with closed-form cumulative distribution function specializations for the admissible zero-inflated
 gain families from Section 5 under standard Lean axioms.
 
@@ -62,7 +62,7 @@ gain families from Section 5 under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`):
 - Section 4.2: next-iteration depth `d*_{i+1}`, interval partition on
   `g_new`, and depth probabilities `p_d` summing to `1` over `{1, ..., d*_i}` (`nextMinDepth`,
   `setOf_nextMinDepth_eq_*`, `depthProbLaw`, `depthProbRV`, `sum_depthProbRV_eq_one`,

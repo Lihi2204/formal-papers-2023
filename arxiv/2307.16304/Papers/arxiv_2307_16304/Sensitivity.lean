@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grigorii Veviurko, Wendelin Böhmer, Mathijs
    de Weerdt, "You Shall Pass: Dealing with the Zero-Gradient Problem in Predict and Optimize
-   for Convex Optimization", arXiv:2307.16304 (v1), https://arxiv.org/abs/2307.16304. Original
+   for Convex Optimization", arXiv:2307.16304 (v2), https://arxiv.org/abs/2307.16304. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This module formalizes the parametric sensitivity analysis of internal convex optimization
 solutions from Section 3.1 of Grigorii Veviurko, Wendelin
 Böhmer, and Mathijs de Weerdt, *You Shall Pass: Dealing with the Zero-Gradient Problem in Predict
-and Optimize for Convex Optimization* (`arXiv:2307.16304v1`).
+and Optimize for Convex Optimization* (`arXiv:2307.16304v2`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -77,7 +77,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-In Section 3.1 (`arXiv:2307.16304v1`, Lemma 3.6 `\label{lemma:differentiability}`), the authors
+In Section 3.1 (`arXiv:2307.16304v2`, Lemma 3.6 `\label{lemma:differentiability}`), the authors
 restate Fiacco (1976, Theorem 2.1) by asserting that Assumptions 3.1–3.3 together with strict
 complementary slackness at $(\hat{x}, \hat{w})$ are sufficient for the solution Jacobian
 $\nabla_{\hat{w}} x^\ast(\hat{w})$ to exist at $\hat{w}$. Fiacco's sensitivity theorem additionally

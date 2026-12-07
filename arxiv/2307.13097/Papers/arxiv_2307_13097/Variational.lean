@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 Formalization of the quantum Tsallis entropy relation (Section 1.1, lines 52–66), the matrix
 deformed logarithm and exponential and their power-scaling identities, and Section 2 (`Variational
 expressions` and `Further preliminaries`, lines 213–321) of Frank Hansen, *Geometric properties for
-a class of deformed trace functions* (`arXiv:2307.13097v1`,
+a class of deformed trace functions* (`arXiv:2307.13097v5`,
 `main.tex`), proved under standard Lean axioms over an `RCLike`
 field `𝕜`.
 

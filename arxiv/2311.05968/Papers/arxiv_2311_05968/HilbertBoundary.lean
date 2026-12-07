@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # Boundary Behavior and Non-Uniqueness of Geodesics in Planar Hilbert Geometry
 
 This module develops the boundary geometry of a planar Hilbert domain `(HilbertPoint U, dist)`
-required for Section 5 (Theorem `\ref{nonisometric}`) of Charalampos Charitos, Ioannis
+required for Section 5 (Theorem 11) of Charalampos Charitos, Ioannis
 Papadoperakis, and Georgios Tsapogas, *Geometries on Polygons in the unit disc*
 (`arXiv:2311.05968`), under standard Lean axioms:
 - `tendsto_hilbertDist_atTop_of_tendsto_frontier`: $d_{\mathcal{H}}(x, y_n) \to \infty$ as

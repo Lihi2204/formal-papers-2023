@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Wang, Huishuai Zhang, Zhi-Ming Ma,
    Wei Chen, "Convergence of AdaGrad for Non-convex Objectives: Simple Proofs and Relaxed
-   Assumptions", arXiv:2305.18471 (v1), https://arxiv.org/abs/2305.18471. Original paper
+   Assumptions", arXiv:2305.18471 (v2), https://arxiv.org/abs/2305.18471. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Convergence of AdaGrad-Norm over Non-Uniformly `(L₀, L₁)`-Smooth Landscapes
 
 Formalization of Section 5 (`Main_Results.tex:400–418`) and Appendix F.1 (`Appendix.tex:447–633`)
-of Wang, Zhang, Ma, and Chen (`arXiv:2305.18471v1`) under standard Lean axioms
+of Wang, Zhang, Ma, and Chen (`arXiv:2305.18471v2`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 1. **Stage II Bound & High-Probability Reduction** from `adaGradNorm_l0l1_stage1_sum_le`:
    `adaGradNorm_expected_sqrt_cond_le_of_stage1` and `adaGradNorm_prob_bound_of_stage1`.

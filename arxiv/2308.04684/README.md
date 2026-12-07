@@ -1,5 +1,7 @@
 # Ko, Pender, and Xu (`arXiv:2308.04684v1`): The Number of Overlapping Customers in Erlang-A Queues
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of *The Number of Overlapping Customers in Erlang-A Queues: An Asymptotic Approach* by Young Myoung Ko, Jamol Pender, and Jin Xu (`arXiv:2308.04684v1`, published in *Prob. Eng. Inf. Sci.* 39 (2025) 344–369, DOI [`10.1017/S0269964824000251`](https://doi.org/10.1017/S0269964824000251)) in Lean 4 (`v4.36.0`, `module` system).
 
 Every formalized declaration lives inside `namespace Papers.arxiv_2308_04684` and is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem`s.

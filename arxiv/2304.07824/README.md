@@ -1,5 +1,7 @@
 # Properties of Equi-Baire 1 and Equi-Lebesgue Families of Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2304.07824v1` (submitted and updated 2023-04-16), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems
 or unproven conjecture hypotheses.

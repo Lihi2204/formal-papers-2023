@@ -43,8 +43,8 @@ distributions under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Subsection 3.3 (`\label{取り得る値　２次元}`, lines 595–815): Proposition 3.1, Proposition 3.2,
-Lemma 3.1, Proposition 3.3, and Equations (51)–(73).
+Subsection 3.3 (lines 595–815): Proposition 3.1, Proposition 3.2,
+Lemma 3.1, Proposition 3.3, and Equations (49)–(73).
 
 ## Formalization notes
 

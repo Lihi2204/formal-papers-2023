@@ -1,15 +1,17 @@
 # Classifying Fermionic States via Many-Body Correlation Measures
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, constructions, examples, asymptotics,
 and main theorems of *Classifying fermionic states via many-body correlation measures*
-(`arXiv:2309.07956v1`).
+(`arXiv:2309.07956v3`).
 
 ## Source & Attribution
 
 - **Title**: *Classifying fermionic states via many-body correlation measures*
 - **Author(s)**: Mykola Semenyakin, Yevheniia Cheipesh, Yaroslav Herasymenko
 - **Copyright**: Copyright © 2023 Mykola Semenyakin, Yevheniia Cheipesh, Yaroslav Herasymenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07956 (`arXiv:2309.07956v1`); DOI: https://doi.org/10.22331/q-2025-04-15-1705; Quantum 9, 1705 (2025)
+- **Source**: https://arxiv.org/abs/2309.07956 (`arXiv:2309.07956v3`); DOI: https://doi.org/10.22331/q-2025-04-15-1705; Quantum 9, 1705 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -46,7 +48,7 @@ and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
   satisfying $G < [l] \setminus G$ and $v(G) \neq 0$ and specialized to `initialModes l n`;
   `wick_recursion_fails_without_order` verifies that the ordering condition $G < Q$ is sharp for
   the unpermuted recursive identity.
-- **Compiled-source statement discrepancies**: Five formula discrepancies in `arXiv:2309.07956v1`
+- **Compiled-source statement discrepancies**: Five formula discrepancies in `arXiv:2309.07956v3`
   are documented alongside compiling counterexamples and repaired theorems in
   [Formalization Notes](#formalization-notes).
 
@@ -99,7 +101,7 @@ lake exe axioms --module 'Papers.arxiv_2309_07956'
 ## Formalization Notes
 
 All discrepancies below refer strictly to the compiled TeX source
-`arxiv_v3.tex` of `arXiv:2309.07956v1` (*Classifying fermionic
+`arxiv_v3.tex` of `arXiv:2309.07956v3` (*Classifying fermionic
 states via many-body correlation measures*, Quantum 9, 1705 (2025)). Every item is verified by a
 compiling Lean 4 counterexample on canonical carriers satisfying all standing paper assumptions
 and a proved repaired formulation under standard Lean axioms (`propext`, `Classical.choice`,

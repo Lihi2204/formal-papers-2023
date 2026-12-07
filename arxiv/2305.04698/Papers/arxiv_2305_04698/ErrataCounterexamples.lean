@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abhishek Roy, Sudhan Majhi, "Direct
    Constructions of Multiple Shift Complementary Sets of Flexible Lengths", arXiv:2305.04698
-   (v1), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2305.04698. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,12 +16,15 @@ public import Papers.arxiv_2305_04698.MultiPrimeMscs
 import Mathlib.Tactic.FinCases
 
 /-!
-# Compiled-Source Counterexamples for `arXiv:2305.04698v1`
+# Compiled-Source Counterexamples and Convention Witnesses for `arXiv:2305.04698v2`
 
-This module formalizes concrete counterexamples to three mathematical statements in the compiled
-source `Abhishek_MSCS_v7.tex` (`arXiv:2305.04698v1`):
+This module formalizes concrete Lean witnesses distinguishing the repaired mathematical hypothesis
+in Theorem 2 from the implicit notation, domain-exponent, normalization, and summation-index
+conventions in Theorem 3, Lemma 2, and Equation (34) of `Abhishek_MSCS_v7.tex`
+(`arXiv:2305.04698v2`):
 
-1. **Multi-prime MSCS construction without prime distinctness / coprimality**:
+1. **Missing prime distinctness / coprimality hypothesis in Theorem 2
+   (`Abhishek_MSCS_v7.tex:447-464`)**:
    For $k = 2$, $(p_1, p_2) = (2, 2)$, $\lambda = 2$, $(m_1, m_2) = (1, 2)$, and
    $(s_1, s_2) = (1, 2)$, the four phase-coded sequences
    `Papers.arxiv_2305_04698.thmGenCounterSeq` of length $8$ agree pointwise with
@@ -32,36 +35,46 @@ source `Abhishek_MSCS_v7.tex` (`arXiv:2305.04698v1`):
    (`Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGenCounterSeq_two`), so they do not form
    a $(4, 8, 2)$-MSCS (`Papers.arxiv_2305_04698.not_isMscs_thmGenCounterSeq`,
    `Papers.arxiv_2305_04698.not_isMscs_multiPrimePhaseSeq_counterexample`).
-2. **Second MSCS construction for $m_{k+1} = 2$ and for unexponentiated sequences**:
-   - For $k = 1$, $p_1 = 2, m_1 = 1, s_1 = 1$, $p_2 = 3, m_2 = 2$, $\lambda = 6$, and
-     $g_{3,1} = g_3 = 0$, the two phase-coded sequences
+2. **Extension exponent $m_{k+1} = 1$ and $\omega_\lambda$-phase coding conventions in Theorem 3
+   (`Abhishek_MSCS_v7.tex:566-568`)**:
+   - Consistent with the formula, length $p_{k+1} \prod_{\alpha=1}^k p_\alpha^{m_\alpha}$, and
+     proof of Theorem 3, $m_{k+1} = 1$ is required: for $k = 1$, $p_1 = 2, m_1 = 1, s_1 = 1$,
+     $p_2 = 3, m_2 = 2$, $\lambda = 6$, and $g_{3,1} = g_3 = 0$, the two phase-coded sequences
      `Papers.arxiv_2305_04698.thmGen2CounterSeqM2` of length $18$ agree pointwise with
-     `InformationTheory.ComplementarySeq.phaseCode 6` applied to
+     `PaperLib.InformationTheory.ComplementarySeq.phaseCode 6` applied to
      `Papers.arxiv_2305_04698.multivarSeq` in the paper's Kronecker block order
      $f_{p_2} \otimes a^\gamma$
      (`Papers.arxiv_2305_04698.thmGen2CounterSeqM2_eq_phaseCode_multivarSeq`) and have aperiodic
      autocorrelation sum $24 \ne 0$ at lag $\tau = 6$
-     (`Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqM2_six`), refuting the
-     $(2, 18, 3)$-MSCS claim (`Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2`).
-   - Taking $b^{\bm{\gamma}}$ literally as an unexponentiated $\mathbb{Z}_6$-valued sequence cast
-     into $\mathbb{C}$ (`Papers.arxiv_2305_04698.thmGen2CounterSeqUnexp`, for
+     (`Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqM2_six`), showing that
+     $m_2 = 2$ does not yield a $(2, 18, 3)$-MSCS
+     (`Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2`).
+   - Similarly, per Section II-A and Section III-A, $\{b^{\bm{\gamma}}\}$ denotes the
+     $\omega_\lambda$-phase-coded sequences rather than unexponentiated $\mathbb{Z}_\lambda$
+     residues: taking $b^{\bm{\gamma}}$ literally as an unexponentiated $\mathbb{Z}_6$-valued
+     sequence cast into $\mathbb{C}$ (`Papers.arxiv_2305_04698.thmGen2CounterSeqUnexp`, for
      $k = 1, p_1 = 2, m_1 = 1, s_1 = 1, p_2 = 3, m_2 = 1, \lambda = 6, g_{3,1} = 0, g_3 = 1$),
      which matches `Papers.arxiv_2305_04698.multivarSeq` applied to
      `Papers.arxiv_2305_04698.extendedMultiPrimePhaseFun`
      (`Papers.arxiv_2305_04698.thmGen2CounterSeqUnexp_eq_natCast_multivarSeq`), the aperiodic
      autocorrelation sum at lag $\tau = 3$ equals $15 \ne 0$
-     (`Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqUnexp_three`), refuting
-     the $(2, 6, 3)$-MSCS claim (`Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`).
-3. **Unnormalized PMEPR upper bound and zero-index offset in the modulated envelope identity**:
-   - For $M = 2, L = 2, S = 1$, `Papers.arxiv_2305_04698.pmeprCounterFamily`
+     (`Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqUnexp_three`), so the
+     unexponentiated cast is not a $(2, 6, 3)$-MSCS
+     (`Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`).
+3. **Implicit phase-sequence normalization in Lemma 2 and $k = 1$ index in Equation (34)
+   (`Abhishek_MSCS_v7.tex:608-627`)**:
+   - Consistent with Section III-A's phase-sequence PMEPR definition, for $M = 2, L = 2, S = 1$,
+     the unnormalized complex family `Papers.arxiv_2305_04698.pmeprCounterFamily`
      ($\mathbf{a}_0 = (3, 0)$, $\mathbf{a}_1 = (0, 3)$) is a $(2, 2, 1)$-MSCS
      (`Papers.arxiv_2305_04698.isMscs_pmeprCounterFamily`), yet
      $\mathrm{IAPR}_{\mathbf{a}_0}(0, 1, 0) = 9/2$
      (`Papers.arxiv_2305_04698.iapr_pmeprCounterFamily_zero`), so
      $\mathrm{PMEPR}(\mathbf{a}_0, 0, 1) \not\le 2 \cdot 1$
-     (`Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily`).
-   - In Equation (34) of that proof, indexing the autocorrelation sum from $k = 0$ rather than
-     $k = 1$ double-counts the zero-lag energy term
+     (`Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily`), illustrating why unit-modulus
+     or $\ell^2$-energy normalization is required.
+   - In Equation (34) (`Abhishek_MSCS_v7.tex:617`), the zero-lag term $LS$ is already separated
+     out, so indexing the remaining autocorrelation sum from $k = 0$ rather than $k = 1$
+     double-counts the zero-lag energy term
      (`Papers.arxiv_2305_04698.eq34_zero_index_discrepancy`).
 
 ## Main declarations
@@ -77,37 +90,36 @@ source `Abhishek_MSCS_v7.tex` (`arXiv:2305.04698v1`):
   `Papers.arxiv_2305_04698.thmGen2CounterSeqM2_eq_phaseCode_multivarSeq`,
   `Papers.arxiv_2305_04698.injective_thmGen2CounterSeqM2`,
   `Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqM2_six`,
-  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2`: counterexample to the second
-  construction when $m_{k+1} = 2$.
+  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2`: witness that the second construction
+  does not hold with $m_{k+1} = 2$.
 * `Papers.arxiv_2305_04698.thmGen2CounterSeqUnexp`,
   `Papers.arxiv_2305_04698.thmGen2CounterSeqUnexp_eq_natCast_multivarSeq`,
   `Papers.arxiv_2305_04698.injective_thmGen2CounterSeqUnexp`,
   `Papers.arxiv_2305_04698.sum_aperiodicAutoCorr_thmGen2CounterSeqUnexp_three`,
-  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`: counterexample to the second
-  construction without $\omega_\lambda$-exponentiation.
+  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`: witness that the second
+  construction requires $\omega_\lambda$-phase coding rather than unexponentiated residues.
 * `Papers.arxiv_2305_04698.pmeprCounterFamily`,
   `Papers.arxiv_2305_04698.isMscs_pmeprCounterFamily`,
   `Papers.arxiv_2305_04698.iapr_pmeprCounterFamily_zero`,
   `Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily`,
   `Papers.arxiv_2305_04698.eq34_zero_index_discrepancy`,
-  `Papers.arxiv_2305_04698.eq34_actual_envelope_sum_one`: counterexample to the unnormalized
-  PMEPR bound and verification of the $k = 0$ summation-index offset.
+  `Papers.arxiv_2305_04698.eq34_actual_envelope_sum_one`: witness to the normalization requirement
+  in Lemma 2 and verification of the $k = 1$ summation-index start in Equation (34).
 
 ## Source correspondence
 
 Corresponds to `Abhishek_MSCS_v7.tex`:
-* Theorem 2 (Section III): disproved without pairwise prime distinctness / coprimality by
-  `Papers.arxiv_2305_04698.not_isMscs_thmGenCounterSeq` and
+* Theorem 2 (`Abhishek_MSCS_v7.tex:447-464`): disproved without pairwise prime distinctness /
+  coprimality by `Papers.arxiv_2305_04698.not_isMscs_thmGenCounterSeq` and
   `Papers.arxiv_2305_04698.not_isMscs_multiPrimePhaseSeq_counterexample`.
-* Theorem 3 (Section III): disproved for $m_{k+1} = 2$ by
-  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2` and for unexponentiated
-  $b^{\bm{\gamma}}$ by `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`.
-* Lemma 2 and Equation (34) (Section III-B): disproved without unit-amplitude /
-  energy normalization by `Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily`, with the
-  $k = 0$ summation-index discrepancy proved in
-  `Papers.arxiv_2305_04698.eq34_zero_index_discrepancy`.
+* Theorem 3 (`Abhishek_MSCS_v7.tex:566-568`): $m_{k+1} = 2$ and unexponentiated literal readings
+  refuted by `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqM2` and
+  `Papers.arxiv_2305_04698.not_isMscs_thmGen2CounterSeqUnexp`.
+* Lemma 2 and Equation (34) (`Abhishek_MSCS_v7.tex:608-627`): unnormalized complex PMEPR bound
+  refuted by `Papers.arxiv_2305_04698.not_pmepr_le_pmeprCounterFamily`, and the $k = 0$
+  summation-index typo verified in `Papers.arxiv_2305_04698.eq34_zero_index_discrepancy`.
 
-See `README.md#formalization-notes` for details and sharp repaired formulations.
+See `README.md#formalization-notes` for details and sharp formulations.
 -/
 
 public section
@@ -469,9 +481,10 @@ theorem thmGen2CounterSeqM2_apply (γ : Fin 2) (j : Fin 18) :
   rfl
 
 /-- `Papers.arxiv_2305_04698.thmGen2CounterSeqM2` coincides pointwise with
-`InformationTheory.ComplementarySeq.phaseCode 6` applied to `Papers.arxiv_2305_04698.multivarSeq`
-for the `k = 1`, `p₁ = 2`, `m₁ = 1`, `s₁ = 1`, `p₂ = 3`, `m₂ = 2`, `lam = 6` multivariable function
-$b^\gamma(v_1, u_1, u_2) = a^\gamma(v_1)$ in the paper's Kronecker block order. -/
+`PaperLib.InformationTheory.ComplementarySeq.phaseCode 6` applied to
+`Papers.arxiv_2305_04698.multivarSeq` for the `k = 1`, `p₁ = 2`, `m₁ = 1`, `s₁ = 1`, `p₂ = 3`,
+`m₂ = 2`, `lam = 6` multivariable function $b^\gamma(v_1, u_1, u_2) = a^\gamma(v_1)$ in the
+paper's Kronecker block order. -/
 theorem thmGen2CounterSeqM2_eq_phaseCode_multivarSeq (γ : Fin 2) (j : Fin 18) :
     thmGen2CounterSeqM2 γ j =
       ComplementarySeq.phaseCode 6

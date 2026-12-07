@@ -173,7 +173,7 @@ theorem roots_charpoly_signlessLapMatrix_completeGraph {n : ℕ} (hn : 1 ≤ n) 
     Fin.sum_univ_one, hQ, Matrix.charpoly_diagonal, Fin.prod_univ_one, Polynomial.roots_X_sub_C]
   simp [p, d, c]; ring_nf
 
-/-- Erratum disproof for `arXiv:2312.04797v1` line 708: in `σ_Q(K_n)` (`2 ≤ n`), the eigenvalue
+/-- Erratum disproof for `arXiv:2312.04797v2` line 708: in `σ_Q(K_n)` (`2 ≤ n`), the eigenvalue
 `n - 2` has multiplicity `n - 1` rather than the printed `n - 2`. -/
 theorem erratum_completeGraph_eig_multiplicity {n : ℕ} (hn : 2 ≤ n) :
     Multiset.count ((n : ℝ) - 2)
@@ -308,7 +308,7 @@ theorem graphGndt_sub_two_two_induced_path_witness {n : ℕ} (hn : 9 ≤ n) :
         rw [graphGndt_adj_of_le_le (by dsimp; omega) (by dsimp; omega), SimpleGraph.pathGraph_adj] }
   exact ⟨hconn, hdiam, S, ⟨iso⟩, induced_path_pred_counterexample hn hdiam ⟨iso⟩⟩
 
-/-- Erratum counterexample for `arXiv:2312.04797v1` line 711: `pathGraphPlusPendant9` is a
+/-- Erratum counterexample for `arXiv:2312.04797v2` line 711: `pathGraphPlusPendant9` is a
 connected `9`-vertex graph of diameter `7 = 9 - 2` containing an induced `P_8`, yet
 `4 = m_{P_8}[0, 2) < 5 ≤ m_G[0, 2)`, refuting the literal intermediate inequality
 `m_G[0, 2) ≤ m_{P_{n - 1}}[0, 2)` while `m_G[0, 2) < G.diam - 1` still holds via Cauchy

@@ -1,4 +1,6 @@
-# Continuous Convexity Measures (`arXiv:2306.02041v1`)
+# Continuous Convexity Measures (`arXiv:2306.02041v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Abel Douzal and Ferdinand Jacobé de Naurois, *Continuous Convexity Measures* (`arXiv:2306.02041`, version `v1`). All theorems, lemmas, and counterexamples are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all declarations live inside `namespace Papers.arxiv_2306_02041`.
 
@@ -67,7 +69,7 @@ The following discrepancies were identified when formalizing Abel Douzal and Fer
 
 ## Mathematical Scope
 
-This formalization covers all definitions, axiomatic properties, existence/nonexistence theorems, continuity analyses, invariance and remoteness-stability classifications, and $\ell^p(\mathbb{R}^2)$ unit-ball evaluations in `main_eng.tex` (`arXiv:2306.02041v1`):
+This formalization covers all definitions, axiomatic properties, existence/nonexistence theorems, continuity analyses, invariance and remoteness-stability classifications, and $\ell^p(\mathbb{R}^2)$ unit-ball evaluations in `main_eng.tex` (`arXiv:2306.02041v2`):
 
 1. **Hyperspace Carriers & Convexity Measure Axioms (Sections 2.1, 3.1)**:
    - Compact hyperspace `TopologicalSpace.NonemptyCompacts E` ($\mathbf{C}(E)$) and non-point compact subtype `Papers.arxiv_2306_02041.ConvexityMeasure.NontrivialCompacts E` ($\mathbf{C}'(E)$).

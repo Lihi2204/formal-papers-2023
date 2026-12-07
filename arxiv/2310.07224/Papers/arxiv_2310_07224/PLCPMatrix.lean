@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jake Roth, Ying Cui, "On $O(n)$ Algorithms
-   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v1),
+   for Projection onto the Top-$k$-sum Sublevel Set", arXiv:2310.07224 (v2),
    https://arxiv.org/abs/2310.07224, DOI: https://doi.org/10.1007/s12532-024-00273-9. Original
    paper Copyright (c) 2024 Jake Roth, Ying Cui, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ Penalized isotonic subproblem, Cottle's parametric linear complementarity monoto
 convexity theory on Stieltjes matrices, closed-form tridiagonal inverses, and contiguous-basis
 affine dual and slack formulas from Section 3.1, Appendix B.1, and Appendix C.1 of Jake Roth and
 Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint*
-(`arXiv:2310.07224v1`):
+(`arXiv:2310.07224v2`):
 
 1. **Penalized isotonic subproblem and PLCP formulation**: tridiagonal Gram matrix `plcpMatrix`
    (`D Dᵀ`), Stieltjes property `isStieltjes_plcpMatrix`, unit-vector identity `-D 1_k = -e_k`,
@@ -50,7 +50,7 @@ Ying Cui, *On $O(n)$ Algorithms for Projection onto the Top-$k$-sum Constraint*
 
 ## Source correspondence
 
-Read against `topksum.tex` (`arXiv:2310.07224v1`):
+Read against `topksum.tex` (`arXiv:2310.07224v2`):
 
 - Section 3.1: `plcpMatrix`, `plcpMatrix_apply`, `isStieltjes_plcpMatrix`,
   `neg_diffMatrix_mulVec_topOnesVec`, `isLCPSolution_plcpMatrix_iff_isMinOn`,

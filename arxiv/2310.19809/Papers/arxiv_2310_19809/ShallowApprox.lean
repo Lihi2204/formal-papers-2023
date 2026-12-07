@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juncai He, Xinliang Liu, Jinchao Xu, "MgNO:
-   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v1),
-   https://arxiv.org/abs/2310.19809v1. Original paper copyright (c) 2023 the author(s), licensed
+   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v3),
+   https://arxiv.org/abs/2310.19809v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2310_19809.Defs
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
-# Universal Approximation of Shallow Neural Operators and Local Linear Bias (`arXiv:2310.19809v1`)
+# Universal Approximation of Shallow Neural Operators and Local Linear Bias (`arXiv:2310.19809v3`)
 
 This module formalizes the universal approximation theorem for shallow neural operators between
 Sobolev spaces `H^s(Ω) = W^{s,2}(Ω)` and `H^{s'}(Ω) = W^{s',2}(Ω)` without lifting or projection

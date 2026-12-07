@@ -29,7 +29,7 @@ from Section 4 of Dolgov–Kalise–Saluzzi (`arXiv:2311.16332`) inside
 
 ## Source correspondence
 
-- `main_arxiv.tex`, Section `\label{sec:err}`:
+- `main_arxiv.tex`, Section 4 ("Expected risk of statistical POD", `sec:err`, L500):
   - Proposition `prop1`, first inequality of eq. `eq:er` (L516–586): `proposition_1_first_ineq`,
     `proposition_1_first_ineq_canonical`.
   - Proposition `prop1`, literal second inequality of eq. `eq:er` (L528):

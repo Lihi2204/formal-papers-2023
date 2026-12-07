@@ -21,7 +21,7 @@ This module formalizes under standard Lean axioms the exact one-dimensional midp
 theorem on $[0, d]$ and its lift to single-side uniform midpoint grids on sides $S_1$ and $S_2$ of
 the equilateral triangle $\triangle OAB$ with respect to the uniform distribution on
 $[0, 2] \times \{0\}$, supporting Section 3 of Biteng, Caguiat, Deb, Roychowdhury, and Villanueva,
-*Constrained quantization for a uniform distribution* (`arXiv:2312.16615v1`).
+*Constrained quantization for a uniform distribution* (`arXiv:2312.16615v2`).
 
 ## Main declarations
 

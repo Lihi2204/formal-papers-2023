@@ -23,7 +23,7 @@ Formalization of hypernetwork carriers, vertex/hyperedge type consistency, multi
 one-dimensional scalar phase spaces, bijection-symmetric response functions, admissible vector
 fields, and robust polysynchrony subspaces from Section 3 of Sören von der Gracht, Eddie Nijholt,
 and Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking*
-(`arXiv:2311.17186v2`).
+(`arXiv:2311.17186v3`).
 
 ## Main declarations
 

@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Harmonic Series Weighted by the $\zeta(2)$ Tail
 
-This module formalizes Section 2.1 (Lemmas 1 and 2, and Theorem 2.1) of `arXiv:2304.11614v1`:
+This module formalizes Section 2.1 (Lemmas 1 and 2, and Theorem 2.1) of `arXiv:2304.11614v3`:
 - `integral_arctanh_mul_log_one_sub_sq_div` (Lemma 1):
   $\int_0^1 \frac{\mathrm{arctanh}(x)\log(1 - x^2)}{x}\,dx = -\frac{7}{8}\zeta(3)$.
 - `integral_log_one_sub_sq_div` (Lemma 2):

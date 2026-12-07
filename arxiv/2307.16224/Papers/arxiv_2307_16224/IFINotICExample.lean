@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,9 +17,9 @@ public import Papers.arxiv_2307_16224.Defs
 # An IFI-Group That Is Not an IC-Group
 
 This module constructs an explicit torsion-free abelian group `quadNegTwoSubring` of rational rank
-$2$ which is a strongly IFI-group (hence an IFI-group) but not an IC-group, formalizing the
-theorem in Section 2 of Chekhlov and Danchev (`arXiv:2307.16224`, citing Chekhlov and Danchev,
-*J. Commut. Algebra* 15(4), 2023).
+$2$ which is a strongly IFI-group (hence an IFI-group) but not an IC-group, formalizing
+Theorem 2.9 in Section 2 of Chekhlov and Danchev (`arXiv:2307.16224v1`, citing Chekhlov and
+Danchev, *J. Commut. Algebra* 15(4), 2023).
 
 Specifically, working inside $\mathbb{Q}(\sqrt{-2})$ with $\pi = 3 + 2\sqrt{-2}$ of norm $17$, the
 localized ring $G = \mathbb{Z}[\sqrt{-2}][\pi^{-1}]$ satisfies:
@@ -43,16 +43,15 @@ localized ring $G = \mathbb{Z}[\sqrt{-2}][\pi^{-1}]$ satisfies:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Section 2, Theorem (existence of an IFI-group that is not an IC-group):
-    `exists_isIFI_and_not_isIC`
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Section 2, Theorem 2.9 (`main.tex:327-328`): `exists_isIFI_and_not_isIC`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16224
 
@@ -177,7 +176,7 @@ instance : IsAddTorsionFree QuadNegTwo where
 def norm (x : QuadNegTwo) : ℚ := x.re ^ 2 + 2 * x.im ^ 2
 
 /-- Conjugation $a + b\sqrt{-2} \mapsto a - b\sqrt{-2}$ in `QuadNegTwo`. -/
-def conj (x : QuadNegTwo) : QuadNegTwo := ⟨x.re, -x.im⟩
+@[expose] def conj (x : QuadNegTwo) : QuadNegTwo := ⟨x.re, -x.im⟩
 
 @[simp] lemma conj_re (x : QuadNegTwo) : x.conj.re = x.re := rfl
 @[simp] lemma conj_im (x : QuadNegTwo) : x.conj.im = -x.im := rfl
@@ -240,7 +239,7 @@ lemma mul_ratInv {x : QuadNegTwo} (hx : x ≠ 0) : x * x.ratInv = 1 := by
     ring
 
 /-- The subring $\mathbb{Z}[\sqrt{-2}] \le \mathbb{Q}(\sqrt{-2})$. -/
-def intSubring : Subring QuadNegTwo where
+@[expose] def intSubring : Subring QuadNegTwo where
   carrier := {x : QuadNegTwo | ∃ a b : ℤ, x = ⟨a, b⟩}
   mul_mem' := by
     rintro x y ⟨a₁, b₁, rfl⟩ ⟨a₂, b₂, rfl⟩
@@ -311,10 +310,10 @@ lemma intNorm_mul (x y : intSubring) : intNorm (x * y) = intNorm x * intNorm y :
   rw [intNorm_cast, intNorm_cast, intNorm_cast, Subring.coe_mul, QuadNegTwo.norm_mul]
 
 /-- The element $\pi = 3 + 2\sqrt{-2} \in \mathbb{Z}[\sqrt{-2}]$ of norm $17$. -/
-def pi : intSubring := ⟨⟨3, 2⟩, ⟨3, 2, rfl⟩⟩
+@[expose] def pi : intSubring := ⟨⟨3, 2⟩, ⟨3, 2, rfl⟩⟩
 
 /-- The conjugate element $\bar{\pi} = 3 - 2\sqrt{-2} \in \mathbb{Z}[\sqrt{-2}]$. -/
-def piBar : intSubring := ⟨⟨3, -2⟩, ⟨3, -2, rfl⟩⟩
+@[expose] def piBar : intSubring := ⟨⟨3, -2⟩, ⟨3, -2, rfl⟩⟩
 
 private lemma intRe_pi : intRe pi = 3 := rfl
 private lemma intIm_pi : intIm pi = 2 := rfl
@@ -1380,8 +1379,8 @@ theorem not_isIC_quadNegTwoSubring : ¬ IsIC quadNegTwoSubring := by
       exact heq ▸ charEvenSubring.neg_mem α.2
     exact hsqrt_not_C hmem
 
-/-- Section 2, Theorem (`\label{main}` retrospection from [CD4]): there exists an IFI-group which
-is not an IC-group. -/
+/-- Section 2, Theorem 2.9 (`main.tex:327-328`, retrospection from `[CD4]`): there exists an
+IFI-group which is not an IC-group. -/
 theorem exists_isIFI_and_not_isIC :
     ∃ (G : Type) (_ : AddCommGroup G), IsIFI G ∧ ¬ IsIC G :=
   ⟨quadNegTwoSubring, inferInstance, isStronglyIFI_quadNegTwoSubring.isIFI,

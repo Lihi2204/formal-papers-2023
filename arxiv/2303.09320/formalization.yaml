@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2303.09320"
     source_category: "arxiv"
     arxiv: "2303.09320"
+    arxiv_version: "v2"
     submitted_date: "2024-03-15"
     doi: "10.1007/s00028-024-00958-7"
     venue: "Journal of Evolution Equations (Rank #172)"

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose M. Peña, "On the Probability of
-   Immunity", arXiv:2309.11942 (v1), https://arxiv.org/abs/2309.11942v1. Original paper copyright
+   Immunity", arXiv:2309.11942 (v2), https://arxiv.org/abs/2309.11942v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2309_11942.Defs
+public import Mathlib.MeasureTheory.Function.EssSup
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.FactorsThrough
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import TauCeti.MeasureTheory.Function.ConditionalExpectation
@@ -21,8 +26,11 @@ import TauCeti.Probability.Independence.Conditional
 /-!
 # Sensitivity Analysis of Immunity Under Unmeasured Confounding
 
-Formalizes Section 4 of Jose M. Peña, *On the Probability of Immunity* (`arXiv:2309.11942v1`,
-`main.tex:342-445`), under standard Lean axioms.
+Formalizes Section 4 of Jose M. Peña, *On the Probability of Immunity* (`arXiv:2309.11942v2`,
+`main.tex:342-445`), under standard Lean axioms. Both discrete categorical confounders (`saMinY`,
+`saMaxY`) and general measurable or continuous confounders (`saCondProbU`, `saEssMinY`,
+`saEssMaxY`) are formalized, using marginal conditional unconfoundedness $X \perp Y_a \mid U$
+(`CondIndepFun`).
 
 ## Main declarations
 
@@ -30,15 +38,27 @@ Formalizes Section 4 of Jose M. Peña, *On the Probability of Immunity* (`arXiv:
   `Papers.arxiv_2309_11942.probYx_eq_probJoint_add_condProb`,
   `Papers.arxiv_2309_11942.probYx_eq_condProb_mul_add` (and `probYxp_*` counterparts):
   counterfactual and conditional decompositions under consistency.
+- `Papers.arxiv_2309_11942.condIndepFun_of_isUnconfounded`,
+  `Papers.arxiv_2309_11942.condEventProb_Y_eq_condEventProb_U_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.condEventProb_Y_eq_condEventProb_Yobs_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.saMinY_le_condProb_Y_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.condProb_Y_le_saMaxY_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.saImmunity_bounds_of_condIndepFun`: marginal conditional
+  unconfoundedness $X \perp Y_a \mid U$ and discrete sensitivity bounds.
 - `Papers.arxiv_2309_11942.saMaxY`, `Papers.arxiv_2309_11942.saMinY`,
-  `Papers.arxiv_2309_11942.saMinY_le_condProb_Y_of_isUnconfounded`,
-  `Papers.arxiv_2309_11942.condProb_Y_le_saMaxY_of_isUnconfounded`,
-  `Papers.arxiv_2309_11942.saMinY_le_condProb_le_saMaxY`: sensitivity parameters, unconfounded
-  bounding theorems, and possible-region inequalities.
+  `Papers.arxiv_2309_11942.saMinY_le_condProb_le_saMaxY`,
+  `Papers.arxiv_2309_11942.saCondProbU`, `Papers.arxiv_2309_11942.saEssMaxY`,
+  `Papers.arxiv_2309_11942.saEssMinY`,
+  `Papers.arxiv_2309_11942.saEssMinY_le_condProb_le_saEssMaxY`,
+  `Papers.arxiv_2309_11942.saEssMinY_le_condProb_Y_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.condProb_Y_le_saEssMaxY_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.saImmunity_ess_bounds_of_condIndepFun`,
+  `Papers.arxiv_2309_11942.saEssMinY_eq_saMinY`, `Papers.arxiv_2309_11942.saEssMaxY_eq_saMaxY`:
+  discrete and general measurable-space (continuous-confounder) sensitivity parameters, possible
+  regions, and finite-discrete equivalence bridges.
 - `Papers.arxiv_2309_11942.saImmunityLower`, `Papers.arxiv_2309_11942.saImmunityUpper`,
   `Papers.arxiv_2309_11942.saImmunityLower_le_probImmunity`,
-  `Papers.arxiv_2309_11942.probImmunity_le_saImmunityUpper`,
-  `Papers.arxiv_2309_11942.saImmunity_bounds_of_isUnconfounded`: sensitivity bounds on
+  `Papers.arxiv_2309_11942.probImmunity_le_saImmunityUpper`: sensitivity bounds on
   $p(\text{immunity})$.
 - `Papers.arxiv_2309_11942.saImmunityLower_pos_iff`,
   `Papers.arxiv_2309_11942.saImmunityLower_pos_iff_condProb`,
@@ -50,21 +70,24 @@ Formalizes Section 4 of Jose M. Peña, *On the Probability of Immunity* (`arXiv:
 - `Papers.arxiv_2309_11942.sensitivity_nonvacuity_witness`,
   `Papers.arxiv_2309_11942.refute_lower_informative_region_boundary`,
   `Papers.arxiv_2309_11942.refute_upper_informative_eq_possible_region`,
-  `Papers.arxiv_2309_11942.refute_upper_always_informative`: non-vacuity witness and
-  standard-Lean-axioms counterexamples.
+  `Papers.arxiv_2309_11942.refute_upper_always_informative`: discrete non-vacuity witness and
+  standard-Lean-axioms counterexamples (see `Examples.lean` for
+  `sensitivity_continuous_confounder_witness`).
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2309.11942v1`, Section 4,
-`main.tex:342-445`).
+Source: `main.tex` (`arXiv:2309.11942v2`, Section 4, `main.tex:342-445`).
 
-- Conditional unconfoundedness and sensitivity parameters (`main.tex:361-385`):
-  `condEventProb_Y_eq_condEventProb_Yobs_of_isUnconfounded`, `saMaxY`, `saMinY`,
-  `probYx_sa_bounds`, `probYxp_sa_bounds`.
-- Sensitivity bounds on $p(\text{immunity})$ (`\label{eq:pisa}`, `main.tex:388-405`):
+- Marginal conditional unconfoundedness, continuous-confounder generalization, and sensitivity
+  parameters (`main.tex:357` footnote, `main.tex:361-385`):
+  `condEventProb_Y_eq_condEventProb_Yobs_of_condIndepFun`, `saMaxY`, `saMinY`, `saEssMaxY`,
+  `saEssMinY`, `probYx_sa_bounds`, `probYxp_sa_bounds`.
+- Sensitivity bounds on $p(\text{immunity})$ (Eq. (12), `main.tex:388-405`):
   `saImmunityLower`, `saImmunityUpper`, `saImmunityLower_le_probImmunity`,
-  `probImmunity_le_saImmunityUpper`, `saImmunity_bounds_of_isUnconfounded`.
-- Possible regions (`\label{eq:pr}`, `main.tex:409`): `saMinY_le_condProb_le_saMaxY`.
+  `probImmunity_le_saImmunityUpper`, `saImmunity_bounds_of_condIndepFun`,
+  `saImmunity_ess_bounds_of_condIndepFun`.
+- Possible regions (Eq. (13), `main.tex:409`): `saMinY_le_condProb_le_saMaxY`,
+  `saEssMinY_le_condProb_le_saEssMaxY`.
 - Informative regions (`main.tex:413-438`): `saImmunityLower_pos_iff`,
   `saImmunityLower_pos_iff_condProb`, `saImmunityUpper_lt_probObsY_iff`,
   `saImmunityUpper_lt_probObsY_iff_condProb`, `saImmunityUpper_lt_probObsY_iff_possibleRegion`,
@@ -72,8 +95,8 @@ Source: `main.tex` (`arXiv:2309.11942v1`, Section 4,
 
 ## Formalization Notes
 
-Case 1 boundary and quantifier-scope discrepancies (`main.tex:427`, `main.tex:437`), refuted under
-standard Lean axioms by `refute_lower_informative_region_boundary`,
+Boundary and quantifier-scope discrepancies (`main.tex:427`, `main.tex:437`), refuted under standard
+Lean axioms by `refute_lower_informative_region_boundary`,
 `refute_upper_informative_eq_possible_region`, and `refute_upper_always_informative`, and repaired
 by `saImmunityLower_pos_iff_condProb`, `saImmunityUpper_lt_probObsY_iff_condProb`, and
 `exists_saImmunityUpper_lt_probObsY_iff`. See `README.md#formalization-notes`.
@@ -201,7 +224,37 @@ private theorem condEventProb_eq_of_condIndep_stratum {𝒰 : Type*} [Measurable
   rw [condEventProb_def, condEventProb_def, show tH ∩ (tF ∩ {ω | U ω = u}) =
     tF ∩ tH ∩ {ω | U ω = u} by ext; simp [and_left_comm, and_assoc], hprod]; field_simp
 
-/-- Under conditional unconfoundedness $Y_a \perp X \mid U$, conditioning $Y_a = y$ on
+/-- Joint conditional unconfoundedness `(Y false, Y true) ⊥ X | U` implies marginal conditional
+unconfoundedness $X \perp Y_a \mid U$ for each arm `a : Bool`. -/
+theorem condIndepFun_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω] [MeasurableSpace 𝒰]
+    {X : Ω → Bool} {Y : Bool → Ω → Bool} {U : Ω → 𝒰} {μ : Measure Ω} [IsFiniteMeasure μ]
+    (a : Bool) (hU : Measurable U)
+    (hUnc : IsUnconfounded X (Y false) (Y true) (MeasurableSpace.comap U inferInstance)
+      hU.comap_le μ) :
+    X ⟂ᵢ[U, hU; μ] Y a := by
+  rw [condIndepFun_iff_condIndep]
+  refine condIndep_of_condIndep_of_le_right (isUnconfounded_iff.mp hUnc) ?_
+  have hfac : Y a = (fun p : Bool × Bool ↦ if a then p.2 else p.1) ∘
+      (fun ω ↦ (Y false ω, Y true ω)) := by
+    ext ω; cases a <;> rfl
+  rw [hfac, ← MeasurableSpace.comap_comp]
+  exact MeasurableSpace.comap_mono Measurable.of_discrete.comap_le
+
+/-- Under marginal conditional unconfoundedness $X \perp Y_a \mid U$, conditioning $Y_a = y$ on
+$(X = b, U = u)$ reduces to conditioning on $U = u$ alone. -/
+theorem condEventProb_Y_eq_condEventProb_U_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
+    {U : Ω → 𝒰} {μ : Measure Ω} [IsFiniteMeasure μ] (a b : Bool) (u : 𝒰) (hX : Measurable X)
+    (hYa : Measurable (Y a)) (hU : Measurable U) (hCI : X ⟂ᵢ[U, hU; μ] Y a)
+    (hpos : μ.real {ω | X ω = b ∧ U ω = u} ≠ 0) :
+    condEventProb {ω | Y a ω = true} {ω | X ω = b ∧ U ω = u} μ =
+      condEventProb {ω | Y a ω = true} {ω | U ω = u} μ :=
+  condEventProb_eq_of_condIndep_stratum u hU (hX (measurableSet_singleton b))
+    (hYa (measurableSet_singleton true))
+    ((condIndepFun_iff _ hU.comap_le X (Y a) hX hYa μ).mp hCI _ _
+      ⟨{b}, measurableSet_singleton b, rfl⟩ ⟨{true}, measurableSet_singleton true, rfl⟩) hpos
+
+/-- Under joint conditional unconfoundedness `(Y₀, Y₁) ⊥ X | U`, conditioning $Y_a = y$ on
 $(X = b, U = u)$ reduces to conditioning on $U = u$ alone. -/
 theorem condEventProb_Y_eq_condEventProb_U_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω]
     [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
@@ -211,14 +264,27 @@ theorem condEventProb_Y_eq_condEventProb_U_of_isUnconfounded {𝒰 : Type*} [Sta
       hU.comap_le μ) (hpos : μ.real {ω | X ω = b ∧ U ω = u} ≠ 0) :
     condEventProb {ω | Y a ω = true} {ω | X ω = b ∧ U ω = u} μ =
       condEventProb {ω | Y a ω = true} {ω | U ω = u} μ :=
-  condEventProb_eq_of_condIndep_stratum u hU (hX (measurableSet_singleton b))
-    ((by cases a <;> assumption : Measurable (Y a)) (measurableSet_singleton true))
-    ((condIndep_iff _ _ _ hU.comap_le hX.comap_le (hY₀.prodMk hY₁).comap_le μ).mp
-      (isUnconfounded_iff.mp hUnc) _ _ ⟨{b}, measurableSet_singleton b, rfl⟩
-      (by cases a <;> [exact ⟨{p : Bool × Bool | p.1 = true}, MeasurableSet.of_discrete, rfl⟩;
-        exact ⟨{p : Bool × Bool | p.2 = true}, MeasurableSet.of_discrete, rfl⟩])) hpos
+  condEventProb_Y_eq_condEventProb_U_of_condIndepFun a b u hX (by cases a <;> assumption) hU
+    (condIndepFun_of_isUnconfounded a hU hUnc) hpos
 
-/-- Under conditional unconfoundedness $Y_a \perp X \mid U$, counterfactual consistency, and
+/-- Under marginal conditional unconfoundedness $X \perp Y_a \mid U$, counterfactual consistency,
+and positivity of strata $(X = b, U = u)$ and $(X = a, U = u)$,
+$p(Y_a = y \mid X = b, U = u) = p(Y = y \mid X = a, U = u)$. -/
+theorem condEventProb_Y_eq_condEventProb_Yobs_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
+    {Yobs : Ω → Bool} {U : Ω → 𝒰} {μ : Measure Ω} [IsFiniteMeasure μ] (a b : Bool) (u : 𝒰)
+    (hX : Measurable X) (hYa : Measurable (Y a)) (hU : Measurable U)
+    (hcons : Yobs = realizedOutcome X Y) (hCI : X ⟂ᵢ[U, hU; μ] Y a)
+    (hb : μ.real {ω | X ω = b ∧ U ω = u} ≠ 0) (ha : μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
+    condEventProb {ω | Y a ω = true} {ω | X ω = b ∧ U ω = u} μ =
+      condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ := by
+  rw [condEventProb_Y_eq_condEventProb_U_of_condIndepFun a b u hX hYa hU hCI hb,
+    ← condEventProb_Y_eq_condEventProb_U_of_condIndepFun a a u hX hYa hU hCI ha,
+    condEventProb_def, condEventProb_def]
+  exact congrArg (fun S ↦ μ.real S / _) (Set.ext fun _ ↦ and_congr_left fun h ↦ by
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hcons, realizedOutcome_apply, h.1])
+
+/-- Under joint conditional unconfoundedness `(Y₀, Y₁) ⊥ X | U`, counterfactual consistency, and
 positivity of strata $(X = b, U = u)$ and $(X = a, U = u)$,
 $p(Y_a = y \mid X = b, U = u) = p(Y = y \mid X = a, U = u)$. -/
 theorem condEventProb_Y_eq_condEventProb_Yobs_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω]
@@ -229,12 +295,9 @@ theorem condEventProb_Y_eq_condEventProb_Yobs_of_isUnconfounded {𝒰 : Type*} [
       (Y true) (MeasurableSpace.comap U inferInstance) hU.comap_le μ)
     (hb : μ.real {ω | X ω = b ∧ U ω = u} ≠ 0) (ha : μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
     condEventProb {ω | Y a ω = true} {ω | X ω = b ∧ U ω = u} μ =
-      condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ := by
-  rw [condEventProb_Y_eq_condEventProb_U_of_isUnconfounded a b u hX hY₀ hY₁ hU hUnc hb,
-    ← condEventProb_Y_eq_condEventProb_U_of_isUnconfounded a a u hX hY₀ hY₁ hU hUnc ha,
-    condEventProb_def, condEventProb_def]
-  exact congrArg (fun S ↦ μ.real S / _) (Set.ext fun _ ↦ and_congr_left fun h ↦ by
-    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hcons, realizedOutcome_apply, h.1])
+      condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ :=
+  condEventProb_Y_eq_condEventProb_Yobs_of_condIndepFun a b u hX (by cases a <;> assumption) hU
+    hcons (condIndepFun_of_isUnconfounded a hU hUnc) hb ha
 
 /-- Upper sensitivity parameter $M_a = \sup_u p(y \mid a, u)$, taking the supremum over
 confounder values $u$ with $p(X = a, U = u) > 0$. -/
@@ -314,24 +377,47 @@ private theorem saMinY_mul_le_probJoint_le_saMaxY_mul {𝒰 : Type*} [Finite �
       | (rw [saMaxY_def]; exact le_csSup ⟨1, fun _ ⟨_, _, r⟩ ↦ r ▸ condEventProb_le_one _ _ μ⟩
           ⟨u, hua, rfl⟩)
 
-private theorem saBounds_condProb_Y {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
+private theorem saBounds_condProb_Y_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
     [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
     {Yobs : Ω → Bool} {U : Ω → 𝒰} (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ]
-    (hX : Measurable X) (hY₀ : Measurable (Y false)) (hY₁ : Measurable (Y true))
-    (hU : Measurable U) (hcons : Yobs = realizedOutcome X Y) (hUnc : IsUnconfounded X (Y false)
-      (Y true) (MeasurableSpace.comap U inferInstance) hU.comap_le μ) (hb : 0 < probObsX X b μ)
+    (hX : Measurable X) (hYa : Measurable (Y a)) (hU : Measurable U)
+    (hcons : Yobs = realizedOutcome X Y) (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
     (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
     saMinY X Yobs U a μ ≤ condProb (Y a) X true b μ ∧
       condProb (Y a) X true b μ ≤ saMaxY X Yobs U a μ := by
   have hbd := saMinY_mul_le_probJoint_le_saMaxY_mul (X := X) (Yobs := Yobs) (Y' := Y a) (U := U)
-    a b hX (by cases a <;> assumption) hU fun u hu ↦
+    a b hX hYa hU fun u hu ↦
       ⟨lt_of_le_of_ne measureReal_nonneg (Ne.symm (hpos u hu)),
-        condEventProb_Y_eq_condEventProb_Yobs_of_isUnconfounded a b u hX hY₀ hY₁ hU hcons hUnc hu
+        condEventProb_Y_eq_condEventProb_Yobs_of_condIndepFun a b u hX hYa hU hcons hCI hu
           (hpos u hu)⟩
   rw [condProb_def, le_div_iff₀ hb, div_le_iff₀ hb]; exact hbd
 
-/-- Lower confounder bound under finite confounder alphabet, conditional unconfoundedness
-$Y_a \perp X \mid U$, counterfactual consistency, and stratum positivity:
+/-- Lower confounder bound under finite confounder alphabet, marginal conditional unconfoundedness
+$X \perp Y_a \mid U$, counterfactual consistency, and stratum positivity:
+$m_a \le p(Y_a = y \mid X = b)$. -/
+theorem saMinY_le_condProb_Y_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
+    {Yobs : Ω → Bool} {U : Ω → 𝒰} (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ]
+    (hX : Measurable X) (hYa : Measurable (Y a)) (hU : Measurable U)
+    (hcons : Yobs = realizedOutcome X Y) (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
+    (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
+    saMinY X Yobs U a μ ≤ condProb (Y a) X true b μ :=
+  (saBounds_condProb_Y_of_condIndepFun a b hX hYa hU hcons hCI hb hpos).1
+
+/-- Upper confounder bound under finite confounder alphabet, marginal conditional unconfoundedness
+$X \perp Y_a \mid U$, counterfactual consistency, and stratum positivity:
+$p(Y_a = y \mid X = b) \le M_a$. -/
+theorem condProb_Y_le_saMaxY_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
+    {Yobs : Ω → Bool} {U : Ω → 𝒰} (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ]
+    (hX : Measurable X) (hYa : Measurable (Y a)) (hU : Measurable U)
+    (hcons : Yobs = realizedOutcome X Y) (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
+    (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
+    condProb (Y a) X true b μ ≤ saMaxY X Yobs U a μ :=
+  (saBounds_condProb_Y_of_condIndepFun a b hX hYa hU hcons hCI hb hpos).2
+
+/-- Lower confounder bound under finite confounder alphabet, joint conditional unconfoundedness
+`(Y₀, Y₁) ⊥ X | U`, counterfactual consistency, and stratum positivity:
 $m_a \le p(Y_a = y \mid X = b)$. -/
 theorem saMinY_le_condProb_Y_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
     [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
@@ -341,10 +427,11 @@ theorem saMinY_le_condProb_Y_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpac
       (Y true) (MeasurableSpace.comap U inferInstance) hU.comap_le μ) (hb : 0 < probObsX X b μ)
     (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
     saMinY X Yobs U a μ ≤ condProb (Y a) X true b μ :=
-  (saBounds_condProb_Y a b hX hY₀ hY₁ hU hcons hUnc hb hpos).1
+  saMinY_le_condProb_Y_of_condIndepFun a b hX (by cases a <;> assumption) hU hcons
+    (condIndepFun_of_isUnconfounded a hU hUnc) hb hpos
 
-/-- Upper confounder bound under finite confounder alphabet, conditional unconfoundedness
-$Y_a \perp X \mid U$, counterfactual consistency, and stratum positivity:
+/-- Upper confounder bound under finite confounder alphabet, joint conditional unconfoundedness
+`(Y₀, Y₁) ⊥ X | U`, counterfactual consistency, and stratum positivity:
 $p(Y_a = y \mid X = b) \le M_a$. -/
 theorem condProb_Y_le_saMaxY_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
     [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
@@ -354,7 +441,8 @@ theorem condProb_Y_le_saMaxY_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpac
       (Y true) (MeasurableSpace.comap U inferInstance) hU.comap_le μ) (hb : 0 < probObsX X b μ)
     (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
     condProb (Y a) X true b μ ≤ saMaxY X Yobs U a μ :=
-  (saBounds_condProb_Y a b hX hY₀ hY₁ hU hcons hUnc hb hpos).2
+  condProb_Y_le_saMaxY_of_condIndepFun a b hX (by cases a <;> assumption) hU hcons
+    (condIndepFun_of_isUnconfounded a hU hUnc) hb hpos
 
 /-- Sensitivity bounds on $p(y_x)$ under a finite measure, measurable $X, Y_x$, and
 counterfactual consistency: if $m_x \le p(y_x \mid x') \le M_x$, then
@@ -482,8 +570,31 @@ theorem probImmunity_le_saImmunityUpper {X : Ω → Bool} {Y : Bool → Ω → B
       probObsY_eq_probJoint_add (X := X) (Yobs := Yobs) true (μ := μ) hX hYobs]
 
 /-- Sensitivity bounds for $p(\text{immunity})$ specialized to `(saMinY, saMaxY)` under a
-probability measure on a finite confounder alphabet, conditional unconfoundedness
-$Y_a \perp X \mid U$, counterfactual consistency, and stratum positivity. -/
+probability measure on a finite confounder alphabet, marginal conditional unconfoundedness
+$X \perp Y_a \mid U$, counterfactual consistency, and stratum positivity. -/
+theorem saImmunity_bounds_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
+    {Yobs : Ω → Bool} {U : Ω → 𝒰} {μ : Measure Ω} [IsProbabilityMeasure μ] (hX : Measurable X)
+    (hY₀ : Measurable (Y false)) (hY₁ : Measurable (Y true)) (hU : Measurable U)
+    (hcons : Yobs = realizedOutcome X Y) (hCI : ∀ a, X ⟂ᵢ[U, hU; μ] Y a)
+    (hXt : 0 < probObsX X true μ) (hXf : 0 < probObsX X false μ)
+    (hpos : ∀ a u, μ.real {ω | X ω = !a ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
+    saImmunityLower X Yobs (saMinY X Yobs U true μ) (saMinY X Yobs U false μ) μ ≤
+        probImmunity Y μ ∧
+      probImmunity Y μ ≤
+        saImmunityUpper X Yobs (saMaxY X Yobs U true μ) (saMaxY X Yobs U false μ) μ :=
+  ⟨saImmunityLower_le_probImmunity hX hY₀ hY₁ hcons
+      (saMinY_le_condProb_Y_of_condIndepFun true false hX hY₁ hU hcons (hCI true) hXf (hpos true))
+      (saMinY_le_condProb_Y_of_condIndepFun false true hX hY₀ hU hcons (hCI false) hXt
+        (hpos false)),
+    probImmunity_le_saImmunityUpper hX hY₀ hY₁ hcons
+      (condProb_Y_le_saMaxY_of_condIndepFun true false hX hY₁ hU hcons (hCI true) hXf (hpos true))
+      (condProb_Y_le_saMaxY_of_condIndepFun false true hX hY₀ hU hcons (hCI false) hXt
+        (hpos false))⟩
+
+/-- Sensitivity bounds for $p(\text{immunity})$ specialized to `(saMinY, saMaxY)` under a
+probability measure on a finite confounder alphabet, joint conditional unconfoundedness
+`(Y₀, Y₁) ⊥ X | U`, counterfactual consistency, and stratum positivity. -/
 theorem saImmunity_bounds_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace Ω] [Finite 𝒰]
     [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool}
     {Yobs : Ω → Bool} {U : Ω → 𝒰} {μ : Measure Ω} [IsProbabilityMeasure μ] (hX : Measurable X)
@@ -496,14 +607,8 @@ theorem saImmunity_bounds_of_isUnconfounded {𝒰 : Type*} [StandardBorelSpace �
         probImmunity Y μ ∧
       probImmunity Y μ ≤
         saImmunityUpper X Yobs (saMaxY X Yobs U true μ) (saMaxY X Yobs U false μ) μ :=
-  ⟨saImmunityLower_le_probImmunity hX hY₀ hY₁ hcons
-      (saMinY_le_condProb_Y_of_isUnconfounded true false hX hY₀ hY₁ hU hcons hUnc hXf (hpos true))
-      (saMinY_le_condProb_Y_of_isUnconfounded false true hX hY₀ hY₁ hU hcons hUnc hXt
-        (hpos false)),
-    probImmunity_le_saImmunityUpper hX hY₀ hY₁ hcons
-      (condProb_Y_le_saMaxY_of_isUnconfounded true false hX hY₀ hY₁ hU hcons hUnc hXf (hpos true))
-      (condProb_Y_le_saMaxY_of_isUnconfounded false true hX hY₀ hY₁ hU hcons hUnc hXt
-        (hpos false))⟩
+  saImmunity_bounds_of_condIndepFun hX hY₀ hY₁ hU hcons
+    (fun a ↦ condIndepFun_of_isUnconfounded a hU hUnc) hXt hXf hpos
 
 /-- Possible-region bounds for sensitivity parameters over a finite confounder alphabet under a
 finite measure, measurable $(X, Y_{\mathrm{obs}}, U)$, and $p(X = a) > 0$:
@@ -520,6 +625,463 @@ theorem saMinY_le_condProb_le_saMaxY {𝒰 : Type*} [Finite 𝒰] [MeasurableSpa
   exact ⟨saMinY_nonneg X Yobs U a μ, hbd.1, hbd.2, saMaxY_le_one X Yobs U a μ⟩
 
 end SensitivityBounds
+
+section GeneralConfounderSensitivity
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
+
+/-- Radon--Nikodym conditional outcome probability $p(y \mid a, u)$ on a general measurable
+confounder space `𝒰`, defined as the `.toReal` Radon--Nikodym derivative of
+`(μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U` with respect to
+`(μ.restrict {ω | X ω = a}).map U`. -/
+noncomputable def saCondProbU {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool)
+    (U : Ω → 𝒰) (a : Bool) (μ : Measure Ω) (u : 𝒰) : ℝ :=
+  (((μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U).rnDeriv
+    ((μ.restrict {ω | X ω = a}).map U) u).toReal
+
+/-- Definitional equality for `saCondProbU`. -/
+theorem saCondProbU_def {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool) (U : Ω → 𝒰)
+    (a : Bool) (μ : Measure Ω) (u : 𝒰) :
+    saCondProbU X Yobs U a μ u =
+      (((μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U).rnDeriv
+        ((μ.restrict {ω | X ω = a}).map U) u).toReal := by simp only [saCondProbU]
+
+/-- General upper sensitivity parameter $M_a = \mathrm{ess\,sup}_u\, p(y \mid a, u)$ with
+respect to the arm-`a` confounder law `(μ.restrict {ω | X ω = a}).map U`, vanishing when
+`probObsX X a μ = 0`. -/
+noncomputable def saEssMaxY {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool) (U : Ω → 𝒰)
+    (a : Bool) (μ : Measure Ω) : ℝ :=
+  if probObsX X a μ = 0 then 0 else
+    essSup (saCondProbU X Yobs U a μ) ((μ.restrict {ω | X ω = a}).map U)
+
+/-- Definitional equality for `saEssMaxY`. -/
+theorem saEssMaxY_def {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool) (U : Ω → 𝒰)
+    (a : Bool) (μ : Measure Ω) : saEssMaxY X Yobs U a μ = if probObsX X a μ = 0 then 0 else
+      essSup (saCondProbU X Yobs U a μ) ((μ.restrict {ω | X ω = a}).map U) := by
+  simp only [saEssMaxY]
+
+/-- General lower sensitivity parameter $m_a = \mathrm{ess\,inf}_u\, p(y \mid a, u)$ with
+respect to the arm-`a` confounder law `(μ.restrict {ω | X ω = a}).map U`, vanishing when
+`probObsX X a μ = 0`. -/
+noncomputable def saEssMinY {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool) (U : Ω → 𝒰)
+    (a : Bool) (μ : Measure Ω) : ℝ :=
+  if probObsX X a μ = 0 then 0 else
+    essInf (saCondProbU X Yobs U a μ) ((μ.restrict {ω | X ω = a}).map U)
+
+/-- Definitional equality for `saEssMinY`. -/
+theorem saEssMinY_def {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool) (U : Ω → 𝒰)
+    (a : Bool) (μ : Measure Ω) : saEssMinY X Yobs U a μ = if probObsX X a μ = 0 then 0 else
+      essInf (saCondProbU X Yobs U a μ) ((μ.restrict {ω | X ω = a}).map U) := by
+  simp only [saEssMinY]
+
+private theorem map_restrict_outcome_le_arm {𝒰 : Type*} [MeasurableSpace 𝒰]
+    (X Yobs : Ω → Bool) (U : Ω → 𝒰) (hU : Measurable U) (a : Bool) (μ : Measure Ω) :
+    (μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U ≤ (μ.restrict {ω | X ω = a}).map U :=
+  Measure.map_mono (Measure.restrict_mono (s := {ω | X ω = a ∧ Yobs ω = true})
+    (s' := {ω | X ω = a}) (fun _ h ↦ h.1) le_rfl) hU
+
+private theorem map_restrict_arm_ne_zero {𝒰 : Type*} [MeasurableSpace 𝒰] {X : Ω → Bool}
+    {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω} (hU : Measurable U)
+    (ha : probObsX X a μ ≠ 0) : (μ.restrict {ω | X ω = a}).map U ≠ 0 := by
+  intro h0; apply ha
+  rw [probObsX_def, Measure.real,
+    show μ {ω | X ω = a} = ((μ.restrict {ω | X ω = a}).map U) Set.univ by
+      rw [Measure.map_apply hU .univ, Set.preimage_univ, Measure.restrict_apply .univ,
+        Set.univ_inter], h0]; simp
+
+private theorem saCondProbU_ae_le_one {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool)
+    (U : Ω → 𝒰) (hU : Measurable U) (a : Bool) (μ : Measure Ω) [IsFiniteMeasure μ] :
+    ∀ᵐ u ∂((μ.restrict {ω | X ω = a}).map U), saCondProbU X Yobs U a μ u ≤ 1 :=
+  (Measure.rnDeriv_le_one_of_le (map_restrict_outcome_le_arm X Yobs U hU a μ)).mono fun _ hu ↦
+    (ENNReal.toReal_mono ENNReal.one_ne_top hu).trans_eq ENNReal.toReal_one
+
+private theorem saEssMinY_ae_le {𝒰 : Type*} [MeasurableSpace 𝒰] {X Yobs : Ω → Bool}
+    {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω} (hU : Measurable U)
+    (ha : probObsX X a μ ≠ 0) : ∀ᵐ u ∂((μ.restrict {ω | X ω = a}).map U),
+      saEssMinY X Yobs U a μ ≤ saCondProbU X Yobs U a μ u := by
+  have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha⟩
+  simp only [saEssMinY_def, ha, ↓reduceIte]
+  exact ae_essInf_le (Filter.isBoundedUnder_of_eventually_ge
+    (Filter.Eventually.of_forall fun _ ↦ ENNReal.toReal_nonneg))
+
+private theorem ae_le_saEssMaxY {𝒰 : Type*} [MeasurableSpace 𝒰] {X Yobs : Ω → Bool}
+    {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hU : Measurable U)
+    (ha : probObsX X a μ ≠ 0) : ∀ᵐ u ∂((μ.restrict {ω | X ω = a}).map U),
+      saCondProbU X Yobs U a μ u ≤ saEssMaxY X Yobs U a μ := by
+  have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha⟩
+  simp only [saEssMaxY_def, ha, ↓reduceIte]
+  exact ae_le_essSup
+    (Filter.isBoundedUnder_of_eventually_le (saCondProbU_ae_le_one X Yobs U hU a μ))
+
+/-- Nonnegativity `0 ≤ saEssMinY X Yobs U a μ` on any measurable confounder space. -/
+theorem saEssMinY_nonneg {𝒰 : Type*} [MeasurableSpace 𝒰] {X Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hU : Measurable U) :
+    0 ≤ saEssMinY X Yobs U a μ := by
+  by_cases ha : probObsX X a μ = 0
+  · simp [saEssMinY_def, ha]
+  · have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha⟩
+    simp only [saEssMinY_def, ha, ↓reduceIte]
+    exact le_essInf_of_ae_le 0 (Filter.Eventually.of_forall fun _ ↦ ENNReal.toReal_nonneg)
+      (Filter.isCoboundedUnder_ge_of_eventually_le _ (saCondProbU_ae_le_one X Yobs U hU a μ))
+
+/-- Upper bound `saEssMaxY X Yobs U a μ ≤ 1` on any measurable confounder space. -/
+theorem saEssMaxY_le_one {𝒰 : Type*} [MeasurableSpace 𝒰] {X Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hU : Measurable U) :
+    saEssMaxY X Yobs U a μ ≤ 1 := by
+  by_cases ha : probObsX X a μ = 0
+  · simp [saEssMaxY_def, ha]
+  · have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha⟩
+    simp only [saEssMaxY_def, ha, ↓reduceIte]
+    exact essSup_le_of_ae_le 1 (saCondProbU_ae_le_one X Yobs U hU a μ)
+      (Filter.isCoboundedUnder_le_of_le _ fun _ ↦ ENNReal.toReal_nonneg)
+
+private theorem setIntegral_saCondProbU {𝒰 : Type*} [MeasurableSpace 𝒰] (X Yobs : Ω → Bool)
+    (U : Ω → 𝒰) (a : Bool) (μ : Measure Ω) [IsFiniteMeasure μ] (hU : Measurable U) (S : Set 𝒰) :
+    ∫ u in S, saCondProbU X Yobs U a μ u ∂((μ.restrict {ω | X ω = a}).map U) =
+      ((μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U).real S := by
+  simpa [saCondProbU_def] using Measure.setIntegral_toReal_rnDeriv
+    (Measure.absolutelyContinuous_of_le (map_restrict_outcome_le_arm X Yobs U hU a μ)) S
+
+/-- Possible-region bounds on an arbitrary measurable confounder space under a finite measure,
+measurable $U$, and $p(X = a) > 0$: $0 \le m_a \le p(y \mid a) \le M_a \le 1$. -/
+theorem saEssMinY_le_condProb_le_saEssMaxY {𝒰 : Type*} [MeasurableSpace 𝒰]
+    {X Yobs : Ω → Bool} {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω} [IsFiniteMeasure μ]
+    (hU : Measurable U) (ha : 0 < probObsX X a μ) :
+    0 ≤ saEssMinY X Yobs U a μ ∧ saEssMinY X Yobs U a μ ≤ condProb Yobs X true a μ ∧
+      condProb Yobs X true a μ ≤ saEssMaxY X Yobs U a μ ∧ saEssMaxY X Yobs U a μ ≤ 1 := by
+  let νa := (μ.restrict {ω | X ω = a}).map U
+  have hInt : Integrable (saCondProbU X Yobs U a μ) νa :=
+    integrableOn_univ.mp (Measure.integrableOn_toReal_rnDeriv (measure_ne_top _ _))
+  have hν_univ : νa.real Set.univ = probObsX X a μ := by
+    rw [probObsX_def, Measure.real, Measure.real, Measure.map_apply hU .univ, Set.preimage_univ,
+      Measure.restrict_apply .univ, Set.univ_inter]
+  have hint_eq : ∫ u, saCondProbU X Yobs U a μ u ∂νa = probJoint X Yobs a true μ := by
+    rw [← setIntegral_univ, setIntegral_saCondProbU X Yobs U a μ hU Set.univ, probJoint_def,
+      Measure.real, Measure.real, Measure.map_apply hU .univ, Set.preimage_univ,
+      Measure.restrict_apply .univ, Set.univ_inter]
+  have hlo : saEssMinY X Yobs U a μ * probObsX X a μ ≤ probJoint X Yobs a true μ := by
+    rw [← hint_eq, ← hν_univ, mul_comm, ← smul_eq_mul, ← integral_const (saEssMinY X Yobs U a μ)]
+    exact integral_mono_ae (integrable_const _) hInt (saEssMinY_ae_le a hU ha.ne')
+  have hhi : probJoint X Yobs a true μ ≤ saEssMaxY X Yobs U a μ * probObsX X a μ := by
+    rw [← hint_eq, ← hν_univ, mul_comm, ← smul_eq_mul, ← integral_const (saEssMaxY X Yobs U a μ)]
+    exact integral_mono_ae hInt (integrable_const _) (ae_le_saEssMaxY a hU ha.ne')
+  rw [condProb_def, le_div_iff₀ ha, div_le_iff₀ ha]
+  exact ⟨saEssMinY_nonneg a hU, hlo, hhi, saEssMaxY_le_one a hU⟩
+
+private theorem condExp_indicator_bounds {𝒰 : Type*} [MeasurableSpace 𝒰] {U : Ω → 𝒰}
+    (hU : Measurable U) {μ : Measure Ω} [IsFiniteMeasure μ] {S : Set Ω} (hS : MeasurableSet S) :
+    (0 : Ω → ℝ) ≤ᵐ[μ] μ[S.indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap U inferInstance] ∧
+      μ[S.indicator (fun _ ↦ (1 : ℝ)) | MeasurableSpace.comap U inferInstance] ≤ᵐ[μ] (1 : Ω → ℝ) :=
+  ⟨condExp_nonneg (.of_forall fun _ ↦ Set.indicator_nonneg (fun _ _ ↦ by norm_num) _),
+    (condExp_mono (Integrable.indicator (integrable_const 1) hS) (integrable_const 1)
+      (.of_forall fun ω ↦ by by_cases h : ω ∈ S <;> simp [h])).trans
+      (.of_forall fun _ ↦ by rw [condExp_const hU.comap_le (1 : ℝ)]; rfl)⟩
+
+private theorem setIntegral_arm_condExp_eq {𝒰 : Type*} [StandardBorelSpace Ω] [MeasurableSpace 𝒰]
+    {X : Ω → Bool} {Y : Bool → Ω → Bool} {U : Ω → 𝒰} (a c : Bool) {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hX : Measurable X) (hYa : Measurable (Y a)) (hU : Measurable U)
+    (hCI : X ⟂ᵢ[U, hU; μ] Y a) {pY : 𝒰 → ℝ} (hpY_m : Measurable pY)
+    (hpY_eq : μ[{ω | Y a ω = true}.indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap U inferInstance] = pY ∘ U)
+    (S : Set 𝒰) (hS : MeasurableSet S) :
+    ∫ u in S, pY u ∂((μ.restrict {ω | X ω = c}).map U) =
+      μ.real (({ω | X ω = c} ∩ {ω | Y a ω = true}) ∩ U ⁻¹' S) := by
+  let tC : Set Ω := {ω | X ω = c}; let tY : Set Ω := {ω | Y a ω = true}
+  have htC : MeasurableSet tC := hX (measurableSet_singleton c)
+  have htY : MeasurableSet tY := hYa (measurableSet_singleton true)
+  have hus : MeasurableSet (U ⁻¹' S) := hU hS
+  have hpY_U_sm : StronglyMeasurable[MeasurableSpace.comap U inferInstance] (pY ∘ U) :=
+    (hpY_m.comp (comap_measurable U)).stronglyMeasurable
+  obtain ⟨h0, h1⟩ := condExp_indicator_bounds (μ := μ) hU htY
+  have hpY_eq' : μ[tY.indicator (fun _ ↦ (1 : ℝ)) | _] = pY ∘ U := hpY_eq
+  have hpY_U_bd : ∀ᵐ ω ∂μ, ‖(pY ∘ U) ω‖ ≤ 1 := by
+    filter_upwards [h0, h1] with ω hω0 hω1
+    rw [hpY_eq'] at hω0 hω1
+    rw [Real.norm_eq_abs, abs_le]; exact ⟨by linarith [show (0 : ℝ) ≤ (pY ∘ U) ω from hω0],
+      by simpa using hω1⟩
+  have hpull := condExp_stronglyMeasurable_mul_of_bound hU.comap_le hpY_U_sm
+    (Integrable.indicator (integrable_const 1) htC) 1 hpY_U_bd
+  have hci := (condIndepFun_iff _ hU.comap_le X (Y a) hX hYa μ).mp hCI tC tY
+    ⟨{c}, measurableSet_singleton c, rfl⟩ ⟨{true}, measurableSet_singleton true, rfl⟩
+  have hind_prod : Integrable ((pY ∘ U) * tC.indicator (fun _ ↦ (1 : ℝ))) μ := by
+    refine Integrable.mono' (integrable_const (1 : ℝ))
+      (((hpY_U_sm.mono hU.comap_le).aestronglyMeasurable).mul
+        ((measurable_const.indicator htC).aestronglyMeasurable)) ?_
+    filter_upwards [hpY_U_bd] with ω hω
+    rw [Pi.mul_apply, norm_mul]
+    calc ‖(pY ∘ U) ω‖ * ‖tC.indicator (fun _ ↦ (1 : ℝ)) ω‖
+        ≤ 1 * 1 := mul_le_mul hω (by by_cases h : ω ∈ tC <;> simp [h]) (norm_nonneg _) zero_le_one
+      _ = 1 := mul_one 1
+  calc ∫ u in S, pY u ∂((μ.restrict tC).map U)
+      = ∫ ω in U ⁻¹' S, pY (U ω) ∂(μ.restrict tC) :=
+          setIntegral_map hS hpY_m.aestronglyMeasurable hU.aemeasurable
+    _ = ∫ ω in U ⁻¹' S ∩ tC, (pY ∘ U) ω ∂μ := by rw [← Measure.restrict_restrict hus]; rfl
+    _ = ∫ ω in U ⁻¹' S, ((pY ∘ U) * tC.indicator (fun _ ↦ (1 : ℝ))) ω ∂μ := by
+          rw [← setIntegral_indicator htC]
+          exact setIntegral_congr_fun hus fun ω _ ↦ by
+            by_cases h : ω ∈ tC <;> simp [h, Pi.mul_apply]
+    _ = ∫ ω in U ⁻¹' S, μ[(pY ∘ U) * tC.indicator (fun _ ↦ (1 : ℝ)) |
+          MeasurableSpace.comap U inferInstance] ω ∂μ :=
+          (setIntegral_condExp hU.comap_le hind_prod ⟨S, hS, rfl⟩).symm
+    _ = ∫ ω in U ⁻¹' S, (μ[tC.indicator (fun _ ↦ (1 : ℝ)) |
+            MeasurableSpace.comap U inferInstance] *
+          μ[tY.indicator (fun _ ↦ (1 : ℝ)) |
+            MeasurableSpace.comap U inferInstance]) ω ∂μ :=
+          setIntegral_congr_ae hus (hpull.mono fun ω hω _ ↦ by
+            rw [hω]; simp only [Pi.mul_apply, hpY_eq', mul_comm])
+    _ = ∫ ω in U ⁻¹' S, μ[(tC ∩ tY).indicator (fun _ ↦ (1 : ℝ)) |
+          MeasurableSpace.comap U inferInstance] ω ∂μ :=
+          setIntegral_congr_ae hus (hci.mono fun _ h _ ↦ h.symm)
+    _ = ∫ ω in U ⁻¹' S, (tC ∩ tY).indicator (fun _ ↦ (1 : ℝ)) ω ∂μ :=
+          setIntegral_condExp hU.comap_le
+            (Integrable.indicator (integrable_const 1) (htC.inter htY)) ⟨S, hS, rfl⟩
+    _ = μ.real ((tC ∩ tY) ∩ U ⁻¹' S) := by
+          rw [setIntegral_indicator (htC.inter htY), setIntegral_const, smul_eq_mul, mul_one,
+            Set.inter_comm]
+
+private theorem saBounds_condProb_Y_ess_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool} {Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hX : Measurable X)
+    (hYa : Measurable (Y a)) (hU : Measurable U) (hcons : Yobs = realizedOutcome X Y)
+    (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
+    (hOverlap : (μ.restrict {ω | X ω = b}).map U ≪ (μ.restrict {ω | X ω = a}).map U) :
+    saEssMinY X Yobs U a μ ≤ condProb (Y a) X true b μ ∧
+      condProb (Y a) X true b μ ≤ saEssMaxY X Yobs U a μ := by
+  let νa := (μ.restrict {ω | X ω = a}).map U; let νb := (μ.restrict {ω | X ω = b}).map U
+  have hνb_ne : νb ≠ 0 := map_restrict_arm_ne_zero b hU hb.ne'
+  have hνa_ne : νa ≠ 0 := fun h0 ↦
+    hνb_ne (Measure.absolutelyContinuous_zero_iff.mp (h0 ▸ hOverlap))
+  have ha_pos : probObsX X a μ ≠ 0 := fun h0 ↦ hνa_ne <| Measure.ext fun S hS ↦ by
+    rw [Measure.map_apply hU hS, Measure.restrict_apply (hU hS)]
+    have hμ0 : μ {ω | X ω = a} = 0 := by
+      simpa [probObsX_def, Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top] using h0
+    exact measure_mono_null Set.inter_subset_right hμ0
+  obtain ⟨pY, hpY_m, hpY_eq⟩ := (stronglyMeasurable_condExp :
+    StronglyMeasurable[MeasurableSpace.comap U inferInstance]
+      (μ[{ω | Y a ω = true}.indicator (fun _ ↦ (1 : ℝ)) | _])).exists_eq_measurable_comp
+  obtain ⟨h0, h1⟩ := condExp_indicator_bounds (μ := μ) hU (hYa (.singleton true))
+  have hpY_eq' : μ[(Y a ⁻¹' {true}).indicator (fun _ ↦ (1 : ℝ)) | _] = pY ∘ U := hpY_eq
+  have hpY_bd_ae : ∀ᵐ u ∂(μ.map U), ‖pY u‖ ≤ 1 :=
+    (ae_map_iff hU.aemeasurable (measurableSet_le hpY_m.measurable.norm measurable_const)).mpr <| by
+      filter_upwards [h0, h1] with ω hω0 hω1
+      rw [hpY_eq'] at hω0 hω1
+      rw [Real.norm_eq_abs, abs_le]; exact ⟨by linarith [show (0 : ℝ) ≤ pY (U ω) from hω0],
+        by simpa using hω1⟩
+  have hpY_int_a : Integrable pY νa := Integrable.mono' (integrable_const (1 : ℝ))
+    hpY_m.aestronglyMeasurable
+    (Measure.absolutelyContinuous_of_le (Measure.map_mono Measure.restrict_le_self hU) hpY_bd_ae)
+  have hpY_int_b : Integrable pY νb := Integrable.mono' (integrable_const (1 : ℝ))
+    hpY_m.aestronglyMeasurable
+    (Measure.absolutelyContinuous_of_le (Measure.map_mono Measure.restrict_le_self hU) hpY_bd_ae)
+  have hf_int_a : Integrable (saCondProbU X Yobs U a μ) νa :=
+    integrableOn_univ.mp (Measure.integrableOn_toReal_rnDeriv (measure_ne_top _ _))
+  have hf_eq_pY_a : saCondProbU X Yobs U a μ =ᵐ[νa] pY := by
+    refine Integrable.ae_eq_of_forall_setIntegral_eq _ pY hf_int_a hpY_int_a fun S hS _ ↦ ?_
+    rw [setIntegral_saCondProbU X Yobs U a μ hU S,
+      setIntegral_arm_condExp_eq a a hX hYa hU hCI hpY_m.measurable hpY_eq S hS,
+      Measure.real, Measure.real, Measure.map_apply hU hS, Measure.restrict_apply (hU hS)]
+    congr 2; ext ω; simp only [Set.mem_preimage, Set.mem_inter_iff, Set.mem_ofPred_eq]
+    exact ⟨fun ⟨hu, hx, hy⟩ ↦ ⟨⟨hx, by rwa [hcons, realizedOutcome_apply, hx] at hy⟩, hu⟩,
+      fun ⟨⟨hx, hy⟩, hu⟩ ↦ ⟨hu, hx, by rwa [hcons, realizedOutcome_apply, hx]⟩⟩
+  have hjoint_b : probJoint X (Y a) b true μ = ∫ u, pY u ∂νb := by
+    have hS := setIntegral_arm_condExp_eq a b hX hYa hU hCI hpY_m.measurable hpY_eq .univ .univ
+    rw [setIntegral_univ] at hS; rw [hS, probJoint_def, Measure.real, Measure.real]
+    congr 2; ext ω; simp
+  have hf_eq_pY_b : saCondProbU X Yobs U a μ =ᵐ[νb] pY := hOverlap hf_eq_pY_a
+  have hνb_univ : νb.real Set.univ = probObsX X b μ := by
+    rw [probObsX_def, Measure.real, Measure.real, Measure.map_apply hU .univ, Set.preimage_univ,
+      Measure.restrict_apply .univ, Set.univ_inter]
+  have hlo : saEssMinY X Yobs U a μ * probObsX X b μ ≤ probJoint X (Y a) b true μ := by
+    rw [hjoint_b, ← hνb_univ, mul_comm, ← smul_eq_mul, ← integral_const (saEssMinY X Yobs U a μ)]
+    refine integral_mono_ae (integrable_const _) hpY_int_b ?_
+    filter_upwards [hf_eq_pY_b, hOverlap (saEssMinY_ae_le a hU ha_pos)] with _ heq hu
+    exact hu.trans_eq heq
+  have hhi : probJoint X (Y a) b true μ ≤ saEssMaxY X Yobs U a μ * probObsX X b μ := by
+    rw [hjoint_b, ← hνb_univ, mul_comm, ← smul_eq_mul, ← integral_const (saEssMaxY X Yobs U a μ)]
+    refine integral_mono_ae hpY_int_b (integrable_const _) ?_
+    filter_upwards [hf_eq_pY_b, hOverlap (ae_le_saEssMaxY a hU ha_pos)] with _ heq hu
+    exact heq.symm.trans_le hu
+  rw [condProb_def, le_div_iff₀ hb, div_le_iff₀ hb]; exact ⟨hlo, hhi⟩
+
+/-- Lower confounder bound on an arbitrary measurable confounder space `𝒰` under marginal
+conditional unconfoundedness $X \perp Y_a \mid U$, counterfactual consistency, and confounder-law
+overlap: $m_a \le p(Y_a = y \mid X = b)$. -/
+theorem saEssMinY_le_condProb_Y_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool} {Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hX : Measurable X)
+    (hYa : Measurable (Y a)) (hU : Measurable U) (hcons : Yobs = realizedOutcome X Y)
+    (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
+    (hOverlap : (μ.restrict {ω | X ω = b}).map U ≪ (μ.restrict {ω | X ω = a}).map U) :
+    saEssMinY X Yobs U a μ ≤ condProb (Y a) X true b μ :=
+  (saBounds_condProb_Y_ess_of_condIndepFun a b hX hYa hU hcons hCI hb hOverlap).1
+
+/-- Upper confounder bound on an arbitrary measurable confounder space `𝒰` under marginal
+conditional unconfoundedness $X \perp Y_a \mid U$, counterfactual consistency, and confounder-law
+overlap: $p(Y_a = y \mid X = b) \le M_a$. -/
+theorem condProb_Y_le_saEssMaxY_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool} {Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a b : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hX : Measurable X)
+    (hYa : Measurable (Y a)) (hU : Measurable U) (hcons : Yobs = realizedOutcome X Y)
+    (hCI : X ⟂ᵢ[U, hU; μ] Y a) (hb : 0 < probObsX X b μ)
+    (hOverlap : (μ.restrict {ω | X ω = b}).map U ≪ (μ.restrict {ω | X ω = a}).map U) :
+    condProb (Y a) X true b μ ≤ saEssMaxY X Yobs U a μ :=
+  (saBounds_condProb_Y_ess_of_condIndepFun a b hX hYa hU hcons hCI hb hOverlap).2
+
+/-- Sensitivity bounds for $p(\text{immunity})$ on an arbitrary measurable (including continuous)
+confounder space `𝒰`, under marginal conditional unconfoundedness $X \perp Y_a \mid U$,
+consistency, and mutual overlap between the arm-conditioned confounder laws. -/
+theorem saImmunity_ess_bounds_of_condIndepFun {𝒰 : Type*} [StandardBorelSpace Ω]
+    [MeasurableSpace 𝒰] {X : Ω → Bool} {Y : Bool → Ω → Bool} {Yobs : Ω → Bool} {U : Ω → 𝒰}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (hX : Measurable X) (hY₀ : Measurable (Y false))
+    (hY₁ : Measurable (Y true)) (hU : Measurable U) (hcons : Yobs = realizedOutcome X Y)
+    (hCI : ∀ a, X ⟂ᵢ[U, hU; μ] Y a) (hXt : 0 < probObsX X true μ) (hXf : 0 < probObsX X false μ)
+    (hOverlap : ∀ a, (μ.restrict {ω | X ω = !a}).map U ≪ (μ.restrict {ω | X ω = a}).map U) :
+    saImmunityLower X Yobs (saEssMinY X Yobs U true μ) (saEssMinY X Yobs U false μ) μ ≤
+        probImmunity Y μ ∧
+      probImmunity Y μ ≤
+        saImmunityUpper X Yobs (saEssMaxY X Yobs U true μ) (saEssMaxY X Yobs U false μ) μ :=
+  ⟨saImmunityLower_le_probImmunity hX hY₀ hY₁ hcons
+      (saEssMinY_le_condProb_Y_of_condIndepFun _ _ hX hY₁ hU hcons (hCI _) hXf (hOverlap _))
+      (saEssMinY_le_condProb_Y_of_condIndepFun _ _ hX hY₀ hU hcons (hCI _) hXt (hOverlap _)),
+    probImmunity_le_saImmunityUpper hX hY₀ hY₁ hcons
+      (condProb_Y_le_saEssMaxY_of_condIndepFun _ _ hX hY₁ hU hcons (hCI _) hXf (hOverlap _))
+      (condProb_Y_le_saEssMaxY_of_condIndepFun _ _ hX hY₀ hU hcons (hCI _) hXt (hOverlap _))⟩
+
+/-- On a finite discrete confounder alphabet, pointwise stratum positivity implies absolute
+continuity between the arm-conditioned confounder laws. -/
+theorem map_restrict_absolutelyContinuous_of_pos {𝒰 : Type*} [Finite 𝒰] [MeasurableSpace 𝒰]
+    [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {U : Ω → 𝒰} (a b : Bool) {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hU : Measurable U)
+    (hpos : ∀ u : 𝒰, μ.real {ω | X ω = b ∧ U ω = u} ≠ 0 → μ.real {ω | X ω = a ∧ U ω = u} ≠ 0) :
+    (μ.restrict {ω | X ω = b}).map U ≪ (μ.restrict {ω | X ω = a}).map U := by
+  have := Fintype.ofFinite 𝒰
+  intro S hSa
+  have hSb0 : ∀ u ∈ S, ((μ.restrict {ω | X ω = b}).map U) {u} = 0 := by
+    intro u hu; by_contra hne
+    have hna := hpos u fun hb0 ↦ hne <| by
+      rw [Measure.map_apply hU (measurableSet_singleton u),
+        Measure.restrict_apply (hU .of_discrete),
+        show U ⁻¹' {u} ∩ {ω | X ω = b} = {ω | X ω = b ∧ U ω = u} by ext; simp [and_comm]]
+      simpa [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top] using hb0
+    have hS0 : ((μ.restrict {ω | X ω = a}).map U) {u} = 0 :=
+      measure_mono_null (Set.singleton_subset_iff.mpr hu) hSa
+    rw [Measure.map_apply hU (measurableSet_singleton u),
+      Measure.restrict_apply (hU .of_discrete),
+      show U ⁻¹' {u} ∩ {ω | X ω = a} = {ω | X ω = a ∧ U ω = u} by ext; simp [and_comm]] at hS0
+    exact hna (by simp [Measure.real, hS0])
+  rw [← Set.biUnion_of_singleton S]; have := Set.toFinite S
+  refine le_antisymm ?_ zero_le
+  calc ((μ.restrict {ω | X ω = b}).map U) (⋃ u ∈ S, {u})
+      ≤ ∑' u : S, ((μ.restrict {ω | X ω = b}).map U) {u.1} := by
+          rw [Set.biUnion_eq_iUnion]; exact measure_iUnion_le _
+    _ = 0 := by simp [hSb0]
+
+private theorem saCondProbU_eq_condEventProb_of_finite {𝒰 : Type*}
+    [MeasurableSpace 𝒰] [MeasurableSingletonClass 𝒰] {X Yobs : Ω → Bool} {U : Ω → 𝒰}
+    (a : Bool) {μ : Measure Ω} [IsFiniteMeasure μ] (hU : Measurable U) {u : 𝒰}
+    (hu : 0 < μ.real {ω | X ω = a ∧ U ω = u}) :
+    saCondProbU X Yobs U a μ u =
+      condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ := by
+  have hνu : ((μ.restrict {ω | X ω = a}).map U).real {u} = μ.real {ω | X ω = a ∧ U ω = u} := by
+    rw [Measure.real, Measure.real, Measure.map_apply hU (measurableSet_singleton u),
+      Measure.restrict_apply (hU (measurableSet_singleton u))]
+    congr 2; ext ω; simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]; tauto
+  have hρu : ((μ.restrict {ω | X ω = a ∧ Yobs ω = true}).map U).real {u} =
+      μ.real ({ω | Yobs ω = true} ∩ {ω | X ω = a ∧ U ω = u}) := by
+    rw [Measure.real, Measure.real, Measure.map_apply hU (measurableSet_singleton u),
+      Measure.restrict_apply (hU (measurableSet_singleton u))]
+    congr 2; ext ω; simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]; tauto
+  have hint := setIntegral_saCondProbU X Yobs U a μ hU {u}
+  rw [integral_singleton, smul_eq_mul, hνu, hρu] at hint
+  rw [condEventProb_def, eq_div_iff hu.ne', mul_comm, hint]
+
+private theorem ae_pos_of_finite_nuArm {𝒰 : Type*} [Finite 𝒰] [MeasurableSpace 𝒰]
+    [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hU : Measurable U) :
+    ∀ᵐ u ∂((μ.restrict {ω | X ω = a}).map U), 0 < μ.real {ω | X ω = a ∧ U ω = u} := by
+  have := Fintype.ofFinite 𝒰; rw [ae_iff]
+  have hsub : {u : 𝒰 | ¬ (0 < μ.real {ω | X ω = a ∧ U ω = u})} ⊆
+      ⋃ u ∈ Finset.univ.filter (fun u ↦ μ.real {ω | X ω = a ∧ U ω = u} = 0), {u} := by
+    intro u hu; simp only [Set.mem_ofPred_eq, not_lt] at hu
+    simp [le_antisymm hu measureReal_nonneg]
+  refine le_antisymm ((measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans_eq ?_))
+    zero_le
+  refine Finset.sum_eq_zero fun u hu ↦ ?_
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
+  rw [Measure.map_apply hU (measurableSet_singleton u),
+    Measure.restrict_apply (hU (measurableSet_singleton u)),
+    show U ⁻¹' {u} ∩ {ω | X ω = a} = {ω | X ω = a ∧ U ω = u} by ext; simp [and_comm]]
+  simpa [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top] using hu
+
+private theorem nuArm_singleton_pos {𝒰 : Type*} [MeasurableSpace 𝒰]
+    [MeasurableSingletonClass 𝒰] {X : Ω → Bool} {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω}
+    (hU : Measurable U) {u : 𝒰} (hu : 0 < μ.real {ω | X ω = a ∧ U ω = u}) :
+    0 < ((μ.restrict {ω | X ω = a}).map U) {u} := by
+  rw [Measure.map_apply hU (measurableSet_singleton u),
+    Measure.restrict_apply (hU (measurableSet_singleton u)),
+    show U ⁻¹' {u} ∩ {ω | X ω = a} = {ω | X ω = a ∧ U ω = u} by ext; simp [and_comm]]
+  exact (ENNReal.toReal_pos_iff.mp hu).1
+
+/-- On a finite discrete confounder alphabet with `0 < probObsX X a μ`, `saEssMinY` agrees with
+the discrete infimum `saMinY`. -/
+theorem saEssMinY_eq_saMinY {𝒰 : Type*} [Finite 𝒰] [MeasurableSpace 𝒰]
+    [MeasurableSingletonClass 𝒰] {X Yobs : Ω → Bool} {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hU : Measurable U) (ha : 0 < probObsX X a μ) :
+    saEssMinY X Yobs U a μ = saMinY X Yobs U a μ := by
+  have := Fintype.ofFinite 𝒰
+  have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha.ne'⟩
+  have hb : BddBelow {r | ∃ u : 𝒰, 0 < μ.real {ω | X ω = a ∧ U ω = u} ∧
+      r = condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ} :=
+    ⟨0, fun _ ⟨_, _, hr⟩ ↦ hr ▸ condEventProb_nonneg _ _ μ⟩
+  refine le_antisymm ?_ ?_
+  · rw [saMinY_def]; refine le_csInf ?_ ?_
+    · obtain ⟨u, hu⟩ := (ae_pos_of_finite_nuArm a (μ := μ) hU (X := X)).exists
+      exact ⟨_, u, hu, rfl⟩
+    · rintro _ ⟨u, hu, rfl⟩
+      rw [← saCondProbU_eq_condEventProb_of_finite a hU hu]
+      have hbad : (μ.restrict {ω | X ω = a}).map U
+          {v | saCondProbU X Yobs U a μ v < saEssMinY X Yobs U a μ} = 0 := by
+        simpa [ae_iff, not_le] using saEssMinY_ae_le a hU ha.ne' (Yobs := Yobs)
+      by_contra hlt; rw [not_le] at hlt
+      exact (nuArm_singleton_pos a hU hu).ne' <| le_antisymm
+        ((measure_mono (Set.singleton_subset_iff.mpr hlt)).trans_eq hbad) zero_le
+  · simp only [saEssMinY_def, ha.ne', ↓reduceIte]
+    refine le_essInf_of_ae_le (saMinY X Yobs U a μ) ?_
+      (Filter.isCoboundedUnder_ge_of_eventually_le _ (saCondProbU_ae_le_one X Yobs U hU a μ))
+    filter_upwards [ae_pos_of_finite_nuArm a hU] with u hu
+    rw [saCondProbU_eq_condEventProb_of_finite a hU hu, saMinY_def]; exact csInf_le hb ⟨u, hu, rfl⟩
+
+/-- On a finite discrete confounder alphabet with `0 < probObsX X a μ`, `saEssMaxY` agrees with
+the discrete supremum `saMaxY`. -/
+theorem saEssMaxY_eq_saMaxY {𝒰 : Type*} [Finite 𝒰] [MeasurableSpace 𝒰]
+    [MeasurableSingletonClass 𝒰] {X Yobs : Ω → Bool} {U : Ω → 𝒰} (a : Bool) {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hU : Measurable U) (ha : 0 < probObsX X a μ) :
+    saEssMaxY X Yobs U a μ = saMaxY X Yobs U a μ := by
+  have := Fintype.ofFinite 𝒰
+  have : NeZero ((μ.restrict {ω | X ω = a}).map U) := ⟨map_restrict_arm_ne_zero a hU ha.ne'⟩
+  have hb : BddAbove {r | ∃ u : 𝒰, 0 < μ.real {ω | X ω = a ∧ U ω = u} ∧
+      r = condEventProb {ω | Yobs ω = true} {ω | X ω = a ∧ U ω = u} μ} :=
+    ⟨1, fun _ ⟨_, _, hr⟩ ↦ hr ▸ condEventProb_le_one _ _ μ⟩
+  refine le_antisymm ?_ ?_
+  · simp only [saEssMaxY_def, ha.ne', ↓reduceIte]
+    refine essSup_le_of_ae_le (saMaxY X Yobs U a μ) ?_
+      (Filter.isCoboundedUnder_le_of_le _ fun _ ↦ ENNReal.toReal_nonneg)
+    filter_upwards [ae_pos_of_finite_nuArm a hU] with u hu
+    rw [saCondProbU_eq_condEventProb_of_finite a hU hu, saMaxY_def]; exact le_csSup hb ⟨u, hu, rfl⟩
+  · rw [saMaxY_def]; refine csSup_le ?_ ?_
+    · obtain ⟨u, hu⟩ := (ae_pos_of_finite_nuArm a (μ := μ) hU (X := X)).exists
+      exact ⟨_, u, hu, rfl⟩
+    · rintro _ ⟨u, hu, rfl⟩
+      rw [← saCondProbU_eq_condEventProb_of_finite a hU hu]
+      have hbad : (μ.restrict {ω | X ω = a}).map U
+          {v | saEssMaxY X Yobs U a μ < saCondProbU X Yobs U a μ v} = 0 := by
+        simpa [ae_iff, not_le] using ae_le_saEssMaxY a hU ha.ne' (Yobs := Yobs)
+      by_contra hlt; rw [not_le] at hlt
+      exact (nuArm_singleton_pos a hU hu).ne' <| le_antisymm
+        ((measure_mono (Set.singleton_subset_iff.mpr hlt)).trans_eq hbad) zero_le
+
+end GeneralConfounderSensitivity
 
 section InformativeRegions
 

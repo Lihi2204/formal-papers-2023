@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Farhodjon Arzikulov, Utkirbek Khakimov,
-   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v1,
+   "On some counterparts of Rickart $*$-algebras", arXiv:2310.11519v4,
    https://arxiv.org/abs/2310.11519. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,7 +26,7 @@ import TauCeti.RingTheory.Semisimple.NilpotentIdeal
 /-!
 # Definitions and Core API for Almost Inner Rickart Algebras
 
-Core algebraic definitions and basic API for `arXiv:2310.11519v1` ("On some counterparts of
+Core algebraic definitions and basic API for `arXiv:2310.11519v4` ("On some counterparts of
 Rickart $*$-algebras", by F. N. Arzikulov and U. I. Khakimov): inner quadratic annihilators,
 square and cube sets, Peirce corners, nilpotent non-unital associative algebras and subalgebras,
 semisimple and one-dimensional simple subalgebras, Condition (A) (almost inner Rickart algebras),

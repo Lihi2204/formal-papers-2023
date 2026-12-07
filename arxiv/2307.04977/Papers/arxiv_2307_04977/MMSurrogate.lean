@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,14 +23,14 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# MM Surrogate and ADMM Sensing-Node Selection (`arXiv:2307.04977v1`, Section III-A)
+# MM Surrogate and ADMM Sensing-Node Selection (`arXiv:2307.04977v2`, Section III-A)
 
 Formalizes the exponential `l₀` sparsity surrogate, the Majorization-Minimization (MM) quadratic
 upper bound for the log-det PCRLB cost, the ADMM splitting updates on the box-simplex constraint,
 the diagonal-surrogate specialization, and three verified errata in Section III-A
 of Lei Xie, Hengtao He, Shenghui Song, and Yonina C. Eldar, *Model-Driven Sensing-Node Selection
 and Power Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*,
-`arXiv:2307.04977v1`.
+`arXiv:2307.04977v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -59,7 +59,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`):
+Compiled `main.tex` (`arXiv:2307.04977v2`):
 - Section III-A (`main.tex:713-769`): exponential `l₀` penalty `\mathcal{P}_\gamma` and Taylor
   majorizer `\label{prob2u}`.
 - Section III-A.1 (`main.tex:787-837`): quadratic log-det surrogate `\widetilde{\mathcal{G}}_1`,

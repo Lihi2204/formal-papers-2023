@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_00838.Defs
 # Cascading Failures in Financial Networks: Closed-Loop and Feedforward Control
 
 This module formalizes Subsections 4.1 and 4.2 of Stefanny Ramirez, Maaike Odijk, and Dario Bauso,
-*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v1`), covering the
+*Cascading failures: dynamics, stability and control* (`arXiv:2305.00838v2`), covering the
 feedback-feedforward external-investment control architecture, feedforward offset-positivity laws,
 and healthy-subspace invariance under bounded failed-company states:
 
@@ -68,7 +68,7 @@ allocation of external-asset investments `(LP2)` (Subsections 4.3–4.4) are dev
 
 ## Source correspondence
 
-- `templateArxiv.tex` (`arXiv:2305.00838v1`), Section 4:
+- `templateArxiv.tex` (`arXiv:2305.00838v2`), Section 4:
   - Subsection 4.1 (`\label{sec4.1:notation and background}`, `\label{eq:Dpstart}`–
     `\label{eq:Dpstart3}`, lines 567–671): `controlSignal`,
     `feedbackMatrix`, `closedLoopMatrix`, `signMatrix_mul_externalDiag_mul_feedbackMatrix`,

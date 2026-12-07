@@ -15,7 +15,7 @@ public import Papers.arxiv_2305_01300.DirichletLiouville
 /-!
 # Cofinite Subgraphs and Graph Ends Characterization of the $L^1$-Liouville Property
 
-Formalizes Theorem 5.6 (`\label{end_thm}`, `main.tex:667-701`) of Andrea Adriani and
+Formalizes Theorem 5.6 (`main.tex:667-701`) of Andrea Adriani and
 Alberto G. Setti, *The $L^1$-Liouville property on graphs* (`arXiv:2305.01300v1`):
 
 - Cofinite subgraph characterization
@@ -79,6 +79,16 @@ private lemma compl_subgraphInterior_nonempty {X : Type*} {b : X → X → ℝ}
 section Theorem56
 
 variable {X : Type*} {b : X → X → ℝ}
+
+private lemma infinite_of_isNonParabolic (hb : IsGraphWeight b)
+    (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected) {m : X → ℝ}
+    (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) : Infinite X := by
+  by_contra hF
+  have _ : Finite X := not_infinite_iff_finite.mp hF
+  obtain ⟨x₀⟩ := hconn.nonempty
+  have hlt := (isNonParabolic_iff b m).mp hnp x₀ x₀
+  rw [greenKernel_eq_top_of_finite hb hfin hm hconn x₀ x₀] at hlt
+  exact lt_irrefl ⊤ hlt
 
 /-- Helper: on an infinite connected locally finite graph, if $G$ is non-parabolic and
 $L^1$-Liouville, and $W \subseteq X$ has $W^c$ finite, then there exists
@@ -376,14 +386,15 @@ private lemma exists_subgraphMeanExitTime_eq_top_of_isL1Liouville_of_finite_comp
     (isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm x₀).mp hliouv
   exact hE_lt.ne hE_top
 
-/-- **Theorem 5.6 (Part 1, general cofinite characterization)**: On a non-parabolic infinite
-connected locally finite weighted graph, for any cofinite subset $W \subseteq X$ ($W^c$ finite),
+/-- **Theorem 5.6 (Part 1, general cofinite characterization)**: On a non-parabolic connected
+locally finite weighted graph, for any cofinite subset $W \subseteq X$ ($W^c$ finite),
 $G$ is $L^1$-Liouville if and only if there exists $x \in \mathrm{int}\, W$ with
 ${}^{\mathcal{D}}\!E_W(x) = \infty$. -/
-theorem isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl [Infinite X]
+theorem isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl
     (hb : IsGraphWeight b) (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected)
     {m : X → ℝ} (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) {W : Set X} (hWfin : Wᶜ.Finite) :
     IsL1Liouville b m ↔ ∃ x ∈ subgraphInterior b W, subgraphMeanExitTime b m W x = ⊤ := by
+  have : Infinite X := infinite_of_isNonParabolic hb hfin hconn hm hnp
   constructor
   · intro hliouv
     exact exists_subgraphMeanExitTime_eq_top_of_isL1Liouville_of_finite_compl hb hfin hconn hm
@@ -393,16 +404,102 @@ theorem isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl [In
       top_le_iff.mp (hx_top ▸ subgraphMeanExitTime_le_meanExitTime hb hm W x)
     exact (isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm x).mpr hE_top
 
-/-- **Theorem 5.6 (Part 1, connected-interior form)**: On a non-parabolic
-infinite connected locally finite weighted graph, for any cofinite subgraph $W \subseteq X$
-whose interior is nonempty and connected, $G$ is $L^1$-Liouville if and only if $W$ is
-$\mathcal{D}$-$L^1$-Liouville. -/
-theorem isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl [Infinite X]
+private lemma isDirichletL1Liouville_univ_of_isL1Liouville [Infinite X]
+    (hb : IsGraphWeight b) (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected)
+    {m : X → ℝ} (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) (hliouv : IsL1Liouville b m) :
+    IsDirichletL1Liouville b m Set.univ := by
+  classical
+  rw [isDirichletL1Liouville_iff]
+  intro u hu_nn hlap _ hsum z _
+  have hu_nn' : ∀ w, 0 ≤ u w := fun w ↦ hu_nn w (Set.mem_univ w)
+  have hlap' : ∀ w, 0 ≤ weightedFormalLaplacian b m u w := fun w ↦ hlap w (by simp)
+  have hsum' : Summable (fun w ↦ u w * m w) := (Equiv.Set.univ X).summable_iff.mp hsum
+  have hconst : ∀ a c, u a = u c := (isL1Liouville_iff b m).mp hliouv u hu_nn' hlap' hsum'
+  by_contra huz
+  have hpos : 0 < u z := lt_of_le_of_ne (hu_nn' z) (Ne.symm huz)
+  have hm_sum : Summable m := by
+    have hsm := hsum'.div_const (u z)
+    refine hsm.congr fun w ↦ ?_
+    rw [hconst w z, mul_div_cancel_left₀ _ hpos.ne']
+  obtain ⟨S, hmono, huniv, hexit⟩ := exists_exiting_exhaustion_subset hb hfin hconn
+    (U := Set.univ) (Or.inr ‹Infinite X›)
+  have hle_self : ∀ y : X, greenKernel b m z y ≤ greenKernel b m z z := by
+    intro y
+    by_cases hzy : z = y
+    · subst hzy; exact le_rfl
+    rw [greenKernel_def, dirichletGreenKernel_eq_iSup_of_exhaustion hb hm hmono huniv z y]
+    refine iSup_le fun n ↦ ?_
+    obtain ⟨Nz, hNz⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ z)
+    obtain ⟨Ny, hNy⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ y)
+    let k := max n (max Nz Ny)
+    have hSnSk : S n ⊆ S k := hmono (le_max_left n _)
+    have hzSk : z ∈ S k := hmono ((le_max_left Nz Ny).trans (le_max_right n _)) hNz
+    have hySk : y ∈ S k := hmono ((le_max_right Nz Ny).trans (le_max_right n _)) hNy
+    let S' := (S k).erase z
+    have hexit' : ExitsFinset b hb S' := ExitsFinset.of_connected_of_infinite hconn S'
+    let v : X → ℝ := fun w ↦
+      dirichletGreenKernelFinReal b m (S k) z z - dirichletGreenKernelFinReal b m (S k) z w
+    have hv_lap : ∀ w ∈ S', 0 ≤ weightedFormalLaplacian b m v w := by
+      intro w hw
+      have hwSk : w ∈ S k := Finset.mem_of_mem_erase hw
+      have hzw : z ≠ w := (Finset.ne_of_mem_erase hw).symm
+      have hv_eq : v = (fun _ ↦ dirichletGreenKernelFinReal b m (S k) z z) -
+          dirichletGreenKernelFinReal b m (S k) z := rfl
+      rw [hv_eq, weightedFormalLaplacian_sub hb m (hfin.inFormalDomain _) (hfin.inFormalDomain _),
+        weightedFormalLaplacian_const,
+        weightedFormalLaplacian_dirichletGreenKernelFinReal hb hfin hm (hexit k) hzSk hwSk,
+        ite_eq_right_iff.mpr fun h ↦ absurd h hzw, sub_zero]
+    have hv_out : ∀ w ∈ S', ∀ t ∉ S', b w t ≠ 0 → 0 ≤ v t := by
+      intro w _ t ht _
+      by_cases htz : t = z
+      · subst htz; dsimp [v]; simp
+      · have htSk : t ∉ S k := fun h ↦ ht (Finset.mem_erase.mpr ⟨htz, h⟩)
+        dsimp [v]
+        rw [dirichletGreenKernelFinReal_of_notMem_right b m (S k) z htSk, sub_zero]
+        exact dirichletGreenKernelFinReal_nonneg b m (S k) z z
+    have hvy : 0 ≤ v y :=
+      nonneg_of_weightedFormalLaplacian_nonneg_on hb hfin hm hexit' hv_lap hv_out y
+        (Finset.mem_erase.mpr ⟨Ne.symm hzy, hySk⟩)
+    have hreal : dirichletGreenKernelFinReal b m (S k) z y ≤
+        dirichletGreenKernelFinReal b m (S k) z z := by dsimp [v] at hvy; linarith
+    refine (dirichletGreenKernelFin_mono hb hm hSnSk z y).trans ?_
+    rw [← ENNReal.ofReal_toReal (dirichletGreenKernelFin_lt_top hb hfin hm (hexit k) z y).ne,
+      ← dirichletGreenKernelFinReal_def]
+    refine (ENNReal.ofReal_le_ofReal hreal).trans ?_
+    rw [dirichletGreenKernelFinReal_def,
+      ENNReal.ofReal_toReal (dirichletGreenKernelFin_lt_top hb hfin hm (hexit k) z z).ne,
+      greenKernel_def]
+    exact dirichletGreenKernelFin_le_dirichletGreenKernel hb hm (Set.subset_univ _) z z
+  have hE_lt : meanExitTime b m z < ⊤ := by
+    rw [meanExitTime_def]
+    have hle_mul : (∑' y : X, greenKernel b m z y * ENNReal.ofReal (m y)) ≤
+        greenKernel b m z z * ∑' y : X, ENNReal.ofReal (m y) := by
+      rw [← ENNReal.tsum_mul_left]
+      exact tsum_le_tsum fun y ↦ mul_le_mul_left (hle_self y) _
+    have hsum_m_lt : (∑' y : X, ENNReal.ofReal (m y)) < ⊤ := by
+      rw [lt_top_iff_ne_top]
+      exact (tsum_ofReal_ne_top_iff_summable fun w ↦ (hm w).le).mpr hm_sum
+    exact lt_of_le_of_lt hle_mul (ENNReal.mul_lt_top ((isNonParabolic_iff b m).mp hnp z z)
+      hsum_m_lt)
+  exact hE_lt.ne ((isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm z).mp hliouv)
+
+/-- **Theorem 5.6 (Part 1, connected-interior form)**: On a non-parabolic connected locally finite
+weighted graph, for any cofinite subgraph $W \subseteq X$ whose interior is connected, $G$ is
+$L^1$-Liouville if and only if $W$ is $\mathcal{D}$-$L^1$-Liouville. -/
+theorem isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl
     (hb : IsGraphWeight b) (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected)
     {m : X → ℝ} (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) {W : Set X} (hWfin : Wᶜ.Finite)
-    (hW : W ≠ Set.univ) (hWne : (subgraphInterior b W).Nonempty)
     (hWconn : ((supportGraph b hb).induce (subgraphInterior b W)).Connected) :
     IsL1Liouville b m ↔ IsDirichletL1Liouville b m W := by
+  have : Infinite X := infinite_of_isNonParabolic hb hfin hconn hm hnp
+  obtain ⟨⟨x₀, hx₀int⟩⟩ := hWconn.nonempty
+  by_cases hW : W = Set.univ
+  · subst hW
+    constructor
+    · intro hliouv
+      exact isDirichletL1Liouville_univ_of_isL1Liouville hb hfin hconn hm hnp hliouv
+    · intro hDL
+      exact isL1Liouville_of_isDirichletL1Liouville hb hfin hconn hm ⟨x₀, hx₀int⟩ hDL
   rw [isL1Liouville_iff_exists_subgraphMeanExitTime_eq_top_of_finite_compl hb hfin hconn hm hnp
     hWfin]
   have hcompl_ne : (subgraphInterior b W)ᶜ.Nonempty := compl_subgraphInterior_nonempty hW
@@ -417,15 +514,16 @@ theorem isL1Liouville_iff_isDirichletL1Liouville_of_finite_compl [Infinite X]
         ⟨y, hyint, hy_lt⟩ x hxint
     exact hx_lt.ne hx_top
   · intro hDL
-    obtain ⟨x, hxint⟩ := hWne
-    refine ⟨x, hxint, ?_⟩
+    refine ⟨x₀, hx₀int, ?_⟩
     by_contra hne
     exact (not_isDirichletL1Liouville_iff_exists_subgraphMeanExitTime_lt_top
-      hb hfin hconn hm hW).mpr ⟨x, hxint, lt_top_iff_ne_top.mpr hne⟩ hDL
+      hb hfin hconn hm hW).mpr ⟨x₀, hx₀int, lt_top_iff_ne_top.mpr hne⟩ hDL
 
 /-- An end $e$ of `supportGraph b hb` is $\mathcal{D}$-$L^1$-Liouville if for every nonempty
 finite vertex set $K$, the one-step closure $\overline{e(K)}$ of the component $e(K)$ chosen by
-$e$ outside $K$ satisfies the $\mathcal{D}$-$L^1$-Liouville property. -/
+$e$ outside $K$ satisfies the $\mathcal{D}$-$L^1$-Liouville property. Evaluating on the one-step
+closure ensures a connected interior `subgraphInterior b (subgraphClosure b (e K).supp)`
+containing `(e K).supp`. -/
 @[expose] def IsEndDirichletL1Liouville (b : X → X → ℝ) (hb : IsGraphWeight b) (m : X → ℝ)
     (e : (supportGraph b hb).end) : Prop :=
   ∀ K : Finset X, K.Nonempty →
@@ -668,85 +766,6 @@ private lemma subgraphMeanExitTime_compl_eq_componentCompl [Infinite X] (hb : Is
     dirichletMeanExitTime_mono hb hm (hCint_eq ▸ Set.inter_subset_left) x
   exact le_antisymm hle hge
 
-private lemma isDirichletL1Liouville_univ_of_isL1Liouville [Infinite X]
-    (hb : IsGraphWeight b) (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected)
-    {m : X → ℝ} (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) (hliouv : IsL1Liouville b m) :
-    IsDirichletL1Liouville b m Set.univ := by
-  classical
-  rw [isDirichletL1Liouville_iff]
-  intro u hu_nn hlap _ hsum z _
-  have hu_nn' : ∀ w, 0 ≤ u w := fun w ↦ hu_nn w (Set.mem_univ w)
-  have hlap' : ∀ w, 0 ≤ weightedFormalLaplacian b m u w := fun w ↦ hlap w (by simp)
-  have hsum' : Summable (fun w ↦ u w * m w) := (Equiv.Set.univ X).summable_iff.mp hsum
-  have hconst : ∀ a c, u a = u c := (isL1Liouville_iff b m).mp hliouv u hu_nn' hlap' hsum'
-  by_contra huz
-  have hpos : 0 < u z := lt_of_le_of_ne (hu_nn' z) (Ne.symm huz)
-  have hm_sum : Summable m := by
-    have hsm := hsum'.div_const (u z)
-    refine hsm.congr fun w ↦ ?_
-    rw [hconst w z, mul_div_cancel_left₀ _ hpos.ne']
-  obtain ⟨S, hmono, huniv, hexit⟩ := exists_exiting_exhaustion_subset hb hfin hconn
-    (U := Set.univ) (Or.inr ‹Infinite X›)
-  have hle_self : ∀ y : X, greenKernel b m z y ≤ greenKernel b m z z := by
-    intro y
-    by_cases hzy : z = y
-    · subst hzy; exact le_rfl
-    rw [greenKernel_def, dirichletGreenKernel_eq_iSup_of_exhaustion hb hm hmono huniv z y]
-    refine iSup_le fun n ↦ ?_
-    obtain ⟨Nz, hNz⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ z)
-    obtain ⟨Ny, hNy⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ y)
-    let k := max n (max Nz Ny)
-    have hSnSk : S n ⊆ S k := hmono (le_max_left n _)
-    have hzSk : z ∈ S k := hmono ((le_max_left Nz Ny).trans (le_max_right n _)) hNz
-    have hySk : y ∈ S k := hmono ((le_max_right Nz Ny).trans (le_max_right n _)) hNy
-    let S' := (S k).erase z
-    have hexit' : ExitsFinset b hb S' := ExitsFinset.of_connected_of_infinite hconn S'
-    let v : X → ℝ := fun w ↦
-      dirichletGreenKernelFinReal b m (S k) z z - dirichletGreenKernelFinReal b m (S k) z w
-    have hv_lap : ∀ w ∈ S', 0 ≤ weightedFormalLaplacian b m v w := by
-      intro w hw
-      have hwSk : w ∈ S k := Finset.mem_of_mem_erase hw
-      have hzw : z ≠ w := (Finset.ne_of_mem_erase hw).symm
-      have hv_eq : v = (fun _ ↦ dirichletGreenKernelFinReal b m (S k) z z) -
-          dirichletGreenKernelFinReal b m (S k) z := rfl
-      rw [hv_eq, weightedFormalLaplacian_sub hb m (hfin.inFormalDomain _) (hfin.inFormalDomain _),
-        weightedFormalLaplacian_const,
-        weightedFormalLaplacian_dirichletGreenKernelFinReal hb hfin hm (hexit k) hzSk hwSk,
-        ite_eq_right_iff.mpr fun h ↦ absurd h hzw, sub_zero]
-    have hv_out : ∀ w ∈ S', ∀ t ∉ S', b w t ≠ 0 → 0 ≤ v t := by
-      intro w _ t ht _
-      by_cases htz : t = z
-      · subst htz; dsimp [v]; simp
-      · have htSk : t ∉ S k := fun h ↦ ht (Finset.mem_erase.mpr ⟨htz, h⟩)
-        dsimp [v]
-        rw [dirichletGreenKernelFinReal_of_notMem_right b m (S k) z htSk, sub_zero]
-        exact dirichletGreenKernelFinReal_nonneg b m (S k) z z
-    have hvy : 0 ≤ v y :=
-      nonneg_of_weightedFormalLaplacian_nonneg_on hb hfin hm hexit' hv_lap hv_out y
-        (Finset.mem_erase.mpr ⟨Ne.symm hzy, hySk⟩)
-    have hreal : dirichletGreenKernelFinReal b m (S k) z y ≤
-        dirichletGreenKernelFinReal b m (S k) z z := by dsimp [v] at hvy; linarith
-    refine (dirichletGreenKernelFin_mono hb hm hSnSk z y).trans ?_
-    rw [← ENNReal.ofReal_toReal (dirichletGreenKernelFin_lt_top hb hfin hm (hexit k) z y).ne,
-      ← dirichletGreenKernelFinReal_def]
-    refine (ENNReal.ofReal_le_ofReal hreal).trans ?_
-    rw [dirichletGreenKernelFinReal_def,
-      ENNReal.ofReal_toReal (dirichletGreenKernelFin_lt_top hb hfin hm (hexit k) z z).ne,
-      greenKernel_def]
-    exact dirichletGreenKernelFin_le_dirichletGreenKernel hb hm (Set.subset_univ _) z z
-  have hE_lt : meanExitTime b m z < ⊤ := by
-    rw [meanExitTime_def]
-    have hle_mul : (∑' y : X, greenKernel b m z y * ENNReal.ofReal (m y)) ≤
-        greenKernel b m z z * ∑' y : X, ENNReal.ofReal (m y) := by
-      rw [← ENNReal.tsum_mul_left]
-      exact tsum_le_tsum fun y ↦ mul_le_mul_left (hle_self y) _
-    have hsum_m_lt : (∑' y : X, ENNReal.ofReal (m y)) < ⊤ := by
-      rw [lt_top_iff_ne_top]
-      exact (tsum_ofReal_ne_top_iff_summable fun w ↦ (hm w).le).mpr hm_sum
-    exact lt_of_le_of_lt hle_mul (ENNReal.mul_lt_top ((isNonParabolic_iff b m).mp hnp z z)
-      hsum_m_lt)
-  exact hE_lt.ne ((isL1Liouville_iff_meanExitTime_eq_top hb hfin hconn hm z).mp hliouv)
-
 private lemma isDirichletL1Liouville_subgraphClosure_mono [Infinite X] (hb : IsGraphWeight b)
     (hfin : IsLocallyFiniteWeight b) (hconn : (supportGraph b hb).Connected) {m : X → ℝ}
     (hm : ∀ z, 0 < m z) (hnp : IsNonParabolic b m) (hliouv : IsL1Liouville b m)
@@ -786,15 +805,16 @@ private lemma isDirichletL1Liouville_subgraphClosure_mono [Infinite X] (hb : IsG
   exact (not_isDirichletL1Liouville_iff_exists_subgraphMeanExitTime_lt_top hb hfin hconn hm hWC).mpr
     ⟨v, hv_int_C, hv_lt_C⟩ hDL
 
-/-- **Theorem 5.6 (Part 2)**: A non-parabolic infinite connected locally finite
-weighted graph $G = (V, b, m)$ is $L^1$-Liouville if and only if at least one of its ends is
+/-- **Theorem 5.6 (Part 2)**: A non-parabolic connected locally finite weighted graph
+$G = (V, b, m)$ is $L^1$-Liouville if and only if at least one of its ends is
 $\mathcal{D}$-$L^1$-Liouville. -/
-theorem isL1Liouville_iff_exists_isEndDirichletL1Liouville [Infinite X]
+theorem isL1Liouville_iff_exists_isEndDirichletL1Liouville
     (hb : IsGraphWeight b) (hfin : IsLocallyFiniteWeight b)
     (hconn : (supportGraph b hb).Connected) {m : X → ℝ} (hm : ∀ z, 0 < m z)
     (hnp : IsNonParabolic b m) :
     IsL1Liouville b m ↔ ∃ e : (supportGraph b hb).end, IsEndDirichletL1Liouville b hb m e := by
   classical
+  have : Infinite X := infinite_of_isNonParabolic hb hfin hconn hm hnp
   constructor
   · intro hliouv
     by_contra hno_end

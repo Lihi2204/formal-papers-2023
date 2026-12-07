@@ -12,52 +12,44 @@ module
 
 public import CslibFrontier.Algorithms.Lean.Kruskal.SimpleGraph
 public import CslibFrontier.DataStructure.DisjointSet.UnionFind
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Papers.arxiv_2309_01632.Problem
+public import Papers.arxiv_2309_01632.CandidateSearchHelpers
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Spanning-Tree Cycle Bases, Candidate Search Heuristics, and Time Complexity
+# Candidate Search Heuristics and Worst-Case Time Complexity (Algorithms 1–2)
 
 This module formalizes Section 4 (`sec:approach`, `main.tex:269-307`), Section 5.2
-(`main.tex:337-348`), the cycle-basis claims of Appendix B.1 (`main.tex:617-625`), Appendix C
-(`alg:max-heuristic`, `alg:sim-heuristic`, `alg:find-tree`, `alg:build-tree`, `alg:eval-tree`,
-`main.tex:748-833`), and Appendix E (`sec:time-complexity-appendix`, `main.tex:980-989`) of
-Josef Hoppe and Michael T. Schaub, *Representing Edge Flows on Graphs via Sparse Cell Complexes*
-(`arXiv:2309.01632`).
+(`main.tex:337-348`), Appendix C (`alg:max-heuristic`, `alg:sim-heuristic`, `main.tex:748-785`),
+and Appendix E (`sec:time-complexity-appendix`, `main.tex:980-989`) of Josef Hoppe and
+Michael T. Schaub, *Representing Edge Flows on Graphs via Sparse Cell Complexes*
+(`arXiv:2309.01632`), building on `CandidateSearchHelpers.lean` and the executable
+implementations of Algorithms 3–5 in `SpanningTreeAlgorithms.lean`, `TarjanLCA.lean`, and
+`EvaluateTreeAlgorithm.lean`.
 
 ## Main definitions
 
-- `Papers.arxiv_2309_01632.treePath`, `treeDepth`, `treeLCA`, `fundamentalCycle`,
-  `flowPotential`, `fundamentalCycleComplex`: spanning-tree paths, depth, lowest common ancestor,
-  fundamental cycles, flow potentials, and induced cycle-basis cell complex.
 - `Papers.arxiv_2309_01632.CellComplex2.addCell`: greedy addition of one 2-cell.
 - `Papers.arxiv_2309_01632.edgeTotalAbsFlow`, `maxSpanningTree`, `simEdgeDist`,
   `simEdgeDistUnoriented`, `simSpanningTree`: maximum-flow and similarity spanning trees via
-  `Cslib.Algorithms.Lean.Kruskal.kruskalGraph`.
-- `Papers.arxiv_2309_01632.mstCandidateSearchOps`, `simCandidateSearchOps`: worst-case
-  operation counts for the maximum and similarity spanning tree heuristics.
+  Kruskal's algorithm (`Cslib.Algorithms.Lean.Kruskal.kruskalGraph` is used in `## Main results`).
+- `Papers.arxiv_2309_01632.mstCandidateSearchAlg`, `mstCandidateSearchOps`: executable
+  **Algorithm 1 (`alg:max-heuristic`, `main.tex:748-764`)** and its genuine step count.
+- `Papers.arxiv_2309_01632.simCandidateSearchAlg`, `simCandidateSearchOps`: executable
+  **Algorithm 2 (`alg:sim-heuristic`, `main.tex:766-785`)** and its genuine step count.
 
 ## Main results
 
-- `card_sdiff_edgeFinset_spanningTree`, `fundamentalCycleComplex_card_cells`: every spanning tree
-  induces `|E(G)| - |V(G)| + 1` fundamental cycles (`main.tex:284`).
-- `fundamentalCycle_length_eq_lca`: exact cycle length `d(u) + d(v) - 2 d(lca(u, v)) + 1`
-  (`main.tex:987`), together with `algorithm5_cycleLength_off_by_one_witness` showing Algorithm 5
-  (`main.tex:830`) omits `+ 1`.
-- `inner_fundamentalCycle_boundaryVec`: exact flow-potential telescoping
-  `⟪f, ∂₂(fundamentalCycle(u, v))⟫ = P(u) - P(v) + F(u, v)` (`main.tex:829, 985-986`).
-- `fundamentalCycleComplex_curlSubspace_eq_ker`, `fundamentalCycleComplex_loss_eq_zero`: every
-  spanning-tree fundamental cycle basis spans `ker(B₁)` and achieves zero loss (`main.tex:617-621`).
 - `cellComplexLoss_addCell_le`, `exists_greedyStep_minimizer`: greedy monotonicity (`main.tex:273`).
 - `maxSpanningTree_maximizes_flow`, `simSpanningTree_isMST`: optimality of the Kruskal-built
   maximum-flow and similarity spanning trees (`alg:max-heuristic`, `alg:sim-heuristic`).
-- `mstCandidateSearchOps_le`, `mstCandidateSearchOps_connected_graph_le`,
-  `simCandidateSearchOps_le`: `O(m log m)` and `O(k m log m)` bounds using
-  `Cslib.DataStructure.DisjointSet.UnionFind.charge_le` (`main.tex:339-342, 983-988`).
+- `mstCandidateSearchAlg_spec`, `mstCandidateSearchAlg_steps_le`, `mstCandidateSearchOps_le`,
+  `mstCandidateSearchOps_connected_graph_le`: functional correctness and `O(m log m)` step bounds
+  on the actual execution cost of Algorithm 1.
+- `simCandidateSearchAlg_spec`, `simCandidateSearchAlg_steps_le`, `simCandidateSearchOps_le`:
+  functional correctness and `O(k m log m + iters * m * k)` step bounds on the actual execution
+  cost of Algorithm 2.
 -/
 
 public section
@@ -65,1003 +57,9 @@ public section
 namespace Papers.arxiv_2309_01632
 
 open scoped BigOperators InnerProductSpace
-
-section SpanningTreeCycleBasis
-
-variable {V : Type*}
-
-private theorem stepDart_edge_eq_sym2 {G : SimpleGraph V} (c : OrientedSimpleCycle G)
-    (i : Fin c.verts.length) :
-    (c.stepDart i).edge = s(c.verts[i], c.verts[c.nextIdx i]) := by
-  change s((c.stepDart i).fst, (c.stepDart i).snd) = _
-  rw [c.stepDart_fst, c.stepDart_snd]
-
-/-- For any spanning tree `T ≤ G` of a finite graph `G`, the number of non-tree edges equals
-`|E(G)| - |V(G)| + 1` (`main.tex:284`). -/
-theorem card_sdiff_edgeFinset_spanningTree [Fintype V] [DecidableEq V]
-    {G T : SimpleGraph V} [Fintype G.edgeSet] [Fintype T.edgeSet]
-    (hTG : T ≤ G) (hT : T.IsTree) :
-    (G.edgeFinset \ T.edgeFinset).card + Fintype.card V = G.edgeFinset.card + 1 := by
-  have hsub : T.edgeFinset ⊆ G.edgeFinset := by
-    intro e he
-    rw [SimpleGraph.mem_edgeFinset] at he ⊢
-    exact SimpleGraph.edgeSet_mono hTG he
-  have hsdiff := Finset.card_sdiff_add_card_eq_card hsub
-  have htree := hT.card_edgeFinset
-  omega
-
-/-- The unique simple path between two vertices `u` and `v` in a tree `T`. -/
-noncomputable def treePath {T : SimpleGraph V} (hT : T.IsTree) (u v : V) : T.Walk u v :=
-  (hT.existsUnique_path u v).choose
-
-/-- `treePath hT u v` is a simple path. -/
-theorem treePath_isPath {T : SimpleGraph V} (hT : T.IsTree) (u v : V) :
-    (treePath hT u v).IsPath :=
-  (hT.existsUnique_path u v).choose_spec.1
-
-/-- Any simple path in `T` between `u` and `v` equals `treePath hT u v`. -/
-theorem eq_treePath_of_isPath {T : SimpleGraph V} (hT : T.IsTree) {u v : V}
-    {p : T.Walk u v} (hp : p.IsPath) :
-    p = treePath hT u v :=
-  (hT.existsUnique_path u v).choose_spec.2 p hp
-
-/-- The unique tree path from a vertex to itself is `Walk.nil`. -/
-theorem treePath_self {T : SimpleGraph V} (hT : T.IsTree) (u : V) :
-    treePath hT u u = SimpleGraph.Walk.nil :=
-  (eq_treePath_of_isPath hT SimpleGraph.Walk.IsPath.nil).symm
-
-/-- Reversing `treePath hT u v` yields `treePath hT v u`. -/
-theorem treePath_reverse {T : SimpleGraph V} (hT : T.IsTree) (u v : V) :
-    (treePath hT u v).reverse = treePath hT v u :=
-  eq_treePath_of_isPath hT (treePath_isPath hT u v).reverse
-
-/-- Depth `d(v)` of vertex `v` in a tree `T` rooted at `r` (`main.tex:805, 987`). -/
-noncomputable def treeDepth {T : SimpleGraph V} (hT : T.IsTree) (r v : V) : ℕ :=
-  (treePath hT r v).length
-
-/-- The root has depth `0`. -/
-theorem treeDepth_self {T : SimpleGraph V} (hT : T.IsTree) (r : V) :
-    treeDepth hT r r = 0 := by
-  simp [treeDepth, treePath_self]
-
-/-- Splitting a tree path at an intermediate vertex `w` recovers the two sub-paths. -/
-theorem treePath_split_of_mem_support {T : SimpleGraph V} (hT : T.IsTree)
-    {a b w : V} (hw : w ∈ (treePath hT a b).support) :
-    treePath hT a b = (treePath hT a w).append (treePath hT w b) := by
-  classical
-  have hp := treePath_isPath hT a b
-  have htake : (treePath hT a b).takeUntil w hw = treePath hT a w :=
-    eq_treePath_of_isPath hT (hp.takeUntil hw)
-  have hdrop : (treePath hT a b).dropUntil w hw = treePath hT w b :=
-    eq_treePath_of_isPath hT (hp.dropUntil hw)
-  rw [← htake, ← hdrop, SimpleGraph.Walk.take_spec]
-
-/-- If `w` lies on the path from `r` to `u`, then `d(u) = d(w) + length(treePath w u)`. -/
-theorem treeDepth_eq_add_of_mem_support {T : SimpleGraph V} (hT : T.IsTree)
-    {r u w : V} (hw : w ∈ (treePath hT r u).support) :
-    treeDepth hT r u = treeDepth hT r w + (treePath hT w u).length := by
-  unfold treeDepth
-  conv_lhs => rw [treePath_split_of_mem_support hT hw]
-  exact SimpleGraph.Walk.length_append _ _
-
-/-- The common ancestors of `u` and `v` in tree `T` rooted at `r`. -/
-noncomputable def commonAncestors {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) : Finset V :=
-  (treePath hT r u).support.toFinset ∩ (treePath hT r v).support.toFinset
-
-/-- The root `r` is always a common ancestor of `u` and `v`. -/
-theorem root_mem_commonAncestors {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) :
-    r ∈ commonAncestors hT r u v := by
-  simp [commonAncestors]
-
-/-- The lowest common ancestor `lca(u, v)` in tree `T` rooted at `r`: a common ancestor of
-maximum depth (`main.tex:826, 987`). -/
-noncomputable def treeLCA {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) : V :=
-  ((commonAncestors hT r u v).exists_max_image (treeDepth hT r)
-    ⟨r, root_mem_commonAncestors hT r u v⟩).choose
-
-/-- `treeLCA hT r u v` is a common ancestor of `u` and `v`. -/
-theorem treeLCA_mem_commonAncestors {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) :
-    treeLCA hT r u v ∈ commonAncestors hT r u v :=
-  ((commonAncestors hT r u v).exists_max_image (treeDepth hT r)
-    ⟨r, root_mem_commonAncestors hT r u v⟩).choose_spec.1
-
-/-- `treeLCA hT r u v` has maximum depth among all common ancestors of `u` and `v`. -/
-theorem treeDepth_le_treeDepth_lca {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) {w : V} (hw : w ∈ commonAncestors hT r u v) :
-    treeDepth hT r w ≤ treeDepth hT r (treeLCA hT r u v) :=
-  ((commonAncestors hT r u v).exists_max_image (treeDepth hT r)
-    ⟨r, root_mem_commonAncestors hT r u v⟩).choose_spec.2 w hw
-
-private theorem walk_support_eq_cons {G : SimpleGraph V} {a b : V} (p : G.Walk a b) :
-    p.support = a :: p.support.tail := by
-  cases p <;> rfl
-
-private theorem walk_mem_support_append_right {G : SimpleGraph V} {a b c x : V}
-    (p : G.Walk a b) (q : G.Walk b c) (hx : x ∈ q.support) :
-    x ∈ (p.append q).support := by
-  rw [SimpleGraph.Walk.support_append]
-  rw [walk_support_eq_cons q, List.mem_cons] at hx
-  rcases hx with rfl | htail
-  · exact List.mem_append_left _ p.end_mem_support
-  · exact List.mem_append_right _ htail
-
-/-- The unique tree path from `u` to `v` factors through `l = treeLCA hT r u v` as
-`(treePath l u).reverse.append (treePath l v)`. -/
-theorem treePath_eq_reverse_append_lca {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) :
-    treePath hT u v =
-      (treePath hT (treeLCA hT r u v) u).reverse.append (treePath hT (treeLCA hT r u v) v) := by
-  set l := treeLCA hT r u v
-  have hl_mem := treeLCA_mem_commonAncestors hT r u v
-  have hlu : l ∈ (treePath hT r u).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).1
-  have hlv : l ∈ (treePath hT r v).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).2
-  have hpu : treePath hT r u = (treePath hT r l).append (treePath hT l u) :=
-    treePath_split_of_mem_support hT hlu
-  have hpv : treePath hT r v = (treePath hT r l).append (treePath hT l v) :=
-    treePath_split_of_mem_support hT hlv
-  have hdisj : ∀ x : V, x ∈ (treePath hT l u).support → x ∈ (treePath hT l v).support → x = l := by
-    intro x hxu hxv
-    have hxu' : x ∈ (treePath hT r u).support := by
-      rw [hpu]
-      exact walk_mem_support_append_right _ _ hxu
-    have hxv' : x ∈ (treePath hT r v).support := by
-      rw [hpv]
-      exact walk_mem_support_append_right _ _ hxv
-    have hca : x ∈ commonAncestors hT r u v := by
-      simp [commonAncestors, hxu', hxv']
-    have hmax : treeDepth hT r x ≤ treeDepth hT r l := treeDepth_le_treeDepth_lca hT r u v hca
-    have hlu_split : treePath hT l u = (treePath hT l x).append (treePath hT x u) :=
-      treePath_split_of_mem_support hT hxu
-    have hru_split : treePath hT r u =
-        ((treePath hT r l).append (treePath hT l x)).append (treePath hT x u) := by
-      rw [hpu, hlu_split, SimpleGraph.Walk.append_assoc]
-    have hwalk : ((treePath hT r l).append (treePath hT l x)).IsPath := by
-      rw [SimpleGraph.Walk.isPath_def]
-      have hnd := (treePath_isPath hT r u).support_nodup
-      rw [hru_split, SimpleGraph.Walk.support_append] at hnd
-      exact List.Nodup.of_append_left hnd
-    have hrx : treePath hT r x = (treePath hT r l).append (treePath hT l x) :=
-      (eq_treePath_of_isPath hT hwalk).symm
-    have hdx : treeDepth hT r x = treeDepth hT r l + (treePath hT l x).length := by
-      unfold treeDepth
-      rw [hrx, SimpleGraph.Walk.length_append]
-    have hlen0 : (treePath hT l x).length = 0 := by omega
-    exact (SimpleGraph.Walk.length_eq_zero_iff.mp hlen0).eq.symm
-  symm
-  refine eq_treePath_of_isPath hT ?_
-  rw [SimpleGraph.Walk.isPath_def, SimpleGraph.Walk.support_append, List.nodup_append]
-  have h2 : (treePath hT l v).support.Nodup := (treePath_isPath hT l v).support_nodup
-  refine ⟨(treePath_isPath hT l u).reverse.support_nodup, h2.tail, ?_⟩
-  intro a ha b hb hab
-  subst hab
-  have ha' : a ∈ (treePath hT l u).support := by
-    simpa [SimpleGraph.Walk.support_reverse] using ha
-  have hb' : a ∈ (treePath hT l v).support := List.mem_of_mem_tail hb
-  have hal : a = l := hdisj a ha' hb'
-  subst hal
-  have hhead : (treePath hT l v).support = l :: (treePath hT l v).support.tail :=
-    walk_support_eq_cons (treePath hT l v)
-  rw [hhead, List.nodup_cons] at h2
-  exact h2.1 hb
-
-/-- Tree distance equals `d(u) + d(v) - 2 d(lca(u, v))`. -/
-theorem treePath_length_eq_lca {T : SimpleGraph V} [DecidableEq V] (hT : T.IsTree)
-    (r u v : V) :
-    (treePath hT u v).length =
-      treeDepth hT r u + treeDepth hT r v - 2 * treeDepth hT r (treeLCA hT r u v) := by
-  set l := treeLCA hT r u v
-  have hl_mem := treeLCA_mem_commonAncestors hT r u v
-  have hlu : l ∈ (treePath hT r u).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).1
-  have hlv : l ∈ (treePath hT r v).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).2
-  have hdu := treeDepth_eq_add_of_mem_support hT hlu
-  have hdv := treeDepth_eq_add_of_mem_support hT hlv
-  have hlen : (treePath hT u v).length = (treePath hT l u).length + (treePath hT l v).length := by
-    conv_lhs => rw [treePath_eq_reverse_append_lca hT r u v]
-    rw [SimpleGraph.Walk.length_append, SimpleGraph.Walk.length_reverse]
-  omega
-
-/-- The fundamental cycle induced by a non-tree edge `(u, v) ∈ E(G) \ E(T)`: it traverses the
-unique tree path from `v` to `u` in `T` and closes with the non-tree edge `u → v`
-(`main.tex:288, 986-987`). -/
-noncomputable def fundamentalCycle {G T : SimpleGraph V} (hTG : T ≤ G) (hT : T.IsTree)
-    {u v : V} (huv : G.Adj u v) (hnotT : ¬ T.Adj u v) : OrientedSimpleCycle G where
-  verts := (treePath hT v u).support
-  length_ge_three := by
-    rw [SimpleGraph.Walk.length_support]
-    have hne : v ≠ u := (G.ne_of_adj huv).symm
-    have hpos : 1 ≤ (treePath hT v u).length := by
-      by_contra h0
-      have hlen0 : (treePath hT v u).length = 0 := by omega
-      exact hne (SimpleGraph.Walk.length_eq_zero_iff.mp hlen0).eq
-    have hne1 : (treePath hT v u).length ≠ 1 := by
-      intro h1
-      have hadj : T.Adj v u := SimpleGraph.Walk.adj_of_length_eq_one h1
-      exact hnotT hadj.symm
-    omega
-  nodup := (treePath_isPath hT v u).support_nodup
-  adj_cycle i := by
-    let p := treePath hT v u
-    have hlen : p.support.length = p.length + 1 := SimpleGraph.Walk.length_support p
-    have hi : i.val < p.length + 1 := by simpa [p, hlen] using i.isLt
-    by_cases hlast : i.val = p.length
-    · have hmod : (i.val + 1) % p.support.length = 0 := by
-        rw [hlast, hlen, Nat.mod_self]
-      have h1 : p.support[i.val]'(by omega) = u := by
-        have := SimpleGraph.Walk.getVert_eq_support_getElem p (show i.val ≤ p.length by omega)
-        rw [← this, hlast, SimpleGraph.Walk.getVert_length]
-      have h2 : p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) = v := by
-        simp only [hmod]
-        have := SimpleGraph.Walk.getVert_eq_support_getElem p (Nat.zero_le p.length)
-        rw [← this, SimpleGraph.Walk.getVert_zero]
-      change G.Adj (p.support[i.val]'(by omega))
-        (p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)))
-      rw [h1, h2]
-      exact huv
-    · have hilt : i.val < p.length := by omega
-      have hmod : (i.val + 1) % p.support.length = i.val + 1 :=
-        Nat.mod_eq_of_lt (by omega)
-      have h1 : p.support[i.val]'(by omega) = p.getVert i.val :=
-        (SimpleGraph.Walk.getVert_eq_support_getElem p (le_of_lt hilt)).symm
-      have h2 : p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) =
-          p.getVert (i.val + 1) := by
-        simp only [hmod]
-        exact (SimpleGraph.Walk.getVert_eq_support_getElem p (by omega)).symm
-      change G.Adj (p.support[i.val]'(by omega))
-        (p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)))
-      rw [h1, h2]
-      exact hTG (p.adj_getVert_succ hilt)
-
-/-- Exact length formula for the fundamental cycle induced by non-tree edge `(u, v)`
-(Appendix E, `main.tex:987`): `l = d(u) + d(v) - 2 d(lca(u, v)) + 1`. -/
-theorem fundamentalCycle_length_eq_lca [DecidableEq V] {G T : SimpleGraph V}
-    (hTG : T ≤ G) (hT : T.IsTree) (r : V) {u v : V} (huv : G.Adj u v) (hnotT : ¬ T.Adj u v) :
-    (fundamentalCycle hTG hT huv hnotT).verts.length =
-      treeDepth hT r u + treeDepth hT r v - 2 * treeDepth hT r (treeLCA hT r u v) + 1 := by
-  change (treePath hT v u).support.length = _
-  rw [SimpleGraph.Walk.length_support, ← treePath_reverse hT u v,
-    SimpleGraph.Walk.length_reverse, treePath_length_eq_lca hT r u v]
-
-/-- Directed edge flow along an adjacent vertex pair `(a, b)` relative to reference
-orientation `O`. -/
-noncomputable def directedFlow {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) (a b : V) (hab : G.Adj a b) : ℝ := by
-  classical
-  exact if O.dart ⟨s(a, b), hab⟩ = ⟨(a, b), hab⟩ then f ⟨s(a, b), hab⟩ else -f ⟨s(a, b), hab⟩
-
-/-- Reversing the direction of an edge negates its directed flow. -/
-theorem directedFlow_symm {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) {a b : V} (hab : G.Adj a b) :
-    directedFlow O f b a hab.symm = -directedFlow O f a b hab := by
-  classical
-  have hedge : (⟨s(b, a), hab.symm⟩ : G.edgeSet) = ⟨s(a, b), hab⟩ :=
-    Subtype.ext Sym2.eq_swap
-  have h1 : (⟨(a, b), hab⟩ : G.Dart) = O.dart ⟨s(a, b), hab⟩ ∨
-      (⟨(a, b), hab⟩ : G.Dart) = (O.dart ⟨s(a, b), hab⟩).symm :=
-    O.eq_or_eq_symm ⟨(a, b), hab⟩ ⟨s(a, b), hab⟩ rfl
-  unfold directedFlow
-  rw [hedge]
-  rcases h1 with hd | hd
-  · have hne : (⟨(a, b), hab⟩ : G.Dart) ≠ ⟨(b, a), hab.symm⟩ := dart_ne_symm ⟨(a, b), hab⟩
-    simp only [← hd, hne, ↓reduceIte]
-  · have hsym : O.dart ⟨s(a, b), hab⟩ = ⟨(b, a), hab.symm⟩ := by
-      have := congrArg SimpleGraph.Dart.symm hd
-      simpa using this.symm
-    have hne : (⟨(b, a), hab.symm⟩ : G.Dart) ≠ ⟨(a, b), hab⟩ :=
-      dart_ne_symm ⟨(b, a), hab.symm⟩
-    simp only [hsym, hne, ↓reduceIte, neg_neg]
-
-/-- Signed flow summed along a graph walk `p` in `G`. -/
-noncomputable def walkFlow {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) : ∀ {a b : V}, G.Walk a b → ℝ
-  | _, _, .nil => 0
-  | _, _, .cons h p => directedFlow O f _ _ h + walkFlow O f p
-
-/-- `walkFlow` is additive under walk concatenation. -/
-theorem walkFlow_append {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) {a b c : V} (p : G.Walk a b) (q : G.Walk b c) :
-    walkFlow O f (p.append q) = walkFlow O f p + walkFlow O f q := by
-  induction p with
-  | nil => simp [walkFlow]
-  | cons h p ih =>
-    simp [walkFlow, ih, add_assoc]
-
-/-- `walkFlow` negates under walk reversal. -/
-theorem walkFlow_reverse {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) {a b : V} (p : G.Walk a b) :
-    walkFlow O f p.reverse = -walkFlow O f p := by
-  induction p with
-  | nil => simp [walkFlow]
-  | cons h p ih =>
-    rw [SimpleGraph.Walk.reverse_cons, walkFlow_append, ih]
-    simp only [walkFlow, add_zero, directedFlow_symm O f h]
-    ring
-
-private theorem walkFlow_eq_sum {G : SimpleGraph V} (O : EdgeOrientation G)
-    (f : EuclideanSpace ℝ G.edgeSet) {a b : V} (p : G.Walk a b) :
-    walkFlow O f p = ∑ i : Fin p.length,
-      directedFlow O f (p.getVert i.val) (p.getVert (i.val + 1)) (p.adj_getVert_succ i.isLt) := by
-  induction p with
-  | nil =>
-    rw [walkFlow]
-    symm
-    exact Finset.sum_eq_zero fun i _ ↦ absurd i.isLt (by simp)
-  | cons h p ih =>
-    rw [walkFlow, ih]
-    let eC : Fin (p.length + 1) ≃ Fin (SimpleGraph.Walk.cons h p).length :=
-      finCongr (SimpleGraph.Walk.length_cons h p).symm
-    rw [← Equiv.sum_comp eC, Fin.sum_univ_succ]
-    refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun i _ ↦ ?_)
-    · have h0 : (eC 0).val = 0 := rfl
-      simp only [h0, SimpleGraph.Walk.getVert_cons_succ, SimpleGraph.Walk.getVert_zero]
-    · have hs : (eC i.succ).val = i.val + 1 := rfl
-      simp only [hs, SimpleGraph.Walk.getVert_cons_succ]
-
-/-- The inner product `⟪f, ∂₂(c)⟫` equals the circulation of `f` around the darts of `c`. -/
-theorem inner_boundaryVec_eq_sum_directedFlow {G : SimpleGraph V} [Fintype G.edgeSet]
-    (O : EdgeOrientation G) (c : OrientedSimpleCycle G) (f : EuclideanSpace ℝ G.edgeSet) :
-    ⟪f, c.boundaryVec O⟫_ℝ =
-      ∑ i : Fin c.verts.length,
-        directedFlow O f (c.stepDart i).fst (c.stepDart i).snd (c.stepDart i).adj := by
-  classical
-  rw [PiLp.inner_apply]
-  have hterm : ∀ e : G.edgeSet, c.boundaryVec O e * f e =
-      ∑ i : Fin c.verts.length,
-        if c.stepEdge i = e then
-          directedFlow O f (c.stepDart i).fst (c.stepDart i).snd (c.stepDart i).adj
-        else 0 := by
-    intro e
-    by_cases hex : ∃ i : Fin c.verts.length, c.stepEdge i = e
-    · obtain ⟨i, hi⟩ := hex
-      rw [Finset.sum_eq_single i]
-      · simp only [hi, ↓reduceIte]
-        have hedge : (⟨s((c.stepDart i).fst, (c.stepDart i).snd), (c.stepDart i).adj⟩ :
-            G.edgeSet) = e := hi
-        have hdart_eta : (⟨((c.stepDart i).fst, (c.stepDart i).snd), (c.stepDart i).adj⟩ :
-            G.Dart) = c.stepDart i := rfl
-        rcases O.eq_or_eq_symm (c.stepDart i) e (congrArg Subtype.val hi) with hd | hd
-        · rw [c.boundaryVec_apply_of_stepDart_eq O hd, one_mul]
-          unfold directedFlow
-          rw [hedge, hdart_eta]
-          simp only [hd.symm, ↓reduceIte]
-        · rw [c.boundaryVec_apply_of_stepDart_symm O hd, neg_one_mul]
-          unfold directedFlow
-          rw [hedge, hdart_eta]
-          have hcond : O.dart e ≠ c.stepDart i := by
-            rw [hd]
-            exact dart_ne_symm (O.dart e)
-          simp only [hcond, ↓reduceIte]
-      · intro j _ hj
-        have hne : c.stepEdge j ≠ e := fun heq ↦ hj (c.stepEdge_injective (heq.trans hi.symm))
-        simp [hne]
-      · intro hi'
-        exact absurd (Finset.mem_univ i) hi'
-    · push Not at hex
-      rw [c.boundaryVec_apply_of_not_mem O hex, zero_mul]
-      symm
-      refine Finset.sum_eq_zero fun i _ ↦ ?_
-      simp [hex i]
-  calc ∑ e : G.edgeSet, ⟪f e, c.boundaryVec O e⟫_ℝ
-      = ∑ e : G.edgeSet, c.boundaryVec O e * f e := by
-        refine Finset.sum_congr rfl fun e _ ↦ by simp [mul_comm]
-    _ = ∑ e : G.edgeSet, ∑ i : Fin c.verts.length,
-          if c.stepEdge i = e then
-            directedFlow O f (c.stepDart i).fst (c.stepDart i).snd (c.stepDart i).adj
-          else 0 := Finset.sum_congr rfl fun e _ ↦ hterm e
-    _ = ∑ i : Fin c.verts.length, ∑ e : G.edgeSet,
-          if c.stepEdge i = e then
-            directedFlow O f (c.stepDart i).fst (c.stepDart i).snd (c.stepDart i).adj
-          else 0 := Finset.sum_comm
-    _ = ∑ i : Fin c.verts.length,
-          directedFlow O f (c.stepDart i).fst (c.stepDart i).snd (c.stepDart i).adj := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [Finset.sum_eq_single (c.stepEdge i)]
-        · simp
-        · intro e _ hne
-          simp [hne.symm]
-        · intro h
-          exact absurd (Finset.mem_univ _) h
-
-/-- Flow potential `P(v)` at vertex `v` relative to root `r` in spanning tree `T`: the signed sum
-of edge flows along the unique tree path from `r` to `v` (`alg:build-tree`, `main.tex:805, 985`). -/
-noncomputable def flowPotential {G T : SimpleGraph V} (O : EdgeOrientation G)
-    (hTG : T ≤ G) (hT : T.IsTree) (r : V) (f : EuclideanSpace ℝ G.edgeSet) (v : V) : ℝ :=
-  walkFlow O f ((treePath hT r v).mapLe hTG)
-
-/-- The flow potential at the root is `0` (`alg:build-tree`, `main.tex:810`). -/
-theorem flowPotential_root {G T : SimpleGraph V} (O : EdgeOrientation G)
-    (hTG : T ≤ G) (hT : T.IsTree) (r : V) (f : EuclideanSpace ℝ G.edgeSet) :
-    flowPotential O hTG hT r f r = 0 := by
-  simp [flowPotential, treePath_self, walkFlow]
-
-/-- Exact flow-potential telescoping along any fundamental cycle (`alg:eval-tree`,
-`main.tex:829, 985-986`):
-`⟪f, ∂₂(fundamentalCycle(u, v))⟫ = P(u) - P(v) + F(u, v)`. -/
-theorem inner_fundamentalCycle_boundaryVec {G T : SimpleGraph V}
-    [Fintype G.edgeSet] (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree) (r : V)
-    (f : EuclideanSpace ℝ G.edgeSet) {u v : V} (huv : G.Adj u v) (hnotT : ¬ T.Adj u v) :
-    ⟪f, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ =
-      flowPotential O hTG hT r f u - flowPotential O hTG hT r f v + directedFlow O f u v huv := by
-  classical
-  rw [inner_boundaryVec_eq_sum_directedFlow]
-  let p := treePath hT v u
-  have hlen : (fundamentalCycle hTG hT huv hnotT).verts.length = p.length + 1 := by
-    change p.support.length = p.length + 1
-    exact SimpleGraph.Walk.length_support p
-  let eFin : Fin (p.length + 1) ≃ Fin (fundamentalCycle hTG hT huv hnotT).verts.length :=
-    finCongr hlen.symm
-  rw [← Equiv.sum_comp eFin, Fin.sum_univ_castSucc]
-  have hlast :
-      directedFlow O f
-        ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin (Fin.last p.length))).fst
-        ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin (Fin.last p.length))).snd
-        ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin (Fin.last p.length))).adj =
-      directedFlow O f u v huv := by
-    have hfst : ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin (Fin.last p.length))).fst =
-        u := by
-      rw [OrientedSimpleCycle.stepDart_fst]
-      change p.support[p.length]'(by rw [SimpleGraph.Walk.length_support]; omega) = u
-      have := SimpleGraph.Walk.getVert_eq_support_getElem p le_rfl
-      rw [← this, SimpleGraph.Walk.getVert_length]
-    have hsnd : ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin (Fin.last p.length))).snd =
-        v := by
-      rw [OrientedSimpleCycle.stepDart_snd]
-      change p.support[(p.length + 1) % p.support.length]'(Nat.mod_lt _ (by
-        rw [SimpleGraph.Walk.length_support]; omega)) = v
-      have hmod : (p.length + 1) % p.support.length = 0 := by
-        rw [SimpleGraph.Walk.length_support, Nat.mod_self]
-      simp only [hmod]
-      have := SimpleGraph.Walk.getVert_eq_support_getElem p (Nat.zero_le p.length)
-      rw [← this, SimpleGraph.Walk.getVert_zero]
-    congr 1
-  have htree_sum :
-      (∑ i : Fin p.length,
-        directedFlow O f
-          ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin i.castSucc)).fst
-          ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin i.castSucc)).snd
-          ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin i.castSucc)).adj) =
-      walkFlow O f (p.mapLe hTG) := by
-    rw [walkFlow_eq_sum]
-    have hmlen : (p.mapLe hTG).length = p.length := SimpleGraph.Walk.length_map _ _
-    let eM : Fin p.length ≃ Fin (p.mapLe hTG).length := finCongr hmlen.symm
-    rw [← Equiv.sum_comp eM]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hi : i.val < p.length := i.isLt
-    have hfst : ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin i.castSucc)).fst =
-        (p.mapLe hTG).getVert i.val := by
-      rw [OrientedSimpleCycle.stepDart_fst]
-      change p.support[i.val]'(by rw [SimpleGraph.Walk.length_support]; omega) = _
-      rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (le_of_lt hi),
-        SimpleGraph.Walk.getVert_map]
-      rfl
-    have hsnd : ((fundamentalCycle hTG hT huv hnotT).stepDart (eFin i.castSucc)).snd =
-        (p.mapLe hTG).getVert (i.val + 1) := by
-      rw [OrientedSimpleCycle.stepDart_snd]
-      change p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by
-        rw [SimpleGraph.Walk.length_support]; omega)) = _
-      have hmod : (i.val + 1) % p.support.length = i.val + 1 :=
-        Nat.mod_eq_of_lt (by rw [SimpleGraph.Walk.length_support]; omega)
-      simp only [hmod]
-      rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (by omega),
-        SimpleGraph.Walk.getVert_map]
-      rfl
-    congr 1
-  rw [hlast, htree_sum]
-  set l := treeLCA hT r v u
-  have hl_mem := treeLCA_mem_commonAncestors hT r v u
-  have hlv : l ∈ (treePath hT r v).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).1
-  have hlu : l ∈ (treePath hT r u).support := by
-    simpa [commonAncestors] using (Finset.mem_inter.mp hl_mem).2
-  have hrv : flowPotential O hTG hT r f v =
-      walkFlow O f ((treePath hT r l).mapLe hTG) + walkFlow O f ((treePath hT l v).mapLe hTG) := by
-    unfold flowPotential SimpleGraph.Walk.mapLe
-    rw [treePath_split_of_mem_support hT hlv, SimpleGraph.Walk.map_append, walkFlow_append]
-  have hru : flowPotential O hTG hT r f u =
-      walkFlow O f ((treePath hT r l).mapLe hTG) + walkFlow O f ((treePath hT l u).mapLe hTG) := by
-    unfold flowPotential SimpleGraph.Walk.mapLe
-    rw [treePath_split_of_mem_support hT hlu, SimpleGraph.Walk.map_append, walkFlow_append]
-  have hmapRev : ∀ {a b : V} (q : T.Walk a b),
-      q.reverse.mapLe hTG = (q.mapLe hTG).reverse := by
-    intro a b q
-    induction q with
-    | nil => rfl
-    | cons h q' ih =>
-      rw [SimpleGraph.Walk.reverse_cons]
-      change (q'.reverse.append _).map (SimpleGraph.Hom.ofLE hTG) =
-        (SimpleGraph.Walk.cons (hTG h) (q'.mapLe hTG)).reverse
-      rw [SimpleGraph.Walk.map_append, SimpleGraph.Walk.reverse_cons]
-      exact congrArg
-        (fun w ↦ w.append (SimpleGraph.Walk.cons (hTG h).symm SimpleGraph.Walk.nil)) ih
-  have hvu : walkFlow O f (p.mapLe hTG) =
-      -walkFlow O f ((treePath hT l v).mapLe hTG) + walkFlow O f ((treePath hT l u).mapLe hTG) := by
-    change walkFlow O f ((treePath hT v u).mapLe hTG) = _
-    rw [treePath_eq_reverse_append_lca hT r v u]
-    have happ : (((treePath hT l v).reverse.append (treePath hT l u)).mapLe hTG) =
-        ((treePath hT l v).reverse.mapLe hTG).append ((treePath hT l u).mapLe hTG) :=
-      SimpleGraph.Walk.map_append _ _ _
-    rw [happ, hmapRev, walkFlow_append, walkFlow_reverse]
-  linarith
-
-private theorem fundamentalCycle_stepEdge_mem_T_or_eq {G T : SimpleGraph V}
-    (hTG : T ≤ G) (hT : T.IsTree) {u v : V} (huv : G.Adj u v) (hnotT : ¬ T.Adj u v)
-    (i : Fin (fundamentalCycle hTG hT huv hnotT).verts.length) :
-    ((fundamentalCycle hTG hT huv hnotT).stepEdge i).1 ∈ T.edgeSet ∨
-      ((fundamentalCycle hTG hT huv hnotT).stepEdge i).1 = s(u, v) := by
-  let p := treePath hT v u
-  have hlen : p.support.length = p.length + 1 := SimpleGraph.Walk.length_support p
-  have hi : i.val < p.length + 1 := by simpa [fundamentalCycle, p, hlen] using i.isLt
-  have hedge : ((fundamentalCycle hTG hT huv hnotT).stepEdge i).1 =
-      s(p.support[i.val]'(by omega),
-        p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega))) := by
-    change ((fundamentalCycle hTG hT huv hnotT).stepDart i).edge = _
-    rw [stepDart_edge_eq_sym2]
-    rfl
-  rw [hedge]
-  by_cases hlast : i.val = p.length
-  · right
-    have hmod : (i.val + 1) % p.support.length = 0 := by rw [hlast, hlen, Nat.mod_self]
-    have h1 : p.support[i.val]'(by omega) = u := by
-      rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (by omega), hlast,
-        SimpleGraph.Walk.getVert_length]
-    have h2 : p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) = v := by
-      simp only [hmod]
-      rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (Nat.zero_le _),
-        SimpleGraph.Walk.getVert_zero]
-    rw [h1, h2]
-  · left
-    have hilt : i.val < p.length := by omega
-    have hmod : (i.val + 1) % p.support.length = i.val + 1 := Nat.mod_eq_of_lt (by omega)
-    have h1 : p.support[i.val]'(by omega) = p.getVert i.val :=
-      (SimpleGraph.Walk.getVert_eq_support_getElem p (le_of_lt hilt)).symm
-    have h2 : p.support[(i.val + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) =
-        p.getVert (i.val + 1) := by
-      simp only [hmod]
-      exact (SimpleGraph.Walk.getVert_eq_support_getElem p (by omega)).symm
-    rw [h1, h2]
-    exact p.adj_getVert_succ hilt
-
-private theorem mem_edgeSetOf_fundamentalCycle_self {G T : SimpleGraph V}
-    (hTG : T ≤ G) (hT : T.IsTree) {u v : V} (huv : G.Adj u v) (hnotT : ¬ T.Adj u v) :
-    s(u, v) ∈ (fundamentalCycle hTG hT huv hnotT).edgeSetOf := by
-  let p := treePath hT v u
-  have hlen : p.support.length = p.length + 1 := SimpleGraph.Walk.length_support p
-  rw [OrientedSimpleCycle.mem_edgeSetOf_iff]
-  refine ⟨⟨p.length, by change p.length < p.support.length; omega⟩, ?_⟩
-  rw [stepDart_edge_eq_sym2]
-  have hmod : (p.length + 1) % p.support.length = 0 := by rw [hlen, Nat.mod_self]
-  have h1 : p.support[p.length]'(by omega) = u := by
-    rw [← SimpleGraph.Walk.getVert_eq_support_getElem p le_rfl, SimpleGraph.Walk.getVert_length]
-  have h2 : p.support[(p.length + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) = v := by
-    simp only [hmod]
-    rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (Nat.zero_le _),
-      SimpleGraph.Walk.getVert_zero]
-  change s(p.support[p.length]'(by omega),
-    p.support[(p.length + 1) % p.support.length]'(Nat.mod_lt _ (by omega))) = s(u, v)
-  rw [h1, h2]
-
-/-- The fundamental cycle associated to a non-tree edge `e ∈ G.edgeFinset \ T.edgeFinset`,
-oriented along the reference dart `O.dart e`. -/
-noncomputable def fundamentalCycleOfEdge {G T : SimpleGraph V} (O : EdgeOrientation G)
-    (hTG : T ≤ G) (hT : T.IsTree) (e : G.edgeSet) (he : e.1 ∉ T.edgeSet) :
-    OrientedSimpleCycle G :=
-  fundamentalCycle hTG hT (O.dart e).adj (by
-    intro hadj
-    apply he
-    rw [← O.dart_edge e]
-    exact hadj)
-
-/-- On its own defining non-tree edge `e`, `fundamentalCycleOfEdge` has boundary coefficient `1`. -/
-theorem fundamentalCycleOfEdge_boundaryVec_self {G T : SimpleGraph V}
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree) (e : G.edgeSet)
-    (he : e.1 ∉ T.edgeSet) :
-    (fundamentalCycleOfEdge O hTG hT e he).boundaryVec O e = 1 := by
-  unfold fundamentalCycleOfEdge
-  let d := O.dart e
-  let p := treePath hT d.snd d.fst
-  have hlen : p.support.length = p.length + 1 := SimpleGraph.Walk.length_support p
-  refine OrientedSimpleCycle.boundaryVec_apply_of_stepDart_eq O _
-    (i := ⟨p.length, by change p.length < p.support.length; omega⟩) ?_
-  have hmod : (p.length + 1) % p.support.length = 0 := by rw [hlen, Nat.mod_self]
-  have h1 : p.support[p.length]'(by omega) = d.fst := by
-    rw [← SimpleGraph.Walk.getVert_eq_support_getElem p le_rfl, SimpleGraph.Walk.getVert_length]
-  have h2 : p.support[(p.length + 1) % p.support.length]'(Nat.mod_lt _ (by omega)) = d.snd := by
-    simp only [hmod]
-    rw [← SimpleGraph.Walk.getVert_eq_support_getElem p (Nat.zero_le _),
-      SimpleGraph.Walk.getVert_zero]
-  apply SimpleGraph.Dart.ext
-  apply Prod.ext
-  · rw [OrientedSimpleCycle.stepDart_fst]
-    exact h1
-  · rw [OrientedSimpleCycle.stepDart_snd]
-    exact h2
-
-/-- On any other non-tree edge `e' ≠ e`, `fundamentalCycleOfEdge` has boundary coefficient `0`. -/
-theorem fundamentalCycleOfEdge_boundaryVec_other {G T : SimpleGraph V}
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree) {e e' : G.edgeSet}
-    (he : e.1 ∉ T.edgeSet) (he' : e'.1 ∉ T.edgeSet) (hne : e' ≠ e) :
-    (fundamentalCycleOfEdge O hTG hT e he).boundaryVec O e' = 0 := by
-  unfold fundamentalCycleOfEdge
-  refine OrientedSimpleCycle.boundaryVec_apply_of_not_mem O _ fun i hi ↦ ?_
-  rcases fundamentalCycle_stepEdge_mem_T_or_eq hTG hT (O.dart e).adj _ i with hmem | heq
-  · rw [hi] at hmem
-    exact he' hmem
-  · rw [hi] at heq
-    have : e'.1 = e.1 := heq.trans (O.dart_edge e)
-    exact hne (Subtype.ext this)
-
-/-- The list of all non-tree edges of `G` with respect to spanning tree `T`. -/
-noncomputable def nonTreeEdgeList {G T : SimpleGraph V} [Fintype G.edgeSet] :
-    List {e : G.edgeSet // e.1 ∉ T.edgeSet} := by
-  classical
-  exact (Finset.univ : Finset {e : G.edgeSet // e.1 ∉ T.edgeSet}).toList
-
-private theorem nonTreeEdgeList_nodup {G T : SimpleGraph V} [Fintype G.edgeSet] :
-    (nonTreeEdgeList (G := G) (T := T)).Nodup := by
-  classical
-  unfold nonTreeEdgeList
-  exact Finset.nodup_toList _
-
-private theorem mem_nonTreeEdgeList {G T : SimpleGraph V} [Fintype G.edgeSet]
-    (e : G.edgeSet) (he : e.1 ∉ T.edgeSet) :
-    (⟨e, he⟩ : {x : G.edgeSet // x.1 ∉ T.edgeSet}) ∈ nonTreeEdgeList (G := G) (T := T) := by
-  classical
-  unfold nonTreeEdgeList
-  exact Finset.mem_toList.mpr (Finset.mem_univ _)
-
-/-- The full fundamental cycle basis cell complex induced by spanning tree `T ≤ G`
-(`main.tex:284, 617-621`). -/
-noncomputable def fundamentalCycleComplex {G T : SimpleGraph V} [Fintype G.edgeSet]
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree) : CellComplex2 G O where
-  cells := (nonTreeEdgeList (G := G) (T := T)).map fun e ↦
-    fundamentalCycleOfEdge O hTG hT e.1 e.2
-  distinct_cells := by
-    rw [List.map_map]
-    refine List.Nodup.map ?_ (nonTreeEdgeList_nodup (G := G) (T := T))
-    intro x₁ x₂ hEq
-    rcases x₁ with ⟨e₁, he₁⟩
-    rcases x₂ with ⟨e₂, he₂⟩
-    dsimp only [Function.comp_apply] at hEq
-    have hmem : e₁.1 ∈ (fundamentalCycleOfEdge O hTG hT e₂ he₂).edgeSetOf := by
-      rw [← hEq, ← O.dart_edge e₁]
-      exact mem_edgeSetOf_fundamentalCycle_self hTG hT (O.dart e₁).adj _
-    unfold fundamentalCycleOfEdge at hmem
-    rw [OrientedSimpleCycle.mem_edgeSetOf_iff] at hmem
-    obtain ⟨i, hi⟩ := hmem
-    rcases fundamentalCycle_stepEdge_mem_T_or_eq hTG hT (O.dart e₂).adj _ i with hTmem | hEeq
-    · exact absurd (hi ▸ hTmem) he₁
-    · have : e₁.1 = e₂.1 := hi.symm.trans (hEeq.trans (O.dart_edge e₂))
-      exact Subtype.ext (Subtype.ext this)
-
-/-- The fundamental cycle basis complex has exactly `|E(G)| - |V(G)| + 1` 2-cells
-(`main.tex:284`). -/
-theorem fundamentalCycleComplex_card_cells [Fintype V] {G T : SimpleGraph V}
-    [Fintype G.edgeSet] (O : EdgeOrientation G)
-    (hTG : T ≤ G) (hT : T.IsTree) :
-    (fundamentalCycleComplex O hTG hT).cells.length + Fintype.card V =
-      G.edgeFinset.card + 1 := by
-  classical
-  have hlen : (fundamentalCycleComplex O hTG hT).cells.length =
-      (G.edgeFinset \ T.edgeFinset).card := by
-    change ((nonTreeEdgeList (G := G) (T := T)).map _).length = _
-    rw [List.length_map]
-    unfold nonTreeEdgeList
-    rw [Finset.length_toList]
-    refine Finset.card_bij (fun (e : {x : G.edgeSet // x.1 ∉ T.edgeSet}) _ ↦ e.1.1) ?_ ?_ ?_
-    · intro e _
-      rw [Finset.mem_sdiff, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeFinset]
-      exact ⟨e.1.2, e.2⟩
-    · intro e₁ _ e₂ _ h
-      exact Subtype.ext (Subtype.ext h)
-    · intro s hs
-      rw [Finset.mem_sdiff, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeFinset] at hs
-      exact ⟨⟨⟨s, hs.1⟩, hs.2⟩, Finset.mem_univ _, rfl⟩
-  rw [hlen]
-  exact card_sdiff_edgeFinset_spanningTree hTG hT
-
-/-- Any divergence-free flow `g ∈ ker(B₁)` supported solely on an acyclic subgraph `F ≤ G`
-must be identically zero. -/
-private lemma eq_zero_of_mem_ker_of_support_acyclic [Finite V]
-    {G : SimpleGraph V} [Fintype G.edgeSet] (O : EdgeOrientation G)
-    {g : EuclideanSpace ℝ G.edgeSet} (hker : boundaryLin1 O g = 0) :
-    ∀ F : SimpleGraph V,
-      F ≤ G → F.IsAcyclic → (∀ e : G.edgeSet, e.1 ∉ F.edgeSet → g e = 0) → g = 0 := by
-  classical
-  have := Fintype.ofFinite V
-  intro F hFG hAcyc hsupp
-  have hcard_ind : ∀ k : ℕ, ∀ (F : SimpleGraph V),
-      F.edgeFinset.card = k → F ≤ G → F.IsAcyclic →
-        (∀ e : G.edgeSet, e.1 ∉ F.edgeSet → g e = 0) → g = 0 := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      intro F hcard hFG hAcyc hsupp
-      by_cases hempty : F.edgeFinset = ∅
-      · ext e
-        apply hsupp e
-        intro he
-        have : e.1 ∈ F.edgeFinset := SimpleGraph.mem_edgeFinset.mpr he
-        rw [hempty] at this
-        exact Finset.notMem_empty _ this
-      · obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
-        have hsE : s ∈ F.edgeSet := SimpleGraph.mem_edgeFinset.mp hs
-        induction s using Sym2.ind with
-        | _ a b =>
-          have habF : F.Adj a b := hsE
-          let C := F.connectedComponentMk a
-          have hCtree : C.toSimpleGraph.IsTree := hAcyc.isTree_connectedComponent C
-          have hNontriv : Nontrivial C.supp := by
-            refine ⟨⟨a, rfl⟩, ⟨b, ?_⟩, ?_⟩
-            · exact (SimpleGraph.ConnectedComponent.eq.mpr habF.reachable).symm
-            · intro h
-              exact F.ne_of_adj habF (congrArg Subtype.val h)
-          obtain ⟨⟨v, hvC⟩, hvdeg⟩ := hCtree.exists_vert_degree_one_of_nontrivial
-          have hdegF : F.degree v = 1 := by
-            rw [← hvdeg]
-            change (F.neighborFinset v).card = (C.toSimpleGraph.neighborFinset ⟨v, hvC⟩).card
-            refine Finset.card_bij (fun w hw ↦ ⟨w, ?_⟩) ?_ ?_ ?_
-            · have hadj : F.Adj v w := (SimpleGraph.mem_neighborFinset F v w).mp hw
-              exact (SimpleGraph.ConnectedComponent.eq.mpr hadj.reachable).symm.trans hvC
-            · intro w hw
-              rw [SimpleGraph.mem_neighborFinset] at hw ⊢
-              exact hw
-            · intro w₁ _ w₂ _ h
-              exact congrArg Subtype.val h
-            · intro ⟨w, hwC⟩ hw
-              rw [SimpleGraph.mem_neighborFinset] at hw
-              exact ⟨w, (SimpleGraph.mem_neighborFinset F v w).mpr hw, rfl⟩
-          obtain ⟨w, hw⟩ := Finset.card_eq_one.mp hdegF
-          have hvwF : F.Adj v w :=
-            (SimpleGraph.mem_neighborFinset F v w).mp (by rw [hw]; simp)
-          let e₀ : G.edgeSet := ⟨s(v, w), hFG hvwF⟩
-          have hge0 : g e₀ = 0 := by
-            have h0 : boundaryLin1 O g v = 0 := congrArg (fun x ↦ x v) hker
-            rw [boundaryLin1_apply] at h0
-            have hsingle : (∑ e : G.edgeSet, boundaryMatrix1 O v e * g e) =
-                boundaryMatrix1 O v e₀ * g e₀ := by
-              refine Finset.sum_eq_single e₀ ?_ ?_
-              · intro e _ hne
-                by_cases heF : e.1 ∈ F.edgeSet
-                · have hvnot : v ∉ e.1 := by
-                    intro hvin
-                    rcases e with ⟨es, hes⟩
-                    induction es using Sym2.ind with
-                    | _ x y =>
-                      have hxyF : F.Adj x y := heF
-                      rcases Sym2.mem_iff.mp hvin with rfl | rfl
-                      · have hyw : y = w := by
-                          have hym : y ∈ F.neighborFinset v :=
-                            (SimpleGraph.mem_neighborFinset F v y).mpr hxyF
-                          rw [hw, Finset.mem_singleton] at hym
-                          exact hym
-                        exact hne (Subtype.ext (by change s(v, y) = s(v, w); rw [hyw]))
-                      · have hxw : x = w := by
-                          have hxm : x ∈ F.neighborFinset v :=
-                            (SimpleGraph.mem_neighborFinset F v x).mpr hxyF.symm
-                          rw [hw, Finset.mem_singleton] at hxm
-                          exact hxm
-                        exact hne (Subtype.ext (by
-                          change s(x, v) = s(v, w); rw [hxw, Sym2.eq_swap]))
-                  rw [boundaryMatrix1_apply_of_not_mem O hvnot, zero_mul]
-                · rw [hsupp e heF, mul_zero]
-              · intro h
-                exact absurd (Finset.mem_univ e₀) h
-            rw [hsingle] at h0
-            have hmat_ne : boundaryMatrix1 O v e₀ ≠ 0 := by
-              have hvmem : v ∈ (O.dart e₀).edge := by
-                rw [O.dart_edge e₀]; exact Sym2.mem_mk_left v w
-              rcases Sym2.mem_iff.mp hvmem with h1 | h2
-              · rw [h1, boundaryMatrix1_apply_fst]
-                norm_num
-              · rw [h2, boundaryMatrix1_apply_snd]
-                norm_num
-            exact (mul_eq_zero.mp h0).resolve_left hmat_ne
-          let F' := F.deleteEdges {e₀.1}
-          have hF'le : F' ≤ F := SimpleGraph.deleteEdges_le _
-          have hlt : F'.edgeFinset.card < k := by
-            rw [← hcard]
-            refine Finset.card_lt_card ?_
-            rw [Finset.ssubset_iff_subset_ne]
-            refine ⟨fun x hx ↦ SimpleGraph.mem_edgeFinset.mpr
-              (SimpleGraph.edgeSet_mono hF'le (SimpleGraph.mem_edgeFinset.mp hx)), ?_⟩
-            intro hEq
-            have hm1 : e₀.1 ∈ F.edgeFinset := SimpleGraph.mem_edgeFinset.mpr hvwF
-            rw [← hEq, SimpleGraph.mem_edgeFinset, SimpleGraph.edgeSet_deleteEdges] at hm1
-            exact hm1.2 rfl
-          refine ih F'.edgeFinset.card hlt F'
-            (by congr 1; ext x; simp [SimpleGraph.mem_edgeFinset])
-            (le_trans hF'le hFG) (hAcyc.anti hF'le) ?_
-          intro e he
-          by_cases he0 : e = e₀
-          · rw [he0]; exact hge0
-          · apply hsupp e
-            intro heF
-            apply he
-            rw [SimpleGraph.edgeSet_deleteEdges]
-            exact ⟨heF, fun h ↦ he0 (Subtype.ext h)⟩
-  exact hcard_ind F.edgeFinset.card F rfl hFG hAcyc hsupp
-
-/-- Every spanning-tree fundamental cycle basis spans the entire cycle space `ker(B₁)`
-(`main.tex:284, 617-621`). -/
-theorem fundamentalCycleComplex_curlSubspace_eq_ker [Finite V]
-    {G T : SimpleGraph V} [Fintype G.edgeSet]
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree) :
-    (fundamentalCycleComplex O hTG hT).curlSubspace = LinearMap.ker (boundaryLin1 O) := by
-  classical
-  apply le_antisymm
-  · intro f hf
-    obtain ⟨ξ, rfl⟩ := ((fundamentalCycleComplex O hTG hT).mem_curlSubspace_iff f).mp hf
-    exact LinearMap.mem_ker.mpr (LinearMap.congr_fun
-      (fundamentalCycleComplex O hTG hT).boundaryLin1_comp_boundaryLin2 ξ)
-  · intro f hf
-    let C := fundamentalCycleComplex O hTG hT
-    let L := nonTreeEdgeList (G := G) (T := T)
-    have hlen : C.cells.length = L.length := List.length_map _
-    let ξ : EuclideanSpace ℝ (Fin C.cells.length) :=
-      WithLp.toLp 2 fun j : Fin C.cells.length ↦ f (L[j.val]'(by omega)).1
-    have hdiff_ker : boundaryLin1 O (f - C.boundaryLin2 ξ) = 0 := by
-      rw [map_sub, LinearMap.mem_ker.mp hf, zero_sub, neg_eq_zero]
-      exact LinearMap.congr_fun C.boundaryLin1_comp_boundaryLin2 ξ
-    have hdiff_supp : ∀ e : G.edgeSet, e.1 ∉ T.edgeSet → (f - C.boundaryLin2 ξ) e = 0 := by
-      intro e he
-      have hmemL : (⟨e, he⟩ : {x : G.edgeSet // x.1 ∉ T.edgeSet}) ∈ L :=
-        mem_nonTreeEdgeList e he
-      obtain ⟨idx, hidx_lt, hidx_eq⟩ := List.getElem_of_mem hmemL
-      have hidxC : idx < C.cells.length := by omega
-      have hsub : (f - C.boundaryLin2 ξ) e = f e - C.boundaryLin2 ξ e := rfl
-      rw [hsub, C.boundaryLin2_apply]
-      have hsum : (∑ j : Fin C.cells.length, (C.cells[j]).boundaryVec O e * ξ j) = f e := by
-        rw [Finset.sum_eq_single ⟨idx, hidxC⟩]
-        · have hcell : C.cells[idx]'hidxC = fundamentalCycleOfEdge O hTG hT e he := by
-            have hget : C.cells[idx]'hidxC =
-                fundamentalCycleOfEdge O hTG hT (L[idx]'hidx_lt).1 (L[idx]'hidx_lt).2 :=
-              List.getElem_map (f := fun x : {e : G.edgeSet // e.1 ∉ T.edgeSet} ↦
-                fundamentalCycleOfEdge O hTG hT x.1 x.2)
-            rw [hget]
-            have h2 : L[idx]'hidx_lt = ⟨e, he⟩ := hidx_eq
-            rw [h2]
-          have hξ : ξ ⟨idx, hidxC⟩ = f e := by
-            change f (L[idx]'hidx_lt).1 = f e
-            rw [hidx_eq]
-          rw [Fin.getElem_fin, hcell, fundamentalCycleOfEdge_boundaryVec_self, one_mul, hξ]
-        · intro j _ hjne
-          have hne_elt : (L[j.val]'(by omega)).1 ≠ e := by
-            intro hEq
-            have hsubEq : L[j.val]'(by omega) = L[idx]'hidx_lt := by
-              apply Subtype.ext
-              rw [hEq, hidx_eq]
-            have hnodup : L.Nodup := nonTreeEdgeList_nodup (G := G) (T := T)
-            have hfinEq : (⟨j.val, by omega⟩ : Fin L.length) = ⟨idx, hidx_lt⟩ :=
-              (List.nodup_iff_injective_getElem.mp hnodup) hsubEq
-            exact hjne (Fin.ext (show j.val = idx from congrArg Fin.val hfinEq))
-          have hcell : C.cells[j.val] =
-              fundamentalCycleOfEdge O hTG hT (L[j.val]'(by omega)).1 (L[j.val]'(by omega)).2 :=
-            List.getElem_map (f := fun x : {e : G.edgeSet // e.1 ∉ T.edgeSet} ↦
-              fundamentalCycleOfEdge O hTG hT x.1 x.2)
-          rw [Fin.getElem_fin, hcell,
-            fundamentalCycleOfEdge_boundaryVec_other O hTG hT (L[j.val]'(by omega)).2 he
-              hne_elt.symm, zero_mul]
-        · intro h
-          exact absurd (Finset.mem_univ _) h
-      rw [hsum, sub_self]
-    have hzero : f - C.boundaryLin2 ξ = 0 :=
-      eq_zero_of_mem_ker_of_support_acyclic O hdiff_ker T hTG hT.isAcyclic hdiff_supp
-    exact (C.mem_curlSubspace_iff f).mpr ⟨ξ, (sub_eq_zero.mp hzero).symm⟩
-
-/-- Every spanning-tree fundamental cycle basis annihilates the harmonic projection of every
-edge flow (`main.tex:618-620`). -/
-theorem fundamentalCycleComplex_harmProj_eq_zero [Fintype V]
-    {G T : SimpleGraph V} [Fintype G.edgeSet]
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree)
-    (f : EuclideanSpace ℝ G.edgeSet) :
-    (fundamentalCycleComplex O hTG hT).harmProj f = 0 := by
-  let C := fundamentalCycleComplex O hTG hT
-  have hh_mem : C.harmProj f ∈ C.harmSubspace := C.harmProj_mem_harmSubspace f
-  have hh_ker : C.harmProj f ∈ LinearMap.ker (boundaryLin1 O) :=
-    LinearMap.mem_ker.mpr ((C.mem_harmSubspace_iff _).mp hh_mem).1
-  have hh_curl : C.harmProj f ∈ C.curlSubspace := by
-    rw [fundamentalCycleComplex_curlSubspace_eq_ker O hTG hT]
-    exact hh_ker
-  have hh_orth : C.harmProj f ∈ C.curlSubspaceᗮ := by
-    rw [C.harmSubspace_eq_orthogonal, Submodule.mem_orthogonal] at hh_mem
-    rw [Submodule.mem_orthogonal]
-    intro g hg
-    exact hh_mem g (Submodule.mem_sup_right hg)
-  have hinner : ⟪C.harmProj f, C.harmProj f⟫_ℝ = 0 :=
-    Submodule.inner_right_of_mem_orthogonal hh_curl hh_orth
-  exact inner_self_eq_zero.mp hinner
-
-/-- Every spanning-tree fundamental cycle basis achieves zero loss on every dataset of flows
-(`main.tex:618-620`). -/
-theorem fundamentalCycleComplex_loss_eq_zero [Fintype V]
-    {G T : SimpleGraph V} [Fintype G.edgeSet]
-    (O : EdgeOrientation G) (hTG : T ≤ G) (hT : T.IsTree)
-    (flows : List (EuclideanSpace ℝ G.edgeSet)) :
-    cellComplexLoss (fundamentalCycleComplex O hTG hT) flows = 0 := by
-  have hsq : cellComplexLossSq (fundamentalCycleComplex O hTG hT) flows = 0 := by
-    induction flows with
-    | nil => simp
-    | cons f fs ih =>
-      rw [cellComplexLossSq_cons, fundamentalCycleComplex_harmProj_eq_zero, norm_zero,
-        zero_pow (by norm_num), zero_add, ih]
-  exact sq_eq_zero_iff.mp (by rw [cellComplexLoss_sq, hsq])
-
-/-- Concrete witness on `K₃` showing that the literal Algorithm 5 expression
-`d[u] + d[v] - 2 * d[lca(u, v)]` (`main.tex:830`) equals `2`, off by `1` from the true
-fundamental cycle length `3` given by Appendix E (`main.tex:987`). -/
-theorem algorithm5_cycleLength_off_by_one_witness :
-    let T : SimpleGraph (Fin 3) :=
-      SimpleGraph.fromEdgeSet {s((0 : Fin 3), (1 : Fin 3)), s((0 : Fin 3), (2 : Fin 3))}
-    ∃ (hTG : T ≤ (⊤ : SimpleGraph (Fin 3))) (hT : T.IsTree)
-      (h12 : (⊤ : SimpleGraph (Fin 3)).Adj 1 2) (hnotT : ¬ T.Adj 1 2),
-      treeDepth hT 0 1 + treeDepth hT 0 2 - 2 * treeDepth hT 0 (treeLCA hT 0 1 2) = 2 ∧
-      (fundamentalCycle hTG hT h12 hnotT).verts.length = 3 := by
-  intro T
-  have hTadj : ∀ a b : Fin 3, T.Adj a b ↔ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨
-      (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0) := by
-    intro a b
-    fin_cases a <;> fin_cases b <;> simp [T]
-  have hTG : T ≤ (⊤ : SimpleGraph (Fin 3)) := le_top
-  have hconn : T.Connected := by
-    refine ⟨fun a b ↦ ?_⟩
-    have h01 : T.Adj 0 1 := (hTadj 0 1).mpr (Or.inl ⟨rfl, rfl⟩)
-    have h02 : T.Adj 0 2 := (hTadj 0 2).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
-    have hto0 : ∀ x : Fin 3, T.Reachable 0 x := by
-      intro x
-      fin_cases x
-      · exact SimpleGraph.Reachable.refl 0
-      · exact h01.reachable
-      · exact h02.reachable
-    exact (hto0 a).symm.trans (hto0 b)
-  have hcardE : Nat.card T.edgeSet = 2 := by
-    have hEq : T.edgeSet = {s((0 : Fin 3), (1 : Fin 3)), s((0 : Fin 3), (2 : Fin 3))} := by
-      ext e
-      induction e using Sym2.ind with
-      | _ a b =>
-        fin_cases a <;> fin_cases b <;> simp [T]
-    rw [hEq]
-    have hne : (s((0 : Fin 3), (1 : Fin 3)) : Sym2 (Fin 3)) ≠ s((0 : Fin 3), (2 : Fin 3)) := by
-      decide
-    rw [Nat.card_coe_set_eq, Set.ncard_pair hne]
-  have hT : T.IsTree := by
-    rw [SimpleGraph.isTree_iff_connected_and_card]
-    refine ⟨hconn, ?_⟩
-    rw [hcardE, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have h12 : (⊤ : SimpleGraph (Fin 3)).Adj 1 2 := by decide
-  have hnotT : ¬ T.Adj 1 2 := by rw [hTadj]; decide
-  have h01 : T.Adj 0 1 := (hTadj 0 1).mpr (Or.inl ⟨rfl, rfl⟩)
-  have h02 : T.Adj 0 2 := (hTadj 0 2).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
-  have hp01 : treePath hT 0 1 = SimpleGraph.Walk.cons h01 SimpleGraph.Walk.nil :=
-    (eq_treePath_of_isPath hT (SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil
-      (by simp))).symm
-  have hp02 : treePath hT 0 2 = SimpleGraph.Walk.cons h02 SimpleGraph.Walk.nil :=
-    (eq_treePath_of_isPath hT (SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil
-      (by simp))).symm
-  have hd1 : treeDepth hT 0 1 = 1 := by simp [treeDepth, hp01]
-  have hd2 : treeDepth hT 0 2 = 1 := by simp [treeDepth, hp02]
-  have hlca : treeLCA hT 0 1 2 = 0 := by
-    have hmem := treeLCA_mem_commonAncestors hT 0 1 2
-    simp only [commonAncestors, hp01, hp02, SimpleGraph.Walk.support_cons,
-      SimpleGraph.Walk.support_nil, Finset.mem_inter, List.mem_toFinset, List.mem_cons,
-      List.not_mem_nil, or_false] at hmem
-    rcases hmem with ⟨h1 | h1, h2 | h2⟩
-    · exact h1
-    · exact h1
-    · exact h2
-    · rw [h1] at h2
-      exact absurd h2 (by decide)
-  refine ⟨hTG, hT, h12, hnotT, ?_, ?_⟩
-  · rw [hd1, hd2, hlca, treeDepth_self]
-  · rw [fundamentalCycle_length_eq_lca hTG hT 0 h12 hnotT, hd1, hd2, hlca, treeDepth_self]
-
-end SpanningTreeCycleBasis
+open Cslib.Algorithms.Lean.Kruskal
+open Cslib.DataStructure
+open Cslib.DataStructure.DisjointSet
 
 section GreedyAndSpanningTreeHeuristics
 
@@ -1263,6 +261,641 @@ theorem simSpanningTree_isMST {n s : ℕ} {G : SimpleGraph (Fin n)} [DecidableRe
 
 end GreedyAndSpanningTreeHeuristics
 
+section Algorithm1MSTCandidateSearch
+
+/-- Executable **Algorithm 1 (`alg:max-heuristic`, `main.tex:748-764`)**: computes edge weights
+`-‖F_{_,e}‖₁`, sorts via `mergeSortCosted`, runs `findSpanningTreeAlg` (Algorithm 3), computes
+BFS potentials via `spanningTreeBFSAlg` (Algorithm 4), evaluates fundamental cycles via
+`evaluateTreeAlg` (Algorithm 5 + Tarjan offline LCA + `BraunHeap`), pops the top `mCand`
+candidates via `BraunHeap.popKCosted`, and reconstructs their explicit cycle vertex lists via
+`reconstructCycleAlg`. -/
+@[expose] noncomputable def mstCandidateSearchAlg {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (O : EdgeOrientation G) (F : Fin s → EuclideanSpace ℝ G.edgeSet)
+    (r : Fin n) (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) :
+    Costed (List (CandidateEntry n s × List (Fin n))) :=
+  let edges := graphEdges G (fun e ↦ -edgeTotalAbsFlow (List.ofFn F) e)
+  let sorted := mergeSortCosted (fun a b ↦ decide (a.weight ≤ b.weight)) edges
+  let part := findSpanningTreeAlg sorted.val
+  let bfs := spanningTreeBFSAlg part.val.1 (edgeFlowFn G O F) r
+  let eval := evaluateTreeAlg BraunHeap.empty bfs.parent bfs.depth bfs.pot
+    (edgeFlowFn G O F) scoreFn r part.val.2
+  let popped := BraunHeap.popKCosted candidateGe mCand eval.val
+  let initSteps :=
+    edges.length + sorted.steps + part.steps + bfs.steps + eval.steps + popped.steps
+  popped.val.foldl (fun acc c ↦
+    let rc := reconstructCycleAlg c
+    ⟨acc.val ++ [(c, rc.val)], acc.steps + rc.steps + 1⟩) ⟨[], initSteps⟩
+
+private theorem mstCandidateSearchAlg_core {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) :
+    let res := mstCandidateSearchAlg G O F r scoreFn mCand
+    ∃ (T : SimpleGraph (Fin n)) (hTG : T ≤ G) (hT : T.IsTree)
+      (popped : List (CandidateEntry n s)) (rem : List (CandidateEntry n s)),
+      (∀ [Fintype T.edgeSet] (T' : SimpleGraph (Fin n)) [Fintype T'.edgeSet],
+        T' ≤ G → T'.IsTree →
+        (∑ e ∈ T'.edgeFinset, edgeTotalAbsFlow (List.ofFn F) e) ≤
+          ∑ e ∈ T.edgeFinset, edgeTotalAbsFlow (List.ofFn F) e) ∧
+      res.val = popped.map (fun c ↦ (c, (reconstructCycleAlg c).val)) ∧
+      (popped ++ rem).length = G.edgeFinset.card - (n - 1) ∧
+      popped.Pairwise (fun a b ↦ b.score ≤ a.score) ∧
+      (∀ x ∈ popped, ∀ y ∈ rem, y.score ≤ x.score) ∧
+      popped.length = min mCand (G.edgeFinset.card - (n - 1)) ∧
+      (∀ c ∈ popped ++ rem, ∃ (huv : G.Adj c.u c.v) (hnotT : ¬ T.Adj c.u c.v),
+        (∀ i, c.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+        c.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+        c.score = scoreFn c.flow c.length ∧
+        (∀ v : Fin n, c.depth v = treeDepth hT r v) ∧
+        (∀ v ≠ r, T.Adj (c.parent v) v ∧ treeDepth hT r (c.parent v) + 1 = treeDepth hT r v)) := by
+  classical
+  set edges := graphEdges G (fun e ↦ -edgeTotalAbsFlow (List.ofFn F) e)
+  set sorted := mergeSortCosted (fun a b ↦ decide (a.weight ≤ b.weight)) edges
+  set part := findSpanningTreeAlg sorted.val
+  set bfs := spanningTreeBFSAlg part.val.1 (edgeFlowFn G O F) r
+  set eval := evaluateTreeAlg BraunHeap.empty bfs.parent bfs.depth bfs.pot
+    (edgeFlowFn G O F) scoreFn r part.val.2
+  set popped := BraunHeap.popKCosted candidateGe mCand eval.val
+  set T := toSimpleGraph part.val.1
+  have hkr := kruskalScan_perm_spec hconn (fun e ↦ -edgeTotalAbsFlow (List.ofFn F) e) sorted.val
+    (mergeSortCosted_perm _ edges) (mergeSort_weightedEdge_pairwise edges)
+    part.val.1 part.val.2 (findSpanningTreeAlg_treeEdges sorted.val)
+    (findSpanningTreeAlg_perm sorted.val)
+  obtain ⟨hmst, hT, hTG, hadj_iff, hcyc, hlen_eq, _⟩ := hkr
+  have hdfs := spanningTreeBFSAlg_spec O hTG hT r F part.val.1 hadj_iff
+  have heval := evaluateTreeAlg_spec O hTG hT r F BraunHeap.empty BraunHeap.isBraun_empty
+    (BraunHeap.heapOrdered_empty candidateGe) bfs.parent bfs.depth bfs.pot scoreFn hdfs.2
+    part.val.2 hcyc
+  obtain ⟨hb_e, hho_e, hsz_e, hmem_e, _⟩ := heval
+  obtain ⟨rem, _, _, hperm_p, hpw_p, hdom, hlen_p⟩ :=
+    popKCosted_spec candidateGe candidateGe_total candidateGe_trans candidateGe_refl
+      mCand eval.val hb_e hho_e
+  have hfold := foldl_reconstruct_spec popped.val ⟨[],
+    edges.length + sorted.steps + part.steps + bfs.steps + eval.steps + popped.steps⟩
+  have hT_card : part.val.1.length = n - 1 := by
+    have hacyc : IsAcyclic part.val.1 := by
+      rw [findSpanningTreeAlg_treeEdges sorted.val]
+      exact kruskalScan_isAcyclicFrom (Partition.discrete n) sorted.val
+    have hc1 := hacyc.card_edgeFinset_toSimpleGraph
+    have hc2 := hT.card_edgeFinset
+    rw [Fintype.card_fin] at hc2
+    have h_add : part.val.1.length + 1 = n := by
+      rw [← hc1]
+      convert hc2
+    omega
+  have hsz : eval.val.size = G.edgeFinset.card - (n - 1) := by
+    rw [hsz_e, braunHeap_empty_size, zero_add]; omega
+  refine ⟨T, hTG, hT, popped.val, rem.toList, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro _ T' _ hT'G hT'
+    have hle := hmst.2 T' ⟨hT'G, hT'⟩
+    rw [SimpleGraph.edgeWeightSum_eq_sum_edgeFinset,
+      SimpleGraph.edgeWeightSum_eq_sum_edgeFinset] at hle
+    simpa [Finset.sum_neg_distrib, neg_le_neg_iff] using hle
+  · rw [mstCandidateSearchAlg, hfold.1, List.nil_append]
+  · have hlen := hperm_p.length_eq
+    rwa [BraunHeap.length_toList, hsz] at hlen
+  · exact hpw_p.imp fun h ↦ (candidateGe_iff _ _).mp h
+  · exact fun x hx y hy ↦ (candidateGe_iff x y).mp (hdom x hx y hy)
+  · rwa [hsz] at hlen_p
+  · intro c hc
+    have hc_eval : c ∈ eval.val.toList := hperm_p.subset hc
+    rcases hmem_e c hc_eval with hc_empty | ⟨e, _, huv, hnotT, hcu, hcv, hfl, hlen, hsc, hp, hd⟩
+    · simp [braunHeap_empty_toList] at hc_empty
+    · rw [← hcu, ← hcv] at huv hnotT
+      refine ⟨huv, hnotT, ?_, ?_, hsc, fun v ↦ ?_, fun v hv ↦ ?_⟩
+      · intro i; simpa [hcu, hcv] using hfl i
+      · simpa [hcu, hcv] using hlen
+      · rw [hd]; exact (hdfs.2 v).1
+      · rw [hp]; exact (hdfs.2 v).2.2 hv
+
+/-- Functional correctness of **Algorithm 1 (`mstCandidateSearchAlg`)** on any connected finite
+graph `G`: constructs a maximum-flow spanning tree `T ≤ G`, evaluates every non-tree edge's exact
+cycle flow `⟪F i, ∂₂(fundamentalCycle)⟫` and repaired cycle length, and returns up to `mCand`
+top-scoring candidates in descending score order with exact cycle vertex lists
+`(fundamentalCycle ...).verts` (see also `mstCandidateSearchAlg_dominates`). -/
+theorem mstCandidateSearchAlg_spec {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) :
+    let res := mstCandidateSearchAlg G O F r scoreFn mCand
+    ∃ T : SimpleGraph (Fin n),
+      ∃ (hTG : T ≤ G) (hT : T.IsTree),
+        (∀ [Fintype T.edgeSet] (T' : SimpleGraph (Fin n)) [Fintype T'.edgeSet],
+          T' ≤ G → T'.IsTree →
+          (∑ e ∈ T'.edgeFinset, edgeTotalAbsFlow (List.ofFn F) e) ≤
+            ∑ e ∈ T.edgeFinset, edgeTotalAbsFlow (List.ofFn F) e) ∧
+        res.val.length = min mCand (G.edgeFinset.card - (n - 1)) ∧
+        res.val.Pairwise (fun a b ↦ b.1.score ≤ a.1.score) ∧
+        (∀ p ∈ res.val, ∃ (huv : G.Adj p.1.u p.1.v) (hnotT : ¬ T.Adj p.1.u p.1.v),
+          (∀ i, p.1.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+          p.1.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+          p.1.score = scoreFn p.1.flow p.1.length ∧
+          p.2 = (fundamentalCycle hTG hT huv hnotT).verts) := by
+  obtain ⟨T, hTG, hT, popped, rem, hmst, hval, _, hpw, _, hlen, hmem⟩ :=
+    mstCandidateSearchAlg_core G hconn O F r scoreFn mCand
+  refine ⟨T, hTG, hT, hmst, ?_, ?_, ?_⟩
+  · simp [hval, hlen]
+  · rw [hval, List.pairwise_map]
+    exact hpw
+  · intro p hp
+    rw [hval, List.mem_map] at hp
+    obtain ⟨c, hc_mem, rfl⟩ := hp
+    obtain ⟨huv, hnotT, hfl, hl, hsc, hd, hpa⟩ := hmem c (List.mem_append_left _ hc_mem)
+    exact ⟨huv, hnotT, hfl, hl, hsc, (reconstructCycleAlg_spec hTG hT r c huv hnotT hd hpa).1⟩
+
+/-- Heap-dominance complement to `mstCandidateSearchAlg_spec`: the returned candidates have
+scores at least as large as all remaining non-tree fundamental cycle candidates. -/
+theorem mstCandidateSearchAlg_dominates {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) :
+    let res := mstCandidateSearchAlg G O F r scoreFn mCand
+    ∃ (T : SimpleGraph (Fin n)) (hTG : T ≤ G) (hT : T.IsTree),
+      ∃ rem : List (CandidateEntry n s),
+        (res.val.map Prod.fst ++ rem).length = G.edgeFinset.card - (n - 1) ∧
+        (∀ p ∈ res.val, ∀ y ∈ rem, y.score ≤ p.1.score) ∧
+        (∀ y ∈ rem, ∃ (huv : G.Adj y.u y.v) (hnotT : ¬ T.Adj y.u y.v),
+          (∀ i, y.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+          y.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+          y.score = scoreFn y.flow y.length) := by
+  obtain ⟨T, hTG, hT, popped, rem, _, hval, hlen_tot, _, hdom, _, hmem⟩ :=
+    mstCandidateSearchAlg_core G hconn O F r scoreFn mCand
+  have hfst : (mstCandidateSearchAlg G O F r scoreFn mCand).val.map Prod.fst = popped := by
+    rw [hval, List.map_map]
+    simp [Function.comp_def]
+  refine ⟨T, hTG, hT, rem, ?_, ?_, ?_⟩
+  · rwa [hfst]
+  · intro p hp y hy
+    have hp1 : p.1 ∈ popped := by
+      rw [← hfst]
+      exact List.mem_map_of_mem hp
+    exact hdom p.1 hp1 y hy
+  · intro y hy
+    obtain ⟨huv, hnotT, hfl, hl, hsc, _, _⟩ := hmem y (List.mem_append_right _ hy)
+    exact ⟨huv, hnotT, hfl, hl, hsc⟩
+
+/-- Unconditional worst-case execution step bound for **Algorithm 1 (`mstCandidateSearchAlg`)**
+in terms of `n`, `m = G.edgeFinset.card`, and `mCand`. -/
+theorem mstCandidateSearchAlg_steps_le {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) :
+    let m := G.edgeFinset.card
+    (mstCandidateSearchAlg G O F r scoreFn mCand).steps ≤
+      m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+        (n + 3 * m + 1) +
+        (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+          m * (Nat.log 2 (m + 1) + 3)) +
+        mCand * (3 * Nat.log 2 (m + 1) + 6) + mCand * (n + 1) := by
+  classical
+  unfold mstCandidateSearchAlg
+  dsimp only
+  set edges := graphEdges G (fun e ↦ -edgeTotalAbsFlow (List.ofFn F) e)
+  set sorted := mergeSortCosted (fun a b ↦ decide (a.weight ≤ b.weight)) edges
+  set part := findSpanningTreeAlg sorted.val
+  set bfs := spanningTreeBFSAlg part.val.1 (edgeFlowFn G O F) r
+  set eval := evaluateTreeAlg BraunHeap.empty bfs.parent bfs.depth bfs.pot
+    (edgeFlowFn G O F) scoreFn r part.val.2
+  set popped := BraunHeap.popKCosted candidateGe mCand eval.val
+  have hm_eq : edges.length = G.edgeFinset.card := length_graphEdges G _
+  have hperm_s : sorted.val.Perm edges := mergeSortCosted_perm _ edges
+  have hkr := kruskalScan_perm_spec hconn (fun e ↦ -edgeTotalAbsFlow (List.ofFn F) e) sorted.val
+    hperm_s (mergeSort_weightedEdge_pairwise edges) part.val.1 part.val.2
+    (findSpanningTreeAlg_treeEdges sorted.val) (findSpanningTreeAlg_perm sorted.val)
+  set T := toSimpleGraph part.val.1
+  obtain ⟨_, hT, hTG, hadj_iff, hcyc, hlen_eq, hcyc_le⟩ := hkr
+  have htree_le : part.val.1.length ≤ G.edgeFinset.card := by omega
+  have hdfs := spanningTreeBFSAlg_spec O hTG hT r F part.val.1 hadj_iff
+  have hsort_s : sorted.steps ≤ G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) := by
+    simpa [hm_eq] using mergeSortCosted_steps_le
+      (fun a b : WeightedEdge n ℝ ↦ decide (a.weight ≤ b.weight)) edges
+  have hpart_s : part.steps ≤
+      2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card := by
+    have hs_len : sorted.val.length = G.edgeFinset.card := hperm_s.length_eq.trans hm_eq
+    simpa [hs_len] using findSpanningTreeAlg_steps_le sorted.val
+  have hbfs_s : bfs.steps ≤ n + 3 * G.edgeFinset.card + 1 := by
+    have hb := spanningTreeBFSAlg_steps_le part.val.1 (edgeFlowFn G O F) r
+    change bfs.steps ≤ _ at hb
+    omega
+  have hev_sp := evaluateTreeAlg_spec O hTG hT r F BraunHeap.empty
+    BraunHeap.isBraun_empty (BraunHeap.heapOrdered_empty candidateGe)
+    bfs.parent bfs.depth bfs.pot scoreFn hdfs.2 part.val.2 hcyc
+  have heval_sz : eval.val.size = part.val.2.length := by
+    simpa [braunHeap_empty_size] using hev_sp.2.2.1
+  have heval_s : eval.steps ≤
+      n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+        2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+        G.edgeFinset.card * (Nat.log 2 (G.edgeFinset.card + 1) + 3) := by
+    have he := evaluateTreeAlg_steps_le hT BraunHeap.empty BraunHeap.isBraun_empty
+      bfs.parent bfs.depth bfs.pot (edgeFlowFn G O F) scoreFn r
+      (fun v hv ↦ (hdfs.2 v).2.2 hv) part.val.2
+    change eval.steps ≤ _ at he
+    rw [braunHeap_empty_size, zero_add] at he
+    have hlog_le : Nat.log 2 (part.val.2.length + 1) ≤ Nat.log 2 (G.edgeFinset.card + 1) :=
+      Nat.log_mono_right (by omega)
+    have hm1 : part.val.2.length * (Nat.log 2 (part.val.2.length + 1) + 3) ≤
+        G.edgeFinset.card * (Nat.log 2 (G.edgeFinset.card + 1) + 3) :=
+      Nat.mul_le_mul hcyc_le (by omega)
+    have hm2 : 2 * part.val.2.length * (Nat.log 2 n + 2) ≤
+        2 * G.edgeFinset.card * (Nat.log 2 n + 2) :=
+      Nat.mul_le_mul_right _ (by omega)
+    omega
+  have hpop_s : popped.steps ≤ mCand * (3 * Nat.log 2 (G.edgeFinset.card + 1) + 6) := by
+    have hp := BraunHeap.popKCosted_steps_le candidateGe candidateGe_total candidateGe_trans
+      candidateGe_refl mCand eval.val hev_sp.1
+    have hlog_le : Nat.log 2 (eval.val.size + 1) ≤ Nat.log 2 (G.edgeFinset.card + 1) :=
+      Nat.log_mono_right (by rw [heval_sz]; omega)
+    exact hp.trans (Nat.mul_le_mul_left mCand (by omega))
+  have hfold := foldl_reconstruct_spec popped.val ⟨[],
+    edges.length + sorted.steps + part.steps + bfs.steps + eval.steps + popped.steps⟩
+  have hrec_sum : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+      mCand * (n + 1) := by
+    have heach : ∀ c ∈ popped.val, (reconstructCycleAlg c).steps + 1 ≤ n + 1 := by
+      intro c hc
+      have hpop_sp := popKCosted_spec candidateGe candidateGe_total candidateGe_trans
+        candidateGe_refl mCand eval.val hev_sp.1 hev_sp.2.1
+      obtain ⟨_, _, _, hperm_p, _, _, _⟩ := hpop_sp
+      have hc_ev : c ∈ eval.val.toList := hperm_p.subset (List.mem_append_left _ hc)
+      rcases hev_sp.2.2.2.1 c hc_ev with h_emp | ⟨_, _, huv, hnotT, hcu, hcv, _, _, _, hp_eq,
+          hd_eq⟩
+      · simp [braunHeap_empty_toList] at h_emp
+      · rw [← hcu, ← hcv] at huv hnotT
+        have hrc := reconstructCycleAlg_spec hTG hT r c huv hnotT
+          (fun v ↦ by rw [hd_eq]; exact (hdfs.2 v).1)
+          (fun v hv ↦ by rw [hp_eq]; exact (hdfs.2 v).2.2 hv)
+        omega
+    have hsum_le : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+        popped.val.length * (n + 1) := by
+      have h1 : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+          (popped.val.map fun _ ↦ n + 1).sum :=
+        List.sum_le_sum fun c hc ↦ heach c hc
+      simpa using h1
+    have hlen_le := BraunHeap.popKCosted_length_le candidateGe mCand eval.val
+    exact hsum_le.trans (Nat.mul_le_mul_right _ hlen_le)
+  have hf2 := hfold.2
+  dsimp only at hf2
+  omega
+
+end Algorithm1MSTCandidateSearch
+
+section Algorithm2SimCandidateSearch
+
+/-- One cluster-center spanning-tree evaluation pass inside **Algorithm 2
+(`alg:sim-heuristic`, `main.tex:771-777`)**. -/
+@[expose] noncomputable def simCenterStep {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (O : EdgeOrientation G) (F : Fin s → EuclideanSpace ℝ G.edgeSet)
+    (r : Fin n) (scoreFn : (Fin s → ℝ) → ℕ → ℝ)
+    (acc : Costed (BraunHeap (CandidateEntry n s))) (c : Fin s → ℝ) :
+    Costed (BraunHeap (CandidateEntry n s)) :=
+  let edges := graphEdges G (simEdgeDist F (WithLp.toLp 2 c))
+  let sorted := mergeSortCosted (fun a b ↦ decide (a.weight ≤ b.weight)) edges
+  let part := findSpanningTreeAlg sorted.val
+  let bfs := spanningTreeBFSAlg part.val.1 (edgeFlowFn G O F) r
+  let eval := evaluateTreeAlg acc.val bfs.parent bfs.depth bfs.pot
+    (edgeFlowFn G O F) scoreFn r part.val.2
+  ⟨eval.val, acc.steps + edges.length + sorted.steps + part.steps + bfs.steps + eval.steps⟩
+
+/-- Executable **Algorithm 2 (`alg:sim-heuristic`, `main.tex:766-785`)**: clusters the `2m`
+signed edge flow vectors `{±F_{_,e}}` into `k = initCenters.length` centers via `kMeansCosted`,
+constructs each center's similarity MST via `mergeSortCosted` and `findSpanningTreeAlg`, computes
+BFS potentials via `spanningTreeBFSAlg`, evaluates all induced cycles into a shared `BraunHeap` via
+`evaluateTreeAlg`, pops the top `mCand` candidates, and reconstructs their explicit cycle vertex
+lists via `reconstructCycleAlg`. -/
+@[expose] noncomputable def simCandidateSearchAlg {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (O : EdgeOrientation G) (F : Fin s → EuclideanSpace ℝ G.edgeSet)
+    (r : Fin n) (initCenters : List (Fin s → ℝ))
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (iters mCand : ℕ) :
+    Costed (List (CandidateEntry n s × List (Fin n))) :=
+  let edges0 := graphEdges G (fun _ ↦ (0 : ℝ))
+  let pts := signedEdgeFlowPoints (edgeFlowFn G O F) edges0
+  let km := kMeansCosted iters pts initCenters
+  let loopRes := km.val.foldl (simCenterStep G O F r scoreFn) ⟨BraunHeap.empty, km.steps⟩
+  let popped := BraunHeap.popKCosted candidateGe mCand loopRes.val
+  popped.val.foldl (fun acc c ↦
+    let rc := reconstructCycleAlg c
+    ⟨acc.val ++ [(c, rc.val)], acc.steps + rc.steps + 1⟩)
+    ⟨[], loopRes.steps + popped.steps⟩
+
+private theorem simLoop_spec {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) :
+    ∀ (cs : List (Fin s → ℝ)) (acc : Costed (BraunHeap (CandidateEntry n s))),
+      acc.val.IsBraun → acc.val.HeapOrdered candidateGe →
+      (∀ cand ∈ acc.val.toList, ∃ c : Fin s → ℝ, ∃ T : SimpleGraph (Fin n),
+        ∃ (hTG : T ≤ G) (hT : T.IsTree) (huv : G.Adj cand.u cand.v) (hnotT : ¬ T.Adj cand.u cand.v),
+          G.IsMST (simEdgeDist F (WithLp.toLp 2 c)) T ∧
+          (∀ i, cand.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+          cand.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+          cand.score = scoreFn cand.flow cand.length ∧
+          (∀ v : Fin n, cand.depth v = treeDepth hT r v) ∧
+          (∀ v ≠ r, T.Adj (cand.parent v) v ∧
+            treeDepth hT r (cand.parent v) + 1 = treeDepth hT r v)) →
+      let loopRes := cs.foldl (simCenterStep G O F r scoreFn) acc
+      loopRes.val.IsBraun ∧
+      loopRes.val.HeapOrdered candidateGe ∧
+      loopRes.val.size = acc.val.size + cs.length * (G.edgeFinset.card - (n - 1)) ∧
+      (∀ cand ∈ loopRes.val.toList, ∃ c : Fin s → ℝ, ∃ T : SimpleGraph (Fin n),
+        ∃ (hTG : T ≤ G) (hT : T.IsTree) (huv : G.Adj cand.u cand.v) (hnotT : ¬ T.Adj cand.u cand.v),
+          G.IsMST (simEdgeDist F (WithLp.toLp 2 c)) T ∧
+          (∀ i, cand.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+          cand.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+          cand.score = scoreFn cand.flow cand.length ∧
+          (∀ v : Fin n, cand.depth v = treeDepth hT r v) ∧
+          (∀ v ≠ r, T.Adj (cand.parent v) v ∧
+            treeDepth hT r (cand.parent v) + 1 = treeDepth hT r v)) ∧
+      loopRes.steps ≤ acc.steps +
+        cs.length * (G.edgeFinset.card + G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) +
+          (2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card) +
+          (n + 3 * G.edgeFinset.card + 1) +
+          (n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+            2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+            G.edgeFinset.card * (Nat.log 2 (acc.val.size + cs.length * G.edgeFinset.card + 1) + 3)))
+  | [], acc, hb, ho, hmem => ⟨hb, ho, by simp, hmem, by simp⟩
+  | c :: cs, acc, hb, ho, hmem => by
+    classical
+    simp only [List.foldl_cons, List.length_cons]
+    dsimp only [simCenterStep]
+    set edges := graphEdges G (simEdgeDist F (WithLp.toLp 2 c))
+    set sorted := mergeSortCosted (fun a b ↦ decide (a.weight ≤ b.weight)) edges
+    set part := findSpanningTreeAlg sorted.val
+    set bfs := spanningTreeBFSAlg part.val.1 (edgeFlowFn G O F) r
+    set eval := evaluateTreeAlg acc.val bfs.parent bfs.depth bfs.pot
+      (edgeFlowFn G O F) scoreFn r part.val.2
+    have hm_eq : edges.length = G.edgeFinset.card := length_graphEdges G _
+    have hperm_s : sorted.val.Perm edges := mergeSortCosted_perm _ edges
+    have hkr := kruskalScan_perm_spec hconn (simEdgeDist F (WithLp.toLp 2 c)) sorted.val
+      hperm_s (mergeSort_weightedEdge_pairwise edges) part.val.1 part.val.2
+      (findSpanningTreeAlg_treeEdges sorted.val) (findSpanningTreeAlg_perm sorted.val)
+    set T := toSimpleGraph part.val.1
+    obtain ⟨hmst, hT, hTG, hadj_iff, hcyc, hlen_eq, hcyc_le⟩ := hkr
+    have htree_le : part.val.1.length ≤ G.edgeFinset.card := by omega
+    have hT_card : part.val.1.length = n - 1 := by
+      have hacyc : IsAcyclic part.val.1 := by
+        rw [findSpanningTreeAlg_treeEdges sorted.val]
+        exact kruskalScan_isAcyclicFrom (Partition.discrete n) sorted.val
+      have hc1 := hacyc.card_edgeFinset_toSimpleGraph
+      have hc2 := hT.card_edgeFinset
+      rw [Fintype.card_fin] at hc2
+      change T.edgeFinset.card = part.val.1.length at hc1
+      omega
+    have hcyc_len : part.val.2.length = G.edgeFinset.card - (n - 1) := by omega
+    have hdfs := spanningTreeBFSAlg_spec O hTG hT r F part.val.1 hadj_iff
+    have hev := evaluateTreeAlg_spec O hTG hT r F acc.val hb ho
+      bfs.parent bfs.depth bfs.pot scoreFn hdfs.2 part.val.2 hcyc
+    have hmem' : ∀ cand ∈ eval.val.toList, ∃ c' : Fin s → ℝ, ∃ T' : SimpleGraph (Fin n),
+        ∃ (hTG' : T' ≤ G) (hT' : T'.IsTree) (huv : G.Adj cand.u cand.v)
+          (hnotT : ¬ T'.Adj cand.u cand.v),
+          G.IsMST (simEdgeDist F (WithLp.toLp 2 c')) T' ∧
+          (∀ i, cand.flow i = ⟪F i, (fundamentalCycle hTG' hT' huv hnotT).boundaryVec O⟫_ℝ) ∧
+          cand.length = (fundamentalCycle hTG' hT' huv hnotT).verts.length ∧
+          cand.score = scoreFn cand.flow cand.length ∧
+          (∀ v : Fin n, cand.depth v = treeDepth hT' r v) ∧
+          (∀ v ≠ r, T'.Adj (cand.parent v) v ∧
+            treeDepth hT' r (cand.parent v) + 1 = treeDepth hT' r v) := by
+      intro cand hcand
+      rcases hev.2.2.2.1 cand hcand with hc_acc | ⟨_, _, huv, hnotT, hcu, hcv, hfl, hlen, hsc, hp,
+          hd⟩
+      · exact hmem cand hc_acc
+      · rw [← hcu, ← hcv] at huv hnotT
+        refine ⟨c, T, hTG, hT, huv, hnotT, hmst, ?_, ?_, hsc, ?_, ?_⟩
+        · intro i; simpa [hcu, hcv] using hfl i
+        · simpa [hcu, hcv] using hlen
+        · intro v; rw [hd]; exact (hdfs.2 v).1
+        · intro v hv; rw [hp]; exact (hdfs.2 v).2.2 hv
+    have hsort_s : sorted.steps ≤ G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) := by
+      simpa [hm_eq] using mergeSortCosted_steps_le
+        (fun a b : WeightedEdge n ℝ ↦ decide (a.weight ≤ b.weight)) edges
+    have hpart_s : part.steps ≤
+        2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card := by
+      have hs_len : sorted.val.length = G.edgeFinset.card := hperm_s.length_eq.trans hm_eq
+      simpa [hs_len] using findSpanningTreeAlg_steps_le sorted.val
+    have hbfs_s : bfs.steps ≤ n + 3 * G.edgeFinset.card + 1 := by
+      have hb := spanningTreeBFSAlg_steps_le part.val.1 (edgeFlowFn G O F) r
+      change bfs.steps ≤ _ at hb
+      omega
+    have hsz_bound : acc.val.size + part.val.2.length + 1 ≤
+        acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1 := by
+      have : G.edgeFinset.card ≤ (cs.length + 1) * G.edgeFinset.card :=
+        Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+      omega
+    have heval_s : eval.steps ≤
+        n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+          2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+          G.edgeFinset.card *
+            (Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) + 3) := by
+      have he := evaluateTreeAlg_steps_le hT acc.val hb
+        bfs.parent bfs.depth bfs.pot (edgeFlowFn G O F) scoreFn r
+        (fun v hv ↦ (hdfs.2 v).2.2 hv) part.val.2
+      change eval.steps ≤ _ at he
+      have hlog_le : Nat.log 2 (acc.val.size + part.val.2.length + 1) ≤
+          Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) :=
+        Nat.log_mono_right hsz_bound
+      have hm1 : part.val.2.length * (Nat.log 2 (acc.val.size + part.val.2.length + 1) + 3) ≤
+          G.edgeFinset.card *
+            (Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) + 3) :=
+        Nat.mul_le_mul hcyc_le (by omega)
+      have hm2 : 2 * part.val.2.length * (Nat.log 2 n + 2) ≤
+          2 * G.edgeFinset.card * (Nat.log 2 n + 2) :=
+        Nat.mul_le_mul_right _ (by omega)
+      omega
+    have hih := simLoop_spec G hconn O F r scoreFn cs
+      ⟨eval.val, acc.steps + edges.length + sorted.steps + part.steps + bfs.steps + eval.steps⟩
+      hev.1 hev.2.1 hmem'
+    refine ⟨hih.1, hih.2.1, ?_, hih.2.2.2.1, ?_⟩
+    · rw [hih.2.2.1, hev.2.2.1, hcyc_len]
+      ring
+    · have hlog_mono :
+          Nat.log 2 (eval.val.size + cs.length * G.edgeFinset.card + 1) ≤
+            Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) := by
+        refine Nat.log_mono_right ?_
+        rw [hev.2.2.1]
+        nlinarith [hcyc_le]
+      set B := G.edgeFinset.card + G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) +
+        (2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card) +
+        (n + 3 * G.edgeFinset.card + 1) +
+        (n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+          2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+          G.edgeFinset.card *
+            (Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) + 3))
+      have hstep1 : edges.length + sorted.steps + part.steps + bfs.steps + eval.steps ≤ B := by
+        omega
+      have hstep_ih := hih.2.2.2.2
+      dsimp only at hstep_ih
+      have hmul_le : G.edgeFinset.card *
+          (Nat.log 2 (eval.val.size + cs.length * G.edgeFinset.card + 1) + 3) ≤
+          G.edgeFinset.card *
+            (Nat.log 2 (acc.val.size + (cs.length + 1) * G.edgeFinset.card + 1) + 3) :=
+        Nat.mul_le_mul_left _ (by omega)
+      have hih_B : (cs.foldl (simCenterStep G O F r scoreFn)
+          ⟨eval.val, acc.steps + edges.length + sorted.steps + part.steps + bfs.steps +
+            eval.steps⟩).steps ≤
+          (acc.steps + edges.length + sorted.steps + part.steps + bfs.steps + eval.steps) +
+            cs.length * B :=
+        hstep_ih.trans (Nat.add_le_add_left (Nat.mul_le_mul_left cs.length (by omega)) _)
+      calc _
+          ≤ (acc.steps + edges.length + sorted.steps + part.steps + bfs.steps + eval.steps) +
+              cs.length * B := hih_B
+        _ ≤ acc.steps + B + cs.length * B := by omega
+        _ = acc.steps + (cs.length + 1) * B := by ring
+
+/-- Functional correctness of **Algorithm 2 (`simCandidateSearchAlg`)**: returns up to `mCand`
+top-scoring candidates in descending score order, where every returned candidate arises from the
+similarity minimum spanning tree `T_c ≤ G` of one of the `k`-means centers `c` with exact cycle
+flow, repaired cycle length, and reconstructed vertex list `(fundamentalCycle ...).verts`. -/
+theorem simCandidateSearchAlg_spec {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (initCenters : List (Fin s → ℝ))
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (iters mCand : ℕ) :
+    let res := simCandidateSearchAlg G O F r initCenters scoreFn iters mCand
+    res.val.length = min mCand (initCenters.length * (G.edgeFinset.card - (n - 1))) ∧
+    res.val.Pairwise (fun a b ↦ b.1.score ≤ a.1.score) ∧
+    (∀ p ∈ res.val, ∃ c : Fin s → ℝ, ∃ T : SimpleGraph (Fin n),
+      ∃ (hTG : T ≤ G) (hT : T.IsTree) (huv : G.Adj p.1.u p.1.v) (hnotT : ¬ T.Adj p.1.u p.1.v),
+        G.IsMST (simEdgeDist F (WithLp.toLp 2 c)) T ∧
+        (∀ i, p.1.flow i = ⟪F i, (fundamentalCycle hTG hT huv hnotT).boundaryVec O⟫_ℝ) ∧
+        p.1.length = (fundamentalCycle hTG hT huv hnotT).verts.length ∧
+        p.1.score = scoreFn p.1.flow p.1.length ∧
+        p.2 = (fundamentalCycle hTG hT huv hnotT).verts) := by
+  classical
+  unfold simCandidateSearchAlg
+  dsimp only
+  set edges0 := graphEdges G (fun _ ↦ (0 : ℝ))
+  set pts := signedEdgeFlowPoints (edgeFlowFn G O F) edges0
+  set km := kMeansCosted iters pts initCenters
+  have hkm_len : km.val.length = initCenters.length := (kMeansCosted_spec iters pts initCenters).1
+  have hres := simLoop_spec G hconn O F r scoreFn km.val ⟨BraunHeap.empty, km.steps⟩
+    BraunHeap.isBraun_empty (BraunHeap.heapOrdered_empty candidateGe)
+    (fun _ h ↦ by simp [braunHeap_empty_toList] at h)
+  set loopRes := km.val.foldl (simCenterStep G O F r scoreFn) ⟨BraunHeap.empty, km.steps⟩
+  have hpop := popKCosted_spec candidateGe candidateGe_total candidateGe_trans candidateGe_refl
+    mCand loopRes.val hres.1 hres.2.1
+  obtain ⟨_, _, _, hperm_p, hpw_p, _, hlen_p⟩ := hpop
+  have hfold := foldl_reconstruct_spec
+    (BraunHeap.popKCosted candidateGe mCand loopRes.val).val
+    ⟨[], loopRes.steps + (BraunHeap.popKCosted candidateGe mCand loopRes.val).steps⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hfold.1, List.nil_append, List.length_map, hlen_p, hres.2.2.1, hkm_len,
+      braunHeap_empty_size, zero_add]
+  · rw [hfold.1, List.nil_append, List.pairwise_map]
+    exact hpw_p.imp fun h ↦ (candidateGe_iff _ _).mp h
+  · intro p hp
+    rw [hfold.1, List.nil_append, List.mem_map] at hp
+    obtain ⟨cand, hcand, rfl⟩ := hp
+    have hcand_lr : cand ∈ loopRes.val.toList := hperm_p.subset (List.mem_append_left _ hcand)
+    obtain ⟨c, T, hTG, hT, huv, hnotT, hmst, hfl, hlen, hsc, hd, hp⟩ := hres.2.2.2.1 cand hcand_lr
+    have hrec := reconstructCycleAlg_spec hTG hT r cand huv hnotT hd hp
+    exact ⟨c, T, hTG, hT, huv, hnotT, hmst, hfl, hlen, hsc, hrec.1⟩
+
+/-- Unconditional worst-case execution step bound for **Algorithm 2 (`simCandidateSearchAlg`)**
+in terms of `n`, `m = G.edgeFinset.card`, `k = initCenters.length`, `iters`, and `mCand`. -/
+theorem simCandidateSearchAlg_steps_le {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (initCenters : List (Fin s → ℝ))
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (iters mCand : ℕ) :
+    let m := G.edgeFinset.card
+    let k := initCenters.length
+    (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps ≤
+      iters * (2 * m * k + 2 * m + k) +
+        k * (m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+          (n + 3 * m + 1) +
+          (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+            m * (Nat.log 2 (k * m + m + 1) + 3))) +
+        mCand * (3 * Nat.log 2 (k * m + 1) + 6) + mCand * (n + 1) := by
+  classical
+  unfold simCandidateSearchAlg
+  dsimp only
+  set edges0 := graphEdges G (fun _ ↦ (0 : ℝ))
+  set pts := signedEdgeFlowPoints (edgeFlowFn G O F) edges0
+  set km := kMeansCosted iters pts initCenters
+  have hkm := kMeansCosted_spec iters pts initCenters
+  have hpts_len : pts.length = 2 * G.edgeFinset.card := by
+    rw [signedEdgeFlowPoints_length, length_graphEdges]
+  have hres := simLoop_spec G hconn O F r scoreFn km.val ⟨BraunHeap.empty, km.steps⟩
+    BraunHeap.isBraun_empty (BraunHeap.heapOrdered_empty candidateGe)
+    (fun _ h ↦ by simp [braunHeap_empty_toList] at h)
+  set loopRes := km.val.foldl (simCenterStep G O F r scoreFn) ⟨BraunHeap.empty, km.steps⟩
+  set popped := BraunHeap.popKCosted candidateGe mCand loopRes.val
+  have hsz_lr : loopRes.val.size ≤ initCenters.length * G.edgeFinset.card := by
+    have hs := hres.2.2.1
+    rw [braunHeap_empty_size, zero_add, hkm.1] at hs
+    have : G.edgeFinset.card - (n - 1) ≤ G.edgeFinset.card := Nat.sub_le _ _
+    nlinarith
+  have hpop_s : popped.steps ≤
+      mCand * (3 * Nat.log 2 (initCenters.length * G.edgeFinset.card + 1) + 6) := by
+    have hp := BraunHeap.popKCosted_steps_le candidateGe candidateGe_total candidateGe_trans
+      candidateGe_refl mCand loopRes.val hres.1
+    have hlog_le : Nat.log 2 (loopRes.val.size + 1) ≤
+        Nat.log 2 (initCenters.length * G.edgeFinset.card + 1) :=
+      Nat.log_mono_right (by omega)
+    exact hp.trans (Nat.mul_le_mul_left mCand (by omega))
+  have hfold := foldl_reconstruct_spec popped.val ⟨[], loopRes.steps + popped.steps⟩
+  have hrec_sum : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+      mCand * (n + 1) := by
+    have heach : ∀ c ∈ popped.val, (reconstructCycleAlg c).steps + 1 ≤ n + 1 := by
+      intro c hc
+      have hpop_sp := popKCosted_spec candidateGe candidateGe_total candidateGe_trans
+        candidateGe_refl mCand loopRes.val hres.1 hres.2.1
+      obtain ⟨_, _, _, hperm_p, _, _, _⟩ := hpop_sp
+      have hc_lr : c ∈ loopRes.val.toList := hperm_p.subset (List.mem_append_left _ hc)
+      obtain ⟨_, T, hTG, hT, huv, hnotT, _, _, _, _, hd_eq, hp_eq⟩ := hres.2.2.2.1 c hc_lr
+      have hrc := reconstructCycleAlg_spec hTG hT r c huv hnotT hd_eq hp_eq
+      omega
+    have hsum_le : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+        popped.val.length * (n + 1) := by
+      have h1 : (popped.val.map fun c ↦ (reconstructCycleAlg c).steps + 1).sum ≤
+          (popped.val.map fun _ ↦ n + 1).sum :=
+        List.sum_le_sum fun c hc ↦ heach c hc
+      simpa using h1
+    have hlen_le := BraunHeap.popKCosted_length_le candidateGe mCand loopRes.val
+    exact hsum_le.trans (Nat.mul_le_mul_right _ hlen_le)
+  have hlr_steps := hres.2.2.2.2
+  dsimp only at hlr_steps
+  rw [braunHeap_empty_size, zero_add, hkm.1, hkm.2, hpts_len] at hlr_steps
+  have hlog_add : Nat.log 2 (initCenters.length * G.edgeFinset.card + 1) ≤
+      Nat.log 2 (initCenters.length * G.edgeFinset.card + G.edgeFinset.card + 1) :=
+    Nat.log_mono_right (by omega)
+  have hmul_log : G.edgeFinset.card *
+      (Nat.log 2 (initCenters.length * G.edgeFinset.card + 1) + 3) ≤
+      G.edgeFinset.card *
+        (Nat.log 2 (initCenters.length * G.edgeFinset.card + G.edgeFinset.card + 1) + 3) :=
+    Nat.mul_le_mul_left _ (by omega)
+  have hkm_log : initCenters.length * (G.edgeFinset.card +
+        G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) +
+        (2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card) +
+        (n + 3 * G.edgeFinset.card + 1) +
+        (n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+          2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+          G.edgeFinset.card *
+            (Nat.log 2 (initCenters.length * G.edgeFinset.card + 1) + 3))) ≤
+      initCenters.length * (G.edgeFinset.card +
+        G.edgeFinset.card * (Nat.log 2 G.edgeFinset.card + 1) +
+        (2 * G.edgeFinset.card * (2 * Nat.log 2 n + 3) + G.edgeFinset.card) +
+        (n + 3 * G.edgeFinset.card + 1) +
+        (n + G.edgeFinset.card + n * (3 * Nat.log 2 n + 5) +
+          2 * G.edgeFinset.card * (Nat.log 2 n + 2) +
+          G.edgeFinset.card *
+            (Nat.log 2 (initCenters.length * G.edgeFinset.card +
+              G.edgeFinset.card + 1) + 3))) :=
+    Nat.mul_le_mul_left _ (by omega)
+  have hf2 := hfold.2
+  dsimp only at hf2
+  omega
+
+end Algorithm2SimCandidateSearch
+
 section TimeComplexityAnalysis
 
 /-- Worst-case step charge of a sequence of `UnionFind` operations on `n` vertices is bounded
@@ -1283,30 +916,50 @@ theorem unionFind_sequence_charge_le (n : ℕ)
         ≤ (2 * Nat.log 2 n + 3) + xs.length * (2 * Nat.log 2 n + 3) := Nat.add_le_add hx ih
       _ = (xs.length + 1) * (2 * Nat.log 2 n + 3) := by ring
 
-/-- Operation count model for one iteration of the maximum spanning tree candidate search
-(`alg:max-heuristic`, `alg:find-tree`, `alg:build-tree`, `alg:eval-tree`,
-`main.tex:339, 983-988`) on a graph with `n` nodes and `m` edges:
-- edge sorting: `m * (Nat.log 2 m + 1)`,
-- Kruskal Union-Find (`≤ 2m` find/union calls bounded by `2 * Nat.log 2 n + 3`):
-  `2 * m * (2 * Nat.log 2 n + 3)`,
-- BFS tree construction (`spanning_tree`): `n + m`,
-- offline LCA Union-Find + heap pushes (`evaluate_tree`):
-  `2 * m * (2 * Nat.log 2 n + 3) + m * (Nat.log 2 m + 1)`. -/
-@[expose] def mstCandidateSearchOps (n m : ℕ) : ℕ :=
-  m * (Nat.log 2 m + 1) +
-    2 * m * (2 * Nat.log 2 n + 3) +
-    (n + m) +
-    (2 * m * (2 * Nat.log 2 n + 3) + m * (Nat.log 2 m + 1))
+/-- Exact execution step count of **Algorithm 1 (`mstCandidateSearchAlg`)** on graph `G`,
+orientation `O`, flows `F`, root `r`, scoring function `scoreFn`, and candidate budget `mCand`
+(`main.tex:339, 748-764, 983-988`). -/
+noncomputable def mstCandidateSearchOps {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (O : EdgeOrientation G) (F : Fin s → EuclideanSpace ℝ G.edgeSet)
+    (r : Fin n) (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ) : ℕ :=
+  (mstCandidateSearchAlg G O F r scoreFn mCand).steps
 
-/-- Operation count model for one iteration of the similarity spanning tree heuristic with `k`
-clusters and `iters` `k`-means iterations (`main.tex:341-342`). -/
-@[expose] def simCandidateSearchOps (n m k iters : ℕ) : ℕ :=
-  k * mstCandidateSearchOps n m + iters * n * k
+/-- Exact execution step count of **Algorithm 2 (`simCandidateSearchAlg`)** on graph `G`,
+orientation `O`, flows `F`, root `r`, initial centers `initCenters`, scoring function `scoreFn`,
+`k`-means iterations `iters`, and candidate budget `mCand` (`main.tex:341-342, 766-785`). -/
+noncomputable def simCandidateSearchOps {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (O : EdgeOrientation G) (F : Fin s → EuclideanSpace ℝ G.edgeSet)
+    (r : Fin n) (initCenters : List (Fin s → ℝ))
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (iters mCand : ℕ) : ℕ :=
+  (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps
 
-/-- `O(m log m)` upper bound on one maximum spanning tree candidate search iteration for any
-`n ≤ m + 1` and `m ≥ 2` (Section 5.2 and Appendix E, `main.tex:339, 983-988`). -/
-theorem mstCandidateSearchOps_le {n m : ℕ} (hm : 2 ≤ m) (hnm : n ≤ m + 1) :
-    mstCandidateSearchOps n m ≤ 35 * m * Nat.log 2 m := by
+private theorem log_sq_four_le {m : ℕ} (hm : 2 ≤ m) :
+    Nat.log 2 (4 * m * m) ≤ 2 * Nat.log 2 m + 3 := by
+  have hm_pos : 0 < m := by omega
+  have hpow : m < 2 ^ (Nat.log 2 m + 1) := Nat.lt_pow_succ_log_self (by omega) m
+  have hmul : 4 * m * m < 2 ^ (2 * Nat.log 2 m + 4) := by
+    calc 4 * m * m = 4 * (m * m) := by ring
+      _ < 4 * (2 ^ (Nat.log 2 m + 1) * 2 ^ (Nat.log 2 m + 1)) :=
+        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul'' hpow hpow) (by omega)
+      _ = 2 ^ (2 * Nat.log 2 m + 4) := by ring
+  have hlt : Nat.log 2 (4 * m * m) < 2 * Nat.log 2 m + 4 :=
+    (Nat.log_lt_iff_lt_pow (by omega) (by positivity)).mpr hmul
+  omega
+
+private theorem log_le_self_of_two_le {m : ℕ} (hm : 2 ≤ m) : Nat.log 2 m ≤ m := by
+  have : Nat.log 2 m < 2 ^ Nat.log 2 m := Nat.lt_pow_self (by omega)
+  have hpow_le : 2 ^ Nat.log 2 m ≤ m := Nat.pow_log_le_self 2 (by omega)
+  omega
+
+private theorem perTree_search_steps_bound {n m H : ℕ}
+    (hm : 2 ≤ m) (hnm : n ≤ m + 1)
+    (hH : Nat.log 2 H ≤ 2 * Nat.log 2 m + 3) :
+    m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+      (n + 3 * m + 1) +
+      (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+        m * (Nat.log 2 H + 3)) ≤ 64 * (m * Nat.log 2 m) := by
   have hlogm_pos : 1 ≤ Nat.log 2 m :=
     le_trans (show 1 ≤ Nat.log 2 2 by decide) (Nat.log_mono_right hm)
   have hlogn_le : Nat.log 2 n ≤ Nat.log 2 m + 1 := by
@@ -1315,51 +968,173 @@ theorem mstCandidateSearchOps_le {n m : ℕ} (hm : 2 ≤ m) (hnm : n ≤ m + 1) 
         ≤ Nat.log 2 (2 * m) := Nat.log_mono_right hn2m
       _ = Nat.log 2 m + 1 := by
           rw [mul_comm, Nat.log_mul_base (by omega) (by omega)]
-  have huf : 2 * Nat.log 2 n + 3 ≤ 7 * Nat.log 2 m := by omega
-  have hsort : m * (Nat.log 2 m + 1) ≤ 2 * (m * Nat.log 2 m) := by
-    have : Nat.log 2 m + 1 ≤ 2 * Nat.log 2 m := by omega
-    calc m * (Nat.log 2 m + 1)
-        ≤ m * (2 * Nat.log 2 m) := Nat.mul_le_mul_left m this
+  have h0 : m ≤ m * Nat.log 2 m := Nat.le_mul_of_pos_right m hlogm_pos
+  have h1 : m * (Nat.log 2 m + 1) ≤ 2 * (m * Nat.log 2 m) := by nlinarith
+  have h2 : 2 * m * (2 * Nat.log 2 n + 3) + m ≤ 15 * (m * Nat.log 2 m) := by
+    have : 2 * Nat.log 2 n + 3 ≤ 7 * Nat.log 2 m := by omega
+    nlinarith
+  have h3 : n + 3 * m + 1 ≤ 5 * (m * Nat.log 2 m) := by
+    have : n + 3 * m + 1 ≤ 5 * m := by omega
+    nlinarith
+  have hn2m : n ≤ 2 * m := by omega
+  have ha : n + m ≤ 3 * (m * Nat.log 2 m) := by nlinarith
+  have hb : n * (3 * Nat.log 2 n + 5) ≤ 22 * (m * Nat.log 2 m) := by
+    have : 3 * Nat.log 2 n + 5 ≤ 11 * Nat.log 2 m := by omega
+    calc n * (3 * Nat.log 2 n + 5)
+        ≤ (2 * m) * (11 * Nat.log 2 m) := Nat.mul_le_mul hn2m this
+      _ = 22 * (m * Nat.log 2 m) := by ring
+  have hc : 2 * m * (Nat.log 2 n + 2) ≤ 8 * (m * Nat.log 2 m) := by
+    have : Nat.log 2 n + 2 ≤ 4 * Nat.log 2 m := by omega
+    nlinarith
+  have hd : m * (Nat.log 2 H + 3) ≤ 8 * (m * Nat.log 2 m) := by
+    have : Nat.log 2 H + 3 ≤ 8 * Nat.log 2 m := by omega
+    nlinarith
+  omega
+
+/-- `O(m log m)` upper bound on the actual execution cost of **Algorithm 1**
+(`mstCandidateSearchAlg`) on any connected graph `G` with `m = |E| ≥ 2`, `n ≤ m + 1`, and candidate
+budget `mCand ≤ log₂ m` (Section 5.2 and Appendix E, `main.tex:339, 983-988`). -/
+theorem mstCandidateSearchOps_le {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ)
+    (hm : 2 ≤ G.edgeFinset.card) (hnm : n ≤ G.edgeFinset.card + 1)
+    (hmCand : mCand ≤ Nat.log 2 G.edgeFinset.card) :
+    mstCandidateSearchOps G O F r scoreFn mCand ≤
+      78 * G.edgeFinset.card * Nat.log 2 G.edgeFinset.card := by
+  set m := G.edgeFinset.card
+  have hlogm_pos : 1 ≤ Nat.log 2 m :=
+    le_trans (show 1 ≤ Nat.log 2 2 by decide) (Nat.log_mono_right hm)
+  have hlogm_le : Nat.log 2 m ≤ m := log_le_self_of_two_le hm
+  have hlogm1_le : Nat.log 2 (m + 1) ≤ Nat.log 2 m + 1 := by
+    have hm2m : m + 1 ≤ 2 * m := by omega
+    calc Nat.log 2 (m + 1)
+        ≤ Nat.log 2 (2 * m) := Nat.log_mono_right hm2m
+      _ = Nat.log 2 m + 1 := by
+          rw [mul_comm, Nat.log_mul_base (by omega) (by omega)]
+  have hH : Nat.log 2 (m + 1) ≤ 2 * Nat.log 2 m + 3 := by omega
+  have htree := perTree_search_steps_bound hm hnm hH
+  have hbase := mstCandidateSearchAlg_steps_le G hconn O F r scoreFn mCand
+  change (mstCandidateSearchAlg G O F r scoreFn mCand).steps ≤
+    m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+      (n + 3 * m + 1) +
+      (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+        m * (Nat.log 2 (m + 1) + 3)) +
+      mCand * (3 * Nat.log 2 (m + 1) + 6) + mCand * (n + 1) at hbase
+  have h5 : mCand * (3 * Nat.log 2 (m + 1) + 6) ≤ 12 * (m * Nat.log 2 m) := by
+    have ha : 3 * Nat.log 2 (m + 1) + 6 ≤ 12 * Nat.log 2 m := by omega
+    calc mCand * (3 * Nat.log 2 (m + 1) + 6)
+        ≤ Nat.log 2 m * (12 * Nat.log 2 m) := Nat.mul_le_mul hmCand ha
+      _ ≤ m * (12 * Nat.log 2 m) := Nat.mul_le_mul_right _ hlogm_le
+      _ = 12 * (m * Nat.log 2 m) := by ring
+  have h6 : mCand * (n + 1) ≤ 2 * (m * Nat.log 2 m) := by
+    have hn1 : n + 1 ≤ 2 * m := by omega
+    calc mCand * (n + 1)
+        ≤ Nat.log 2 m * (2 * m) := Nat.mul_le_mul hmCand hn1
       _ = 2 * (m * Nat.log 2 m) := by ring
-  have huf_mul : 2 * m * (2 * Nat.log 2 n + 3) ≤ 14 * (m * Nat.log 2 m) := by
-    calc 2 * m * (2 * Nat.log 2 n + 3)
-        ≤ 2 * m * (7 * Nat.log 2 m) := Nat.mul_le_mul_left (2 * m) huf
-      _ = 14 * (m * Nat.log 2 m) := by ring
-  have hbfs : n + m ≤ 3 * (m * Nat.log 2 m) := by
-    have h1 : n + m ≤ 3 * m := by omega
-    have h2 : 3 * m ≤ 3 * m * Nat.log 2 m := Nat.le_mul_of_pos_right _ (by omega)
-    calc n + m ≤ 3 * m := h1
-      _ ≤ 3 * m * Nat.log 2 m := h2
-      _ = 3 * (m * Nat.log 2 m) := by ring
-  unfold mstCandidateSearchOps
-  calc m * (Nat.log 2 m + 1) + 2 * m * (2 * Nat.log 2 n + 3) + (n + m) +
-        (2 * m * (2 * Nat.log 2 n + 3) + m * (Nat.log 2 m + 1))
-      ≤ 2 * (m * Nat.log 2 m) + 14 * (m * Nat.log 2 m) + 3 * (m * Nat.log 2 m) +
-        (14 * (m * Nat.log 2 m) + 2 * (m * Nat.log 2 m)) := by omega
-    _ = 35 * m * Nat.log 2 m := by ring
+  change (mstCandidateSearchAlg G O F r scoreFn mCand).steps ≤ 78 * m * Nat.log 2 m
+  have htot : (mstCandidateSearchAlg G O F r scoreFn mCand).steps ≤
+      64 * (m * Nat.log 2 m) + 12 * (m * Nat.log 2 m) + 2 * (m * Nat.log 2 m) := by omega
+  calc (mstCandidateSearchAlg G O F r scoreFn mCand).steps
+      ≤ 64 * (m * Nat.log 2 m) + 12 * (m * Nat.log 2 m) + 2 * (m * Nat.log 2 m) := htot
+    _ = 78 * m * Nat.log 2 m := by ring
 
-/-- Connected-graph specialization of the `O(m log m)` candidate search bound (`main.tex:339`):
-any finite connected simple graph `G` with at least `2` edges satisfies `|V| ≤ |E| + 1` and hence
-`mstCandidateSearchOps |V| |E| ≤ 35 * |E| * log₂ |E|`. -/
-theorem mstCandidateSearchOps_connected_graph_le {V : Type*} [Fintype V]
-    {G : SimpleGraph V} [Fintype G.edgeSet] (hconn : G.Connected)
-    (hm : 2 ≤ G.edgeFinset.card) :
-    mstCandidateSearchOps (Fintype.card V) G.edgeFinset.card ≤
-      35 * G.edgeFinset.card * Nat.log 2 G.edgeFinset.card := by
-  have hnm : Fintype.card V ≤ G.edgeFinset.card + 1 := by
+/-- Connected-graph specialization of the `O(m log m)` execution-cost bound for Algorithm 1
+(`main.tex:339`): every connected finite graph `G` with `m = |E| ≥ 2` automatically satisfies
+`|V| ≤ |E| + 1`, giving `mstCandidateSearchOps ≤ 78 * |E| * log₂ |E|`. -/
+theorem mstCandidateSearchOps_connected_graph_le {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (mCand : ℕ)
+    (hm : 2 ≤ G.edgeFinset.card) (hmCand : mCand ≤ Nat.log 2 G.edgeFinset.card) :
+    mstCandidateSearchOps G O F r scoreFn mCand ≤
+      78 * G.edgeFinset.card * Nat.log 2 G.edgeFinset.card := by
+  have hnm : n ≤ G.edgeFinset.card + 1 := by
     have h := hconn.card_vert_le_card_edgeSet_add_one
-    simpa [Nat.card_eq_fintype_card, SimpleGraph.edgeFinset] using h
-  exact mstCandidateSearchOps_le hm hnm
+    simpa [Nat.card_eq_fintype_card, Fintype.card_fin, SimpleGraph.edgeFinset] using h
+  exact mstCandidateSearchOps_le G hconn O F r scoreFn mCand hm hnm hmCand
 
-/-- `O(k m log m) + O(iters * n * k)` complexity bound for the `k`-tree similarity spanning
-tree heuristic (`main.tex:341-342`). -/
-theorem simCandidateSearchOps_le {n m : ℕ} (k iters : ℕ) (hm : 2 ≤ m) (hnm : n ≤ m + 1) :
-    simCandidateSearchOps n m k iters ≤ 35 * k * m * Nat.log 2 m + iters * n * k := by
-  unfold simCandidateSearchOps
-  have h1 := Nat.mul_le_mul_left k (mstCandidateSearchOps_le hm hnm)
-  calc k * mstCandidateSearchOps n m + iters * n * k
-      ≤ k * (35 * m * Nat.log 2 m) + iters * n * k := Nat.add_le_add_right h1 _
-    _ = 35 * k * m * Nat.log 2 m + iters * n * k := by ring
+/-- `O(k m log m) + O(iters * m * k)` complexity bound on the actual execution cost of
+**Algorithm 2 (`simCandidateSearchAlg`)** with `k = initCenters.length` (`1 ≤ k ≤ m`),
+`iters` `k`-means iterations over the `2m` signed edge vectors `{±F_{_,e}}`, and `mCand ≤ log₂ m`
+(`main.tex:341-342, 766-785`). -/
+theorem simCandidateSearchOps_le {n s : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] [Fintype G.edgeSet]
+    (hconn : G.Connected) (O : EdgeOrientation G)
+    (F : Fin s → EuclideanSpace ℝ G.edgeSet) (r : Fin n)
+    (initCenters : List (Fin s → ℝ))
+    (scoreFn : (Fin s → ℝ) → ℕ → ℝ) (iters mCand : ℕ)
+    (hm : 2 ≤ G.edgeFinset.card) (hnm : n ≤ G.edgeFinset.card + 1)
+    (hk_pos : 1 ≤ initCenters.length) (hkm : initCenters.length ≤ G.edgeFinset.card)
+    (hmCand : mCand ≤ Nat.log 2 G.edgeFinset.card) :
+    simCandidateSearchOps G O F r initCenters scoreFn iters mCand ≤
+      87 * initCenters.length * G.edgeFinset.card * Nat.log 2 G.edgeFinset.card +
+        5 * iters * G.edgeFinset.card * initCenters.length := by
+  set m := G.edgeFinset.card
+  set k := initCenters.length
+  have hlogm_pos : 1 ≤ Nat.log 2 m :=
+    le_trans (show 1 ≤ Nat.log 2 2 by decide) (Nat.log_mono_right hm)
+  have hlogm_le : Nat.log 2 m ≤ m := log_le_self_of_two_le hm
+  have hlog_km1 : Nat.log 2 (k * m + 1) ≤ 2 * Nat.log 2 m + 3 := by
+    refine (Nat.log_mono_right ?_).trans (log_sq_four_le hm)
+    nlinarith
+  have hlog_kmm1 : Nat.log 2 (k * m + m + 1) ≤ 2 * Nat.log 2 m + 3 := by
+    refine (Nat.log_mono_right ?_).trans (log_sq_four_le hm)
+    nlinarith
+  have hbase := simCandidateSearchAlg_steps_le G hconn O F r initCenters scoreFn iters mCand
+  change (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps ≤
+    iters * (2 * m * k + 2 * m + k) +
+      k * (m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+        (n + 3 * m + 1) +
+        (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+          m * (Nat.log 2 (k * m + m + 1) + 3))) +
+      mCand * (3 * Nat.log 2 (k * m + 1) + 6) + mCand * (n + 1) at hbase
+  have hkm_steps : iters * (2 * m * k + 2 * m + k) ≤ 5 * iters * m * k := by
+    have h1 : 2 * m * k + 2 * m + k ≤ 5 * (m * k) := by nlinarith
+    calc iters * (2 * m * k + 2 * m + k)
+        ≤ iters * (5 * (m * k)) := Nat.mul_le_mul_left iters h1
+      _ = 5 * iters * m * k := by ring
+  have hloop_inner := perTree_search_steps_bound hm hnm hlog_kmm1
+  have hloop_k : k * (m + m * (Nat.log 2 m + 1) + (2 * m * (2 * Nat.log 2 n + 3) + m) +
+      (n + 3 * m + 1) +
+      (n + m + n * (3 * Nat.log 2 n + 5) + 2 * m * (Nat.log 2 n + 2) +
+        m * (Nat.log 2 (k * m + m + 1) + 3))) ≤ 64 * k * m * Nat.log 2 m := by
+    calc _ ≤ k * (64 * (m * Nat.log 2 m)) := Nat.mul_le_mul_left k hloop_inner
+      _ = 64 * k * m * Nat.log 2 m := by ring
+  have hpop_k : mCand * (3 * Nat.log 2 (k * m + 1) + 6) ≤ 21 * k * m * Nat.log 2 m := by
+    have ha : 3 * Nat.log 2 (k * m + 1) + 6 ≤ 21 * Nat.log 2 m := by omega
+    have hstep1 : mCand * (3 * Nat.log 2 (k * m + 1) + 6) ≤ 21 * (m * Nat.log 2 m) := by
+      calc mCand * (3 * Nat.log 2 (k * m + 1) + 6)
+          ≤ Nat.log 2 m * (21 * Nat.log 2 m) := Nat.mul_le_mul hmCand ha
+        _ ≤ m * (21 * Nat.log 2 m) := Nat.mul_le_mul_right _ hlogm_le
+        _ = 21 * (m * Nat.log 2 m) := by ring
+    have hstep2 : 21 * (m * Nat.log 2 m) ≤ k * (21 * (m * Nat.log 2 m)) :=
+      Nat.le_mul_of_pos_left _ hk_pos
+    calc _ ≤ 21 * (m * Nat.log 2 m) := hstep1
+      _ ≤ k * (21 * (m * Nat.log 2 m)) := hstep2
+      _ = 21 * k * m * Nat.log 2 m := by ring
+  have hrec_k : mCand * (n + 1) ≤ 2 * k * m * Nat.log 2 m := by
+    have hn1 : n + 1 ≤ 2 * m := by omega
+    have hstep1 : mCand * (n + 1) ≤ 2 * (m * Nat.log 2 m) := by
+      calc mCand * (n + 1)
+          ≤ Nat.log 2 m * (2 * m) := Nat.mul_le_mul hmCand hn1
+        _ = 2 * (m * Nat.log 2 m) := by ring
+    have hstep2 : 2 * (m * Nat.log 2 m) ≤ k * (2 * (m * Nat.log 2 m)) :=
+      Nat.le_mul_of_pos_left _ hk_pos
+    calc _ ≤ 2 * (m * Nat.log 2 m) := hstep1
+      _ ≤ k * (2 * (m * Nat.log 2 m)) := hstep2
+      _ = 2 * k * m * Nat.log 2 m := by ring
+  change (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps ≤
+    87 * k * m * Nat.log 2 m + 5 * iters * m * k
+  have htot : (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps ≤
+      5 * iters * m * k + 64 * k * m * Nat.log 2 m +
+        21 * k * m * Nat.log 2 m + 2 * k * m * Nat.log 2 m := by omega
+  calc (simCandidateSearchAlg G O F r initCenters scoreFn iters mCand).steps
+      ≤ 5 * iters * m * k + 64 * k * m * Nat.log 2 m +
+          21 * k * m * Nat.log 2 m + 2 * k * m * Nat.log 2 m := htot
+    _ = 87 * k * m * Nat.log 2 m + 5 * iters * m * k := by ring
 
 end TimeComplexityAnalysis
 

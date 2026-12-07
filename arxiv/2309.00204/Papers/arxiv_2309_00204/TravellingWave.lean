@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Miller, Alexander K. Y. Tam, Robert
    Marangell, Martin Wechselberger, Bronwyn H. Bradshaw-Hajek, "Analytic shock-fronted solutions
-   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v1),
+   to a reaction-diffusion equation with negative diffusivity", arXiv:2309.00204 (v2),
    https://arxiv.org/abs/2309.00204. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes Section 2.3 of Miller, Tam, Marangell, Wechselberger, and Bradshaw-Hajek,
 *Analytic shock-fronted solutions to a reaction--diffusion equation with negative diffusivity*
-(`arXiv:2309.00204v1`), together with the derivative formulas, continuity across the shock, and
+(`arXiv:2309.00204v2`), together with the derivative formulas, continuity across the shock, and
 exponential far-field asymptotics required for the spectral stability analysis in Section 2.4.2.
 All results are proved under standard Lean axioms.
 
@@ -55,7 +55,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v1`):
+* `ShockFrontedSolutions_R1.tex` (`arXiv:2309.00204v2`):
   - Section 2.3 (`subsection:An_example_TW`): eqs. `eq:Implicit_Solution_TW`,
     `equation:implicit_travelling_wave_solution`, `equation:left_condition`,
     `equation:left_condition_our_version`, `equation:Travelling_wave_ode`,

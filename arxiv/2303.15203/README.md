@@ -1,11 +1,13 @@
-# Transduction of Automatic Sequences and Applications (`arXiv:2303.15203v1`)
+# Transduction of Automatic Sequences and Applications (`arXiv:2303.15203v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Transduction of Automatic Sequences and Applications*
 - **Author(s)**: Jeffrey Shallit, Anatoly Zavyalov
 - **Copyright**: Copyright © 2023 Jeffrey Shallit, Anatoly Zavyalov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.15203 (`arXiv:2303.15203v1`); arXiv cs.FL (2023)
+- **Source**: https://arxiv.org/abs/2303.15203 (`arXiv:2303.15203v2`); arXiv cs.FL (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 ## Overview & Scope
 
-This directory contains a complete formalization of Jeffrey Shallit and Anatoly Zavyalov's preprint `arXiv:2303.15203v1` in `namespace Papers.arxiv_2303_15203`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared `Computability.UniformTransducer` carrier in `PaperLib/Computability/AutomaticSequence/Transducer.lean` alongside existing `Mathlib`, `TauCeti`, and `PaperLib` libraries:
+This directory contains a complete formalization of Jeffrey Shallit and Anatoly Zavyalov's preprint `arXiv:2303.15203v2` in `namespace Papers.arxiv_2303_15203`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the shared `Computability.UniformTransducer` carrier in `PaperLib/Computability/AutomaticSequence/Transducer.lean` alongside existing `Mathlib`, `TauCeti`, and `PaperLib` libraries:
 
 - **Section 2 & Appendix `RUNSUM2` (Preliminaries, DFAOs, Transducers, Examples 1–3)**:
   - Words, prolongable `k`-uniform morphisms, `morphicSeq`, `lsdDigits`/`msdDigits`, Cobham's DFAO–morphism correspondence (`dfaoToMorphism`, `dfaoComputeMsd_eq_morphicSeq`, `dfaoComputeMsd_toDFAO`), `Computability.UniformTransducer`, and `runSum2Transducer` (`RUNSUM2`).
@@ -42,25 +44,25 @@ This directory contains a complete formalization of Jeffrey Shallit and Anatoly 
 
 ## Formalization Notes
 
-The following minor typographical or definitional discrepancies in the compiled source `arxiv2.tex` (`arXiv:2303.15203v1`) were identified during formalization; each is documented with a formalized counterexample to the literal display and a proof of the intended repaired statement:
+The following minor typographical or definitional discrepancies in the compiled source `arxiv2.tex` (`arXiv:2303.15203v2`) were identified during formalization; each is documented with a formalized counterexample to the literal display and a proof of the intended repaired statement:
 
-1. **Section 2, Example 2 (, `arxiv2.tex:250-252`, `arXiv:2303.15203v1`) — 16th digit of $T(\mathbf{t})$**:
+1. **Section 2, Example 2 (, `arxiv2.tex:250-252`, `arXiv:2303.15203v2`) — 16th digit of $T(\mathbf{t})$**:
    - The displayed prefix $T(\mathbf{t}) = 0100111011100101\cdots$ prints `1` at 0-based index $n = 15$ (the 16th digit). Since $\mathbf{t}[0..15] = 0110100110010110$ has eight `1`s, $\bigl(\sum_{j=0}^{15} \mathbf{t}[j]\bigr) \bmod 2 = 0$, so the 16th digit is `0` (`01001110111001001...`).
    - Verified in `Papers.arxiv_2303_15203.thueMorseRunSum_prefixes` (`Papers/arxiv_2303_15203/Preliminaries.lean`).
 
-2. **Section 5.1 (, `arxiv2.tex:464-465`, `arxiv2.tex:494-496`, `arXiv:2303.15203v1`) — modulo-8 reduction in $g(n)$**:
+2. **Section 5.1 (, `arxiv2.tex:464-465`, `arxiv2.tex:494-496`, `arXiv:2303.15203v2`) — modulo-8 reduction in $g(n)$**:
    - Defining $g(n) = n / 2^{\nu_2(n)}$ without reducing modulo $8$ yields unbounded odd positive integers ($g(9) = 9 \notin \{1, 3, 5, 7\}$, so $g(8 \cdot 1 + 1) = 9 \ne 1$), whereas the subsequent identities and automata `G8`/`G_MOD8` use the residue $(n / 2^{\nu_2(n)}) \bmod 8 \in \{1, 3, 5, 7\}$.
    - Literal counterexample proved in `Papers.arxiv_2303_15203.erratum_L465_gOddPart_nine`; repaired residue `gMod8` and all downstream results proved in `Papers/arxiv_2303_15203/FactorialThreeSquares.lean`.
 
-3. **Section 5.2 (`arxiv2.tex:595`, `arXiv:2303.15203v1`) — parenthesis convention for Dyck words**:
+3. **Section 5.2 (`arxiv2.tex:595`, `arXiv:2303.15203v2`) — parenthesis convention for Dyck words**:
    - The prose states that $1$ is treated as a left parenthesis and $0$ as a right parenthesis, while $y_n = 00 x_n 11$ and the nesting transducer (`transd.pdf`, Figure 12) treat $0$ as the left parenthesis and $1$ as the right parenthesis. Under the literal convention (`1 ↦ U`, `0 ↦ D`), every $y_n$ starts with two right parentheses and fails the Dyck prefix condition.
    - Literal counterexamples proved in `Papers.arxiv_2303_15203.erratum_L595_y0_not_dyck` and `Papers.arxiv_2303_15203.erratum_L595_ySeq_not_dyck`; repaired convention (`0 ↦ U`, `1 ↦ D`) and full theorem proved in `Papers.arxiv_2303_15203.overlapFree_dyck_word_theorem` (`Papers/arxiv_2303_15203/OverlapFreeDyck.lean`).
 
-4. **Section 6.2 (`arxiv2.tex:1181`, `arXiv:2303.15203v1`) — unshifted floor identity for $s(n)$**:
+4. **Section 6.2 (`arxiv2.tex:1181`, `arXiv:2303.15203v2`) — unshifted floor identity for $s(n)$**:
    - The displayed identity $s(n) = \lfloor (n + 2)\tau \rfloor - \lfloor n\tau \rfloor - 3$ fails at $n = 2$, where $s(2) = 1$ but $\lfloor 4\tau \rfloor - \lfloor 2\tau \rfloor - 3 = 6 - 3 - 3 = 0$. The accompanying `Walnut` script (`arxiv2.tex:1190-1192`) uses the shifted arguments $n + 3$ and $n + 1$.
    - Counterexamples proved in `Papers.arxiv_2303_15203.erratum2_counterexample_n_two` and `Papers.arxiv_2303_15203.erratum2_literal_false`; repaired identity $s(n) = \lfloor (n + 3)\tau \rfloor - \lfloor (n + 1)\tau \rfloor - 3$ proved in `Papers.arxiv_2303_15203.sSeq_eq_floor_goldenRatio_sub` (`Papers/arxiv_2303_15203/FibonacciAndLsd.lean`).
 
-5. **Section 6.2 (`arxiv2.tex:1197-1200`, `arXiv:2303.15203v1`) — summand variable in the Fibonacci-word running-sum theorem**:
+5. **Section 6.2 (`arxiv2.tex:1197-1200`, `arXiv:2303.15203v2`) — summand variable in the Fibonacci-word running-sum theorem**:
    - The displayed theorem writes $\mathbf{f}[n + 1] = \bigl(\sum_{0 \le i \le n} s'(n)\bigr) \bmod 2$ with constant summand $s'(n)$ instead of $s'(i)$. At $n = 3$, $\mathbf{f}[4] = 1$ whereas $\bigl(\sum_{0 \le i \le 3} s'(3)\bigr) \bmod 2 = 0$; the `Walnut` proof (`arxiv2.tex:1205-1213`) takes the running sum of $s'(i)$ via `RUNSUM2`.
    - Counterexamples proved in `Papers.arxiv_2303_15203.erratum3_counterexample_n_three` and `Papers.arxiv_2303_15203.erratum3_literal_false`; repaired theorem proved in `Papers.arxiv_2303_15203.fibonacciWord_succ_eq_sum_sPrimeSeq_mod_two` and `Papers.arxiv_2303_15203.runSum2Transducer_transduce_sPrimeSeq` (`Papers/arxiv_2303_15203/FibonacciAndLsd.lean`).
 

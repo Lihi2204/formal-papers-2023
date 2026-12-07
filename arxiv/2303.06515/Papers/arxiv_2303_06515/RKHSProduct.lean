@@ -18,8 +18,8 @@ import PaperLib.Analysis.PositiveDefinite.Aronszajn
 /-!
 # Product Reproducing Kernel Hilbert Spaces and Universal Kernel Approximation
 
-Formalizes the RKHS overview (Appendix A, Definition 1 `\label{rkhs}` and reproducing property
-`\eqref{rep_prop}`), the multistage Cartesian product Hilbert space
+Formalizes the RKHS overview (Appendix A, Definition 1 and reproducing property
+Eq. (21)), the multistage Cartesian product Hilbert space
 $\mathcal{H} = \mathcal{H}_1^{r_1} \times \dots \times \mathcal{H}_T^{r_T}$ (Section 3), canonical
 reproducing atoms and gradient feature atoms, and uniform approximation of continuous augmented
 decision rules via universal stage kernels (`TauCeti.IsUniversalKernel`).
@@ -48,13 +48,13 @@ decision rules via universal stage kernels (`TauCeti.IsUniversalKernel`).
 ## Source correspondence
 
 * Section 3 (lines 251–260): `ProductRKHS`, `productRKHS_inner_eq`, `evalDecision`.
-* Appendix A (lines 789–803, Definition 1 `\label{rkhs}`, `\eqref{rep_prop}`): `stageKernel`,
+* Appendix A (lines 789–803, Definition 1 Eq. (21)): `stageKernel`,
   `posSemidef_stageKernel`, `inner_sum_scalarKer_eq`, `scalarKer_dense`,
   `exists_productRKHS_dist_evalDecision_lt`.
 
 ## Formalization Notes
 
-None in Definition 1, `\eqref{rep_prop}`, or Section 3's product inner product.
+None in Definition 1, Eq. (21), or Section 3's product inner product.
 -/
 
 public section
@@ -120,7 +120,7 @@ theorem posSemidef_stageKernel (t : Fin T) :
   (TauCeti.posSemidef_of_scalar_rkhs_kernel_eq (H := H t) fun x y ↦
     (stageKernel_def H t x y).symm).1
 
-/-- Bilinear inner-product formula (Appendix A, Definition 1 `\label{rkhs}`) for finite linear
+/-- Bilinear inner-product formula (Appendix A, Definition 1 ) for finite linear
 combinations of kernel sections in $\mathcal{H}_t$. -/
 theorem inner_sum_scalarKer_eq {L₁ L₂ : ℕ} (t : Fin T)
     (a : Fin L₁ → ℝ) (z₁ : Fin L₁ → PrefixData X W t)
@@ -136,7 +136,7 @@ theorem inner_sum_scalarKer_eq {L₁ L₂ : ℕ} (t : Fin T)
   ring
 
 /-- Density of finite linear combinations of scalar kernels in $\mathcal{H}_t$ (Appendix A,
-Definition 1 `\label{rkhs}`). -/
+Definition 1 ). -/
 theorem scalarKer_dense (t : Fin T) :
     (Submodule.span ℝ (Set.range (RKHS.scalarKer (H t)))).topologicalClosure = ⊤ := by
   have hsub : Submodule.span ℝ {RKHS.kerFun (H t) z v | (z : PrefixData X W t) (v : ℝ)} ≤
@@ -385,7 +385,7 @@ theorem productAtom_def (t : Fin T) (i : Fin (r t)) (zPref : PrefixData X W t) :
     productAtom H r t i zPref = coordEmbed H r t i (RKHS.scalarKer (H t) zPref) := by
   rw [productAtom]
 
-/-- Multistage reproducing property (`\eqref{rep_prop}`):
+/-- Multistage reproducing property (Eq. (21)):
 $\langle \text{atom}_{t,i}(\mathbf{z}_{0:t-1}), \mathbf{u} \rangle_{\mathcal{H}} =
 u_{t,i}(\mathbf{z}_{0:t-1})$. -/
 @[simp, grind =]
@@ -475,7 +475,7 @@ theorem norm_stageGradAtom_sq (t : Fin T) (v : EuclideanSpace ℝ (Fin (r t)))
 
 /-- Full multistage gradient feature lifting
 $\sum_{t=1}^T \mathbf{v}_t K_t(\mathbf{z}_{0:t-1}, \cdot) \in \mathcal{H}$
-(`\eqref{grad_computation}`). -/
+(Eq. (9)). -/
 def fullGradAtom (v : DecisionVec T r) (z : FullData X W) : ProductRKHS H r :=
   ∑ t : Fin T, stageGradAtom H t (v t) (prefixDataProj t z)
 

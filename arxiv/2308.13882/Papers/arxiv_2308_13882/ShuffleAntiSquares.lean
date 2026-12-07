@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jarosław Grytczuk, Bartłomiej Pawlik, and Mariusz Pleszczyński, "Variations on shuffle squares",
-arXiv:2308.13882 (v1), https://arxiv.org/abs/2308.13882v1. Original paper copyright (c) 2023 the
+arXiv:2308.13882 (v2), https://arxiv.org/abs/2308.13882v2. Original paper copyright (c) 2023 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Data.List.Rotate
 This module formalizes the shuffle anti-square theory, concrete counterexamples, cyclic shift
 statistics, Table 1 small values, and Conjecture 1 from Section 2.2 (lines 142–146, 173–199,
 Table `\ref{T1}`) and Appendix `\ref{apA}` (lines 448–531) of Jarosław Grytczuk, Bartłomiej
-Pawlik, and Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v1`):
+Pawlik, and Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v2`):
 
 1. **Shuffle anti-squares (`IsShuffleAntiSquare`)**: even words none of whose cyclic rotations are
    shuffle squares, together with the concatenation-reversal characterization

@@ -1,11 +1,13 @@
 # Lean 4 Formalization of "A Linear Time Quantum Algorithm for Pairwise Sequence Alignment"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A Linear Time Quantum Algorithm for Pairwise Sequence Alignment*
 - **Author(s)**: Md. Rabiul Islam Khan, Shadman Shahriar, Shaikh Farhan Rafid
 - **Copyright**: Copyright © 2023 Md. Rabiul Islam Khan, Shadman Shahriar, Shaikh Farhan Rafid (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.04479 (`arXiv:2307.04479`)
+- **Source**: https://arxiv.org/abs/2307.04479 (`arXiv:2307.04479v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,11 +64,6 @@ with probability `1` are formally refuted under standard Lean axioms.
   search space of size `S ≥ 5`, and joint standing-hypothesis non-vacuity
   (`standing_hypotheses_nonvacuous`).
 
-## Refuted Key Results
-
-- **Section 4.7 Complexity Claim — unnumbered prose Proposition 4.7 (`main.tex:638-639`, `arXiv:2307.04479`)**: Claimed `O(√N)` Grover search steps and `O(N) + O(√N) = O(N)` linear-time pairwise sequence alignment (also stated in Abstract, `main.tex:55`; Figure 9, `main.tex:627`; Section 5, `main.tex:644`): refuted by `Papers.arxiv_2307_04479.refute_sqrt_time_quantum_search_validPaths`, `Papers.arxiv_2307_04479.refute_linear_time_quantum_search_validPaths`, `Papers.arxiv_2307_04479.refute_poly_time_quantum_search_validPaths`, `Papers.arxiv_2307_04479.refute_poly_time_quantum_search_circuit`, `Papers.arxiv_2307_04479.grover_fails_under_linear_queries_validPaths`, and `Papers.arxiv_2307_04479.grover_fails_under_linear_queries_circuit` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2307_04479.standing_hypotheses_nonvacuous`). Downstream results not formalized (depend on refuted Section 4.7 complexity claim): the claimed `O(N)` end-to-end linear-time pairwise sequence alignment guarantee and claimed quadratic speedup over classical `O(N^2)` dynamic programming via unstructured Grover search over edit-graph paths (`main.tex:55`, `main.tex:639-640`, `main.tex:644`).
-- **Section 4.7 / Section 5 Determinism Claim — unnumbered prose Proposition 5 (`main.tex:640`, `main.tex:644`, `arXiv:2307.04479`)**: Claimed deterministic probability-`1` recovery of the optimal alignment by Grover's search algorithm (also stated in Abstract, `main.tex:55`; Section 1, `main.tex:62`): refuted by `Papers.arxiv_2307_04479.refute_grover_deterministic`, `Papers.arxiv_2307_04479.refute_grover_deterministic_validPaths`, and `Papers.arxiv_2307_04479.refute_grover_deterministic_circuit` (derived from strict probability upper bounds `Papers.arxiv_2307_04479.grover_not_deterministic`, `Papers.arxiv_2307_04479.grover_not_deterministic_validPaths`, and `Papers.arxiv_2307_04479.grover_not_deterministic_circuit`). Downstream results not formalized (depend on refuted determinism claim): deterministic probability-`1` optimality guarantees for the Grover maximum-profit search subroutine on sequences of length `N ≥ 2` (`main.tex:55`, `main.tex:62`, `main.tex:640`, `main.tex:644`).
-
 ## Formalization Notes
 
 1. **Section 3.1 profit parameters vs. unit Levenshtein edit distance (`main.tex:186-220`,
@@ -111,11 +108,14 @@ with probability `1` are formally refuted under standard Lean axioms.
      whereas Table 1 (`main.tex:235`) and Section 3.4 (`main.tex:254-256`) assign single-transition
      profit up to `x + z = 3` (realized by three `+1` calls per step in Figure 8).
 
-3. **Section 4.7 complexity analysis and Grover determinism (`main.tex:55`, `main.tex:627`,
-   `main.tex:637-640`, `main.tex:644`, `arXiv:2307.04479`)**:
+3. **Section 4.7 complexity analysis and Grover determinism (`main.tex:55`, `main.tex:62`,
+   `main.tex:627`, `main.tex:637-640`, `main.tex:644`, `arXiv:2307.04479`)**:
    - Section 4.5 applies Grover / Ahuja–Kapoor maximum finding over an array `D` of size `S` in
-     `O(√S)` queries (`grover_search_upper_bound`), and Section 4.7 substitutes the sequence
-     length `N` for `S` to obtain `O(N) + O(√N) = O(N)`.
+     `O(√S)` queries (`grover_search_upper_bound`), and Section 4.7 (unnumbered prose
+     Proposition 4.7, `main.tex:638-639`; also stated in Abstract, `main.tex:55`; Figure 9,
+     `main.tex:627`; Section 5, `main.tex:644`) substitutes the sequence length `N` for `S` to
+     claim `O(√N)` Grover search steps and `O(N) + O(√N) = O(N)` linear-time pairwise sequence
+     alignment.
    - However, the Hadamard layer on `2 * t` step qubits (`t ≥ N`) generates a uniform
      superposition over `S = 4 ^ t ≥ 4 ^ N` candidate transition sequences
      (`hadamardLayer_step_register_uniform`, `four_pow_le_circuit_path_space`), and even
@@ -133,12 +133,22 @@ with probability `1` are formally refuted under standard Lean axioms.
      success probability under `O(N)` iterations proved by
      `Papers.arxiv_2307_04479.grover_fails_under_linear_queries_validPaths` and
      `Papers.arxiv_2307_04479.grover_fails_under_linear_queries_circuit` (standing-hypothesis
-     non-vacuity witness: `Papers.arxiv_2307_04479.standing_hypotheses_nonvacuous`).
-   - Moreover, by `Papers.arxiv_2307_04479.refute_grover_deterministic`,
+     non-vacuity witness: `Papers.arxiv_2307_04479.standing_hypotheses_nonvacuous`). Downstream
+     results not formalized (depend on the Section 4.7 complexity claim): the claimed `O(N)`
+     end-to-end linear-time pairwise sequence alignment guarantee and claimed quadratic speedup
+     over classical `O(N^2)` dynamic programming via unstructured Grover search over edit-graph
+     paths (`main.tex:55`, `main.tex:639-640`, `main.tex:644`).
+   - Moreover, Section 4.7 / Section 5 (unnumbered prose Proposition 5, `main.tex:640`,
+     `main.tex:644`; also stated in Abstract, `main.tex:55`; Section 1, `main.tex:62`) claims
+     deterministic probability-`1` recovery of the optimal alignment by Grover's search
+     algorithm. By `Papers.arxiv_2307_04479.refute_grover_deterministic`,
      `Papers.arxiv_2307_04479.refute_grover_deterministic_validPaths`, and
      `Papers.arxiv_2307_04479.refute_grover_deterministic_circuit` (corollaries of
      `Papers.arxiv_2307_04479.grover_not_deterministic`,
      `Papers.arxiv_2307_04479.grover_not_deterministic_validPaths`, and
      `Papers.arxiv_2307_04479.grover_not_deterministic_circuit`, proved via a Chebyshev
      denominator argument), Grover's algorithm has success probability strictly below `1` for
-     every iteration count `k` whenever `S ≥ 5` (covering all `N ≥ 2` and `t ≥ 2`).
+     every iteration count `k` whenever `S ≥ 5` (covering all `N ≥ 2` and `t ≥ 2`). Downstream
+     results not formalized (depend on the determinism claim): deterministic probability-`1`
+     optimality guarantees for the Grover maximum-profit search subroutine on sequences of length
+     `N ≥ 2` (`main.tex:55`, `main.tex:62`, `main.tex:640`, `main.tex:644`).

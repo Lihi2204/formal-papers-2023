@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -45,7 +45,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module constructs genuine classical PDE counterexamples under standard Lean axioms along unique
 global classical trajectories (`IsKdvGlobalClassicalSolution`) of the linearized KdV--KdV
 boundary-delay system from Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz
-(`arXiv:2305.15532v1`), satisfying all standing hypotheses $0 < L < \sqrt{3}\,\pi$,
+(`arXiv:2305.15532v3`), satisfying all standing hypotheses $0 < L < \sqrt{3}\,\pi$,
 `IsAdmissibleDelay M d τ`, `IsFeedbackGain α β d`, $\beta \neq 0$, and $u_0 \in D(A(0))$. Each
 counterexample documents a minor statement discrepancy in Section 2.1 whose repaired inequality form
 is established in the companion linear-estimates module.
@@ -67,7 +67,7 @@ is established in the companion linear-estimates module.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Proposition 2.3 (Eq. (2.10), line 504):
     `not_hasDerivWithinAt_totalEnergy_phiMatrix_of_const_delay`.
   * Proposition 2.4 (Eq. (2.15), lines 584--588):

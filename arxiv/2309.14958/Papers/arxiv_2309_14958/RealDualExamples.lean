@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mostafa Einollahzadeh,
    "Minimum trace norm of real symmetric and Hermitian matrices with zero diagonal",
-   arXiv:2309.14958 (v1), https://arxiv.org/abs/2309.14958v1. Original paper copyright (c) 2023
+   arXiv:2309.14958 (v2), https://arxiv.org/abs/2309.14958v2. Original paper copyright (c) 2023
    Mostafa Einollahzadeh, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
    of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 This module formalizes the even-order real symmetric extremal construction and off-diagonal block
 analysis from Section 5, Remark 3 of Mostafa Einollahzadeh, *Minimum trace norm of real symmetric
-and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v1`), covering:
+and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v2`), covering:
 
 - **Even-order half-sign rank-two matrix**: for $n = 2m$ and $v \in \{\pm 1\}^{2m}$ with $v_i = 1$
   for $i < m$ and $v_i = -1$ for $i \ge m$, the zero-diagonal real symmetric matrix
@@ -60,7 +60,7 @@ and Hermitian matrices with zero diagonal* (`arXiv:2309.14958v1`), covering:
 ## Source correspondence
 
 Source: Mostafa Einollahzadeh, *Minimum trace norm of real symmetric and Hermitian matrices with
-zero diagonal*, `arXiv:2309.14958v1`.
+zero diagonal*, `arXiv:2309.14958v2`.
 
 - Section 5, Remark 3 (`\label{remrealdual}`, equation `\label{eqrem}`, lines 709–722):
   `Papers.arxiv_2309_14958.halfSignVec` through
@@ -68,7 +68,7 @@ zero diagonal*, `arXiv:2309.14958v1`.
 
 ## Formalization Notes
 
-- **Section 5, Remark 3 (p. 9, lines 714–721 of `arXiv:2309.14958v1`) — statement discrepancy in
+- **Section 5, Remark 3 (p. 9, lines 714–721 of `arXiv:2309.14958v2`) — statement discrepancy in
   the block form of $\mathbf{1}\mathbf{1}^* - v v^*$**: For even $n = 2m$ and $v_i = 1$ ($i \le m$),
   $v_i = -1$ ($i > m$), the text displays $B = \mathbf{1}\mathbf{1}^* - v v^*$ as
   $\begin{bmatrix} 0 & 2 I_{n/2} \\ 2 I_{n/2} & 0 \end{bmatrix}$ and states that every real

@@ -1,5 +1,7 @@
 # Arrow Algebras (`arXiv:2308.14096v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Benno van den Berg and Marcus Briet, *"Arrow algebras"* (`arXiv:2308.14096v5`,
 dated `2025-10-13`, compiled source `arrow_algebra_revised.tex`).
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,12 +17,12 @@ public import Papers.arxiv_2310_03289.CollaborativeQP
 Formalization of the constraint-infeasibility definitions, closest-point compromise construction,
 and Figure 1 two-neighbor planar witness from Section 4 of Brooks A.
 Butler and Philip E. Paré, *"Collaborative Safety-Critical Control for Dynamically Coupled Networked
-Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+Systems"* (`arXiv:2310.03289v3`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
 
-* **Admissibility and infeasibility predicates (`\label{assume:U_i_convex_closed}`,
+* **Admissibility and infeasibility predicates (Assumption 2,
   Definitions 6–7)**: `IsAdmissibleControlSet`, `IsInfeasibleNeighborConstraint`,
   `AreJointlyInfeasibleConstraints`, `IsTerminallyInfeasibleState`.
 * **Closest hull compromise**:
@@ -38,15 +38,15 @@ Systems"* (`arXiv:2310.03289v1`), under standard Lean axioms (`propext`, `Classi
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:colab_safety}`, lines 474–483, 606–694):
-  - `\label{assume:U_i_convex_closed}` (`lines 610–612`): `IsAdmissibleControlSet`.
+* `main.tex` (Section 4, lines 474–483, 606–694):
+  - Assumption 2 (`lines 610–612`): `IsAdmissibleControlSet`.
   - Definition 6 (`lines 616–619`): `IsInfeasibleNeighborConstraint`,
     `AreJointlyInfeasibleConstraints`.
   - Definition 7 (`lines 625–627`): `IsTerminallyInfeasibleState`.
-  - `\label{eq:adjust_request}`, compromise arcs
+  - Eq. (30), compromise arcs
     (`lines 474–483, 646–672`): `closestHullPoint`, `coordAdjustment`, `compromiseBoundaryArc`,
     `currentCompromiseArc`.
-  - Figure 1 `\label{fig:weakly_non_interfering_proof_ex}` (`lines 675–694`):
+  - Figure 1 (`lines 675–694`):
     `fig1_individually_feasible_and_halfspaces_nonempty`, `fig1_jointly_infeasible`,
     `fig1_closestPoint_unique`.
 
@@ -56,7 +56,7 @@ None (note that compactness of `U_i` beyond `IsAdmissibleControlSet` is explicit
 used, e.g., `exists_closestPoint_between_compact_and_closed`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -68,6 +68,7 @@ namespace Papers.arxiv_2310_03289
 section InfeasibilityAndPlanarGeometry
 
 /-- Admissible control set assumption: `U_i` is nonempty, convex, and closed. -/
+@[expose]
 def IsAdmissibleControlSet {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
     (U_i : Set E) : Prop :=
   U_i.Nonempty ∧ Convex ℝ U_i ∧ IsClosed U_i
@@ -79,6 +80,7 @@ theorem isAdmissibleControlSet_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- An outgoing neighbor constraint is individually infeasible when `U_i` misses its halfspace.
 -/
+@[expose]
 def IsInfeasibleNeighborConstraint {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (U_i : Set E) (a_ki : E) (req_k : ℝ) : Prop :=
   U_i ∩ neighborRequestHalfspace a_ki req_k = ∅
@@ -91,6 +93,7 @@ theorem isInfeasibleNeighborConstraint_iff {E : Type*} [NormedAddCommGroup E]
 
 /-- Two outgoing neighbor constraints are jointly infeasible when `U_i` misses their
 intersection. -/
+@[expose]
 def AreJointlyInfeasibleConstraints {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (U_i : Set E) (a_ki : E) (req_k : ℝ) (a_li : E) (req_l : ℝ) : Prop :=
   U_i ∩ neighborRequestHalfspace a_ki req_k ∩ neighborRequestHalfspace a_li req_l = ∅
@@ -104,6 +107,7 @@ theorem areJointlyInfeasibleConstraints_iff {E : Type*} [NormedAddCommGroup E]
 
 /-- Terminally infeasible network state: no `u ∈ netControlSet net` makes `0 ≤ ccbfPsi2` everywhere.
 -/
+@[expose]
 def IsTerminallyInfeasibleState {n : ℕ} {N M : Fin n → ℕ} (net : ControlAffineNetwork n N M)
     (h : (i : Fin n) → NodeState N i → ℝ)
     (d : (i : Fin n) → NodeControl M i → NodeControl M i)
@@ -120,7 +124,8 @@ theorem isTerminallyInfeasibleState_iff {n : ℕ} {N M : Fin n → ℕ}
     IsTerminallyInfeasibleState net h d η κ x ↔
       ¬ ∃ u : NetControl M, u ∈ netControlSet net ∧
         ∀ i : Fin n, 0 ≤ ccbfPsi2 net i (h i) (d i) (η i) (κ i)
-          (twoHopProj net.graph N i x) (u i) (inNeighborControlProj net.graph M i u) := Iff.rfl
+          (twoHopProj net.graph N i x) (u i)
+          (inNeighborControlProj net.graph M i u) := by rfl
 
 /-- Existence of a point `ubar ∈ U_i` minimizing `Metric.infDist · H` on nonempty compact `U_i`. -/
 theorem exists_closestPoint_between_compact_and_closed {E : Type*} [PseudoMetricSpace E]
@@ -164,6 +169,7 @@ theorem closestPoint_mem_frontier_of_disjoint {E : Type*} [NormedAddCommGroup E]
   exact (not_le_of_gt hlt) (hmin w (hr_sub (Metric.mem_ball.mpr hw_dist)))
 
 /-- Deterministic selector choosing a point in `U` minimizing `Metric.infDist · H`. -/
+@[expose]
 noncomputable def closestHullPoint {E : Type*} [NormedAddCommGroup E] (U H : Set E) : E := by
   classical
   exact if h : ∃ u ∈ U, ∀ v ∈ U, Metric.infDist u H ≤ Metric.infDist v H then h.choose else 0
@@ -192,7 +198,7 @@ theorem closestHullPoint_mem_frontier_of_disjoint {E : Type*} [NormedAddCommGrou
 
 /-- Compromise adjustment $\varepsilon_{ki} = \max(0, -(\langle a_{ki}, \overline{u}_i \rangle +
 \bar{c}_{ki} + \delta_{ki}))$. -/
-def coordAdjustment {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] def coordAdjustment {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (a_ki : E) (cbar_ki delta_ki : ℝ) (ubar_i : E) : ℝ :=
   max 0 (-(⟪a_ki, ubar_i⟫_ℝ + cbar_ki + delta_ki))
 
@@ -240,12 +246,12 @@ theorem inner_add_req_after_coordAdjustment_eq_zero {E : Type*} [NormedAddCommGr
 
 /-- Compromise boundary arc $\overline{\partial \mathcal{U}}_i = \{u_i \in \partial \mathcal{U}_i :
 \langle a_{ki}^\perp, u_i \rangle \ge 0,\ \forall k\}$. -/
-def compromiseBoundaryArc {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] def compromiseBoundaryArc {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (U_i : Set E) (a_perp : ι → E) : Set E :=
   {u_i ∈ frontier U_i | ∀ k : ι, 0 ≤ ⟪a_perp k, u_i⟫_ℝ}
 
 /-- Membership characterization for `compromiseBoundaryArc`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_compromiseBoundaryArc_iff {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {U_i : Set E} {a_perp : ι → E} {u_i : E} :
     u_i ∈ compromiseBoundaryArc U_i a_perp ↔
@@ -253,25 +259,25 @@ theorem mem_compromiseBoundaryArc_iff {ι E : Type*} [NormedAddCommGroup E] [Inn
 
 /-- Iteration-level compromise arc $\overline{\partial \mathcal{U}}_i^\tau$ inside
 `compromiseBoundaryArc`. -/
-def currentCompromiseArc {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose] def currentCompromiseArc {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (U_i : Set E) (a_perp a_out : ι → E) (req : ι → ℝ) : Set E :=
   {u_i ∈ compromiseBoundaryArc U_i a_perp | ∀ k : ι, ⟪a_out k, u_i⟫_ℝ + req k < 0}
 
 /-- Membership characterization for `currentCompromiseArc`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_currentCompromiseArc_iff {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {U_i : Set E} {a_perp a_out : ι → E} {req : ι → ℝ} {u_i : E} :
     u_i ∈ currentCompromiseArc U_i a_perp a_out req ↔
       u_i ∈ compromiseBoundaryArc U_i a_perp ∧ ∀ k : ι, ⟪a_out k, u_i⟫_ℝ + req k < 0 := Iff.rfl
 
 /-- Planar control disk $\overline{B}(0, 1) \subset \mathbb{R}^2$. -/
-noncomputable def fig1ControlSet : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
+@[expose] noncomputable def fig1ControlSet : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
 
 /-- First neighbor coupling vector `(1, 1)` in the planar compromise geometry witness. -/
-noncomputable def fig1A1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(1 : ℝ), 1]
+@[expose] noncomputable def fig1A1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(1 : ℝ), 1]
 
 /-- Second neighbor coupling vector `(-1, 1)` in the planar compromise geometry witness. -/
-noncomputable def fig1A2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(-1 : ℝ), 1]
+@[expose] noncomputable def fig1A2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![(-1 : ℝ), 1]
 
 private lemma mem_fig1ControlSet_iff {u : EuclideanSpace ℝ (Fin 2)} :
     u ∈ fig1ControlSet ↔ u 0 ^ 2 + u 1 ^ 2 ≤ 1 := by

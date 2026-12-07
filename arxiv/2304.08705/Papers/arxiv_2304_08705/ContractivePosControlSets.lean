@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Contractive Positive Control Sets for Fiber-Preserving Affine Systems
 
 This module formalizes Section 3 ($0 < d < 1$) of Cavalheiro, Santana, and Cossich
-(`arXiv:2304.08705v1`) for the fiber-preserving discrete-time linear control system
+(`arXiv:2304.08705v4`) for the fiber-preserving discrete-time linear control system
 $f_u(x, y) = (x, a(x - 1) + d y + g(u) x)$ on $\mathrm{Aff}(2, \mathbb{R})_+$ over a compact
 connected control space $U$ with continuous $g : U \to \mathbb{R}$. All results are proved under
 standard Lean axioms.

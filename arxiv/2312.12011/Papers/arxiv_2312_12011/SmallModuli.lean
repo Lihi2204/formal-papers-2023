@@ -20,7 +20,7 @@ Formalization of the general $k$-tuple congruences modulo $2^{m + 1}$ and $4$ an
 infinite family modulo $4$ for overpartition triples into odd parts from
 Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 *Arithmetic properties modulo powers of $2$ for overpartition $k$-tuples with odd parts*
-(`arXiv:2312.12011v1`, `main.tex`, Sections 2 and 4).
+(`arXiv:2312.12011v2`, `main.tex`, Sections 2 and 4).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Manjil P. Saikia, Abhishek Sarma, and James A. Sellers,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.12011v1`):
+Corresponds to `main.tex` (`arXiv:2312.12011v2`):
 - Section 2 (`\label{sec:thm}`, `lines 206–326`):
   - `\label{thm:sellers-1}` (`lines 206–211`):
     `Papers.arxiv_2312_12011.oddOverpartitionTripleCount_two_pow_mul_four_mul_add_three_mod_four`.

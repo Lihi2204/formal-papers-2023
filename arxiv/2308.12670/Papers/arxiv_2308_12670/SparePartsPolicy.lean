@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Collin Drent, Melvin Drent, Geert-Jan van
    Houtum, "Optimal data pooling for shared learning in maintenance operations",
-   arXiv:2308.12670 (v1), https://arxiv.org/abs/2308.12670v1. Original paper copyright (c) 2023
+   arXiv:2308.12670 (v2), https://arxiv.org/abs/2308.12670v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,13 +11,13 @@ module
 public import Papers.arxiv_2308_12670.SparePartsMDP
 
 /-!
-# Order-Up-To Policy Optimality and Monotone Comparative Statics (`arXiv:2308.12670v1`)
+# Order-Up-To Policy Optimality and Monotone Comparative Statics (`arXiv:2308.12670v2`)
 
 Formalizes Proposition 5, Proposition 6, and Appendix A.6, together with joint multi-warehouse
 order-up-to optimality and
 coordinatewise convexity, for the Bayesian spare parts inventory MDP of Section 6 of Collin
 Drent, Melvin Drent, and Geert-Jan van Houtum, *Optimal data
-pooling for shared learning in maintenance operations* (`arXiv:2308.12670v1`,
+pooling for shared learning in maintenance operations* (`arXiv:2308.12670v2`,
 `paper.tex`) under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ pooling for shared learning in maintenance operations* (`arXiv:2308.12670v1`,
 
 ## Source correspondence
 
-`paper.tex` (`arXiv:2308.12670v1`):
+`paper.tex` (`arXiv:2308.12670v2`):
 * Section 6, Proposition 5:
   `spareOrderUpToAction`, `spareAltValue_eq_of_spareOrderUpToAction`,
   `spareOrderUpToAction_is_optimal`, `exists_spareOrderUpToPolicy`, `spareOrderUpToLevel_mono_k`,

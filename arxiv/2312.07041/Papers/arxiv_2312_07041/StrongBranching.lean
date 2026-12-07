@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gioni Mexi, Somayeh Shamsi, Mathieu
    Besançon, Pierre Le Bodic, "Probabilistic Lookahead Strong Branching via a Stochastic
-   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v1. Original paper
+   Abstract Branching Model", arXiv:2312.07041, https://arxiv.org/abs/2312.07041v4. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Probabilistic Lookahead Strong Branching Algorithm
 
 This module formalizes Section 6 ("Probabilistic Lookahead within SCIP's Strong Branching",
-Algorithm 1) of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`) on top of
+Algorithm 1) of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v4`) on top of
 `MixedIntegerMIP` and `ProbabilisticLookahead` under standard Lean axioms:
 
 - **Default working-limit parameters**: `scipDefaultLookahead` (`9`),
@@ -52,7 +52,7 @@ Algorithm 1) of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`) on 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
+Corresponds to `arXiv:2312.07041v4` (`dynamiclookahead.tex`):
 - Section 2: `scipDefaultLookahead` (`L = 9`),
   `scipDefaultSBLPIterBudget` (`K = 10^6`).
 - Section 6 (Algorithm 1, weighted scoring, shifted geometric mean `g_j`, `φ = 0.6`):

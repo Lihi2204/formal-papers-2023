@@ -1,7 +1,9 @@
 # New Results About the Inverse Eigenvalue Problem of a Graph
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **New results about the Inverse Eigenvalue Problem of a Graph** by
-Roberto C. Díaz and Ana I. Julio (`arXiv:2303.09739v3`, *Journal of Algebra and Its Applications*,
+Roberto C. Díaz and Ana I. Julio (`arXiv:2303.09739v1`, *Journal of Algebra and Its Applications*,
 DOI `10.1142/s0219498827502483`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -9,7 +11,7 @@ DOI `10.1142/s0219498827502483`), verified under standard Lean axioms (`propext`
 
 - **Title**: *New results about the Inverse Eigenvalue Problem of a Graph*
 - **Authors**: Roberto C. Díaz and Ana I. Julio
-- **Source**: <https://arxiv.org/abs/2303.09739> (`arXiv:2303.09739v3`), published in
+- **Source**: <https://arxiv.org/abs/2303.09739> (`arXiv:2303.09739v1`), published in
   *Journal of Algebra and Its Applications* (2026), DOI `10.1142/s0219498827502483`
 - **Copyright / Dedication**: Released by the authors under the Creative Commons CC0 1.0 Universal
   Public Domain Dedication
@@ -20,7 +22,7 @@ DOI `10.1142/s0219498827502483`), verified under standard Lean axioms (`propext`
   kind, as set forth in Section 4(b) of the CC0 1.0 Universal legal code.
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2303_09739/` and
   `Papers/arxiv_2303_09739.lean` together with this `README.md` constitute an AI-generated Lean 4
-  formalization adapted from `arXiv:2303.09739v3`. No endorsement by or affiliation with the
+  formalization adapted from `arXiv:2303.09739v1`. No endorsement by or affiliation with the
   original authors is implied.
 
 ## Module Architecture

@@ -45,7 +45,7 @@ regulator under standard Lean axioms.
 ## Source correspondence
 
 * `arxiv.tex`, Lemma 6.8 and Equation
-  `\label{eq:L}`, `arXiv:2303.08431v1`.
+  `\label{eq:L}`, `arXiv:2303.08431v5`.
 
 ## Formalization Notes
 

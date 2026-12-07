@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiachen Jiang, Jinxin Zhou, Peng Wang, Qing
    Qu, Dustin Mixon, Chong You, Zhihui Zhu, "Generalized Neural Collapse for a Large Number of
-   Classes", arXiv:2310.05351 (v1), https://arxiv.org/abs/2310.05351v1. Original paper copyright
+   Classes", arXiv:2310.05351 (v3), https://arxiv.org/abs/2310.05351v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
-# Overcomplete Upper Bound and Cross-Polytope Softmax Codes (`arXiv:2310.05351v1`)
+# Overcomplete Upper Bound and Cross-Polytope Softmax Codes (`arXiv:2310.05351v3`)
 
 Characterization of Softmax Codes in the overcomplete regime `K ≥ d + 2` and the cross-polytope
-window `d + 1 < K ≤ 2 * d` (`arXiv:2310.05351v1`, Section 3.2 Theorem 3.3 bullet 3, Appendix A
+window `d + 1 < K ≤ 2 * d` (`arXiv:2310.05351v3`, Section 3.2 Theorem 3.3 bullet 3, Appendix A
 Theorem A.2, and Appendix C.4 Lemma C.9):
 
 1. **Carathéodory's theorem on `ℝ^d` (`caratheodory_fin_euclidean`)**: every point in the convex

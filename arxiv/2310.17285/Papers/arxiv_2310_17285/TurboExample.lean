@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alberto De Marchi, "Mixed-integer linearity in nonlinear optimization: a trust region approach",
-arXiv:2310.17285 (v1), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
+arXiv:2310.17285 (v3), https://arxiv.org/abs/2310.17285. Original paper copyright (c) 2023 Alberto
 De Marchi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,11 +18,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Car with Hysteretic Turbo Charger Benchmark (`arXiv:2310.17285v1`, Section 4.1)
+# Car with Hysteretic Turbo Charger Benchmark (`arXiv:2310.17285v3`, Section 4.1)
 
 This module formalizes the direct trapezoidal discretization of the hysteretic turbo-car hybrid
 optimal control benchmark from Section 4.1 of Alberto De Marchi, *Mixed-integer linearity in
-nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
+nonlinear optimization: a trust region approach* (`arXiv:2310.17285v3`):
 
 - Decision-variable indexing (`turboDim`, `turboQIdx`, `turboVIdx`, `turboAIdx`, `turboBIdx`,
   `turboFIdx`, `turboWIdx`, `turboIntIdx`), continuous polyhedral relaxation `turboPbar`,
@@ -54,7 +54,7 @@ nonlinear optimization: a trust region approach* (`arXiv:2310.17285v1`):
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2310.17285v1`),
+Corresponds to `manuscript.tex` (`arXiv:2310.17285v3`),
 Section 4.1, Equations `\eqref{eq:turbo:cost}`–`\eqref{eq:turbo:bounds2}` (hysteretic turbo-car
 discretization, big-M thrust and hysteresis reformulations, and physical benchmark parameters).
 

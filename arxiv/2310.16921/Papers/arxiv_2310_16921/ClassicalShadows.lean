@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Zhu, Joseph M. Lukens, Brian T.
    Kirby, "On the connection between least squares, regularization, and classical shadows",
-   arXiv:2310.16921 (v2), https://arxiv.org/abs/2310.16921, DOI:
+   arXiv:2310.16921 (v4), https://arxiv.org/abs/2310.16921, DOI:
    https://doi.org/10.22331/q-2024-08-29-1455. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Topology.Instances.Matrix
 Formalization of Section 3.2 (`sec:CS`), Section 4.3 (distribution mismatch under mixture
 models), and Section 4.4 (single-shot vs. multishot POVM duplication equivalence) of
 Zhihui Zhu, Joseph M. Lukens, and Brian T. Kirby, *On the connection between least squares,
-regularization, and classical shadows* (`arXiv:2310.16921v2`, *Quantum* 8, 1455 (2024)).
+regularization, and classical shadows* (`arXiv:2310.16921v4`, *Quantum* 8, 1455 (2024)).
 
 ## Main declarations
 

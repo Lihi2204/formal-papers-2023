@@ -24,7 +24,7 @@ Second half of Section 4 of Zhang and Fu (`arXiv:2310.09599`, DOI `10.1051/m2an/
 Dirichlet semilinear parabolic problem:
 
 - `dirichlet_fine_unique_solva`: existence and global uniqueness of the linearized fine-grid scheme
-  `\eqref{sch:fine_equ1}` under `4 \sqrt{3} K_f \tau \le 1`.
+  Eq. (4.2) under `4 \sqrt{3} K_f \tau \le 1`.
 - `thm_conver_fine`, `thm_conver_fine_wellposed`, `thm_conver_fine_asymptotic`: fine-grid
   `O(\tau^2 + h^4 + H^7)` error estimate (`thm:Conver_Fine`), end-to-end two-grid well-posedness,
   and asymptotic `o(H^{1/2})` smallness verification.
@@ -39,7 +39,7 @@ namespace Papers.arxiv_2310_09599
 open NumericalAnalysis NumericalAnalysis.VariableBDF2
 open scoped BigOperators InnerProductSpace
 
-/-! ### 3. Unique Solvability of the Linearized Fine-Grid Scheme (`\eqref{sch:fine_equ1}`) -/
+/-! ### 3. Unique Solvability of the Linearized Fine-Grid Scheme (Eq. (4.2)) -/
 
 section FineSolvability
 
@@ -346,7 +346,7 @@ private lemma innerH_congr_interior {hx hy : ℝ} {w₁ w₂ q : GridFun Nx Ny}
   exact Finset.sum_congr rfl fun p _ ↦ congrArg (· * _) (h p)
 
 /-- Existence and global uniqueness of the linearized fine-grid compact difference scheme
-`\eqref{sch:fine_equ1}` under `4 \sqrt{3} K_f \tau \le 1` and `\Pi_H u_H^n \in B_\delta`. -/
+Eq. (4.2) under `4 \sqrt{3} K_f \tau \le 1` and `\Pi_H u_H^n \in B_\delta`. -/
 theorem dirichlet_fine_unique_solva {Lx Ly T c m M δ Kf : ℝ} {Nx Ny Mx My N : ℕ}
     {f : ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ}
     {u0 : GridFun (Mx * Nx) (My * Ny)} {bdry : ℕ → GridFun (Mx * Nx) (My * Ny)}
@@ -509,7 +509,7 @@ private lemma innerH_sum_left {ι : Type*} (s : Finset ι) (hx hy : ℝ)
 
 /-- Theorem `thm:Conver_Fine`: discrete `L^2` error estimate
 `\|U^n - u_h^n\|_h \le C_{11}(\tau^2 + h^4 + H^7)` for the linearized fine-grid scheme
-`\eqref{sch:fine_equ1}` driven by a coarse-grid solution `u_H` satisfying the coarse error bound
+Eq. (4.2) driven by a coarse-grid solution `u_H` satisfying the coarse error bound
 under general (possibly inhomogeneous) Dirichlet boundary conditions. -/
 theorem thm_conver_fine {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx My N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ}
@@ -614,7 +614,7 @@ theorem thm_conver_fine {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx 
     · subst hk0; rw [he0]; exact isZeroBoundary_zero
     · exact isZeroBoundary_of_eq_on_boundary fun p hp ↦
         (huFine'.2.1 k (Finset.mem_Icc.mpr ⟨by omega, hk⟩) p hp).symm
-  -- Error equation `\eqref{EE:TG_e1}`
+  -- Error equation Eq. (4.7)
   have heq : ∀ n ∈ Finset.Icc 1 N, ∀ p : Fin (Mx * Nx - 1) × Fin (My * Ny - 1),
       let q := (iIdx p.1, iIdx p.2)
       bdf2Diff τ (fun k ↦ compactOp (e k)) n q - c * compactLaplacian hx hy (e n) q =
@@ -632,7 +632,7 @@ theorem thm_conver_fine {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx 
     rw [hfn1, bdf2Diff_sub, Pi.sub_apply, compactLaplacian_sub, Pi.sub_apply, hfn2, compactOp_sub,
       Pi.sub_apply]
     linarith
-  -- Bound on `innerH hx hy (compactOp (df m')) (e k)` (`\eqref{EE:TG_e3}`) for general Dirichlet BC
+  -- Bound on `innerH hx hy (compactOp (df m')) (e k)` (Eq. (4.9)) for general Dirichlet BC
   have hnonlin_pt : ∀ m' ∈ Finset.Icc 1 N, ∀ k ∈ Finset.Icc 1 N,
       innerH hx hy (compactOp (df m')) (e k) ≤
         Real.sqrt 3 * Kf * a m' * a k +
@@ -911,7 +911,7 @@ theorem thm_conver_fine {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx 
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcomb (by positivity)) hak
         _ = (1 / 2 : ℝ) * C9 * C10 * Kf * (maxStep τ N ^ 2 + H ^ 7) * a k := by ring
     linarith
-  -- Quadratic DOC energy inequality (`\eqref{EE:TG_e2}`)
+  -- Quadratic DOC energy inequality (Eq. (4.8))
   have hτpos : ∀ k ∈ Finset.Icc 1 N, 0 < τ k := fun k hk ↦ hmesh.tau_pos hk
   have hquad : ∀ n ∈ Finset.Icc 1 N,
       a n ^ 2 ≤
@@ -1050,7 +1050,7 @@ theorem thm_conver_fine {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 M4 ρ : ℝ} {Nx Ny Mx 
             linarith
         _ = _ := by simp only [Finset.mul_sum]
     linarith
-  -- Derive linear Grönwall recurrence (`\eqref{EE:non_e9}`)
+  -- Derive linear Grönwall recurrence (Eq. (4.10))
   set B0 : ℝ := (4 * Real.sqrt 3 * C5 + 2 * Real.sqrt 3 * C6 * T + C9 * C10 * Kf * T) *
       maxStep τ N ^ 2 + 6 * Real.sqrt 3 * C7 * T * h ^ 4 + C9 * C10 * Kf * T * H ^ 7
   have hB0_nn : 0 ≤ B0 := by positivity

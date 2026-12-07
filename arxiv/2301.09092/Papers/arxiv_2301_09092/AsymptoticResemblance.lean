@@ -27,19 +27,19 @@ scale*, Arch. Math. 110 (2018), 403–412) used in §§3–6.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.09092».AsymptoticResemblance`, `asrOfCoarse`, `asrOfMetric`,
+- `Papers.arxiv_2301_09092.AsymptoticResemblance`, `asrOfCoarse`, `asrOfMetric`,
   `asrOfMetric_rel_iff_hausdorffEDist_lt_top`, `asrOfMetric_rel_iff_exists_hausdorffEDist_le`,
   `literal_union_iff_universal_of_refl`, `not_literal_union_asrOfMetric_real`.
-- `Papers.«arxiv-2301.09092».IsASRBounded`, `IsASRConnected`, `isASRBounded_asrOfCoarse_iff`,
+- `Papers.arxiv_2301_09092.IsASRBounded`, `IsASRConnected`, `isASRBounded_asrOfCoarse_iff`,
   `isASRBounded_asrOfMetric_iff`, `AreAsymptoticallyDisjoint`, `IsAsymptoticallyNormal`,
   `exists_unbounded_asymptoticallyDisjoint_subsets`, `isAsymptoticallyNormal_asrOfMetric`.
-- `Papers.«arxiv-2301.09092».tensorRel`, `IsASRUniformlyBounded`,
+- `Papers.arxiv_2301_09092.tensorRel`, `IsASRUniformlyBounded`,
   `exists_dist_le_of_forall_hausdorffEDist_lt_top`, `isASRUniformlyBounded_asrOfMetric_iff`,
   `isASRUniformlyBounded_asrOfMetric_iff_isControlled_tensorRel`.
-- `Papers.«arxiv-2301.09092».IsASRMap`, `IsASRInverse`, `IsAsymptoticEquiv`,
+- `Papers.arxiv_2301_09092.IsASRMap`, `IsASRInverse`, `IsAsymptoticEquiv`,
   `AreAsymptoticallyEquivalent`, `isASRMap_asrOfMetric_iff_isCoarseMap`,
   `isAsymptoticEquiv_asrOfMetric_iff_isCoarseEquiv`.
-- `Papers.«arxiv-2301.09092».IsCover`, `Refines`, `HasMultiplicityLE`, `HasASRAsymptoticDimLE`,
+- `Papers.arxiv_2301_09092.IsCover`, `Refines`, `HasMultiplicityLE`, `HasASRAsymptoticDimLE`,
   `asrAsymptoticDim`, `HasMetricCoverAsymptoticDimLE`, `hasASRAsymptoticDimLE_asrOfMetric_iff`.
 
 ## Source correspondence
@@ -50,7 +50,7 @@ scale*, Arch. Math. 110 (2018), 403–412) used in §§3–6.
 - §2.2 (lines 127–128), `[me3]` Lemma 4.2, & `[me]` Proposition 4.5: `IsASRBounded`,
   `IsASRConnected`, `AreAsymptoticallyDisjoint`, `IsAsymptoticallyNormal`,
   `exists_unbounded_asymptoticallyDisjoint_subsets`, `isAsymptoticallyNormal_asrOfMetric`.
-- §2.2 (lines 134–139), §5 Lemma `\label{haus}` (`[me]` Lemma 2.2), & `[me]` Proposition 6.2:
+- §2.2 (lines 134–139), Lemma 5.3 (`[me]` Lemma 2.2), & `[me]` Proposition 6.2:
   `tensorRel`, `IsASRUniformlyBounded`, `exists_dist_le_of_forall_hausdorffEDist_lt_top`,
   `isASRUniformlyBounded_asrOfMetric_iff`.
 - `[me]` §2 (Theorem 2.3, Proposition 2.16) & §2.2 (lines 139–143): `IsASRMap`, `IsASRInverse`,
@@ -59,7 +59,7 @@ scale*, Arch. Math. 110 (2018), 403–412) used in §§3–6.
   `HasASRAsymptoticDimLE`, `asrAsymptoticDim`, `HasMetricCoverAsymptoticDimLE`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped SetRel ENNReal
@@ -72,23 +72,43 @@ section StructureAndOrder
 
 /-- An **asymptotic resemblance** (AS.R) on `X` is an equivalence relation `Rel` on `Set X`
 compatible with binary unions (`union_rel`) and nonempty union splitting (`exists_union_split`). -/
-@[ext]
 structure AsymptoticResemblance (X : Type u) where
-  /-- Binary asymptotic resemblance relation on subsets of `X`. -/
-  Rel : Set X → Set X → Prop
-  /-- `Rel` is an equivalence relation on `Set X`. -/
-  iseqv : Equivalence Rel
+  /-- Underlying binary asymptotic resemblance relation on subsets of `X`. -/
+  carrier : SetRel (Set X) (Set X)
+  /-- `carrier` is an equivalence relation on `Set X`. -/
+  iseqv' : Equivalence fun A B : Set X ↦ (A, B) ∈ carrier
   /-- Union compatibility: pairwise asymptotically alike sets have asymptotically alike unions. -/
-  union_rel : ∀ ⦃A₁ A₂ B₁ B₂ : Set X⦄, Rel A₁ B₁ → Rel A₂ B₂ → Rel (A₁ ∪ A₂) (B₁ ∪ B₂)
-  /-- Nonempty union splitting: if `Rel (A₁ ∪ A₂) B` for nonempty `A₁, A₂, B`, then `B = B₁ ∪ B₂`
-  for nonempty `B₁, B₂` with `Rel A₁ B₁` and `Rel A₂ B₂`. -/
-  exists_union_split :
-    ∀ ⦃A₁ A₂ B : Set X⦄, A₁.Nonempty → A₂.Nonempty → B.Nonempty → Rel (A₁ ∪ A₂) B →
-      ∃ B₁ B₂ : Set X, B₁.Nonempty ∧ B₂.Nonempty ∧ B = B₁ ∪ B₂ ∧ Rel A₁ B₁ ∧ Rel A₂ B₂
+  union_rel' : ∀ ⦃A₁ A₂ B₁ B₂ : Set X⦄,
+    (A₁, B₁) ∈ carrier → (A₂, B₂) ∈ carrier → (A₁ ∪ A₂, B₁ ∪ B₂) ∈ carrier
+  /-- Nonempty union splitting: if `(A₁ ∪ A₂, B) ∈ carrier` for nonempty `A₁, A₂, B`, then
+  `B = B₁ ∪ B₂` for nonempty `B₁, B₂` with `(A₁, B₁) ∈ carrier` and `(A₂, B₂) ∈ carrier`. -/
+  exists_union_split' :
+    ∀ ⦃A₁ A₂ B : Set X⦄, A₁.Nonempty → A₂.Nonempty → B.Nonempty → (A₁ ∪ A₂, B) ∈ carrier →
+      ∃ B₁ B₂ : Set X, B₁.Nonempty ∧ B₂.Nonempty ∧ B = B₁ ∪ B₂ ∧
+        (A₁, B₁) ∈ carrier ∧ (A₂, B₂) ∈ carrier
 
 namespace AsymptoticResemblance
 
 variable {X : Type*}
+
+/-- Binary asymptotic resemblance relation on subsets of `X`. -/
+@[expose] def Rel (Λ : AsymptoticResemblance X) (A B : Set X) : Prop := (A, B) ∈ Λ.carrier
+
+/-- Extensionality for `AsymptoticResemblance` via pointwise equality of `Rel`. -/
+@[ext] theorem ext {Λ₁ Λ₂ : AsymptoticResemblance X} (h : Λ₁.Rel = Λ₂.Rel) : Λ₁ = Λ₂ := by
+  cases Λ₁; cases Λ₂; congr; ext ⟨A, B⟩; exact iff_of_eq (congrFun (congrFun h A) B)
+
+/-- Equivalence relation witness on `Λ.Rel`. -/
+theorem iseqv (Λ : AsymptoticResemblance X) : Equivalence Λ.Rel := Λ.iseqv'
+/-- Union compatibility: pairwise asymptotically alike sets have asymptotically alike unions. -/
+theorem union_rel (Λ : AsymptoticResemblance X) {A₁ A₂ B₁ B₂ : Set X}
+    (h₁ : Λ.Rel A₁ B₁) (h₂ : Λ.Rel A₂ B₂) : Λ.Rel (A₁ ∪ A₂) (B₁ ∪ B₂) := Λ.union_rel' h₁ h₂
+/-- Nonempty union splitting: if `Λ.Rel (A₁ ∪ A₂) B` for nonempty `A₁, A₂, B`, then `B = B₁ ∪ B₂`
+for nonempty `B₁, B₂` with `Λ.Rel A₁ B₁` and `Λ.Rel A₂ B₂`. -/
+theorem exists_union_split (Λ : AsymptoticResemblance X) {A₁ A₂ B : Set X}
+    (hA₁ : A₁.Nonempty) (hA₂ : A₂.Nonempty) (hB : B.Nonempty) (hrel : Λ.Rel (A₁ ∪ A₂) B) :
+    ∃ B₁ B₂ : Set X, B₁.Nonempty ∧ B₂.Nonempty ∧ B = B₁ ∪ B₂ ∧ Λ.Rel A₁ B₁ ∧ Λ.Rel A₂ B₂ :=
+  Λ.exists_union_split' hA₁ hA₂ hB hrel
 
 /-- Reflexivity of an asymptotic resemblance relation. -/
 @[refl] theorem refl (Λ : AsymptoticResemblance X) (A : Set X) : Λ.Rel A A := Λ.iseqv.refl A
@@ -176,9 +196,10 @@ section CoarseAndMetricExamples
 
 /-- The canonical asymptotic resemblance `λ_ℰ` induced by a coarse structure on `X`, relating `A`
 and `B` when `A ⊆ E.image B` and `B ⊆ E.image A` for some controlled entourage `E`. -/
-def asrOfCoarse (X : Type u) [CoarseSpace X] : AsymptoticResemblance X where
-  Rel A B := ∃ E : SetRel X X, CoarseSpace.IsControlled E ∧ A ⊆ E.image B ∧ B ⊆ E.image A
-  iseqv :=
+@[expose] def asrOfCoarse (X : Type u) [CoarseSpace X] : AsymptoticResemblance X where
+  carrier := {p : Set X × Set X |
+    ∃ E : SetRel X X, CoarseSpace.IsControlled E ∧ p.1 ⊆ E.image p.2 ∧ p.2 ⊆ E.image p.1}
+  iseqv' :=
     { refl A := ⟨SetRel.id, CoarseSpace.isControlled_id,
         by simp only [SetRel.image_id, Subset.rfl], by simp only [SetRel.image_id, Subset.rfl]⟩
       symm := fun ⟨E, hE, hAB, hBA⟩ ↦ ⟨E, hE, hBA, hAB⟩
@@ -188,7 +209,7 @@ def asrOfCoarse (X : Type u) [CoarseSpace X] : AsymptoticResemblance X where
             ⟨c, hc, Or.inl ⟨b, hcb, hba⟩⟩,
           fun c hc ↦ let ⟨b, hb, hbc⟩ := hCB hc; let ⟨a, ha, hab⟩ := hBA hb
             ⟨a, ha, Or.inr ⟨b, hab, hbc⟩⟩⟩ }
-  union_rel := fun _ _ _ _ ⟨E₁, hE₁, hA₁B₁, hB₁A₁⟩ ⟨E₂, hE₂, hA₂B₂, hB₂A₂⟩ ↦
+  union_rel' := fun _ _ _ _ ⟨E₁, hE₁, hA₁B₁, hB₁A₁⟩ ⟨E₂, hE₂, hA₂B₂, hB₂A₂⟩ ↦
     ⟨E₁ ∪ E₂, hE₁.union hE₂,
       union_subset
         (hA₁B₁.trans ((SetRel.image_subset_image subset_union_left).trans
@@ -200,7 +221,7 @@ def asrOfCoarse (X : Type u) [CoarseSpace X] : AsymptoticResemblance X where
           (SetRel.image_subset_image_left subset_union_left)))
         (hB₂A₂.trans ((SetRel.image_subset_image subset_union_right).trans
           (SetRel.image_subset_image_left subset_union_right)))⟩
-  exists_union_split := fun A₁ A₂ B hA₁ hA₂ _ ⟨E₀, hE₀, hAB, hBA⟩ ↦ by
+  exists_union_split' := fun A₁ A₂ B hA₁ hA₂ _ ⟨E₀, hE₀, hAB, hBA⟩ ↦ by
     let E : SetRel X X := SetRel.id ∪ E₀ ∪ E₀.inv
     have hE : CoarseSpace.IsControlled E := hE₀.symm_refl_superset
     have hsymm : E.IsSymm := CoarseSpace.isSymm_id_union_inv E₀
@@ -229,7 +250,7 @@ theorem asrOfCoarse_rel_def {X : Type*} [CoarseSpace X] (A B : Set X) :
       ∃ E : SetRel X X, CoarseSpace.IsControlled E ∧ A ⊆ E.image B ∧ B ⊆ E.image A := Iff.rfl
 
 /-- The canonical asymptotic resemblance `λ_d` on a pseudometric space `X`. -/
-def asrOfMetric (X : Type u) [PseudoMetricSpace X] : AsymptoticResemblance X :=
+@[expose] def asrOfMetric (X : Type u) [PseudoMetricSpace X] : AsymptoticResemblance X :=
   @asrOfCoarse X (CoarseSpace.ofPseudoMetricSpace X)
 theorem asrOfMetric_def (X : Type u) [PseudoMetricSpace X] :
     asrOfMetric X = @asrOfCoarse X (CoarseSpace.ofPseudoMetricSpace X) := rfl
@@ -291,7 +312,8 @@ section BoundednessAndNormality
 variable {X : Type*}
 
 /-- A subset `D ⊆ X` is **bounded** in `(X, Λ)` if `D = ∅` or `Λ.Rel D {x}` for some `x : X`. -/
-def IsASRBounded (Λ : AsymptoticResemblance X) (D : Set X) : Prop := D = ∅ ∨ ∃ x : X, Λ.Rel D {x}
+@[expose] def IsASRBounded (Λ : AsymptoticResemblance X) (D : Set X) : Prop :=
+  D = ∅ ∨ ∃ x : X, Λ.Rel D {x}
 theorem isASRBounded_def (Λ : AsymptoticResemblance X) (D : Set X) :
     IsASRBounded Λ D ↔ D = ∅ ∨ ∃ x : X, Λ.Rel D {x} := Iff.rfl
 @[simp, grind =] theorem isASRBounded_iff {Λ : AsymptoticResemblance X} {D : Set X} :
@@ -324,7 +346,7 @@ theorem IsASRBounded.of_rel {Λ : AsymptoticResemblance X} {A B : Set X}
     · exact Or.inr ⟨x, Λ.trans (Λ.symm hrel) hx⟩
 
 /-- An AS.R space `(X, Λ)` is **connected** if all singletons `{x}` and `{y}` are alike. -/
-def IsASRConnected (Λ : AsymptoticResemblance X) : Prop := ∀ x y : X, Λ.Rel {x} {y}
+@[expose] def IsASRConnected (Λ : AsymptoticResemblance X) : Prop := ∀ x y : X, Λ.Rel {x} {y}
 theorem isASRConnected_def (Λ : AsymptoticResemblance X) :
     IsASRConnected Λ ↔ ∀ x y : X, Λ.Rel {x} {y} := Iff.rfl
 @[simp, grind =] theorem isASRConnected_iff {Λ : AsymptoticResemblance X} :
@@ -374,7 +396,7 @@ theorem isASRBounded_asrOfMetric_iff [PseudoMetricSpace X] {D : Set X} :
 
 /-- Two subsets `A, B ⊆ X` are **asymptotically disjoint** in `(X, Λ)` if no two unbounded subsets
 `L₁ ⊆ A` and `L₂ ⊆ B` are asymptotically alike. -/
-def AreAsymptoticallyDisjoint (Λ : AsymptoticResemblance X) (A B : Set X) : Prop :=
+@[expose] def AreAsymptoticallyDisjoint (Λ : AsymptoticResemblance X) (A B : Set X) : Prop :=
   ∀ ⦃L₁ L₂ : Set X⦄, L₁ ⊆ A → L₂ ⊆ B → ¬ IsASRBounded Λ L₁ → ¬ IsASRBounded Λ L₂ → ¬ Λ.Rel L₁ L₂
 theorem areAsymptoticallyDisjoint_def (Λ : AsymptoticResemblance X) (A B : Set X) :
     AreAsymptoticallyDisjoint Λ A B ↔ ∀ ⦃L₁ L₂ : Set X⦄,
@@ -433,7 +455,7 @@ theorem AreAsymptoticallyDisjoint.union_left {Λ : AsymptoticResemblance X}
 
 /-- An AS.R space `(X, Λ)` is **asymptotically normal** if for every asymptotically disjoint pair
 `A, B ⊆ X`, `X = X₁ ∪ X₂` with `X₁` asymptotically disjoint from `A` and `X₂` from `B`. -/
-def IsAsymptoticallyNormal (Λ : AsymptoticResemblance X) : Prop :=
+@[expose] def IsAsymptoticallyNormal (Λ : AsymptoticResemblance X) : Prop :=
   ∀ ⦃A B : Set X⦄, AreAsymptoticallyDisjoint Λ A B →
     ∃ X₁ X₂ : Set X,
       X₁ ∪ X₂ = Set.univ ∧ AreAsymptoticallyDisjoint Λ X₁ A ∧ AreAsymptoticallyDisjoint Λ X₂ B
@@ -560,7 +582,7 @@ section UniformBoundedness
 variable {X : Type*}
 
 /-- The diagonal-square entourage `⨂_𝒰 = ⋃ U ∈ 𝒰, U ×ˢ U` of a set family `𝒰`. -/
-def tensorRel (𝒰 : Set (Set X)) : SetRel X X := ⋃ U ∈ 𝒰, U ×ˢ U
+@[expose] def tensorRel (𝒰 : Set (Set X)) : SetRel X X := ⋃ U ∈ 𝒰, U ×ˢ U
 theorem tensorRel_def (𝒰 : Set (Set X)) : tensorRel 𝒰 = ⋃ U ∈ 𝒰, U ×ˢ U := rfl
 @[simp, grind =] theorem mem_tensorRel_iff {𝒰 : Set (Set X)} {p : X × X} :
     p ∈ tensorRel 𝒰 ↔ ∃ U ∈ 𝒰, p.1 ∈ U ∧ p.2 ∈ U := by
@@ -582,7 +604,7 @@ theorem isSymm_tensorRel (𝒰 : Set (Set X)) : (tensorRel 𝒰).IsSymm where
 
 /-- A family `𝒰` of subsets of `X` is **uniformly bounded** in `(X, Λ)` if
 `A ⊆ (tensorRel 𝒰).image B` and `B ⊆ (tensorRel 𝒰).image A` imply `Λ.Rel A B` for all `A, B`. -/
-def IsASRUniformlyBounded (Λ : AsymptoticResemblance X) (𝒰 : Set (Set X)) : Prop :=
+@[expose] def IsASRUniformlyBounded (Λ : AsymptoticResemblance X) (𝒰 : Set (Set X)) : Prop :=
   ∀ ⦃A B : Set X⦄, A ⊆ (tensorRel 𝒰).image B → B ⊆ (tensorRel 𝒰).image A → Λ.Rel A B
 theorem isASRUniformlyBounded_def (Λ : AsymptoticResemblance X) (𝒰 : Set (Set X)) :
     IsASRUniformlyBounded Λ 𝒰 ↔
@@ -774,7 +796,8 @@ section MorphismsAndEquivalences
 variable {X Y Z : Type*}
 
 /-- An **AS.R mapping** pulls bounded sets back to bounded sets and preserves `Rel` along images. -/
-def IsASRMap (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y) (f : X → Y) : Prop :=
+@[expose] def IsASRMap (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
+    (f : X → Y) : Prop :=
   (∀ ⦃D : Set Y⦄, IsASRBounded Λ₂ D → IsASRBounded Λ₁ (f ⁻¹' D)) ∧
     ∀ ⦃A B : Set X⦄, Λ₁.Rel A B → Λ₂.Rel (f '' A) (f '' B)
 theorem isASRMap_def (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y) (f : X → Y) :
@@ -795,7 +818,7 @@ protected theorem IsASRMap.comp {Λ₁ : AsymptoticResemblance X} {Λ₂ : Asymp
 
 /-- `g : Y → X` is an **AS.R inverse** of `f : X → Y` if `g` is an AS.R mapping with
 `Λ₁.Rel ((g ∘ f) '' A) A` and `Λ₂.Rel ((f ∘ g) '' B) B` for all `A, B`. -/
-def IsASRInverse (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
+@[expose] def IsASRInverse (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
     (f : X → Y) (g : Y → X) : Prop :=
   IsASRMap Λ₂ Λ₁ g ∧ (∀ A : Set X, Λ₁.Rel ((g ∘ f) '' A) A) ∧ ∀ B : Set Y, Λ₂.Rel ((f ∘ g) '' B) B
 theorem isASRInverse_def (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
@@ -812,7 +835,7 @@ theorem IsASRInverse.symm {Λ₁ : AsymptoticResemblance X} {Λ₂ : AsymptoticR
     IsASRInverse Λ₂ Λ₁ g f := ⟨hf, hg.2.2, hg.2.1⟩
 
 /-- An **asymptotic equivalence** is an AS.R mapping admitting an AS.R inverse. -/
-def IsAsymptoticEquiv (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
+@[expose] def IsAsymptoticEquiv (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
     (f : X → Y) : Prop := IsASRMap Λ₁ Λ₂ f ∧ ∃ g : Y → X, IsASRInverse Λ₁ Λ₂ f g
 theorem isAsymptoticEquiv_def (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y)
     (f : X → Y) :
@@ -838,7 +861,8 @@ protected theorem IsAsymptoticEquiv.comp {Λ₁ : AsymptoticResemblance X}
     rw [← image_comp, ← image_comp, ← image_comp] at hstep; exact Λ₃.trans hstep (hg'g C)
 
 /-- Two AS.R spaces are **asymptotically equivalent** if an asymptotic equivalence exists. -/
-def AreAsymptoticallyEquivalent (Λ₁ : AsymptoticResemblance X) (Λ₂ : AsymptoticResemblance Y) :
+@[expose] def AreAsymptoticallyEquivalent (Λ₁ : AsymptoticResemblance X)
+    (Λ₂ : AsymptoticResemblance Y) :
     Prop := ∃ f : X → Y, IsAsymptoticEquiv Λ₁ Λ₂ f
 theorem areAsymptoticallyEquivalent_def (Λ₁ : AsymptoticResemblance X)
     (Λ₂ : AsymptoticResemblance Y) :
@@ -965,7 +989,7 @@ section CoversAndAsymptoticDimension
 variable {X : Type*}
 
 /-- A family `𝒰 : Set (Set X)` is a **cover** of `X` if `⋃₀ 𝒰 = Set.univ`. -/
-def IsCover (𝒰 : Set (Set X)) : Prop := ⋃₀ 𝒰 = Set.univ
+@[expose] def IsCover (𝒰 : Set (Set X)) : Prop := ⋃₀ 𝒰 = Set.univ
 theorem isCover_def (𝒰 : Set (Set X)) : IsCover 𝒰 ↔ ⋃₀ 𝒰 = Set.univ := Iff.rfl
 @[simp, grind =] theorem isCover_iff {𝒰 : Set (Set X)} : IsCover 𝒰 ↔ ⋃₀ 𝒰 = Set.univ := Iff.rfl
 /-- Pointwise characterization of `IsCover`. -/
@@ -973,7 +997,7 @@ theorem isCover_iff_forall_mem {𝒰 : Set (Set X)} : IsCover 𝒰 ↔ ∀ x : X
   simp only [isCover_iff, eq_univ_iff_forall, mem_sUnion]
 
 /-- A family `𝒰` **refines** `𝒱` if every `U ∈ 𝒰` is contained in some `V ∈ 𝒱`. -/
-def Refines (𝒰 𝒱 : Set (Set X)) : Prop := ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V
+@[expose] def Refines (𝒰 𝒱 : Set (Set X)) : Prop := ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V
 theorem refines_def (𝒰 𝒱 : Set (Set X)) : Refines 𝒰 𝒱 ↔ ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V := Iff.rfl
 @[simp, grind =] theorem refines_iff {𝒰 𝒱 : Set (Set X)} :
     Refines 𝒰 𝒱 ↔ ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, U ⊆ V := Iff.rfl
@@ -990,7 +1014,8 @@ theorem Refines.isCover {𝒰 𝒱 : Set (Set X)} (h : Refines 𝒰 𝒱) (h𝒰
   intro x; obtain ⟨U, hU, hx⟩ := h𝒰 x; obtain ⟨V, hV, hUV⟩ := h U hU; exact ⟨V, hV, hUV hx⟩
 
 /-- A family `𝒰` has **multiplicity at most `m`** if `{U ∈ 𝒰 | x ∈ U}.encard ≤ m` for all `x`. -/
-def HasMultiplicityLE (m : ℕ) (𝒰 : Set (Set X)) : Prop := ∀ x : X, {U ∈ 𝒰 | x ∈ U}.encard ≤ m
+@[expose] def HasMultiplicityLE (m : ℕ) (𝒰 : Set (Set X)) : Prop :=
+  ∀ x : X, {U ∈ 𝒰 | x ∈ U}.encard ≤ m
 theorem hasMultiplicityLE_def (m : ℕ) (𝒰 : Set (Set X)) :
     HasMultiplicityLE m 𝒰 ↔ ∀ x : X, {U ∈ 𝒰 | x ∈ U}.encard ≤ m := Iff.rfl
 @[simp, grind =] theorem hasMultiplicityLE_iff {m : ℕ} {𝒰 : Set (Set X)} :
@@ -1007,7 +1032,7 @@ theorem HasMultiplicityLE.mono_nat {m₁ m₂ : ℕ} {𝒰 : Set (Set X)}
 
 /-- An AS.R space `(X, Λ)` has **asymptotic dimension at most `n`** if every uniformly bounded
 cover refines a uniformly bounded cover of multiplicity at most `n + 1`. -/
-def HasASRAsymptoticDimLE (Λ : AsymptoticResemblance X) (n : ℕ) : Prop :=
+@[expose] def HasASRAsymptoticDimLE (Λ : AsymptoticResemblance X) (n : ℕ) : Prop :=
   ∀ ⦃𝒰 : Set (Set X)⦄, IsCover 𝒰 → IsASRUniformlyBounded Λ 𝒰 →
     ∃ 𝒱 : Set (Set X),
       IsCover 𝒱 ∧ IsASRUniformlyBounded Λ 𝒱 ∧ Refines 𝒰 𝒱 ∧ HasMultiplicityLE (n + 1) 𝒱
@@ -1029,7 +1054,7 @@ theorem HasASRAsymptoticDimLE.mono_nat {Λ : AsymptoticResemblance X} {m n : ℕ
     ⟨𝒱, h𝒱cov, h𝒱ub, href, hmult.mono_nat (Nat.add_le_add_right hmn 1)⟩
 
 /-- The `WithTop ℕ`-valued **asymptotic dimension** of an AS.R space `(X, Λ)`. -/
-noncomputable def asrAsymptoticDim (Λ : AsymptoticResemblance X) : WithTop ℕ :=
+@[expose] noncomputable def asrAsymptoticDim (Λ : AsymptoticResemblance X) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasASRAsymptoticDimLE Λ n})
 theorem asrAsymptoticDim_def (Λ : AsymptoticResemblance X) :
     asrAsymptoticDim Λ =
@@ -1045,7 +1070,7 @@ theorem asrAsymptoticDim_le_natCast_iff {Λ : AsymptoticResemblance X} {n : ℕ}
   exact Nat.not_succ_le_self n (WithTop.coe_le_coe.mp (hge.trans hle))
 
 /-- Cover-refinement asymptotic dimension predicate `asdim(X) ≤ n` for a pseudometric space `X`. -/
-def HasMetricCoverAsymptoticDimLE (X : Type*) [PseudoMetricSpace X] (n : ℕ) : Prop :=
+@[expose] def HasMetricCoverAsymptoticDimLE (X : Type*) [PseudoMetricSpace X] (n : ℕ) : Prop :=
   ∀ ⦃𝒰 : Set (Set X)⦄,
     IsCover 𝒰 → (∃ r > (0 : ℝ), ∀ U ∈ 𝒰, ∀ x ∈ U, ∀ y ∈ U, dist x y ≤ r) →
       ∃ 𝒱 : Set (Set X),

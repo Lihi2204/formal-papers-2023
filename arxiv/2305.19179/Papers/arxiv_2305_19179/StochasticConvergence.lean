@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,16 +23,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalization under standard Lean axioms of the stochastic global decrease guarantee, the
 random-subspace convex convergence rate, and a concrete joint non-vacuity witness for Damien Scieur,
 *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global (Accelerated)
-Convergence Rates* (`arXiv:2305.19179v1`).
+Convergence Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
 * `global_lower_bound_xplus_stoch`: stochastic global lower bound
-  (`\label{prop:global_lower_bound_xplus_stoch}`, `missingproofs.tex:292-347`).
+  (Proposition 9, `missingproofs.tex:292-347`).
 * `randomConvexHessianSup`, `randomConvexTrajectoryConst`, `randomConvexRateConst`,
   `rate_randomconvex_of_recursion`, `rate_randomconvex_sharp`,
   `rate_randomconvex_sharp_of_backtrack`, `rate_randomconvex`, `rate_randomconvex_of_backtrack`:
-  expected convex convergence rate over random subspace directions (`\label{thm:rate_randomconvex}`,
+  expected convex convergence rate over random subspace directions (Theorem 7,
   `ms.tex:430-437`, `missingproofs.tex:981-1047`).
 * `witnessObj`, `witnessX₀`, `witnessX`, `witnessY`, `witnessZ`, `witnessAlpha`,
   `stochWitnessX₀`, `stochWitnessX`, `joint_nonvacuity_witness`: concrete 2D quadratic witnesses
@@ -49,9 +49,12 @@ Convergence Rates* (`arXiv:2305.19179v1`).
   `randomConvexTrajectoryConst` takes the trajectory supremum `randomConvexHessianSup f X` over
   `(i, ω) ∈ Fin (t + 1) × (Fin t → Ω)` (matching `\max_{i \in [0, t]} ‖∇²f(x_i)‖` on deterministic
   iterates and bounded above by `‖hessianMatrix f xStar‖ + L * R`).
+* `missingproofs.tex:292-298` (Proposition 9) omits the convexity hypothesis used in its proof at
+  `missingproofs.tex:338`; `global_lower_bound_xplus_stoch` adds `(hf_conv : ConvexOn ℝ Set.univ f)`
+  explicitly (see `ErrataStochastic.lean` for a counterexample without convexity).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -209,7 +212,7 @@ private lemma integrable_proj_quad_terms {Ω : Type*} {d N : ℕ} [MeasureSpace 
         (‖u‖ ^ 3) (ae_of_all _ fun ω ↦ ?_)
     rw [Real.norm_of_nonneg (by positivity)]; exact pow_le_pow_left₀ (norm_nonneg _) (hnorm_le ω) 3
 
-/-- **Stochastic global lower bound** (`\label{prop:global_lower_bound_xplus_stoch}`,
+/-- **Stochastic global lower bound** (Proposition 9,
 `missingproofs.tex:292-347`): expectation bound over random subspace projectors satisfying
 `HasRandomProjectorMean` when `f` is convex with `L`-Lipschitz Hessian. -/
 theorem global_lower_bound_xplus_stoch {Ω : Type*} [MeasureSpace Ω]
@@ -332,10 +335,10 @@ def randomConvexHessianSup {Ω : Type*} {d t : ℕ} (f : EuclideanSpace ℝ (Fin
 theorem randomConvexHessianSup_def {Ω : Type*} {d t : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (X : ℕ → (Fin t → Ω) → EuclideanSpace ℝ (Fin d)) :
     randomConvexHessianSup f X =
-      sSup ((fun p : Fin (t + 1) × (Fin t → Ω) ↦ ‖hessianMatrix f (X p.1 p.2)‖) '' Set.univ) :=
-  rfl
+      sSup ((fun p : Fin (t + 1) × (Fin t → Ω) ↦ ‖hessianMatrix f (X p.1 p.2)‖) '' Set.univ) := by
+  with_unfolding_all rfl
 
-/-- Sharp trajectory-Hessian constant `C₃` in `\label{thm:rate_randomconvex}` (`ms.tex:436`). -/
+/-- Sharp trajectory-Hessian constant `C₃` in Theorem 7 (`ms.tex:436`). -/
 def randomConvexTrajectoryConst {Ω : Type*} {d' t : ℕ} (f : EuclideanSpace ℝ (Fin d') → ℝ)
     (X : ℕ → (Fin t → Ω) → EuclideanSpace ℝ (Fin d')) (L δ κ : ℝ) (d N : ℕ) : ℝ :=
   δ * L * ((κ + 2 * κ ^ 2) / 2) + (((d : ℝ) - N) / d) * randomConvexHessianSup f X
@@ -343,8 +346,8 @@ def randomConvexTrajectoryConst {Ω : Type*} {d' t : ℕ} (f : EuclideanSpace �
 theorem randomConvexTrajectoryConst_def {Ω : Type*} {d' t : ℕ} (f : EuclideanSpace ℝ (Fin d') → ℝ)
     (X : ℕ → (Fin t → Ω) → EuclideanSpace ℝ (Fin d')) (L δ κ : ℝ) (d N : ℕ) :
     randomConvexTrajectoryConst f X L δ κ d N =
-      δ * L * ((κ + 2 * κ ^ 2) / 2) + (((d : ℝ) - N) / d) * randomConvexHessianSup f X :=
-  rfl
+      δ * L * ((κ + 2 * κ ^ 2) / 2) + (((d : ℝ) - N) / d) * randomConvexHessianSup f X := by
+  with_unfolding_all rfl
 
 /-- On deterministic iterates `X i ω = x i` over a nonempty sample space `Ω`,
 `randomConvexHessianSup f X` equals the finite trajectory maximum `\max_{i ∈ [0, t]} ‖∇²f(x_i)‖`. -/
@@ -392,7 +395,7 @@ theorem randomConvexHessianSup_bounds {Ω : Type*} [Nonempty Ω] {d t : ℕ}
   rw [randomConvexHessianSup_def]
   exact csSup_le hne (by rintro _ ⟨p, -, rfl⟩; exact hpt p)
 
-/-- Constant `C₃` in `\label{thm:rate_randomconvex}` (`ms.tex:436`) using the uniform sublevel
+/-- Constant `C₃` in Theorem 7 (`ms.tex:436`) using the uniform sublevel
 Hessian bound `‖hessianMatrix f xStar‖ + L * R`. -/
 def randomConvexRateConst {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin d)) (L R δ κ : ℝ) (d N : ℕ) : ℝ :=
@@ -401,8 +404,8 @@ def randomConvexRateConst {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
 theorem randomConvexRateConst_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (xStar : EuclideanSpace ℝ (Fin d)) (L R δ κ : ℝ) (d N : ℕ) :
     randomConvexRateConst f xStar L R δ κ d N =
-      δ * L * ((κ + 2 * κ ^ 2) / 2) + (((d : ℝ) - N) / d) * (‖hessianMatrix f xStar‖ + L * R) :=
-  rfl
+      δ * L * ((κ + 2 * κ ^ 2) / 2) + (((d : ℝ) - N) / d) * (‖hessianMatrix f xStar‖ + L * R) := by
+  with_unfolding_all rfl
 
 theorem randomConvexRateConst_nonneg {d' : ℕ} (f : EuclideanSpace ℝ (Fin d') → ℝ)
     (xStar : EuclideanSpace ℝ (Fin d')) {L R δ κ : ℝ} {d N : ℕ} (hNd : N ≤ d)
@@ -448,7 +451,7 @@ private lemma step_beta_le_one {r : ℝ} (hr : 0 < r) (m : ℕ) :
       ((m : ℝ) + 1 + r) * ((m : ℝ) + 1 - 2 * r) ^ 2 / 3 := by ring
   linarith only [h1, hpoly, halg]
 
-/-- Pure recursive convergence rate (`\label{thm:rate_randomconvex}`,
+/-- Pure recursive convergence rate (Theorem 7,
 `missingproofs.tex:1005-1046`) for any sequence `E : ℕ → ℝ` with `E t ≤ E 0 ≤ f_diff`
 satisfying the expected one-step descent recursion for all `β ∈ [0, 1]`. -/
 theorem rate_randomconvex_of_recursion {d N t : ℕ} (hd : 0 < d) (hN : 0 < N) (ht : 1 ≤ t)
@@ -678,7 +681,7 @@ private lemma randomconvex_cond_step {Ω : Type*} [MeasureSpace Ω]
           ((N : ℝ) / d) * (β ^ 2 * (C₃ * R ^ 2 / 2) + β ^ 3 * (L * R ^ 3 / 2)) := by ring
   exact hglb.trans ((add_le_add (add_le_add hlin_f hcube_v) hsq_v).trans_eq hrhs_eq)
 
-/-- **Sharp random-subspace convex convergence rate** (`\label{thm:rate_randomconvex}`,
+/-- **Sharp random-subspace convex convergence rate** (Theorem 7,
 `ms.tex:430-437`, `missingproofs.tex:981-1047`) on `Fin t → Ω` with `X i` independent of
 coordinate `i` and sharp trajectory-Hessian constant `randomConvexTrajectoryConst`. -/
 theorem rate_randomconvex_sharp {Ω : Type*} [MeasureSpace Ω]
@@ -862,7 +865,7 @@ theorem rate_randomconvex_sharp_of_backtrack {Ω : Type*} [MeasureSpace Ω]
       (fun j hj ↦ (hκ j hj ω).1) (htraj ω) i hi).le)
     (fun i hi ω ↦ IsType1BacktrackTrajectory.isType1Steps (htraj ω) i hi) hint
 
-/-- **Random-subspace convex convergence rate** (`\label{thm:rate_randomconvex}`,
+/-- **Random-subspace convex convergence rate** (Theorem 7,
 `ms.tex:430-437`, `missingproofs.tex:981-1047`) on `Fin t → Ω` with `X i` independent of
 coordinate `i` and uniform sublevel Hessian constant `randomConvexRateConst`. -/
 theorem rate_randomconvex {Ω : Type*} [MeasureSpace Ω]
@@ -956,9 +959,11 @@ end StochasticConvexConvergenceRate
 section JointNonVacuityWitness
 
 /-- Concrete 2D quadratic objective `f x = ‖x‖ ^ 2 / 2` for joint non-vacuity checking. -/
+@[expose]
 def witnessObj : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2
 
 /-- Initial point `x₀ = ![1, 0]` for the 2D witness. -/
+@[expose]
 def witnessX₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
 
 /-- First step `x₁ = (1 / 3) • x₀` for the 2D witness. -/

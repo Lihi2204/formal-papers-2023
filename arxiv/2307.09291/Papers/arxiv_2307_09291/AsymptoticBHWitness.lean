@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ying Jin, Emmanuel J. Candès, "Model-free
    selective inference under covariate shift via weighted conformal p-values", arXiv:2307.09291
-   (v1), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2307.09291. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_09291.AsymptoticBH
 Explicit covariate-shifted `Bool × ℝ` probability model verifying joint satisfiability of the
 hypotheses of Appendix A.4 Theorem A.3(ii-b) and its
 deterministic `weightedConformalPVal` specializations (`sec3_method.tex:11-15`) of Jin and Candès
-(`arXiv:2307.09291v1`) under standard Lean axioms.
+(`arXiv:2307.09291v2`) under standard Lean axioms.
 
 ## Formalization Notes
 

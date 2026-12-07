@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ait Sadi Nassima and Chemlal Rezki,
 "Dynamical properties of a cellular automaton model of language shift in Algeria",
-arXiv:2304.01229 (v1), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
+arXiv:2304.01229 (v2), https://arxiv.org/abs/2304.01229. Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_01229.Basin
 This module formalizes the two-dimensional shift, radius-`r` Curtis–Hedlund–Lyndon theorem,
 rectangular `(r, s)`-blocking and fully blocking patterns on `(ℤ × ℤ) → A`, the higher-dimensional
 blocking-pattern counterexample, and the equicontinuity properties of `languageShiftCA Pz Pe`
-studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`).
+studied by Ait Sadi and Chemlal (`arXiv:2304.01229v2`).
 
 ## Main declarations
 
@@ -51,9 +51,9 @@ studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`).
 
 ## Source correspondence
 
-* `arXiv:2304.01229v1`, Section 2 (l. 141–227): `shift_z2_apply`,
+* `arXiv:2304.01229v2`, Section 2 (l. 141–227): `shift_z2_apply`,
   `continuous_and_shift_comm_iff_exists_z2Box_slidingBlockCode`.
-* `arXiv:2304.01229v1`, Section 2.1 (l. 271–346): `IsBlockingZ2Pattern`,
+* `arXiv:2304.01229v2`, Section 2.1 (l. 271–346): `IsBlockingZ2Pattern`,
   `AdmitsBlockingZ2Pattern`, `IsFullyBlockingZ2Pattern`,
   `admitsBlockingZ2Pattern_of_not_isSensitive`,
   `isAlmostEquicontinuous_of_isFullyBlockingZ2Pattern`, `routingBlockerCA`, `routingBlockerPat`,
@@ -62,7 +62,7 @@ studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`).
   `not_isAlmostEquicontinuous_routingBlockerCA`, `routingBlockerZdCA`, `routingBlockerZdPat`,
   `isBlockingZdPattern_routingBlockerZdPat`, `isSensitive_routingBlockerZdCA`,
   `not_isAlmostEquicontinuous_routingBlockerZdCA`.
-* `arXiv:2304.01229v1`, Section 3.1, Proposition 7 (l. 604–612):
+* `arXiv:2304.01229v2`, Section 3.1, Proposition 7 (l. 604–612):
   `isFullyBlockingZ2Pattern_patThree1x1_languageShiftCA`,
   `isAlmostEquicontinuous_languageShiftCA`, `not_isSensitive_languageShiftCA`,
   `isEquicontinuousAt_languageShiftCA_allThreeConfig`,
@@ -72,7 +72,7 @@ studied by Ait Sadi and Chemlal (`arXiv:2304.01229v1`).
 
 ## Formalization Notes
 
-* `arXiv:2304.01229v1`, Section 2.1 (l. 276 and Theorem 2, l. 332–346): line 276 abbreviates the
+* `arXiv:2304.01229v2`, Section 2.1 (l. 276 and Theorem 2, l. 332–346): line 276 abbreviates the
   definition of a fully blocking pattern by setting the offset `(p, q) = (0, 0)` in an
   `(r, s)`-blocking pattern of size `k × l`, without requiring `(r, s) = (k, l)` as in Burkhead's
   definition. Under the literal zero-offset reading (`IsBlockingZ2Pattern F r r 0 0 w` /

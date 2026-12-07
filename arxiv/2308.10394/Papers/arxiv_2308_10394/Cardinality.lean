@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernd Schröder, "Small Representations of
    Permutation Groups by Embedding the Domain in an Ordered Set", arXiv:2308.10394,
-   https://arxiv.org/abs/2308.10394v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2308.10394v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-! # Cardinality Formula for `U_{G ⋊ ℬ}` (Proposition `size`)
 
 Formalizes Proposition `size` of Bernd Schröder, *Small Representations of Permutation Groups by
-Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v1`): the cardinality of
+Embedding the Domain in an Ordered Set* (`arXiv:2308.10394v3`): the cardinality of
 `restrictedSet G B` (`|G|_B| = m_B * |G ↺ B|`), the general orbit-cut cardinality formula for
 `RepElem G ℬ.toPartitions` (both for the canonical `ℬ.orbitCut` and any `Fin ℓ`-indexed orbit cut,
 as well as the trivial block system `trivialBlockSystem`), the rational and real formulas when `G`

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Somayeh Aghashahi, Zolfa Zeinalpour-Yazdi,
    Aliakbar Tadaion, Mahdi Boloursaz Mashhadi, Ahmed Elzanaty, "MU-Massive MIMO with Multiple
-   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v1),
-   https://arxiv.org/abs/2303.04272v1, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
+   RISs: SINR Maximization and Asymptotic Analysis", arXiv:2303.04272 (v2),
+   https://arxiv.org/abs/2303.04272v2, DOI: https://doi.org/10.1109/LWC.2023.3256187. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 /-!
 # System Model for Multi-RIS Multi-User Massive MIMO Downlink
 
-This module formalizes Section II of `arXiv:2303.04272v1` (*MU-Massive MIMO with Multiple RISs:
+This module formalizes Section II of `arXiv:2303.04272v2` (*MU-Massive MIMO with Multiple RISs:
 SINR Maximization and Asymptotic Analysis*), including:
 - The diagonal reflection matrix $\mathbf{\Phi}_k = \mathrm{diag}(e^{j\phi_{k,1}}, \dots,
   e^{j\phi_{k,N}})$ of the $k$-th reconfigurable intelligent surface (RIS), its unitarity, and
@@ -59,16 +59,16 @@ SINR Maximization and Asymptotic Analysis*), including:
 
 ## Source correspondence
 
-- Section II (`Zeinalpour_WCL2022-1976.tex:367-423`, `arXiv:2303.04272v1`):
-  -  (lines 374–380) ↔ `blockedReceivedSignal`,
+- Section II (`Zeinalpour_WCL2022-1976.tex:367-423`, `arXiv:2303.04272v2`):
+  - Eq. (1) (lines 374–380) ↔ `blockedReceivedSignal`,
     `blockedReceivedSignal_eq_totalTransmitted`
-  -  (lines 382–384) ↔ `directReceivedSignal`,
+  - Eq. (2) (lines 382–384) ↔ `directReceivedSignal`,
     `directReceivedSignal_eq_totalTransmitted`
-  -  blocked UE (lines 388–391) ↔ `blockedInterferencePower`, `blockedSINR`,
+  - Eq. (3) blocked UE (lines 388–391) ↔ `blockedInterferencePower`, `blockedSINR`,
     `blockedSINR_of_zero_interference`
-  -  direct UE (lines 394–397) ↔ `directInterferencePower`, `directSINR`,
+  - Eq. (4) direct UE (lines 394–397) ↔ `directInterferencePower`, `directSINR`,
     `directSINR_of_zero_interference`
-  - , ,  (lines 399–423) ↔ `ueMaxPower`,
+  - Algorithm 1 (lines 399–423; Footnote 1, line 426) ↔ `ueMaxPower`,
     `IsOptimalModeAssignment`, `IsAlgorithm1Schedule`, `exists_algorithm1Schedule`,
     `bsBroadcastReceivePower`, `risBroadcastReceivePower`,
     `exists_algorithm1Schedule_of_channels`

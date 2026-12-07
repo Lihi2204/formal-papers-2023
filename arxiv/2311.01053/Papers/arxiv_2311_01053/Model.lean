@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikkel Bennedsen, Eric Hillebrand, Siem Jan
    Koopman, "A Regression-Based Approach to the CO2 Airborne Fraction: Enhancing Statistical
-   Precision and Tackling Zero Emissions", arXiv:2311.01053 (v1),
-   https://arxiv.org/abs/2311.01053v1. Original paper copyright (c) 2023 the author(s), licensed
+   Precision and Tackling Zero Emissions", arXiv:2311.01053 (v4),
+   https://arxiv.org/abs/2311.01053v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,7 +51,7 @@ trajectory, and the normalized càdlàg partial-sum process in Skorokhod space $
 ## Source correspondence
 
 All references point to `AF_analysis_NCC_v50_joint_R2_arxiv.tex`
-(`arXiv:2311.01053v1`, strictly before `\end{document}`):
+(`arXiv:2311.01053v4`, strictly before `\end{document}`):
 - Main text  (lines 252–255): `IsCointegratedWith`.
 - Main text  and , `\eqref{eq:AForig}`–`\eqref{eq:AFnew}`
   (lines 285–319): `ratioEstimator`, `regressionEstimator`, `ratioResidual`, `regressionResidual`,

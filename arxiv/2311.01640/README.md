@@ -1,20 +1,22 @@
 # Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain Forests
 
-Complete Lean 4 formalization of Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain Forests"*, `arXiv:2311.01640v2` (`SecondArxivSubmission.tex`). Every compiled definition, lemma, claim, proposition, theorem, corollary, observation, remark, and worked example is formalized inside `namespace Papers.arxiv_2311_01640` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using zero `sorry` and zero extra axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Danai Deligeorgaki, Daniel McGinnis, and Andrés R. Vindas-Meléndez, *"Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain Forests"*, `arXiv:2311.01640v3` (`SecondArxivSubmission.tex`). Every compiled definition, lemma, claim, proposition, theorem, corollary, observation, remark, and worked example is formalized inside `namespace Papers.arxiv_2311_01640` and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using zero `sorry` and zero extra axioms.
 
 ## Source & Attribution
 
 - **Title**: *Ehrhart Bounds for Panhandle and Paving Matroids through Enumeration of Chain Forests*
 - **Author(s)**: Danai Deligeorgaki, Daniel McGinnis, Andrés R. Vindas-Meléndez
 - **Copyright**: Copyright © 2026 Danai Deligeorgaki, Daniel McGinnis, Andrés R. Vindas-Meléndez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.01640 (`arXiv:2311.01640v2`); DOI: https://doi.org/10.1137/25m1738103; SIAM Journal on Discrete Mathematics
+- **Source**: https://arxiv.org/abs/2311.01640 (`arXiv:2311.01640v3`); DOI: https://doi.org/10.1137/25m1738103; SIAM Journal on Discrete Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Full compiled-source coverage (`arXiv:2311.01640v2`)**:
+- **Full compiled-source coverage (`arXiv:2311.01640v3`)**:
   - **Theorem 1.1** (`isEhrhartPoly_panhandle`, `panhandle_ehrhartCount_eq`): factored Ehrhart polynomial formula $\ehr_{\mathrm{Pan}_{r,s,n}}(t) = \frac{n-s}{(n-1)!}\binom{t+n-s}{n-s}\varphi_{r,s,n}(t)$.
   - **Conjecture 1.2** (`card_cfRefinedSet_eq`): enumerative formula for $|\mathsf{CF}(q, s, k, \ell, m)|$, confirmed via the Section 4 sign-reversing bijection `signRevMap`.
   - **Theorem 1.3** (`panhandle_isEhrhartPositive`, plus specializations `minimalMatroid_isEhrhartPositive` at $s = r$ and `unif_isEhrhartPositive`): Ehrhart positivity of $\mathrm{Pan}_{r,s,n}$ for $1 \le r \le s < n$.
@@ -51,11 +53,11 @@ Paper-independent matroid relaxation and panhandle carriers reside in reusable l
 
 ## Formalization Notes
 
-Reference source: `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`).
+Reference source: `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`).
 
 ### 1. Unqualified Boundary Convention $\Pi_{a+1,a}^n = 1$ (Section 2, line 652)
 
-- **Compiled source location**: `SecondArxivSubmission.tex` (`arXiv:2311.01640v2`), Section 2, definition of $\Pi_{a,b}^n$ (lines 645–653, specifically line 652), affecting Conjecture 1.2 (lines 223, 679, 1197) and Theorem 5.12 (line 1476).
+- **Compiled source location**: `SecondArxivSubmission.tex` (`arXiv:2311.01640v3`), Section 2, definition of $\Pi_{a,b}^n$ (lines 645–653, specifically line 652), affecting Conjecture 1.2 (lines 223, 679, 1197) and Theorem 5.12 (line 1476).
 - **Discrepancy**: Line 651 defines $\Pi_{a,b}^0 = 1$ and $\Pi_{a,b}^n = 0$ if $n < 0$ or $n > b - a + 1$. Line 652 then adds: *"For certain choices of parameters in this paper, we sometimes encounter terms of the form $\Pi_{a+1,a}^n$. In this special case, we use the convention that $\Pi_{a+1,a}^n = 1$."* Without restricting to $n = 0$, setting $\Pi_{a+1,a}^n = 1$ for $n \neq 0$ conflicts with the $n < 0$ and $n > b - a + 1$ zero clauses at $b = a - 1$ (empty range) and falsifies Conjecture 1.2 and Theorem 5.12 at valid parameter choices satisfying $1 \le m \le k \le s$, $0 \le \ell \le s - 1$, and $q \ge 0$.
 - **Formalized counterexamples (`elemSymRange_convention_erratum` in [`ElemSymRange.lean`](Papers/arxiv_2311_01640/ElemSymRange.lean))**:
   1. At $(q, s, k, \ell, m) = (0, 2, 2, 0, 1)$, $|\mathsf{CF}(0, 2, 2, 0, 1)| = 0$, whereas the $i = 0$ summand of Conjecture 1.2 contains $\Pi_{2,1}^{-1}$ ($a = 1$, $n = -1$). Evaluating $\Pi_{2,1}^{-1}$ as $1$ yields right-hand side $1 \neq 0$.

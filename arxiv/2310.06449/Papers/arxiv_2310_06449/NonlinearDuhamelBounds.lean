@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 Nonlinear quartic Duhamel estimate (Lemma 3.5), conjugate-symmetry preservation (`IsConjSymm`),
 Banach contraction existence of the fixed point `inviscidFixedPointPair` in
 `WeightedFourierPair (nonlinearDecayRate ρm ρbar) T` (`ContractingWith`), and `(ε₁, ε₂)`
-split-weight propagation (`fbSplitWeight`) under standard Lean axioms (`arXiv:2310.06449v1`,
+split-weight propagation (`fbSplitWeight`) under standard Lean axioms (`arXiv:2310.06449v2`,
 Section 3.3).
 -/
 

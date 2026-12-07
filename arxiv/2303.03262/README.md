@@ -1,5 +1,7 @@
 # The Mathematical Foundations of the Asymptotic Iteration Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Davide Batic and Marek Nowakowski, *The mathematical foundations of the
 asymptotic iteration method*, `arXiv:2303.03262v1` (`arXiv:2303.03262`,
 https://arxiv.org/abs/2303.03262; *Mathematical Methods in the Applied Sciences*, 2023, 1–17,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Wang, "Locally Optimal Eigenvectors of
-   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v1. Original paper
+   Regular Simplex Tensors", arXiv:2303.00274, https://arxiv.org/abs/2303.00274v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 This module formalizes the orthogonal complement reduction, rank-two perturbation characteristic
 polynomial, negative trace bound, `(1, q, 1)` stationary symmetry uniqueness, and tangent-space
 quadratic-form sign witnesses of Section 5.3 (`Even3.tex`) of Lei Wang, *"Locally Optimal
-Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v1`).
+Eigenvectors of Regular Simplex Tensors"* (`arXiv:2303.00274v2`).
 
 ## Source correspondence
 

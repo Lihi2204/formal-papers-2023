@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Guang Lin, Tianqiao Zhao,
-   Meng Yue, and Amirhossein Mollaali, "On Approximating the Dynamic Response of Synchronous
+   Adapted (AI-generated Lean 4 formalization) from: Christian Moya, Amirhossein Mollaali,
+   Guang Lin, and Meng Yue, "On Approximating the Dynamic Response of Synchronous
    Generators via Operator Learning: A Step Towards Building Deep Operator-based Power Grid
-   Simulators", arXiv:2301.12538 (v1), https://arxiv.org/abs/2301.12538. Original paper
+   Simulators", arXiv:2301.12538 (v2), https://arxiv.org/abs/2301.12538. Original paper
    copyright (c) 2023-2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -12,11 +12,11 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.NonautonomousFlow
-public import PaperLib.NumericalAnalysis.DeepOperator.BoundaryEnforcement
 public import PaperLib.NumericalAnalysis.DeepOperator.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import PaperLib.NumericalAnalysis.DeepOperator.BoundaryEnforcement
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Nonautonomous ODEs and Local Deep Operator Learning for Synchronous Generators
 
 This module formalizes under standard Lean axioms the mathematical problem formulation and local
-Deep Operator Network (DeepONet) framework from Sections 2 and 3 of Moya, Lin, Zhao, Yue, and
-Mollaali (*On Approximating the Dynamic Response of Synchronous Generators via Operator Learning: A
-Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12538v1`):
+Deep Operator Network (DeepONet) framework from Sections 2 and 3 of Moya, Mollaali, Lin, and Yue
+(*On Approximating the Dynamic Response of Synchronous Generators via Operator Learning: A Step
+Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12538v2`):
 
 1. **Time partitions (`TimePartition`)**: finite strictly increasing partitions
    `0 = t_0 < t_1 < ... < t_M = T` with positive step sizes `h_n = t_{n+1} - t_n ≤ h`, positivity
@@ -39,15 +39,15 @@ Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12
    realization via `ODE.nonautFlow`, continuity, Picard integral representation, within-interval
    and interior differentiability, uniqueness, and subinterval restriction on `[t_n, t_n + h_n]`.
 4. **Sensor discretizations and local solution operators (`SensorDiscretization`,
-   `localSolutionOp`, `localZeroOrderOp`, `incrementalLocalOp`)**: relative sensor grids in
-   `[0, h]`, sensor sampling and Euclidean flattening via `finProdFinEquiv`, singleton reduction for
-   `m = 1`, local flow and zero-order hold operators, and the incremental operator `G_Δ = G - id`.
+   `localSolutionOp`, `localZeroOrderOp`, `incrementalLocalOp`)**: per-step relative sensor grids
+   in `[0, h_n]`, sensor sampling and Euclidean flattening via `finProdFinEquiv`, singleton
+   reduction for `m = 1`, local flow and zero-order hold operators, and `G_Δ = G - id`.
 5. **Local DeepONet architecture, training loss, and recursive scheme (`LocalDeepONet`,
    `deepONetTrainingLoss`, `deepONetScheme`)**: branch–trunk architecture with optional relative
    sensor-location concatenation, coordinatewise dot-product readout, continuity, empirical mean
    squared error training loss with nonnegativity and global minimality of exact interpolants, the
-   recursive time-stepping scheme (Algorithm 1) with exact trajectory recovery theorems, and a
-   non-degenerate `Real.tanh` architectural witness.
+   recursive time-stepping scheme (Algorithm 1) with per-step sensor discretizations and closed-loop
+   simulator coupling, exact trajectory recovery theorems, and a `Real.tanh` architectural witness.
 
 ## Main declarations
 
@@ -62,17 +62,19 @@ Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12
   `solutionOp`, `solutionOp_def`, `solutionOp_zero`, `continuousOn_solutionOp`,
   `solutionOp_eq_integral`, `hasDerivWithinAt_solutionOp`, `hasDerivAt_solutionOp`,
   `eq_solutionOp_of_hasDerivWithinAt`, `solutionOp_subinterval_eq`.
-- **Sensor discretization & local operators**: `SensorDiscretization`, `sampleSensors`,
-  `flattenSensors`, `sampleSensors_one_eq`, `localSolutionOp`, `localZeroOrderOp`,
-  `localSolutionOp_zero`, `localSolutionOp_eq_integral`, `hasDerivWithinAt_localSolutionOp`,
-  `eq_localSolutionOp_of_hasDerivWithinAt`, `incrementalLocalOp`,
-  `localSolutionOp_eq_add_incremental`.
+- **Sensor discretization & local operators**: `SensorDiscretization`,
+  `SensorDiscretization.zeroOrder`, `SensorDiscretization.ofUniform`,
+  `node_add_sensorLoc_mem_Icc`, `sampleSensors`, `flattenSensors`, `sampleSensors_one_eq`,
+  `localSolutionOp`, `localZeroOrderOp`, `localSolutionOp_zero`, `localSolutionOp_eq_integral`,
+  `hasDerivWithinAt_localSolutionOp`, `eq_localSolutionOp_of_hasDerivWithinAt`,
+  `incrementalLocalOp`, `localSolutionOp_eq_add_incremental`.
 - **Local DeepONet & recursive scheme**: `LocalDeepONet`, `encodeBranchInput`,
   `LocalDeepONet.eval`, `LocalDeepONet.eval_apply`, `LocalDeepONet.continuous_eval`,
   `TrainingSample`, `deepONetTrainingLoss`, `deepONetTrainingLoss_nonneg`,
   `deepONetTrainingLoss_eq_zero_iff`, `isMinOn_deepONetTrainingLoss_of_exact`, `deepONetScheme`,
-  `deepONetStepOp`, `incrementalDeepONetStepOp`, `deepONetScheme_eq_solutionOp_of_exact`,
-  `deepONetScheme_incremental_eq_solutionOp_of_exact`, `exists_nontrivial_localDeepONet`.
+  `closedLoopDeepONetStepOp`, `deepONetStepOp`, `incrementalDeepONetStepOp`,
+  `deepONetScheme_eq_solutionOp_of_exact`, `deepONetScheme_incremental_eq_solutionOp_of_exact`,
+  `exists_nontrivial_localDeepONet`.
 
 ## Source correspondence
 
@@ -90,7 +92,7 @@ Step Towards Building Deep Operator-based Power Grid Simulators*, `arXiv:2301.12
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_12538
 
@@ -119,7 +121,7 @@ structure TimePartition (T h : ℝ) where
 namespace TimePartition
 
 /-- The `n`-th step size `h_n = t_{n+1} - t_n` of a time partition `P`. -/
-def stepSize {T h : ℝ} (P : TimePartition T h) (n : Fin P.numSteps) : ℝ :=
+@[expose] def stepSize {T h : ℝ} (P : TimePartition T h) (n : Fin P.numSteps) : ℝ :=
   P.node n.succ - P.node n.castSucc
 
 /-- Definitional expansion of `TimePartition.stepSize`. -/
@@ -195,7 +197,7 @@ theorem sum_stepSize_eq_T {T h : ℝ} (P : TimePartition T h) :
   simpa [P.node_last] using h
 
 /-- Uniform time partition of `[0, M * h]` into `M > 0` equal subintervals of length `h > 0`. -/
-def uniform (M : ℕ) (hM : 0 < M) (h : ℝ) (hh : 0 < h) : TimePartition (M * h) h where
+@[expose] def uniform (M : ℕ) (hM : 0 < M) (h : ℝ) (hh : 0 < h) : TimePartition (M * h) h where
   numSteps := M
   numSteps_pos := hM
   node k := (k.val : ℝ) * h
@@ -238,7 +240,7 @@ structure MultiMachineDAE (nz ni nv nu : ℕ) where
 
 /-- Predicate asserting that `(z, idq, v)` solves the multi-machine DAE `dae` on `[0, T]` under
 control trajectory `u`. -/
-def IsMultiMachineDAESolution {nz ni nv nu : ℕ} (dae : MultiMachineDAE nz ni nv nu)
+@[expose] def IsMultiMachineDAESolution {nz ni nv nu : ℕ} (dae : MultiMachineDAE nz ni nv nu)
     (T : ℝ) (z : ℝ → EuclideanSpace ℝ (Fin nz)) (idq : ℝ → EuclideanSpace ℝ (Fin ni))
     (v : ℝ → EuclideanSpace ℝ (Fin nv)) (u : ℝ → EuclideanSpace ℝ (Fin nu)) : Prop :=
   ∀ t ∈ Set.Icc 0 T,
@@ -268,7 +270,7 @@ variable {nx ny nu np : ℕ}
 
 /-- Solution predicate for the controlled nonautonomous initial value problem
 `x'(t) = f(x(t), y(t), u(t); λ)` on `[0, T]` with initial state `x(0) = x₀`. -/
-def IsControlledIVPSolution
+@[expose] def IsControlledIVPSolution
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin nx))
@@ -278,7 +280,7 @@ def IsControlledIVPSolution
 
 /-- Solution predicate for the interacting-variable nonautonomous initial value problem
 `x'(t) = f(x(t), y(t); λ)` on `[0, T]` with initial state `x(0) = x₀`. -/
-def IsNonautonomousIVPSolution
+@[expose] def IsNonautonomousIVPSolution
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin nx))
@@ -288,7 +290,7 @@ def IsNonautonomousIVPSolution
 
 /-- Exact solution operator `G(x₀, y; λ)(t)` of the nonautonomous IVP
 `x'(s) = f(x(s), y(s); λ)`, `x(0) = x₀`, on `[0, T]`, realized via `ODE.nonautFlow`. -/
-noncomputable def solutionOp
+@[expose] noncomputable def solutionOp
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin nx))
@@ -462,20 +464,60 @@ end ExactSolutionOperator
 section LocalSolutionOperator
 
 /-- Discretization of a local subinterval `[t_n, t_n + h_n]` using `m ≥ 1` relative sensor
-locations `d_0, ..., d_{m-1} ∈ [0, h]`. -/
-structure SensorDiscretization (m : ℕ) (h : ℝ) where
+locations `d_0, ..., d_{m-1} ∈ [0, h_n]`. -/
+structure SensorDiscretization (m : ℕ) (hn : ℝ) where
   /-- Positive sensor count `m ≥ 1`. -/
   m_pos : 0 < m
   /-- Relative sensor offsets `d_0, ..., d_{m-1}`. -/
   loc : Fin m → ℝ
   /-- Lower bound `0 ≤ d_k`. -/
   loc_nonneg : ∀ k : Fin m, 0 ≤ loc k
-  /-- Upper bound `d_k ≤ h`. -/
-  loc_le : ∀ k : Fin m, loc k ≤ h
+  /-- Upper bound `d_k ≤ h_n`. -/
+  loc_le : ∀ k : Fin m, loc k ≤ hn
+
+namespace SensorDiscretization
+
+/-- Single-sensor (`m = 1`, `d_0 = 0`) zero-order discretization on `[0, hn]`. -/
+@[expose] def zeroOrder (hn : ℝ) (hhn : 0 ≤ hn) : SensorDiscretization 1 hn where
+  m_pos := Nat.one_pos
+  loc := fun _ ↦ 0
+  loc_nonneg := fun _ ↦ le_rfl
+  loc_le := fun _ ↦ hhn
+
+/-- Restrict a sensor discretization on `[0, h₁]` to `[0, h₂]` when `h₁ ≤ h₂`. -/
+@[expose] def castLe {m : ℕ} {h₁ h₂ : ℝ} (S : SensorDiscretization m h₁) (hle : h₁ ≤ h₂) :
+    SensorDiscretization m h₂ where
+  m_pos := S.m_pos
+  loc := S.loc
+  loc_nonneg := S.loc_nonneg
+  loc_le k := (S.loc_le k).trans hle
+
+/-- Re-index a fixed step-`h` sensor discretization as a per-step discretization on
+`TimePartition.uniform M hM h hh`. -/
+@[expose] def ofUniform {m M : ℕ} {h : ℝ} (hM : 0 < M) (hh : 0 < h)
+    (S : SensorDiscretization m h) (n : Fin M) :
+    SensorDiscretization m ((TimePartition.uniform M hM h hh).stepSize n) :=
+  S.castLe (by rw [TimePartition.stepSize_uniform])
+
+end SensorDiscretization
+
+/-- Every per-step sensor sample time `t_n + d_k` with `d_k ∈ [0, h_n]` lies inside the local
+subinterval `[t_n, t_{n+1}]` and inside the global horizon `[0, T]`. -/
+theorem node_add_sensorLoc_mem_Icc {m : ℕ} {T h : ℝ} (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (n : Fin P.numSteps) (k : Fin m) :
+    P.node n.castSucc + (S n).loc k ∈ Set.Icc (P.node n.castSucc) (P.node n.succ) ∧
+      P.node n.castSucc + (S n).loc k ∈ Set.Icc 0 T := by
+  have hsub : P.node n.castSucc + (S n).loc k ∈ Set.Icc (P.node n.castSucc) (P.node n.succ) := by
+    refine ⟨le_add_of_nonneg_right ((S n).loc_nonneg k), ?_⟩
+    linarith [(S n).loc_le k, P.stepSize_def n]
+  have h0 := (P.node_mem_Icc n.castSucc).1
+  have hT := (P.node_mem_Icc n.succ).2
+  exact ⟨hsub, ⟨h0.trans hsub.1, hsub.2.trans hT⟩⟩
 
 /-- Sample an interacting-variable trajectory `y` at the `m` relative sensor locations shifted by
 subinterval start time `tn`, producing `\tilde{y}_m^n = (y(t_n + d_0), ..., y(t_n + d_{m-1}))`. -/
-def sampleSensors {m ny : ℕ} {h : ℝ} (S : SensorDiscretization m h)
+@[expose] def sampleSensors {m ny : ℕ} {h : ℝ} (S : SensorDiscretization m h)
     (y : ℝ → EuclideanSpace ℝ (Fin ny)) (tn : ℝ) :
     Fin m → EuclideanSpace ℝ (Fin ny) :=
   fun k ↦ y (tn + S.loc k)
@@ -492,11 +534,19 @@ theorem sampleSensors_one_eq {ny : ℕ} {h : ℝ} (S : SensorDiscretization 1 h)
     (h0 : S.loc 0 = 0) (y : ℝ → EuclideanSpace ℝ (Fin ny)) (tn : ℝ) :
     sampleSensors S y tn = fun _ ↦ y tn := by
   ext k i
-  rw [Fin.eq_zero k, sampleSensors_apply, h0, add_zero]
+  rw [Fin.eq_zero k, sampleSensors_apply S y tn 0, h0, add_zero]
+
+/-- Sampling a shifted trajectory `s ↦ y (t₀ + s)` at relative offset `0` equals sampling `y` at
+`t₀`. -/
+lemma sampleSensors_zero_shift {m ny : ℕ} {h : ℝ} (S : SensorDiscretization m h)
+    (y : ℝ → EuclideanSpace ℝ (Fin ny)) (t₀ : ℝ) :
+    sampleSensors S (fun s ↦ y (t₀ + s)) 0 = sampleSensors S y t₀ := by
+  ext k i
+  rw [sampleSensors_apply S, sampleSensors_apply S, zero_add]
 
 /-- Flatten an `m`-tuple of `ny`-dimensional sensor vectors into `EuclideanSpace ℝ (Fin (m * ny))`
 in row-major order via `finProdFinEquiv`. -/
-def flattenSensors {m ny : ℕ} (ySamples : Fin m → EuclideanSpace ℝ (Fin ny)) :
+@[expose] def flattenSensors {m ny : ℕ} (ySamples : Fin m → EuclideanSpace ℝ (Fin ny)) :
     EuclideanSpace ℝ (Fin (m * ny)) :=
   WithLp.toLp 2 fun idx ↦
     ySamples (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2
@@ -536,7 +586,7 @@ variable {nx ny np : ℕ}
 
 /-- Local solution operator on `[0, hn]` (representing `[t_n, t_n + h_n]`) starting from state `z`
 with local interacting-variable trajectory `yLocal` and parameter vector `lam`. -/
-noncomputable def localSolutionOp
+@[expose] noncomputable def localSolutionOp
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (hn : ℝ) (z : EuclideanSpace ℝ (Fin nx))
@@ -626,7 +676,7 @@ theorem eq_localSolutionOp_of_hasDerivWithinAt
 
 /-- Zero-order local solution operator corresponding to holding the single-sensor value `yn`
 constant across `[0, hn]`. -/
-noncomputable def localZeroOrderOp
+@[expose] noncomputable def localZeroOrderOp
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (hn : ℝ) (z : EuclideanSpace ℝ (Fin nx))
@@ -669,7 +719,7 @@ theorem localZeroOrderOp_eq_integral
 
 /-- Incremental local solution operator
 `\tilde{G}_\Delta(z, yLocal, \lambda)(\tau) = \tilde{G}(z, yLocal, \lambda)(\tau) - z`. -/
-noncomputable def incrementalLocalOp
+@[expose] noncomputable def incrementalLocalOp
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
     (hn : ℝ) (z : EuclideanSpace ℝ (Fin nx))
@@ -744,7 +794,7 @@ structure LocalDeepONet (nx ny m np q : ℕ) (withSensorLocs : Bool) where
 /-- Concatenate the current state `x ∈ ℝ^{n_x}`, flattened sensor values
 `yFlat ∈ ℝ^{m · n_y}`, optional relative sensor locations `sensorLocs ∈ ℝ^m`, and generator
 parameters `lam ∈ ℝ^{n_p}` into the branch input vector. -/
-def encodeBranchInput {nx ny m np : ℕ} (withSensorLocs : Bool)
+@[expose] def encodeBranchInput {nx ny m np : ℕ} (withSensorLocs : Bool)
     (x : EuclideanSpace ℝ (Fin nx)) (yFlat : EuclideanSpace ℝ (Fin (m * ny)))
     (sensorLocs : Fin m → ℝ) (lam : EuclideanSpace ℝ (Fin np)) :
     Fin (if withSensorLocs then nx + m * ny + m + np else nx + m * ny + np) → ℝ :=
@@ -814,7 +864,7 @@ namespace LocalDeepONet
 variable {nx ny m np q : ℕ} {withSensorLocs : Bool}
 
 /-- Forward evaluation `G_θ(x, \tilde{y}_m^n, \lambda)(h_n) ∈ ℝ^{n_x}` of a `LocalDeepONet`. -/
-def eval (D : LocalDeepONet nx ny m np q withSensorLocs)
+@[expose] def eval (D : LocalDeepONet nx ny m np q withSensorLocs)
     (x : EuclideanSpace ℝ (Fin nx)) (yFlat : EuclideanSpace ℝ (Fin (m * ny)))
     (sensorLocs : Fin m → ℝ) (lam : EuclideanSpace ℝ (Fin np)) (hn : ℝ) :
     EuclideanSpace ℝ (Fin nx) :=
@@ -891,7 +941,7 @@ structure TrainingSample (nx ny m np : ℕ) where
 /-- Empirical mean squared Euclidean training loss
 `\mathcal{L}(\theta; \mathcal{D}_{\mathrm{train}}) =`
 `N^{-1} \sum_{k=1}^N \|target_k - D(x_k, y_k, d_k, \lambda_k)(h_k)\|_2^2`. -/
-noncomputable def deepONetTrainingLoss {nx ny m np q N : ℕ} {withSensorLocs : Bool}
+@[expose] noncomputable def deepONetTrainingLoss {nx ny m np q N : ℕ} {withSensorLocs : Bool}
     (samples : Fin N → TrainingSample nx ny m np)
     (D : LocalDeepONet nx ny m np q withSensorLocs) : ℝ :=
   (N : ℝ)⁻¹ * ∑ k : Fin N,
@@ -914,7 +964,7 @@ theorem deepONetTrainingLoss_nonneg {nx ny m np q N : ℕ} {withSensorLocs : Boo
     (samples : Fin N → TrainingSample nx ny m np)
     (D : LocalDeepONet nx ny m np q withSensorLocs) :
     0 ≤ deepONetTrainingLoss samples D := by
-  rw [deepONetTrainingLoss_def]
+  rw [deepONetTrainingLoss_def samples D]
   positivity
 
 /-- Any `LocalDeepONet` that reproduces every training target has zero training loss. -/
@@ -958,7 +1008,7 @@ theorem isMinOn_deepONetTrainingLoss_of_exact {nx ny m np q N : ℕ} {withSensor
 
 /-- Recursive DeepONet numerical time-stepping scheme: initializes at `x₀` and advances via
 `x_{n+1} = stepOp n x_n`. -/
-def deepONetScheme {nx : ℕ}
+@[expose] def deepONetScheme {nx : ℕ}
     (stepOp : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
     (x₀ : EuclideanSpace ℝ (Fin nx)) : ℕ → EuclideanSpace ℝ (Fin nx)
   | 0 => x₀
@@ -979,17 +1029,51 @@ theorem deepONetScheme_succ {nx : ℕ}
     (x₀ : EuclideanSpace ℝ (Fin nx)) (n : ℕ) :
     deepONetScheme stepOp x₀ (n + 1) = stepOp n (deepONetScheme stepOp x₀ n) := rfl
 
-/-- Single-step update operator induced by a direct `LocalDeepONet` `D` over time partition `P`
-and sensor discretization `S`. -/
-def deepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
+/-- Closed-loop single-step update operator induced by a direct `LocalDeepONet` `D` interacting
+with a simulator input map `ySim n z` on `[0, h_n]` over time partition `P` and per-step sensor
+discretizations `S n` in `[0, h_n]`. -/
+@[expose] def closedLoopDeepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
     (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
-    (S : SensorDiscretization m h) (y : ℝ → EuclideanSpace ℝ (Fin ny))
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (ySim : ∀ _ : Fin P.numSteps, EuclideanSpace ℝ (Fin nx) → ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np)) (n : ℕ) (z : EuclideanSpace ℝ (Fin nx)) :
     EuclideanSpace ℝ (Fin nx) :=
   if hn : n < P.numSteps then
     let idx : Fin P.numSteps := ⟨n, hn⟩
-    D.eval z (flattenSensors (sampleSensors S y (P.node idx.castSucc)))
-      S.loc lam (P.stepSize idx)
+    D.eval z (flattenSensors (sampleSensors (S idx) (ySim idx z) 0))
+      (S idx).loc lam (P.stepSize idx)
+  else
+    z
+
+/-- Unfolding of `closedLoopDeepONetStepOp` at an active partition step `n : Fin P.numSteps`. -/
+@[simp]
+theorem closedLoopDeepONetStepOp_lt {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
+    (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (ySim : ∀ _ : Fin P.numSteps, EuclideanSpace ℝ (Fin nx) → ℝ → EuclideanSpace ℝ (Fin ny))
+    (lam : EuclideanSpace ℝ (Fin np)) (n : Fin P.numSteps)
+    (z : EuclideanSpace ℝ (Fin nx)) :
+    closedLoopDeepONetStepOp D P S ySim lam n.val z =
+      D.eval z (flattenSensors (sampleSensors (S n) (ySim n z) 0))
+        (S n).loc lam (P.stepSize n) := by
+  change (if hn : n.val < P.numSteps then
+    let idx : Fin P.numSteps := ⟨n.val, hn⟩
+    D.eval z (flattenSensors (sampleSensors (S idx) (ySim idx z) 0))
+      (S idx).loc lam (P.stepSize idx) else z) = _
+  simp [n.isLt]
+
+/-- Single-step update operator induced by a direct `LocalDeepONet` `D` over time partition `P`
+and per-step sensor discretizations `S n` on `[0, h_n]`. -/
+@[expose] def deepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
+    (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (y : ℝ → EuclideanSpace ℝ (Fin ny))
+    (lam : EuclideanSpace ℝ (Fin np)) (n : ℕ) (z : EuclideanSpace ℝ (Fin nx)) :
+    EuclideanSpace ℝ (Fin nx) :=
+  if hn : n < P.numSteps then
+    let idx : Fin P.numSteps := ⟨n, hn⟩
+    D.eval z (flattenSensors (sampleSensors (S idx) y (P.node idx.castSucc)))
+      (S idx).loc lam (P.stepSize idx)
   else
     z
 
@@ -997,26 +1081,48 @@ def deepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
 @[simp]
 theorem deepONetStepOp_lt {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
     (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
-    (S : SensorDiscretization m h) (y : ℝ → EuclideanSpace ℝ (Fin ny))
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np)) (n : Fin P.numSteps)
     (z : EuclideanSpace ℝ (Fin nx)) :
     deepONetStepOp D P S y lam n.val z =
-      D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) := by
-  rw [deepONetStepOp, dite_eq_left n.isLt]
+      D.eval z (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) := by
+  change (if hn : n.val < P.numSteps then
+    let idx : Fin P.numSteps := ⟨n.val, hn⟩
+    D.eval z (flattenSensors (sampleSensors (S idx) y (P.node idx.castSucc)))
+      (S idx).loc lam (P.stepSize idx) else z) = _
+  simp [n.isLt]
+
+/-- Open-loop `deepONetStepOp` is the state-independent specialization of
+`closedLoopDeepONetStepOp`. -/
+theorem deepONetStepOp_eq_closedLoop {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
+    (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (y : ℝ → EuclideanSpace ℝ (Fin ny)) (lam : EuclideanSpace ℝ (Fin np)) :
+    deepONetStepOp D P S y lam =
+      closedLoopDeepONetStepOp D P S (fun idx _ s ↦ y (P.node idx.castSucc + s)) lam := by
+  funext n z
+  by_cases hn : n < P.numSteps
+  · let idx : Fin P.numSteps := ⟨n, hn⟩
+    change deepONetStepOp D P S y lam idx.val z =
+      closedLoopDeepONetStepOp D P S (fun i _ s ↦ y (P.node i.castSucc + s)) lam idx.val z
+    rw [deepONetStepOp_lt, closedLoopDeepONetStepOp_lt, sampleSensors_zero_shift]
+  · simp [deepONetStepOp, closedLoopDeepONetStepOp, hn]
 
 /-- Single-step update operator induced by an incremental `LocalDeepONet` `D`
-(`z ↦ z + D(z, \tilde{y}_m^n, \lambda)(h_n)`) over time partition `P` and sensor discretization
-`S`. -/
-def incrementalDeepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
+(`z ↦ z + D(z, \tilde{y}_m^n, \lambda)(h_n)`) over time partition `P` and per-step sensor
+discretizations `S n` on `[0, h_n]`. -/
+@[expose] def incrementalDeepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
     (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
-    (S : SensorDiscretization m h) (y : ℝ → EuclideanSpace ℝ (Fin ny))
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np)) (n : ℕ) (z : EuclideanSpace ℝ (Fin nx)) :
     EuclideanSpace ℝ (Fin nx) :=
   if hn : n < P.numSteps then
     let idx : Fin P.numSteps := ⟨n, hn⟩
-    z + D.eval z (flattenSensors (sampleSensors S y (P.node idx.castSucc)))
-      S.loc lam (P.stepSize idx)
+    z + D.eval z (flattenSensors (sampleSensors (S idx) y (P.node idx.castSucc)))
+      (S idx).loc lam (P.stepSize idx)
   else
     z
 
@@ -1024,13 +1130,18 @@ def incrementalDeepONetStepOp {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h 
 @[simp]
 theorem incrementalDeepONetStepOp_lt {nx ny m np q : ℕ} {withSensorLocs : Bool} {T h : ℝ}
     (D : LocalDeepONet nx ny m np q withSensorLocs) (P : TimePartition T h)
-    (S : SensorDiscretization m h) (y : ℝ → EuclideanSpace ℝ (Fin ny))
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
+    (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np)) (n : Fin P.numSteps)
     (z : EuclideanSpace ℝ (Fin nx)) :
     incrementalDeepONetStepOp D P S y lam n.val z =
-      z + D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) := by
-  rw [incrementalDeepONetStepOp, dite_eq_left n.isLt]
+      z + D.eval z (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) := by
+  change (if hn : n.val < P.numSteps then
+    let idx : Fin P.numSteps := ⟨n.val, hn⟩
+    z + D.eval z (flattenSensors (sampleSensors (S idx) y (P.node idx.castSucc)))
+      (S idx).loc lam (P.stepSize idx) else z) = _
+  simp [n.isLt]
 
 private theorem deepONetScheme_prefix_eq {nx : ℕ}
     (stepOp : ℕ → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nx))
@@ -1089,7 +1200,8 @@ reproduces the local solution operator at every step of `P`, then `deepONetSchem
 theorem deepONetScheme_eq_solutionOp_of_exact {nx ny m np q : ℕ} {withSensorLocs : Bool}
     {T h K : ℝ} (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
-    (P : TimePartition T h) (S : SensorDiscretization m h)
+    (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
     (x₀ : EuclideanSpace ℝ (Fin nx)) (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np))
     (hf_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin nx) ↦ f p.2 (y p.1) lam)
@@ -1097,8 +1209,8 @@ theorem deepONetScheme_eq_solutionOp_of_exact {nx ny m np q : ℕ} {withSensorLo
     (hf_lip : ∀ s ∈ Set.Icc 0 T, ∀ x₁ x₂, ‖f x₁ (y s) lam - f x₂ (y s) lam‖ ≤ K * ‖x₁ - x₂‖)
     (D : LocalDeepONet nx ny m np q withSensorLocs)
     (hexact : ∀ n : Fin P.numSteps, ∀ z : EuclideanSpace ℝ (Fin nx),
-      D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) =
+      D.eval z (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) =
         localSolutionOp f (P.stepSize n) z (fun s ↦ y (P.node n.castSucc + s))
           lam (P.stepSize n))
     (k : Fin (P.numSteps + 1)) :
@@ -1114,7 +1226,8 @@ theorem deepONetScheme_incremental_eq_solutionOp_of_exact {nx ny m np q : ℕ}
     {withSensorLocs : Bool} {T h K : ℝ}
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin ny) →
       EuclideanSpace ℝ (Fin np) → EuclideanSpace ℝ (Fin nx))
-    (P : TimePartition T h) (S : SensorDiscretization m h)
+    (P : TimePartition T h)
+    (S : ∀ n : Fin P.numSteps, SensorDiscretization m (P.stepSize n))
     (x₀ : EuclideanSpace ℝ (Fin nx)) (y : ℝ → EuclideanSpace ℝ (Fin ny))
     (lam : EuclideanSpace ℝ (Fin np))
     (hf_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin nx) ↦ f p.2 (y p.1) lam)
@@ -1122,8 +1235,8 @@ theorem deepONetScheme_incremental_eq_solutionOp_of_exact {nx ny m np q : ℕ}
     (hf_lip : ∀ s ∈ Set.Icc 0 T, ∀ x₁ x₂, ‖f x₁ (y s) lam - f x₂ (y s) lam‖ ≤ K * ‖x₁ - x₂‖)
     (D : LocalDeepONet nx ny m np q withSensorLocs)
     (hexact : ∀ n : Fin P.numSteps, ∀ z : EuclideanSpace ℝ (Fin nx),
-      D.eval z (flattenSensors (sampleSensors S y (P.node n.castSucc)))
-        S.loc lam (P.stepSize n) =
+      D.eval z (flattenSensors (sampleSensors (S n) y (P.node n.castSucc)))
+        (S n).loc lam (P.stepSize n) =
         incrementalLocalOp f (P.stepSize n) z (fun s ↦ y (P.node n.castSucc + s))
           lam (P.stepSize n))
     (k : Fin (P.numSteps + 1)) :

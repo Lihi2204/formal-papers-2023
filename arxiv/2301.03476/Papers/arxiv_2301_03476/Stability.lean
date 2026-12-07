@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charles Pierre, Guy Vallet, "A mathematical
-   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v1),
+   model of marine mucilage, the case of the liga on the Basque coast", arXiv:2301.03476 (v2),
    https://arxiv.org/abs/2301.03476. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,16 +19,16 @@ import Mathlib.Analysis.Normed.Lp.ProdLp
 import TauCeti.Analysis.ODE.Gronwall.TwoSided
 
 /-!
-# Parameter Stability and Space-Time Sobolev Regularity (`arXiv:2301.03476v1`)
+# Parameter Stability and Space-Time Sobolev Regularity (`arXiv:2301.03476v2`)
 
 Uniform trajectory bounds, repaired global Lipschitz regularity of the constant-parameter vector
 field, space-time `W^{1,∞}` regularity of `(t, A) ↦ X(t, A)` and `∂_t X`, `C¹([0, T], ℝ⁶)`
 Lipschitz dependence on `A`, and `C¹([0, T], C(closedParamBox M, ℝ⁶)) ∩ Lip([0, T], W^{1,∞})`
 regularity for Charles Pierre and Guy Vallet, *A mathematical model of marine mucilage, the case of
-the liga on the Basque coast* (`arXiv:2301.03476v1`, 2023-01-09, Section 4.3, `hal_2023_01.tex`),
+the liga on the Basque coast* (`arXiv:2301.03476v2`, 2023-01-09, Section 4.3, `hal_2023_01.tex`),
 proved under standard Lean axioms.
 
-## Source correspondence (`arXiv:2301.03476v1`, `hal_2023_01.tex`)
+## Source correspondence (`arXiv:2301.03476v2`, `hal_2023_01.tex`)
 
 - **Section 4.3** (lines 1202–1238): `constParamSol`, `trajectoryBound`, `norm_constParamSol_le`,
   `dtConstParamSol`.

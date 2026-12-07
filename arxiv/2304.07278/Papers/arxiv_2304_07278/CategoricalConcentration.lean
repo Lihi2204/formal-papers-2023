@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Probability.Moments.Bernstein
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Uniform $\ell_\infty$ Concentration, Visit-Count Tails, and Categorical Concentration Witnesses
+# Uniform ℓ_∞ Concentration, Visit-Count Tails, and Categorical Concentration Witnesses
 
 Standard-axiom probability concentration results building on `CategoricalWeights`:
 
@@ -52,8 +52,7 @@ Standard-axiom probability concentration results building on `CategoricalWeights
 - `analysis.tex`: eq. (203)–(206) (ll. 190–212), ll. 464–490,
   and ll. 800–940: `measureReal_abs_sum_gt_bernstein_le`, `measureReal_abs_sum_sub_mean_gt_le`,
   `measureReal_sum_lt_lower_bernstein_le`, `measureReal_sum_lt_half_mean_sub_le`.
-- `analysis_free.tex`: Lemma
-  `\label{lemma:reward-free-concentration}` (ll. 10–24, 58–120):
+- `analysis_free.tex`: Lemma 5 (ll. 10–24, 58–120):
   `measureReal_uniform_linf_concentration_le`.
 
 ## Formalization Notes
@@ -61,7 +60,7 @@ Standard-axiom probability concentration results building on `CategoricalWeights
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -49,7 +49,8 @@ standard Lean axioms.
   (`lemma:add-linear-size-bounds`, `main.tex:1613–1633`), plus exponential sharpness witness
   `Papers.«arxiv-2303.13256».linearlyBounded_sharpness_add` (`main.tex:1634–1650`).
 * `Papers.«arxiv-2303.13256».irc_isBigO_log`,
-  `Papers.«arxiv-2303.13256».irc_isBigO_linear`, and
+  `Papers.«arxiv-2303.13256».irc_isBigO_linear`,
+  `Papers.«arxiv-2303.13256».irc_isBigO_pow`, and
   `Papers.«arxiv-2303.13256».irc_isBigO_poly`: Lemma 8(i)–(iii)
   (`lemma:int-bounds-imply-irc-bounds`, `main.tex:1697–1717`), establishing `𝒪(log n)`, `𝒪(n)`,
   and `𝒪(n^k)` upper bounds on `irc_R(n)` for compatible constructor TRSs (and TRSs with
@@ -1213,6 +1214,73 @@ theorem irc_isBigO_linear [Finite F]
       exact not_lt_of_ge h (ENat.natCast_lt_top _)
   exact ⟨hfin, C_lin, 1, by dsimp [C_lin]; omega, hirc_bound⟩
 
+/-- Explicit-degree form of Lemma 8(iii) (`lemma:int-bounds-imply-irc-bounds`, part (iii),
+`main.tex:1712–1716`): over a finite signature `F`, if `R` is compatible with a sound innermost
+tuple algebra `(⦇·⦈, J)` over `natTupleKey K hK`, `J_c` is additively bounded (with zero cost)
+for all constructors `c ∈ C`, and every defined symbol `f ∈ D` has cost bounded by
+`a · (1 + ∑_{i, j} x_{ij})^k` for a uniform degree `k ∈ ℕ`, then `irc_R(n) ∈ 𝒪(n^k)`. -/
+theorem irc_isBigO_pow [Finite F]
+    (R : TRS sig V)
+    (symInterp : ∀ f : F, TypeInterp (natTupleKey K hK) (sig.arity f))
+    (hcomp : IsCompatible R ⟨natTupleKey K hK, symInterp⟩)
+    (hsound : IsSoundInnermostAlgebra R ⟨natTupleKey K hK, symInterp⟩)
+    (hadd_ctr : ∀ c : F, IsConstructor R c → IsAdditiveTuple (symInterp c))
+    (k : ℕ)
+    (hpoly_def : ∀ f : F, IsDefinedSymbol R f →
+      ∃ a : ℕ, ∀ xs : ArgSizeTuple K (sig.arity f).argSorts,
+        ∀ e ∈ evalCostComponents (symInterp f).cost xs, e ≤ a * (1 + argSizeSum xs) ^ k) :
+    HasBigOBound (irc R) (fun n : ℕ ↦ n ^ k) := by
+  classical
+  let J : CostSizeTupleAlgebra.{u, v, 0} sig := ⟨natTupleKey K hK, symInterp⟩
+  let _ : Fintype F := Fintype.ofFinite F
+  obtain ⟨b, hdata_sum⟩ :=
+    exists_dataTerm_coordSum_bound R symInterp (fun c hc ↦ (hadd_ctr c hc).2)
+  obtain ⟨α, hmaster⟩ := basicTerm_dh_le_defined_cost_sum hcomp hsound
+  let coeffDef : F → ℕ := fun f ↦
+    if hf : IsDefinedSymbol R f then (hpoly_def f hf).choose else 0
+  let A_poly : ℕ := (Finset.univ.sup coeffDef) + 1
+  let L_max : ℕ := (Finset.univ.sup fun f : F ↦ (sig.arity f).arityLen) + 1
+  let C_poly : ℕ := L_max * (A_poly * (1 + b) ^ k) + 1
+  have hirc_bound : ∀ n ≥ 1, irc R n ≤ ((C_poly * n ^ k : ℕ) : ℕ∞) := by
+    intro n hn
+    rw [irc_le_iff]
+    intro ι s hbs hsn
+    obtain ⟨f, hf, args, _, hdh, _, hsum⟩ := hmaster s hbs
+    have harg_le : argSizeSum (termArgsInterpSizes symInterp α args) ≤ b * n :=
+      (hsum b (hdata_sum α)).trans (Nat.mul_le_mul_left b hsn)
+    have ha_le : (hpoly_def f hf).choose ≤ A_poly := by
+      have hmem := Finset.le_sup (f := coeffDef) (Finset.mem_univ f)
+      dsimp [coeffDef, A_poly] at hmem ⊢
+      simp only [hf, ↓reduceDIte] at hmem
+      omega
+    have hsum_cost := sum_evalCostComponents_le_max_arity symInterp f
+      (termArgsInterpSizes symInterp α args) (A_poly * ((1 + b) ^ k * n ^ k)) fun e he ↦ by
+        have hspec := (hpoly_def f hf).choose_spec
+          (termArgsInterpSizes symInterp α args) e he
+        have hpow₁ : (1 + argSizeSum (termArgsInterpSizes symInterp α args)) ^ k ≤
+            (1 + b * n) ^ k :=
+          Nat.pow_le_pow_left (by omega) k
+        have h1bn : 1 + b * n ≤ (1 + b) * n := by
+          rw [Nat.add_mul, Nat.one_mul]
+          omega
+        have hpow₂ : (1 + b * n) ^ k ≤ (1 + b) ^ k * n ^ k := by
+          rw [← Nat.mul_pow]
+          exact Nat.pow_le_pow_left h1bn k
+        exact hspec.trans (Nat.mul_le_mul ha_le (hpow₁.trans hpow₂))
+    have hle_C : L_max * (A_poly * ((1 + b) ^ k * n ^ k)) ≤ C_poly * n ^ k := by
+      rw [← Nat.mul_assoc A_poly, ← Nat.mul_assoc L_max]
+      exact Nat.mul_le_mul_right (n ^ k) (by dsimp [C_poly]; omega)
+    exact hdh.trans (Nat.cast_le.mpr (hsum_cost.trans hle_C))
+  have hfin : ∀ n : ℕ, irc R n ≠ ⊤ := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn0
+    · simp
+    · intro htop
+      have h := hirc_bound n (Nat.pos_of_ne_zero hn0)
+      rw [htop] at h
+      exact not_lt_of_ge h (ENat.natCast_lt_top _)
+  exact ⟨hfin, C_poly, 1, by dsimp [C_poly]; omega, hirc_bound⟩
+
 /-- Lemma 8(iii) (`lemma:int-bounds-imply-irc-bounds`, part (iii), `main.tex:1712–1716`): over a
 finite signature `F`, if `R` is compatible with a sound innermost tuple algebra `(⦇·⦈, J)`
 over `natTupleKey K hK`, `J_c` is additively bounded (with zero cost) for all constructors
@@ -1227,65 +1295,21 @@ theorem irc_isBigO_poly [Finite F]
     (hpoly_def : ∀ f : F, IsDefinedSymbol R f → IsPolynomiallyBoundedTuple (symInterp f)) :
     ∃ k : ℕ, HasBigOBound (irc R) (fun n : ℕ ↦ n ^ k) := by
   classical
-  let J : CostSizeTupleAlgebra.{u, v, 0} sig := ⟨natTupleKey K hK, symInterp⟩
   let _ : Fintype F := Fintype.ofFinite F
-  obtain ⟨b, hdata_sum⟩ :=
-    exists_dataTerm_coordSum_bound R symInterp (fun c hc ↦ (hadd_ctr c hc).2)
-  obtain ⟨α, hmaster⟩ := basicTerm_dh_le_defined_cost_sum hcomp hsound
-  let coeffDef : F → ℕ := fun f ↦
-    if hf : IsDefinedSymbol R f then (hpoly_def f hf).1.choose else 0
   let degDef : F → ℕ := fun f ↦
     if hf : IsDefinedSymbol R f then (hpoly_def f hf).1.choose_spec.choose else 0
-  let A_poly : ℕ := (Finset.univ.sup coeffDef) + 1
   let k : ℕ := Finset.univ.sup degDef
-  let L_max : ℕ := (Finset.univ.sup fun f : F ↦ (sig.arity f).arityLen) + 1
-  let C_poly : ℕ := L_max * (A_poly * (1 + b) ^ k) + 1
-  have hirc_bound : ∀ n ≥ 1, irc R n ≤ ((C_poly * n ^ k : ℕ) : ℕ∞) := by
-    intro n hn
-    rw [irc_le_iff]
-    intro ι s hbs hsn
-    obtain ⟨f, hf, args, _, hdh, _, hsum⟩ := hmaster s hbs
-    have harg_le : argSizeSum (termArgsInterpSizes symInterp α args) ≤ b * n :=
-      (hsum b (hdata_sum α)).trans (Nat.mul_le_mul_left b hsn)
-    have ha_le : (hpoly_def f hf).1.choose ≤ A_poly := by
-      have hmem := Finset.le_sup (f := coeffDef) (Finset.mem_univ f)
-      dsimp [coeffDef, A_poly] at hmem ⊢
-      simp only [hf, ↓reduceDIte] at hmem
-      omega
-    have hd_le : (hpoly_def f hf).1.choose_spec.choose ≤ k := by
-      have hmem := Finset.le_sup (f := degDef) (Finset.mem_univ f)
-      dsimp [degDef, k] at hmem ⊢
-      simpa only [hf, ↓reduceDIte] using hmem
-    have hsum_cost := sum_evalCostComponents_le_max_arity symInterp f
-      (termArgsInterpSizes symInterp α args) (A_poly * ((1 + b) ^ k * n ^ k)) fun e he ↦ by
-        have hspec := (hpoly_def f hf).1.choose_spec.choose_spec
-          (termArgsInterpSizes symInterp α args) e he
-        have hpow₁ : (1 + argSizeSum (termArgsInterpSizes symInterp α args)) ^
-            (hpoly_def f hf).1.choose_spec.choose ≤
-            (1 + b * n) ^ (hpoly_def f hf).1.choose_spec.choose :=
-          Nat.pow_le_pow_left (by omega) _
-        have hpow₂ : (1 + b * n) ^ (hpoly_def f hf).1.choose_spec.choose ≤ (1 + b * n) ^ k :=
-          Nat.pow_le_pow_right (by omega) hd_le
-        have h1bn : 1 + b * n ≤ (1 + b) * n := by
-          rw [Nat.add_mul, Nat.one_mul]
-          omega
-        have hpow₃ : (1 + b * n) ^ k ≤ (1 + b) ^ k * n ^ k := by
-          rw [← Nat.mul_pow]
-          exact Nat.pow_le_pow_left h1bn k
-        exact hspec.trans (Nat.mul_le_mul ha_le ((hpow₁.trans hpow₂).trans hpow₃))
-    have hle_C : L_max * (A_poly * ((1 + b) ^ k * n ^ k)) ≤ C_poly * n ^ k := by
-      rw [← Nat.mul_assoc A_poly, ← Nat.mul_assoc L_max]
-      exact Nat.mul_le_mul_right (n ^ k) (by dsimp [C_poly]; omega)
-    exact hdh.trans (Nat.cast_le.mpr (hsum_cost.trans hle_C))
-  have hfin : ∀ n : ℕ, irc R n ≠ ⊤ := by
-    intro n
-    rcases eq_or_ne n 0 with rfl | hn0
-    · simp
-    · intro htop
-      have h := hirc_bound n (Nat.pos_of_ne_zero hn0)
-      rw [htop] at h
-      exact not_lt_of_ge h (ENat.natCast_lt_top _)
-  exact ⟨k, hfin, C_poly, 1, by dsimp [C_poly]; omega, hirc_bound⟩
+  refine ⟨k, irc_isBigO_pow R symInterp hcomp hsound hadd_ctr k fun f hf ↦ ?_⟩
+  refine ⟨(hpoly_def f hf).1.choose, fun xs e he ↦ ?_⟩
+  have hspec := (hpoly_def f hf).1.choose_spec.choose_spec xs e he
+  have hd_le : (hpoly_def f hf).1.choose_spec.choose ≤ k := by
+    have hmem := Finset.le_sup (f := degDef) (Finset.mem_univ f)
+    dsimp [degDef, k] at hmem ⊢
+    simpa only [hf, ↓reduceDIte] using hmem
+  have hpow : (1 + argSizeSum xs) ^ (hpoly_def f hf).1.choose_spec.choose ≤
+      (1 + argSizeSum xs) ^ k :=
+    Nat.pow_le_pow_right (by omega) hd_le
+  exact hspec.trans (Nat.mul_le_mul_left _ hpow)
 
 end RuntimeComplexityBounds
 

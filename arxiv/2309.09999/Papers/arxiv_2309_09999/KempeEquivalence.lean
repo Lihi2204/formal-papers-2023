@@ -103,7 +103,6 @@ def IsSkeletonEquivalent {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
   ∀ p ∈ chains,
     ((T₁.colorGraph p.1).Reachable p.2.1 p.2.2 ↔ (T₂.colorGraph p.1).Reachable p.2.1 p.2.2)
 
-@[simp]
 theorem isSkeletonEquivalent_iff {G : SimpleGraph V} {M : PlanarMap G} {d_out : G.Dart}
     (boundary : Set (Sym2 V)) (chains : Set (EdgeColor × V × V)) (T₁ T₂ : RGBTiling M d_out) :
     IsSkeletonEquivalent boundary chains T₁ T₂ ↔ (∀ e ∈ boundary, T₁.color e = T₂.color e) ∧
@@ -130,7 +129,6 @@ def Deg5IsSkeletonEquivalent [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
   ((T₁.colorGraph .red).Reachable (w 0) (w 2) ↔ (T₂.colorGraph .red).Reachable (w 0) (w 2)) ∧
   ((T₁.colorGraph .green).Reachable (w 0) (w 3) ↔ (T₂.colorGraph .green).Reachable (w 0) (w 3))
 
-@[simp]
 theorem deg5IsSkeletonEquivalent_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hM : IsMPG M) (d₁ : G.Dart)
     (T₁ T₂ : RGBTiling (M.deleteVertex hM.2.1 d₁.fst) (deleteVertexOuterDart hM d₁)) :
@@ -176,7 +174,6 @@ def Deg5IsSkeletonEquivalentModSyn [Finite V] {G : SimpleGraph V} {M : PlanarMap
       ((T₁.colorGraph c).Reachable (w 0) (w 3) ↔
         ((T₂.permute σ).colorGraph c).Reachable (w 0) (w 3))
 
-@[simp]
 theorem deg5IsSkeletonEquivalentModSyn_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hM : IsMPG M) (d₁ : G.Dart)
     (T₁ T₂ : RGBTiling (M.deleteVertex hM.2.1 d₁.fst) (deleteVertexOuterDart hM d₁)) :
@@ -235,7 +232,6 @@ def Deg5SigmaExtensionEquiv [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (((T_edge.colorGraph c).induce ({d₁.fst}ᶜ : Set V)).Reachable u v ↔
       (T_deg5.colorGraph c).Reachable u v))
 
-@[simp]
 theorem deg5SigmaExtensionEquiv_iff [Finite V] {G : SimpleGraph V} {M : PlanarMap G}
     (hM : IsMPG M) (hcard4 : 4 ≤ Nat.card V) (d₁ d₀ : G.Dart)
     (T_deg5 : RGBTiling (M.deleteVertex hM.2.1 d₁.fst) (deleteVertexOuterDart hM d₁))
@@ -245,7 +241,7 @@ theorem deg5SigmaExtensionEquiv_iff [Finite V] {G : SimpleGraph V} {M : PlanarMa
         T_edge.color s(u.1, v.1) = T_deg5.color s(u, v)) ∧
       (∀ (c : EdgeColor) (u v : ({d₁.fst}ᶜ : Set V)),
         (((T_edge.colorGraph c).induce ({d₁.fst}ᶜ : Set V)).Reachable u v ↔
-          (T_deg5.colorGraph c).Reachable u v)) := Iff.rfl
+          (T_deg5.colorGraph c).Reachable u v)) := by rfl
 
 /-- Extending a `4`-coloring `C` of `EP - {v₀}` to `EP - {e}` (`e` incident to `v₀ = d₁.fst`)
 induces `Deg5SigmaExtensionEquiv`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Parzer, Peter Filzmoser, Laura
    Vana-Gür, "Sparse Data-Driven Random Projection in Regression for High-Dimensional Data",
-   arXiv:2312.00130 (v1), https://arxiv.org/abs/2312.00130, DOI:
+   arXiv:2312.00130 (v2), https://arxiv.org/abs/2312.00130, DOI:
    https://doi.org/10.52933/jdssv.v5i5.138. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Topology.Instances.Matrix
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
-# Ridge Equivalence, HOLP Optimality, CW Projection, and SPAR Metrics (`arXiv:2312.00130v1`)
+# Ridge Equivalence, HOLP Optimality, CW Projection, and SPAR Metrics (`arXiv:2312.00130v2`)
 
 Formalization of Lemmas 1–3, Ridge limits, Example 1 compound symmetry spectrum and SNR witness,
 Clarkson--Woodruff orthogonal projections, proportional diagonal recovery, and SPAR metrics.
@@ -48,7 +48,7 @@ Clarkson--Woodruff orthogonal projections, proportional diagonal recovery, and S
 
 ## Source correspondence
 
-From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v1`):
+From `ArxivParzerSPAR.tex` (`arXiv:2312.00130v2`):
 
 - `Lemma 1`, `\S 2.1`: `altRidge_eq_ridge` and Ridge limits.
 - `Lemma 2`: `holpEstimate_min_norm`, `isMinOn_holpEstimate_iff`,

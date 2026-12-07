@@ -19,6 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
 # Phase-Locked States and Critical Coupling on Star Graphs
@@ -41,10 +42,14 @@ and the backward critical coupling threshold `σ_c`.
   ordering (`starFinalAngularSpeed_ordering`), and large-star limits
   (`starFinalAngularSpeed_classical_tendsto`, `starFinalAngularSpeed_hubsRepelling_tendsto`,
   `starFinalAngularSpeed_hubsAttracting_linear`).
-* `Papers.arxiv_2301_08000.starCriticalCoupling` and
-  `Papers.arxiv_2301_08000.star_phase_locked_analytic`: Theorem III.1 (`teor:analytic`,
-  Eqs. `(3.1)`–`(3.2)`), proving the closed-form expressions for `sin(ϕ_c)` and `cos(ϕ_j)` (with
-  the corrected `- (ω_j - Ω) sin(ϕ_c)` sign) and the lower bound `σ_c ≤ σ`.
+* `Papers.arxiv_2301_08000.starCriticalCoupling`,
+  `Papers.arxiv_2301_08000.exists_aligned_rotating_frame_shift`,
+  `Papers.arxiv_2301_08000.star_phase_locked_analytic`,
+  `Papers.arxiv_2301_08000.star_phase_locked_exists_of_ge`, and
+  `Papers.arxiv_2301_08000.star_phase_locked_exists_iff`: Theorem III.1 (`teor:analytic`,
+  Eqs. `(3.1)`–`(3.2)`), proving WLOG rotational gauge alignment, the closed-form expressions for
+  `sin(ϕ_c)` and `cos(ϕ_j)` (with the corrected `- (ω_j - Ω) sin(ϕ_c)` sign), and the exact
+  necessity-and-sufficiency characterization `σ_c ≤ σ`.
 * `Papers.arxiv_2301_08000.starExample_final_angular_speed` and
   `Papers.arxiv_2301_08000.starExample_analytic`: explicit non-degenerate phase-locked
   solution on `SimpleGraph.starGraph (0 : Fin 3)` instantiating both Theorems III.1 and III.2.
@@ -572,6 +577,314 @@ theorem star_phase_locked_analytic {V : Type*} [Fintype V] [DecidableEq V]
       _ = σ * (((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α) := by ring
       _ = σ := by rw [hpow, mul_one]
   exact ⟨hsin_hub, hcosBranch, hcrit⟩
+
+/-- Any rotating-frame Kuramoto solution on `starGraph c` can be globally phase-shifted by a
+constant `ψ₀ : ℝ` so that its rotating-frame centroid is aligned along the non-negative real axis
+(`kuramotoComplexOrder ϕ' = (kuramotoOrderParam ϕ' : ℂ)`), leaving the Kuramoto ODE and scalar
+order parameter invariant. -/
+theorem exists_aligned_rotating_frame_shift {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} {α σ Ω : ℝ} {ω ϕ : V → ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ ω θ)
+    (hrot : IsRotatingFrameState Ω ϕ θ) :
+    ∃ ψ₀ : ℝ,
+      let ϕ' : V → ℝ := fun i ↦ ϕ i - ψ₀
+      let θ' : ℝ → V → ℝ := fun t i ↦ θ t i - ψ₀
+      IsKuramotoSolution (starGraph c) α σ ω θ' ∧
+        IsRotatingFrameState Ω ϕ' θ' ∧
+        kuramotoOrderParam ϕ' = kuramotoOrderParam ϕ ∧
+        kuramotoComplexOrder ϕ' = (kuramotoOrderParam ϕ' : ℂ) := by
+  let ψ₀ : ℝ := Complex.arg (kuramotoComplexOrder ϕ)
+  have horder : kuramotoComplexOrder (fun i ↦ ϕ i - ψ₀) =
+      kuramotoComplexOrder ϕ * Complex.exp (-Complex.I * (ψ₀ : ℂ)) := by
+    rw [kuramotoComplexOrder_def (fun i ↦ ϕ i - ψ₀), kuramotoComplexOrder_def ϕ,
+      mul_assoc, Finset.sum_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hnorm_eq : ‖kuramotoComplexOrder ϕ‖ = kuramotoOrderParam ϕ := by
+    rw [kuramotoOrderParam_def, ← kuramotoComplexOrder_def]
+  have hexp : kuramotoComplexOrder ϕ * Complex.exp (-Complex.I * (ψ₀ : ℂ)) =
+      (kuramotoOrderParam ϕ : ℂ) := by
+    have hpolar := Complex.norm_mul_exp_arg_mul_I (kuramotoComplexOrder ϕ)
+    calc kuramotoComplexOrder ϕ * Complex.exp (-Complex.I * (ψ₀ : ℂ))
+        = ((‖kuramotoComplexOrder ϕ‖ : ℂ) * Complex.exp ((ψ₀ : ℂ) * Complex.I)) *
+            Complex.exp (-Complex.I * (ψ₀ : ℂ)) := by
+            rw [show (‖kuramotoComplexOrder ϕ‖ : ℂ) * Complex.exp ((ψ₀ : ℂ) * Complex.I) =
+              kuramotoComplexOrder ϕ from hpolar]
+      _ = (‖kuramotoComplexOrder ϕ‖ : ℂ) *
+            (Complex.exp ((ψ₀ : ℂ) * Complex.I) * Complex.exp (-Complex.I * (ψ₀ : ℂ))) := by ring
+      _ = (‖kuramotoComplexOrder ϕ‖ : ℂ) := by
+          rw [← Complex.exp_add, show (ψ₀ : ℂ) * Complex.I + -Complex.I * (ψ₀ : ℂ) = 0 by ring,
+            Complex.exp_zero, mul_one]
+      _ = (kuramotoOrderParam ϕ : ℂ) := by rw [hnorm_eq]
+  refine ⟨ψ₀, ?_, ?_, ?_, ?_⟩
+  · rw [isKuramotoSolution_iff] at hsol ⊢
+    intro t i
+    have hd := (hsol t i).sub_const ψ₀
+    convert hd using 1
+    simp only [kuramotoRHS_def, sub_sub_sub_cancel_right]
+  · rw [isRotatingFrameState_iff] at hrot ⊢
+    intro t i
+    rw [hrot t i]
+    ring
+  · rw [kuramotoOrderParam_def, ← kuramotoComplexOrder_def, horder, norm_mul,
+      show -Complex.I * (ψ₀ : ℂ) = ((-ψ₀ : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      Complex.norm_exp_ofReal_mul_I, mul_one, hnorm_eq]
+  · have hnorm' : kuramotoOrderParam (fun i ↦ ϕ i - ψ₀) = kuramotoOrderParam ϕ := by
+      rw [kuramotoOrderParam_def, ← kuramotoComplexOrder_def, horder, norm_mul,
+        show -Complex.I * (ψ₀ : ℂ) = ((-ψ₀ : ℝ) : ℂ) * Complex.I by push_cast; ring,
+        Complex.norm_exp_ofReal_mul_I, mul_one, hnorm_eq]
+    rw [horder, hexp, hnorm']
+
+/-- Necessity of `σ_c ≤ σ` for any phase-locked rotating-frame solution on `starGraph c`
+(`n = |V| ≥ 3`, `σ > 0`), without requiring positive order parameter or gauge alignment. -/
+theorem starCriticalCoupling_le_of_isRotatingFrameState {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 3 ≤ Fintype.card V) {α σ Ω : ℝ} (hσ : 0 < σ)
+    {ω ϕ : V → ℝ} {θ : ℝ → V → ℝ}
+    (hsol : IsKuramotoSolution (starGraph c) α σ ω θ)
+    (hrot : IsRotatingFrameState Ω ϕ θ)
+    {j : V} (hj : j ≠ c) :
+    starCriticalCoupling (Fintype.card V) α (ω j) Ω ≤ σ := by
+  have hrot' := (isRotatingFrameState_iff ..).mp hrot
+  set n : ℕ := Fintype.card V
+  have hnReal : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+  have hmPos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hconst : (fun s ↦ θ s j - Ω * s) = fun _ ↦ ϕ j := by
+    ext s; rw [hrot' s j]; ring
+  have hleaf0 : ω j - Ω + σ * ((n : ℝ) - 1) ^ α * Real.sin (ϕ c - ϕ j) = 0 := by
+    have hd := star_rotating_frame_leaf_deriv (c := c) (Ω := Ω) hj (by omega) hsol 0
+    rw [hconst] at hd
+    have hval := hd.unique (hasDerivAt_const (0 : ℝ) (ϕ j))
+    simpa [hrot' 0] using hval
+  have hAPos : 0 < σ * ((n : ℝ) - 1) ^ α := mul_pos hσ (Real.rpow_pos_of_pos hmPos _)
+  have hsinLeaf : σ * ((n : ℝ) - 1) ^ α * Real.sin (ϕ j - ϕ c) = ω j - Ω := by
+    have hodd : Real.sin (ϕ c - ϕ j) = -Real.sin (ϕ j - ϕ c) := by rw [← Real.sin_neg, neg_sub]
+    rw [hodd] at hleaf0
+    linarith
+  have habs : |ω j - Ω| ≤ σ * ((n : ℝ) - 1) ^ α := by
+    rw [← hsinLeaf, abs_mul, abs_of_pos hAPos]
+    exact mul_le_of_le_one_right hAPos.le (Real.abs_sin_le_one _)
+  rw [starCriticalCoupling_def]
+  have hpow : ((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α = 1 := by
+    rw [← Real.rpow_add hmPos, neg_add_cancel, Real.rpow_zero]
+  calc |ω j - Ω| * ((n : ℝ) - 1) ^ (-α)
+      ≤ (σ * ((n : ℝ) - 1) ^ α) * ((n : ℝ) - 1) ^ (-α) :=
+          mul_le_mul_of_nonneg_right habs (Real.rpow_nonneg hmPos.le _)
+    _ = σ * (((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α) := by ring
+    _ = σ := by rw [hpow, mul_one]
+
+/-- Excess of the synchronized star angular speed above `1`:
+`Ω - 1 = (n - 1)^α (n - 2) / ((n - 1)^α + (n - 1)^{1 - α})`. -/
+theorem starFinalAngularSpeed_sub_one {n : ℕ} (hn : 2 ≤ n) (α : ℝ) :
+    starFinalAngularSpeed n α - 1 =
+      ((n : ℝ) - 1) ^ α * ((n : ℝ) - 2) / (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+  have hmPos : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+    linarith
+  have hdenPos : (0 : ℝ) < ((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α) :=
+    add_pos (Real.rpow_pos_of_pos hmPos _) (Real.rpow_pos_of_pos hmPos _)
+  have hpow1 : ((n : ℝ) - 1) ^ (α + 1) = ((n : ℝ) - 1) ^ α * ((n : ℝ) - 1) := by
+    rw [Real.rpow_add hmPos, Real.rpow_one]
+  rw [starFinalAngularSpeed_def, div_sub_one hdenPos.ne', hpow1]
+  congr 1
+  ring
+
+/-- For `n ≥ 3`, the synchronized star angular speed satisfies `1 < Ω`. -/
+theorem starFinalAngularSpeed_gt_one {n : ℕ} (hn : 3 ≤ n) (α : ℝ) :
+    1 < starFinalAngularSpeed n α := by
+  have hmPos : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+    linarith
+  have hm2Pos : (0 : ℝ) < (n : ℝ) - 2 := by
+    have : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+    linarith
+  have hdenPos : (0 : ℝ) < ((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α) :=
+    add_pos (Real.rpow_pos_of_pos hmPos _) (Real.rpow_pos_of_pos hmPos _)
+  rw [← sub_pos, starFinalAngularSpeed_sub_one (by omega) α]
+  exact div_pos (mul_pos (Real.rpow_pos_of_pos hmPos _) hm2Pos) hdenPos
+
+/-- Sufficiency of `σ ≥ σ_c` (Theorem III.1, Eq. `3.2` of `arXiv:2301.08000v2`):
+for every star graph `starGraph c` with `n = |V| ≥ 3`, every bias `α : ℝ`, and every coupling
+`σ ≥ starCriticalCoupling n α 1 (starFinalAngularSpeed n α)`, there exists an aligned
+phase-locked rotating-frame Kuramoto solution `(ϕ, θ)` with `ω_i = k_i`,
+`Ω = starFinalAngularSpeed n α`, `0 < kuramotoOrderParam ϕ`, and
+`kuramotoComplexOrder ϕ = (kuramotoOrderParam ϕ : ℂ)`. -/
+theorem star_phase_locked_exists_of_ge {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 3 ≤ Fintype.card V) {α σ : ℝ}
+    (hσ : starCriticalCoupling (Fintype.card V) α 1
+      (starFinalAngularSpeed (Fintype.card V) α) ≤ σ) :
+    ∃ (ϕ : V → ℝ) (θ : ℝ → V → ℝ),
+      IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ ∧
+        IsRotatingFrameState (starFinalAngularSpeed (Fintype.card V) α) ϕ θ ∧
+        0 < kuramotoOrderParam ϕ ∧
+        kuramotoComplexOrder ϕ = (kuramotoOrderParam ϕ : ℂ) := by
+  set n : ℕ := Fintype.card V
+  set Ω : ℝ := starFinalAngularSpeed n α
+  have hnReal : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
+  have hnPos : (0 : ℝ) < (n : ℝ) := by linarith
+  have hmPos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hm2Pos : (0 : ℝ) < (n : ℝ) - 2 := by linarith
+  have hΩgt : 1 < Ω := starFinalAngularSpeed_gt_one hn α
+  have hcritPos : 0 < starCriticalCoupling n α 1 Ω := by
+    rw [starCriticalCoupling_def, abs_of_neg (sub_neg.mpr hΩgt), neg_sub]
+    exact mul_pos (sub_pos.mpr hΩgt) (Real.rpow_pos_of_pos hmPos _)
+  have hσPos : 0 < σ := lt_of_lt_of_le hcritPos hσ
+  have hpowPos : 0 < ((n : ℝ) - 1) ^ α := Real.rpow_pos_of_pos hmPos _
+  set s : ℝ := (Ω - 1) / (σ * ((n : ℝ) - 1) ^ α)
+  have hsNonneg : 0 ≤ s := by
+    have : 0 < Ω - 1 := sub_pos.mpr hΩgt
+    positivity
+  have hsLeOne : s ≤ 1 := by
+    rw [div_le_one (mul_pos hσPos hpowPos)]
+    rw [starCriticalCoupling_def, abs_of_neg (sub_neg.mpr hΩgt), neg_sub] at hσ
+    have hpowInv : ((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α = 1 := by
+      rw [← Real.rpow_add hmPos, neg_add_cancel, Real.rpow_zero]
+    calc Ω - 1
+        = ((Ω - 1) * ((n : ℝ) - 1) ^ (-α)) * ((n : ℝ) - 1) ^ α := by
+            rw [mul_assoc, hpowInv, mul_one]
+      _ ≤ σ * ((n : ℝ) - 1) ^ α := mul_le_mul_of_nonneg_right hσ hpowPos.le
+  set δ : ℝ := Real.arcsin s
+  have hsinδ : Real.sin δ = s := Real.sin_arcsin (by linarith) hsLeOne
+  let ϕ₀ : V → ℝ := fun i ↦ if i = c then δ else 0
+  let θ₀ : ℝ → V → ℝ := fun t i ↦ Ω * t + ϕ₀ i
+  have hrot₀ : IsRotatingFrameState Ω ϕ₀ θ₀ := (isRotatingFrameState_iff ..).mpr fun _ _ ↦ rfl
+  have hsol₀ : IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ₀ := by
+    rw [isKuramotoSolution_iff]
+    intro t i
+    have hderiv : HasDerivAt (fun s ↦ θ₀ s i) Ω t := by
+      simpa [θ₀] using ((hasDerivAt_id t).const_mul Ω).add_const (ϕ₀ i)
+    convert hderiv using 1
+    rw [kuramotoRHS_eq_sum_neighbors, degreeFrequency_apply]
+    by_cases hic : i = c
+    · subst hic
+      rw [starGraph_neighborFinset_center]
+      have hterm : ∀ j ∈ Finset.univ.erase i,
+          (((starGraph i).degree j : ℝ) / ((starGraph i).degree i : ℝ)) ^ α *
+            Real.sin (θ₀ t j - θ₀ t i) =
+          -((n : ℝ) - 1) ^ (-α) * s := by
+        intro j hj
+        have hjne : j ≠ i := Finset.ne_of_mem_erase hj
+        rw [starGraph_leaf_div_center_rpow hjne (by omega) α]
+        have hdiff : θ₀ t j - θ₀ t i = -δ := by
+          simp [θ₀, ϕ₀, hjne]
+        rw [hdiff, Real.sin_neg, hsinδ]
+        ring
+      rw [Finset.sum_congr rfl hterm, starGraph_degree_center_real i (by omega),
+        Finset.sum_const, nsmul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ i),
+        Finset.card_univ, Nat.cast_sub (by omega), Nat.cast_one]
+      have hdenPos : 0 < ((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α) :=
+        add_pos hpowPos (Real.rpow_pos_of_pos hmPos _)
+      have hΩsub : Ω - 1 = ((n : ℝ) - 1) ^ α * ((n : ℝ) - 2) /
+          (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) :=
+        starFinalAngularSpeed_sub_one (by omega) α
+      have hpow1m : ((n : ℝ) - 1) * ((n : ℝ) - 1) ^ (-α) = ((n : ℝ) - 1) ^ (1 - α) := by
+        conv_lhs => lhs; rw [← Real.rpow_one ((n : ℝ) - 1)]
+        rw [← Real.rpow_add hmPos, ← sub_eq_add_neg]
+      have hpowInv : ((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α = 1 := by
+        rw [← Real.rpow_add hmPos, neg_add_cancel, Real.rpow_zero]
+      have hss : σ * ((n : ℝ) - 1) ^ α * s = Ω - 1 := by
+        simp only [s]
+        field_simp [hσPos.ne', hpowPos.ne']
+      have hcoup :
+          σ * (((n : ℝ) - 1) * (-((n : ℝ) - 1) ^ (-α) * s)) =
+            -((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+              (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+        calc σ * (((n : ℝ) - 1) * (-((n : ℝ) - 1) ^ (-α) * s))
+            = -(((n : ℝ) - 1) * ((n : ℝ) - 1) ^ (-α)) * (σ * s) *
+                (((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α) := by
+                rw [hpowInv, mul_one]; ring
+          _ = -((n : ℝ) - 1) ^ (1 - α) * ((σ * ((n : ℝ) - 1) ^ α * s) *
+                ((n : ℝ) - 1) ^ (-α)) := by rw [hpow1m]; ring
+          _ = -((n : ℝ) - 1) ^ (1 - α) * ((Ω - 1) * ((n : ℝ) - 1) ^ (-α)) := by rw [hss]
+          _ = -((n : ℝ) - 1) ^ (1 - α) * (((n : ℝ) - 1) ^ (-α) * ((n : ℝ) - 1) ^ α) *
+                ((n : ℝ) - 2) / (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+                rw [hΩsub]; ring
+          _ = -((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+                (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+                rw [hpowInv, mul_one]
+      rw [hcoup]
+      have hhubdiff :
+          ((n : ℝ) - 1) - Ω =
+            ((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+              (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+        calc ((n : ℝ) - 1) - Ω
+            = ((n : ℝ) - 2) - (Ω - 1) := by ring
+          _ = ((n : ℝ) - 2) - ((n : ℝ) - 1) ^ α * ((n : ℝ) - 2) /
+                (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by rw [hΩsub]
+          _ = ((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+                (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by
+                field_simp [hdenPos.ne']; ring
+      have hn_eq : (Fintype.card V : ℝ) = (n : ℝ) := rfl
+      rw [hn_eq]
+      calc (n : ℝ) - 1 + -((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+              (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α))
+          = (n : ℝ) - 1 - ((n : ℝ) - 1) ^ (1 - α) * ((n : ℝ) - 2) /
+              (((n : ℝ) - 1) ^ α + ((n : ℝ) - 1) ^ (1 - α)) := by ring
+        _ = (n : ℝ) - 1 - ((n : ℝ) - 1 - Ω) := by rw [hhubdiff]
+        _ = Ω := by ring
+    · rw [starGraph_neighborFinset_leaf hic, Finset.sum_singleton,
+        starGraph_center_div_leaf_rpow hic (by omega) α, starGraph_degree_leaf_real hic]
+      have hdiff : θ₀ t c - θ₀ t i = δ := by simp [θ₀, ϕ₀, hic]
+      rw [hdiff, hsinδ]
+      simp only [s]
+      field_simp [hσPos.ne', hpowPos.ne']
+      ring
+  have hrPos₀ : 0 < kuramotoOrderParam ϕ₀ := by
+    have hrePos : 0 < (kuramotoComplexOrder ϕ₀).re := by
+      rw [kuramotoComplexOrder_def, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
+        Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum]
+      have hterm : ∀ i : V,
+          (Complex.exp (Complex.I * (ϕ₀ i : ℂ))).re = if i = c then Real.cos δ else 1 := by
+        intro i
+        by_cases hic : i = c
+        · subst hic
+          simp [ϕ₀, mul_comm Complex.I _]
+        · simp [ϕ₀, hic]
+      rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← Finset.add_sum_erase _ _ (Finset.mem_univ c)]
+      have hrest :
+          ∑ x ∈ Finset.univ.erase c, (if x = c then Real.cos δ else 1) = (n : ℝ) - 1 := by
+        have h1 : ∀ x ∈ Finset.univ.erase c, (if x = c then Real.cos δ else (1 : ℝ)) = 1 :=
+          fun x hx ↦ by simp [Finset.ne_of_mem_erase hx]
+        rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul, mul_one,
+          Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ,
+          Nat.cast_sub (by omega), Nat.cast_one]
+      have hself : (if c = c then Real.cos δ else (1 : ℝ)) = Real.cos δ := by simp
+      rw [hself, hrest]
+      have hsumPos : 0 < Real.cos δ + ((n : ℝ) - 1) := by linarith [Real.neg_one_le_cos δ]
+      exact mul_pos (inv_pos.mpr hnPos) hsumPos
+    rw [kuramotoOrderParam_def, ← kuramotoComplexOrder_def]
+    exact lt_of_lt_of_le hrePos (Complex.re_le_norm _)
+  obtain ⟨ψ₀, hsol', hrot', hrEq, halign'⟩ :=
+    exists_aligned_rotating_frame_shift hsol₀ hrot₀
+  exact ⟨fun i ↦ ϕ₀ i - ψ₀, fun t i ↦ θ₀ t i - ψ₀, hsol', hrot', hrEq.symm ▸ hrPos₀, halign'⟩
+
+/-- Exact threshold characterization for Theorem III.1 (`teor:analytic`, Eq. `3.2` of
+`arXiv:2301.08000v2`): for every star graph `starGraph c` with `n = |V| ≥ 3`, every bias `α : ℝ`,
+and every coupling `σ > 0`, a phase-locked rotating-frame Kuramoto solution `(Ω, ϕ, θ)` with
+`ω_i = k_i` exists if and only if `σ_c ≤ σ`. -/
+theorem star_phase_locked_exists_iff {V : Type*} [Fintype V] [DecidableEq V]
+    {c : V} (hn : 3 ≤ Fintype.card V) {α σ : ℝ} (hσ : 0 < σ) :
+    (∃ (Ω : ℝ) (ϕ : V → ℝ) (θ : ℝ → V → ℝ),
+      IsKuramotoSolution (starGraph c) α σ (degreeFrequency (starGraph c)) θ ∧
+        IsRotatingFrameState Ω ϕ θ) ↔
+      starCriticalCoupling (Fintype.card V) α 1
+        (starFinalAngularSpeed (Fintype.card V) α) ≤ σ := by
+  constructor
+  · rintro ⟨Ω, ϕ, θ, hsol, hrot⟩
+    have hΩ := star_synchronized_final_angular_speed (c := c) (by omega) hsol hrot
+    have hcard : 0 < (Finset.univ.erase c).card := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ]
+      omega
+    obtain ⟨j, hjmem⟩ := Finset.card_pos.mp hcard
+    have hj : j ≠ c := Finset.ne_of_mem_erase hjmem
+    have hbound := starCriticalCoupling_le_of_isRotatingFrameState hn hσ hsol hrot hj
+    simpa [hΩ, degreeFrequency_apply, starGraph_degree_leaf_real hj] using hbound
+  · intro hge
+    obtain ⟨ϕ, θ, hsol, hrot, _, _⟩ := star_phase_locked_exists_of_ge (c := c) hn hge
+    exact ⟨starFinalAngularSpeed (Fintype.card V) α, ϕ, θ, hsol, hrot⟩
 
 end AnalyticStarSolution
 

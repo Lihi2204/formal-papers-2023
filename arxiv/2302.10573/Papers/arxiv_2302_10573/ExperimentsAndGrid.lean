@@ -13,11 +13,11 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.MeasureTheory.Measure.Count
 public import Papers.arxiv_2302_10573.HessianAndCalculus
 public import Papers.arxiv_2302_10573.MvskModel
 
 import Mathlib.Data.Finset.Powerset
-import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,8 +25,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Empirical Estimators, Simplex Grid, Rescaling, and Signomial Reformulation
 
-Formalization of Sections 1.4, 4.1,
-4.2, and 5 of Andries Steenkamp, *Convex
+Formalization of Sections 1.4, 4.2,
+4.3, and 5 of Andries Steenkamp, *Convex
 scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selection*,
 `arXiv:2302.10573v1` (`MVSK.tex:252-262,877-975,1243-1266`).
 
@@ -69,11 +69,11 @@ scalarizations of the mean-variance-skewness-kurtosis problem in portfolio selec
 
 ## Formalization Notes
 
-- **Erratum 4 (`\label{mom_funs_emp}`, `MVSK.tex:889-891`)**: literal multi-sum empirical
+- **Erratum 4 (Eq. (31), `MVSK.tex:889-891`)**: literal multi-sum empirical
   moment formulas vanish identically (`empCovLiteral_eq_zero`, `empSkewLiteral_eq_zero`,
   `empKurtLiteral_eq_zero`, `exists_nonconstant_empCovLiteral_eq_zero_and_empCov_ne_zero`);
   repaired via diagonal single-sum estimators `empCov`, `empSkew`, `empKurt`.
-- **Erratum 5 (`\label{sub_sec_grid}`, `MVSK.tex:919`)**: grid cardinality at `s = 40` is
+- **Erratum 5 (Section 4.3, `MVSK.tex:919`)**: grid cardinality at `s = 40` is
   `C(43, 3) = 12341`, not `11480 = C(42, 3)` (`card_hatDeltaGrid_40`,
   `card_hatDeltaGrid_40_ne_11480`, `card_hatDeltaGrid_39`).
 - **Erratum 6 (`MVSK.tex:1255,1260`)**: literal `f_k^* := min_{w ∈ Δ} (-1)^k f_k(w)` omits
@@ -664,7 +664,7 @@ end ObjectiveRescaling
 
 section MinkowskiAndSignomial
 
-/-- Minkowski distance scalarization `∑ i, |f x i - fStar i| ^ lam i` (`\label{minkow_scal}`,
+/-- Minkowski distance scalarization `∑ i, |f x i - fStar i| ^ lam i` (Eq. (6),
 `MVSK.tex:259`). -/
 @[expose] noncomputable def minkowskiScalarization {U ι : Type*} [Fintype ι] (f : U → ι → ℝ)
     (fStar lam : ι → ℝ) (x : U) : ℝ := ∑ i : ι, |f x i - fStar i| ^ lam i
@@ -776,14 +776,14 @@ missing the outer `(-1)^k` factor for maximized objectives `k ∈ {0, 2}`. -/
   sInf ((fun w ↦ (-1 : ℝ) ^ (k.1 + 1) * mvskRawObj M R μ w k) '' S)
 
 /-- **Erratum 6 (`MVSK.tex:1255,1260`)**: under the literal definition `mvskRawIdealLiteral`
-(omitting outer `(-1)^k`), on `n = 2`, `M = (1, 1)`, `R = 0`, `μ = Measure.dirac ()`, we have
-`mvskRawIdealLiteral M R μ (portfolioSimplex 2) 0 = -1` and the literal `MVSK.tex:1260`
-right-hand side equals `-2 < 0` on every `w ∈ portfolioSimplex 2`, making the literal
-signomial equality infeasible. -/
+(omitting outer `(-1)^k`), on `n = 2`, `M = (1, 1)`, `R = 0`, `μ = (1/2) • Measure.count` on
+`Fin 2`, we have `mvskRawIdealLiteral M R μ (portfolioSimplex 2) 0 = -1` and the literal
+`MVSK.tex:1260` right-hand side equals `-2 < 0` on every `w ∈ portfolioSimplex 2`, making the
+literal signomial equality infeasible. -/
 theorem signomial_literal_ideal_infeasible_counterexample :
     let M : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
-    let R : Unit → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
-    let μ : Measure Unit := Measure.dirac ()
+    let R : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
+    let μ : Measure (Fin 2) := (1 / 2 : ℝ≥0∞) • Measure.count
     mvskRawIdealLiteral M R μ (portfolioSimplex 2) 0 = -1 ∧
       (∀ w ∈ portfolioSimplex 2,
         (-1 : ℝ) ^ ((0 : Fin 4).1 + 1) * mvskRawObj M R μ w 0 +
@@ -937,15 +937,16 @@ theorem minkowskiScalarization_mvsk_isNeat_of_pos {Ω : Type*} [MeasurableSpace 
     (fun k ↦ bddBelow_mvskMinObj_image_of_isCompact hR2 hR3 hR4 M hS k) hmin
 
 /-- Joint non-vacuity and strict-positivity witness for the repaired signomial reformulation
-(`MVSK.tex:1255-1266`): on `n = 2`, `M = (1, -1)`, `R = const (1, -1)`, `μ = dirac ()`, and
-`w = (3/4, 1/4) ∈ posPortfolioSimplex 2`, the repaired ideal is `mvskRawIdeal = ![1, 0, 1, 0]`,
-every exponential slack `(1/2, 1/4, 7/8, 1/16)` is strictly positive so `(u, v)` inhabits `hv`
-and `signomial_minkowski_identity_mvsk`, and `minkowskiScalarization_mvsk_isNeat_of_pos` is
-inhabited by a Pareto-optimal minimizer on `portfolioSimplex 2`. -/
+(`MVSK.tex:1255-1266`): on `n = 2`, `M = (1, -1)`, `R = const (1, -1)` over the uniform 2-point
+space `(Fin 2, (1/2) • Measure.count)`, and `w = (3/4, 1/4) ∈ posPortfolioSimplex 2`, the repaired
+ideal is `mvskRawIdeal = ![1, 0, 1, 0]`, every exponential slack `(1/2, 1/4, 7/8, 1/16)` is
+strictly positive so `(u, v)` inhabits `hv` and `signomial_minkowski_identity_mvsk`, and
+`minkowskiScalarization_mvsk_isNeat_of_pos` is inhabited by a Pareto-optimal minimizer on
+`portfolioSimplex 2`. -/
 theorem signomial_minkowski_mvsk_witness :
     let M : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
-    let R : Unit → EuclideanSpace ℝ (Fin 2) := fun _ ↦ M
-    let μ : Measure Unit := Measure.dirac ()
+    let R : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ M
+    let μ : Measure (Fin 2) := (1 / 2 : ℝ≥0∞) • Measure.count
     let w : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 4, 1 / 4]
     ∃ (hw : w ∈ posPortfolioSimplex 2) (v : Fin 4 → ℝ),
       MemLp R 2 μ ∧ MemLp R 3 μ ∧ MemLp R 4 μ ∧
@@ -970,14 +971,17 @@ theorem signomial_minkowski_mvsk_witness :
   have hu : (expPortfolioEquiv 2 u).1 = w := by simp [u]
   let v : Fin 4 → ℝ :=
     ![Real.log (1 / 2), Real.log (1 / 4), Real.log (7 / 8), Real.log (1 / 16)]
+  have hμ_fin : IsFiniteMeasure μ := ⟨by simp [μ, ENNReal.mul_lt_top]⟩
   have hmean : ∀ y : EuclideanSpace ℝ (Fin 2), meanObj M y = y 0 - y 1 := fun y ↦ by
     rw [meanObj_eq_sum, Fin.sum_univ_two]
     simp [M]; ring
   have hmom : ∀ (m : ℕ) (y : EuclideanSpace ℝ (Fin 2)),
       momentObj R μ m y = (y 0 - y 1) ^ m := fun m y ↦ by
-    rw [momentObj_eq_integral, integral_dirac]
+    rw [momentObj_eq_integral, integral_smul_measure, integral_count]
     have hin : ⟪M, y⟫ = y 0 - y 1 := by simpa [meanObj_apply] using hmean y
-    simpa [R] using congrArg (· ^ m) hin
+    simp only [R, hin, Fin.sum_univ_two, smul_eq_mul, ENNReal.toReal_div, ENNReal.toReal_one,
+      ENNReal.toReal_ofNat]
+    ring
   have hdiff_mem : ∀ y ∈ portfolioSimplex 2, -1 ≤ y 0 - y 1 ∧ y 0 - y 1 ≤ 1 := fun y hy ↦ by
     have h0 := hy.1 0
     have h1 := hy.1 1

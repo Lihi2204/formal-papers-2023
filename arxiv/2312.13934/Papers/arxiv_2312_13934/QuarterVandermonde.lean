@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 # Vandermonde Diagonal Basis Proof of Quarter-Plane Topological Mixing
 
 This module formalizes the **second proof of Statement 1 of Theorem `\ref{nxn}`** in
-`arXiv:2312.13934v1` (Section 4) via Vandermonde diagonal bases and the full-sequence
+`arXiv:2312.13934v2` (Section 4) via Vandermonde diagonal bases and the full-sequence
 Hypercyclicity Criterion, proved entirely under standard Lean axioms:
 
 1. **Diagonal subspaces $X_k$ and finite-support dense subspace $Y$**:
@@ -79,7 +79,7 @@ Hypercyclicity Criterion, proved entirely under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 4,
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 4,
 Second proof of Statement 1 of `\label{nxn}`).
 
 ## Formalization Notes

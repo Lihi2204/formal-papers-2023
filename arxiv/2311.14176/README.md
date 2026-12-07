@@ -1,20 +1,22 @@
-# Concentration and local smoothness of the averaging process (`arXiv:2311.14176v1`)
+# Concentration and local smoothness of the averaging process (`arXiv:2311.14176v2`)
 
-Lean 4 formalization of Federico Sau, *"Concentration and local smoothness of the averaging process"*, *Electronic Journal of Probability* 29 (2024), `arXiv:2311.14176v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Federico Sau, *"Concentration and local smoothness of the averaging process"*, *Electronic Journal of Probability* 29 (2024), `arXiv:2311.14176v2`.
 
 ## Source & Attribution
 
 - **Title**: *Concentration and local smoothness of the averaging process*
 - **Author(s)**: Federico Sau
 - **Copyright**: Copyright © 2024 Federico Sau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.14176 (`arXiv:2311.14176v1`); DOI: https://doi.org/10.1214/24-ejp1154; Electronic Journal of Probability
+- **Source**: https://arxiv.org/abs/2311.14176 (`arXiv:2311.14176v2`); DOI: https://doi.org/10.1214/24-ejp1154; Electronic Journal of Probability
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v1`) in `namespace Papers.arxiv_2311_14176` under `Papers/arxiv_2311_14176/` (Lake library `Papers_arxiv_2311_14176`). Every declaration in `Papers.arxiv_2311_14176` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v2`) in `namespace Papers.arxiv_2311_14176` under `Papers/arxiv_2311_14176/` (Lake library `Papers_arxiv_2311_14176`). Every declaration in `Papers.arxiv_2311_14176` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Key mathematical components formalized:
 
@@ -83,11 +85,11 @@ Key mathematical components formalized:
 
 ## Formalization Notes
 
-Two minor boundary and display-level clarifications were needed to formalize `main.tex` (`arXiv:2311.14176v1`) without weakening any asymptotic theorem of the paper; each is accompanied by a public standard-Lean-axioms counterexample and sharp repaired formulation in `namespace Papers.arxiv_2311_14176`.
+Two minor boundary and display-level clarifications were needed to formalize `main.tex` (`arXiv:2311.14176v2`) without weakening any asymptotic theorem of the paper; each is accompanied by a public standard-Lean-axioms counterexample and sharp repaired formulation in `namespace Papers.arxiv_2311_14176`.
 
 ### 1. Torus Side-Length Boundary $N \ge 3$ in Propositions 3.1, 3.2, and Lemma 5.1
 
-- **Source locations (`arXiv:2311.14176v1`)**:
+- **Source locations (`arXiv:2311.14176v2`)**:
   - **Proposition 3.1** (`pr:dir-form-CRW`, `eq:dir-form-CRW`, `main.tex:427-432`) states for all $d \ge 1$, $N \in \mathbb{N}$, $t \ge 0$, and $|e| = 1$ that $\frac{1}{d N^d}\,\mathbb{E}[\mathcal{E}(\eta_t(0, \cdot)/\pi)] = \mathbf{P}_{0,0}^{\mathrm{CRW}}(X_t - Y_t = 0) - \mathbf{P}_{0,0}^{\mathrm{CRW}}(X_t - Y_t = e)$.
   - **Proposition 3.2** (unlabeled proposition; displayed equation `eq:dir-form-S`, `main.tex:481-486`) states without restricting $N \ge 3$ that $\frac{1}{d N^d}\,\mathbb{E}[\mathcal{E}(\eta_t(0, \cdot)/\pi)] = S_t(0, 0) - S_t(e, 0)$.
   - **Lemma 5.1** (`lemma:concentration1`, `eq:Nt`, `eq:Nt3`, `main.tex:801-808`) states for all $d \ge 1$, $N \in \mathbb{N}$, $t \ge 0$, and $|e| = 1$ that $\mathbb{E}[\|\eta_t(0,\cdot)/\pi - \pi_t(0,\cdot)/\pi\|_2^2] = \frac{1}{d N^d}\int_0^t \mathbb{E}[\mathcal{E}(\eta_{t-s}(0,\cdot)/\pi)]\,\mathcal{E}(\pi_s(0,\cdot)/\pi)\,\mathrm{d}s = d N^d \int_0^t (S_{t-s}(0,0)-S_{t-s}(e,0))(S_s^0(0,0)-S_s^0(e,0))\,\mathrm{d}s$.
@@ -103,7 +105,7 @@ Two minor boundary and display-level clarifications were needed to formalize `ma
 
 ### 2. Domain, Initial-Density Normalization, and Quadrature Regularity in Corollary 2.6
 
-- **Source location (`arXiv:2311.14176v1`)**: **Corollary 2.6** (`cor:HDL`, `main.tex:396-404`) states for $d \ge 1$, $g \in \mathcal{C}(\mathbb{T}^d)$, $[a, b] \subset (0, \infty)$, $\xi \in \mathcal{P}(\mathbb{T}^d_N)$, and $\Psi \in \mathcal{C}(\mathbb{T}^d_N)$ that
+- **Source location (`arXiv:2311.14176v2`)**: **Corollary 2.6** (`cor:HDL`, `main.tex:396-404`) states for $d \ge 1$, $g \in \mathcal{C}(\mathbb{T}^d)$, $[a, b] \subset (0, \infty)$, $\xi \in \mathcal{P}(\mathbb{T}^d_N)$, and $\Psi \in \mathcal{C}(\mathbb{T}^d_N)$ that
   $$\sup_{t \in [a, b]} \mathbb{E}\!\left[\left|\sum_{x \in \mathbb{T}^d_N} \eta_{t N^2}^\xi(x)\,\Psi(x/N) - \int_{\mathbb{T}^d} h_t^g(u)\,\Psi(u)\,\mathrm{d}u\right|\right] \le \|\Psi\|_\infty \left(\frac{C}{N} + \left\|\frac{\xi}{\pi} - \frac{g(\cdot/N)}{\pi}\right\|_1\right)$$
   for $C = C(a, b, d) > 0$ and all sufficiently large $N$.
 - **Mathematical clarifications**:
@@ -121,5 +123,5 @@ Two minor boundary and display-level clarifications were needed to formalize `ma
 
 ### 3. Implicit $N \ge 3$ Convention in Lemma 4.1
 
-- **Source location (`arXiv:2311.14176v1`)**: **Lemma 4.1** (`lemma:f-g-positive`, `main.tex:577-585`) states positivity, uniform-in-$N$ lower bounds, antitonicity, and $f \le (d + 1/2)g$ for $f$ and $g$ defined in `eq:f` (`main.tex:537`) and `eq:g-u` (`main.tex:541`).
+- **Source location (`arXiv:2311.14176v2`)**: **Lemma 4.1** (`lemma:f-g-positive`, `main.tex:577-585`) states positivity, uniform-in-$N$ lower bounds, antitonicity, and $f \le (d + 1/2)g$ for $f$ and $g$ defined in `eq:f` (`main.tex:537`) and `eq:g-u` (`main.tex:541`).
 - **Mathematical reason**: In `eq:f`, the expansion uses nearest-neighbor unit vectors $e, e' \in \mathbb{T}^d_N$ with $e' \ne \pm e$, which implicitly requires $3 \le N$ (since $+1 \equiv -1 \pmod{2}$ at $N = 2$). Moreover, at the degenerate $N = 1$ torus, $\mathbb{T}^d_1$ is a singleton so $g(t) = S_t^0(0,0) - S_t^0(e_0, 0) = 0$ (`renewalSourceG 1 1 t = 0`), violating strict positivity in part (a). The Lean formalization (`RenewalEquation.lean`) explicitly states Lemma 4.1(a)–(c) for $1 \le d$ and $3 \le N$.

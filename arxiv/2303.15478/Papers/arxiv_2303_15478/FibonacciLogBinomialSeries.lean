@@ -8,8 +8,14 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.LogarithmicAndBinomialFloorSeries
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import PaperLib.Data.Int.Lucas
 
+import Papers.arxiv_2303_15478.FloorGenerating
+import Papers.arxiv_2303_15478.LogarithmicAndBinomialFloorSeries
+import PaperLib.Data.Int.LucasBinet
 import PaperLib.NumberTheory.LucasLehmer.LucasNumber
 
 /-!
@@ -41,9 +47,9 @@ from Section 2 (`main.tex` lines 311–460) of Adegoke, Frontczak, and Goy (`arX
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.15478v1`), Section 2:
-  * `\label{eq.vpc51jb}`, and alternating logarithmic series (lines 311–349).
+  * Theorem 3 (Equations (7)–(8)) and alternating logarithmic series (lines 311–349).
   * `(5 / 9)^n` and `2^{1 - n}` binomial-weighted Fibonacci and Lucas floor series (lines 373–406).
-  * `\label{th8}`, and odd-index Fibonacci logarithmic
+  * Theorem 8 (Equations (15)–(16)) and odd-index Fibonacci logarithmic
     floor series (lines 423–460).
 
 ## Formalization Notes

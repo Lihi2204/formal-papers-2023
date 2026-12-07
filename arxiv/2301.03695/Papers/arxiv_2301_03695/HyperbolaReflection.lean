@@ -22,7 +22,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 /-!
 # Tangent Limit and Reflective Property of the Hyperbola via Local Isosceles Paths
 
-Formalizes the hyperbola section of Raizada (`arXiv:2301.03695v1`):
+Formalizes the hyperbola section of Raizada (`arXiv:2301.03695v2`):
 1. **Hyperbola two-step isosceles path**: for a hyperbola branch `{x | dist x F₁ - dist x F₂ = c}`
    (`E₁ ≠ F₁`, `E₁ ≠ F₂`), taking a step of length `δ` directly away from `F₁` to
    `D_hyp(δ) = E₁ + δ • unitDir F₁ E₁` and then a step of length `δ` directly away from `F₂`
@@ -401,7 +401,7 @@ theorem hyperbola_exact_return_exists {F₁ F₂ E₁ : V} {c : ℝ}
           rw [abs_of_nonneg (sq_nonneg δ)]
           ring
 
-/-- **Reflective property of the hyperbola** (Raizada `arXiv:2301.03695v1`): at any point `E₁`
+/-- **Reflective property of the hyperbola** (Raizada `arXiv:2301.03695v2`): at any point `E₁`
 on a hyperbola with foci `F₁`, `F₂` (`E₁ ≠ F₁`, `E₁ ≠ F₂`), let `v = unitDir F₁ E₁ + unitDir F₂ E₁`
 be the limiting secant/tangent direction `(H₂(δ) - E₁) / δ`, and let `T₁ = E₁ - v`, `T₂ = E₁ + v`
 lie on opposite sides of `E₁` along the tangent line. Then:

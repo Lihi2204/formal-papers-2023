@@ -15,27 +15,28 @@ public import Papers.arxiv_2304_07606.ChainsCaseThree
 import Mathlib.Tactic.FinCases
 
 /-!
-# Minimum Degree Two Chains: Main Theorem, `\label{lemcase3}` Counterexamples, and Examples
+# Minimum Degree Two Chains: Main Theorem, Lemma 3 Counterexamples, and Examples
 
-Formalization of the main theorem, explicit counterexamples to the literal
-inaccuracies in `\label{lemcase3}`, the Section 1 introductory examples ($C_4$, $C_5$, $P_3$), and
-intended-domain non-vacuity witnesses for "Singleton Coalition Graph Chains" by Davood Bakhshesh,
-Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under standard Lean axioms.
+Formalization of the main theorem (Theorem 12), explicit counterexamples to the literal
+inaccuracies in Lemma 3 (`Singleton_Coalition_15_April_2023.tex:942-993`), the Section 1
+introductory examples ($C_4$, $C_5$, $P_3$), and intended-domain non-vacuity witnesses for
+"Singleton Coalition Graph Chains" by Davood Bakhshesh, Michael A. Henning, and Dinabandhu Pradhan
+(`arXiv:2304.07606v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Counterexamples to literal `\label{lemcase3}`**:
-  - `k23_scChain_counterexample` (`\label{lemcase3}` part (f):
+- **Counterexamples to literal Lemma 3**:
+  - `k23_scChain_counterexample` (Lemma 3 part (f), `Singleton_Coalition_15_April_2023.tex:951,986`:
     $\mathrm{CG}(K_{2,3}, \Gamma_1) \cong K_2 + \overline{K}_3$ is not an SP-graph and is not
     isomorphic to $\overline{K}_2 + K_3$);
   - `lemma3CounterexampleG` & `lemma3_literal_counterexample_h_to_u` (a literal $\mathcal{F}_2^3$
     graph on 6 vertices with $B \in \mathcal{H}_2^3$, $\delta(B) = 2$, $|W'| = 3$, whose
-    $\mathrm{CG}(B, \Gamma_1)$ is not an SP-graph, refuting literal `\label{lemcase3}` parts
-    (h)--(u));
+    $\mathrm{CG}(B, \Gamma_1)$ is not an SP-graph, refuting literal Lemma 3 parts (h)--(u),
+    `Singleton_Coalition_15_April_2023.tex:954-968`);
   - `lemma3wCounterexampleG` & `lemma3_literal_counterexample_w` (a literal $\mathcal{F}_2^3$
     graph on 6 vertices with $B \cong (K_1 \cup K_2) + \overline{K}_3$, whose third chain term is
-    $K_1 \cup (K_2 + \overline{K}_3) \not\cong K_1 \cup K_{2,3}$, refuting literal
-    `\label{lemcase3}` part (w)).
+    $K_1 \cup (K_2 + \overline{K}_3) \not\cong K_1 \cup K_{2,3}$, refuting literal Lemma 3 part (w),
+    `Singleton_Coalition_15_April_2023.tex:970`).
 - **Main Theorem**:
   `sccLength_eq_top_or_le_five_of_minDegree_two_no_universal`.
 - **Section 1 examples**: `hasMaxSCChain2_cycleGraph_four`, `sccLength_cycleGraph_four`,
@@ -46,8 +47,9 @@ Michael A. Henning, and Dinabandhu Pradhan (`arXiv:2304.07606`), proved under st
 ## Source correspondence
 
 Corresponds to Subsection 4.3 (lines 942--1001) and Section 1 (lines 234--245) of
-`arXiv:2304.07606` (`Singleton_Coalition_15_April_2023.tex`):
-- `\label{thmlsccfinal}` (verbatim): `sccLength_eq_top_or_le_five_of_minDegree_two_no_universal`.
+`arXiv:2304.07606v1` (`Singleton_Coalition_15_April_2023.tex`):
+- Theorem 12 (lines 998--1001, verbatim):
+  `sccLength_eq_top_or_le_five_of_minDegree_two_no_universal`.
 - Section 1 examples ($C_4, C_5, P_3$): `sccLength_cycleGraph_four`, `sccLength_cycleGraph_five`,
   `sccLength_pathGraph_three`.
 -/
@@ -58,13 +60,14 @@ namespace Papers.arxiv_2304_07606
 
 open SimpleGraph
 
-/-! ### 1. Counterexamples to Literal `\label{lemcase3}` parts (f), (h)--(u), and (w) -/
+/-! ### 1. Counterexamples to Literal Lemma 3 parts (f), (h)--(u), and (w) -/
 
 section Lemma3Counterexamples
 
 /-- For `K_{2,3} = \overline{K}_3 + \overline{K}_2`, its singleton coalition graph is isomorphic to
-`K_2 + \overline{K}_3`, which is not an SP-graph (refuting `\label{lemcase3}` part (f), which
-claims `CG(K_{2,3}, Γ₁) ≅ \overline{K}_2 + K_3` and chain length 3). -/
+`K_2 + \overline{K}_3`, which is not an SP-graph (refuting Lemma 3 part (f),
+`Singleton_Coalition_15_April_2023.tex:951,986`, which claims
+`CG(K_{2,3}, Γ₁) ≅ \overline{K}_2 + K_3` and chain length 3). -/
 theorem k23_scChain_counterexample :
     IsSingletonPartitionGraph (completeBipartiteGraph (Fin 2) (Fin 3)) ∧
     Nonempty (singletonCoalitionGraph (completeBipartiteGraph (Fin 2) (Fin 3)) ≃g
@@ -127,7 +130,8 @@ theorem k23_scChain_counterexample :
 
 /-- Explicit 6-vertex graph `G` in literal $\mathcal{F}_2^3$ with $\delta(G) = 2$ and no full
 vertex whose SC-graph `B = CG(G, Γ₁) ∈ H_2^3` is an SP-graph with $\delta(B) = 2$ and $|W'| = 3$,
-yet `CG(B, Γ₁)` is NOT an SP-graph (refuting literal `\label{lemcase3}` parts (h)--(u)). -/
+yet `CG(B, Γ₁)` is NOT an SP-graph (refuting literal Lemma 3 parts (h)--(u),
+`Singleton_Coalition_15_April_2023.tex:954-968`). -/
 def lemma3CounterexampleG : SimpleGraph (Fin 6) where
   Adj u v :=
     pairNatAdj 0 2 u v ∨ pairNatAdj 0 4 u v ∨ pairNatAdj 0 5 u v ∨
@@ -139,6 +143,13 @@ def lemma3CounterexampleG : SimpleGraph (Fin 6) where
       pairNatAdj_symm⟩
   loopless := ⟨fun _ h ↦ by simp only [pairNatAdj_iff] at h; omega⟩
 
+@[simp, grind =]
+lemma lemma3CounterexampleG_adj_iff (u v : Fin 6) :
+    lemma3CounterexampleG.Adj u v ↔
+      pairNatAdj 0 2 u v ∨ pairNatAdj 0 4 u v ∨ pairNatAdj 0 5 u v ∨
+      pairNatAdj 1 2 u v ∨ pairNatAdj 1 3 u v ∨ pairNatAdj 1 5 u v ∨
+      pairNatAdj 2 3 u v ∨ pairNatAdj 2 4 u v ∨ pairNatAdj 3 4 u v := Iff.rfl
+
 instance instDecidableRelLemma3CounterexampleGAdj : DecidableRel lemma3CounterexampleG.Adj :=
   fun u v ↦ inferInstanceAs <| Decidable
     (pairNatAdj 0 2 u v ∨ pairNatAdj 0 4 u v ∨ pairNatAdj 0 5 u v ∨
@@ -147,7 +158,8 @@ instance instDecidableRelLemma3CounterexampleGAdj : DecidableRel lemma3Counterex
 
 /-- `lemma3CounterexampleG` lies in literal $\mathcal{F}_2^3$ with SP-graph `B = CG(G, Γ₁)` having
 `δ(B) = 2` and `B ∈ H_2^3`, and `L_SCC(G) = 2` with `CG(B, Γ₁)` non-SP (degree sequence
-`(1,1,1,2,2,3)`), matching none of the chains (a)--(w) in literal `\label{lemcase3}`. -/
+`(1,1,1,2,2,3)`), matching none of the chains (a)--(w) in literal Lemma 3
+(`Singleton_Coalition_15_April_2023.tex:942-972`). -/
 theorem lemma3_literal_counterexample_h_to_u :
     IsInF23 lemma3CounterexampleG ∧
     IsSingletonPartitionGraph lemma3CounterexampleG ∧
@@ -189,6 +201,7 @@ theorem lemma3_literal_counterexample_h_to_u :
   have hnspC : ¬ IsSingletonPartitionGraph
       (singletonCoalitionGraph (singletonCoalitionGraph lemma3CounterexampleG)) := by decide
   have hmax : IsMaxFiniteSCChain lemma3CounterexampleG 2 := by
+    rw [isMaxFiniteSCChain_def]
     refine ⟨fun i hi ↦ ?_, by simpa only [iterSingletonCoalitionGraph_succ,
       iterSingletonCoalitionGraph_zero] using hnspC⟩
     rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
@@ -210,7 +223,8 @@ theorem lemma3_literal_counterexample_h_to_u :
 /-- Explicit 6-vertex graph `G` in literal $\mathcal{F}_2^3$ with $B = \mathrm{CG}(G, \Gamma_1)
 \cong (K_1 \cup K_2) + \overline{K}_3$, whose third chain graph is
 `K_1 ∪ (K_2 + \overline{K}_3)` (having 7 edges) rather than `K_1 ∪ K_{2,3}` (having 6 edges),
-refuting the terminal graph in literal `\label{lemcase3}` part (w). -/
+refuting the terminal graph in literal Lemma 3 part (w)
+(`Singleton_Coalition_15_April_2023.tex:970`). -/
 def lemma3wCounterexampleG : SimpleGraph (Fin 6) where
   Adj u v :=
     pairNatAdj 0 1 u v ∨ pairNatAdj 0 2 u v ∨ pairNatAdj 1 2 u v ∨
@@ -221,6 +235,13 @@ def lemma3wCounterexampleG : SimpleGraph (Fin 6) where
     h.imp pairNatAdj_symm fun h ↦ h.imp pairNatAdj_symm fun h ↦ h.imp pairNatAdj_symm fun h ↦
     h.imp pairNatAdj_symm pairNatAdj_symm⟩
   loopless := ⟨fun _ h ↦ by simp only [pairNatAdj_iff] at h; omega⟩
+
+@[simp, grind =]
+lemma lemma3wCounterexampleG_adj_iff (u v : Fin 6) :
+    lemma3wCounterexampleG.Adj u v ↔
+      pairNatAdj 0 1 u v ∨ pairNatAdj 0 2 u v ∨ pairNatAdj 1 2 u v ∨
+      pairNatAdj 1 3 u v ∨ pairNatAdj 1 4 u v ∨ pairNatAdj 2 4 u v ∨ pairNatAdj 2 5 u v ∨
+      pairNatAdj 3 4 u v ∨ pairNatAdj 3 5 u v ∨ pairNatAdj 4 5 u v := Iff.rfl
 
 instance instDecidableRelLemma3wCounterexampleGAdj : DecidableRel lemma3wCounterexampleG.Adj :=
   fun u v ↦ inferInstanceAs <| Decidable
@@ -296,6 +317,7 @@ theorem lemma3_literal_counterexample_w :
     rintro (_ | (_ | _)) (_ | (_ | _)) (_ | (_ | _)) h12 h23 h13 <;>
       simp [completeBipartiteGraph] at h12 h23 h13
   refine ⟨lemma3w_isInF23, hch, ⟨fun f ↦ ?_⟩⟩
+  rw [hasMaxSCChain3_def] at hch
   obtain ⟨e3'⟩ := hch.2.2.2
   let g : (((⊥ : SimpleGraph (Fin 1)) ⊕g
       ((⊤ : SimpleGraph (Fin 2)).join (⊥ : SimpleGraph (Fin 3)))) ≃g
@@ -346,6 +368,7 @@ theorem sccLength_eq_top_or_le_five_of_minDegree_two_no_universal [Fintype V] {G
         · exact Or.inl (h.sccLength_eq_top_of_not_iso (not_nonempty_iff.mp hiso))
       · exact Or.inr (by rw [h.sccLength_eq]; decide)
   · have hmax : IsMaxFiniteSCChain G 1 := by
+      rw [isMaxFiniteSCChain_def]
       refine ⟨fun i hi ↦ ?_, by simpa only [iterSingletonCoalitionGraph_succ,
         iterSingletonCoalitionGraph_zero] using hspB⟩
       obtain rfl : i = 0 := by omega

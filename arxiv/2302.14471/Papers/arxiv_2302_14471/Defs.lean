@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Théo Guyard, Gilles Monnoyer, Clément Elvira, Cédric Herzet,
 "Safe Peeling for L0-Regularized Least-Squares with supplementary material",
-arXiv:2302.14471 (v1), https://arxiv.org/abs/2302.14471. Original paper copyright
+arXiv:2302.14471 (v4), https://arxiv.org/abs/2302.14471. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Data.Matrix.Basic
 # Safe Peeling for $\ell_0$-Regularized Least-Squares: Core Definitions
 
 Core definitions for the branch-and-bound safe peeling framework of Guyard, Monnoyer, Elvira,
-and Herzet (`arXiv:2302.14471v1`).
+and Herzet (`arXiv:2302.14471v4`).
 
 ## Main declarations
 - `posPart`, `indicator`: positive-part operator $[\cdot]_+$ and extended-real indicator $\eta$.

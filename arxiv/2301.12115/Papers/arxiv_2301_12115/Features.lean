@@ -19,7 +19,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Point Process Features for Circular Disk Packing
 
-This module formalizes Section 2.2 of Hegland, Burden, and Stachurski (`arXiv:2301.12115v1`),
+This module formalizes Section 2.2 of Hegland, Burden, and Stachurski (`arXiv:2301.12115v2`),
 developing permutation-invariant polynomial features of the Rényi parking configuration on `[a, b]`
 evaluated on unit-circle disk centres `circleVec y = Q(y) (1, 0)ᵀ`.
 
@@ -53,7 +53,7 @@ evaluated on unit-circle disk centres `circleVec y = Q(y) (1, 0)ᵀ`.
 
 ## Source correspondence
 
-* `main.tex` (arXiv:2301.12115v1, Section 2.2, lines 183–235):
+* `main.tex` (arXiv:2301.12115v2, Section 2.2, lines 183–235):
   - Permutation invariance of circular features (lines 183–187):
     `finsetCircleVecSum_comp_equiv`, `finsetCirclePairCosSum_comp_equiv`.
   - Vector sum `F(a, b)` and centre of mass (Equation (5), lines 188–190):

@@ -45,7 +45,7 @@ combining the absolute-convergence quadrant $\{\mathrm{Re}(s_1) > 1, \mathrm{Re}
 character-orthogonality $k$-series region $\{\mathrm{Re}(s_1) > 2, \mathrm{Re}(s_2) > 0\}$, and the
 Euler-product $n$-series region $\{\mathrm{Re}(s_1) > 0, \mathrm{Re}(s_2) > 2\}$ in Eun Hye Lee and
 Ramin Takloo-Bighash, *"A two variable zeta function associated to the space of binary forms of
-degree $d$"* (`main.tex`, `arXiv:2309.05861v1`), in Lean under
+degree $d$"* (`main.tex`, `arXiv:2309.05861v3`), in Lean under
 standard Lean axioms. Continuation of `zetaCoprimeFilter`, `zetaTilde`, `zetaSubset`,
 `zetaCoprime`, `zetaTwoVar`, and `zetaBinaryForm` is proved in `BinaryFormContinuation.lean`.
 

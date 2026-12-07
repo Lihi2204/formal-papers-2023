@@ -12,59 +12,66 @@ module
 
 public import PaperLib.Analysis.SeveralComplexVariables.BorelUnitSum
 public import Papers.arxiv_2307_05549.Equations
-public import Papers.arxiv_2307_05549.Lemmas
-public import Papers.arxiv_2307_05549.Theorem33
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
+import Papers.arxiv_2307_05549.Lemmas
+import Papers.arxiv_2307_05549.Theorem33
 import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Illustrative Examples (Examples 3.1–3.8 of `arXiv:2307.05549`)
+# Illustrative Examples (Examples 3.1–3.8 of `arXiv:2307.05549v1`)
 
 This module formalizes and verifies the concrete polynomial invariants and transcendental entire
-solutions constructed in Examples 3.1–3.8 of `arXiv:2307.05549`.
+solutions constructed in Examples 3.1–3.8 of `arXiv:2307.05549v1`.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_05549.example31_shift_invariants` and
   `Papers.arxiv_2307_05549.example31_solution`: `c`-shift-invariance of `s`, `Q₁`, `Q₂` for
-  `c = (2, -1, 3)` in $\mathbb{C}^3$ and entire solution verification for `\eqref{Meq-1.1}`
-  (Example 3.1).
+  `c = (2, -1, 3)` in $\mathbb{C}^3$ and entire solution verification for equation (2.2)
+  (`main.tex:342`, Example 3.1).
 * `Papers.arxiv_2307_05549.example32_shift_invariants` and
   `Papers.arxiv_2307_05549.example32_solution`: `c`-shift-invariance of `s`, `Q₁`, `Q₂` for
-  `c = (5, -2, 3)` in $\mathbb{C}^3$ and entire solution verification for `\eqref{Meq-1.1}`
-  (Example 3.2).
+  `c = (5, -2, 3)` in $\mathbb{C}^3$ and entire solution verification for equation (2.2)
+  (`main.tex:342`, Example 3.2).
 * `Papers.arxiv_2307_05549.example33_solution` and
   `Papers.arxiv_2307_05549.example34_solution`: `c`-shift-invariance of `s` and concrete entire
-  solutions of the quadratic trinomial equation `\eqref{Meq-1.3}` in $\mathbb{C}^3$
+  solutions of the quadratic trinomial equation (2.4) (`main.tex:350`) in $\mathbb{C}^3$
   (Examples 3.3 and 3.4).
 * `Papers.arxiv_2307_05549.example35_solution`,
   `Papers.arxiv_2307_05549.example36_solution`,
   `Papers.arxiv_2307_05549.example37_solution`, and
   `Papers.arxiv_2307_05549.example38_solution`: explicit periodic-exponential solutions of the
-  degenerate-discriminant equations `\eqref{E-2.2}` and `\eqref{Meq-1.3}` in $\mathbb{C}^n$
-  (Examples 3.5–3.8).
+  degenerate-discriminant equations (3.1) (`main.tex:550`) and (2.4) (`main.tex:350`) in
+  $\mathbb{C}^n$ (Examples 3.5–3.8).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2307.05549`, Section 3):
+In `main.tex` (`arXiv:2307.05549v1`, Section 3):
 
-* Example 3.1: `example31_shift_invariants`, `example31_solution`.
-* Example 3.2: `example32_shift_invariants`, `example32_solution`.
-* Example 3.3: `example33_solution`.
-* Example 3.4: `example34_solution`.
-* Example 3.5: `example35_solution`.
-* Example 3.6: `example36_solution`.
-* Example 3.7: `example37_solution`.
-* Example 3.8: `example38_solution`.
+* Example 3.1 (`main.tex:394-404`): `example31_shift_invariants`, `example31_solution`.
+* Example 3.2 (`main.tex:405-415`): `example32_shift_invariants`, `example32_solution`.
+* Example 3.3 (`main.tex:491-501`): `example33_solution`.
+* Example 3.4 (`main.tex:502-512`): `example34_solution`.
+* Example 3.5 (`main.tex:581-591`): `example35_solution`.
+* Example 3.6 (`main.tex:593-603`): `example36_solution`.
+* Example 3.7 (`main.tex:605-615`): `example37_solution`.
+* Example 3.8 (`main.tex:617-627`): `example38_solution`.
 
 ## Formalization Notes
 
-None.
+In `main.tex` Examples 3.1–3.2 (`main.tex:394-415`), the printed numerical values of `L₁(c)` and
+`L₂(c)` do not satisfy the Theorem 3.1(i) compatibility conditions
+`sa = I * sb * p₀ * (a₀ + a₁ * exp (L₁(c)))` and `-sa = I * sb * p₀ * (a₀ + a₁ * exp (L₂(c)))`
+simultaneously with the printed constant `b * P(z)^2`, and `k₁ + k₂` differs from the constant
+term printed in `g(z)`. `example31_solution` and `example32_solution` verify the exact
+`c`-shift-invariants `s, Q₁, Q₂` and parameterize the solution over compatible Theorem 3.1(i)
+constants (`hrel1`, `hrel2`, `K = k₁ + k₂`).
 -/
 
 public section
@@ -129,13 +136,13 @@ For `c = (2, -1, 3) ∈ ℂ³`, the linear form `s(z) = z₁ + (2 + 3i) z₂ + i
 `Q₁(z) = (4 z₁ + 2 z₂ - 2 z₃) + (2 z₁ + z₂ - z₃)^5 + π i / 12` and
 `Q₂(z) = (5 z₁ + z₂ - 3 z₃) + (2 z₁ + z₂ - z₃)^8 + π i / 13` are all `c`-shift-invariant. -/
 theorem example31_shift_invariants :
-    let c : Fin 3 → ℂ := ![2, -1, 3]
+    (let c : Fin 3 → ℂ := ![2, -1, 3]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![1, 2 + 3 * I, I]
     let Q₁ : MvPolynomial (Fin 3) ℂ :=
       linForm ![4, 2, -2] + (linForm ![2, 1, -1]) ^ 5 + C (Real.pi * I / 12)
     let Q₂ : MvPolynomial (Fin 3) ℂ :=
       linForm ![5, 1, -3] + (linForm ![2, 1, -1]) ^ 8 + C (Real.pi * I / 13)
-    c ≠ 0 ∧ s.IsShiftInvariant c ∧ Q₁.IsShiftInvariant c ∧ Q₂.IsShiftInvariant c := by
+    c ≠ 0 ∧ s.IsShiftInvariant c ∧ Q₁.IsShiftInvariant c ∧ Q₂.IsShiftInvariant c) := by
   intro c s Q₁ Q₂
   have hc : c ≠ 0 := fun h ↦ by
     have h0 := congrFun h 0
@@ -162,7 +169,7 @@ theorem example31_solution {a b sa sb p₀ a₁ a₀ k₁ k₂ : ℂ} {α β : F
     (hsa : sa ^ 2 = a) (hsb : sb ^ 2 = b) (hsa_ne : sa ≠ 0)
     (hrel1 : sa = I * sb * p₀ * (a₀ + a₁ * exp (∑ i : Fin 3, α i * (![2, -1, 3] : Fin 3 → ℂ) i)))
     (hrel2 : -sa = I * sb * p₀ * (a₀ + a₁ * exp (∑ i : Fin 3, β i * (![2, -1, 3] : Fin 3 → ℂ) i))) :
-    let c : Fin 3 → ℂ := ![2, -1, 3]
+    (let c : Fin 3 → ℂ := ![2, -1, 3]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![1, 2 + 3 * I, I]
     let Q₁ : MvPolynomial (Fin 3) ℂ :=
       linForm ![4, 2, -2] + (linForm ![2, 1, -1]) ^ 5 + C (Real.pi * I / 12)
@@ -172,7 +179,7 @@ theorem example31_solution {a b sa sb p₀ a₁ a₀ k₁ k₂ : ℂ} {α β : F
     let f : (Fin 3 → ℂ) → ℂ := fun z ↦
       (eval z Q₁ * exp (eval z (linForm α + s ^ 10 + C k₁)) +
         eval z Q₂ * exp (eval z (linForm β + s ^ 7 + C k₂))) / (2 * sa)
-    Differentiable ℂ f ∧ SatisfiesEq31 3 a b a₁ a₀ c (C p₀) (Q₁ * Q₂) g f := by
+    Differentiable ℂ f ∧ SatisfiesEq31 3 a b a₁ a₀ c (C p₀) (Q₁ * Q₂) g f) := by
   intro c s Q₁ Q₂ g f
   obtain ⟨_, hs_inv, hQ₁_inv, hQ₂_inv⟩ := example31_shift_invariants
   have hf_diff : Differentiable ℂ f := by
@@ -238,13 +245,13 @@ For `c = (5, -2, 3) ∈ ℂ³`, the linear form `s(z) = 3 z₁ + 6 z₂ - z₃` 
 `Q₁(z) = (4 z₁ + z₂ - 6 z₃) + (z₁ + z₂ - z₃)^7 + π i / 4` and
 `Q₂(z) = (6 z₁ + 3 z₂ - 8 z₃) + (z₁ + z₂ - z₃)^6 + π i / 9` are all `c`-shift-invariant. -/
 theorem example32_shift_invariants :
-    let c : Fin 3 → ℂ := ![5, -2, 3]
+    (let c : Fin 3 → ℂ := ![5, -2, 3]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![3, 6, -1]
     let Q₁ : MvPolynomial (Fin 3) ℂ :=
       linForm ![4, 1, -6] + (linForm ![1, 1, -1]) ^ 7 + C (Real.pi * I / 4)
     let Q₂ : MvPolynomial (Fin 3) ℂ :=
       linForm ![6, 3, -8] + (linForm ![1, 1, -1]) ^ 6 + C (Real.pi * I / 9)
-    c ≠ 0 ∧ s.IsShiftInvariant c ∧ Q₁.IsShiftInvariant c ∧ Q₂.IsShiftInvariant c := by
+    c ≠ 0 ∧ s.IsShiftInvariant c ∧ Q₁.IsShiftInvariant c ∧ Q₂.IsShiftInvariant c) := by
   intro c s Q₁ Q₂
   have hc : c ≠ 0 := fun h ↦ by
     have h0 := congrFun h 0
@@ -268,7 +275,7 @@ theorem example32_solution {a b sa sb p₀ a₁ a₀ k₁ k₂ : ℂ} {α β : F
     (hsa : sa ^ 2 = a) (hsb : sb ^ 2 = b) (hsa_ne : sa ≠ 0)
     (hrel1 : sa = I * sb * p₀ * (a₀ + a₁ * exp (∑ i : Fin 3, α i * (![5, -2, 3] : Fin 3 → ℂ) i)))
     (hrel2 : -sa = I * sb * p₀ * (a₀ + a₁ * exp (∑ i : Fin 3, β i * (![5, -2, 3] : Fin 3 → ℂ) i))) :
-    let c : Fin 3 → ℂ := ![5, -2, 3]
+    (let c : Fin 3 → ℂ := ![5, -2, 3]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![3, 6, -1]
     let Q₁ : MvPolynomial (Fin 3) ℂ :=
       linForm ![4, 1, -6] + (linForm ![1, 1, -1]) ^ 7 + C (Real.pi * I / 4)
@@ -278,7 +285,7 @@ theorem example32_solution {a b sa sb p₀ a₁ a₀ k₁ k₂ : ℂ} {α β : F
     let f : (Fin 3 → ℂ) → ℂ := fun z ↦
       (eval z Q₁ * exp (eval z (linForm α + s ^ 13 + C k₁)) +
         eval z Q₂ * exp (eval z (linForm β + s ^ 5 + C k₂))) / (2 * sa)
-    Differentiable ℂ f ∧ SatisfiesEq31 3 a b a₁ a₀ c (C p₀) (Q₁ * Q₂) g f := by
+    Differentiable ℂ f ∧ SatisfiesEq31 3 a b a₁ a₀ c (C p₀) (Q₁ * Q₂) g f) := by
   intro c s Q₁ Q₂ g f
   obtain ⟨_, hs_inv, hQ₁_inv, hQ₂_inv⟩ := example32_shift_invariants
   have hf_diff : Differentiable ℂ f := by
@@ -353,12 +360,12 @@ theorem example33_solution (m : ℕ) {sa sb Δ ω₁ ω₂ ξ : ℂ} {a_vec : Fi
     (hexp : exp ((∑ j : Fin 3, a_vec j * (![5, 2, -3] : Fin 3 → ℂ) j) / 2) =
       ((ω₁ * (-3) * sb - sa) - (ω₂ * (-3) * sb - sa) * ξ ^ 2) /
         (5 * sb * (ω₂ * ξ ^ 2 - ω₁))) :
-    let c : Fin 3 → ℂ := ![5, 2, -3]
+    (let c : Fin 3 → ℂ := ![5, 2, -3]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![4, -1, 6]
     let g : MvPolynomial (Fin 3) ℂ := linForm a_vec + s ^ m + C (5 * Real.pi * I / 6)
     let f : (Fin 3 → ℂ) → ℂ := fun z ↦
       ((ω₂ * ξ ^ 2 - ω₁) / (ξ * sa * (ω₂ - ω₁))) * exp (eval z g / 2)
-    s.IsShiftInvariant c ∧ Differentiable ℂ f ∧ SatisfiesEq33 3 2 3 4 5 (-3) c g f := by
+    s.IsShiftInvariant c ∧ Differentiable ℂ f ∧ SatisfiesEq33 3 2 3 4 5 (-3) c g f) := by
   intro c s g f
   have hs_inv : s.IsShiftInvariant c := linForm_isShiftInvariant_of_dot_eq_zero (by
     simp [c, Fin.sum_univ_three]; ring)
@@ -433,13 +440,13 @@ theorem example34_solution (n m : ℕ) {sa sb Δ ω₁ ω₂ D₁ D₂ : ℂ} {a
       exp (-∑ j : Fin 3, a₁_vec j * (![2, -3, 1] : Fin 3 → ℂ) j) = 1)
     (hrel2 : (-(ω₁ * (-2) * sb - sa) / (ω₁ * 3 * sb)) *
       exp (-∑ j : Fin 3, a₂_vec j * (![2, -3, 1] : Fin 3 → ℂ) j) = 1) :
-    let c : Fin 3 → ℂ := ![2, -3, 1]
+    (let c : Fin 3 → ℂ := ![2, -3, 1]
     let s : MvPolynomial (Fin 3) ℂ := linForm ![5, 4, 2]
     let g : MvPolynomial (Fin 3) ℂ := linForm (a₁_vec + a₂_vec) + s ^ n + s ^ m + C (D₁ + D₂)
     let f : (Fin 3 → ℂ) → ℂ := fun z ↦
       (ω₂ * exp (eval z (linForm a₁_vec + s ^ n + C D₁)) -
         ω₁ * exp (eval z (linForm a₂_vec + s ^ m + C D₂))) / (sa * (ω₂ - ω₁))
-    s.IsShiftInvariant c ∧ Differentiable ℂ f ∧ SatisfiesEq33 3 3 1 5 3 (-2) c g f := by
+    s.IsShiftInvariant c ∧ Differentiable ℂ f ∧ SatisfiesEq33 3 3 1 5 3 (-2) c g f) := by
   intro c s g f
   have hs_inv : s.IsShiftInvariant c := linForm_isShiftInvariant_of_dot_eq_zero (by
     simp [c, Fin.sum_univ_three]; ring)
@@ -549,7 +556,7 @@ theorem example34_solution (n m : ℕ) {sa sb Δ ω₁ ω₂ D₁ D₂ : ℂ} {a
         simp only [map_add, eval_linForm, linForm_add, eval_C, exp_add]
         ring
 
-/-! ### Examples 3.5–3.8: Degenerate-discriminant equations `\eqref{E-2.2}` and `\eqref{Meq-1.3}` -/
+/-! ### Examples 3.5–3.8: Degenerate-discriminant equations (3.1) and (2.4) -/
 
 /-- **Example 3.5.**
 For any `c ∈ ℂⁿ \ {0}` and `c`-shift-invariant polynomial `g`, constructs an entire
@@ -557,14 +564,14 @@ periodic-exponential solution of `3 f(z) + 2 (√3 f(z + c) + √5 f(z)) = exp(g
 (`SatisfiesEq36`) and the associated degenerate trinomial equation (`SatisfiesEq33`). -/
 theorem example35_solution {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0)
     {g : MvPolynomial (Fin n) ℂ} (hg_inv : g.IsShiftInvariant c) :
-    let sa : ℂ := 3
+    (let sa : ℂ := 3
     let sb : ℂ := 2
     let γ₁ : ℂ := (Real.sqrt 3 : ℂ)
     let γ₂ : ℂ := (Real.sqrt 5 : ℂ)
     ∃ f : (Fin n → ℂ) → ℂ,
       Differentiable ℂ f ∧
       SatisfiesEq36 n sa sb 1 1 γ₁ γ₂ c g f ∧
-      SatisfiesEq33 n 9 4 (1 * sa * sb) γ₁ γ₂ c g f := by
+      SatisfiesEq33 n 9 4 (1 * sa * sb) γ₁ γ₂ c g f) := by
   intro sa sb γ₁ γ₂
   have hs3 : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   have hs5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
@@ -592,14 +599,14 @@ periodic-exponential solution of `√7 f(z) + √3 (2 f(z + c) - f(z)) = -exp(g(
 (`SatisfiesEq36`) and the associated degenerate trinomial equation (`SatisfiesEq33`). -/
 theorem example36_solution {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0)
     {g : MvPolynomial (Fin n) ℂ} (hg_inv : g.IsShiftInvariant c) :
-    let sa : ℂ := (Real.sqrt 7 : ℂ)
+    (let sa : ℂ := (Real.sqrt 7 : ℂ)
     let sb : ℂ := (Real.sqrt 3 : ℂ)
     let γ₁ : ℂ := 2
     let γ₂ : ℂ := -1
     ∃ f : (Fin n → ℂ) → ℂ,
       Differentiable ℂ f ∧
       SatisfiesEq36 n sa sb 1 (-1) γ₁ γ₂ c g f ∧
-      SatisfiesEq33 n 7 3 (1 * sa * sb) γ₁ γ₂ c g f := by
+      SatisfiesEq33 n 7 3 (1 * sa * sb) γ₁ γ₂ c g f) := by
   intro sa sb γ₁ γ₂
   have hs7 : (0 : ℝ) < Real.sqrt 7 := Real.sqrt_pos.mpr (by norm_num)
   have hs3 : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
@@ -631,14 +638,14 @@ periodic-exponential solution of `√5 f(z) - √2 (3 f(z + c) - 2 f(z)) = exp(g
 (`SatisfiesEq36`) and the associated degenerate trinomial equation (`SatisfiesEq33`). -/
 theorem example37_solution {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0)
     {g : MvPolynomial (Fin n) ℂ} (hg_inv : g.IsShiftInvariant c) :
-    let sa : ℂ := (Real.sqrt 5 : ℂ)
+    (let sa : ℂ := (Real.sqrt 5 : ℂ)
     let sb : ℂ := (Real.sqrt 2 : ℂ)
     let γ₁ : ℂ := 3
     let γ₂ : ℂ := -2
     ∃ f : (Fin n → ℂ) → ℂ,
       Differentiable ℂ f ∧
       SatisfiesEq36 n sa sb (-1) 1 γ₁ γ₂ c g f ∧
-      SatisfiesEq33 n 5 2 ((-1) * sa * sb) γ₁ γ₂ c g f := by
+      SatisfiesEq33 n 5 2 ((-1) * sa * sb) γ₁ γ₂ c g f) := by
   intro sa sb γ₁ γ₂
   have hs5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
   have hs2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
@@ -670,14 +677,14 @@ periodic-exponential solution of `√2 f(z) - √3 (√7 f(z + c) + √11 f(z)) 
 (`SatisfiesEq36`) and the associated degenerate trinomial equation (`SatisfiesEq33`). -/
 theorem example38_solution {n : ℕ} {c : Fin n → ℂ} (hc : c ≠ 0)
     {g : MvPolynomial (Fin n) ℂ} (hg_inv : g.IsShiftInvariant c) :
-    let sa : ℂ := (Real.sqrt 2 : ℂ)
+    (let sa : ℂ := (Real.sqrt 2 : ℂ)
     let sb : ℂ := (Real.sqrt 3 : ℂ)
     let γ₁ : ℂ := (Real.sqrt 7 : ℂ)
     let γ₂ : ℂ := (Real.sqrt 11 : ℂ)
     ∃ f : (Fin n → ℂ) → ℂ,
       Differentiable ℂ f ∧
       SatisfiesEq36 n sa sb (-1) (-1) γ₁ γ₂ c g f ∧
-      SatisfiesEq33 n 2 3 ((-1) * sa * sb) γ₁ γ₂ c g f := by
+      SatisfiesEq33 n 2 3 ((-1) * sa * sb) γ₁ γ₂ c g f) := by
   intro sa sb γ₁ γ₂
   have hs7 : (0 : ℝ) < Real.sqrt 7 := Real.sqrt_pos.mpr (by norm_num)
   have hγ₁ : γ₁ ≠ 0 := Complex.ofReal_ne_zero.mpr hs7.ne'

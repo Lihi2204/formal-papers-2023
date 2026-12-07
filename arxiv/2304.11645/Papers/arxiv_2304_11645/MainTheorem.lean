@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Fang and Xiying Yuan,
-   "Turán problems for linear forests and cliques", arXiv:2304.11645v1,
-   https://arxiv.org/abs/2304.11645v1. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
+   "Turán problems for linear forests and cliques", arXiv:2304.11645v2,
+   https://arxiv.org/abs/2304.11645v2. Original paper copyright (c) 2023 Tao Fang and Xiying Yuan,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -19,10 +19,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Sound Lower Bound and Disproof of Theorem 1.5 for `arXiv:2304.11645v1`
+# Sound Lower Bound and Disproof of Theorem 1.5 for `arXiv:2304.11645v2`
 
 This module formalizes two results concerning Theorem 1.5 of Tao Fang and Xiying Yuan,
-*"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v1`), entirely under
+*"Turán problems for linear forests and cliques"* (`arXiv:2304.11645v2`), entirely under
 standard Lean axioms:
 
 1. **Sound Lower Bound (Section 3)**: Both extremal constructions from Section 3—the Turán graph

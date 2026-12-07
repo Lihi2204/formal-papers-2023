@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jarosław Grytczuk, Bartłomiej Pawlik, and Mariusz Pleszczyński, "Variations on shuffle squares",
-arXiv:2308.13882 (v1), https://arxiv.org/abs/2308.13882v1. Original paper copyright (c) 2023 the
+arXiv:2308.13882 (v2), https://arxiv.org/abs/2308.13882v2. Original paper copyright (c) 2023 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ This module formalizes the bipartite covering graph $G_n$, permutation covering 
 covering sizes $m_k(n)$, binary cyclic/inverse-paired upper bounds, Conjecture 3
 (`LinearCoveringConjecture`), and the conditional ternary bound from Conjecture 2 in Section 2.4
 ("Large alphabets and canonical words", lines 216–224) of Jarosław Grytczuk, Bartłomiej Pawlik,
-and Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v1`):
+and Mariusz Pleszczyński, *Variations on shuffle squares* (`arXiv:2308.13882v2`):
 
 1. **Even $k$-ary words $E_{2n}$, bipartite neighborhood $N(X)$ in $G_n$, covering sets, and
    $m_k(n)$**: `evenWords k n` models all $k$-ary words of length $2n$ in which each letter of

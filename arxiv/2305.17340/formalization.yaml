@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2305.17340"
-  description: "Lean 4 formalization of \"Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems\" (arXiv:2305.17340v2)."
+  description: "Lean 4 formalization of \"Alternating Proximity Mapping Method for Convex-Concave Saddle-Point Problems\" (arXiv:2305.17340v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,10 +19,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2305.17340v2"
+    url: "https://arxiv.org/abs/2305.17340v3"
     source_category: "arxiv"
     arxiv: "2305.17340"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     venue: "arXiv math.OC"
 
 related_formalizations:

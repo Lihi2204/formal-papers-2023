@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Papers.arxiv_2305_18155.MetaConformalWard
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Meta-Schrödinger Two-Point Ward Identities (`arXiv:2305.18155v1`, Sec. 5)
+# Meta-Schrödinger Two-Point Ward Identities (`arXiv:2305.18155v2`, Sec. 5)
 
 Formalization of the standard and ageing meta-Schrödinger two-point Ward PDEs in Section 5
 (`sec:cov-2point`) of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Galilean `p`-integration (`eq:pdependence`) and standard 1D Ward solution (`msStdWard_iff`).
 2. Rotationally invariant ageing meta-Schrödinger two-point function `msAgeingTwoPtRadial`
    in arbitrary transverse dimension `d_⊥` (`eq:twopointmetaschfinal2`) and full 9-generator

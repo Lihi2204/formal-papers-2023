@@ -29,8 +29,7 @@ Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2312.02805».satisfiesCarlemanSeries_sparseMomentSeq`: Lemma 3.8
-  (`\label{pap1-Carleman}`).
+* `Papers.«arxiv-2312.02805».satisfiesCarlemanSeries_sparseMomentSeq`: Section 3.2 Lemma 2.2.
 * `Papers.«arxiv-2312.02805».isHankelPosSemidef_sparseMomentSeq`,
   `Papers.«arxiv-2312.02805».isHankelPosSemidef_denseMomentSeq`: Hankel positive semidefiniteness
   of sparse and dense limiting moment sequences.
@@ -39,21 +38,18 @@ Lean axioms.
 * `Papers.«arxiv-2312.02805».denseLSD_support_subset_Icc`: compact support bound `[-2 √M, 2 √M]`
   for `denseLSD`.
 * `Papers.«arxiv-2312.02805».tendstoSpectralDistributionInProb_sparseScaledAdj`,
-  `Papers.«arxiv-2312.02805».tendsto_sparseLSD_atTop`: Theorem 2.6(a,b)
-  (`\label{pap1-momenttheorem}`).
-* `Papers.«arxiv-2312.02805».tendstoSpectralDistributionInProb_denseScaledAdj`: Theorem 2.1
-  (`\label{theorem:dense}`).
+  `Papers.«arxiv-2312.02805».tendsto_sparseLSD_atTop`: Theorem 2.7(a,b).
+* `Papers.«arxiv-2312.02805».tendstoSpectralDistributionInProb_denseScaledAdj`: Theorem 1.1.
 * `Papers.«arxiv-2312.02805».integral_pow_two_mul_denseLSD_eq_closedTreeWalk`,
-  `Papers.«arxiv-2312.02805».integral_pow_two_mul_add_one_denseLSD`: Proposition 2.2(a)
-  (`\label{moments:zhu}`).
-* `Papers.«arxiv-2312.02805».integral_pow_two_sparseLSD`: Remark 2.7.
+  `Papers.«arxiv-2312.02805».integral_pow_two_mul_add_one_denseLSD`: Proposition 1.2(a).
+* `Papers.«arxiv-2312.02805».integral_pow_two_sparseLSD`: Remark 2.8.
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2312.02805v1`):
-* Section 2.1: Theorem 2.1 (`\label{theorem:dense}`) and Proposition 2.2(a) (`\label{moments:zhu}`).
-* Section 2.2: Theorem 2.6(a,b) (`\label{pap1-momenttheorem}`) and Remark 2.7.
-* Section 3.3: Lemma 3.8 (`\label{pap1-Carleman}`).
+* Section 2.1: Theorem 1.1 and Proposition 1.2(a).
+* Section 2.2: Theorem 2.7(a,b) and Remark 2.8.
+* Section 3.2: Lemma 2.2.
 -/
 
 public section
@@ -65,7 +61,7 @@ namespace Papers.arxiv_2312_02805
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
 
-/-! ### 1. Carleman uniqueness (Lemma 3.8) and Hankel positive semidefiniteness -/
+/-! ### 1. Carleman uniqueness (Section 3.2 Lemma 2.2) and Hankel positive semidefiniteness -/
 
 private lemma card_finpartition_univ_le (k : ℕ) :
     Fintype.card (Finpartition (univ : Finset (Fin k))) ≤ k ^ k := by
@@ -108,7 +104,7 @@ private lemma card_parts_le_half_specialSymmetric {n : ℕ}
     _ = 2 * n := by rw [π.sum_card_parts, card_univ, Fintype.card_fin]
   omega
 
-/-- Lemma 3.8 (`\label{pap1-Carleman}`): the sparse limiting moment sequence satisfies
+/-- Section 3.2 Lemma 2.2 (`main.tex:1466`): the sparse limiting moment sequence satisfies
 Carleman's condition `∑ n, (m_{2n})^{-1/(2n)} = ∞`. -/
 theorem satisfiesCarlemanSeries_sparseMomentSeq {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
     {μ_w : ProbabilityMeasure ℝ} (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)
@@ -532,7 +528,7 @@ theorem eq_denseLSD_of_forall_integral_pow_eq {f : ℝ → ℝ → ℝ} (hf : Is
   (isMomentDeterminate_denseLSD hf hμ).eq_of_forall_integral_pow_eq fun k ↦
     ⟨(hν k).1, (hν k).2.trans (integral_pow_denseLSD hf hμ k).symm⟩
 
-/-! ### 3. Main method-of-moments theorems (Theorems 2.6, 2.1, Proposition 2.2(a), Remark 2.7) -/
+/-! ### 3. Main method-of-moments theorems (Theorems 2.7, 1.1, Proposition 1.2(a), Remark 2.8) -/
 
 private lemma tendstoSpectralDistributionInProb_of_tendstoInProb_moments
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -554,7 +550,7 @@ private lemma tendstoSpectralDistributionInProb_of_tendstoInProb_moments
     (fun k _ δ hδ ↦ by simpa only [Measure.real_def] using hmom k hδ)
     g hε₀
 
-/-- Theorem 2.6(a) (`\label{pap1-momenttheorem}`): weak convergence in probability of the
+/-- Theorem 2.7(a) (`main.tex:556`): weak convergence in probability of the
 empirical spectral distribution of `sparseScaledAdj lam (M (N + 1) ω)` to `sparseLSD f μ_w lam`.
 -/
 theorem tendstoSpectralDistributionInProb_sparseScaledAdj
@@ -577,7 +573,7 @@ theorem tendstoSpectralDistributionInProb_sparseScaledAdj
   rw [integral_pow_sparseLSD hf hμ hlam k]
   exact tendstoInProb_normalizedTrace_sparseScaledAdj hε hf hw hM k hδ
 
-/-- Theorem 2.6(a) for zero-diagonal sparse scaled adjacency matrices
+/-- Theorem 2.7(a) for zero-diagonal sparse scaled adjacency matrices
 `zeroDiag (sparseScaledAdj lam (M (N + 1) ω))`. -/
 theorem tendstoSpectralDistributionInProb_zeroDiag_sparseScaledAdj
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -593,7 +589,7 @@ theorem tendstoSpectralDistributionInProb_zeroDiag_sparseScaledAdj
   (tendstoSpectralDistributionInProb_zeroDiag_sparseScaledAdj_iff hf hε hw hM).mpr
     (tendstoSpectralDistributionInProb_sparseScaledAdj hε hf hw hM)
 
-/-- Theorem 2.6(b) (`\label{pap1-momenttheorem}`): as `lam → ∞`, `sparseLSD f μ_w lam` converges
+/-- Theorem 2.7(b) (`main.tex:556`): as `lam → ∞`, `sparseLSD f μ_w lam` converges
 weakly to `denseLSD f μ_w`. -/
 theorem tendsto_sparseLSD_atTop {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
     {μ_w : ProbabilityMeasure ℝ} (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) :
@@ -630,7 +626,7 @@ theorem tendsto_sparseLSD_atTop {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
   obtain ⟨n, hn⟩ := (hlevy0.eventually (gt_mem_nhds hε)).exists
   exact hn.not_ge (hlams_eps n)
 
-/-- Theorem 2.1 (`\label{theorem:dense}`) for centered zero-diagonal dense scaled adjacency
+/-- Theorem 1.1 (`main.tex:289`) for centered zero-diagonal dense scaled adjacency
 matrices. -/
 theorem tendstoSpectralDistributionInProb_zeroDiag_centered_denseScaledAdj
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -653,7 +649,7 @@ theorem tendstoSpectralDistributionInProb_zeroDiag_centered_denseScaledAdj
   rw [integral_pow_denseLSD hf hμ k]
   exact tendstoInProb_normalizedTrace_zeroDiag_centered_denseScaledAdj hε hf hw hM k hδ
 
-/-- Theorem 2.1 (`\label{theorem:dense}`): weak convergence in probability of the empirical
+/-- Theorem 1.1 (`main.tex:289`): weak convergence in probability of the empirical
 spectral distribution of `denseScaledAdj (N + 1) (ε (N + 1)) (M (N + 1) ω)` to
 `denseLSD f μ_w`. -/
 theorem tendstoSpectralDistributionInProb_denseScaledAdj
@@ -670,7 +666,7 @@ theorem tendstoSpectralDistributionInProb_denseScaledAdj
   (tendstoSpectralDistributionInProb_zeroDiag_centered_denseScaledAdj_iff hf hε hw hM).mp
     (tendstoSpectralDistributionInProb_zeroDiag_centered_denseScaledAdj hε hf hw hM)
 
-/-- Proposition 2.2(a) (`\label{moments:zhu}`), odd moments: all odd moments of `denseLSD f μ_w`
+/-- Proposition 1.2(a) (`main.tex:310`), odd moments: all odd moments of `denseLSD f μ_w`
 vanish. -/
 theorem integral_pow_two_mul_add_one_denseLSD {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
     {μ_w : ProbabilityMeasure ℝ} (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0) (k : ℕ) :
@@ -684,7 +680,7 @@ theorem integral_pow_two_mul_denseLSD_eq_noncrossing {f : ℝ → ℝ → ℝ} (
       ∑ π ∈ noncrossingPairingFinset (2 * k), ierHomDensity (partitionGraph π) f μ_w := by
   rw [integral_pow_denseLSD hf hμ, denseMomentSeq_two_mul]
 
-/-- Proposition 2.2(a) (`\label{moments:zhu}`), even moments: `∫ x^{2k} dμ_f` equals the sum of
+/-- Proposition 1.2(a) (`main.tex:310`), even moments: `∫ x^{2k} dμ_f` equals the sum of
 homomorphism densities `ierHomDensity` over all rooted planar trees (closed tree walks of
 semilength `k`). -/
 theorem integral_pow_two_mul_denseLSD_eq_closedTreeWalk {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
@@ -717,7 +713,7 @@ theorem integral_pow_two_mul_denseLSD_eq_closedTreeWalk {f : ℝ → ℝ → ℝ
     refine Finset.sum_congr rfl fun π _ ↦ ?_
     exact ierHomDensity_congr_equiv (partitionGraphIsoClosedTreeWalkGraph (Nat.succ_pos m) π) f μ_w
 
-/-- Remark 2.7: the second moment of `sparseLSD f μ_w lam` equals
+/-- Remark 2.8: the second moment of `sparseLSD f μ_w lam` equals
 `∫ x, ∫ y, f x y dμ_w(y) dμ_w(x)`. -/
 theorem integral_pow_two_sparseLSD {f : ℝ → ℝ → ℝ} (hf : IsIERKernel f)
     {μ_w : ProbabilityMeasure ℝ} (hμ : (μ_w : Measure ℝ) (Set.Iio 0) = 0)

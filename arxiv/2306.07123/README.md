@@ -1,5 +1,7 @@
 # Analysis of the Relative Entropy Asymmetry in the Regularization of Empirical Risk Minimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, and H. Vincent Poor**,
 *Analysis of the Relative Entropy Asymmetry in the Regularization of Empirical Risk Minimization*
 (`arXiv:2306.07123v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,

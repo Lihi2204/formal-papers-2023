@@ -1,17 +1,19 @@
-# Formalization of `arXiv:2310.01591v1`
+# Formalization of `arXiv:2310.01591v2`
 
-Lean 4 formalization of Barak Budnick, Ofer Biham, and Eytan Katzav, *The distribution of shortest path lengths on trees of a given size in subcritical Erdős–Rényi networks*, `arXiv:2310.01591v1` (Physical Review E 108, 044310, 2023).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Barak Budnick, Ofer Biham, and Eytan Katzav, *The distribution of shortest path lengths on trees of a given size in subcritical Erdős–Rényi networks*, `arXiv:2310.01591v2` (Physical Review E 108, 044310, 2023).
 
 ## Scope
 
-Every compiled mathematical definition, proposition, identity, asymptotic expansion, and proof in `arXiv:2310.01591v1` (`SPT.tex`, Sections I–V and Appendix A, Eqs. 1–52 and A1–A16, plus Figure 2 small-size tree topology counts) is formalized inside `namespace Papers.arxiv_2310_01591` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Numerical simulation data points in Figures 1 and 3–7 are empirical Monte Carlo benchmarks rather than mathematical statements and are out of scope. Two minor source discrepancies in `arXiv:2310.01591v1` (Eq. 27 and Eq. 46) are documented with formal counterexamples and sharp repairs in `## Formalization Notes` below.
+Every compiled mathematical definition, proposition, identity, asymptotic expansion, and proof in `arXiv:2310.01591v2` (`SPT.tex`, Sections I–V and Appendix A, Eqs. 1–52 and A1–A16, plus Figure 2 small-size tree topology counts) is formalized inside `namespace Papers.arxiv_2310_01591` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Numerical simulation data points in Figures 1 and 3–7 are empirical Monte Carlo benchmarks rather than mathematical statements and are out of scope. Two minor source discrepancies in `arXiv:2310.01591v2` (Eq. 27 and Eq. 46) are documented with formal counterexamples and sharp repairs in `## Formalization Notes` below.
 
 ## Source & Attribution
 
 - **Title**: *The distribution of shortest path lengths on trees of a given size in subcritical Erdos-Renyi networks*
 - **Author(s)**: Barak Budnick, Ofer Biham, Eytan Katzav
 - **Copyright**: Copyright © 2023 Barak Budnick, Ofer Biham, Eytan Katzav (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.01591 (`arXiv:2310.01591v1`); DOI: https://doi.org/10.1103/PhysRevE.108.044310; Physical Review E 108, 044310 (2023)
+- **Source**: https://arxiv.org/abs/2310.01591 (`arXiv:2310.01591v2`); DOI: https://doi.org/10.1103/PhysRevE.108.044310; Physical Review E 108, 044310 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,12 +21,12 @@ Every compiled mathematical definition, proposition, identity, asymptotic expans
 ## Formalization Notes
 
 1. **Strict Decrease Threshold for the Mode $\ell_{\mathrm{mode}}$ (Section II, Eq. 27)**:
-   - **Compiled source claim**: In Section II (`SPT.tex`, lines 690–715, `arXiv:2310.01591v1`), $\ell_{\mathrm{mode}}$ is defined as the lowest positive integer $\ell$ satisfying the strict inequality $P(L = \ell + 1 \mid S = s) < P(L = \ell \mid S = s)$, which is shown in Eq. (26) to be equivalent to $\ell > (\sqrt{4s + 1} - 3)/2$. Eq. (27) then writes $\ell_{\mathrm{mode}} = \lceil (\sqrt{4s + 1} - 3)/2 \rceil$.
+   - **Compiled source claim**: In Section II (`SPT.tex`, lines 690–715, `arXiv:2310.01591v2`), $\ell_{\mathrm{mode}}$ is defined as the lowest positive integer $\ell$ satisfying the strict inequality $P(L = \ell + 1 \mid S = s) < P(L = \ell \mid S = s)$, which is shown in Eq. (26) to be equivalent to $\ell > (\sqrt{4s + 1} - 3)/2$. Eq. (27) then writes $\ell_{\mathrm{mode}} = \lceil (\sqrt{4s + 1} - 3)/2 \rceil$.
    - **Note**: Whenever $s = (k + 1)(k + 2)$ for an integer $k \ge 1$ (e.g., $s = 6$ for $k = 1$, $s = 12$ for $k = 2$, $s = 20$ for $k = 3$), the threshold $(\sqrt{4s + 1} - 3)/2 = k$ is an exact integer. At $\ell = k$, $\lceil k \rceil = k$ gives equality $P(L = k + 1 \mid S = s) = P(L = k \mid S = s)$ rather than strict decrease.
    - **Formal counterexample & repair**: `Papers.arxiv_2310_01591.erratum_mode_counterexample_six` and `Papers.arxiv_2310_01591.erratum_mode_counterexample_family` in [ErrataCounterexamples.lean](Papers/arxiv_2310_01591/ErrataCounterexamples.lean) establish the tie at $s = 6$ ($1/3 = 1/3$) and for all $s = (k + 1)(k + 2)$ ($k \ge 1$). `Papers.arxiv_2310_01591.erratum_mode_sharp_repair` proves that for all $s \ge 3$ and $1 \le \ell \le s - 2$, the strict inequality $P(L = \ell + 1 \mid S = s) < P(L = \ell \mid S = s)$ holds if and only if $\ell \ge \lfloor (\sqrt{4s + 1} - 3)/2 \rfloor + 1$, which agrees with Eq. (27) outside $s = (k + 1)(k + 2)$ (`Papers.arxiv_2310_01591.treeDSPLMode_eq_ceil_of_ne_mul_succ` in [InversionDSPL.lean](Papers/arxiv_2310_01591/InversionDSPL.lean)) and preserves $\ell_{\mathrm{mode}} \sim \sqrt{s}$.
 
 2. **Constant Term in the Second-Moment Asymptotic Expansion (Section III, Eq. 46, `SPT.tex` lines 1156–1160)**:
-   - **Compiled source claim**: In Section III (`SPT.tex`, lines 1156–1160, `arXiv:2310.01591v1`, Eq. 46), the large-$s$ asymptotic expansion of the second moment $\mathbb{E}[L^2 \mid S = s]$ is written as $\mathbb{E}[L^2 \mid S = s] = 2s - 3\sqrt{\pi / 2}\sqrt{s} + 2 + \mathcal{O}(1/\sqrt{s})$.
+   - **Compiled source claim**: In Section III (`SPT.tex`, lines 1156–1160, `arXiv:2310.01591v2`, Eq. 46), the large-$s$ asymptotic expansion of the second moment $\mathbb{E}[L^2 \mid S = s]$ is written as $\mathbb{E}[L^2 \mid S = s] = 2s - 3\sqrt{\pi / 2}\sqrt{s} + 2 + \mathcal{O}(1/\sqrt{s})$.
    - **Note**: Substituting Eq. (43) and Eq. (44) into the exact formula Eq. (41) yields $\mathbb{E}[L^2 \mid S = s] = \frac{s}{s - 1}(2s - 3\sqrt{\pi / 2}\sqrt{s} + 2 + \mathcal{O}(1/\sqrt{s}))$. Expanding $\frac{s}{s - 1} = 1 + \frac{1}{s} + \mathcal{O}(s^{-2})$ against the leading $2s$ term contributes $+2$ to the constant term, giving $+4$ rather than $+2$ (which also cancels in Eq. 47 for $\mathrm{Var}(L \mid S = s)$).
    - **Formal counterexample & repair**: `Papers.arxiv_2310_01591.erratum_secondMoment_constant_counterexample` in [ErrataCounterexamples.lean](Papers/arxiv_2310_01591/ErrataCounterexamples.lean) proves that the residual $\mathbb{E}[L^2 \mid S = s] - (2s - 3\sqrt{\pi / 2}\sqrt{s} + 2)$ converges to $2 \ne 0$ as $s \to \infty$ (and is not $\mathcal{O}(1/\sqrt{s})$), while `Papers.arxiv_2310_01591.treeDSPLSecondMoment_asymptotic` in [MomentsAsymptotics.lean](Papers/arxiv_2310_01591/MomentsAsymptotics.lean) proves the repaired asymptotic expansion $\mathbb{E}[L^2 \mid S = s] = 2s - 3\sqrt{\pi / 2}\sqrt{s} + 4 + \mathcal{O}(1/\sqrt{s})$.
 

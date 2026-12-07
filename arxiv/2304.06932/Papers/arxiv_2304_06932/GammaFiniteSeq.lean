@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Algebra.DirectSum.FiniteSupport
 
 This file formalizes Section 7 (Definition 11), Section 8.2 (Lemma 13 and Corollary 4), and
 Section 11.2 (Lemma 25) of Nathaniel Gallup, *The Grothendieck Ring of Certain Non-Noetherian
-Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under standard Lean axioms:
+Group-Graded Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under standard Lean axioms:
 
 * `IsGammaFiniteSeq` and `IsGammaFiniteComplex`: `Γ`-finite sequences and chain complexes in
   `BDFModuleCat 𝒜` (Definition 11), uniform vanishing on finite sets and cone downward closures,

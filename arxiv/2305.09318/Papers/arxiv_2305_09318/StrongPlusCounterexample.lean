@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xueyan Niu, Deniz Gündüz, Bo Bai, Wei Han,
-   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v1),
+   "Conditional Rate-Distortion-Perception Trade-Off", arXiv:2305.09318 (v2),
    https://arxiv.org/abs/2305.09318. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ $(R, R_0, 0, \Pi)$ is not strongly achievable (`¬ IsAchievableStrong P_XZ D R R
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2305.09318v1`):
+In `main.tex` (`arXiv:2305.09318v2`):
 - Section II, Definition 5 (lines 263–266) and Theorem 2.1 (lines 290–292);
   Section IV, lines 494–502.
 

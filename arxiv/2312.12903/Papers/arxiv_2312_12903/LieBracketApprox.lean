@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifei Duan, Yongqiang Cai, "A Minimal
-   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v1),
+   Control Family of Dynamical Systems for Universal Approximation", arXiv:2312.12903 (v2),
    https://arxiv.org/abs/2312.12903. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Auxiliary inductive flow-approximation lemmas for Corollary 1
 from Yifei Duan and Yongqiang Cai, *A Minimal Control Family of Dynamical Systems for Universal
-Approximation* (`arXiv:2312.12903v1`, `root.tex`, lines 878–891):
+Approximation* (`arXiv:2312.12903v2`, `root.tex`, lines 878–891):
 using the 4-flow commutator approximation (`commutator_flow_approx`), structural induction over
 iterated Lie brackets (`LieBracketClosure`) shows that short-time cutoff flows of every iterated
 Lie bracket in $\mathrm{Lie}(\mathcal{F})$ are uniformly approximable on compact balls by
@@ -39,7 +39,7 @@ $\mathcal{H}(\mathcal{F})$.
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2312.12903v1`):
+* `root.tex` (`arXiv:2312.12903v2`):
   - Commutator flow iteration (`root.tex:878-885`): `ApproxCutoffFlowable`,
     `approx_flowMap_cutoff_of_lieBracketClosure`.
 

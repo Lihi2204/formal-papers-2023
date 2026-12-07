@@ -1,5 +1,7 @@
 # Formalization of *Two Games on Arithmetic Functions: SALIQUANT and NONTOTIENT*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies found in the compiled text of `Games_Crew.tex` (`arXiv:2309.01231v1`, `2023-09-03`), together with Lean 4 counterexamples in [`Errata.lean`](Papers/arxiv_2309_01231/Errata.lean) and repaired formalizations in [`Nontotient.lean`](Papers/arxiv_2309_01231/Nontotient.lean) and [`Fundamental.lean`](Papers/arxiv_2309_01231/Fundamental.lean).

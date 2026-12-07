@@ -1,13 +1,15 @@
-# Infinite-Dimensional Representations of Cubic and Quintic Algebras and Special Functions (`arXiv:2302.11945v1`)
+# Infinite-Dimensional Representations of Cubic and Quintic Algebras and Special Functions (`arXiv:2302.11945v2`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of all compiled mathematical definitions, algebras, differential-operator realizations, special-function separation theorems, and infinite-dimensional representation recurrences in Ian Marquette, Junze Zhang, and Yao-Zhong Zhang, *Infinite-dimensional representations of cubic and quintic algebras and special functions* (`arXiv:2302.11945v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of all compiled mathematical definitions, algebras, differential-operator realizations, special-function separation theorems, and infinite-dimensional representation recurrences in Ian Marquette, Junze Zhang, and Yao-Zhong Zhang, *Infinite-dimensional representations of cubic and quintic algebras and special functions* (`arXiv:2302.11945v2`).
 
 ## Source & Attribution
 
 - **Title**: *Infinite dimensional representations of cubic and quintic algebras and special functions*
 - **Author(s)**: Ian Marquette, Junze Zhang, Yao-Zhong Zhang
 - **Copyright**: Copyright © 2023 Ian Marquette, Junze Zhang, Yao-Zhong Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.11945 (`arXiv:2302.11945v1`); DOI: https://doi.org/10.1140/epjp/s13360-023-04155-2; European Physical Journal Plus, 138 (6) 537 (2023)
+- **Source**: https://arxiv.org/abs/2302.11945 (`arXiv:2302.11945v2`); DOI: https://doi.org/10.1140/epjp/s13360-023-04155-2; European Physical Journal Plus, 138 (6) 537 (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of all compiled mathematical d
   - **Section 2**: associative binomial commutator identities, eigenspace preservation, polynomial derivation calculus, smooth 2D differential operator algebra `SmoothSection U`, and ODE derivative reduction $P_n, Q_n$.
   - **Sections 3.1–3.4**: the cubic symmetry algebras of 2D Darboux spaces $D_{\mathrm{I}}$, $D_{\mathrm{II}}$, $D_{\mathrm{III}}$, and $D_{\mathrm{IV}}$ — universal quotient algebras, central Casimirs, smooth PDE realizations, Airy / Bessel / Whittaker / Gauss hypergeometric separations, induced cyclic representations, and concrete `ℕ →₀ k` / `ℤ →₀ ℂ` / `(ℕ × ℕ) →₀ ℂ` non-vacuous representations.
   - **Section 4**: the quintic symmetry algebra $\mathfrak{Q}(5)$ — universal algebra, central Casimir, 2D PDE realization via $\mathfrak{sl}_2$ normal form, Whittaker separation, Proposition 4.1, Corollary 4.2 ($V_{m,n} = W$), and concrete `ℕ →₀ ℝ` infinite-dimensional representation `quinticRep`.
-- **Errata and Repairs**: Where literal printed formulas in `arXiv:2302.11945v1` contain sign, index, scaling, or structural discrepancies (including Section 2 Lemma 2.1, Sections 3.1–3.4 PDE/ODE/representation identities, and Section 4 operators/Casimir/Proposition 4.1), this formalization proves explicit standard-Lean-axiom counterexamples to the literal printed expressions and establishes the sharp repaired statements and full downstream results. See [Formalization Notes](#formalization-notes) for the complete item-by-item log.
+- **Errata and Repairs**: Where literal printed formulas in `arXiv:2302.11945v2` contain sign, index, scaling, or structural discrepancies (including Section 2 Lemma 2.1, Sections 3.1–3.4 PDE/ODE/representation identities, and Section 4 operators/Casimir/Proposition 4.1), this formalization proves explicit standard-Lean-axiom counterexamples to the literal printed expressions and establishes the sharp repaired statements and full downstream results. See [Formalization Notes](#formalization-notes) for the complete item-by-item log.
 - **Non-theorem Prose & Uncompiled Draft Text**: Sections 1 (Introduction, lines 111–128), 5 (Conclusion, lines 865–876), and 6 (Acknowledgement, lines 877–879) are prose/acknowledgement sections with no formal theorem claims; draft text following `\end{document}` (lines 892–977) is uncompiled and outside scope.
 
 ## Canonical Upstream Carriers Reused
@@ -64,7 +66,7 @@ All declarations live strictly inside `namespace Papers.arxiv_2302_11945`.
 
 This section records the statement and typographical discrepancies identified during the Lean 4 formalization of:
 
-> Ian Marquette, Junze Zhang, Yao-Zhong Zhang, *Infinite-dimensional representations of cubic and quintic algebras and special functions*, `arXiv:2302.11945v1` (European Physical Journal Plus 138(6) 537 (2023), DOI `10.1140/epjp/s13360-023-04155-2`).
+> Ian Marquette, Junze Zhang, Yao-Zhong Zhang, *Infinite-dimensional representations of cubic and quintic algebras and special functions*, `arXiv:2302.11945v2` (European Physical Journal Plus 138(6) 537 (2023), DOI `10.1140/epjp/s13360-023-04155-2`).
 
 All line citations below refer to the compiled LaTeX source `Infinite_dimensional_representations_of_cubic_and_quintic_algebras_and_special_functions.tex` (lines 1–886 up to `\end{document}`). Every discrepancy below is witnessed by a compiling, `0-sorry` counterexample theorem strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) alongside the sharp repaired mathematical result inside `namespace Papers.arxiv_2302_11945`.
 

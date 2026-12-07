@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Greg Bodwin, Lily Wang, "Improved Shortest Path Restoration Lemmas for Multiple Edge
-   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v1),
-   https://arxiv.org/abs/2309.07964v1. Original paper copyright (c) 2023 the author(s), licensed
+   Failures: Trade-offs Between Fault-tolerance and Subpaths", arXiv:2309.07964 (v2),
+   https://arxiv.org/abs/2309.07964v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.ZMod.Basic
 
 /-!
-# Weighted Replacement Walks & Interleaved Partitions (`arXiv:2309.07964v1`, Section 1.2 & 5)
+# Weighted Replacement Walks & Interleaved Partitions (`arXiv:2309.07964v2`, Section 1.2 & 5)
 
 Weighted shortest-walk and `f`-fault replacement-walk predicates on `SimpleGraph`, `Sym2 V` edge
 weights, first-fault walk splitting (`weightedFirstFaultWalk`), alternating interleaved walk
@@ -39,7 +39,7 @@ walk-weight / `ZMod 2` edge-parity lemmas for weighted restoration.
 ## Source correspondence
 
 Corresponds to definitions and splitting preliminaries for `main.tex`
-(`arXiv:2309.07964v1`, Section 1.2 and Section 5).
+(`arXiv:2309.07964v2`, Section 1.2 and Section 5).
 
 ## Formalization Notes
 

@@ -1,16 +1,18 @@
 # Formalization of `arxiv-2312.15774`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records mathematical discrepancies identified in the compiled LaTeX source
-`main.tex` (`arXiv:2312.15774v1`) of Yueqi Sheng and Qiang Wu,
+`main.tex` (`arXiv:2312.15774v2`) of Yueqi Sheng and Qiang Wu,
 *Central limit theorem of overlap for the mean field Ghatak–Sherrington model*
 (DOI `10.1063/5.0213436`). Every discrepancy below is repairable, accompanied by a formal
 counterexample on the canonical Ghatak–Sherrington spin-glass carriers proved under standard Lean
 axioms in `ErrataBasis.lean` or `ErrataMoments.lean`, and repaired cleanly across all downstream
 results.
 
-1. **Proposition 1.1 (`main.tex:170-171`, `arXiv:2312.15774v1`) — spin-radius
+1. **Proposition 1.1 (`main.tex:170-171`, `arXiv:2312.15774v2`) — spin-radius
    exponent `S^2` vs `S^4` in the distinct-overlap bound**:
    - *Source text*: States $\nu((R_{1,2} - q)^2) \le \frac{16 S^2}{N}$ for distinct replicas
      (whereas the self-overlap bound on the next line already reads
@@ -25,7 +27,7 @@ results.
    - *Repair*: Formalized as `Papers.arxiv_2312_15774.prop_ac21` (`Concentration.lean`) with
      bound $16 S^4 / N$ for both $R_{1,2}$ and $R_{1,1}$.
 
-2. **Definition 1.2 (`main.tex:187-190`, `arXiv:2312.15774v1`) — diagonal vs
+2. **Definition 1.2 (`main.tex:187-190`, `arXiv:2312.15774v2`) — diagonal vs
    off-diagonal swap of `p` and `q`**:
    - *Source text*: Defines $Q_{k,l} := p$ if $k \neq l$ and $Q_{k,l} := q$ if $k = l$, inverting
      the convention of Proposition 1.1 (`main.tex:170`) and the rest of the paper (where $p$ is the
@@ -38,7 +40,7 @@ results.
    - *Repair*: `Papers.arxiv_2312_15774.targetOverlap` (`FixedPoint.lean`) sets
      $Q_{k,l} = p$ when $k = l$ and $Q_{k,l} = q$ when $k \neq l$.
 
-3. **Definition 2.1 (`main.tex:313-318`, `arXiv:2312.15774v1`) — scalar
+3. **Definition 2.1 (`main.tex:313-318`, `arXiv:2312.15774v2`) — scalar
    `b = ⟨σ_1⟩`, `b̃ = ⟨σ_1^2⟩` vs site-wise `b_i`, `b̃_i`**:
    - *Source text*: Writes a single site-1 quenched mean $b := \langle \sigma_1 \rangle$ and
      $\tilde{b} := \langle \sigma_1^2 \rangle$ inside the site sums defining $T_{k,l}, T_k, S_l, T, S$.
@@ -53,7 +55,7 @@ results.
    - *Repair*: `Papers.arxiv_2312_15774.basisTkl`, `basisTk`, `basisSl`, `basisTGen`,
      `basisSGen` (`Basis.lean`) use site-wise `quenchedSiteMean` and `quenchedSiteSqMean`.
 
-4. **Lemma 2.2 (`main.tex:330-334`, `arXiv:2312.15774v1`) — converse
+4. **Lemma 2.2 (`main.tex:330-334`, `arXiv:2312.15774v2`) — converse
    direction at `h = 0`**:
    - *Source text*: Asserts an "if and only if" characterization of uncorrelated basis pairs
      ($\operatorname{Cov}(X, Y) = 0$ iff $\{X, Y\}$ is not $\{S_k, T_k\}$ or $\{S, T\}$).
@@ -68,7 +70,7 @@ results.
      outside $\{S_k, T_k\}$ and $\{S, T\}$) is proved in
      `Papers.arxiv_2312_15774.lem_independence_quenched` and `lem_independence_cov` (`Basis.lean`).
 
-5. **Eq. (3.4) (`main.tex:580-589`, `arXiv:2312.15774v1`) — set-brace
+5. **Eq. (3.4) (`main.tex:580-589`, `arXiv:2312.15774v2`) — set-brace
    parity and `+ R_{n, f}` sign**:
    - *Source text*: Writes the replica-pair sign as $(-1)^{|\{a, b\} \cap [n]|}$ (using set braces,
      which collapses diagonal pairs $a = b \le n$ to cardinality $1$, giving $-1$ instead of $+1$)
@@ -82,7 +84,7 @@ results.
      `(-1)^{1_{a < n} + 1_{b < n}}` (positive on diagonal pairs $a = b$) and the correct minus sign
      on the remainder term.
 
-6. **Corollary 3.8 (`main.tex:661`, `arXiv:2312.15774v1`) — missing
+6. **Corollary 3.8 (`main.tex:661`, `arXiv:2312.15774v2`) — missing
    `k`-dependent growth factor in `(C' / N)^k`**:
    - *Source text*: States $\nu((R^-_{1,2} - q)^{2k}) \le (C' / N)^k$ with a single constant $C'$
      independent of $k$.
@@ -96,7 +98,7 @@ results.
      $k$-dependent bound $(C' \cdot k / N)^k$ (yielding the exact `O_N(2k)` scaling used throughout
      Sections 3–4).
 
-7. **Theorem 4.18 (`main.tex:1959`, `arXiv:2312.15774v1`) — omitted `1/2`
+7. **Theorem 4.18 (`main.tex:1959`, `arXiv:2312.15774v2`) — omitted `1/2`
    factor in the `β^2 E K_4 B_1^2` term of `C_0`**:
    - *Source text*: In the closed formula for $C_0$, writes
      $(M_2 I_5 / 2 + \beta^2 E K_4) B_1^2$, omitting the factor $1/2$ on $\beta^2 E K_4 B_1^2$
@@ -111,7 +113,7 @@ results.
      `thm_var_ST` (`MomentsST.lean`).
 
 8. **Theorem 1.3 (`main.tex:221`), Lemma 4.1 (`main.tex:1292`), and Theorem 4.12
-   (`main.tex:1765-1766`, `arXiv:2312.15774v1`) — `C_0^2` vs unsquared signed covariance `C_0`**:
+   (`main.tex:1765-1766`, `arXiv:2312.15774v2`) — `C_0^2` vs unsquared signed covariance `C_0`**:
    - *Source text*: Writes $C_0^2$ in the covariance entries of Theorem 1.3, Lemma 4.1, and
      Theorem 4.12, whereas Theorem 4.18 (`main.tex:1959`) defines
      $\nu(ST) = C_0 + O_N(3)$ without a square (matching the fact that a covariance can be negative
@@ -125,7 +127,7 @@ results.
      `lem_general`, `thm_main`, and `thm_main_clt` (`MainTheorem.lean`), use the unsquared signed
      covariance `covC0`.
 
-9. **Lemma 2.2 (`main.tex:371-389`, `arXiv:2312.15774v1`) — inverse-temperature threshold
+9. **Lemma 2.2 (`main.tex:371-389`, `arXiv:2312.15774v2`) — inverse-temperature threshold
    quantifier typo**:
    - *Source text*: States "There exist $\beta' \in (0, \beta]$ ... s.t. for $0 \le \beta' \le \beta$",
      which swaps the threshold parameter $\beta'$ and the inverse temperature $\beta$ (making the
@@ -134,7 +136,7 @@ results.
      state the intended uniform high-temperature regime $0 \le \beta < \beta'(S) \le \tilde{\beta}(S)$.
 
 10. **Lemma 4.10, Lemma 4.11, Lemma 5.3, and Lemma 5.4 (`main.tex:1660-1695`, Appendix A.2,
-    `arXiv:2312.15774v1`) — LHS operator `ν` vs `ν'_0` (and omitted `β^2 / 2` in Appendix A.2)**:
+    `arXiv:2312.15774v2`) — LHS operator `ν` vs `ν'_0` (and omitted `β^2 / 2` in Appendix A.2)**:
     - *Source text*: Writes $\nu(\epsilon(1) \prod U_v)$ on the left-hand side of the cavity
       derivative displays (and omits an outer $\beta^2 / 2$ factor in the intermediate Appendix A.2
       proofs of Lemmas 5.3 and 5.4).
@@ -142,7 +144,7 @@ results.
       (`PeelOffTkSkDeriv.lean`) formalize the intended cavity derivative
       $\nu'_0(\epsilon(1) \prod U^-_v)$ on the left-hand side with the exact $\beta^2 / 2$ factor.
 
-11. **Lemma 5.5 and Lemma 5.6 (Appendix A.3, `arXiv:2312.15774v1`) — `(S_a, S)` vs `(S_a, T)` and
+11. **Lemma 5.5 and Lemma 5.6 (Appendix A.3, `arXiv:2312.15774v2`) — `(S_a, S)` vs `(S_a, T)` and
     `T_b Y_b X` vs `T_b X Y_b` display typos**:
     - *Source text*: In the intersection decompositions of Appendix A.3, writes $(S_a, S)$ in place
       of $(S_a, T)$ in both lemmas and $T_b Y_b X$ in place of $T_b X Y_b$ in Lemma 5.5.
@@ -155,7 +157,7 @@ results.
 - **Title**: *Central limit theorem of overlap for the mean field Ghatak–Sherrington model*
 - **Author(s)**: Yueqi Sheng, Qiang Wu
 - **Copyright**: Copyright © 2024 Yueqi Sheng, Qiang Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.15774 (`arXiv:2312.15774v1`); DOI: https://doi.org/10.1063/5.0213436; *Journal of Mathematical Physics*
+- **Source**: https://arxiv.org/abs/2312.15774 (`arXiv:2312.15774v2`); DOI: https://doi.org/10.1063/5.0213436; *Journal of Mathematical Physics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -165,13 +167,13 @@ results.
 This directory contains a formalization of the quantitative joint central limit theorem for the
 overlap and self-overlap array of the mean-field Ghatak–Sherrington spin-glass model in the
 high-temperature regime $0 \le \beta < \beta'(S)$, proved in Yueqi Sheng and Qiang Wu
-(`arXiv:2312.15774v1`).
+(`arXiv:2312.15774v2`).
 
 - **Axioms**: Every declaration in `Papers.arxiv_2312_15774` is proved unconditionally under
   standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 - **Namespace**: All declarations live inside `namespace Papers.arxiv_2312_15774` and are exported
   by `Papers/arxiv-2312.15774.lean`.
-- **Source Repairs**: Minor repairable discrepancies in `arXiv:2312.15774v1` (such as the
+- **Source Repairs**: Minor repairable discrepancies in `arXiv:2312.15774v2` (such as the
   $S^4$ exponent in Proposition 1.1, the $p/q$ swap in Definition 1.2, site-wise quenched means in
   Definition 2.1, the missing $1/2$ factor in `C_0` in Theorem 4.18, and the unsquared signed
   covariance `C_0` in Theorem 1.3) are formally counterexampled in `ErrataBasis.lean` and

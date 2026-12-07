@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huanshui Zhang, Hongxia Wang, "Optimization
-   Methods Rooting in Optimal Control", arXiv:2312.01334v1, https://arxiv.org/abs/2312.01334v1.
+   Methods Rooting in Optimal Control", arXiv:2312.01334v3, https://arxiv.org/abs/2312.01334v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 # Intended-Domain Benchmarks and Statement Discrepancy Counterexamples
 
 This module instantiates the main definitions and theorems of Zhang and Wang
-(`arXiv:2312.01334v1`) on concrete non-degenerate optimization problems (verifying joint
+(`arXiv:2312.01334v3`) on concrete non-degenerate optimization problems (verifying joint
 satisfiability of all theorem hypotheses) and provides compiling Lean counterexamples for the
 two statement discrepancies recorded in `README.md#formalization-notes`.
 

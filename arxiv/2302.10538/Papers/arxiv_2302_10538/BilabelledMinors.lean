@@ -27,33 +27,35 @@ import Mathlib.Data.Fintype.OfMap
 This module formalizes bilabelled graph minors (`BilabelledGraph.IsMinor`), the minor unlabelling
 and labelling lemmas (`lem:mul`, `lem:mll`), and the minor parallel composition lemma (`lem:mppl`).
 Series composition (`lem:mpl`) and minor-closedness of $\mathcal{L}_t$ and $\mathcal{L}_t^+$
-(`lem:minor-closed`) are developed in `Papers.«arxiv-2302.10538».LasserreMinors`.
+(`lem:minor-closed`) are developed in `Papers.arxiv_2302_10538.LasserreMinors` and
+`Papers.arxiv_2302_10538.UnderlyingMinors`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».LoopGraph.contractEdge`, `LoopGraph.deleteEdge`,
+* `Papers.arxiv_2302_10538.LoopGraph.contractEdge`, `LoopGraph.deleteEdge`,
   `LoopGraph.deleteEdges`, `LoopGraph.deleteLoops`: minor operations on `LoopGraph`.
-* `Papers.«arxiv-2302.10538».BilabelledGraph.contractEdge`, `BilabelledGraph.deleteEdge`,
+* `Papers.arxiv_2302_10538.BilabelledGraph.contractEdge`, `BilabelledGraph.deleteEdge`,
   `BilabelledGraph.deleteUnlabelled`, `BilabelledGraph.IsMinorStep`,
-  `Papers.«arxiv-2302.10538».BilabelledGraph.IsMinor`: bilabelled minor operations and closure.
-* `Papers.«arxiv-2302.10538».isAtomic_of_isMinor`,
-  `Papers.«arxiv-2302.10538».isMinor_toSimpleGraph_of_bilabelledMinor`,
-  `Papers.«arxiv-2302.10538».exists_bilabelledMinor_of_simpleGraph_isMinor`: `ex:atomic-minor`,
-  `lem:mul`, and `lem:mll`.
-* `Papers.«arxiv-2302.10538».isMinor_parallel_of_isMinor`,
-  `Papers.«arxiv-2302.10538».exists_parallel_iso_of_isMinor_parallel`: `lem:mppl`.
+  `Papers.arxiv_2302_10538.BilabelledGraph.IsMinor`: bilabelled minor operations and closure.
+* `Papers.arxiv_2302_10538.isAtomic_of_isMinor`,
+  `Papers.arxiv_2302_10538.isMinor_toSimpleGraph_of_bilabelledMinor`,
+  `Papers.arxiv_2302_10538.exists_bilabelledMinor_of_simpleGraph_isMinor`: Example 4.11
+  (`ex:atomic-minor`), Lemma 4.12 (`lem:mul`), and Lemma 4.13 (`lem:mll`).
+* `Papers.arxiv_2302_10538.isMinor_parallel_of_isMinor`,
+  `Papers.arxiv_2302_10538.exists_parallel_iso_of_isMinor_parallel`: Lemma 4.14 (`lem:mppl`).
 
 ## Source correspondence
 
-Corresponds to Section 4.3 (`def:bminor`, `ex:atomic-minor`, Lemmas 4.10, 4.11, 4.12 / `lem:mul`,
-`lem:mll`, `lem:mppl`) of `final-theoretics.tex` (`arXiv:2302.10538`).
+Corresponds to Section 4.2 (Definition 4.10 / `def:bminor`, Example 4.11 / `ex:atomic-minor`,
+Lemmas 4.12, 4.13, 4.14 / `lem:mul`, `lem:mll`, `lem:mppl`) of `final-theoretics.tex`
+(`arXiv:2302.10538v3`).
 
-Note on Lemma 4.12 (1) (`lem:mppl`): contraction removes the contracted edge without creating a
+Note on Lemma 4.14 (1) (`lem:mppl`): contraction removes the contracted edge without creating a
 self-loop, so parallel edges can collapse (`not_isMinor_atomicI_parallel_atomicA`); the repaired
 statement holds assuming `(M₁.parallel M₂).IsSimple`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 
@@ -64,7 +66,7 @@ section MinorOperations
 namespace LoopGraph
 
 /-- Contract `s(u, v)` in a `LoopGraph`, excluding `s(x, y) = s(u, v)` so `IsSimple` holds. -/
-def contractEdge {V : Type*} (F : LoopGraph V) (u v : V) :
+@[expose] def contractEdge {V : Type*} (F : LoopGraph V) (u v : V) :
     LoopGraph (Quotient (edgeSetoid s(u, v))) :=
   ⟨fun c₁ c₂ ↦ ∃ x y : V, contractProj s(u, v) x = c₁ ∧ contractProj s(u, v) y = c₂ ∧
       F.adj x y ∧ s(x, y) ≠ s(u, v),
@@ -88,7 +90,7 @@ lemma toSimpleGraph_contractEdge {V : Type*} (F : LoopGraph V) (u v : V) :
       hne (hx.symm.trans ((contractProj_eq_iff.mpr (.inr hp)).trans hy))⟩⟩
 
 /-- Delete the unordered pair `s(u, v)` from a `LoopGraph`. -/
-def deleteEdge {V : Type*} (F : LoopGraph V) (u v : V) : LoopGraph V :=
+@[expose] def deleteEdge {V : Type*} (F : LoopGraph V) (u v : V) : LoopGraph V :=
   ⟨fun x y ↦ F.adj x y ∧ s(x, y) ≠ s(u, v),
    fun ⟨h, hne⟩ ↦ ⟨F.symm h, fun heq ↦ hne (Sym2.eq_swap.trans heq)⟩⟩
 
@@ -103,7 +105,7 @@ lemma toSimpleGraph_deleteEdge {V : Type*} (F : LoopGraph V) (u v x y : V) :
   simp only [toSimpleGraph_adj, deleteEdge_adj]; tauto
 
 /-- Retain only those edges `s(x, y)` of a `LoopGraph` satisfying `P`. -/
-def deleteEdges {V : Type*} (F : LoopGraph V) (P : Sym2 V → Prop) : LoopGraph V :=
+@[expose] def deleteEdges {V : Type*} (F : LoopGraph V) (P : Sym2 V → Prop) : LoopGraph V :=
   ⟨fun x y ↦ F.adj x y ∧ P s(x, y), fun ⟨h, hp⟩ ↦ ⟨F.symm h, Sym2.eq_swap ▸ hp⟩⟩
 
 @[simp] lemma deleteEdges_adj {V : Type*} (F : LoopGraph V) (P : Sym2 V → Prop) (x y : V) :
@@ -113,6 +115,7 @@ lemma isSimple_deleteEdges {V : Type*} {F : LoopGraph V} (hF : F.IsSimple)
     (P : Sym2 V → Prop) : (F.deleteEdges P).IsSimple := fun x h ↦ hF x h.1
 
 /-- Delete all self-loops of a `LoopGraph`. -/
+@[expose]
 def deleteLoops {V : Type*} (F : LoopGraph V) : LoopGraph V := ofSimpleGraph F.toSimpleGraph
 
 @[simp] lemma deleteLoops_adj {V : Type*} (F : LoopGraph V) (x y : V) :
@@ -129,6 +132,7 @@ end LoopGraph
 namespace BilabelledGraph
 
 /-- Contract the edge `s(u, v)` in a bilabelled graph, projecting labels along the quotient. -/
+@[expose]
 def contractEdge {k l : ℕ} (F : BilabelledGraph k l) (u v : F.Vertex) : BilabelledGraph k l :=
   ⟨Quotient (edgeSetoid s(u, v)),
    have := F.finite; Finite.of_surjective (contractProj s(u, v))
@@ -150,6 +154,7 @@ lemma toSimpleGraph_contractEdge {k l : ℕ} (F : BilabelledGraph k l) (u v : F.
   LoopGraph.toSimpleGraph_contractEdge F.graph u v
 
 /-- Delete the edge `s(u, v)` from a bilabelled graph. -/
+@[expose]
 def deleteEdge {k l : ℕ} (F : BilabelledGraph k l) (u v : F.Vertex) : BilabelledGraph k l :=
   ⟨F.Vertex, F.finite, F.graph.deleteEdge u v, F.inLabel, F.outLabel⟩
 
@@ -157,11 +162,11 @@ lemma isSimple_deleteEdge {k l : ℕ} {F : BilabelledGraph k l} (hF : F.IsSimple
     (u v : F.Vertex) : (F.deleteEdge u v).IsSimple := LoopGraph.isSimple_deleteEdge hF u v
 
 /-- Retain only those edges `s(x, y)` of a bilabelled graph satisfying `P s(x, y)`. -/
-def deleteEdges {k l : ℕ} (F : BilabelledGraph k l) (P : Sym2 F.Vertex → Prop) :
+@[expose] def deleteEdges {k l : ℕ} (F : BilabelledGraph k l) (P : Sym2 F.Vertex → Prop) :
     BilabelledGraph k l := ⟨F.Vertex, F.finite, F.graph.deleteEdges P, F.inLabel, F.outLabel⟩
 
 /-- Delete all self-loops of a bilabelled graph. -/
-def deleteLoops {k l : ℕ} (F : BilabelledGraph k l) : BilabelledGraph k l :=
+@[expose] def deleteLoops {k l : ℕ} (F : BilabelledGraph k l) : BilabelledGraph k l :=
   ⟨F.Vertex, F.finite, F.graph.deleteLoops, F.inLabel, F.outLabel⟩
 
 lemma isSimple_deleteLoops {k l : ℕ} (F : BilabelledGraph k l) : F.deleteLoops.IsSimple :=
@@ -171,7 +176,7 @@ lemma isSimple_deleteLoops {k l : ℕ} (F : BilabelledGraph k l) : F.deleteLoops
     F.deleteLoops.toSimpleGraph = F.toSimpleGraph := LoopGraph.toSimpleGraph_deleteLoops F.graph
 
 /-- Delete a single unlabelled vertex `v` from a bilabelled graph. -/
-def deleteUnlabelled {k l : ℕ} (F : BilabelledGraph k l) (v : F.Vertex)
+@[expose] def deleteUnlabelled {k l : ℕ} (F : BilabelledGraph k l) (v : F.Vertex)
     (hv : v ∉ Set.range F.inLabel ∧ v ∉ Set.range F.outLabel) : BilabelledGraph k l :=
   ⟨{w : F.Vertex // w ≠ v}, inferInstance,
    ⟨fun x y ↦ F.graph.adj x.1 y.1, fun h ↦ F.graph.symm h⟩,
@@ -194,6 +199,7 @@ inductive IsMinorStep {k l : ℕ} : BilabelledGraph k l → BilabelledGraph k l 
   | iso {M F : BilabelledGraph k l} (e : M.Iso F) : IsMinorStep M F
 
 /-- Bilabelled minor relation `M ≤ F`, the reflexive-transitive closure of `IsMinorStep`. -/
+@[expose]
 def IsMinor {k l : ℕ} (M F : BilabelledGraph k l) : Prop := Relation.ReflTransGen IsMinorStep M F
 
 lemma isMinor_def {k l : ℕ} (M F : BilabelledGraph k l) :
@@ -258,7 +264,7 @@ lemma IsMinor.deleteLoops {k l : ℕ} (F : BilabelledGraph k l) : F.deleteLoops.
       fun _ ↦ rfl, fun _ ↦ rfl⟩).trans (IsMinor.deleteEdges F _)
 
 /-- Restrict a bilabelled graph to the complement of a set `T` of unlabelled vertices. -/
-def deleteUnlabelledSet {k l : ℕ} (F : BilabelledGraph k l) (T : Set F.Vertex)
+@[expose] def deleteUnlabelledSet {k l : ℕ} (F : BilabelledGraph k l) (T : Set F.Vertex)
     (hT : ∀ v ∈ T, v ∉ Set.range F.inLabel ∧ v ∉ Set.range F.outLabel) :
     BilabelledGraph k l :=
   ⟨{w : F.Vertex // w ∉ T}, inferInstance,
@@ -496,23 +502,23 @@ lemma isMinor_of_equiv_adj_le {k l : ℕ} {M F : BilabelledGraph k l}
     (BilabelledGraph.IsMinor.deleteEdges F P)
 
 /-- Self-loop removal isomorphism on a simple bilabelled graph. -/
-def iso_deleteLoops_of_isSimple {k l : ℕ} {F : BilabelledGraph k l} (hF : F.IsSimple) :
+@[expose] def iso_deleteLoops_of_isSimple {k l : ℕ} {F : BilabelledGraph k l} (hF : F.IsSimple) :
     F.Iso F.deleteLoops :=
   ⟨Equiv.refl _, @fun a b ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨fun (e : a = b) ↦ hF a (e ▸ h), h⟩⟩,
    fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Swap isomorphism induced by a bilabelled isomorphism. -/
-def swapIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F') : F.swap.Iso F'.swap :=
+@[expose] def swapIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F') : F.swap.Iso F'.swap :=
   ⟨e.toEquiv, e.map_adj_iff', e.map_outLabel', e.map_inLabel'⟩
 
 /-- Loop-deletion isomorphism induced by a bilabelled isomorphism. -/
-def deleteLoopsIsoOfIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F') :
+@[expose] def deleteLoopsIsoOfIso {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F') :
     F.deleteLoops.Iso F'.deleteLoops :=
   ⟨e.toEquiv, @fun _ _ ↦ and_congr e.toEquiv.injective.ne_iff e.map_adj_iff',
    e.map_inLabel', e.map_outLabel'⟩
 
 /-- Unlabelled-vertex deletion isomorphism induced by a bilabelled isomorphism. -/
-def delUnlabIsoOfIso {k l : ℕ} {M N : BilabelledGraph k l} (e : M.Iso N)
+@[expose] def delUnlabIsoOfIso {k l : ℕ} {M N : BilabelledGraph k l} (e : M.Iso N)
     {v : M.Vertex} (hv : v ∉ Set.range M.inLabel ∧ v ∉ Set.range M.outLabel)
     {w : N.Vertex} (hw : w ∉ Set.range N.inLabel ∧ w ∉ Set.range N.outLabel)
     (hvw : e.toEquiv v = w) : (M.deleteUnlabelled v hv).Iso (N.deleteUnlabelled w hw) :=
@@ -522,7 +528,7 @@ def delUnlabIsoOfIso {k l : ℕ} {M N : BilabelledGraph k l} (e : M.Iso N)
 
 /-- Edge-contraction isomorphism induced by a bilabelled isomorphism sending `s(u, v)` to
 `s(u', v')`. -/
-def contractEdgeIsoOfSym2Map {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F')
+@[expose] def contractEdgeIsoOfSym2Map {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso F')
     {u v : F.Vertex} {u' v' : F'.Vertex} (hs : Sym2.map e.toEquiv s(u, v) = s(u', v')) :
     (F.contractEdge u v).Iso (F'.contractEdge u' v') :=
   have hiff : ∀ x y : F.Vertex, contractProj s(u, v) x = contractProj s(u, v) y ↔
@@ -546,7 +552,7 @@ def contractEdgeIsoOfSym2Map {k l : ℕ} {F F' : BilabelledGraph k l} (e : F.Iso
    fun j ↦ contractProj_eq_iff.mpr (.inl (e.map_outLabel' j))⟩
 
 /-- Edge-contraction isomorphism for equal unordered endpoint pairs. -/
-def contractEdgeIsoOfEq {k l : ℕ} (F : BilabelledGraph k l) {u v u' v' : F.Vertex}
+@[expose] def contractEdgeIsoOfEq {k l : ℕ} (F : BilabelledGraph k l) {u v u' v' : F.Vertex}
     (hs : s(u, v) = s(u', v')) : (F.contractEdge u v).Iso (F.contractEdge u' v') :=
   contractEdgeIsoOfSym2Map (BilabelledGraph.Iso.refl F) ((congrFun Sym2.map_id s(u, v)).trans hs)
 
@@ -594,7 +600,7 @@ abbrev mkSumQuotient {k₁ l₁ k₂ l₂ k₃ l₃ : ℕ}
    inL, outL⟩
 
 /-- Equivalence between quotient vertex types induced by a compatible underlying equivalence. -/
-def sumQuotientEquiv {α β : Type*} (s : Setoid α) (s' : Setoid β) (e : α ≃ β)
+@[expose] def sumQuotientEquiv {α β : Type*} (s : Setoid α) (s' : Setoid β) (e : α ≃ β)
     (hs : ∀ a b, s.r a b → Quotient.mk s' (e a) = Quotient.mk s' (e b))
     (hs' : ∀ a b, s'.r a b → Quotient.mk s (e.symm a) = Quotient.mk s (e.symm b)) :
     Quotient s ≃ Quotient s' :=
@@ -621,7 +627,7 @@ lemma sumQuotientEquiv_adj {k₁ l₁ k₂ l₂ k'₁ l'₁ k'₂ l'₂ : ℕ}
       ⟨e a', e b', congrArg eqv ha', congrArg eqv hb', (hadj _ _).mp hr⟩⟩
 
 /-- Commutativity isomorphism for parallel composition. -/
-def parallel_comm_iso {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) :
+@[expose] def parallel_comm_iso {k l : ℕ} (F₁ F₂ : BilabelledGraph k l) :
     (F₁.parallel F₂).Iso (F₂.parallel F₁) :=
   ⟨sumQuotientEquiv _ _ (Equiv.sumComm F₁.Vertex F₂.Vertex)
     (parallel_lift_eq _ (fun i ↦ (pSoundIn F₂ F₁ i).symm) (fun j ↦ (pSoundOut F₂ F₁ j).symm))
@@ -661,7 +667,7 @@ lemma sumBr_swap {k₁ l₁ k₂ l₂ : ℕ} (F₁ : BilabelledGraph k₁ l₁)
     · cases h1
 
 /-- Anti-distributivity isomorphism `(F₁ · F₂).swap ≃ F₂.swap · F₁.swap`. -/
-def series_swap_iso {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
+@[expose] def series_swap_iso {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : BilabelledGraph l m) :
     (F₁.series F₂).swap.Iso (F₂.swap.series F₁.swap) :=
   let sw : (F₁.Vertex ⊕ F₂.Vertex) ≃ (F₂.swap.Vertex ⊕ F₁.swap.Vertex) :=
     ⟨Sum.swap, Sum.swap, fun x ↦ by cases x <;> rfl, fun x ↦ by cases x <;> rfl⟩
@@ -671,7 +677,7 @@ def series_swap_iso {k l m : ℕ} (F₁ : BilabelledGraph k l) (F₂ : Bilabelle
     _ _ _ _ x y, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Left congruence isomorphism for parallel composition. -/
-def parallel_iso_left {k l : ℕ} {F₁ F₁' : BilabelledGraph k l} (e : F₁.Iso F₁')
+@[expose] def parallel_iso_left {k l : ℕ} {F₁ F₁' : BilabelledGraph k l} (e : F₁.Iso F₁')
     (F₂ : BilabelledGraph k l) : (F₁.parallel F₂).Iso (F₁'.parallel F₂) :=
   let mkR := fun z ↦ Quotient.mk (parallelSetoid F₁' F₂) (.inl z)
   let mkL := fun z ↦ Quotient.mk (parallelSetoid F₁ F₂) (.inl z)
@@ -687,7 +693,7 @@ def parallel_iso_left {k l : ℕ} {F₁ F₁' : BilabelledGraph k l} (e : F₁.I
     _ _ _ _ x y, fun i ↦ congrArg mkR (e.map_inLabel' i), fun j ↦ congrArg mkR (e.map_outLabel' j)⟩
 
 /-- Left congruence isomorphism for series composition. -/
-def series_iso_left {k l m : ℕ} {F₁ F₁' : BilabelledGraph k l} (e : F₁.Iso F₁')
+@[expose] def series_iso_left {k l m : ℕ} {F₁ F₁' : BilabelledGraph k l} (e : F₁.Iso F₁')
     (F₂ : BilabelledGraph l m) : (F₁.series F₂).Iso (F₁'.series F₂) :=
   let mkR := fun z ↦ Quotient.mk (seriesSetoid F₁' F₂) (.inl z)
   let mkL := fun z ↦ Quotient.mk (seriesSetoid F₁ F₂) (.inl z)
@@ -808,7 +814,7 @@ lemma seriesSetoid_eq_inl_of_not_outLabel {k l m : ℕ}
     fun h ↦ by cases h2.symm.trans h⟩) hab
 
 /-- Isomorphism lifting deletion of an unlabelled left vertex through a sum-quotient graph. -/
-noncomputable def sumQuotientDelUnlabLeftIso {k₁ l₁ k₂ l₂ k₃ l₃ : ℕ}
+@[expose] noncomputable def sumQuotientDelUnlabLeftIso {k₁ l₁ k₂ l₂ k₃ l₃ : ℕ}
     (B : BilabelledGraph k₁ l₁) (P₂ : BilabelledGraph k₂ l₂) (v : B.Vertex) [DecidableEq B.Vertex]
     (hv : v ∉ Set.range B.inLabel ∧ v ∉ Set.range B.outLabel)
     (s : Setoid (B.Vertex ⊕ P₂.Vertex))
@@ -912,7 +918,7 @@ lemma series_delUnlab_hv₀ {k l m : ℕ} (B : BilabelledGraph k l) (P₂ : Bila
    fun ⟨_, hj⟩ ↦ by cases seriesSetoid_eq_inl_of_not_outLabel hv.2 (Quotient.exact hj.symm)⟩
 
 /-- Isomorphism commuting left unlabelled-vertex deletion with series composition. -/
-noncomputable def seriesDelUnlabLeftIso {k l m : ℕ}
+@[expose] noncomputable def seriesDelUnlabLeftIso {k l m : ℕ}
     (B : BilabelledGraph k l) (P₂ : BilabelledGraph l m) (v : B.Vertex) [DecidableEq B.Vertex]
     (hv : v ∉ Set.range B.inLabel ∧ v ∉ Set.range B.outLabel) :
     ((B.deleteUnlabelled v hv).series P₂).Iso
@@ -926,7 +932,7 @@ noncomputable def seriesDelUnlabLeftIso {k l m : ℕ}
     (series_delUnlab_hv₀ B P₂ v hv) (fun _ ↦ ⟨_, rfl, rfl⟩) (fun _ ↦ ⟨_, rfl, rfl⟩)
 
 /-- Quotient equivalence identifying a contracted left vertex pair inside a sum quotient. -/
-def sumQuotientContractEquiv {k₁ l₁ k₂ l₂ : ℕ}
+@[expose] def sumQuotientContractEquiv {k₁ l₁ k₂ l₂ : ℕ}
     (F₁ : BilabelledGraph k₁ l₁) (F₂ : BilabelledGraph k₂ l₂) (u v : F₁.Vertex)
     (s : Setoid (F₁.Vertex ⊕ F₂.Vertex))
     (s' : Setoid ((F₁.contractEdge u v).Vertex ⊕ F₂.Vertex))
@@ -1073,7 +1079,7 @@ theorem isMinor_parallel_of_isMinor {k l : ℕ}
       (BilabelledGraph.IsMinor.deleteLoops _))
 
 /-- Isomorphism factoring an edge deletion on a sum-quotient graph onto its two factors. -/
-def sumQuotientDeleteEdgeIso {k₁ l₁ k₂ l₂ k₃ l₃ : ℕ}
+@[expose] def sumQuotientDeleteEdgeIso {k₁ l₁ k₂ l₂ k₃ l₃ : ℕ}
     (P₁ : BilabelledGraph k₁ l₁) (P₂ : BilabelledGraph k₂ l₂)
     (s : Setoid (P₁.Vertex ⊕ P₂.Vertex)) (inL : Fin k₃ → Quotient s) (outL : Fin l₃ → Quotient s)
     (u₀ v₀ : Quotient s) :

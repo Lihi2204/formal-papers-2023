@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clemens Etl, Mauro Ballicchia, Mihail
    Nedjalkov, Josef Weinbub, "Wigner transport in linear electromagnetic fields",
-   arXiv:2310.08376 (v1), https://arxiv.org/abs/2310.08376, DOI:
+   arXiv:2310.08376 (v2), https://arxiv.org/abs/2310.08376, DOI:
    https://doi.org/10.1088/1751-8121/ad29a8. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes Section 2.4.3, convergence and the forward Fredholm
 series representation of the adjoint resolvent `adjointResolventTermFn` of
 Clemens Etl, Mauro Ballicchia, Mihail Nedjalkov, and Josef Weinbub, *Wigner transport in linear
-electromagnetic fields* (`arXiv:2310.08376v1`).
+electromagnetic fields* (`arXiv:2310.08376v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ electromagnetic fields* (`arXiv:2310.08376v1`).
 
 ## Source correspondence
 
-* Section 2.4.2–2.4.3 (`\label{eq:gn}`, lines 601–652 of `arXiv:2310.08376v1`).
+* Section 2.4.2–2.4.3 (`\label{eq:gn}`, lines 601–652 of `arXiv:2310.08376v2`).
 
 ## Formalization notes
 

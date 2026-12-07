@@ -6,7 +6,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 /-!
 # Representations and Cohomology of Embedding Tensors on 3-Hom-Lie Algebras
 
-Formalization of Section 3 of *Embedding tensors on 3-Hom-Lie algebras* (`arXiv:2307.00961`):
+Formalization of Section 3 of *Embedding tensors on 3-Hom-Lie algebras* (`arXiv:2307.00961v1`):
 representations of 3-Hom-Leibniz algebras, the induced representation `(L; l_T, m_T, r_T, α)` of
 the 3-Hom-Leibniz algebra `(V, [·, ·, ·]_T, β)` on `L` (Lemma 3.2), the cochain spaces
 `C^n_{3HLei}(L, V)` and `C^n_T(V, L)`, the coboundary operators `δ` and `δ_T`, the degree-0
@@ -55,7 +55,7 @@ cohomology groups `H^1_T(V, L) = Z^1_T(V, L) / B^1_T(V, L)` and `H^n_{3HLei}(L, 
     `EmbeddingTensor.Coboundaries1`, `EmbeddingTensor.Cohomology1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_00961
 
@@ -145,7 +145,7 @@ def repLeft (T : EmbeddingTensor A R) : V →ₗ[K] V →ₗ[K] L →ₗ[K] L wh
 
 @[simp]
 lemma repLeft_apply (T : EmbeddingTensor A R) (u v : V) (x : L) :
-    T.repLeft u v x = A.br (T u) (T v) x := rfl
+    T.repLeft u v x = A.br (T u) (T v) x := by rfl
 
 /-- Induced middle action `m_T(u, x, v) = [Tu, x, Tv] - T(ρ(Tu, x)v)` of `V` on `L`. -/
 def repMid (T : EmbeddingTensor A R) : V →ₗ[K] L →ₗ[K] V →ₗ[K] L where
@@ -177,7 +177,7 @@ def repMid (T : EmbeddingTensor A R) : V →ₗ[K] L →ₗ[K] V →ₗ[K] L whe
 
 @[simp]
 lemma repMid_apply (T : EmbeddingTensor A R) (u : V) (x : L) (v : V) :
-    T.repMid u x v = A.br (T u) x (T v) - T (R.act (T u) x v) := rfl
+    T.repMid u x v = A.br (T u) x (T v) - T (R.act (T u) x v) := by rfl
 
 /-- Induced right action `r_T(x, u, v) = [x, Tu, Tv] - T(ρ(x, Tu)v)` of `V` on `L`. -/
 def repRight (T : EmbeddingTensor A R) : L →ₗ[K] V →ₗ[K] V →ₗ[K] L where
@@ -209,7 +209,7 @@ def repRight (T : EmbeddingTensor A R) : L →ₗ[K] V →ₗ[K] V →ₗ[K] L w
 
 @[simp]
 lemma repRight_apply (T : EmbeddingTensor A R) (x : L) (u v : V) :
-    T.repRight x u v = A.br x (T u) (T v) - T (R.act x (T u) v) := rfl
+    T.repRight x u v = A.br x (T u) (T v) - T (R.act x (T u) v) := by rfl
 
 private lemma act_comm_sum_eq (p q r s : L) (w : V) :
     R.act (A.br p q r) (A.twist s) (R.twist w) +
@@ -434,7 +434,20 @@ def inducedRep (T : EmbeddingTensor A R) :
   eq_3_5 := T.inducedRep_eq_3_5
 
 @[simp]
-lemma inducedRep_twist (T : EmbeddingTensor A R) : T.inducedRep.twist = A.twist := rfl
+lemma inducedRep_twist (T : EmbeddingTensor A R) : T.inducedRep.twist = A.twist := by rfl
+
+lemma inducedRep_l_apply (T : EmbeddingTensor A R) (u v : V) (x : L) :
+    T.inducedRep.l u v x = A.br (T.toLinearMap u) (T.toLinearMap v) x := by rfl
+
+lemma inducedRep_m_apply (T : EmbeddingTensor A R) (u : V) (x : L) (v : V) :
+    T.inducedRep.m u x v =
+      A.br (T.toLinearMap u) x (T.toLinearMap v) -
+        T.toLinearMap (R.act (T.toLinearMap u) x v) := by rfl
+
+lemma inducedRep_r_apply (T : EmbeddingTensor A R) (x : L) (u v : V) :
+    T.inducedRep.r x u v =
+      A.br x (T.toLinearMap u) (T.toLinearMap v) -
+        T.toLinearMap (R.act x (T.toLinearMap u) v) := by rfl
 
 end EmbeddingTensor
 
@@ -454,7 +467,7 @@ def Cochain1 (M : ThreeHomLeibnizRep A V) : Submodule K (L →ₗ[K] V) where
   smul_mem' c {f} hf x := by simp [hf x]
 
 lemma mem_cochain1_iff (M : ThreeHomLeibnizRep A V) (f : L →ₗ[K] V) :
-    f ∈ M.Cochain1 ↔ ∀ x : L, M.twist (f x) = f (A.twist x) := Iff.rfl
+    f ∈ M.Cochain1 ↔ ∀ x : L, M.twist (f x) = f (A.twist x) := by rfl
 
 /-- The `K`-submodule `C²_{3HLei}(L, V)` of `2`-cochains `f : L →ₗ L →ₗ L →ₗ V` satisfying
 `β(f(x, y, z)) = f(α(x), α(y), α(z))`. -/
@@ -465,8 +478,8 @@ def Cochain2 (M : ThreeHomLeibnizRep A V) : Submodule K (L →ₗ[K] L →ₗ[K]
   smul_mem' c {f} hf x y z := by simp [hf x y z]
 
 lemma mem_cochain2_iff (M : ThreeHomLeibnizRep A V) (f : L →ₗ[K] L →ₗ[K] L →ₗ[K] V) :
-    f ∈ M.Cochain2 ↔ ∀ x y z : L, M.twist (f x y z) = f (A.twist x) (A.twist y) (A.twist z) :=
-  Iff.rfl
+    f ∈ M.Cochain2 ↔ ∀ x y z : L, M.twist (f x y z) = f (A.twist x) (A.twist y) (A.twist z) := by
+  rfl
 
 /-- For a `1`-cochain `f`, the underlying trilinear map of `δ f`:
 `(δ f)(u, v, w) = -f([u, v, w]_L) + l(u, v, f(w)) + m(u, f(v), w) + r(f(u), v, w)`. -/
@@ -499,7 +512,7 @@ def coboundary1Raw (M : ThreeHomLeibnizRep A V) (f : L →ₗ[K] V) :
 @[simp]
 lemma coboundary1Raw_apply (M : ThreeHomLeibnizRep A V) (f : L →ₗ[K] V) (u v w : L) :
     M.coboundary1Raw f u v w =
-      -f (A.bracket u v w) + M.l u v (f w) + M.m u (f v) w + M.r (f u) v w := rfl
+      -f (A.bracket u v w) + M.l u v (f w) + M.m u (f v) w + M.r (f u) v w := by rfl
 
 lemma coboundary1Raw_mem_cochain2 (M : ThreeHomLeibnizRep A V) {f : L →ₗ[K] V}
     (hf : f ∈ M.Cochain1) : M.coboundary1Raw f ∈ M.Cochain2 := by
@@ -523,7 +536,7 @@ def coboundary1 (M : ThreeHomLeibnizRep A V) : M.Cochain1 →ₗ[K] M.Cochain2 w
 @[simp]
 lemma coboundary1_apply (M : ThreeHomLeibnizRep A V) (f : M.Cochain1) (u v w : L) :
     (M.coboundary1 f).1 u v w =
-      -f.1 (A.bracket u v w) + M.l u v (f.1 w) + M.m u (f.1 v) w + M.r (f.1 u) v w := rfl
+      -f.1 (A.bracket u v w) + M.l u v (f.1 w) + M.m u (f.1 v) w + M.r (f.1 u) v w := by rfl
 
 /-- General `(n + 1)`-cochains `C^{n+1}_{3HLei}(L, V)` (`n + 1 ≥ 1`), modeled as multilinear maps
 on `n` fundamental pairs `⋀[K]^2 L` plus one `L`-argument commuting with `(α̃^{⊗ n} ⊗ α)` and
@@ -536,6 +549,12 @@ noncomputable def CochainN (M : ThreeHomLeibnizRep A V) (n : ℕ) :
   add_mem' {f g} hf hg X z := by simp [hf X z, hg X z]
   zero_mem' X z := by simp
   smul_mem' c {f} hf X z := by simp [hf X z]
+
+lemma mem_cochainN_iff (M : ThreeHomLeibnizRep A V) (n : ℕ)
+    (f : MultilinearMap (RingHom.id K) (fun _ : Fin n ↦ ⋀[K]^2 L) (L →ₗ[K] V)) :
+    f ∈ M.CochainN n ↔
+      ∀ (X : Fin n → ⋀[K]^2 L) (z : L),
+        M.twist (f X z) = f (fun i ↦ exteriorPower.map 2 A.twist (X i)) (A.twist z) := by rfl
 
 /-- Evaluation of the general `(n + 1)`-coboundary operator `δ f` on `(n + 1)` pure fundamental
 pairs `X₀ = (x₀, y₀), …, Xₙ = (xₙ, yₙ)` and `z ∈ L`. -/
@@ -571,6 +590,37 @@ noncomputable def coboundaryNOnPairs (M : ThreeHomLeibnizRep A V) (n : ℕ)
       (M.m ((A.twist ^ n) (X last).1) (f.1 initW (X last).2) ((A.twist ^ n) z) +
        M.r (f.1 initW (X last).1) ((A.twist ^ n) (X last).2) ((A.twist ^ n) z))
   term1 + term2 + term3 + term4
+
+lemma coboundaryNOnPairs_eq (M : ThreeHomLeibnizRep A V) (n : ℕ)
+    (f : M.CochainN n) (X : Fin (n + 1) → L × L) (z : L) :
+    M.coboundaryNOnPairs n f X z =
+      (∑ j : Fin (n + 1), ∑ k : Fin (n + 1),
+        if j < k then
+          ((-1 : ℤ) ^ (j.1 + 1)) •
+            f.1 (Fin.removeNth j (Function.update
+                (fun i ↦ ThreeHomLieAlgebra.wedge2 (K := K) (A.twist (X i).1) (A.twist (X i).2))
+                k (ThreeHomLieAlgebra.wedge2 (K := K) (A.twist (X k).1)
+                    (A.bracket (X j).1 (X j).2 (X k).2) +
+                  ThreeHomLieAlgebra.wedge2 (K := K) (A.bracket (X j).1 (X j).2 (X k).1)
+                    (A.twist (X k).2)))) (A.twist z)
+        else 0) +
+      (∑ j : Fin (n + 1),
+        ((-1 : ℤ) ^ (j.1 + 1)) •
+          f.1 (Fin.removeNth j
+              (fun i ↦ ThreeHomLieAlgebra.wedge2 (K := K) (A.twist (X i).1) (A.twist (X i).2)))
+            (A.bracket (X j).1 (X j).2 z)) +
+      (∑ j : Fin (n + 1),
+        ((-1 : ℤ) ^ (j.1 + 2)) •
+          M.l ((A.twist ^ n) (X j).1) ((A.twist ^ n) (X j).2)
+            (f.1 (Fin.removeNth j
+              (fun i ↦ ThreeHomLieAlgebra.wedge2 (K := K) (X i).1 (X i).2)) z)) +
+      ((-1 : ℤ) ^ (n + 2)) •
+        (M.m ((A.twist ^ n) (X (Fin.last n)).1)
+            (f.1 (fun i : Fin n ↦ ThreeHomLieAlgebra.wedge2 (K := K)
+              (X i.castSucc).1 (X i.castSucc).2) (X (Fin.last n)).2) ((A.twist ^ n) z) +
+         M.r (f.1 (fun i : Fin n ↦ ThreeHomLieAlgebra.wedge2 (K := K)
+              (X i.castSucc).1 (X i.castSucc).2) (X (Fin.last n)).1)
+            ((A.twist ^ n) (X (Fin.last n)).2) ((A.twist ^ n) z)) := by rfl
 
 /-- At `n = 0` (degree `1`), `coboundaryNOnPairs` recovers the degree-`1` coboundary formula
 `-f([x, y, z]_L) + l(x, y, f(z)) + m(x, f(y), z) + r(f(x), y, z)`. -/
@@ -611,7 +661,7 @@ def fixedSubmodule (A : ThreeHomLieAlgebra K L) : Submodule K L where
     rw [map_smul, hx]
 
 lemma mem_fixedSubmodule_iff (A : ThreeHomLieAlgebra K L) (x : L) :
-    x ∈ fixedSubmodule A ↔ A.twist x = x := Iff.rfl
+    x ∈ fixedSubmodule A ↔ A.twist x = x := by rfl
 
 /-- The `0`-cochain space `C⁰_T(V, L) := ⋀[K]^2 L^α` of exterior bivectors of `α`-fixed elements
 of `L`. -/
@@ -632,7 +682,7 @@ lemma coboundary1_apply (T : EmbeddingTensor A R) (f : T.Cochain1) (u v w : V) :
     (T.coboundary1 f).1 u v w =
       -f.1 (R.act (T u) (T v) w) + A.br (T u) (T v) (f.1 w) +
       (A.br (T u) (f.1 v) (T w) - T (R.act (T u) (f.1 v) w)) +
-      (A.br (f.1 u) (T v) (T w) - T (R.act (f.1 u) (T v) w)) := rfl
+      (A.br (f.1 u) (T v) (T w) - T (R.act (f.1 u) (T v) w)) := by rfl
 
 /-- The linear map `℘(a, b) : V →ₗ[K] L` defined for any `a, b ∈ L` (when `R` is regular) by
 `℘(a, b)(v) = T(ρ(a, b)(β⁻¹(v))) - [a, b, T(β⁻¹(v))]`. -/
@@ -647,7 +697,7 @@ noncomputable def wp (T : EmbeddingTensor A R) (hR : R.IsRegular) (a b : L) : V 
 @[simp]
 lemma wp_apply (T : EmbeddingTensor A R) (hR : R.IsRegular) (a b : L) (v : V) :
     T.wp hR a b v =
-      T (R.act a b ((R.twistEquiv hR).symm v)) - A.br a b (T ((R.twistEquiv hR).symm v)) := rfl
+      T (R.act a b ((R.twistEquiv hR).symm v)) - A.br a b (T ((R.twistEquiv hR).symm v)) := by rfl
 
 lemma wp_mem_cochain1 (T : EmbeddingTensor A R) (hR : R.IsRegular)
     {a b : L} (ha : A.twist a = a) (hb : A.twist b = b) :
@@ -814,7 +864,7 @@ def Cocycles1 (T : EmbeddingTensor A R) : Submodule K T.Cochain1 :=
   LinearMap.ker T.coboundary1
 
 lemma mem_cocycles1_iff (T : EmbeddingTensor A R) (f : T.Cochain1) :
-    f ∈ T.Cocycles1 ↔ T.coboundary1 f = 0 := Iff.rfl
+    f ∈ T.Cocycles1 ↔ T.coboundary1 f = 0 := by rfl
 
 /-- The `K`-submodule `B¹_T(V, L) = im(δ_T : C⁰_T → C¹_T)` of `1`-coboundaries of `T`. -/
 noncomputable def Coboundaries1 (T : EmbeddingTensor A R) (hR : R.IsRegular) :
@@ -830,6 +880,10 @@ lemma coboundaries1_le_cocycles1 (T : EmbeddingTensor A R) (hA : A.IsRegular) (h
 noncomputable def coboundaries1InCocycles1 (T : EmbeddingTensor A R) (hR : R.IsRegular) :
     Submodule K T.Cocycles1 :=
   (T.Coboundaries1 hR).comap T.Cocycles1.subtype
+
+lemma mem_coboundaries1InCocycles1_iff (T : EmbeddingTensor A R) (hR : R.IsRegular)
+    (f : T.Cocycles1) :
+    f ∈ T.coboundaries1InCocycles1 hR ↔ f.1 ∈ T.Coboundaries1 hR := by rfl
 
 /-- The first cohomology group `H¹_T(V, L) = Z¹_T(V, L) / B¹_T(V, L)` of an embedding tensor `T`
 on a regular 3-Hom-Lie algebra with respect to a regular representation. -/

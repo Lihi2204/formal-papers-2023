@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On a Dini
    type blow-up condition for nonlinear higher order differential inequalities",
-   arXiv:2312.17326, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
+   arXiv:2312.17326v1, https://arxiv.org/abs/2312.17326. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2312_17326.Defs
 public import Papers.arxiv_2312_17326.Examples
-public import Papers.arxiv_2312_17326.KellerOssermanDecay
-public import Papers.arxiv_2312_17326.TestFunctionEstimate
+import Papers.arxiv_2312_17326.KellerOssermanDecay
+import Papers.arxiv_2312_17326.TestFunctionEstimate
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Main Dini-Type Blow-Up Theorem and Unconditioned Specializations
 
-Formalizes the main result of Kon'kov and Shishkov (`arXiv:2312.17326`), **Theorem 2.1**,
+Formalizes the main result of Kon'kov and Shishkov (`arXiv:2312.17326v1`), **Theorem 2.1**,
 together with the unconditioned versions of **Lemma 3.2**,
 **Theorem 3.1**, **Remark 2.1**, **Example 2.1**,
 and **Example 2.2**, as well as concrete intended-domain non-vacuity checks.
@@ -44,9 +44,8 @@ and **Example 2.2**, as well as concrete intended-domain non-vacuity checks.
 
 ## Source correspondence
 
-- `main.tex`, Section 2 and Section 3 (`\label{T3.1}`, proof of
-  Theorem 2.1).
-- Target source version: `arXiv:2312.17326`.
+- `main.tex`, Section 2 and Section 3 (Theorem 3.1, Lemma 3.2, and proof of Theorem 2.1).
+- Target source version: `arXiv:2312.17326v1`.
 
 ## Formalization Notes
 
@@ -64,23 +63,71 @@ namespace Papers.arxiv_2312_17326
 
 /-! ### Unconditioned Section 3 Prerequisites and Remark 2.1 -/
 
-/-- **Lemma 3.2**: Every global weak solution $u$ satisfies
+/-- **Lemma 3.2**: There exist positive constants `C, σ` depending only on `A`, `m`, and `n` such
+that for any Carathéodory coefficients `a` with linear growth bound `A`, any admissible nonlinearity
+`g`, and any global weak solution `u` of `∑_{|α|=m} ∂^α a_α(x, u) ≥ g(|u|)`,
 $$E(r) - E(r/2) \ge C r^n g\!\left(\frac{\sigma}{r^{n-m}} E(r/2)\right)$$
-for all $r > 0$, with positive constants $C, \sigma$ independent of $u$ and $r$. -/
-theorem lemma_3_2 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) {A : ℝ}
-    {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (ha_meas : ∀ α, IsCaratheodory (a α))
-    (ha_bound : HasLinearGrowthBound A a)
-    {g : ℝ → ℝ} (hg : AdmissibleNonlinearity g)
-    {u : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hu : IsGlobalWeakSolution m a g u) :
-    ∃ C σ : ℝ, 0 < C ∧ 0 < σ ∧ ∀ r : ℝ, 0 < r →
-      C * r ^ n * g (σ / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2)) ≤
-        ballEnergy g u r - ballEnergy g u (r / 2) :=
-  lemma_3_2_of_shell_estimate hn hm hg hu.1 hu.2.1
-    (lemma_3_1 hm ha_meas ha_bound hg hu)
+for all $r > 0$. -/
+theorem lemma_3_2 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) :
+    ∃ C σ : ℝ, 0 < C ∧ 0 < σ ∧
+      ∀ {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ},
+        (∀ α, IsCaratheodory (a α)) →
+        HasLinearGrowthBound A a →
+        ∀ {g : ℝ → ℝ}, AdmissibleNonlinearity g →
+        ∀ {u : EuclideanSpace ℝ (Fin n) → ℝ},
+        IsGlobalWeakSolution m a g u →
+        ∀ r : ℝ, 0 < r →
+          C * r ^ n * g (σ / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2)) ≤
+            ballEnergy g u r - ballEnergy g u (r / 2) := by
+  obtain ⟨C₀, hC₀_pos, hL31⟩ := lemma_3_1 hm hA
+  let κ : ℝ := (1 - (1 / 2 : ℝ) ^ n) * unitBallVolume n
+  have hpow_half : (1 / 2 : ℝ) ^ n ≤ 1 / 2 := by
+    simpa using pow_le_pow_of_le_one (by positivity) (by norm_num : (1 / 2 : ℝ) ≤ 1) hn
+  have hκ_pos : 0 < κ := mul_pos (by linarith) (unitBallVolume_pos hn)
+  refine ⟨κ, C₀ / (κ * (2 : ℝ) ^ m), hκ_pos, by positivity,
+    fun {a} ha_meas ha_bound {g} hg {u} hu r hr ↦ ?_⟩
+  let A_ann : Set (EuclideanSpace ℝ (Fin n)) :=
+    Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r \
+      Metric.ball (0 : EuclideanSpace ℝ (Fin n)) (r / 2)
+  have hvol_ann : volume.real A_ann = κ * r ^ n := volume_real_annulus_half hn hr
+  have hshell := hL31 ha_meas ha_bound hg hu (r / 2) r (by linarith) (by linarith) (by linarith)
+  have hsub_half : r - r / 2 = r / 2 := by ring
+  rw [hsub_half] at hshell
+  have havg_ge :
+      C₀ / (κ * (2 : ℝ) ^ m) / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2) ≤
+        (∫ x in A_ann, |u x| ∂volume) / volume.real A_ann := by
+    rw [hvol_ann, le_div_iff₀ (mul_pos hκ_pos (pow_pos hr n))]
+    have hrpow : r ^ ((n : ℝ) - m) = r ^ n / r ^ m := by
+      rw [Real.rpow_sub hr, Real.rpow_natCast, Real.rpow_natCast]
+    have halg : C₀ / (κ * (2 : ℝ) ^ m) / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2) *
+        (κ * r ^ n) = C₀ * (r / 2) ^ m * ballEnergy g u (r / 2) := by
+      rw [hrpow, div_pow]
+      have hκ_ne : κ ≠ 0 := hκ_pos.ne'
+      have hrn_ne : r ^ n ≠ 0 := (pow_pos hr n).ne'
+      have hrm_ne : r ^ m ≠ 0 := (pow_pos hr m).ne'
+      have h2m_ne : (2 : ℝ) ^ m ≠ 0 := by positivity
+      field_simp [hκ_ne, hrn_ne, hrm_ne, h2m_ne]
+    rw [halg]
+    exact hshell
+  have harg_nonneg :
+      0 ≤ C₀ / (κ * (2 : ℝ) ^ m) / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2) := by
+    have : 0 < r ^ ((n : ℝ) - m) := Real.rpow_pos_of_pos hr _
+    exact mul_nonneg (by positivity) (ballEnergy_nonneg hg u (r / 2))
+  have hg_mono :
+      g (C₀ / (κ * (2 : ℝ) ^ m) / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2)) ≤
+        g ((∫ x in A_ann, |u x| ∂volume) / volume.real A_ann) :=
+    hg.mono harg_nonneg havg_ge
+  rw [hvol_ann] at hg_mono
+  have hj := jensen_annulus_half hn hr hg hu.1 hu.2.1
+  rw [hvol_ann] at hj
+  calc
+    κ * r ^ n * g (C₀ / (κ * (2 : ℝ) ^ m) / r ^ ((n : ℝ) - m) * ballEnergy g u (r / 2))
+      ≤ κ * r ^ n * g ((∫ x in Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r \
+          Metric.ball (0 : EuclideanSpace ℝ (Fin n)) (r / 2), |u x| ∂volume) / (κ * r ^ n)) :=
+        mul_le_mul_of_nonneg_left hg_mono (mul_pos hκ_pos (pow_pos hr n)).le
+    _ ≤ ballEnergy g u r - ballEnergy g u (r / 2) := hj
 
-/-- **Theorem 3.1**: Under the upper Dini-type condition `\eqref{T2.1.1}`,
+/-- **Theorem 3.1**: Under the upper Dini-type condition (2.1),
 $\lim_{r \to \infty} r^{-n} \int_{B_r} |u| \, dx = 0$ for every global weak solution $u$. -/
 theorem theorem_3_1 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) {A : ℝ}
     {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
@@ -92,12 +139,13 @@ theorem theorem_3_1 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) {A : ℝ}
     (hu : IsGlobalWeakSolution m a g u) :
     Tendsto (fun r : ℝ ↦ (1 / r ^ n) *
       ∫ x in Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r, |u x| ∂volume)
-      atTop (𝓝 0) :=
-  theorem_3_1_of_shell_estimate hn hm hg hDini hu.1 hu.2.1
-    (lemma_3_1 hm ha_meas ha_bound hg hu)
+      atTop (𝓝 0) := by
+  obtain ⟨C₀, hC₀_pos, hL31⟩ := lemma_3_1 hm ha_bound.1
+  exact theorem_3_1_of_shell_estimate hn hm hg hDini hu.1 hu.2.1
+    ⟨C₀, hC₀_pos, hL31 ha_meas ha_bound hg hu⟩
 
 /-- **Remark 2.1**: In dimension $1 \le n \le m$, the upper Dini-type condition
-`\eqref{T2.1.1}` alone forces every global weak solution of `\eqref{1.1}` to be trivial. -/
+(2.1) alone forces every global weak solution of (1.1) to be trivial. -/
 theorem remark_2_1 {n m : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) {A : ℝ}
     {a : TauCeti.MultiIndex n m → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
     (ha_meas : ∀ α, IsCaratheodory (a α))
@@ -106,9 +154,10 @@ theorem remark_2_1 {n m : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) {A : ℝ}
     (hDini : DiniUpperCondition m g)
     {u : EuclideanSpace ℝ (Fin n) → ℝ}
     (hu : IsGlobalWeakSolution m a g u) :
-    IsTrivialSolution u :=
-  remark_2_1_of_shell_estimate hn hnm hg hDini hu.1 hu.2.1
-    (lemma_3_1 (hn.trans hnm) ha_meas ha_bound hg hu)
+    IsTrivialSolution u := by
+  obtain ⟨C₀, hC₀_pos, hL31⟩ := lemma_3_1 (hn.trans hnm) ha_bound.1
+  exact remark_2_1_of_shell_estimate hn hnm hg hDini hu.1 hu.2.1
+    ⟨C₀, hC₀_pos, hL31 ha_meas ha_bound hg hu⟩
 
 /-! ### Private Helpers for Theorem 2.1 -/
 
@@ -562,7 +611,8 @@ theorem theorem_2_1 {n m : ℕ} (hm : 1 ≤ m) (hnm : m < n) {A : ℝ}
   have hn : 1 ≤ n := le_trans hm hnm.le
   by_contra hnt
   obtain ⟨r₀, hr₀_pos, hE₀_pos⟩ := exists_pos_ballEnergy_of_not_trivial hg hu.2.1 hnt
-  obtain ⟨C₀, hC₀_pos, hL31⟩ := lemma_3_1 hm ha_meas ha_bound hg hu
+  obtain ⟨C₀, hC₀_pos, hL31_all⟩ := lemma_3_1 hm ha_bound.1
+  have hL31 := hL31_all ha_meas ha_bound hg hu
   obtain ⟨C₂, σ', hC₂_pos, hσ'_pos, hL32⟩ :=
     lemma_3_2_of_shell_estimate hn hm hg hu.1 hu.2.1 ⟨C₀, hC₀_pos, hL31⟩
   have hT31 := theorem_3_1_of_shell_estimate hn hm hg hUpper hu.1 hu.2.1 ⟨C₀, hC₀_pos, hL31⟩

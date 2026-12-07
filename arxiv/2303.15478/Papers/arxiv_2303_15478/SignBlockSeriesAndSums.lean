@@ -10,9 +10,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.Basic.Real.Sign
-public import Papers.arxiv_2303_15478.LinearBinomialSums
+public import Papers.arxiv_2303_15478.FloorGenerating
 public import Papers.arxiv_2303_15478.QuadraticBinomialSums
 
+import Papers.arxiv_2303_15478.LinearBinomialSums
 import PaperLib.NumberTheory.LucasLehmer.LucasNumber
 
 /-!
@@ -66,7 +67,7 @@ counterexamples for the three source discrepancies in Section 5.
   `sum_Icc_zero_div_two_intChoose_two_mul_add_one_sub_mul_zpow`,
   `sum_Icc_one_div_two_intChoose_two_mul_add_one_sub_mul_zpow_of_two_le`,
   `sum_Icc_one_div_two_intChoose_two_mul_add_one_sub_mul_zpow_counterexample`: parity-split shifted
-  binomial sums (`\label{eq.rg96dg0}` and repaired/conditional `\label{eq.qmk188v}` with `j = 0`
+  binomial sums (Corollary 38, Equations (40)–(41), with `j = 0`
   counterexample at `n = 1, r = 0, s = 0, b = 1, c = 1`).
 * `sum_Icc_one_div_two_intChoose_two_mul_sub_mul_five_pow_of_odd`,
   `sum_Icc_zero_div_two_intChoose_two_mul_sub_mul_five_pow_of_even`,
@@ -85,25 +86,25 @@ counterexamples for the three source discrepancies in Section 5.
 
 ## Formalization Notes
 
-* Section 5, polar form of `\label{thm_bin3}` (`main.tex` lines 1211–1212) and polar form of
-  `\label{eq.rf08l60}` (`main.tex` lines 1300–1301): both formulas print a linear sign factor
-  `\sgn b` instead of `(\sgn b)^n` (respectively `(\sgn b)^{n - r}`). Since
-  `b + i c = (\sgn b) √(b^2 + c^2) e^{i \arctan(c / b)}` for `b ≠ 0`, raising to the `n`-th power
-  multiplies by `(\sgn b)^n`, which differs from `\sgn b` whenever `b < 0` and `n` (resp. `n - r`)
+* Section 5, polar form of Theorem 34 (`main.tex` lines 1211–1212) and polar form of
+  Corollary 36 (Equation (39), `main.tex` lines 1300–1301): both formulas print a linear sign
+  factor `sgn b` instead of `(sgn b)^n` (respectively `(sgn b)^{n - r}`). Since
+  `b + i c = (sgn b) √(b^2 + c^2) e^{i arctan(c / b)}` for `b ≠ 0`, raising to the `n`-th power
+  multiplies by `(sgn b)^n`, which differs from `sgn b` whenever `b < 0` and `n` (resp. `n - r`)
   is even — e.g., at `n = 2, b = -1, c = 1`, the sum equals `-2` while the printed formula with
-  `\sgn(-1) = -1` evaluates to `+2`
+  `sgn(-1) = -1` evaluates to `+2`
   (`sum_range_neg_one_pow_div_two_mul_choose_mul_pow_polar_counterexample`,
   `sum_Icc_neg_one_pow_div_two_mul_intChoose_mul_zpow_polar_counterexample`).
-* Section 5, Corollary `\label{eq.qmk188v}` (`main.tex` line 1317): the odd-index sum starts at
+* Section 5, Corollary 38 (Equation (41), `main.tex` line 1317): the odd-index sum starts at
   `j = 1` instead of `j = 0`, omitting the `j = 0` term `binom(n - r, 1 - s) b^{n - 1 - r + s}
   c^{1 - s}`, which is nonzero when `s ∈ {0, 1}` (e.g. `n = 1, r = 0, s = 0, b = 1, c = 1` gives
   `0 ≠ 1`, `sum_Icc_one_div_two_intChoose_two_mul_add_one_sub_mul_zpow_counterexample`). Summing
   from `j = 0` holds unconditionally for all `s ≤ r ≤ n`
   (`sum_Icc_zero_div_two_intChoose_two_mul_add_one_sub_mul_zpow`), and summing from `j = 1` holds
   for `2 ≤ s` (`sum_Icc_one_div_two_intChoose_two_mul_add_one_sub_mul_zpow_of_two_le`).
-* Section 5, Example (`main.tex` lines 1323–1330): substituting `b = 1 / 2, c = √5 / 2` introduces
-  `c^{-s} = 2^s 5^{-s / 2}`, so rational closed forms depend on the parity of `s` (as in Theorem
-  `\label{thm.cfmxf53}` and Section 4) and on the `j = 0` boundary term when `s ≤ 1`: the first
+* Section 5, Example 7 (`main.tex` lines 1323–1330): substituting `b = 1 / 2, c = √5 / 2` introduces
+  `c^{-s} = 2^s 5^{-s / 2}`, so rational closed forms depend on the parity of `s` (as in Theorem 24
+  and Section 4) and on the `j = 0` boundary term when `s ≤ 1`: the first
   displayed formula holds for odd `s`
   (`sum_Icc_one_div_two_intChoose_two_mul_sub_mul_five_pow_of_odd`) while even `s` summed from
   `j = 0` yields `2^{n - r - 1} 5^{s / 2} L_{n - r}`
@@ -868,8 +869,8 @@ theorem sum_Icc_neg_one_pow_div_two_mul_intChoose_mul_zpow_complex {n r s : ℕ}
     show -(Complex.I * c) = (-Complex.I) * c by ring, mul_pow (-Complex.I) c i]
   linear_combination (m.choose i : ℂ) * b ^ (m - i) * c ^ i * hj
 
-/-- Repaired polar form for the shifted sign-block binomial sum (`\label{eq.rf08l60}` polar form):
-for `s ≤ r ≤ n` and real `b ≠ 0`, `c ≠ 0`, the sum equals
+/-- Repaired polar form for the shifted sign-block binomial sum (Corollary 36, Equation (39)
+polar form): for `s ≤ r ≤ n` and real `b ≠ 0`, `c ≠ 0`, the sum equals
 `(Real.sign b)^{n - r} √(2 (b^2 + c^2)^{n - r}) cos((n - r) arctan(c / b) + (2s - 1) π / 4)`. -/
 theorem sum_Icc_neg_one_pow_div_two_mul_intChoose_mul_zpow_polar {n r s : ℕ} (hr : r ≤ n)
     (hs : s ≤ r) {b c : ℝ} (hb : b ≠ 0) (hc : c ≠ 0) :
@@ -1156,7 +1157,7 @@ theorem sum_Icc_zero_div_two_intChoose_two_mul_sub_mul_zpow {𝕜 : Type*} [Fiel
       1 / 2 * ((b + c) ^ (n - r) + (-1 : 𝕜) ^ s * (b - c) ^ (n - r)) :=
   (sum_Icc_zero_intChoose_zpow_pair hr hs hb hc).1
 
-/-- Repaired odd-index shifted binomial sum (`\label{eq.qmk188v}` summed from `j = 0`): holds
+/-- Repaired odd-index shifted binomial sum (Corollary 38, Equation (41) summed from `j = 0`): holds
 unconditionally for all `s ≤ r ≤ n` and nonzero `b, c` in any characteristic-zero field `𝕜`. -/
 theorem sum_Icc_zero_div_two_intChoose_two_mul_add_one_sub_mul_zpow {𝕜 : Type*} [Field 𝕜]
     [CharZero 𝕜] {n r s : ℕ} (hr : r ≤ n) (hs : s ≤ r) {b c : 𝕜} (hb : b ≠ 0) (hc : c ≠ 0) :
@@ -1167,8 +1168,8 @@ theorem sum_Icc_zero_div_two_intChoose_two_mul_add_one_sub_mul_zpow {𝕜 : Type
       1 / 2 * ((b + c) ^ (n - r) - (-1 : 𝕜) ^ s * (b - c) ^ (n - r)) :=
   (sum_Icc_zero_intChoose_zpow_pair hr hs hb hc).2
 
-/-- When `2 ≤ s`, the `j = 0` term of `\label{eq.qmk188v}` vanishes (`1 - s < 0`), so the literal
-`j = 1 .. ⌊n / 2⌋` sum holds for all `2 ≤ s ≤ r ≤ n` and nonzero `b, c`. -/
+/-- When `2 ≤ s`, the `j = 0` term of Corollary 38 (Equation (41)) vanishes (`1 - s < 0`), so the
+literal `j = 1 .. ⌊n / 2⌋` sum holds for all `2 ≤ s ≤ r ≤ n` and nonzero `b, c`. -/
 theorem sum_Icc_one_div_two_intChoose_two_mul_add_one_sub_mul_zpow_of_two_le {𝕜 : Type*} [Field 𝕜]
     [CharZero 𝕜] {n r s : ℕ} (hr : r ≤ n) (hs : s ≤ r) (hs2 : 2 ≤ s) {b c : 𝕜} (hb : b ≠ 0)
     (hc : c ≠ 0) :

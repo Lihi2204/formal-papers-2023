@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Leblanc, Mathias Hofer, Siddharth
    Sivankutty, Hervé Rigneault, Laurent Jacques, "Interferometric lensless imaging: rank-one
-   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v1),
-   https://arxiv.org/abs/2306.12698v1, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
+   projections of image frequencies with speckle illuminations", arXiv:2306.12698 (v3),
+   https://arxiv.org/abs/2306.12698v3, DOI: https://doi.org/10.1109/TCI.2024.3359178. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,13 +65,11 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `paper.tex` (`arXiv:2306.12698v1`):
-- Section IV-A (`\label{sec:work-hyp}`, `paper.tex:654-658`).
-- Section IV-D (`\label{sec:rec-anl}`, `paper.tex:713-720`):
-  `\label{eq:debiased-ILEop-sensing-model}`, `\label{eq:ileop-def}`.
-- Section V-B/C (`\label{sec:calib}`, `paper.tex:851-881`): `\label{eq:exp_model}`,
-  `\label{eq:GFB}`.
-- Appendix C (`\label{app:proof-prop-rip-ileop}`, `paper.tex:1100-1130`): Corollary 1.
+Corresponds to `paper.tex` (`arXiv:2306.12698v3`):
+- Section IV-A (`paper.tex:654-658`).
+- Section IV-D (`paper.tex:713-720`): Eqs. (26)–(27).
+- Section V-B/C (`paper.tex:851-881`): Eq. (36), Eq. (37).
+- Appendix C (`paper.tex:1100-1130`): Corollary 1.
 
 ## Formalization Notes
 
@@ -236,8 +234,10 @@ theorem centerVec_sropNoisyObs_trigInterp2D_eq {Q M : ℕ}
     centerVec (sropNoisyObs α (interferometricMatrix p lam z (trigInterp2D L N₁ f)) n) =
       debiasedILESensingObs (shannonScale L (N₁ * N₁))
         (⟨0, h.gridSize_pos⟩, ⟨0, h.gridSize_pos⟩) (visGridIndex h) (dftMatrix2D N₁) α f n := by
-  change centerVec (sropOp α (interferometricMatrix p lam z (trigInterp2D L N₁ f)) + n) = _
-  rw [centerVec_sropNoisyObs,
+  have hsrop_eq : sropNoisyObs α (interferometricMatrix p lam z (trigInterp2D L N₁ f)) n =
+      sropOp α (interferometricMatrix p lam z (trigInterp2D L N₁ f)) + n := by
+    ext m; exact sropNoisyObs_apply _ _ _ m
+  rw [hsrop_eq, centerVec_sropNoisyObs,
     interferometricMatrix_trigInterp2D_eq_discreteInterferoMatrix h hOdd f,
     discreteInterferoMatrix_def, centeredSropOp_real_smul, debiasedILESensingObs_def, ileOp_def]
 
@@ -412,6 +412,11 @@ noncomputable def tvNorm2D {N₁ : ℕ} (f : Fin N₁ × Fin N₁ → ℝ) : ℝ
     Real.sqrt ((if hi : i.1 + 1 < N₁ then f (⟨i.1 + 1, hi⟩, j) - f (i, j) else 0) ^ 2 +
       (if hj : j.1 + 1 < N₁ then f (i, ⟨j.1 + 1, hj⟩) - f (i, j) else 0) ^ 2)
 
+lemma tvNorm2D_def {N₁ : ℕ} (f : Fin N₁ × Fin N₁ → ℝ) :
+    tvNorm2D f = ∑ i : Fin N₁, ∑ j : Fin N₁,
+      Real.sqrt ((if hi : i.1 + 1 < N₁ then f (⟨i.1 + 1, hi⟩, j) - f (i, j) else 0) ^ 2 +
+        (if hj : j.1 + 1 < N₁ then f (i, ⟨j.1 + 1, hj⟩) - f (i, j) else 0) ^ 2) := by rfl
+
 lemma tvNorm2D_nonneg {N₁ : ℕ} (f : Fin N₁ × Fin N₁ → ℝ) : 0 ≤ tvNorm2D f :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Real.sqrt_nonneg _
 
@@ -466,7 +471,7 @@ theorem HasVisibilityRIP.card_pos {ι : Type*} [Fintype ι] [Nonempty ι]
   have hv_sq : Matrix.vecL2NormSq v = 1 := by
     rw [Matrix.vecL2NormSq_def, Finset.sum_eq_single i₀ (fun j _ hj ↦ by simp [v, hj])
       (fun hm ↦ (hm (Finset.mem_univ i₀)).elim)]; simp [v]
-  have hlow := (hrip.2.2 v ⟨{i₀}, by simp; omega, fun j hj ↦ by
+  have hlow := ((hasVisibilityRIP_iff.mp hrip).2.2 v ⟨{i₀}, by simp; omega, fun j hj ↦ by
     rw [Finset.mem_singleton] at hj; simp [v, hj]⟩).1
   rw [hv_sq, mul_one] at hlow
   by_contra h0; rw [Nat.eq_zero_of_not_pos h0] at hlow; simp at hlow; linarith
@@ -499,7 +504,8 @@ theorem HasVisibilityRIP.sparsity_lt_card_of_dc_notMem {N₁ : ℕ} (hN₁ : 0 <
     rw [visibilitySampleNormSq_def, Finset.sum_eq_zero fun l hl ↦ by
       rw [hmul_zero l (fun heq ↦ hdc (heq ▸ hl : dc ∈ V₀)), norm_zero, zero_pow two_ne_zero],
       mul_zero]
-  have hlow := (hrip.2.2 v ⟨Finset.univ, by simpa [Fintype.card_prod] using hge,
+  have hlow := ((hasVisibilityRIP_iff.mp hrip).2.2 v ⟨Finset.univ, by
+    simpa [Fintype.card_prod] using hge,
     fun _ hm ↦ (hm (Finset.mem_univ _)).elim⟩).1
   rw [hv_sq, hvis0, mul_zero] at hlow; nlinarith
 
@@ -568,7 +574,7 @@ theorem measureReal_ileOp_l1_notMem_lt {Ω : Type*} [MeasurableSpace Ω] {P : Me
       Real.sqrt (visibilitySampleNormSq (dftMatrix2D N₁) V₀ f) / Real.sqrt (N₁ * N₁ : ℝ) := by
     simpa [J, V₀, dc, Fintype.card_prod] using frobNorm_hollowPart_shapingOp_eq
       (by simp [Fintype.card_prod, hN₁]) hvis (dftMatrix2D N₁) f
-  obtain ⟨hrip_lo, hrip_hi⟩ := hrip.2.2 f hf
+  obtain ⟨hrip_lo, hrip_hi⟩ := (hasVisibilityRIP_iff.mp hrip).2.2 f hf
   have hfrob_lo : (Real.sqrt 2)⁻¹ * (Real.sqrt (V₀.card : ℝ) / Real.sqrt (N₁ * N₁ : ℝ)) *
       Matrix.vecL2Norm f ≤ frobNorm (hollowPart J) := by
     have hsq := Real.sqrt_le_sqrt (by linarith [(le_inv_mul_iff₀' hV₀_rpos).mp hrip_lo] :
@@ -688,6 +694,8 @@ instance instIsProbabilityMeasureRademacherMeasure (Q M : ℕ) :
 
 /-- Real Rademacher value $\pm 1$ embedded into $\mathbb{C}$. -/
 def rademacherVal (b : Bool) : ℂ := if b then 1 else -1
+
+lemma rademacherVal_def (b : Bool) : rademacherVal b = if b then 1 else -1 := by rfl
 
 @[simp] lemma norm_rademacherVal (b : Bool) : ‖rademacherVal b‖ = 1 := by
   cases b <;> simp [rademacherVal]

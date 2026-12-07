@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dan Greenstein, Nadav Hallak, "An Augmented
-   Lagrangian Approach to Composite Problems with a Random Linear Operator", arXiv:2305.01055 (v1),
+   Lagrangian Approach to Composite Problems with a Random Linear Operator", arXiv:2305.01055 (v2),
    https://arxiv.org/abs/2305.01055. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Moments.Variance
 # Polynomial Sampling Schedules, Strong Law, and Concentration of Matrix Estimators
 
 This module formalizes Section 4.2 (`L1116–1497`) and the Milestone 3 batch-sampling concentration
-adaptations (`L2979–3058`) of `arXiv:2305.01055v1` under standard Lean axioms: entrywise $\ell_1$
+adaptations (`L2979–3058`) of `arXiv:2305.01055v2` under standard Lean axioms: entrywise $\ell_1$
 matrix norm equivalence, polynomial sampling schedule asymptotics, unbiasedness and the almost-sure
 Strong Law of Large Numbers for cumulative matrix sample means, Borel–Cantelli tail concentration
 under bounded variance and sub-Gaussian entries for both cumulative and batch estimators, eventual
@@ -67,7 +67,7 @@ Gram minimum-eigenvalue sandwiching, and the unified Section 4 sampling-regime s
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2305.01055v1`):
+Anchored to `main.tex` (`arXiv:2305.01055v2`):
 - `\label{lem:1}` and `\eqref{eq:726}`–`\eqref{eq:1085}` (L1124–1222):
   `variance_estimatorError_sampleMeanMatrix`, `opNorm_le_matrixEntryL1Norm`,
   `matrixEntryL1Norm_le_mul_opNorm`, `boundedVar_estimatorError_infinitelyOften_eq_zero`.

@@ -17,8 +17,8 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import PaperLib.Statistics.HighDimensional.SparseRegression
 public import Mathlib.Algebra.Order.Star.Real
 
-import PaperLib.NumericalAnalysis.LinearAlgebra.TruncatedSVD
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import PaperLib.NumericalAnalysis.LinearAlgebra.TruncatedSVD
 
 /-!
 # Exponential Relaxation Fredholm Operators, Quadrature Discretization, and Truncated SVD
@@ -64,14 +64,14 @@ of severely ill-posed Fredholm integral equations of the first kind* (`arXiv:230
 
 ## Source correspondence
 
-* Section 1, `\label{1}` (`kryzhniy_ArXiv_v3.tex`, lines 26--29, 40):
+* Section 1, Eq. (1) (`kryzhniy_ArXiv_v3.tex`, lines 26--29, 40):
   `laplaceRelaxationOp`, `laplaceRelaxationOp_add`,
   `laplaceRelaxationOp_nonneg`,
   `integrableOn_laplaceKernel_of_integrableOn`,
   `abs_laplaceRelaxationOp_le`,
   `antitoneOn_laplaceRelaxationOp`,
   `tendsto_laplaceRelaxationOp_atTop_zero`.
-* Section 1, Footnote 1 and `\label{100}` (lines 31--37), and Section 4 (line 207):
+* Section 1, Footnote 1 and Eq. (2) (lines 31--37), and Section 4 (line 207):
   `nmrRelaxationOp`, `nmrRelaxationOp_add`,
   `nmrRelaxationOp_nonneg`,
   `integrableOn_nmrKernel_of_integrableOn`,
@@ -82,11 +82,11 @@ of severely ill-posed Fredholm integral equations of the first kind* (`arXiv:230
   `tendsto_exp_neg_div_div_pow_nhdsGT_zero`,
   `abs_nmrRelaxationOp_le_of_eq_zero_on_Ioi`,
   `nmrRelaxationOp_inv_sq_mul_exp_neg_div`.
-* Section 1, `\label{3}` (lines 43--50): `fredholmQuadMatrix`,
+* Section 1, Eq. (3) (lines 43--50): `fredholmQuadMatrix`,
   `fredholmQuadMatrix_mulVec`, `laplaceQuadMatrix`, `nmrQuadMatrix`,
   `nmrQuadMatrix_eq_laplaceQuadMatrix_inv`,
   `nmrQuadMatrix_mulVec_eq_laplaceQuadMatrix`.
-* Section 1, `\label{6}` (lines 52--83):
+* Section 1, Eqs. (4)--(6) (lines 52--83):
   `isUnit_of_orthogonal_svd`, `inv_mulVec_of_orthogonal_svd`,
   `pinv_eq_of_isCompactSVD`, `pinv_mulVec_eq_sum_of_isCompactSVD`,
   `tsvdFilterMatrix`, `tsvdFilterSol`, `tsvdFilterSol_add`,
@@ -97,7 +97,7 @@ of severely ill-posed Fredholm integral equations of the first kind* (`arXiv:230
   `tsvdFilterMatrix_eq_pinv_truncatedSVD_of_strictAnti`,
   `smul_tsvdFilterSol_add_smul_col_U_sub`,
   `vecL2NormSq_tsvdFilterSol_add_smul_col_U`, `laplaceQuadMatrix_fin_two_svd_witness`.
-* Section 2, `\label{8}` (lines 95--112): `mellinIntegralReg`,
+* Section 2, Eqs. (7)--(8) (lines 95--112): `mellinIntegralReg`,
   `mellinIntegralReg_add`,
   `mellinIntegralReg_mul_comp_mul_left`,
   `mellinIntegralReg_exp_neg_mul`, `twoSolDiscrepancy`,
@@ -111,7 +111,7 @@ of severely ill-posed Fredholm integral equations of the first kind* (`arXiv:230
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory PaperLib PaperLib.Matrix Set
 open scoped Topology
@@ -137,7 +137,7 @@ section LaplaceRelaxation
 
 /-- Continuous Laplace relaxation Fredholm operator of the first kind
 $g(s) = \int_0^\infty e^{-st} f(t)\,\mathrm{d}t$ over $(0, \infty)$. -/
-noncomputable def laplaceRelaxationOp (f : ℝ → ℝ) (s : ℝ) : ℝ :=
+@[expose] noncomputable def laplaceRelaxationOp (f : ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), Real.exp (-s * t) * f t
 theorem laplaceRelaxationOp_def (f : ℝ → ℝ) (s : ℝ) :
     laplaceRelaxationOp f s = ∫ t in Set.Ioi (0 : ℝ), Real.exp (-s * t) * f t := rfl
@@ -232,7 +232,7 @@ section NMRRelaxation
 
 /-- Continuous NMR relaxometry Fredholm operator of the first kind
 $g(s) = \int_0^\infty e^{-s/t} f(t)\,\mathrm{d}t$ over $(0, \infty)$. -/
-noncomputable def nmrRelaxationOp (f : ℝ → ℝ) (s : ℝ) : ℝ :=
+@[expose] noncomputable def nmrRelaxationOp (f : ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), Real.exp (-s / t) * f t
 theorem nmrRelaxationOp_def (f : ℝ → ℝ) (s : ℝ) :
     nmrRelaxationOp f s = ∫ t in Set.Ioi (0 : ℝ), Real.exp (-s / t) * f t := rfl
@@ -296,7 +296,7 @@ theorem abs_nmrRelaxationOp_le {f : ℝ → ℝ} {s : ℝ}
 /-- Reciprocal-rate density $(\mathcal{J} f)(\tau) = \tau^{-2} f(\tau^{-1})$ for $\tau > 0$ (and
 $0$ for $\tau \le 0$), implementing the Jacobian change of variables $\tau = t^{-1}$ between the
 NMR and Laplace relaxation operators. -/
-noncomputable def nmrReciprocalDensity (f : ℝ → ℝ) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def nmrReciprocalDensity (f : ℝ → ℝ) (τ : ℝ) : ℝ :=
   if 0 < τ then τ⁻¹ ^ 2 * f τ⁻¹ else 0
 theorem nmrReciprocalDensity_def (f : ℝ → ℝ) (τ : ℝ) :
     nmrReciprocalDensity f τ = if 0 < τ then τ⁻¹ ^ 2 * f τ⁻¹ else 0 := rfl
@@ -399,7 +399,7 @@ section QuadratureMatrix
 kernel $\kappa : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$, collocation points
 $s : m \to \mathbb{R}$, quadrature nodes $t : n \to \mathbb{R}$, and weights
 $w : n \to \mathbb{R}$. -/
-def fredholmQuadMatrix {m n : Type*} (κ : ℝ → ℝ → ℝ) (s : m → ℝ) (t w : n → ℝ) :
+@[expose] def fredholmQuadMatrix {m n : Type*} (κ : ℝ → ℝ → ℝ) (s : m → ℝ) (t w : n → ℝ) :
     Matrix m n ℝ := Matrix.of fun i j ↦ w j * κ (s i) (t j)
 theorem fredholmQuadMatrix_def {m n : Type*} (κ : ℝ → ℝ → ℝ) (s : m → ℝ) (t w : n → ℝ) :
     fredholmQuadMatrix κ s t w = Matrix.of fun i j ↦ w j * κ (s i) (t j) := rfl
@@ -413,6 +413,7 @@ theorem fredholmQuadMatrix_mulVec {m n : Type*} [Fintype n] (κ : ℝ → ℝ �
     (fredholmQuadMatrix κ s t w *ᵥ f) i = ∑ j : n, w j * κ (s i) (t j) * f j := rfl
 
 /-- Quadrature-discretized Laplace relaxation matrix $K_{ij} = w_j e^{-s_i t_j}$. -/
+@[expose]
 noncomputable def laplaceQuadMatrix {m n : Type*} (s : m → ℝ) (t w : n → ℝ) : Matrix m n ℝ :=
   fredholmQuadMatrix (fun u v ↦ Real.exp (-u * v)) s t w
 theorem laplaceQuadMatrix_def {m n : Type*} (s : m → ℝ) (t w : n → ℝ) :
@@ -421,7 +422,7 @@ theorem laplaceQuadMatrix_def {m n : Type*} (s : m → ℝ) (t w : n → ℝ) :
     (i : m) (j : n) : laplaceQuadMatrix s t w i j = w j * Real.exp (-s i * t j) := rfl
 
 /-- Quadrature-discretized NMR relaxation matrix $K_{ij} = w_j e^{-s_i / t_j}$. -/
-noncomputable def nmrQuadMatrix {m n : Type*} (s : m → ℝ) (t w : n → ℝ) : Matrix m n ℝ :=
+@[expose] noncomputable def nmrQuadMatrix {m n : Type*} (s : m → ℝ) (t w : n → ℝ) : Matrix m n ℝ :=
   fredholmQuadMatrix (fun u v ↦ Real.exp (-u / v)) s t w
 theorem nmrQuadMatrix_def {m n : Type*} (s : m → ℝ) (t w : n → ℝ) :
     nmrQuadMatrix s t w = fredholmQuadMatrix (fun u v ↦ Real.exp (-u / v)) s t w := rfl
@@ -527,7 +528,7 @@ theorem inv_mulVec_of_orthogonal_svd {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ}
 /-- Truncated SVD regularizing operator matrix
 $K_r^{-1} = \sum_{i < n_0} s_i^{-1} v_i u_i^\top \in \mathbb{R}^{n \times m}$ retaining the first
 $n_0$ singular modes of `S : CompactSVD m n r`. -/
-noncomputable def tsvdFilterMatrix {m n r : ℕ} (S : CompactSVD m n r) (n₀ : ℕ) :
+@[expose] noncomputable def tsvdFilterMatrix {m n r : ℕ} (S : CompactSVD m n r) (n₀ : ℕ) :
     Matrix (Fin n) (Fin m) ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin r ↦ i.1 < n₀),
     (S.s i)⁻¹ • Matrix.vecMulVec (fun j ↦ S.V j i) (fun k ↦ S.U k i)
@@ -552,7 +553,7 @@ private lemma tsvdFilterMatrix_eq_mul_diagonal_mul_transpose {m n r : ℕ}
 
 /-- Truncated SVD regularized solution $f_r = K_r^{-1} g$ for data vector
 $g : \mathrm{Fin}\, m \to \mathbb{R}$. -/
-noncomputable def tsvdFilterSol {m n r : ℕ} (S : CompactSVD m n r) (n₀ : ℕ)
+@[expose] noncomputable def tsvdFilterSol {m n r : ℕ} (S : CompactSVD m n r) (n₀ : ℕ)
     (g : Fin m → ℝ) : Fin n → ℝ := tsvdFilterMatrix S n₀ *ᵥ g
 theorem tsvdFilterSol_def {m n r : ℕ} (S : CompactSVD m n r) (n₀ : ℕ) (g : Fin m → ℝ) :
     tsvdFilterSol S n₀ g = tsvdFilterMatrix S n₀ *ᵥ g := rfl
@@ -725,7 +726,7 @@ section MellinRegularizerAndDiscrepancy
 /-- Multiplicative-kernel (Mellin-type) integral regularizing operator
 $f_r(t) = \int_0^\infty g(u)\,\Pi(tu)\,\mathrm{d}u$ for kernel $\Pi : \mathbb{R} \to \mathbb{R}$ and
 data function $g : \mathbb{R} \to \mathbb{R}$. -/
-noncomputable def mellinIntegralReg (piKer g : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def mellinIntegralReg (piKer g : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u in Set.Ioi (0 : ℝ), g u * piKer (t * u)
 theorem mellinIntegralReg_def (piKer g : ℝ → ℝ) (t : ℝ) :
     mellinIntegralReg piKer g t = ∫ u in Set.Ioi (0 : ℝ), g u * piKer (t * u) := rfl
@@ -774,7 +775,7 @@ theorem mellinIntegralReg_exp_neg_mul {a r t : ℝ} (ha : 0 < a) (hr : 0 < r) (h
 /-- Nodal two-solution discrepancy functional
 $\sum_{i \in \iota} (f_1(t_i) - f_2(t_i))^2$ comparing two candidate regularized solutions on a
 finite evaluation grid $t : \iota \to \mathbb{R}$. -/
-def twoSolDiscrepancy {ι : Type*} [Fintype ι] (f₁ f₂ : ℝ → ℝ) (t : ι → ℝ) : ℝ :=
+@[expose] def twoSolDiscrepancy {ι : Type*} [Fintype ι] (f₁ f₂ : ℝ → ℝ) (t : ι → ℝ) : ℝ :=
   ∑ i : ι, (f₁ (t i) - f₂ (t i)) ^ 2
 theorem twoSolDiscrepancy_def {ι : Type*} [Fintype ι] (f₁ f₂ : ℝ → ℝ) (t : ι → ℝ) :
     twoSolDiscrepancy f₁ f₂ t = ∑ i : ι, (f₁ (t i) - f₂ (t i)) ^ 2 := rfl

@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jobst Ziebell, "$\theta$-splitting
-   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v1,
+   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v2,
    DOI: https://doi.org/10.1007/s11005-024-01799-8. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 Constructive non-degenerate intended-domain Gaussian, $\phi^4$, and lattice witnesses
 demonstrating that all joint hypotheses of Theorem 3.5 (`thm:ReflectionPositivity`), Example 3.6,
 Corollary 3.9, and Example 3.10 of Ziebell (*$\theta$-splitting Densities and Reflection
-Positivity*, `arXiv:2308.01051v1`) are inhabited on non-degenerate measures in every spatial
+Positivity*, `arXiv:2308.01051v2`) are inhabited on non-degenerate measures in every spatial
 dimension $d \in \mathbb{N}$.
 
 ## Main declarations

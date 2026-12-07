@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Terpin, Nicolas Lanzetti, Florian
    Dörfler, "Dynamic Programming in Probability Spaces via Optimal Transport", arXiv:2302.13550
-   (v1), https://arxiv.org/abs/2302.13550, DOI: https://doi.org/10.1137/23M1560902. Original
+   (v2), https://arxiv.org/abs/2302.13550, DOI: https://doi.org/10.1137/23M1560902. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2302_13550.Defs
 Equivalence of the finite-horizon ground-space optimal control problem with the backward dynamic
 programming recursion, specialization to reference-independent two-marginal stage costs, and lower
 semianalyticity and universal almost-everywhere measurability of the ground-space cost-to-go and
-Bellman stage integrands on Polish Borel spaces (`arXiv:2302.13550v1`).
+Bellman stage integrands on Polish Borel spaces (`arXiv:2302.13550v2`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge Paulin Fuente, Carlos Manuel López
    Arellano, Jaime Manuel Cabrera, "Singular Lagrangians and the Faddeev-Jackiw Formalism in
-   Classical Mechanics", arXiv:2311.09407 (v1), https://arxiv.org/abs/2311.09407, DOI:
+   Classical Mechanics", arXiv:2311.09407 (v2), https://arxiv.org/abs/2311.09407, DOI:
    https://doi.org/10.1007/s10773-024-05626-7. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ linearization, initial symplectic matrix, zero-mode constraint extraction, reduc
 parametrization, and Liao–Huang consistency analysis of the compound spring system in Section 2.1
 of Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manuel Cabrera,
 *Singular Lagrangians and the Faddeev-Jackiw Formalism in Classical Mechanics*
-(`Main.tex`, `arXiv:2311.09407v1`).
+(`Main.tex`, `arXiv:2311.09407v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ of Jorge Mauricio Paulin Fuentes, Carlos Manuel López Arellano, and Jaime Manue
 
 ## Source correspondence
 
-From `Main.tex` (`arXiv:2311.09407v1`, Section 2.1): `\label{2}` &
+From `Main.tex` (`arXiv:2311.09407v2`, Section 2.1): `\label{2}` &
 Footnote 2 (`compoundSpringLagrangian`, `isSingularLagrangian_compoundSpringLagrangian`);
 `\label{1}`, `\label{4}` (`compoundSpringOneForm0`, `compoundSpringPotential0`,
 `faddeevJackiwLagrangian_compoundSpring0_recover`); `\label{5}`–`\label{8}`
@@ -64,7 +64,7 @@ Footnote 2 (`compoundSpringLagrangian`, `isSingularLagrangian_compoundSpringLagr
 `compoundSpringLiaoHuangMode`,
 `dotProduct_compoundSpringLiaoHuangMode_liaoHuangVec_of_constraint`).
 
-In Eq. `(12)` (`Main.tex`, `arXiv:2311.09407v1`, lines 203–216), row $4$ of $\tilde{f}^{(1)}$
+In Eq. `(12)` (`Main.tex`, `arXiv:2311.09407v2`, lines 203–216), row $4$ of $\tilde{f}^{(1)}$
 is printed as $(1, 1, 0)$ rather than $\partial \Omega^{(0)}_1 / \partial \xi = (k_1, -k_2, 0)$;
 both the repaired matrix `compoundSpringLiaoHuangMatrix` and the comparison with the printed
 matrix `compoundSpringPaperEq12Matrix` (`liaoHuangMatrix_compoundSpring0_ne_paperEq12`,

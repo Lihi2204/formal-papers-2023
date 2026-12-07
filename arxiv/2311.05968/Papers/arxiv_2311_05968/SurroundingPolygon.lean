@@ -479,11 +479,17 @@ private lemma openSeg_subset_ccwSide_of_mem_diskTrace_of_mem_ccwSide {𝒞 : Cur
       (fun u hu ↦ hdisj u (by rwa [uIoo_comm, uIoo_of_le hgt.le]))
       ⟨c.toFun u₀, ⟨u₀, hu₀_mem, rfl⟩, hu₀_ccw⟩
 
-/-- **Section 4.1 Lemma** of `arXiv:2311.05968`: given any convex polygon $P \subset \mathbb{D}^2$
-with respect to a curve system $\mathcal{C}$, there exists a convex polygon $K \subset \mathbb{D}^2$
-strictly containing $P$ together with its boundary ($\overline{P} \subseteq K$). -/
-theorem exists_surrounding_convexPolygon {𝒞 : CurveSystem} (P : ConvexPolygonInDisk 𝒞) :
-    ∃ K : ConvexPolygonInDisk 𝒞, closure P.carrier ⊆ K.carrier := by
+/-- **Section 4.1 Lemma** (Lemma 10, `polygon_metic_charitos_etal_final.tex:829-831`) of
+`arXiv:2311.05968`, strengthened with pairwise disjoint half-open boundary sides: given any convex
+polygon $P \subset \mathbb{D}^2$ with respect to a curve system $\mathcal{C}$, there exists a
+convex polygon $K \subset \mathbb{D}^2$ strictly containing $\overline{P}$ whose half-open sides
+`K.sideSeg j \ {(K.verts (K.nextIdx j)).1}` are pairwise disjoint. -/
+theorem exists_surrounding_convexPolygon_disjoint_sides {𝒞 : CurveSystem}
+    (P : ConvexPolygonInDisk 𝒞) :
+    ∃ K : ConvexPolygonInDisk 𝒞, closure P.carrier ⊆ K.carrier ∧
+      Pairwise fun j k : Fin K.numSides ↦
+        Disjoint (K.sideSeg j \ {(K.verts (K.nextIdx j)).1})
+          (K.sideSeg k \ {(K.verts (K.nextIdx k)).1}) := by
   obtain ⟨δ₀, hδ₀, hmin⟩ := exists_pos_min_proj_cwArcLen P
   obtain ⟨n, hn⟩ := exists_nat_gt (4 * Real.pi / δ₀)
   let m : ℕ := max 5 n
@@ -809,8 +815,66 @@ theorem exists_surrounding_convexPolygon {𝒞 : CurveSystem} (P : ConvexPolygon
       rw [𝒞.seg_eq_subsegment_of_represents (hℓ_rep j) hs₁ hs₂] at hz
       obtain ⟨u, _, rfl⟩ := hz
       exact disjoint_left.mp (ℓ j).ccwSide_disjoint_image (mem_iInter.mp hzK j) ⟨u, rfl⟩
-  exact ⟨⟨Kcarrier, hK_sub_disk, hK_open, hK_nonempty, hK_convex, m, by omega,
-    verts, hverts_ne, hfront⟩, hP_sub_K⟩
+  let K : ConvexPolygonInDisk 𝒞 :=
+    ⟨Kcarrier, hK_sub_disk, hK_open, hK_nonempty, hK_convex, m, by omega,
+      verts, hverts_ne, hfront⟩
+  refine ⟨K, hP_sub_K, ?_⟩
+  intro j k hjk
+  rw [Set.disjoint_left]
+  rintro z ⟨hzj, hzj_ne⟩ ⟨hzk, hzk_ne⟩
+  have hnext_K : ∀ i : Fin m, K.verts (K.nextIdx i) = V i := fun i ↦ by
+    change verts (K.nextIdx i) = V i
+    rw [ConvexPolygonInDisk.nextIdx_def]
+    exact hnext_vert i
+  have hside_sub_trace : ∀ i : Fin m, K.sideSeg i ⊆ (ℓ i).diskTrace := by
+    intro i w hw
+    rw [ConvexPolygonInDisk.sideSeg_def, hnext_K i] at hw
+    obtain ⟨s₁, hs₁⟩ := (hverts_on i).1
+    obtain ⟨s₂, hs₂⟩ := (hV_left i).1
+    rw [𝒞.seg_eq_subsegment_of_represents (hℓ_rep i) hs₁ hs₂] at hw
+    obtain ⟨u, hu, rfl⟩ := hw
+    have hs₁_ioo := ((ℓ i).toFun_mem_disk_iff s₁).mp (hs₁ ▸ (verts i).2)
+    have hs₂_ioo := ((ℓ i).toFun_mem_disk_iff s₂).mp (hs₂ ▸ (V i).2)
+    have hu_ioo : u ∈ Ioo (0 : I) 1 := by
+      rcases mem_uIcc.mp hu with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact ⟨lt_of_lt_of_le hs₁_ioo.1 h1, lt_of_le_of_lt h2 hs₂_ioo.2⟩
+      · exact ⟨lt_of_lt_of_le hs₂_ioo.1 h1, lt_of_le_of_lt h2 hs₁_ioo.2⟩
+    exact ⟨⟨u, rfl⟩, (ℓ i).toFun_mem_disk_of_mem_Ioo hu_ioo⟩
+  have hsub : ((ℓ j).image ∩ (ℓ k).image).Subsingleton :=
+    𝒞.inter_subsingleton_of_image_ne (hℓ_rep j) (hℓ_rep k) (hℓ_img_ne hjk)
+  by_cases hkj1 : k = shiftFin hm0 j 1
+  · subst hkj1
+    have hV_mem : (V j).1 ∈ (ℓ j).image ∩ (ℓ (shiftFin hm0 j 1)).image :=
+      ⟨(hV_left j).1, (hV_right j).1⟩
+    have hz_eq : z = (V j).1 := hsub ⟨(hside_sub_trace j hzj).1, (hside_sub_trace _ hzk).1⟩ hV_mem
+    exact hzj_ne (by rw [hnext_K j]; exact hz_eq)
+  · by_cases hjk1 : j = shiftFin hm0 k 1
+    · subst hjk1
+      have hV_mem : (V k).1 ∈ (ℓ (shiftFin hm0 k 1)).image ∩ (ℓ k).image :=
+        ⟨(hV_right k).1, (hV_left k).1⟩
+      have hz_eq : z = (V k).1 := hsub ⟨(hside_sub_trace _ hzj).1, (hside_sub_trace k hzk).1⟩ hV_mem
+      exact hzk_ne (by rw [hnext_K k]; exact hz_eq)
+    · have hk_prev : k ≠ shiftFin hm0 j (m - 1) := fun h ↦ by
+        apply hjk1; rw [h, shiftFin_add]; ext; simp only [shiftFin]
+        rw [show j.val + ((m - 1) + 1) = j.val + m by omega,
+          Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
+      have hv1 : (verts j).1 ∈ (ℓ k).ccwSide :=
+        hV_ccw (shiftFin hm0 j (m - 1)) k hk_prev
+          (by rw [shiftFin_self_sub_add hm0 j]; exact hjk.symm)
+      have hv2 : (V j).1 ∈ (ℓ k).ccwSide := hV_ccw j k hjk.symm hkj1
+      have hmem_ccw : z ∈ (ℓ k).ccwSide :=
+        (isConvex_ccwSide 𝒞 (hℓ_rep k)).2 (verts j) (V j) hv1 hv2
+          (by simpa [ConvexPolygonInDisk.sideSeg_def, hnext_K j] using hzj)
+      exact disjoint_left.mp (ℓ k).ccwSide_disjoint_image hmem_ccw (hside_sub_trace k hzk).1
+
+/-- **Section 4.1 Lemma** (Lemma 10, `polygon_metic_charitos_etal_final.tex:829-831`) of
+`arXiv:2311.05968`: given any convex polygon $P \subset \mathbb{D}^2$ with respect to a curve
+system $\mathcal{C}$, there exists a convex polygon $K \subset \mathbb{D}^2$ strictly containing
+$P$ together with its boundary ($\overline{P} \subseteq K$). -/
+theorem exists_surrounding_convexPolygon {𝒞 : CurveSystem} (P : ConvexPolygonInDisk 𝒞) :
+    ∃ K : ConvexPolygonInDisk 𝒞, closure P.carrier ⊆ K.carrier :=
+  let ⟨K, hsub, _⟩ := exists_surrounding_convexPolygon_disjoint_sides P
+  ⟨K, hsub⟩
 
 end SurroundingPolygon
 
@@ -1124,14 +1188,25 @@ theorem mem_toCurveSystem_curves_iff (G : GeodesicPlaneG123 X) (c : ProperDiskCu
       ∃ γ : ℝ → X, Metric.IsIsometricLine γ ∧
         c.diskTrace = G.diskMap '' Set.range γ ∧
         Tendsto (fun t : ℝ ↦ G.diskMap (γ t)) atBot (𝓝 c.startPt.1) ∧
-        Tendsto (fun t : ℝ ↦ G.diskMap (γ t)) atTop (𝓝 c.endPt.1) := Iff.rfl
+        Tendsto (fun t : ℝ ↦ G.diskMap (γ t)) atTop (𝓝 c.endPt.1) := by
+  exact (Iff.rfl : c ∈ G.toCurveSystem.curves ↔ _)
 
 /-- Every convex polygon in a `(G1)–(G3)` geodesic plane is strictly contained (with its boundary)
-in a surrounding convex polygon (Section 4.1 Lemma of `arXiv:2311.05968`). -/
+in a surrounding convex polygon (Lemma 10, `polygon_metic_charitos_etal_final.tex:829-831`). -/
 theorem exists_surrounding_convexPolygon (G : GeodesicPlaneG123 X)
     (P : ConvexPolygonInDisk G.toCurveSystem) :
     ∃ K : ConvexPolygonInDisk G.toCurveSystem, closure P.carrier ⊆ K.carrier :=
-  Papers.arxiv_2311_05968.exists_surrounding_convexPolygon P
+  @Papers.arxiv_2311_05968.exists_surrounding_convexPolygon G.toCurveSystem P
+
+/-- Strengthened Section 4.1 Lemma on `GeodesicPlaneG123` also providing pairwise disjoint
+half-open boundary sides for the surrounding convex polygon. -/
+theorem exists_surrounding_convexPolygon_disjoint_sides (G : GeodesicPlaneG123 X)
+    (P : ConvexPolygonInDisk G.toCurveSystem) :
+    ∃ K : ConvexPolygonInDisk G.toCurveSystem, closure P.carrier ⊆ K.carrier ∧
+      Pairwise fun j k : Fin K.numSides ↦
+        Disjoint (K.sideSeg j \ {(K.verts (K.nextIdx j)).1})
+          (K.sideSeg k \ {(K.verts (K.nextIdx k)).1}) :=
+  @Papers.arxiv_2311_05968.exists_surrounding_convexPolygon_disjoint_sides G.toCurveSystem P
 
 end GeodesicPlaneG123
 

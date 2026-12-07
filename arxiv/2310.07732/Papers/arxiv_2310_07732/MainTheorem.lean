@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shelby Cox, Mark Curiel, "The tropical
-   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v1,
+   polytope is the set of all weighted tropical Fermat-Weber points", arXiv:2310.07732v2,
    https://arxiv.org/abs/2310.07732. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Convex.Extreme
 
 This module formalizes the main results (`thm:main`, `sec:main`) of Shelby Cox and Mark Curiel,
 *The tropical polytope is the set of all weighted tropical Fermat–Weber points*
-(`arXiv:2310.07732v1`, under standard Lean axioms):
+(`arXiv:2310.07732v2`, under standard Lean axioms):
 `tropPolytopeCovectorCells`, `vectorSpan_range_stdSimplex_eq_zeroSumHyperplane`,
 `activeBipartiteEdges`, `cayleyVec_image_simplexProductCell_activeBipartiteEdges`,
 `mem_intrinsicInterior_simplexProductCell_activeBipartiteEdges_iff`,

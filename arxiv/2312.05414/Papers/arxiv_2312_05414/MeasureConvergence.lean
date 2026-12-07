@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaosong Liu, "Fisher zeros and critical
-   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414,
+   behavior for the Ising model on Sierpinski gasket", arXiv:2312.05414v2,
    https://arxiv.org/abs/2312.05414. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 
 Formalization of Section 4 (`Lemma 4.2`, `Theorem 1.4`, and `Corollary 4.1`) of Shaosong Liu,
 *Fisher Zeros and its Critical Behavior for the Ising Model on Sierpinski Gasket*
-(`arXiv:2312.05414v1`), under standard Lean axioms.
+(`arXiv:2312.05414v2`), under standard Lean axioms.
 
 We prove that the iterated quadratic factors $g^{\circ n}(z) + 1$ and $g^{\circ j}(z) + 2$
 ($0 \le j < n$) of $T_n(z)$ have only simple roots and are pairwise coprime (`Lemma 4.2`),
@@ -45,7 +45,7 @@ sphere `OnePoint ℂ`, and prove that $\|\zeta_n - \zeta_\infty\|_{\mathrm{TV}} 
 - `simple_roots_evalG_iterate_add_one`, `simple_roots_evalG_iterate_add_two`,
   `disjoint_roots_evalG_iterate`: root simplicity and pairwise disjointness for factors of $T_n$
   (`Lemma 4.2`).
-- `fiberG`, `fiberF`, `quarticFiber`, `fiberZ_neg1`, `fiberZ_neg3`: preimage fiber `Finset ℂ`
+- `fiberG`, `fiberF`, `quarticFiber`, `fiberZNegOne`, `fiberZNegThree`: preimage fiber `Finset ℂ`
   constructions, cardinalities, disjointness, and root-multiplicity factorization
   `aeval_polyM_eq_prod` of $M_n$.
 - `diracSphere`, `diracInfty`, `muMeasure`, `muLimitMeasure`, `zetaMeasure`, `zetaLimitMeasure`:
@@ -57,12 +57,12 @@ sphere `OnePoint ℂ`, and prove that $\|\zeta_n - \zeta_\infty\|_{\mathrm{TV}} 
 
 ## Source correspondence
 
-- Section 4 (`\label{multiplicity of Tn}`, Lemma 4.2): `simple_roots_evalG_iterate_add_one`,
+- Section 4 (Lemma 4.2): `simple_roots_evalG_iterate_add_one`,
   `simple_roots_evalG_iterate_add_two`, `disjoint_roots_evalG_iterate`.
-- Section 1.3 & Section 4 (`\label{zeta converge}`, Theorem 1.4, eqs. (1.5) & (4.3)):
+- Section 1.4 & Section 4 (Theorem 1.4, eqs. (1.4) & (4.2)):
   `zetaMeasure`, `zetaLimitMeasure`, `zetaMeasure_sub_zetaLimitMeasure_totalVariation`,
   `tendsto_zetaMeasure_totalVariation`.
-- Section 4 (`\label{mu converge}`, Corollary 4.1, eqs. (4.1)–(4.2)):
+- Section 4 (Corollary 4.1, eq. (4.1)):
   `muMeasure`, `muLimitMeasure`, `muMeasure_sub_muLimitMeasure_totalVariation`,
   `tendsto_muMeasure_totalVariation`.
 
@@ -71,7 +71,7 @@ sphere `OnePoint ℂ`, and prove that $\|\zeta_n - \zeta_\infty\|_{\mathrm{TV}} 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05414
 
@@ -288,7 +288,7 @@ private lemma eval_polyGSub (j : ℕ) (w z : ℂ) :
   exact congr_arg (· - w) haeval
 
 /-- Finite preimage fiber $\{z \in \mathbb{C} \mid g^{\circ j}(z) = w\}$. -/
-noncomputable def fiberG (j : ℕ) (w : ℂ) : Finset ℂ :=
+@[expose] noncomputable def fiberG (j : ℕ) (w : ℂ) : Finset ℂ :=
   ((polyG.comp^[j] X).map (algebraMap ℤ ℂ) - C w).roots.toFinset
 
 @[simp]
@@ -372,7 +372,7 @@ theorem zero_notMem_fiberG_neg_one (n : ℕ) : (0 : ℂ) ∉ fiberG n (-1) := by
   rw [mem_fiberG, evalG_iterate_zero]; norm_num
 
 /-- Finite preimage fiber $f^{-j}(w) = \phi^{-1}(g^{-j}(\phi(w)))$ for $w \ne 1$. -/
-noncomputable def fiberF (j : ℕ) (w : ℂ) : Finset ℂ :=
+@[expose] noncomputable def fiberF (j : ℕ) (w : ℂ) : Finset ℂ :=
   (fiberG j (mobiusPhi w)).image mobiusPhiInv
 
 private lemma mobiusPhi_neg_one : mobiusPhi (-1) = -2 := by
@@ -748,7 +748,7 @@ theorem aeval_polyM_eq_prod (n : ℕ) (x : ℂ) :
 /-! ### Quartic Fibers $q^{-1}(w)$ and Fisher Zero Fibers -/
 
 /-- Finite quartic fiber $\{z \in \mathbb{C} \mid z^4 = w\}$. -/
-noncomputable def quarticFiber (w : ℂ) : Finset ℂ :=
+@[expose] noncomputable def quarticFiber (w : ℂ) : Finset ℂ :=
   ((X : ℂ[X]) ^ 4 - C w).roots.toFinset
 
 private lemma X_pow_four_sub_C_monic (w : ℂ) : ((X : ℂ[X]) ^ 4 - C w).Monic := by
@@ -792,18 +792,18 @@ theorem zero_notMem_quarticFiber {w : ℂ} (hw : w ≠ 0) : (0 : ℂ) ∉ quarti
   rw [mem_quarticFiber]; simp [hw.symm]
 
 /-- Preimage fiber $q^{-1}(f^{-j}(-1))$ of cardinality $4 \cdot 2^j$. -/
-noncomputable def fiberZ_neg1 (j : ℕ) : Finset ℂ :=
+@[expose] noncomputable def fiberZNegOne (j : ℕ) : Finset ℂ :=
   (fiberF j (-1)).biUnion quarticFiber
 
 theorem fiberZ_neg1_def (j : ℕ) :
-    fiberZ_neg1 j = (fiberF j (-1)).biUnion quarticFiber := rfl
+    fiberZNegOne j = (fiberF j (-1)).biUnion quarticFiber := rfl
 
 /-- Preimage fiber $q^{-1}(f^{-n}(-3))$ of cardinality $4 \cdot 2^n$. -/
-noncomputable def fiberZ_neg3 (n : ℕ) : Finset ℂ :=
+@[expose] noncomputable def fiberZNegThree (n : ℕ) : Finset ℂ :=
   (fiberF n (-3)).biUnion quarticFiber
 
 theorem fiberZ_neg3_def (n : ℕ) :
-    fiberZ_neg3 n = (fiberF n (-3)).biUnion quarticFiber := rfl
+    fiberZNegThree n = (fiberF n (-3)).biUnion quarticFiber := rfl
 
 private lemma pairwiseDisjoint_quarticFiber (S : Set ℂ) :
     S.PairwiseDisjoint quarticFiber := by
@@ -815,24 +815,24 @@ private lemma pairwiseDisjoint_quarticFiber (S : Set ℂ) :
   exact hne (hz₁.symm.trans hz₂)
 
 /-- Exact cardinality $|q^{-1}(f^{-j}(-1))| = 4 \cdot 2^j$. -/
-theorem card_fiberZ_neg1 (j : ℕ) : (fiberZ_neg1 j).card = 4 * 2 ^ j := by
-  rw [fiberZ_neg1, Finset.card_biUnion (pairwiseDisjoint_quarticFiber _)]
+theorem card_fiberZ_neg1 (j : ℕ) : (fiberZNegOne j).card = 4 * 2 ^ j := by
+  rw [fiberZNegOne, Finset.card_biUnion (pairwiseDisjoint_quarticFiber _)]
   have hsum : ∑ w ∈ fiberF j (-1), (quarticFiber w).card = ∑ _ ∈ fiberF j (-1), 4 :=
     Finset.sum_congr rfl fun w hw ↦
       card_quarticFiber fun h0 ↦ zero_notMem_fiberF_neg_one j (h0 ▸ hw)
   rw [hsum, Finset.sum_const, smul_eq_mul, card_fiberF_neg_one, mul_comm]
 
 /-- Exact cardinality $|q^{-1}(f^{-n}(-3))| = 4 \cdot 2^n$. -/
-theorem card_fiberZ_neg3 (n : ℕ) : (fiberZ_neg3 n).card = 4 * 2 ^ n := by
-  rw [fiberZ_neg3, Finset.card_biUnion (pairwiseDisjoint_quarticFiber _)]
+theorem card_fiberZ_neg3 (n : ℕ) : (fiberZNegThree n).card = 4 * 2 ^ n := by
+  rw [fiberZNegThree, Finset.card_biUnion (pairwiseDisjoint_quarticFiber _)]
   have hsum : ∑ w ∈ fiberF n (-3), (quarticFiber w).card = ∑ _ ∈ fiberF n (-3), 4 :=
     Finset.sum_congr rfl fun w hw ↦
       card_quarticFiber fun h0 ↦ zero_notMem_fiberF_neg_three n (h0 ▸ hw)
   rw [hsum, Finset.sum_const, smul_eq_mul, card_fiberF_neg_three, mul_comm]
 
 /-- $0 \notin q^{-1}(f^{-j}(-1))$. -/
-theorem zero_notMem_fiberZ_neg1 (j : ℕ) : (0 : ℂ) ∉ fiberZ_neg1 j := by
-  rw [fiberZ_neg1, Finset.mem_biUnion]
+theorem zero_notMem_fiberZ_neg1 (j : ℕ) : (0 : ℂ) ∉ fiberZNegOne j := by
+  rw [fiberZNegOne, Finset.mem_biUnion]
   rintro ⟨w, hw, h0⟩
   rw [mem_quarticFiber] at h0
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h0
@@ -840,8 +840,8 @@ theorem zero_notMem_fiberZ_neg1 (j : ℕ) : (0 : ℂ) ∉ fiberZ_neg1 j := by
   exact zero_notMem_fiberF_neg_one j hw
 
 /-- $0 \notin q^{-1}(f^{-n}(-3))$. -/
-theorem zero_notMem_fiberZ_neg3 (n : ℕ) : (0 : ℂ) ∉ fiberZ_neg3 n := by
-  rw [fiberZ_neg3, Finset.mem_biUnion]
+theorem zero_notMem_fiberZ_neg3 (n : ℕ) : (0 : ℂ) ∉ fiberZNegThree n := by
+  rw [fiberZNegThree, Finset.mem_biUnion]
   rintro ⟨w, hw, h0⟩
   rw [mem_quarticFiber] at h0
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at h0
@@ -849,7 +849,7 @@ theorem zero_notMem_fiberZ_neg3 (n : ℕ) : (0 : ℂ) ∉ fiberZ_neg3 n := by
   exact zero_notMem_fiberF_neg_three n hw
 
 private lemma disjoint_fiberZ_neg1_neg3 (j n : ℕ) :
-    Disjoint (fiberZ_neg1 j) (fiberZ_neg3 n) := by
+    Disjoint (fiberZNegOne j) (fiberZNegThree n) := by
   rw [Finset.disjoint_left]
   intro z hz₁ hz₂
   rcases Finset.mem_biUnion.mp hz₁ with ⟨w₁, hw₁, hzw₁⟩
@@ -862,14 +862,14 @@ private lemma disjoint_fiberZ_neg1_neg3 (j n : ℕ) :
 /-! ### Normalized Laplacian Signed Measures on the Riemann Sphere -/
 
 /-- Dirac probability measure at a finite point $z \in \mathbb{C} \subset \hat{\mathbb{C}}$. -/
-noncomputable def diracSphere (z : ℂ) : MeasureTheory.Measure (OnePoint ℂ) :=
+@[expose] noncomputable def diracSphere (z : ℂ) : MeasureTheory.Measure (OnePoint ℂ) :=
   MeasureTheory.Measure.dirac (↑z : OnePoint ℂ)
 
 theorem diracSphere_def (z : ℂ) :
     diracSphere z = MeasureTheory.Measure.dirac (↑z : OnePoint ℂ) := rfl
 
 /-- Dirac probability measure at $\infty \in \hat{\mathbb{C}}$. -/
-noncomputable def diracInfty : MeasureTheory.Measure (OnePoint ℂ) :=
+@[expose] noncomputable def diracInfty : MeasureTheory.Measure (OnePoint ℂ) :=
   MeasureTheory.Measure.dirac (∞ : OnePoint ℂ)
 
 theorem diracInfty_def : diracInfty = MeasureTheory.Measure.dirac (∞ : OnePoint ℂ) := rfl
@@ -887,7 +887,7 @@ private lemma measure_finset_sum_apply {α ι : Type*} [MeasurableSpace α]
   | @insert a s ha ih => simp [Finset.sum_insert ha, add_apply, ih]
 
 /-- Finite sum of Dirac point measures on `OnePoint ℂ` over a `Finset ℂ`. -/
-noncomputable def finsetDiracMeasure (S : Finset ℂ) : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def finsetDiracMeasure (S : Finset ℂ) : Measure (OnePoint ℂ) :=
   ∑ ω ∈ S, diracSphere ω
 
 theorem finsetDiracMeasure_def (S : Finset ℂ) :
@@ -915,7 +915,7 @@ private lemma finsetDiracMeasure_compl_eq_zero (S : Finset ℂ) :
 
 /-- Root-counting measure $\sum_{\omega \in \mathrm{roots}(P)} \delta_\omega$ (counting
 multiplicity) of a complex polynomial $P \in \mathbb{C}[X]$ on $\hat{\mathbb{C}}$. -/
-noncomputable def polyRootMeasure (P : ℂ[X]) : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def polyRootMeasure (P : ℂ[X]) : Measure (OnePoint ℂ) :=
   (P.roots.map diracSphere).sum
 
 theorem polyRootMeasure_def (P : ℂ[X]) :
@@ -971,7 +971,7 @@ private lemma polyRootMeasure_prod_X_sub_C (S : Finset ℂ) :
 /-- Distributional Laplacian signed measure
 $\Delta \log |P| = \sum_{\omega \in \mathrm{roots}(P)} \delta_\omega - (\deg P)\,\delta_\infty$
 of a complex polynomial $P \in \mathbb{C}[X]$ on $\hat{\mathbb{C}}$. -/
-noncomputable def polyLaplacianMeasure (P : ℂ[X]) : SignedMeasure (OnePoint ℂ) :=
+@[expose] noncomputable def polyLaplacianMeasure (P : ℂ[X]) : SignedMeasure (OnePoint ℂ) :=
   have := isFiniteMeasure_polyRootMeasure P; have := isFiniteMeasure_diracInfty
   (polyRootMeasure P).toSignedMeasure - ((P.natDegree : ℝ≥0) • diracInfty).toSignedMeasure
 
@@ -984,7 +984,7 @@ theorem polyLaplacianMeasure_def (P : ℂ[X]) :
 /-- Distributional Laplacian signed measure
 $\Delta \log |R| = \Delta \log |R.\mathrm{num}| - \Delta \log |R.\mathrm{denom}|$
 of a rational function $R \in \mathbb{C}(X)$ on $\hat{\mathbb{C}}$. -/
-noncomputable def ratFuncLaplacianMeasure (R : RatFunc ℂ) : SignedMeasure (OnePoint ℂ) :=
+@[expose] noncomputable def ratFuncLaplacianMeasure (R : RatFunc ℂ) : SignedMeasure (OnePoint ℂ) :=
   polyLaplacianMeasure R.num - polyLaplacianMeasure R.denom
 
 theorem ratFuncLaplacianMeasure_def (R : RatFunc ℂ) :
@@ -993,14 +993,14 @@ theorem ratFuncLaplacianMeasure_def (R : RatFunc ℂ) :
 /-- Positive part of $\mu_n$: normalized root-counting measure
 $\frac{1}{3^n} \sum_{\omega \in \mathrm{roots}(M_n)} \delta_\omega$ of $M_n$ on
 $\hat{\mathbb{C}}$. -/
-noncomputable def muPosMeasure (n : ℕ) : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def muPosMeasure (n : ℕ) : Measure (OnePoint ℂ) :=
   (1 / (3 : ℝ≥0) ^ n) • polyRootMeasure ((polyM n).map (algebraMap ℤ ℂ))
 
 theorem muPosMeasure_def (n : ℕ) :
     muPosMeasure n = (1 / (3 : ℝ≥0) ^ n) • polyRootMeasure ((polyM n).map (algebraMap ℤ ℂ)) := rfl
 
 /-- Positive part of $\mu_\infty$ on $\hat{\mathbb{C}}$. -/
-noncomputable def muLimitPosMeasure : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def muLimitPosMeasure : Measure (OnePoint ℂ) :=
   Measure.sum fun j : ℕ ↦ (1 / (3 : ℝ≥0) ^ (j + 1)) • finsetDiracMeasure (fiberF j (-1))
 
 theorem muLimitPosMeasure_def :
@@ -1010,24 +1010,24 @@ theorem muLimitPosMeasure_def :
 /-- Positive part of $\zeta_n$: normalized zero-counting measure
 $\frac{1}{4 \cdot 3^n} \sum_{\omega \in \mathrm{roots}(Z_n.\mathrm{num})} \delta_\omega$ of
 the rational partition function $Z_n \in \mathbb{C}(X)$ on $\hat{\mathbb{C}}$. -/
-noncomputable def zetaPosMeasure (n : ℕ) : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def zetaPosMeasure (n : ℕ) : Measure (OnePoint ℂ) :=
   (1 / (4 * (3 : ℝ≥0) ^ n)) • polyRootMeasure (ratPartitionFun ℂ n).num
 
 theorem zetaPosMeasure_def (n : ℕ) :
     zetaPosMeasure n = (1 / (4 * (3 : ℝ≥0) ^ n)) • polyRootMeasure (ratPartitionFun ℂ n).num := rfl
 
 /-- Positive part of $\zeta_\infty$ on $\hat{\mathbb{C}}$. -/
-noncomputable def zetaLimitPosMeasure : Measure (OnePoint ℂ) :=
-  Measure.sum fun j : ℕ ↦ (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)
+@[expose] noncomputable def zetaLimitPosMeasure : Measure (OnePoint ℂ) :=
+  Measure.sum fun j : ℕ ↦ (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)
 
 theorem zetaLimitPosMeasure_def :
     zetaLimitPosMeasure =
       Measure.sum fun j : ℕ ↦
-        (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j) := rfl
+        (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j) := rfl
 
 /-- Negative part $\frac{1}{4}\delta(0) + \frac{3}{4}\delta(\infty)$ of $\zeta_n$ and
 $\zeta_\infty$. -/
-noncomputable def zetaNegMeasure : Measure (OnePoint ℂ) :=
+@[expose] noncomputable def zetaNegMeasure : Measure (OnePoint ℂ) :=
   (1 / (4 : ℝ≥0)) • diracSphere 0 + (3 / (4 : ℝ≥0)) • diracInfty
 
 theorem zetaNegMeasure_def :
@@ -1084,7 +1084,7 @@ lemma isFiniteMeasure_zetaLimitPos : IsFiniteMeasure zetaLimitPosMeasure := by
   refine ⟨?_⟩
   rw [zetaLimitPosMeasure, Measure.sum_apply _ MeasurableSet.univ]
   have hterm : ∀ j : ℕ,
-      ((1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)) Set.univ =
+      ((1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)) Set.univ =
         ENNReal.ofReal ((1 / 3 : ℝ) * (2 / 3 : ℝ) ^ 0 * (2 / 3 : ℝ) ^ j) := by
     intro j
     rw [smul_apply, finsetDiracMeasure_univ, card_fiberZ_neg1, nnreal_smul_natCast_eq_ofReal]
@@ -1093,7 +1093,7 @@ lemma isFiniteMeasure_zetaLimitPos : IsFiniteMeasure zetaLimitPosMeasure := by
 
 /-- Normalized Laplacian signed measure $\mu_n = \frac{1}{3^n} \Delta \log |M_n|$ on
 $\hat{\mathbb{C}}$ (eq. (4.1)). -/
-noncomputable def muMeasure (n : ℕ) : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
+@[expose] noncomputable def muMeasure (n : ℕ) : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
   (1 / (3 : ℝ) ^ n) • polyLaplacianMeasure ((polyM n).map (algebraMap ℤ ℂ))
 
 theorem muMeasure_def (n : ℕ) :
@@ -1101,7 +1101,7 @@ theorem muMeasure_def (n : ℕ) :
 
 /-- Limiting Fisher zero distribution $\mu_\infty$ of $M_n$ on $\hat{\mathbb{C}}$
 (Corollary 4.1). -/
-noncomputable def muLimitMeasure : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
+@[expose] noncomputable def muLimitMeasure : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
   have := isFiniteMeasure_muLimitPos; have := isFiniteMeasure_diracInfty
   muLimitPosMeasure.toSignedMeasure - diracInfty.toSignedMeasure
 
@@ -1111,8 +1111,8 @@ theorem muLimitMeasure_def :
       muLimitPosMeasure.toSignedMeasure - diracInfty.toSignedMeasure := rfl
 
 /-- Normalized Laplacian signed measure $\zeta_n = \frac{1}{4 \cdot 3^n} \Delta \log |Z_n|$ of
-the rational partition function $Z_n \in \mathbb{C}(X)$ on $\hat{\mathbb{C}}$ (eq. (1.5)). -/
-noncomputable def zetaMeasure (n : ℕ) : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
+the rational partition function $Z_n \in \mathbb{C}(X)$ on $\hat{\mathbb{C}}$ (eq. (1.4)). -/
+@[expose] noncomputable def zetaMeasure (n : ℕ) : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
   (1 / (4 * (3 : ℝ) ^ n)) • ratFuncLaplacianMeasure (ratPartitionFun ℂ n)
 
 theorem zetaMeasure_def (n : ℕ) :
@@ -1120,7 +1120,7 @@ theorem zetaMeasure_def (n : ℕ) :
 
 /-- Limiting Fisher zero distribution $\zeta_\infty$ of $Z_n$ on $\hat{\mathbb{C}}$
 (Theorem 1.4). -/
-noncomputable def zetaLimitMeasure : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
+@[expose] noncomputable def zetaLimitMeasure : MeasureTheory.SignedMeasure (OnePoint ℂ) :=
   have := isFiniteMeasure_zetaLimitPos; have := isFiniteMeasure_zetaNeg
   zetaLimitPosMeasure.toSignedMeasure - zetaNegMeasure.toSignedMeasure
 
@@ -1190,8 +1190,8 @@ private lemma prod_X_sub_C_comp_X_pow_four (S : Finset ℂ) (h0 : (0 : ℂ) ∉ 
 /-- Exact linear-factor decomposition of `(ratPartitionFun ℂ n).num` over $\mathbb{C}$. -/
 theorem ratPartitionFun_num_eq_prod (n : ℕ) :
     (ratPartitionFun ℂ n).num =
-      C (2 : ℂ) * ((∏ z ∈ fiberZ_neg3 n, (X - C z)) *
-        ∏ j ∈ Finset.range n, (∏ z ∈ fiberZ_neg1 j, (X - C z)) ^ (3 ^ (n - j - 1))) := by
+      C (2 : ℂ) * ((∏ z ∈ fiberZNegThree n, (X - C z)) *
+        ∏ j ∈ Finset.range n, (∏ z ∈ fiberZNegOne j, (X - C z)) ^ (3 ^ (n - j - 1))) := by
   rw [ratPartitionFun_num_eq n, polyM_map_eq_prod n, Polynomial.mul_comp,
     prod_X_sub_C_comp_X_pow_four _ (zero_notMem_fiberF_neg_three n), Polynomial.prod_comp,
     show (2 : ℂ[X]) = C (2 : ℂ) from (map_ofNat C 2).symm]
@@ -1272,12 +1272,12 @@ theorem muMeasure_eq_fiber_sum (n : ℕ) :
 theorem zetaPosMeasure_eq_fiber_sum (n : ℕ) :
     zetaPosMeasure n =
       (∑ j ∈ Finset.range n,
-          (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)) +
-        (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZ_neg3 n) := by
+          (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)) +
+        (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZNegThree n) := by
   rw [zetaPosMeasure_def, ratPartitionFun_num_eq_prod n]
-  have hne₁ : (∏ z ∈ fiberZ_neg3 n, (X - C z)) ≠ 0 :=
+  have hne₁ : (∏ z ∈ fiberZNegThree n, (X - C z)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun z _ ↦ (monic_X_sub_C z).ne_zero
-  have hne₂ : ∀ j ∈ Finset.range n, (∏ z ∈ fiberZ_neg1 j, (X - C z)) ^ (3 ^ (n - j - 1)) ≠ 0 :=
+  have hne₂ : ∀ j ∈ Finset.range n, (∏ z ∈ fiberZNegOne j, (X - C z)) ^ (3 ^ (n - j - 1)) ≠ 0 :=
     fun j _ ↦ pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun z _ ↦ (monic_X_sub_C z).ne_zero)
   have hne₁₂ := mul_ne_zero hne₁ (Finset.prod_ne_zero_iff.mpr hne₂)
   rw [polyRootMeasure_mul (mul_ne_zero (C_ne_zero.mpr two_ne_zero) hne₁₂), polyRootMeasure_C,
@@ -1327,18 +1327,18 @@ theorem zetaMeasure_eq_sub_toSignedMeasure (n : ℕ) :
   field_simp [h3]; ring
 
 /-- Exact preimage-fiber formula for $\zeta_n = \frac{1}{4 \cdot 3^n} \Delta \log |Z_n|$ (Section 4,
-eq. (4.3)). -/
+eq. (4.2)). -/
 theorem zetaMeasure_eq_fiber_sum (n : ℕ) :
     zetaMeasure n =
       have : IsFiniteMeasure
           ((∑ j ∈ Finset.range n,
-              (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)) +
-            (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZ_neg3 n)) := by
+              (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)) +
+            (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZNegThree n)) := by
         rw [← zetaPosMeasure_eq_fiber_sum n]; exact isFiniteMeasure_zetaPos n
       have := isFiniteMeasure_zetaNeg
       ((∑ j ∈ Finset.range n,
-          (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZ_neg1 j)) +
-        (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZ_neg3 n)).toSignedMeasure -
+          (1 / (4 * (3 : ℝ≥0) ^ (j + 1))) • finsetDiracMeasure (fiberZNegOne j)) +
+        (1 / (4 * (3 : ℝ≥0) ^ n)) • finsetDiracMeasure (fiberZNegThree n)).toSignedMeasure -
         zetaNegMeasure.toSignedMeasure := by
   have := isFiniteMeasure_zetaPos n; have := isFiniteMeasure_zetaNeg
   rw [zetaMeasure_eq_sub_toSignedMeasure n]
@@ -1433,7 +1433,7 @@ theorem zetaMeasure_sub_zetaLimitMeasure_totalVariation {n : ℕ} (_hn : 1 ≤ n
   rw [zetaMeasure_eq_sub_toSignedMeasure n, zetaLimitMeasure_def]
   refine totalVariation_series_diff_univ n
     (fun j ↦ 1 / (4 * (3 : ℝ≥0) ^ (j + 1))) (1 / (4 * (3 : ℝ≥0) ^ n))
-    fiberZ_neg1 (fiberZ_neg3 n) (zetaPosMeasure n) zetaLimitPosMeasure zetaNegMeasure
+    fiberZNegOne (fiberZNegThree n) (zetaPosMeasure n) zetaLimitPosMeasure zetaNegMeasure
     (zetaPosMeasure_eq_fiber_sum n) rfl
     (fun k ↦ (disjoint_fiberZ_neg1_neg3 (k + n) n).symm) ?_ ?_
   · rw [smul_apply, finsetDiracMeasure_univ, card_fiberZ_neg3, nnreal_smul_natCast_eq_ofReal]

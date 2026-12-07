@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Heson, Shannon Starr, Jacob Thornton,
    "Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet",
-   arXiv:2307.12773 (v1), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
+   arXiv:2307.12773 (v5), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ Formalizes the diagrammatic Temperley–Lieb action of ferromagnetic Heisenberg 
 the Hulthén bracket basis of `QuantumInformation.QubitSpace L`, the resulting real matrix
 representations of the open-chain and spin-ring Hamiltonians, and the entrywise nonnegativity and
 strong-connectivity irreducibility (`Matrix.IsIrreducible`) of their shifted negatives (Section 2,
-lines 433–458; Appendix C, lines 1637–1681 of Heson, Starr, Thornton, `arXiv:2307.12773v1`).
+lines 433–458; Appendix C, lines 1637–1681 of Heson, Starr, Thornton, `arXiv:2307.12773v5`).
 
 ## Main declarations
 

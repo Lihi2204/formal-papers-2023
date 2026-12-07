@@ -1,7 +1,9 @@
 # Toward a Certified Greedy Loewner Framework with Minimal Sampling
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Davide Pradovera
-- **Source**: `arXiv:2303.01015v2` (*Advances in Computational Mathematics* 49, Article 94, 2023; DOI: `10.1007/s10444-023-10091-7`)
+- **Source**: `arXiv:2303.01015v3` (*Advances in Computational Mathematics* 49, Article 94, 2023; DOI: `10.1007/s10444-023-10091-7`)
 - **Umbrella module**: `Papers.arxiv_2303_01015` (`Papers/arxiv_2303_01015.lean`)
 - **Namespace**: `Papers.arxiv_2303_01015`
 
@@ -14,14 +16,14 @@ See `## Formalization Notes` (`None.`).
 - **Title**: *Toward a certified greedy Loewner framework with minimal sampling*
 - **Author(s)**: Davide Pradovera
 - **Copyright**: Copyright © 2023 Davide Pradovera (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.01015 (`arXiv:2303.01015v2`); DOI: https://doi.org/10.1007/s10444-023-10091-7; Adv. Comput. Math. (2023), 49(6)
+- **Source**: https://arxiv.org/abs/2303.01015 (`arXiv:2303.01015v3`); DOI: https://doi.org/10.1007/s10444-023-10091-7; Adv. Comput. Math. (2023), 49(6)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundations
 
-This directory formalizes the mathematical theory of `arXiv:2303.01015v2` in Lean 4 strictly inside
+This directory formalizes the mathematical theory of `arXiv:2303.01015v3` in Lean 4 strictly inside
 `namespace Papers.arxiv_2303_01015` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero unproven conjecture
 hypotheses.

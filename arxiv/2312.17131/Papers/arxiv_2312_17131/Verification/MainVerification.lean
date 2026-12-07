@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mark Kelbert, Harold A. Moreno-Franco,
    Nikolai P. Pogorelov, "Optimal Risk Policies and Periodic Dividend Strategies for an Insurance
    Company" (arXiv: "An Optimal Periodic Dividend and Risk Control Problem for an Insurance
-   Company"), arXiv:2312.17131v1, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
+   Company"), arXiv:2312.17131v2, https://arxiv.org/abs/2312.17131. Copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import TauCeti.Probability.Process.Stopping
 # Verification Theorem (Theorem 2.3 / `\eqref{ver0}`)
 
 This module completes the proof of Theorem 2.3 (`\eqref{ver0}`) of Kelbert, Moreno-Franco, and
-Pogorelov (`arXiv:2312.17131v1`), under standard Lean axioms, building on the stopped jump-diffusion
+Pogorelov (`arXiv:2312.17131v2`), under standard Lean axioms, building on the stopped jump-diffusion
 Itô identity in `VerificationTheorem.lean` and the strong existence of the periodic-classical
 barrier strategy in `BarrierSDE.lean`.
 

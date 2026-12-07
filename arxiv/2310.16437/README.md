@@ -1,5 +1,7 @@
 # Non-isotropic Persistent Homology: Leveraging the Metric Dependency of PH
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical inaccuracies identified in the compiled source of Vincent P. Grande and Michael T. Schaub, *Non-isotropic Persistent Homology: Leveraging the Metric Dependency of PH* (`arXiv:2310.16437v1`, `NIPHmainarxiv.tex`), together with the compiling Lean 4 counterexamples and adjusted formulations formalized in `Papers/arxiv_2310_16437/`.

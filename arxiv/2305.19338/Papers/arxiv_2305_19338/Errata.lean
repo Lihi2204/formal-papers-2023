@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masoud Zargar, "The union-closed sets
    conjecture for non-uniform distributions", arXiv:2305.19338,
-   https://arxiv.org/abs/2305.19338v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2305.19338v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Counterexamples and Sharp Repairs for Source Discrepancies
 
 This module formalizes explicit counterexamples and repaired bounds for two errata in
-`arXiv:2305.19338v1` under standard Lean axioms:
+`arXiv:2305.19338v2` under standard Lean axioms:
 
 1. Section 4: the claimed closed form for `2 ∫_0^1 (2 - x) log(2 φ - (2 - x) φ^2) dx` and the
    resulting second-derivative upper bound on `φ ↦ F_{k,m}(δ_φ)` both fail at `(5, 1, 1/4)`. We
@@ -52,15 +52,15 @@ This module formalizes explicit counterexamples and repaired bounds for two erra
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2305.19338v1`, lines 668–670): integral evaluation and second-derivative bound.
-* Section 6 (`arXiv:2305.19338v1`, lines 862–865): `k`-derivative lower bound on Type III slices.
+* Section 4 (`arXiv:2305.19338v2`, lines 668–670): integral evaluation and second-derivative bound.
+* Section 6 (`arXiv:2305.19338v2`, lines 862–865): `k`-derivative lower bound on Type III slices.
 
 ## Formalization Notes
 
-* Section 4 (`arXiv:2305.19338v1`, lines 668–670) mis-evaluates
+* Section 4 (`arXiv:2305.19338v2`, lines 668–670) mis-evaluates
   `2 ∫_0^1 (2 - x) log(2 φ - (2 - x) φ^2) dx`
   and produces an invalid upper bound on `d^2/dφ^2 F_{k,m}(δ_φ)` at `(5, 1, 1/4)`.
-* Section 6 (`arXiv:2305.19338v1`, lines 862–865) claims `0 ≤ sec6ClaimedLowerBound k x φ` for
+* Section 6 (`arXiv:2305.19338v2`, lines 862–865) claims `0 ≤ sec6ClaimedLowerBound k x φ` for
   `k ≥ 6`, which fails at `(6, 4/9, 11/24)` and holds for `k ≥ 9`.
 -/
 
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2305_19338
 section Definitions
 
 /-- Claimed closed form for `2 ∫_0^1 (2 - x) log(2 φ - (2 - x) φ^2) dx` in Section 4 of
-`arXiv:2305.19338v1`. -/
+`arXiv:2305.19338v2`. -/
 @[expose] noncomputable def sec4ClaimedIntegralRHS (φ : ℝ) : ℝ :=
   -((8 * (1 - φ ^ 2) * Real.log (2 * (1 - φ)) + 2 * (4 - φ ^ 2) * Real.log (2 - φ) +
       φ * (3 * φ - 6 * φ * Real.log φ + 4)) / (4 * φ ^ 2))
@@ -86,7 +86,7 @@ theorem sec4ClaimedIntegralRHS_apply (φ : ℝ) :
       -((8 * (1 - φ ^ 2) * Real.log (2 * (1 - φ)) + 2 * (4 - φ ^ 2) * Real.log (2 - φ) +
           φ * (3 * φ - 6 * φ * Real.log φ + 4)) / (4 * φ ^ 2)) := rfl
 
-/-- Claimed upper bound on `d^2/dφ^2 F_{k,m}(δ_φ)` in Section 4 of `arXiv:2305.19338v1`. -/
+/-- Claimed upper bound on `d^2/dφ^2 F_{k,m}(δ_φ)` in Section 4 of `arXiv:2305.19338v2`. -/
 @[expose] noncomputable def sec4ClaimedSecondDerivUB (k : ℕ) (φ : ℝ) : ℝ :=
   1 / (1 - φ) + 1 / φ - 4 * Real.log (1 - φ) - 6 -
     2 / (k : ℝ) ^ 2 * ((k : ℝ) * ((k : ℝ) - 1) / 2 - 1) -
@@ -137,7 +137,7 @@ theorem typeIDiracSlice_apply (k m : ℕ) (φ : ℝ) :
     typeIDiracSlice k m φ =
       if hφ : φ ∈ Set.Icc (0 : ℝ) 1 then F_km k m (diracProb φ hφ) else 0 := rfl
 
-/-- Claimed lower bound on `∂_k (k^3 ∂_k B(k; x, φ))` in Section 6 of `arXiv:2305.19338v1`. -/
+/-- Claimed lower bound on `∂_k (k^3 ∂_k B(k; x, φ))` in Section 6 of `arXiv:2305.19338v2`. -/
 @[expose] noncomputable def sec6ClaimedLowerBound (k : ℕ) (x φ : ℝ) : ℝ :=
   -((1 - φ) / (1 - x)) ^ 2 *
     ((x / 2) * (x - (4 - x) * Real.log (x * (4 - x) / 2)) + 3 * x ^ 2 / k +
@@ -177,7 +177,7 @@ private lemma sec4ClaimedIntegralRHS_quarter_lt :
   linarith [hlog74, Real.log_two_gt_d9, Real.log_two_lt_d9, Real.log_three_gt_d9,
     Real.log_five_lt_d9]
 
-/-- Section 4 of `arXiv:2305.19338v1` (line 669) mis-evaluates the Riemann-integral upper bound
+/-- Section 4 of `arXiv:2305.19338v2` (line 669) mis-evaluates the Riemann-integral upper bound
 at `φ = 1/4`. -/
 theorem erratum_sec4_integral_false :
     2 * (∫ x in (0 : ℝ)..1, (2 - x) * Real.log (2 * (1 / 4 : ℝ) - (2 - x) * (1 / 4 : ℝ) ^ 2)) ≠
@@ -428,7 +428,7 @@ private lemma hasDerivAt_typeIVal51Deriv {φ : ℝ} (hφ0 : 0 < φ) (hφ1 : φ <
   refine htot.congr_deriv ?_
   simp only [typeIVal51Deriv2]; ring
 
-/-- Section 4 of `arXiv:2305.19338v1` (lines 669–670) claims an upper bound on
+/-- Section 4 of `arXiv:2305.19338v2` (lines 669–670) claims an upper bound on
 `d^2/dφ^2 F_{k,m}(δ_φ)` that fails strictly at `(k, m, φ) = (5, 1, 1/4)`. -/
 theorem erratum_sec4_secondDeriv_ub_false :
     sec4ClaimedSecondDerivUB 5 (1 / 4) < deriv (deriv (typeIDiracSlice 5 1)) (1 / 4) := by
@@ -570,7 +570,7 @@ private lemma sec6ClaimedLowerBound_eq {k : ℕ} (hk : 1 ≤ k) {x φ : ℝ}
   rw [sec6ClaimedLowerBound_apply, hlog1, hlog2]
   ring
 
-/-- Section 6 of `arXiv:2305.19338v1` (line 865) claims `0 ≤ sec6ClaimedLowerBound k x φ` for
+/-- Section 6 of `arXiv:2305.19338v2` (line 865) claims `0 ≤ sec6ClaimedLowerBound k x φ` for
 `k ≥ 6`, which fails at `(k, x, φ) = (6, 4/9, 11/24)`. -/
 theorem erratum_sec6_lowerBound_false :
     sec6ClaimedLowerBound 6 (4 / 9) (11 / 24) < 0 := by

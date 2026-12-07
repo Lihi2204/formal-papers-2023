@@ -1,5 +1,7 @@
 # The Characteristic Polynomial of Projections (`arXiv:2306.12613`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kate Howell and Rongwei Yang, *The Characteristic Polynomial of
 Projections*, `arXiv:2306.12613v2` (2023; published in *Linear Algebra and its Applications*,
 2024, `main.tex`).
@@ -9,7 +11,7 @@ Projections*, `arXiv:2306.12613v2` (2023; published in *Linear Algebra and its A
 > matrix for $\rho(g_i)$ at `main.tex:357`), and `Theorem 4.2` / `Corollary 4.3` over $\mathbb{C}^n$
 > ($n \ge 3$) are false as printed in `main.tex`. Each is disproved
 > in Lean 4 under standard Lean axioms and accompanied by its sharp repaired theorem (see
-> `## Refuted Key Results` below and [Formalization Notes](#formalization-notes)).
+> [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -20,41 +22,6 @@ Projections*, `arXiv:2306.12613v2` (2023; published in *Linear Algebra and its A
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Four source statement discrepancies in `main.tex` (`arXiv:2306.12613v2`)
-are formally disproved under standard Lean axioms and repaired in [Formalization Notes](#formalization-notes):
-
-- **`Theorem 4.2` (`main.tex:387`, `arXiv:2306.12613v2`)** — refuted over
-  $\mathbb{C}^3$ by
-  `Papers.arxiv_2306_12613.exists_hyperplaneProjections_jointCharpoly_eq_not_areUnitarilySimilarFamily`
-  (linearly independent complex hyperplane projections with basis unit normals and identical
-  characteristic polynomials but distinct Bargmann invariants); repaired under real symmetry
-  (`IsSymm`) by
-  `Papers.arxiv_2306_12613.areUnitarilySimilarFamily_iff_jointCharpoly_eq_of_isHyperplaneProjection_isSymm`
-  (and `_general`).
-- **`Corollary 4.3` (`main.tex:398`, `arXiv:2306.12613v2`)** — refuted over $\mathbb{C}^3$ by
-  `Papers.arxiv_2306_12613.exists_rankOneProjections_jointCharpoly_eq_not_areUnitarilySimilarFamily`
-  (also answering `Problem 5.1(c)` at `main.tex:414` negatively); repaired under real symmetry
-  (`IsSymm`) by
-  `Papers.arxiv_2306_12613.areUnitarilySimilarFamily_iff_jointCharpoly_eq_of_rank_one_isSymm`
-  (and `_general`).
-- **`Corollary 3.6` (`main.tex:255`, `arXiv:2306.12613v2`)** — literal non-self-adjoint involution
-  statement refuted by
-  `Papers.arxiv_2306_12613.exists_involutions_jointCharpoly_eq_not_areUnitarilySimilarFamily`;
-  repaired under `IsSelfAdjoint` / `unitaryGroup` by
-  `Papers.arxiv_2306_12613.areUnitarilySimilarFamily_fin_two_iff_jointCharpoly_eq_of_isSelfAdjoint_sq_eq_one`
-  and `Papers.arxiv_2306_12613.areUnitarilySimilarFamily_fin_two_iff_jointCharpoly_eq_of_unitary_sq_eq_one`.
-- **`Theorem 3.7` (`main.tex:274`) & `Equation (4.1)` (`main.tex:357`, `main.tex:375`)** —
-  print slips disproved by
-  `Papers.arxiv_2306_12613.exists_posDef_contraction_not_isIdempotentElem_halmosTypoBlockQ` and
-  `Papers.arxiv_2306_12613.exists_coxeterMatrix_jointCharpolyCoeff_two_ne_paper_eq31`, with
-  corrected formulas proved in `Papers.arxiv_2306_12613.halmos_two_projections_decomposition` and
-  `Papers.arxiv_2306_12613.jointCharpolyCoeff_two_titsMatrix`.
-
-**Downstream results not formalized (depend on refuted claims):** None (all refuted statements
-have sharp repaired versions proved in full, and none have unformalized downstream dependents).
 
 ## Section-to-Module Mapping
 
@@ -74,7 +41,9 @@ have sharp repaired versions proved in full, and none have unformalized downstre
 This file documents four statement discrepancies identified when formalizing Kate Howell and
 Rongwei Yang, *The Characteristic Polynomial of Projections* (`arXiv:2306.12613v2`,
 `main.tex`). All counterexamples and repaired theorems below are
-proved in Lean 4 under standard Lean axioms inside `namespace Papers.arxiv_2306_12613`.
+proved in Lean 4 under standard Lean axioms inside `namespace Papers.arxiv_2306_12613`. All
+disproved statements have sharp repaired versions proved in full, and none have unformalized
+downstream dependents.
 
 ---
 

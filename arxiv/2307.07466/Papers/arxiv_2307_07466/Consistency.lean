@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Masha Naslidnyk, Motonobu Kanagawa, Toni
    Karvonen, Maren Mahsereci, "Comparing Scale Parameter Estimators for Gaussian Process
    Interpolation with the Brownian Motion Prior: Leave-One-Out Cross Validation and Maximum
-   Likelihood", arXiv:2307.07466 (v1), https://arxiv.org/abs/2307.07466, DOI:
+   Likelihood", arXiv:2307.07466 (v3), https://arxiv.org/abs/2307.07466, DOI:
    https://doi.org/10.1137/23M1586884. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Well-Specified Brownian Consistency of Scale Parameter Estimators
 
 This module formalizes Proposition 13 (`\label{prop:bm-almost-sure}`, `main.tex:751-759`) of
-`arXiv:2307.07466v1` under standard Lean axioms: for any zero-mean Gaussian process $f$ with
+`arXiv:2307.07466v3` under standard Lean axioms: for any zero-mean Gaussian process $f$ with
 covariance `scaledKernel σ₀Sq bmKernel` ($\sigma_0^2 > 0$) observed along equispaced partitions of
 $[0, T]$ ($T > 0$), both the maximum-likelihood estimator $\hat{\sigma}_{\mathrm{ML}}^2$ and the
 leave-one-out cross-validation estimator $\hat{\sigma}_{\mathrm{CV}}^2$ converge almost surely to

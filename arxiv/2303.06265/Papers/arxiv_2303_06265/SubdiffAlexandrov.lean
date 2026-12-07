@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Title: A geometric approach to second-order differentiability of convex functions
 Authors: Daniel Azagra, Anthony Cappello, Piotr Hajłasz
-Source: arXiv:2303.06265v1 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
+Source: arXiv:2303.06265v2 (https://arxiv.org/abs/2303.06265), DOI: 10.1090/bproc/190
 Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranty (see Section 5
@@ -20,10 +20,10 @@ public import TauCeti.Analysis.Convex.Subdifferential
 import TauCeti.Analysis.Convex.SubgradientImage
 
 /-!
-# Differentiability of the Subdifferential at Second-Order Taylor Points (`arXiv:2303.06265v1`)
+# Differentiability of the Subdifferential at Second-Order Taylor Points (`arXiv:2303.06265v2`)
 
 This file formalizes Section 5 of Daniel Azagra, Anthony Cappello, and Piotr Hajłasz,
-*A geometric approach to second-order differentiability of convex functions* (`arXiv:2303.06265v1`),
+*A geometric approach to second-order differentiability of convex functions* (`arXiv:2303.06265v2`),
 proving that wherever a real-valued function $f : \mathbb{R}^n \to \mathbb{R}$ admits a
 second-order Taylor expansion at $x$ with symmetric Hessian $H$, the subdifferential $\partial f$
 is differentiable at $x$ with derivative $H$:
@@ -55,7 +55,7 @@ positive step ratio $t \in (0, 1]$ depending only on $\varepsilon$ and $\|H\|$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2303.06265v1`), Section 1 and
+Corresponds to `main.tex` (`arXiv:2303.06265v2`), Section 1 and
 Section 5:
 - Theorem `\label{T8}` and equation `\eqref{eq13}` (lines 213–220, 661–736):
   `Papers.arxiv_2303_06265.tendsto_sSup_subdifferential_div_norm`,

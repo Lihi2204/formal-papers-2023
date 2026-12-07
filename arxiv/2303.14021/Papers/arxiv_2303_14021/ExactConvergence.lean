@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ewa Bednarczuk, Giovanni Bruccola, Gabriele
    Scrivanti, The Hung Tran, "Forward-Backward algorithms for weakly convex problems",
-   arXiv:2303.14021 (v1), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
+   arXiv:2303.14021 (v3), https://arxiv.org/abs/2303.14021. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 Formalizes Section 7 and Appendix E of
 Bednarczuk, Bruccola, Scrivanti, and Tran, *Forward-Backward algorithms for weakly convex problems*
-(`arXiv:2303.14021v1`, `13_arxiv.tex`), under standard Lean axioms
+(`arXiv:2303.14021v3`, `13_arxiv.tex`), under standard Lean axioms
 inside `namespace Papers.arxiv_2303_14021`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ inside `namespace Papers.arxiv_2303_14021`.
 
 ## Source correspondence
 
-Anchored to `13_arxiv.tex` (`arXiv:2303.14021v1`):
+Anchored to `13_arxiv.tex` (`arXiv:2303.14021v3`):
 
 * `\label{cor:1st result of inexact case}` (`13_arxiv.tex:1288`, Lemma 4), `\label{eq:xi_exact}`
   (`13_arxiv.tex:1301`), `\label{eq:Inequality2murho}` (`13_arxiv.tex:1306`), and

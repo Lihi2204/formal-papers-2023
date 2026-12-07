@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Heson, Shannon Starr, Jacob Thornton,
    "Violation of Ferromagnetic Ordering of Energy Levels in Spin Rings for the Singlet",
-   arXiv:2307.12773 (v1), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
+   arXiv:2307.12773 (v5), https://arxiv.org/abs/2307.12773. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 This module formalizes total-spin sectors, highest-weight subspaces, Rayleigh–Ritz minimum
 energies, highest-weight reduction, exact ferromagnetic vacuum energies, the singlet FOEL-violation
 conjecture, and $\mathrm{SU}(2)$ singlet expectation identities from Sections 1–2 of Heson, Starr,
-and Thornton (`arXiv:2307.12773v1`).
+and Thornton (`arXiv:2307.12773v5`).
 
 ## Main declarations
 

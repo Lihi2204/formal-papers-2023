@@ -27,7 +27,7 @@ Formalization of Sections 5.2 and 5.4 of Cella and Martin,
 $\theta \ge 2/5$) and fixed-row-total $2 \times 2$ contingency table IM (`contingencyLikelihood`,
 `contingencyMLE`, `contingencyModel`, `contingencyContour`, `riskDiff`, guarded `relRisk` on
 `Option ℝ`, Zadeh marginalization, `relRiskMarginalContour_gt_strong_calibration`, and Table 1
-`\label{t:clinical}` including the `(11/25, 11/25)` lower bound `> 1/20`).
+including the `(11/25, 11/25)` lower bound `> 1/20`).
 
 ## Main declarations
 
@@ -42,14 +42,16 @@ $\theta \ge 2/5$) and fixed-row-total $2 \times 2$ contingency table IM (`contin
   `clinicalTable_contour_eq_midpoint_gt_005`, `clinicalTable_riskDiff_null_gt_005`,
   `clinicalTable_relRisk_one_in_95CI`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `extended3.tex`: Section 5.2 (`\label{SS:bin}`, lines 718–736) and Section 5.4 (lines 762–842).
-- **Source discrepancies**: (1) Section 5.2 (`extended3.tex:723`, `Fig. 3(b)`): for $(n = 20, y
-  = 8)$,
+- `extended3.tex`: Section 5.2 (lines 718–736) and Section 5.4 (lines 762–842, Table 1).
+
+## Formalization Notes
+
+- Section 5.2 (`extended3.tex:723`, Fig. 3(b)): for $(n = 20, y = 8)$,
   $\hat{\theta}_y = 2/5$, forcing $\underline{\Pi}_{8}(\{\Theta > \theta\}) = 0$ for all
-  $\theta \ge 2/5$ (`imLowerPossibility_binomContour_20_8_Ioi_eq_zero`); (2) Section 5.4
-  (`extended3.tex:795-796`, `Table 1` vs `Fig. 5`): for Table 1 $(14, 8)$,
+  $\theta \ge 2/5$ (`imLowerPossibility_binomContour_20_8_Ioi_eq_zero`).
+- Section 5.4 (`extended3.tex:795–796`, Table 1 vs. Fig. 5): for Table 1 counts $(14, 8)$,
   $\pi_y(11/25, 11/25) > 0.05$, so $\overline{\Pi}_y^f((-\infty, 0]) > 0.05$ and
   $\phi = 1$ lies in the 95% marginal IM confidence interval.
 -/
@@ -1038,17 +1040,23 @@ theorem relRiskMarginalContour_gt_strong_calibration (y0_tot y1_tot : ℕ)
 /-- Placebo row total $y_{0\cdot} = 25$ in the clinical trial example. -/
 def clinicalTableY0Tot : ℕ := 25
 
+lemma clinicalTableY0Tot_def : clinicalTableY0Tot = 25 := by rfl
+
 lemma clinicalTableY0Tot_pos : 0 < clinicalTableY0Tot := by
-  rw [show clinicalTableY0Tot = 25 by rfl]; norm_num
+  rw [clinicalTableY0Tot_def]; norm_num
 
 /-- Drug row total $y_{1\cdot} = 25$ in the clinical trial example. -/
 def clinicalTableY1Tot : ℕ := 25
 
+lemma clinicalTableY1Tot_def : clinicalTableY1Tot = 25 := by rfl
+
 lemma clinicalTableY1Tot_pos : 0 < clinicalTableY1Tot := by
-  rw [show clinicalTableY1Tot = 25 by rfl]; norm_num
+  rw [clinicalTableY1Tot_def]; norm_num
 
 /-- Observed diseased counts $(y_{01}, y_{11}) = (14, 8)$ in the clinical trial example. -/
 def clinicalTableData : ℕ × ℕ := (14, 8)
+
+lemma clinicalTableData_def : clinicalTableData = (14, 8) := by rfl
 
 /-- Concrete MLE $\hat{\theta}_y = (14 / 25, 8 / 25)$ for the clinical trial table. -/
 theorem clinicalTableMLE_eq : contingencyMLE 25 14 25 8 = (14 / 25, 8 / 25) := by

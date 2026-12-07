@@ -38,8 +38,8 @@ quantum systems* (`arXiv:2309.06836v1`), under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Subsection 3.4 (`\label{Other Quasi-Classicalizations}`, lines 816–864):
-- Alternating `SU(2)` hashed operators (`\label{＃T1}`, lines 820–864).
+Subsection 3.4 (lines 816–864):
+- Alternating `SU(2)` hashed operators (Equations (74)–(79), lines 820–864).
 
 ## Formalization notes
 

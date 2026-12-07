@@ -139,7 +139,8 @@ public def LFSRBank.toWordList (st : LFSRBank) : List (BitVec 32) :=
 /-- An `LFSRBank` always flattens to `32` words (`1024` bits). -/
 public theorem LFSRBank.length_toWordList (st : LFSRBank) :
     st.toWordList.length = 32 := by
-  simp [LFSRBank.toWordList]
+  change (List.ofFn st.l1 ++ List.ofFn st.l2 ++ List.ofFn st.l3 ++ List.ofFn st.l4).length = 32
+  simp
 
 /-! ### Section 3.3.1: Asynchronous Initialization Phase (`main.tex:245-286`) -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ independent sequences of $p$-adic integers over $\mathbb{Q}$:
 
 1. **Rank-one groups of arbitrary Baer type**: `ratTypeSubgroup χ ≤ ℚ` has $p$-height $\chi(p)$
    at $1$, is homogeneous of type $[\chi]$, has rational rank $1$, and is si-simple (yielding
-   Subsection 2.2 (2) of Chekhlov and Danchev, `arXiv:2307.16224`, via Baer's rank-$1$
+   Subsection 2.2 (2) of Chekhlov and Danchev, `arXiv:2307.16224v1`, via Baer's rank-$1$
    classification). In fact, every nontrivial additive subgroup of $\mathbb{Q}$ is si-simple.
 2. **Countable algebraically independent sequences in $\mathbb{Z}_p$**: combining the
    uncountability of $\mathbb{Q}_p$ (from `PadicInt.not_countable`) with countability of
@@ -50,10 +50,10 @@ independent sequences of $p$-adic integers over $\mathbb{Q}$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.2 (2), p. 9: `exists_isSISimple_isHomogeneous_of_type`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.2 (2) (`main.tex:657`): `exists_isSISimple_isHomogeneous_of_type`,
     `ratTypeSubgroup`, `isHomogeneous_ratTypeSubgroup`, `isSISimple_ratTypeSubgroup`
-  - Subsection 2.1, Examples (`\cite[Example~5 from \S88]{F1}`):
+  - Subsection 2.1, Examples (`main.tex:453`, `\cite[Example~5 from \S88]{F1}`):
     `exists_seq_padicInt_algebraicIndependent` (used in `FuchsMatrixGroups.lean`)
 
 ## Formalization Notes

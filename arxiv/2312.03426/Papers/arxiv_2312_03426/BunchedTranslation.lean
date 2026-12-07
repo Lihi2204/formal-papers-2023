@@ -22,12 +22,12 @@ import Mathlib.Data.Set.Finite.Basic
 
 This module completes the bidirectional translation proof between the internal bunched sequent
 calculus `LBI` and the repaired external labeled sequent calculus `GBI` from Section 3.6
-(`\label{thm:BI-TranslationThm-BTOL}` and `\label{def:BI-TranslationThm-LTOB}`) of Lyon et al.
+(`thm:BI-TranslationThm-BTOL` and `def:BI-TranslationThm-LTOB`) of Lyon et al.
 (`arXiv:2312.03426`), building on `BTOL` definitions (`BunchedBTOLDefs.lean`), structural
 equivalence invariance (`BunchedBTOLEquiv.lean`), `GBI` cut admissibility (`BunchedCutElim.lean`),
 and `LTOB` (`BunchedLTOB.lean`):
 
-- Theorem `\label{thm:BI-TranslationThm-BTOL}` (`btol_deriv`, `lbiTheorem_to_gbiTheorem`) for
+- Theorem `thm:BI-TranslationThm-BTOL` (`btol_deriv`, `lbiTheorem_to_gbiTheorem`) for
   the full `LBI` calculus (including structural equivalence, additive weakening, whole-bunch
   contraction, falsity left, and cut via `GBIDeriv.cut`), together with the contrast showing that
   `btolSeq (.mComb (.form .aBot) (.form (.atom q))) (.atom p) δ` is unprovable in
@@ -45,9 +45,9 @@ and `LTOB` (`BunchedLTOB.lean`):
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm:BI-TranslationThm-BTOL}`, lines 3866–3876): `btol_deriv`,
+- `main_BSL.tex` (§3.6, lines 4152–4158): `btol_deriv`,
   `lbiTheorem_to_gbiTheorem`, `not_printedGBIDeriv_btol_bot_mComb`.
-- `main.tex` (`\label{def:BI-TranslationThm-LTOB}`, lines 3878–3909): `ltobRel_btolSeq_iff`,
+- `main_BSL.tex` (§3.6, lines 4176–4195): `ltobRel_btolSeq_iff`,
   `ltobSeqRel_btolSeq_iff`.
 
 ## Formalization Notes
@@ -197,7 +197,7 @@ private lemma btol_impL_step (op : BIOp) (C : BunchCtx P) {Δ : Bunch P} {A B D 
     (by simp only [μ, ← Multiset.singleton_add]; ac_rfl)
     (by simp only [μ, ← Multiset.singleton_add]; ac_rfl) rfl⟩
 
-/-- Translation Theorem `\label{thm:BI-TranslationThm-BTOL}` (`main.tex:3866-3876`):
+/-- Translation Theorem `thm:BI-TranslationThm-BTOL` (`main_BSL.tex:4152-4158`):
 every `LBI` derivation of a bunched sequent $\Gamma \Rightarrow A$ translates to a derivation in
 repaired `GBI` of $\mathrm{BTOL}(\Gamma \Rightarrow A, \delta)$ for any path label `δ`. -/
 theorem btol_deriv {Γ : Bunch P} {A : BIFormula P} (d : LBIDeriv Γ A) :

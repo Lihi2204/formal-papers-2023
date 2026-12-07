@@ -25,7 +25,7 @@ import TauCeti.Analysis.PDE.FundamentalSolution.Planar.Potential
 /-!
 # Physical-Space $(1,2)$-Symplectic Existence for Compactly Supported Divergence-Free Fields
 
-Complements `SymplecticRep` (`arXiv:2311.18308v1`, Section 1, lines 130–165) under standard Lean
+Complements `SymplecticRep` (`arXiv:2311.18308v2`, Section 1, lines 130–165) under standard Lean
 axioms by proving global physical-space existence of smooth $(1,2)$-symplectic potentials
 $(\varphi, \psi) \in C^\infty(\mathbb{R}^3) \times C^\infty(\mathbb{R}^3)$ along the axis
 $A = e_3$ for any smooth compactly supported divergence-free vector field
@@ -47,7 +47,7 @@ $\varphi(x_0, x_1, x_2) = \int_0^{x_0} w_1(s, x_1, x_2)\,ds - \int_0^{x_1} w_0(0
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, `arXiv:2311.18308v1`, lines 130–165):
+* Section 1 (`main.tex`, `arXiv:2311.18308v2`, lines 130–165):
   * Equation (1.4) (`Sym-Rep-12`): `exists_symplecticRep12_of_divFree_hasCompactSupport` gives a
     rigorous physical-space existence theorem on $C^\infty_c(\mathbb{R}^3; \mathbb{R}^3)$ avoiding
     the polar-axis $L^1$ Fourier obstruction.

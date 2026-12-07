@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Fundamental Groups and Universal Homotopy Covers of Hamming Graphs $H(d, q)$
 
-This module formalizes Section 4 (Part 2) of Behal–Chih (`arXiv:2308.02938v1`): abelianness of
+This module formalizes Section 4 (Part 2) of Behal–Chih (`arXiv:2308.02938v3`): abelianness of
 $\Pi(H(d, q), \mathbf{0})$, the explicit $\mathbb{Z}$-sheeted strip homotopy cover
 $C_i \to H(d, 3)$ and induced coordinate winding homomorphisms, the exact orders of ground walks
 (infinite for $q = 3$, order $2$ for $q \ne 3$), the classification of fundamental groups
@@ -72,7 +72,7 @@ universal homotopy covers and infinite families of non-isomorphic covers of $H(d
 
 ## Source correspondence
 
-Formalized from `Template.tex` (`arXiv:2308.02938v1`, Section 4,
+Formalized from `Template.tex` (`arXiv:2308.02938v3`, Section 4,
 lines 1261–1394):
 - Lemma (`\label{L:Order}`, lines 1261–1374): `stripCoverGraph`, `stripCoverProj`,
   `stripCoverProj_isHomotopyCoveringMap`, `stripCoverGraph_connected`, `coordWindingHom`,

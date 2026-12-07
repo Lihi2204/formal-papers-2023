@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,13 +35,15 @@ This module proves the Section 4 algorithmic results of Goldmann–Kellerhals–
 
 * `Papers.«arxiv-2308.00501».graphDegeneracy_le_fvs_add_one`: a graph with an acyclic-inducing
   feedback vertex set `D` has degeneracy at most `|D| + 1`.
-* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_fvn` (**Theorem 9 (`\label{thm:fpt-fvn}`)** and
-  **Lemma 14 (`\label{lem:fpt-fvn-time}`)**): \textsc{BFVD} is decidable in time
-  $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k + \mathrm{fvn})})$.
+* `Papers.«arxiv-2308.00501».bfvd_decidableInTimeO_fvn` (**Theorem 8 (`main.tex:545–547`)** and
+  **Lemma 13 (`main.tex:645–647`)**): \textsc{BFVD} is decidable in time
+  $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k + \mathrm{fvn})})$ on all `k : ℕ`.
+* `Papers.«arxiv-2308.00501».bfvdPosK_decidableInTimeO_fvn`: **Theorem 8 (`main.tex:545–547`)**
+  with exact $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k)})$ bound on `BFVDPosK` (`1 ≤ k`).
 * `Papers.«arxiv-2308.00501».bfvd_mem_FPT_fvn_k`: \textsc{BFVD} is fixed-parameter tractable in
   `fvn + k`.
-* `Papers.«arxiv-2308.00501».bfvdGe2_decidableInTimeO_fvn` (**Corollary 10**): for `i ≥ 2`,
-  \textsc{BFVD} is decidable in time $O^*(2^{O(\mathrm{fvn}^2)})$.
+* `Papers.«arxiv-2308.00501».bfvdGe2_decidableInTimeO_fvn` (**Corollary 9**, `main.tex:553–555`):
+  for `i ≥ 2`, \textsc{BFVD} is decidable in time $O^*(2^{O(\mathrm{fvn}^2)})$.
 * `Papers.«arxiv-2308.00501».bfvdGe2_mem_FPT_fvn`: for `i ≥ 2`, \textsc{BFVD} is fixed-parameter
   tractable in the feedback vertex number `fvn` alone.
 -/
@@ -580,7 +582,7 @@ private theorem fvn_spec (x : BFVDInstance) :
       simp [fvnValid, h.1, h.2.1, h.2.2.1]
     rw [this] at hvalf; cases hvalf
 
-/-- Round-count upper bound for `fvnRounds x` (Lemma 14 time analysis). -/
+/-- Round-count upper bound for `fvnRounds x` (Lemma 13 time analysis). -/
 private theorem fvnRounds_le (x : BFVDInstance) :
     fvnRounds x + 1 ≤
       32 * 2 ^ (14 * (x.k ^ 2 + graphFVN x.graph * x.k + graphFVN x.graph)) *
@@ -778,11 +780,11 @@ private theorem bfvdLargeJ_decidableInTimeO :
   rw [hexp, Nat.cast_ofNat]
   linarith
 
-/-! ### Section 4 main theorems: Theorem 9, Lemma 14, and Corollary 10 -/
+/-! ### Section 4 main theorems: Theorem 8, Lemma 13, and Corollary 9 -/
 
-/-- **Theorem 9 (`\label{thm:fpt-fvn}`)** & **Lemma 14 (`\label{lem:fpt-fvn-time}`)**:
+/-- **Theorem 8 (`main.tex:545–547`)** & **Lemma 13 (`main.tex:645–647`)**:
 \textsc{BFVD} is decidable in time $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k + \mathrm{fvn})})$ (and
-hence $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k)})$ for every $k \ge 1$). -/
+hence $O^*(2^{O(k^2 + \mathrm{fvn} \cdot k)})$ on `BFVDPosK` for $k \ge 1$). -/
 theorem bfvd_decidableInTimeO_fvn :
     ∃ c e : ℕ, DecidableInTimeO BFVD encBFVD
       (fun x => (2 : ℝ) ^ (c * (x.k ^ 2 + graphFVN x.graph * x.k + graphFVN x.graph)) *
@@ -887,7 +889,54 @@ theorem bfvd_decidableInTimeO_fvn :
     rw [Nat.cast_ofNat]
     linarith
 
-/-- Corollary of **Theorem 9 (`\label{thm:fpt-fvn}`)**: \textsc{BFVD} is fixed-parameter tractable
+/-- **Theorem 8 (`main.tex:545–547`)**, positive-`k` form (`main.tex:328`): on `BFVDPosK`
+(`1 ≤ x.k`), \textsc{BFVD} is decidable in $O^*(2^{c (k^2 + \mathrm{fvn} \cdot k)})$ time with
+zero standalone `+ \mathrm{fvn}` term in the exponent. -/
+theorem bfvdPosK_decidableInTimeO_fvn :
+    ∃ c e : ℕ, DecidableInTimeO BFVDPosK encBFVD
+      (fun x => (2 : ℝ) ^ (c * (x.k ^ 2 + graphFVN x.graph * x.k)) *
+        (((encBFVD x).length : ℝ) + 1) ^ e) := by
+  obtain ⟨c, e1, hdec1⟩ := bfvd_decidableInTimeO_fvn
+  have hp : ComputableInPolyTime (fun x : BFVDInstance => decide (1 ≤ x.k)) encBFVD encBool :=
+    (binary_le.comp ((const (encOut := encNat) 1).prod
+      (by fun_prop : ComputableInPolyTime BFVDInstance.k encBFVD encNat))).of_enc_eq fun _ => rfl
+  obtain ⟨e2, hinter⟩ := hdec1.inter hp (fun _ => by positivity)
+  have hset : { x : BFVDInstance | decide (1 ≤ x.k) = true } ∩ BFVD = BFVDPosK := by
+    ext x; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, decide_eq_true_eq, mem_BFVDPosK_iff]
+  rw [hset] at hinter
+  refine ⟨2 * c, max e1 e2, hinter.mono 2 (fun x => ?_) (fun _ => by positivity)⟩
+  set L : ℝ := ((encBFVD x).length : ℝ)
+  set E : ℕ := max e1 e2
+  have hL1 : (1 : ℝ) ≤ L + 1 := by linarith [(Nat.cast_nonneg (encBFVD x).length : (0 : ℝ) ≤ L)]
+  have he1 : (L + 1) ^ e1 ≤ (L + 1) ^ E := pow_le_pow_right₀ hL1 (le_max_left _ _)
+  have he2 : (L + 1) ^ e2 ≤ (L + 1) ^ E := pow_le_pow_right₀ hL1 (le_max_right _ _)
+  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (2 * c * (x.k ^ 2 + graphFVN x.graph * x.k)) :=
+    one_le_pow₀ (by norm_num)
+  split_ifs with h
+  · have hk : 1 ≤ x.k := by simpa using h
+    have hexp : c * (x.k ^ 2 + graphFVN x.graph * x.k + graphFVN x.graph) ≤
+        2 * c * (x.k ^ 2 + graphFVN x.graph * x.k) := by
+      have hf : graphFVN x.graph ≤ graphFVN x.graph * x.k :=
+        Nat.le_mul_of_pos_right _ hk
+      calc c * (x.k ^ 2 + graphFVN x.graph * x.k + graphFVN x.graph)
+          ≤ c * (2 * (x.k ^ 2 + graphFVN x.graph * x.k)) := Nat.mul_le_mul_left _ (by omega)
+        _ = 2 * c * (x.k ^ 2 + graphFVN x.graph * x.k) := by ring
+    have hpow : (2 : ℝ) ^ (c * (x.k ^ 2 + graphFVN x.graph * x.k + graphFVN x.graph)) ≤
+        (2 : ℝ) ^ (2 * c * (x.k ^ 2 + graphFVN x.graph * x.k)) :=
+      pow_le_pow_right₀ (by norm_num) hexp
+    have hmul1 := mul_le_mul hpow he1 (by positivity) (by positivity)
+    have hmul2 : (L + 1) ^ e2 ≤
+        (2 : ℝ) ^ (2 * c * (x.k ^ 2 + graphFVN x.graph * x.k)) * (L + 1) ^ E := by
+      nlinarith [he2, hpow1, show (0 : ℝ) ≤ (L + 1) ^ E by positivity]
+    rw [Nat.cast_ofNat]; linarith
+  · have hmul2 : (L + 1) ^ e2 ≤
+        (2 : ℝ) ^ (2 * c * (x.k ^ 2 + graphFVN x.graph * x.k)) * (L + 1) ^ E := by
+      nlinarith [he2, hpow1, show (0 : ℝ) ≤ (L + 1) ^ E by positivity]
+    have hpos : (0 : ℝ) ≤
+        (2 : ℝ) ^ (2 * c * (x.k ^ 2 + graphFVN x.graph * x.k)) * (L + 1) ^ E := by positivity
+    rw [Nat.cast_ofNat]; linarith
+
+/-- Corollary of **Theorem 8 (`main.tex:545–547`)**: \textsc{BFVD} is fixed-parameter tractable
 when parameterized by feedback vertex number plus solution size `graphFVN x.graph + x.k`. -/
 theorem bfvd_mem_FPT_fvn_k :
     BFVD ∈ FPT encBFVD (fun x => graphFVN x.graph + x.k) := by
@@ -911,7 +960,7 @@ theorem bfvd_mem_FPT_fvn_k :
   rw [Nat.cast_one, one_mul]
   linarith
 
-/-- **Corollary 10**: For $i \ge 2$, \textsc{BFVD} is decidable in time
+/-- **Corollary 9 (`main.tex:553–555`)**: For $i \ge 2$, \textsc{BFVD} is decidable in time
 $O^*(2^{O(\mathrm{fvn}^2)})$ (since deleting an acyclic-inducing feedback vertex set leaves no
 $K_{i,j}$ with $2 \le i \le j$, allowing a polynomial-time yes-answer whenever
 $|D| \le k$ and otherwise bounding $k < 7 \cdot \mathrm{fvn}$). -/
@@ -1005,8 +1054,9 @@ theorem bfvdGe2_decidableInTimeO_fvn :
     rw [Nat.cast_ofNat]
     linarith
 
-/-- **Corollary 10** (`FPT` form): For $i \ge 2$, \textsc{BFVD} is fixed-parameter tractable
-when parameterized by the feedback vertex number `graphFVN x.graph` alone. -/
+/-- **Corollary 9 (`main.tex:553–555`)** (`FPT` form): For $i \ge 2$, \textsc{BFVD} is
+fixed-parameter tractable when parameterized by the feedback vertex number `graphFVN x.graph`
+alone. -/
 theorem bfvdGe2_mem_FPT_fvn :
     BFVDGe2 ∈ FPT encBFVD (fun x => graphFVN x.graph) := by
   obtain ⟨c, e, hdec⟩ := bfvdGe2_decidableInTimeO_fvn

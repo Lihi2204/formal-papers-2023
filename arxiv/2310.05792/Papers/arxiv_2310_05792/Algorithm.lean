@@ -25,7 +25,7 @@ This module formalizes the outer multi-epoch Ionescu–Tulcea trajectory process
 two-timescale `DFO(λ)` algorithm (`alg:dfo_lambda`), uniform random stopping over `{0, ..., T}`,
 one-epoch filtration disintegration, the conditional epoch bias vector `Δ_{k,m}`, and the
 four-term gradient-norm decomposition (`lem:decomposition`, Section 4 Lemma 4.1 and Appendix B)
-from `arXiv:2310.05792v1` under standard Lean axioms.
+from `arXiv:2310.05792v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ from `arXiv:2310.05792v1` under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `problem_setup.tex`, Algorithm 1: `OuterX`, `outerStateStep`,
   `dfoPrefixState`, `outerEpochKernel`, `outerStepKernel`, `dfoTrajectoryMeasureOfLaw`,

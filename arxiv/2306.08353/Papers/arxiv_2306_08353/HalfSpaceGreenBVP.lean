@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Papers.arxiv_2306_08353.CharacteristicFunction
 import TauCeti.Probability.Distributions.MultivariateT.PDF
 
 /-!
-# 3D Half-Space Elliptic Dirichlet BVP Solution and Instantiation (`arXiv:2306.08353v1`)
+# 3D Half-Space Elliptic Dirichlet BVP Solution and Instantiation (`arXiv:2306.08353v3`)
 
 This module completes the Section III-B (`section3.tex`, lines 159–281) and Appendix D
-(`Appendix0.tex`, lines 243–316) bridge of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v1`) under
+(`Appendix0.tex`, lines 243–316) bridge of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v3`) under
 standard Lean axioms:
 
 - **Rescaled 2D Cauchy domination bounds** and boundary-limit dominated convergence for

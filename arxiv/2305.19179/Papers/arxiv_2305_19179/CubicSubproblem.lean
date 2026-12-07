@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,16 +20,16 @@ import Mathlib.Analysis.InnerProductSpace.NormPow
 
 Formalization under standard Lean axioms of `missingproofs.tex`
 (lines 83–290) for Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with
-Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`):
+Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v2`):
 
-* `\label{eq:def_tildeH}`: lifted ambient-space Hessian `tildeHΓ` and projector identities.
-* `\eqref{eq:app_cubic_subproblem}`, `\eqref{eq:first_order_condition}`,
-  `\eqref{eq:second_order_condition}`: `cubicSubspaceModel_first_order`,
+* Eq. (39): lifted ambient-space Hessian `tildeHΓ` and projector identities.
+* Eq. (38), Eq. (40),
+  Eq. (41): `cubicSubspaceModel_first_order`,
   `cubicSubspaceModel_second_order`, and `type1Model_*` specializations.
-* `\label{prop:ineq_grad_qn_optimal}`, `\label{prop:ineq_grad_qn_optimal_no_b}`,
-  `\label{cor:bound_depend_gamma}`: `tildeH_first_order_eq`, `norm_grad_add_sub_grad_next_eq`,
+* Proposition 6, Proposition 7,
+  Corollary 1: `tildeH_first_order_eq`, `norm_grad_add_sub_grad_next_eq`,
   `norm_grad_add_sub_grad_next_le`, `ineq_grad_qn_optimal_no_b`, `cor_bound_depend_gamma_*`.
-* `\label{prop:global_lower_bound_xplus}`: `global_lower_bound_xplus`.
+* Proposition 8: `global_lower_bound_xplus`.
 
 ## Source notes
 
@@ -39,11 +39,11 @@ Explicit Global (Accelerated) Convergence Rates* (`arXiv:2305.19179v1`):
   `D_\dagger (\Gamma - \tilde\Gamma) D_\dagger` in line 145) instead of
   `D_\dagger^T \tilde\Gamma D_\dagger`; this module uses `(pseudoInvLeft D)ᵀ * _ * pseudoInvLeft D`.
 * `missingproofs.tex:206` writes `\tilde\Gamma = D(M\|D\alpha\|)D^T` for
-  `\eqref{eq:lower_bound_gradient_plus}`; `cor_bound_depend_gamma_grad_next` proves it directly
+  Eq. (51); `cor_bound_depend_gamma_grad_next` proves it directly
   from `cor_bound_depend_gamma_zero` via the triangle inequality using `0 ≤ M`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,18 +56,18 @@ section LiftedHessian
 
 variable {d N : ℕ}
 
-/-- Lifted ambient Hessian `\tilde H_\Gamma = D_\dagger^T H D_\dagger` (`\label{eq:def_tildeH}`). -/
+/-- Lifted ambient Hessian `\tilde H_\Gamma = D_\dagger^T H D_\dagger` (Eq. (39)). -/
 def tildeHΓ (D : Matrix (Fin d) (Fin N) ℝ) (H : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (pseudoInvLeft D)ᵀ * H * pseudoInvLeft D
 
 /-- Definitional unfolding of `tildeHΓ`. -/
 theorem tildeHΓ_def (D : Matrix (Fin d) (Fin N) ℝ) (H : Matrix (Fin N) (Fin N) ℝ) :
-    tildeHΓ D H = (pseudoInvLeft D)ᵀ * H * pseudoInvLeft D := rfl
+    tildeHΓ D H = (pseudoInvLeft D)ᵀ * H * pseudoInvLeft D := by with_unfolding_all rfl
 
 /-- On `h0Matrix D G`, `tildeHΓ` agrees with `tildeH0Matrix D G`. -/
 theorem tildeHΓ_h0Matrix (D G : Matrix (Fin d) (Fin N) ℝ) :
-    tildeHΓ D (h0Matrix D G) = tildeH0Matrix D G := rfl
+    tildeHΓ D (h0Matrix D G) = tildeH0Matrix D G := by rw [tildeHΓ_def, tildeH0Matrix_def]
 
 /-- Symmetry of `tildeHΓ D H` whenever `H` is symmetric. -/
 theorem isSymm_tildeHΓ (D : Matrix (Fin d) (Fin N) ℝ) {H : Matrix (Fin N) (Fin N) ℝ}
@@ -154,8 +154,8 @@ private lemma nonneg_at_zero_of_Ioi (g : ℝ → ℝ) (hg : ContinuousAt g 0) (h
   ge_of_tendsto (hg.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
     (eventually_mem_nhdsWithin.mono fun t ht ↦ h t ht)
 
-/-- **First-order optimality condition** (`\eqref{eq:first_order_condition}`) for the cubic
-subspace model `\eqref{eq:app_cubic_subproblem}`. -/
+/-- **First-order optimality condition** (Eq. (40)) for the cubic
+subspace model Eq. (38). -/
 theorem cubicSubspaceModel_first_order {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {D : Matrix (Fin d) (Fin N) ℝ} {H : Matrix (Fin N) (Fin N) ℝ} (hH : H.IsSymm)
     {M : ℝ} {x : EuclideanSpace ℝ (Fin d)} {α : EuclideanSpace ℝ (Fin N)}
@@ -211,8 +211,8 @@ theorem type1Model_first_order {f : EuclideanSpace ℝ (Fin d) → ℝ}
   cubicSubspaceModel_first_order (isSymm_type1Matrix D G ε M)
     fun β hβ ↦ by simpa only [type1Model_def, cubicSubspaceModel_def] using hmin hβ
 
-/-- **Second-order optimality condition** (`\eqref{eq:second_order_condition}`) for the cubic
-subspace model `\eqref{eq:app_cubic_subproblem}` when `0 ≤ M`. -/
+/-- **Second-order optimality condition** (Eq. (41)) for the cubic
+subspace model Eq. (38) when `0 ≤ M`. -/
 theorem cubicSubspaceModel_second_order {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {D : Matrix (Fin d) (Fin N) ℝ} {H : Matrix (Fin N) (Fin N) ℝ} (hH : H.IsSymm)
     {M : ℝ} (hM : 0 ≤ M) {x : EuclideanSpace ℝ (Fin d)} {α : EuclideanSpace ℝ (Fin N)}
@@ -339,7 +339,7 @@ theorem tildeH_first_order_eq {f : EuclideanSpace ℝ (Fin d) → ℝ}
     show (M / 2) * ‖D.toEuclideanLin α‖ = M * ‖D.toEuclideanLin α‖ / 2 by ring, add_assoc] at hmul
   exact hmul
 
-/-- Residual identity (`\label{prop:ineq_grad_qn_optimal}`). -/
+/-- Residual identity (Proposition 6). -/
 theorem norm_grad_add_sub_grad_next_eq {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {D : Matrix (Fin d) (Fin N) ℝ} (hD : IsUnit (Dᵀ * D)) {H : Matrix (Fin N) (Fin N) ℝ}
     {M : ℝ} {x : EuclideanSpace ℝ (Fin d)} {α : EuclideanSpace ℝ (Fin N)}
@@ -374,7 +374,7 @@ theorem norm_grad_add_sub_grad_next_le_of_lip {L : ℝ} {f : EuclideanSpace ℝ 
   rw [add_sub_cancel_left] at hsec; rw [hsplit]
   exact (norm_add_le _ _).trans (by rw [norm_neg]; exact add_le_add hsec le_rfl)
 
-/-- Gradient residual upper bound (`\label{prop:ineq_grad_qn_optimal}`). -/
+/-- Gradient residual upper bound (Proposition 6). -/
 theorem norm_grad_add_sub_grad_next_le {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {D : Matrix (Fin d) (Fin N) ℝ}
     (hD : IsUnit (Dᵀ * D)) {H : Matrix (Fin N) (Fin N) ℝ} {M : ℝ}
@@ -456,7 +456,7 @@ theorem norm_subproblemResidual_sub_hessian_le {L : ℝ} {f : EuclideanSpace ℝ
     rw [hdiff]; exact (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
   linarith
 
-/-- Parameterized gradient optimality bound (`\label{prop:ineq_grad_qn_optimal_no_b}`). -/
+/-- Parameterized gradient optimality bound (Proposition 7). -/
 theorem ineq_grad_qn_optimal_no_b {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     (hD : IsUnit ((dirMatrix y z)ᵀ * dirMatrix y z)) {M : ℝ} {x : EuclideanSpace ℝ (Fin d)}
@@ -483,8 +483,8 @@ theorem ineq_grad_qn_optimal_no_b {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → 
   refine ⟨?_, norm_subproblemResidual_sub_hessian_le hf hD x Γ Γtilde α⟩
   have hmain := norm_grad_add_sub_grad_next_le hf hD hP hfo B; rwa [sub_sub_cancel] at hmain
 
-/-- Specialization `\tilde\Gamma = 0` of `\label{cor:bound_depend_gamma}`
-(`\eqref{eq:bound_gamma_0}`), in division-free product form valid for all `N : ℕ`. -/
+/-- Specialization `\tilde\Gamma = 0` of Corollary 1
+(Eq. (49)), in division-free product form valid for all `N : ℕ`. -/
 theorem cor_bound_depend_gamma_zero_mul {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     (hD : IsUnit ((dirMatrix y z)ᵀ * dirMatrix y z)) {M : ℝ} (hM : 0 ≤ M)
@@ -532,8 +532,8 @@ theorem cor_bound_depend_gamma_zero_mul {L : ℝ} {f : EuclideanSpace ℝ (Fin d
   simp only [Matrix.mul_zero, Matrix.zero_mul, smul_zero, zero_add, map_smul, LinearMap.smul_apply,
     toEuclideanLin_one_apply] at hopt; linarith [hopt.1, hopt.2, hproj_norm]
 
-/-- Specialization `\tilde\Gamma = 0` of `\label{cor:bound_depend_gamma}`
-(`\eqref{eq:bound_gamma_0}`), in divided `‖ε‖ / ‖D‖` form under `0 < N`. -/
+/-- Specialization `\tilde\Gamma = 0` of Corollary 1
+(Eq. (49)), in divided `‖ε‖ / ‖D‖` form under `0 < N`. -/
 theorem cor_bound_depend_gamma_zero {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     (hN : 0 < N) (hD : IsUnit ((dirMatrix y z)ᵀ * dirMatrix y z)) {M : ℝ} (hM : 0 ≤ M)
@@ -553,8 +553,8 @@ theorem cor_bound_depend_gamma_zero {L : ℝ} {f : EuclideanSpace ℝ (Fin d) �
   have hmul := cor_bound_depend_gamma_zero_mul hf hD hM hP hfo; dsimp only at hmul
   rwa [cond_factor_div_eq (l2_opNorm_ne_zero_of_isUnit_transpose_mul_self hN hD)]
 
-/-- Specialization `\tilde\Gamma = \Gamma` of `\label{cor:bound_depend_gamma}`
-(`\eqref{eq:bound_cancel_gamma}`), avoiding division by `‖D‖` and `‖D α‖`. -/
+/-- Specialization `\tilde\Gamma = \Gamma` of Corollary 1
+(Eq. (50)), avoiding division by `‖D‖` and `‖D α‖`. -/
 theorem cor_bound_depend_gamma_cancel {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     (hD : IsUnit ((dirMatrix y z)ᵀ * dirMatrix y z)) {M : ℝ} {x : EuclideanSpace ℝ (Fin d)}
@@ -575,7 +575,7 @@ theorem cor_bound_depend_gamma_cancel {L : ℝ} {f : EuclideanSpace ℝ (Fin d) 
   simp only [sub_self, Matrix.mul_zero, Matrix.zero_mul, norm_zero, mul_zero, add_zero] at hopt
   linarith [hopt.1, hopt.2]
 
-/-- Next-step gradient norm bound (`\eqref{eq:lower_bound_gradient_plus}`), division-free
+/-- Next-step gradient norm bound (Eq. (51)), division-free
 product form valid for all `N : ℕ`. -/
 theorem cor_bound_depend_gamma_grad_next_mul {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
@@ -601,8 +601,8 @@ theorem cor_bound_depend_gamma_grad_next_mul {L : ℝ} {f : EuclideanSpace ℝ (
     simpa only [add_sub_cancel_left] using norm_sub_le (v + gradient f (x + D.toEuclideanLin α)) v
   linarith
 
-/-- Next-step gradient norm bound (`\label{cor:bound_depend_gamma}`,
-`\eqref{eq:lower_bound_gradient_plus}`) in divided `‖ε‖ / ‖D‖` form under `0 < N`. -/
+/-- Next-step gradient norm bound (Corollary 1,
+Eq. (51)) in divided `‖ε‖ / ‖D‖` form under `0 < N`. -/
 theorem cor_bound_depend_gamma_grad_next {L : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     (hN : 0 < N) (hD : IsUnit ((dirMatrix y z)ᵀ * dirMatrix y z)) {M : ℝ} (hM : 0 ≤ M)
@@ -663,7 +663,7 @@ private lemma half_inner_type1Matrix_sub_hessian_le {L : ℝ} {f : EuclideanSpac
       (by positivity : 0 ≤ ((1 : ℝ) / 2) * (M * ‖D‖ * ‖ε‖))).trans_eq (by ring)
   rw [hquad]; linarith
 
-/-- **Deterministic global lower bound** (`\label{prop:global_lower_bound_xplus}`). -/
+/-- **Deterministic global lower bound** (Proposition 8). -/
 theorem global_lower_bound_xplus {L M δ κ : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     (hf : TauCeti.HasLipschitzHessian L f) {y z : Fin N → EuclideanSpace ℝ (Fin d)}
     {x x_plus : EuclideanSpace ℝ (Fin d)} {α : EuclideanSpace ℝ (Fin N)}

@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes state-independent inner-embedding tracking, one-step Lyapunov potential descent,
 communication-block and horizon-summed client-drift bounds (Term XIII and synchronization-round
 sums), and horizon-$T$ telescoped potential bounds on `(FedDROHistSpace, fedDROHistMeasure)` for
-Algorithm 2 (`FedDRO`, arXiv:2311.12652v1, Appendix G, Lemmas G.5–G.6 and Theorem G.7). -/
+Algorithm 2 (`FedDRO`, arXiv:2311.12652v1, Appendix F, Lemmas F.4–F.5 and Theorem F.6). -/
 public section
 open MeasureTheory
 open scoped BigOperators Gradient InnerProductSpace
@@ -34,8 +34,8 @@ attribute [local instance] isProbabilityMeasure_fedDROBatchHMeasure
 /-- State-independent inner stochastic noise condition on $g_k(x; \zeta) - g_k(x)$. -/
 def IsStateIndepInnerNoise {K d d_g : ℕ} {Ω_g : Type*} (g : Fin K → ℝ^d → ℝ^d_g) (gStoch : Fin K →
   ℝ^d → Ω_g → ℝ^d_g) : Prop := ∀ k x₁ x₂ ζ, gStoch k x₁ ζ - g k x₁ = gStoch k x₂ ζ - g k x₂
-/-- Simp characterization of `IsStateIndepInnerNoise`. -/
-@[simp] theorem isStateIndepInnerNoise_iff {K d d_g : ℕ} {Ω_g : Type*} (g : Fin K → ℝ^d → ℝ^d_g)
+/-- Unfolding characterization of `IsStateIndepInnerNoise`. -/
+theorem isStateIndepInnerNoise_iff {K d d_g : ℕ} {Ω_g : Type*} (g : Fin K → ℝ^d → ℝ^d_g)
     (gStoch : Fin K → ℝ^d → Ω_g → ℝ^d_g) : IsStateIndepInnerNoise g gStoch ↔ ∀ k x₁ x₂ ζ, gStoch k
     x₁ ζ - g k x₁ = gStoch k x₂ ζ - g k x₂ := by rfl
 /-- Deterministic inner evaluations $g_k(x; \zeta) = g_k(x)$ satisfy `IsStateIndepInnerNoise`. -/

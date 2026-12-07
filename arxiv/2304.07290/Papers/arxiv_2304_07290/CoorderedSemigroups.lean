@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melanija Mitrovic, Mahouton Norbert
    Hounkonnou, Paula Catarino, "Constructive semigroups with apartness -- a state of the art",
-   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v1. Original paper copyright (c) 2023 the
+   arXiv:2304.07290, https://arxiv.org/abs/2304.07290v2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,23 +37,27 @@ and lemma is proved constructively using `{propext, Quot.sound}` only via `@[con
 
 ## Source correspondence
 
-* Section 3.2.4 (`\label{ch-msa-324}`, lines 1907–1978; Appendix lines 3582–3610):
+* Section 3.2.4 (lines 1907–1978; Appendix lines 3582–3610):
   `IsCoquasiorderedSemigroup`, `IsCoorderedSemigroup`, `lemma_ch_msa_cb2`,
   `thm_ch_msa_cp12_repaired`, `thm_ch_msa_cqo_semigroup_repaired`, and
   `thm_ch_msa_cqo_semigroup_eq_repaired`.
 
-## Formalization Notes and repairs
+## Formalization Notes
 
-* `thm_ch_msa_cp12_repaired`: repairs `\label{ch-msa-cp12}` by strengthening `f : S → T` from an
-  se-mapping to an se-homomorphism (needed for co-compatibility of `pullbackRel σ f` and the
-  homomorphism property of `cp11Lift`), and corrects the codomain typo `S / κ_σᶜ` to `T / κ_σᶜ`.
-* `thm_ch_msa_cqo_semigroup_repaired`: repairs the final theorem of Section 3.2.4 (lines
-  1970–1978) by strengthening `T` from a co-quasiordered semigroup to a co-ordered semigroup
+* `thm_ch_msa_cp12_repaired`: repairs Theorem 25 (lines 1947–1968) by strengthening `f : S → T`
+  from an se-mapping to an se-homomorphism (needed for co-compatibility of `pullbackRel σ f` and
+  the homomorphism property of `cp11Lift`), and corrects the codomain typo `S / κ_σᶜ` to `T / κ_σᶜ`.
+* `thm_ch_msa_cqo_semigroup_repaired`: repairs the final theorem of Section 3.2.4 (Theorem 26,
+  lines 1970–1978) by strengthening `T` from a co-quasiordered semigroup to a co-ordered semigroup
   `IsCoorderedSemigroup apT σ` (analogous to `thm_ch_msa_cqo12_repaired`), from which `IsSEHom`
   follows automatically once `f` preserves multiplication up to `≈` and `pullbackRel σ f ⊆ τ`.
+* Choice-free quotient lift for general `[sT : Setoid T]` (`thm_ch_msa_cqo_semigroup_repaired`)
+  targets `Quotient sT` via `cqo12Lift` (canonically apartness-isomorphic to `(T, sT, apT)` via
+  `setoidQuot_mk_isApartIso`), avoiding `Classical.choice`, and is paired with the direct
+  `T`-valued `thm_ch_msa_cqo_semigroup_eq_repaired` for `eqSetoid T`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07290
 
@@ -65,6 +69,7 @@ section CoorderedSemigroups
 
 /-- A co-quasiordered semigroup `(S, ≈, #, ·; τ)` is a semigroup with apartness equipped with a
 co-compatible co-quasiorder `τ`. -/
+@[expose]
 def IsCoquasiorderedSemigroup {S : Type*} [Setoid S] [Mul S] (ap τ : SetRel S S) : Prop :=
   IsApartSemigroup S ap ∧ IsCoquasiorder ap τ ∧ IsCoCompat τ
 
@@ -80,6 +85,7 @@ theorem isCoquasiorderedSemigroup_iff {S : Type*} [Setoid S] [Mul S] {ap τ : Se
 
 /-- A co-ordered semigroup `(S, ≈, #, ·; τ)` is a semigroup with apartness equipped with a
 co-compatible co-order `τ`. -/
+@[expose]
 def IsCoorderedSemigroup {S : Type*} [Setoid S] [Mul S] (ap τ : SetRel S S) : Prop :=
   IsApartSemigroup S ap ∧ IsCoorder ap τ ∧ IsCoCompat τ
 
@@ -114,7 +120,7 @@ theorem cbl_kappa_isCocongruence (hS : IsCoquasiorderedSemigroup ap τ) :
 
 /-- Multiplication on the Birkhoff quotient `Quotient (cblSetoid ap hS.2.1)` for a co-quasiordered
 semigroup. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def cblQuotMul (hS : IsCoquasiorderedSemigroup ap τ) :
     Mul (Quotient (@cblSetoid S _ ap hS.1.toIsApartness τ hS.2.1)) :=
   let _ : IsApartSemigroup S ap := hS.1

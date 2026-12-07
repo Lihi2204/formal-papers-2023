@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.CoveringHittingTimes.TailBounds
+public import PaperLib.Probability.CoveringHittingTimes.MeanHitting
+public import PaperLib.Probability.MarkovChain.Unichain
 public import Papers.arxiv_2306_00196.VirtualAdvice
+
+import PaperLib.Probability.CoveringHittingTimes.TailBounds
 
 /-!
 # Leader-and-Follower Synchronization Dynamics and Poisson Drift Equations
@@ -19,9 +22,9 @@ public import Papers.arxiv_2306_00196.VirtualAdvice
 This module formalizes the two-armed leader-and-follower system, synchronization stopping time,
 finite-synchronization-time condition (`HasFiniteSyncTime`), first-step Poisson equations, and
 state-pair synchronization potential from Section 4.1 and Appendix E
-of `arXiv:2306.00196v1`:
+of `arXiv:2306.00196v3`:
 
-1. **Leader-and-follower state space and synchronization stopping time (`\eqref{eq:synctime}`)**:
+1. **Leader-and-follower state space and synchronization stopping time (Eq. (9))**:
    `LFState`, `syncSet`, `stateSyncSet`, `syncTime`, and `isStoppingTime_syncTime`.
 2. **Leader-and-follower Markov chain and finite synchronization time**: `leaderFollowerMatrix`,
 `leaderFollowerKernel`,
@@ -52,9 +55,9 @@ of `arXiv:2306.00196v1`:
 ## Source correspondence
 
 * `RB-Break-UGAP-neurips23f.tex`:
-  `\label{subsec:Assumpname}`, `\eqref{eq:synctime}`, `\label{assump:follow-and-merge}`.
+  Section 4.1, Eq. (9), Assumption 1.
 * `DT-proof-neurips23f.tex`:
-  `\label{lem:disagree-period-length}` (Poisson equation and coupling structure).
+  Lemma 4 (Poisson equation and coupling structure).
 
 ## Formalization notes
 
@@ -65,7 +68,7 @@ a = \widehat{a}\}$ to match Algorithm 1 (`FTVA`, line 12) and preserve the disag
 domination bound.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -82,6 +85,7 @@ abbrev LFState (S : Type*) := S × Fin 2 × S × Fin 2
 
 /-- Synchronized state-action target set $\{(s, a, \widehat{s}, \widehat{a}) : s = \widehat{s}
 \wedge a = \widehat{a}\}$. -/
+@[expose]
 def syncSet (S : Type*) : Set (LFState S) :=
   {x | x.1 = x.2.2.1 ∧ x.2.1 = x.2.2.2}
 
@@ -92,6 +96,7 @@ lemma mem_syncSet_iff {S : Type*} (x : LFState S) :
     x ∈ syncSet S ↔ x.1 = x.2.2.1 ∧ x.2.1 = x.2.2.2 := Iff.rfl
 
 /-- State-synchronized set $\{(s, a, \widehat{s}, \widehat{a}) : s = \widehat{s}\}$. -/
+@[expose]
 def stateSyncSet (S : Type*) : Set (LFState S) :=
   {x | x.1 = x.2.2.1}
 
@@ -106,6 +111,7 @@ theorem syncSet_subset_stateSyncSet (S : Type*) : syncSet S ⊆ stateSyncSet S :
 
 /-- Pathwise synchronization time $\tau^{\mathrm{sync}}$, defined as the first entrance time of the
 leader-and-follower trajectory `ω : ℕ → LFState S` into `syncSet S`. -/
+@[expose]
 noncomputable def syncTime (S : Type*) (ω : ℕ → LFState S) : WithTop ℕ :=
   MeasureTheory.hittingAfter (fun n w ↦ w n) (syncSet S) 0 ω
 
@@ -122,6 +128,7 @@ section LeaderFollowerMatrixDef
 variable {S : Type*} [DecidableEq S]
 
 /-- Transition matrix of the leader-and-follower Markov chain on `LFState S`. -/
+@[expose]
 def leaderFollowerMatrix (P : S → Fin 2 → S → ℝ) (π : Matrix S (Fin 2) ℝ) :
     Matrix (LFState S) (LFState S) ℝ :=
   Matrix.of fun x y ↦
@@ -204,6 +211,7 @@ theorem isStochasticMatrix_leaderFollowerMatrix {P : S → Fin 2 → S → ℝ} 
 variable [MeasurableSpace S] [DiscreteMeasurableSpace S]
 
 /-- Canonical Markov kernel on `LFState S` associated with `leaderFollowerMatrix P π`. -/
+@[expose]
 noncomputable def leaderFollowerKernel {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) : Kernel (LFState S) (LFState S) :=
   Matrix.rowStochastic.toKernel (isStochasticMatrix_leaderFollowerMatrix hP hπ).toRowStochastic
@@ -241,6 +249,7 @@ theorem isClosedSet_syncSet_leaderFollowerKernel {P : S → Fin 2 → S → ℝ}
 /-- Expected synchronization time $\mathbb{E}[\tau^{\mathrm{sync}}(s, a, \widehat{s}, \widehat{a})]$
 valued in `ℝ≥0∞`, defined via `Kernel.meanSetHittingTime` for `leaderFollowerKernel hP hπ` and
 target set `syncSet S`. -/
+@[expose]
 noncomputable def meanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) (x : LFState S) : ℝ≥0∞ :=
   (leaderFollowerKernel hP hπ).meanSetHittingTime (syncSet S) x
@@ -257,6 +266,7 @@ lemma meanSyncTime_apply {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) 
 /-- Finite expected synchronization time condition (`SA`) for a single-armed policy `π`: for every
 initial state-action quadruple $x = (s, a, \widehat{s}, \widehat{a}) \in \mathrm{LFState}(S)$, the
 expected synchronization time `meanSyncTime hP hπ x` is finite (`< ⊤`). -/
+@[expose]
 def HasFiniteSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) : Prop :=
   ∀ x : LFState S, meanSyncTime hP hπ x < ⊤
@@ -288,6 +298,7 @@ theorem HasFiniteSyncTime.iSup_meanSyncTime_lt_top {P : S → Fin 2 → S → �
 /-- Real-valued expected synchronization time
 $\mathbb{E}[\tau^{\mathrm{sync}}(s, a, \widehat{s}, \widehat{a})]$ from initial state-action
 quadruple `x : LFState S`. -/
+@[expose]
 noncomputable def realMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) (x : LFState S) : ℝ :=
   (meanSyncTime hP hπ x).toReal
@@ -309,6 +320,7 @@ theorem realMeanSyncTime_nonneg {P : S → Fin 2 → S → ℝ} {π : Matrix S (
 /-- Real-valued worst-case expected synchronization time
 $\overline{\tau}^{\mathrm{sync}}_{\max} = \max_{x \in \mathrm{LFState}(S)}
 \mathbb{E}[\tau^{\mathrm{sync}}(x)]$. -/
+@[expose]
 noncomputable def maxMeanSyncTime {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) : ℝ :=
   (⨆ x : LFState S, meanSyncTime hP hπ x).toReal
@@ -404,6 +416,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [DiscreteMe
 
 /-- Expected synchronization time from state pair `(s, sHat)` when the real arm matches the virtual
 action `aHat ~ π(sHat, ·)`. -/
+@[expose]
 noncomputable def statePairSyncPotential {P : S → Fin 2 → S → ℝ} {π : Matrix S (Fin 2) ℝ}
     (hP : IsMDPTransitionKernel P) (hπ : IsStochasticMatrix π) (s sHat : S) : ℝ :=
   ∑ aHat : Fin 2, π sHat aHat * realMeanSyncTime hP hπ (s, aHat, sHat, aHat)

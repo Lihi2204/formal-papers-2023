@@ -1,10 +1,12 @@
 # Approximation by a Special de la Vallée Poussin Type Matrix Transform Mean of Walsh–Fourier Series
 
-A complete, `sorry`-free Lean 4 formalization of István Blahota, *"Approximation by a special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series"* (`arXiv:2304.06003v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A complete, `sorry`-free Lean 4 formalization of István Blahota, *"Approximation by a special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series"* (`arXiv:2304.06003v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source: István Blahota, *"Approximation by a special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series"*, `arXiv:2304.06003v1`.
+Source: István Blahota, *"Approximation by a special de la Vallée Poussin type matrix transform mean of Walsh-Fourier series"*, `arXiv:2304.06003v2`.
 
 None.
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *Approximation by a special de la Vall\'ee Poussin type matrix transform mean of Walsh-Fourier series*
 - **Author(s)**: István Blahota
 - **Copyright**: Copyright © 2023 István Blahota (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.06003 (`arXiv:2304.06003v1`); arXiv math.CA (2023)
+- **Source**: https://arxiv.org/abs/2304.06003 (`arXiv:2304.06003v2`); arXiv math.CA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ None.
 
 ## Statement Correspondence
 
-| Source Item (`arXiv:2304.06003v1`) | Lean 4 Declaration(s) |
+| Source Item (`arXiv:2304.06003v2`) | Lean 4 Declaration(s) |
 |:--- |:--- |
 | Section 2: Fourier coefficients $\hat{f}(n)$, partial sums $S_n(f)$, Walsh polynomials $\mathcal{P}_n$ | `walshFourierCoeff`, `walshPartialSum`, `IsWalshPolynomial` |
 | Section 2: $L_p(G)$ and $L_\infty(G) = C(G)$ norms, $\omega_p(f, \delta)$, $\mathrm{Lip}(\alpha, p, G)$ | `IsLpFunc`, `lpNorm`, `modulusOfContinuity`, `InWalshLipschitz` |

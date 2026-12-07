@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,16 +13,18 @@ module
 public import Papers.arxiv_2305_10083.GeneralRepresentation
 
 import Mathlib.Probability.Kernel.RadonNikodym
+import Papers.arxiv_2305_10083.AbsolutelyContinuous
 import TauCeti.Probability.DeFinetti
 import TauCeti.Probability.Exchangeability.ConditionallyIID.Const
 
 /-!
 # Singular / Absolutely-Continuous Regime Separation and Directing Lebesgue Decomposition
 
-This module formalizes the singular / absolutely-continuous regime separation theorem and the
-accompanying directing-measure decomposition remark in Section 3.3 (`Singular case`), together with
-its proof in Section 4, of Sariev and Savov (`arXiv:2305.10083v1`) for exchangeable measure-valued
-Pólya urn sequences (MVPS) on standard Borel spaces:
+This module formalizes the singular / absolutely-continuous regime separation theorem, the
+strictly-sub-unit-support remark (Remark 3.15), and the directing-measure Lebesgue decomposition in
+Section 3.3 (`Singular case`), together with their proofs in Section 4, of Sariev and Savov
+(`arXiv:2305.10083v4`) for exchangeable measure-valued Pólya urn sequences (MVPS) on standard
+Borel spaces:
 
 1. **Universal singular / absolutely-continuous regime separation**: for any exchangeable
    $\mathrm{MVPS}(\theta, \nu, R)$ on a standard Borel space $\mathbb{X}$, there exists a measurable
@@ -30,7 +32,11 @@ Pólya urn sequences (MVPS) on standard Borel spaces:
    ($R_x = R_x^\perp$ and $R_x^\perp(S^{\mathrm{c}}) = 0$ for $\nu$-a.e. $x \in S$) and a purely
    $\nu$-absolutely-continuous regime on $S^{\mathrm{c}}$ ($R_x = R_x^{\mathrm{a}}$ and
    $R_x^{\mathrm{a}}(S) = 0$ for $\nu$-a.e. $x \in S^{\mathrm{c}}$).
-2. **Directing random measure Lebesgue decomposition**: for any directing random probability measure
+2. **Strict sub-unit base measure of replacement supports (Remark 3.15)**: whenever an exchangeable
+   MVPS is not i.i.d., for $\nu$-almost every $x \in \mathbb{X}$ there exists a measurable support
+   $S_x \in \mathcal{X}$ with $\tilde{R}_x(S_x) = 1$ (and $R_x(S_x^{\mathrm{c}}) = 0$) such that
+   $\nu(S_x) < 1$.
+3. **Directing random measure Lebesgue decomposition**: for any directing random probability measure
    $\tilde{P}$ of an exchangeable MVPS and any separating set $S$, almost surely
    $\tilde{P}^\perp = \tilde{P}|_S$ and $\tilde{P}^{\mathrm{a}} = \tilde{P}|_{S^{\mathrm{c}}}$, and
    when $R$ is balanced with total mass $m > 0$, $\tilde{P}$ has the split stick-breaking law driven
@@ -45,6 +51,9 @@ $\nu$-singularity, and the purely atomic singular dichotomy of Section 3.3 are f
 - `IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition`,
   `IsMVPS.exists_measurableSet_mutuallySingular_absolutelyContinuous_of_exchangeable`:
   universal measurable separation of the singular and absolutely-continuous replacement regimes.
+- `IsMVPS.ae_exists_measurableSet_normalizeKernel_eq_one_and_measure_lt_one_of_not_iIndepFun`:
+  strict sub-unit base measure of replacement supports for non-i.i.d. exchangeable MVPSs
+  (Remark 3.15).
 - `Papers.arxiv_2305_10083.IsMVPS.ae_directing_singularPart_and_rnDeriv_of_decomposition`,
   `IsMVPS.hasLaw_directing_smul_singular_rnDeriv_stickBreaking_of_decomposition`,
   `IsMVPS.hasLaw_directing_singular_rnDeriv_stickBreaking_of_unit_mass`:
@@ -52,30 +61,26 @@ $\nu$-singularity, and the purely atomic singular dichotomy of Section 3.3 are f
 
 ## Source correspondence
 
-- `\label{section:results:singular}` and `\label{result:decomposition:main}` (lines 336–353, with
-  proof on lines 713–767) in `manuscript_submit_arxiv.tex`:
+- Section 3.3, Theorem 3.14 (lines 364–369) and Remark 3.15
+  (lines 371–373) in `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`):
   `IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition`,
   `IsMVPS.exists_measurableSet_mutuallySingular_absolutelyContinuous_of_exchangeable`,
+  `IsMVPS.ae_exists_measurableSet_normalizeKernel_eq_one_and_measure_lt_one_of_not_iIndepFun`,
   `IsMVPS.ae_directing_singularPart_and_rnDeriv_of_decomposition`,
   `IsMVPS.hasLaw_directing_smul_singular_rnDeriv_stickBreaking_of_decomposition`,
   `IsMVPS.hasLaw_directing_singular_rnDeriv_stickBreaking_of_unit_mass`.
 
 ## Formalization Notes
 
-1. **Section 3.3, remark following `\label{result:decomposition:main}`, line 351
-   (`arXiv:2305.10083v1`)**: Inheriting the unnormalized stick-breaking convention from
-   `\label{result:general:limit:prior}`, the display writes
-   $\sum_j V_j R_{Z_j}^\perp \mathbb{1}_S(Z_j) + \sum_j V_j R_{Z_j}^{\mathrm{a}}
-   \mathbb{1}_{S^{\mathrm{c}}}(Z_j)$. When $R_x(\mathbb{X}) = m > 0$ $\nu$-almost everywhere with
-   $m \ne 1$, this sum has total mass $m$ almost surely rather than $1$, as certified on
-   $(\mathbb{R}, \mathcal{N}(0, 1))$ with $S = [0, \infty)$ ($0 < \nu(S)$ and
-   $0 < \nu(S^{\mathrm{c}})$) and $m = 2$ by
+1. **Theorem 3.9 and Section 3.3 split stick-breaking law (`arXiv:2305.10083v4`)**: Carrying the
+   normalization $m^{-1}$ (from $R_x(\mathbb{X}) = m > 0$ for $\nu$-a.e. $x$) gives the normalized
+   split stick-breaking directing law
+   (`IsMVPS.hasLaw_directing_smul_singular_rnDeriv_stickBreaking_of_decomposition`), specializing to
+   the unit-mass formula when $m = 1$
+   (`IsMVPS.hasLaw_directing_singular_rnDeriv_stickBreaking_of_unit_mass`), while
    `exists_mvps_directing_law_ne_unnormalized_singular_stickBreaking` in
-   `Papers.arxiv_2305_10083.SingularAtoms`. Carrying the normalization factor $m^{-1}$ yields the
-   true split stick-breaking law
-   (`IsMVPS.hasLaw_directing_smul_singular_rnDeriv_stickBreaking_of_decomposition`), specializing
-   verbatim to the unnormalized display when $m = 1$
-   (`IsMVPS.hasLaw_directing_singular_rnDeriv_stickBreaking_of_unit_mass`).
+   `Papers.arxiv_2305_10083.SingularAtoms` certifies at $m = 2$ that the $R_{Z_j}(\mathbb{X})$
+   normalization is essential when $m \ne 1$.
 -/
 
 public section
@@ -351,15 +356,16 @@ theorem IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition
   have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
   have hR : IsReplacementKernel R := h.isReplacementKernel
   have : IsMarkovKernel (normalizeKernel R) := hR.isMarkovKernel_normalizeKernel
-  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with ⟨m, hm_pos, hm_ae⟩ | hiid
-  · have h' : IsMVPS P X (θ / m) ν (normalizeKernel R) :=
+  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with hbal | hiid
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
+    have h' : IsMVPS P X (θ / m) ν (normalizeKernel R) :=
       h.normalize_of_exchangeable_of_ae_measureReal_univ_eq hexch hm_pos hm_ae
     obtain ⟨S, hS_m, hS_ae⟩ :=
       exists_measurableSet_markov_singular_ac_decomposition h' hexch
     refine ⟨S, hS_m, (ae_restrict_iff' hS_m).mpr ?_, (ae_restrict_iff' hS_m.compl).mpr ?_⟩
     · filter_upwards [hS_ae] with x hx hxS
       obtain ⟨h1, h2⟩ := hx.1 hxS
-      have hfin : IsFiniteMeasure (R x) := hR.1 x
+      have hfin : IsFiniteMeasure (R x) := hR.isFiniteMeasure x
       have hc_top : R x Set.univ ≠ ∞ := measure_ne_top (R x) Set.univ
       have hsmul := hR.smul_normalizeKernel x
       have hsp : (R x).singularPart ν = (R x Set.univ) • (normalizeKernel R x).singularPart ν := by
@@ -370,7 +376,7 @@ theorem IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition
       · rw [hsp, smul_apply, smul_eq_mul, h2, mul_zero]
     · filter_upwards [hS_ae] with x hx hxSc
       obtain ⟨h1, h2⟩ := hx.2 hxSc
-      have hfin : IsFiniteMeasure (R x) := hR.1 x
+      have hfin : IsFiniteMeasure (R x) := hR.isFiniteMeasure x
       have hc_top : R x Set.univ ≠ ∞ := measure_ne_top (R x) Set.univ
       have hsmul := hR.smul_normalizeKernel x
       have hwd : ν.withDensity ((R x).rnDeriv ν) =
@@ -387,7 +393,7 @@ theorem IsMVPS.exists_measurableSet_singular_absolutelyContinuous_decomposition
     have hac : R x ≪ ν := by
       rw [← hsmul, hx_norm]
       exact Measure.AbsolutelyContinuous.rfl.smul_left (R x Set.univ)
-    have hfin : IsFiniteMeasure (R x) := hR.1 x
+    have hfin : IsFiniteMeasure (R x) := hR.isFiniteMeasure x
     exact ⟨(Measure.withDensity_rnDeriv_eq (R x) ν hac).symm, by simp⟩
 
 /-- Implication and mutual-singularity / absolute-continuity companion to
@@ -406,13 +412,95 @@ theorem IsMVPS.exists_measurableSet_mutuallySingular_absolutelyContinuous_of_exc
   refine ⟨S, hS_m, ?_⟩
   filter_upwards [(ae_restrict_iff' hS_m).mp hS_sing, (ae_restrict_iff' hS_m.compl).mp hSc_ac]
     with x hxS hxSc
-  have hfin : IsFiniteMeasure (R x) := h.isReplacementKernel.1 x
+  have hfin : IsFiniteMeasure (R x) := h.isReplacementKernel.isFiniteMeasure x
   refine ⟨fun hm ↦ ?_, fun hmc ↦ ?_⟩
   · obtain ⟨heq, hc0⟩ := hxS hm
     exact ⟨heq, Measure.singularPart_eq_self.mp heq.symm, (congrArg (· Sᶜ) heq).trans hc0⟩
   · obtain ⟨heq, hs0⟩ := hxSc hmc
     exact ⟨heq, Measure.absolutelyContinuous_iff_withDensity_rnDeriv_eq.mpr heq.symm,
       (congrArg (· S) heq).trans hs0⟩
+
+/-- **Strict sub-unit base measure of replacement supports (Remark 3.15)**:
+for any exchangeable $\mathrm{MVPS}(\theta, \nu, R)$ on a standard Borel space $\mathbb{X}$ that is
+not i.i.d., for $\nu$-almost every $x \in \mathbb{X}$ there exists a measurable support set
+$S_x \in \mathcal{X}$ with $\tilde{R}_x(S_x) = 1$ (and $R_x(S_x^{\mathrm{c}}) = 0$) such that
+$\nu(S_x) < 1$. -/
+theorem IsMVPS.ae_exists_measurableSet_normalizeKernel_eq_one_and_measure_lt_one_of_not_iIndepFun
+    [StandardBorelSpace 𝕏]
+    {P : Measure Ω} {X : ℕ → Ω → 𝕏} {θ : ℝ} {ν : Measure 𝕏} {R : Kernel 𝕏 𝕏}
+    (h : IsMVPS P X θ ν R) (hexch : TauCeti.Probability.Exchangeable P X)
+    (hnot_iid : ¬ (iIndepFun X P ∧ ∀ m n, IdentDistrib (X m) (X n) P P)) :
+    ∀ᵐ x ∂ν, ∃ Sx : Set 𝕏, MeasurableSet Sx ∧
+      normalizeKernel R x Sx = 1 ∧ R x Sxᶜ = 0 ∧ ν Sx < 1 := by
+  have : IsProbabilityMeasure ν := h.isProbabilityMeasure_base
+  have hnorm_one : ∀ (x : 𝕏) {A : Set 𝕏}, MeasurableSet A → R x Aᶜ = 0 →
+      normalizeKernel R x A = 1 := by
+    intro x A hA hcompl
+    have : IsProbabilityMeasure (normalizeKernel R x) :=
+      (h.isReplacementKernel.isMarkovKernel_normalizeKernel).isProbabilityMeasure x
+    have hnorm_compl : normalizeKernel R x Aᶜ = 0 := by
+      rw [normalizeKernel_apply', hcompl, mul_zero]
+    have hadd := measure_add_measure_compl hA (μ := normalizeKernel R x)
+    rw [hnorm_compl, add_zero, measure_univ] at hadd
+    exact hadd
+  obtain ⟨S, hS_m, hS_decomp⟩ :=
+    h.exists_measurableSet_mutuallySingular_absolutelyContinuous_of_exchangeable hexch
+  by_cases hS0 : ν S = 0
+  · have hae_Sc : ∀ᵐ x ∂ν, x ∈ Sᶜ := ae_iff.mpr (by simpa [compl_compl] using hS0)
+    have hac : ∀ᵐ x ∂ν, R x ≪ ν := by
+      filter_upwards [hS_decomp, hae_Sc] with x hx hxc
+      exact (hx.2 hxc).2.1
+    obtain ⟨D, hD, hRD, hpos⟩ :=
+      h.exists_partition_of_exchangeable_of_ae_absolutelyContinuous hexch hac
+    filter_upwards [hRD, hpos] with x hxRD ⟨k, hxk, hνk⟩
+    have hνk_lt : ν (D k) < 1 := by
+      refine lt_of_le_of_ne (prob_le_one) fun hνk_one ↦ hnot_iid ?_
+      have hνkc : ν (D k)ᶜ = 0 := by
+        rw [measure_compl (hD.measurableSet k) (measure_ne_top ν _), measure_univ, hνk_one,
+          tsub_self]
+      have hcond_eq : ProbabilityTheory.cond ν (D k) = ν := by
+        ext B _
+        rw [ProbabilityTheory.cond_apply (hD.measurableSet k), hνk_one, inv_one, one_mul,
+          Set.inter_comm]
+        exact measure_inter_conull' (measure_mono_null (fun _ hx ↦ hx.2) hνkc)
+      have hae_Dk : ∀ᵐ y ∂ν, y ∈ D k := ae_iff.mpr hνkc
+      have hae_nu : ∀ᵐ y ∂ν, normalizeKernel R y = ν := by
+        filter_upwards [hRD, hae_Dk] with y hyRD hyDk
+        rw [hyRD, partitionCondMeasure_of_mem ν hD hyDk, hcond_eq]
+      exact h.iIndepFun_and_identDistrib_iff.mpr hae_nu
+    have hR_compl : R x (D k)ᶜ = 0 := by
+      have hnorm_dk : normalizeKernel R x (D k) = 1 := by
+        rw [hxRD, partitionCondMeasure_of_mem ν hD hxk,
+          ProbabilityTheory.cond_apply (hD.measurableSet k), Set.inter_self,
+          ENNReal.inv_mul_cancel hνk.ne' (measure_ne_top ν (D k))]
+      have : IsProbabilityMeasure (normalizeKernel R x) :=
+        (h.isReplacementKernel.isMarkovKernel_normalizeKernel).isProbabilityMeasure x
+      have hnc : normalizeKernel R x (D k)ᶜ = 0 := by
+        rw [measure_compl (hD.measurableSet k) (measure_ne_top _ _), measure_univ, hnorm_dk,
+          tsub_self]
+      rw [← h.isReplacementKernel.smul_normalizeKernel x, smul_apply, hnc, smul_zero]
+    exact ⟨D k, hD.measurableSet k, hnorm_one x (hD.measurableSet k) hR_compl, hR_compl, hνk_lt⟩
+  · by_cases hSc0 : ν Sᶜ = 0
+    · have hae_S : ∀ᵐ x ∂ν, x ∈ S := ae_iff.mpr hSc0
+      filter_upwards [hS_decomp, hae_S] with x hx hxS
+      obtain ⟨T, hT_m, hRT, hνTc⟩ := (hx.1 hxS).2.1
+      refine ⟨Tᶜ, hT_m.compl, hnorm_one x hT_m.compl ?_, ?_, ?_⟩
+      · simpa [compl_compl] using hRT
+      · simpa [compl_compl] using hRT
+      · rw [hνTc]; exact zero_lt_one
+    · have hS_lt : ν S < 1 := by
+        refine lt_of_le_of_ne (prob_le_one) fun h1 ↦ hSc0 ?_
+        rw [measure_compl hS_m (measure_ne_top ν _), measure_univ, h1, tsub_self]
+      have hSc_lt : ν Sᶜ < 1 := by
+        refine lt_of_le_of_ne (prob_le_one) fun h1 ↦ hS0 ?_
+        have hcomp := measure_compl hS_m.compl (measure_ne_top ν _)
+        rwa [compl_compl, measure_univ, h1, tsub_self] at hcomp
+      filter_upwards [hS_decomp] with x hx
+      by_cases hxS : x ∈ S
+      · have hRc : R x Sᶜ = 0 := (hx.1 hxS).2.2
+        exact ⟨S, hS_m, hnorm_one x hS_m hRc, hRc, hS_lt⟩
+      · have hRcc : R x Sᶜᶜ = 0 := by simpa [compl_compl] using (hx.2 hxS).2.2
+        exact ⟨Sᶜ, hS_m.compl, hnorm_one x hS_m.compl hRcc, hRcc, hSc_lt⟩
 
 end RegimeSeparation
 
@@ -505,8 +593,9 @@ theorem IsMVPS.ae_directing_singularPart_and_rnDeriv_of_decomposition [StandardB
       (P_tilde ω : Measure 𝕏).restrict S ⟂ₘ ν ∧ (P_tilde ω : Measure 𝕏).restrict Sᶜ ≪ ν by
     filter_upwards [hae_pair] with ω ⟨hsing, hac⟩
     exact singularPart_and_withDensity_rnDeriv_of_restrict hS hsing hac
-  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with ⟨m, hm_pos, hm_ae⟩ | hiid
-  · have hlaw := h.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable
+  rcases h.isBalancedKernel_or_iIndepFun_of_exchangeable hexch with hbal | hiid
+  · rcases isBalancedKernel_iff.mp hbal with ⟨m, hm_pos, hm_ae⟩
+    have hlaw := h.hasLaw_directing_normalizeKernel_stickBreaking_of_exchangeable
       hexch hm_pos hm_ae hdir
     obtain ⟨E₀, hE₀_m, hE₀_pre⟩ := MeasurableSpace.measurableSet_comap.mp
       (measurableSet_probabilityMeasure_restrict_decomp ν hS)
@@ -550,7 +639,7 @@ theorem IsMVPS.ae_directing_singularPart_and_rnDeriv_of_decomposition [StandardB
         (x ∈ Sᶜ → normalizeKernel R x ≪ ν ∧ normalizeKernel R x S = 0) := by
       filter_upwards [(ae_restrict_iff' hS).mp hS_sing, (ae_restrict_iff' hS.compl).mp hSc_ac]
         with x hxS hxSc
-      have hfin : IsFiniteMeasure (R x) := hR.1 x
+      have hfin : IsFiniteMeasure (R x) := hR.isFiniteMeasure x
       refine ⟨fun hm ↦ ?_, fun hmc ↦ ?_⟩
       · obtain ⟨heq, hc_null⟩ := hxS hm
         have hms : R x ⟂ₘ ν := Measure.singularPart_eq_self.mp heq.symm

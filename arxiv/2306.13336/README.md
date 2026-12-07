@@ -1,5 +1,7 @@
 # The Determinant of Cubic-Matrix of Order 2 and Order 3: Basic Properties and Algorithms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All definitions, propositions, theorems, and determinant algorithms (`P 1` and `P 2`) in compiled `SalihuZaka-paper1-22Jun2023.tex` (`arXiv:2306.13336v1`) are mathematically sound. Two minor arithmetic/notation discrepancies appear in the worked examples of Section 3:

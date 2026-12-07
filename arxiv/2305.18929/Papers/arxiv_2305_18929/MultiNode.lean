@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2305_18929.MultiNodeLyapunov
 
+import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
@@ -39,25 +40,25 @@ descent lemmas, per-client finite-time clipping deactivation, and `O(1 / K)` con
 
 From `Clip21-neurIPS.tex` (`arXiv:2305.18929v1`):
 
-* Section 5.2 (`lem:multinode-clippedEF21`) and Appendix I.2: `multiNodeClip21_descent`,
+* Section 5.2 (Lemma 5.4, lines 492–507) and Appendix I.2: `multiNodeClip21_descent`,
   `multiNodeClip21_descent_explicit`.
-* Section 5.2 (`prop:multinode-clippedEF21`) and Appendix J: `multiNodeClip21_inactive_of_norm_le`,
-  `multiNodeClip21_inactive_of_le_steps`, `multiNodeClip21_finite_time_no_clipping`.
-* Section 5.2 (`thm:multinode-clippedEF21`, first bound) and Appendix K:
+* Section 5.2 (Proposition 5.5, lines 511–518) and Appendix J:
+  `multiNodeClip21_inactive_of_norm_le`, `multiNodeClip21_inactive_of_le_steps`,
+  `multiNodeClip21_finite_time_no_clipping`.
+* Section 5.2 (Theorem 5.6, first bound, lines 522–534) and Appendix K:
   `multiNodeClip21_convergence`, `multiNodeClip21_convergence_succ`.
 
 ## Formalization Notes
 
-* In Lemma `lem:multinode-clippedEF21` (`\eqref{eq:stepsize_multi_node_clipped_EF21}`,
-  lines 499–506 of `Clip21-neurIPS.tex`), replacing the implicit condition
-  `γ ≤ φ_0 / (B - τ)^2` (refuted when `F_0 = 0` and `(B - τ)^2 > c_η * D_0^2` by
+* In Lemma 5.4, Equation (13) (lines 499–506 of `Clip21-neurIPS.tex`), replacing the implicit
+  condition `γ ≤ φ_0 / (B - τ)^2` (refuted when `F_0 = 0` and `(B - τ)^2 > c_η * D_0^2` by
   `not_exists_pos_stepsize_multiNode_literal`) by `B ≤ τ ∨ γ * (B - τ)^2 ≤ φ_0` in
   `multiNodeClip21_descent` — or the explicit closed-form condition
   `B ≤ τ ∨ (B - τ)^2 ≤ c_η * D_0^2 ∨ γ ≤ F_0 / ((B - τ)^2 - c_η * D_0^2)` in
   `multiNodeClip21_descent_explicit` — restores feasibility and the full descent proof.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -169,7 +170,8 @@ private lemma multiNode_lyapunov_succ_le_of_norm_le {n : ℕ} (hn : 0 < n)
   have hη_le : η ≤ 1 := multiNodeEta_le_one hn f hτ.le x₀
   have hA_nn : 0 ≤ A := multiNodeLyapunovCoeff_nonneg hη_pos hη_le hγ_pos.le
   have hF_desc := descent_inexact_step hγ_pos hf x vAvg
-  dsimp only at hF_desc; rw [show x - γ • vAvg = xNext from rfl] at hF_desc
+  dsimp only at hF_desc
+  rw [show x - γ • vAvg = xNext from (multiNodeIter_succ f γ τ x₀ vInit k).symm] at hF_desc
   have hgrad_err : ‖gradient F x - vAvg‖ ^ 2 ≤ S := by
     rw [show gradient F x - vAvg = (n : ℝ)⁻¹ • ∑ i : Fin n, (gradient (f i) x - v i) by
       dsimp only [vAvg]
@@ -393,7 +395,8 @@ private lemma multiNode_core_invariant {n : ℕ} (hn : 0 < n) {f : Fin n → E �
               (fun _ ↦ 0) k hτB hact hvk' hgrad_prev
         exact ⟨hφ_succ, fun i ↦ by simpa [vPrev] using hres_succ i, hv_succ⟩
   refine ⟨fun k ↦ multiNode_lyapunov_succ_le_of_norm_le hn hτ hL hLMax hγ_pos hf_i hLMax_i hf
-      x₀ (fun _ ↦ 0) k hγ_quad (fun i ↦ (hinv (k + 1)).2.1 i),
+      x₀ (fun _ ↦ 0) k hγ_quad
+      (fun i ↦ by simpa [x, vPrev, multiNodePrevVel_succ] using (hinv (k + 1)).2.1 i),
     fun k i hi ↦ ?_, fun k i hi ↦ ?_, hφ_nn⟩
   · have hstep := multiNode_norm_grad_sub_vel_le hγ_pos.le hτ.le hf_i hLMax_i x₀ (fun _ ↦ 0) k i
     have hv_step : LMax * γ * ‖vAvg k‖ ≤ τ / 2 :=
@@ -577,7 +580,7 @@ theorem multiNodeClip21_inactive_of_norm_le {n : ℕ} (hn : 0 < n) {f : Fin n �
     (multiNode_rad_bound_of_disj hn hτ hLMax hγ_pos (sub_nonneg.2 (hlow x₀)) hγ_rad)).2.1
   induction k with
   | zero => simpa using hi
-  | succ k ih => exact hstep k i ih
+  | succ k ih => simpa [multiNodePrevVel_succ] using hstep k i ih
 
 /-- **Multi-node finite-time clipping deactivation, part (ii):**
 if `τ < ‖gradient (f i) x₀‖`, then for all `k : ℕ` with
@@ -630,10 +633,10 @@ theorem multiNodeClip21_inactive_of_le_steps {n : ℕ} (hn : 0 < n) {f : Fin n �
     | zero => right; simp
     | succ j ih =>
         rcases ih with hj_le | hj_dec
-        · exact Or.inl (hcore.2.1 j i hj_le)
+        · exact Or.inl (by simpa [multiNodePrevVel_succ] using hcore.2.1 j i hj_le)
         · by_cases hjτ : ‖gradient (f i) (multiNodeIter f γ τ x₀ (fun _ ↦ 0) j) -
               multiNodePrevVel f γ τ x₀ (fun _ ↦ 0) j i‖ ≤ τ
-          · exact Or.inl (hcore.2.1 j i hjτ)
+          · exact Or.inl (by simpa [multiNodePrevVel_succ] using hcore.2.1 j i hjτ)
           · right
             have hstep := hcore.2.2.1 j i (not_le.1 hjτ)
             have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by push_cast; ring

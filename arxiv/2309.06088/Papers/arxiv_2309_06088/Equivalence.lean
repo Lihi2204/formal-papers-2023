@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups",
-arXiv:2309.06088 (v1), https://arxiv.org/abs/2309.06088v1. Original paper copyright (c) 2023
+arXiv:2309.06088 (v2), https://arxiv.org/abs/2309.06088v2. Original paper copyright (c) 2023
 the author, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -14,45 +14,34 @@ public import Mathlib.MeasureTheory.Measure.Count
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Papers.arxiv_2309_06088.ClassicalDensity
 public import Papers.arxiv_2309_06088.Defs
+public import Papers.arxiv_2309_06088.TotikSeparation
+public import Papers.arxiv_2309_06088.TranslationLemma
 
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Measure.Regular
 import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
-# Equivalence of Generalized and Classical Upper Densities and Totik's Separation
+# Equivalence of Generalized and Classical Upper Densities on $\mathbb{R}^d$ and $\mathbb{Z}^d$
 
-This module formalizes the remaining foundational results from Sections 4, 5, and 6 of
-Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups" (`arXiv:2309.06088v1`):
+This module formalizes the equivalence results from Sections 4 and 5 of
+Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups" (`arXiv:2309.06088v2`),
+and publicly re-exports the translate lower-bound lemma (`Papers.arxiv_2309_06088.TranslationLemma`)
+and Totik's separation theorem (`Papers.arxiv_2309_06088.TotikSeparation`):
 
-- **Totik's separation theorem** (`Proposition \ref{prop:DeltalargerthanD}`, Section 6): for every
-  non-discrete locally compact Abelian Hausdorff group $G$, the Dirac probability measure $\delta_0$
-  satisfies $\overline{\Delta}(\delta_0) = \infty$ while $\overline{D}(\delta_0) < \infty$, hence
-  there exists a probability measure $\nu$ on $G$ with $\overline{\Delta}(\nu) > \overline{D}(\nu)$.
-- **Translate lower-bound lemma** (`Lemma \ref{l:translationlemma}`, Section 5): if $W \subseteq G$
-  is Borel measurable with compact closure and $\nu$ is a nonnegative uniformly locally bounded
-  Borel measure on $G$, then for every $\gamma < \overline{D}(\nu)$ there exists $x \in G$ such
-  that $\nu(x +ᵥ W) \ge \gamma \mu(W)$.
-- **Equivalence with classical Kahane upper density** (`Theorem \ref{th:Requivalence}` and
-  `Remark \ref{c:easy}`, Sections 4–5): on $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`), for any
-  bounded Borel set $K$ with $|K| = |\overline{K}| = 1$ and any uniformly locally bounded Borel
-  measure $\nu$ (or any Borel measure $\nu$ when $K$ is bounded open), $\overline{D}(\nu) =
-  \overline{D}_K(\nu)$; the analogous equivalence $\overline{D}(\nu) = \overline{D}_K(\nu)$ also
-  holds on the discrete lattice $\mathbb{Z}^d$ (`Fin d → ℤ`).
+- **Equivalence with classical Kahane upper density** (`Theorem 3`, `th:Requivalence`, and
+  `Remark 2`, `c:easy`, Sections 4–5): on $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`), for any
+  bounded measurable set $K$ with $|K| = |\overline{K}| = 1$ and any locally finite Borel measure
+  $\nu$ (or any Borel measure $\nu$ when $K$ is bounded open),
+  $\overline{D}(\nu) = \overline{D}_K(\nu)$;
+  the analogous equivalence $\overline{D}(\nu) = \overline{D}_K(\nu)$ also holds on the discrete
+  lattice $\mathbb{Z}^d$ (`Fin d → ℤ`).
 
 ## Main declarations
 
-- `Papers.arxiv_2309_06088.finAuud_dirac_zero_eq_top`,
-  `Papers.arxiv_2309_06088.auud_dirac_zero_lt_top`,
-  `Papers.arxiv_2309_06088.exists_isProbabilityMeasure_auud_lt_finAuud`: Totik's separation of
-  $\overline{\Delta}$ and $\overline{D}$ on non-discrete LCA groups.
-- `Papers.arxiv_2309_06088.IsUniformlyLocallyBounded`,
-  `Papers.arxiv_2309_06088.exists_vadd_measure_ge_of_lt_auud`: translate lower-bound lemma for
-  uniformly locally bounded Borel measures.
 - `Papers.arxiv_2309_06088.auud_eq_kahaneUpperDensity_of_isUniformlyLocallyBounded`,
+  `Papers.arxiv_2309_06088.auud_eq_kahaneUpperDensity_of_isFiniteMeasureOnCompacts`,
   `Papers.arxiv_2309_06088.auud_eq_kahaneUpperDensity_of_isOpen`: equivalence of $\overline{D}$
   and classical Kahane upper density $\overline{D}_K$ on $\mathbb{R}^d$.
 - `Papers.arxiv_2309_06088.auud_count_eq_kahaneUpperDensityInt_of_isOpen`: equivalence of
@@ -60,420 +49,27 @@ Szilárd Gy. Révész, "Kahane's upper density and syndetic sets in LCA groups" 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2309.06088v1`):
-- `\label{th:Requivalence}`, `\label{c:easy}` (Sections 4–5):
+Corresponds to `main.tex` (`arXiv:2309.06088v2`):
+- `th:Requivalence`, `c:easy` (Sections 4–5):
   `auud_eq_kahaneUpperDensity_of_isUniformlyLocallyBounded`,
+  `auud_eq_kahaneUpperDensity_of_isFiniteMeasureOnCompacts`,
   `auud_eq_kahaneUpperDensity_of_isOpen`, `auud_count_eq_kahaneUpperDensityInt_of_isOpen`.
-- `\label{l:translationlemma}`, `\label{VN+z}` (Section 5): `IsUniformlyLocallyBounded`,
-  `exists_vadd_measure_ge_of_lt_auud`.
-- `\label{prop:DeltalargerthanD}` (Section 6): `finAuud_dirac_zero_eq_top`,
-  `auud_dirac_zero_lt_top`, `exists_isProbabilityMeasure_auud_lt_finAuud`.
+- `l:translationlemma`, `VN+z` (Section 5): re-exported from
+  `Papers.arxiv_2309_06088.TranslationLemma`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06088
 
 open Filter Set MeasureTheory
 open scoped ENNReal NNReal Pointwise Topology
 
-/-! ### 1. Totik's Separation of $\overline{\Delta}$ and $\overline{D}$ on Non-Discrete Groups -/
-
-section TotikSeparation
-
-variable {G : Type*} [AddCommGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
-  [LocallyCompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
-
-omit [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
-/-- One step of Totik's neighborhood-halving construction in a non-discrete Hausdorff topological
-additive abelian group: every open neighborhood `U` of `0` contains a smaller open neighborhood `U'`
-of `0` together with a nonzero element `x` such that `U'` and `x +ᵥ U'` are disjoint subsets of
-`U`. -/
-private lemma exists_nhds_zero_disjoint_vadd (hnd : ¬ DiscreteTopology G) {U : Set G}
-    (hU : IsOpen U) (h0U : (0 : G) ∈ U) :
-    ∃ (U' : Set G) (x : G), IsOpen U' ∧ (0 : G) ∈ U' ∧ U' ⊆ U ∧ x +ᵥ U' ⊆ U ∧
-      Disjoint U' (x +ᵥ U') := by
-  have hnot_open : ¬ IsOpen ({0} : Set G) := by
-    intro h0_open
-    apply hnd
-    rw [discreteTopology_iff_isOpen_singleton]
-    intro g
-    have heq : ({g} : Set G) = g +ᵥ ({0} : Set G) := by simp
-    rw [heq]
-    exact h0_open.vadd g
-  have hnot_sub : ¬ U ⊆ ({0} : Set G) := fun hsub ↦ by
-    have heq : U = ({0} : Set G) :=
-      Subset.antisymm hsub (singleton_subset_iff.mpr h0U)
-    exact hnot_open (heq ▸ hU)
-  obtain ⟨x, hxU, hx0⟩ := not_subset.mp hnot_sub
-  rw [mem_singleton_iff] at hx0
-  have hcont : ContinuousAt (fun p : G × G ↦ p.1 + p.2) (0, x) := continuous_add.continuousAt
-  have hmem_nhds : {p : G × G | p.1 + p.2 ∈ U} ∈ 𝓝 ((0 : G), x) :=
-    hcont (hU.mem_nhds (by simpa using hxU))
-  rw [nhds_prod_eq, Filter.mem_prod_iff] at hmem_nhds
-  obtain ⟨A, hA_nhds, B, hB_nhds, hAB_sub⟩ := hmem_nhds
-  obtain ⟨V₁, hV₁_sub, hV₁_open, h0V₁⟩ := mem_nhds_iff.mp hA_nhds
-  obtain ⟨V₂, hV₂_sub, hV₂_open, hxV₂⟩ := mem_nhds_iff.mp hB_nhds
-  obtain ⟨W₀, Wx, hW₀_open, hWx_open, h0W₀, hxWx, hdisjW⟩ := t2_separation (Ne.symm hx0)
-  let U' : Set G := U ∩ V₁ ∩ W₀ ∩ ((-x) +ᵥ Wx)
-  refine ⟨U', x, ?_, ?_, ?_, ?_, ?_⟩
-  · exact ((hU.inter hV₁_open).inter hW₀_open).inter (hWx_open.vadd (-x))
-  · refine ⟨⟨⟨h0U, h0V₁⟩, h0W₀⟩, ?_⟩
-    simp [mem_vadd_set_iff_neg_vadd_mem, hxWx]
-  · intro y hy
-    exact hy.1.1.1
-  · rintro _ ⟨y, hy, rfl⟩
-    have hyV₁ : y ∈ V₁ := hy.1.1.2
-    have hyxU : y + x ∈ U := hAB_sub (mk_mem_prod (hV₁_sub hyV₁) (hV₂_sub hxV₂))
-    simpa [vadd_eq_add, add_comm] using hyxU
-  · refine Disjoint.mono (fun y hy ↦ hy.1.2) ?_ hdisjW
-    rintro _ ⟨y, hy, rfl⟩
-    have := hy.2
-    simpa [mem_vadd_set_iff_neg_vadd_mem] using this
-
-/-- Sequence of precompact open neighborhoods of `0` with exponentially decaying Haar measure
-$\mu(U_k) \le \mu(U_0) / 2^k$ in a non-discrete LCA group. -/
-private lemma exists_shrinking_nhds_zero (hnd : ¬ DiscreteTopology G) (μ : Measure G)
-    [μ.IsAddHaarMeasure] :
-    ∃ U : ℕ → Set G, (∀ k, IsPrecompactOpen (U k)) ∧ (∀ k, (0 : G) ∈ U k) ∧
-      (∀ k, μ (U k) ≤ μ (U 0) / 2 ^ k) := by
-  obtain ⟨U₀, hU₀, h0U₀⟩ := exists_isPrecompactOpen_mem_nhds (0 : G)
-  have hstep : ∀ (W : Set G), IsOpen W ∧ (0 : G) ∈ W →
-      ∃ W' : Set G, (IsOpen W' ∧ (0 : G) ∈ W') ∧ W' ⊆ W ∧ 2 * μ W' ≤ μ W := by
-    rintro W ⟨hW_open, h0W⟩
-    obtain ⟨W', x, hW'_open, h0W', hW'_sub, hxW'_sub, hdisj⟩ :=
-      exists_nhds_zero_disjoint_vadd hnd hW_open h0W
-    refine ⟨W', ⟨hW'_open, h0W'⟩, hW'_sub, ?_⟩
-    have hunion_sub : W' ∪ (x +ᵥ W') ⊆ W := union_subset hW'_sub hxW'_sub
-    have hmeas_union : μ (W' ∪ (x +ᵥ W')) = μ W' + μ (x +ᵥ W') :=
-      measure_union hdisj (hW'_open.vadd x).measurableSet
-    calc
-      2 * μ W' = μ W' + μ W' := two_mul _
-      _ = μ W' + μ (x +ᵥ W') := by rw [measure_vadd]
-      _ = μ (W' ∪ (x +ᵥ W')) := hmeas_union.symm
-      _ ≤ μ W := measure_mono hunion_sub
-  choose next hnext_prop hnext_sub hnext_meas using hstep
-  let seq : ℕ → {W : Set G // IsOpen W ∧ (0 : G) ∈ W} :=
-    Nat.rec ⟨U₀, hU₀.isOpen, h0U₀⟩ fun _ s ↦ ⟨next s.1 s.2, hnext_prop s.1 s.2⟩
-  have hsub_zero : ∀ k, (seq k).1 ⊆ U₀ := by
-    intro k
-    induction k with
-    | zero => exact Subset.rfl
-    | succ k ih => exact (hnext_sub (seq k).1 (seq k).2).trans ih
-  refine ⟨fun k ↦ (seq k).1, fun k ↦ ?_, fun k ↦ (seq k).2.2, fun k ↦ ?_⟩
-  · refine ⟨(seq k).2.1, ⟨0, (seq k).2.2⟩, ?_⟩
-    exact hU₀.isCompact_closure.of_isClosed_subset isClosed_closure (closure_mono (hsub_zero k))
-  · induction k with
-    | zero => simp [seq]
-    | succ k ih =>
-      have h1 : 2 * μ (seq (k + 1)).1 ≤ μ (seq k).1 := hnext_meas (seq k).1 (seq k).2
-      have h2 : μ (seq (k + 1)).1 ≤ μ (seq k).1 / 2 := by
-        rw [ENNReal.le_div_iff_mul_le (Or.inl (by norm_num)) (Or.inl (by norm_num))]
-        simpa [mul_comm] using h1
-      calc
-        μ (seq (k + 1)).1 ≤ μ (seq k).1 / 2 := h2
-        _ ≤ (μ (seq 0).1 / 2 ^ k) / 2 := ENNReal.div_le_div_right ih 2
-        _ = μ (seq 0).1 / 2 ^ (k + 1) := by
-          rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
-            ← ENNReal.mul_inv (Or.inl (by positivity)) (Or.inl (by norm_num)), ← pow_succ]
-
-/-- In a non-discrete locally compact Hausdorff additive abelian group, the Dirac measure at `0`
-has infinite finite-set asymptotic uniform upper density:
-$\overline{\Delta}(\delta_0) = \infty$. -/
-theorem finAuud_dirac_zero_eq_top (hnd : ¬ DiscreteTopology G) (μ : Measure G)
-    [μ.IsAddHaarMeasure] :
-    finAuud μ (Measure.dirac (0 : G)) = ⊤ := by
-  obtain ⟨U, hU_pre, h0U, hU_meas⟩ := exists_shrinking_nhds_zero hnd μ
-  have hU₀_lt_top : μ (U 0) < ⊤ := (hU_pre 0).measure_lt_top
-  rw [finAuud_def]
-  refine top_unique (le_iInf fun F ↦ le_iInf fun hFne ↦ ?_)
-  rw [ENNReal.eq_top_of_forall_nnreal_le
-    (x := ⨆ (V : Set G) (_ : IsPrecompactOpen V),
-      (Measure.dirac (0 : G)) V / μ ((F : Set G) + V)) fun r ↦ ?_]
-  let r₀ : ℝ := (r : ℝ) + 1
-  have hr₀_pos : 0 < r₀ := by positivity
-  let B : ℝ := r₀ * (F.card : ℝ) * (μ (U 0)).toReal
-  have htend : Tendsto (fun k : ℕ ↦ B * ((1 / 2 : ℝ) ^ k)) atTop (𝓝 0) := by
-    simpa only [mul_zero] using
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ))
-        (by norm_num) (by norm_num)).const_mul B
-  obtain ⟨k, hk⟩ := (htend.eventually (Iio_mem_nhds zero_lt_one)).exists
-  have hFUk_le : μ ((F : Set G) + U k) ≤ (F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k) := by
-    have hcov : (F : Set G) + U k ⊆ ⋃ x ∈ F, x +ᵥ U k := by
-      rintro _ ⟨x, hx, u, hu, rfl⟩
-      exact mem_iUnion₂.mpr ⟨x, hx, u, hu, rfl⟩
-    calc
-      μ ((F : Set G) + U k) ≤ μ (⋃ x ∈ F, x +ᵥ U k) := measure_mono hcov
-      _ ≤ ∑ x ∈ F, μ (x +ᵥ U k) := measure_biUnion_finset_le F (fun x ↦ x +ᵥ U k)
-      _ = (F.card : ℝ≥0∞) * μ (U k) := by simp [measure_vadd]
-      _ ≤ (F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k) := mul_le_mul_of_nonneg_left (hU_meas k) zero_le
-  have hdirac_Uk : (Measure.dirac (0 : G)) (U k) = 1 :=
-    Measure.dirac_apply_of_mem (h0U k)
-  have hprod_le_one : ENNReal.ofReal r₀ * μ ((F : Set G) + U k) ≤ 1 := by
-    have h1 : ENNReal.ofReal r₀ * μ ((F : Set G) + U k) ≤
-        ENNReal.ofReal r₀ * ((F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k)) := by gcongr
-    have hrhs_ne : ENNReal.ofReal r₀ * ((F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k)) ≠ ⊤ := by
-      refine ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_
-      exact ENNReal.mul_ne_top (ENNReal.natCast_ne_top _)
-        (ENNReal.div_lt_top hU₀_lt_top.ne (by positivity)).ne
-    have hreal : (ENNReal.ofReal r₀ * ((F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k))).toReal ≤ 1 := by
-      rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_ofReal
-        hr₀_pos.le, ENNReal.toReal_natCast, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
-      have heq : r₀ * ((F.card : ℝ) * ((μ (U 0)).toReal / (2 : ℝ) ^ k)) =
-          B * ((1 / 2 : ℝ) ^ k) := by
-        dsimp [B]
-        rw [one_div, inv_pow]
-        ring
-      rw [heq]
-      exact hk.le
-    refine h1.trans ?_
-    calc
-      ENNReal.ofReal r₀ * ((F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k)) =
-          ENNReal.ofReal (ENNReal.ofReal r₀ * ((F.card : ℝ≥0∞) * (μ (U 0) / 2 ^ k))).toReal :=
-        (ENNReal.ofReal_toReal hrhs_ne).symm
-      _ ≤ ENNReal.ofReal 1 := ENNReal.ofReal_le_ofReal hreal
-      _ = 1 := ENNReal.ofReal_one
-  have hquot : (r : ℝ≥0∞) ≤ (Measure.dirac (0 : G)) (U k) / μ ((F : Set G) + U k) := by
-    rw [hdirac_Uk]
-    by_cases h0 : μ ((F : Set G) + U k) = 0
-    · rw [h0, ENNReal.div_zero (by simp)]
-      exact le_top
-    · have hnetop : μ ((F : Set G) + U k) ≠ ⊤ :=
-        ((hU_pre k).measure_add_lt_top F.finite_toSet.isCompact (Finset.coe_nonempty.mpr hFne)).ne
-      rw [ENNReal.le_div_iff_mul_le (Or.inl h0) (Or.inl hnetop)]
-      have hr_le : (r : ℝ≥0∞) ≤ ENNReal.ofReal r₀ := by
-        rw [← ENNReal.ofReal_coe_nnreal]
-        exact ENNReal.ofReal_le_ofReal (by dsimp [r₀]; linarith)
-      exact (mul_le_mul_of_nonneg_right hr_le zero_le).trans hprod_le_one
-  exact hquot.trans
-    (le_iSup_of_le (U k)
-      (le_iSup (fun _ : IsPrecompactOpen (U k) ↦
-        (Measure.dirac (0 : G)) (U k) / μ ((F : Set G) + U k)) (hU_pre k)))
-
-omit [IsTopologicalAddGroup G] in
-/-- In any locally compact Hausdorff additive abelian group, the Dirac measure at `0` has finite
-compact-set asymptotic uniform upper density: $\overline{D}(\delta_0) < \infty$. -/
-theorem auud_dirac_zero_lt_top (μ : Measure G) [μ.IsAddHaarMeasure] :
-    auud μ (Measure.dirac (0 : G)) < ⊤ := by
-  obtain ⟨U₀, hU₀, _⟩ := exists_isPrecompactOpen_mem_nhds (0 : G)
-  let C : Set G := closure U₀
-  have hC : IsCompact C := hU₀.isCompact_closure
-  have hCne : C.Nonempty := hU₀.nonempty.closure
-  have hμC_pos : 0 < μ C := lt_of_lt_of_le hU₀.measure_pos (measure_mono subset_closure)
-  have hbound : auud μ (Measure.dirac (0 : G)) ≤ 1 / μ C := by
-    refine auud_le_of_isCompact_nonempty hC hCne fun V _ ↦ ?_
-    by_cases h0V : (0 : G) ∈ V
-    · rw [Measure.dirac_apply_of_mem h0V]
-      have hsub : C ⊆ C + V := fun c hc ↦ ⟨c, hc, 0, h0V, add_zero c⟩
-      exact ENNReal.div_le_div_left (measure_mono hsub) 1
-    · simp [Measure.dirac_apply, h0V]
-  exact hbound.trans_lt (ENNReal.div_lt_top ENNReal.one_ne_top hμC_pos.ne')
-
-/-- **Totik's separation proposition** (`Proposition \ref{prop:DeltalargerthanD}`): if $G$ is a
-non-discrete locally compact Abelian Hausdorff group, then there exists a probability measure $\nu$
-on $G$ such that $\overline{\Delta}(\nu) > \overline{D}(\nu)$. -/
-theorem exists_isProbabilityMeasure_auud_lt_finAuud (hnd : ¬ DiscreteTopology G) (μ : Measure G)
-    [μ.IsAddHaarMeasure] :
-    ∃ ν : Measure G, IsProbabilityMeasure ν ∧ auud μ ν < finAuud μ ν := by
-  refine ⟨Measure.dirac (0 : G), inferInstance, ?_⟩
-  rw [finAuud_dirac_zero_eq_top hnd]
-  exact auud_dirac_zero_lt_top μ
-
-/-- Concrete instantiation of Totik's separation on $(\mathbb{R}, \lambda)$: the Dirac probability
-measure $\delta_0$ satisfies $\overline{D}(\delta_0) < \overline{\Delta}(\delta_0)$. -/
-theorem auud_dirac_zero_lt_finAuud_real :
-    auud volume (Measure.dirac (0 : ℝ)) < finAuud volume (Measure.dirac (0 : ℝ)) := by
-  have hnd : ¬ DiscreteTopology ℝ := by
-    intro hdisc
-    have h0 : IsOpen ({0} : Set ℝ) := isOpen_discrete {0}
-    rw [Metric.isOpen_iff] at h0
-    obtain ⟨ε, hε, hsub⟩ := h0 0 (mem_singleton 0)
-    have hmem : ε / 2 ∈ Metric.ball (0 : ℝ) ε := by
-      rw [Metric.mem_ball, dist_zero_right, Real.norm_of_nonneg (by linarith)]
-      linarith
-    have heq : ε / 2 = 0 := mem_singleton_iff.mp (hsub hmem)
-    linarith
-  rw [finAuud_dirac_zero_eq_top hnd]
-  exact auud_dirac_zero_lt_top volume
-
-end TotikSeparation
-
-/-! ### 2. Translate Lower-Bound Lemma (`Lemma \ref{l:translationlemma}`) -/
-
-section TranslationLemma
-
-variable {G : Type*} [AddCommGroup G] [TopologicalSpace G] [MeasurableSpace G]
-
-/-- A Borel measure $\nu$ on a topological additive group $G$ is uniformly locally bounded if for
-every compact set $K \subseteq G$ there exists a finite constant $C \in \mathbb{R}_{\ge 0}$ such
-that $\nu(x +ᵥ K) \le C$ for all $x \in G$. -/
-def IsUniformlyLocallyBounded (ν : Measure G) : Prop :=
-  ∀ K : Set G, IsCompact K → ∃ C : ℝ≥0, ∀ x : G, ν (x +ᵥ K) ≤ C
-
-/-- Definitional unfolding of `IsUniformlyLocallyBounded`. -/
-lemma isUniformlyLocallyBounded_def (ν : Measure G) :
-    IsUniformlyLocallyBounded ν =
-      (∀ K : Set G, IsCompact K → ∃ C : ℝ≥0, ∀ x : G, ν (x +ᵥ K) ≤ C) :=
-  rfl
-
-/-- Characterization of `IsUniformlyLocallyBounded`. -/
-@[simp, grind =]
-lemma isUniformlyLocallyBounded_iff {ν : Measure G} :
-    IsUniformlyLocallyBounded ν ↔
-      ∀ K : Set G, IsCompact K → ∃ C : ℝ≥0, ∀ x : G, ν (x +ᵥ K) ≤ C :=
-  Iff.rfl
-
-/-- **Translate lower-bound lemma** (`Lemma \ref{l:translationlemma}`): let $W \subseteq G$ be a
-Borel measurable subset of a second-countable LCA group $G$ with compact closure $\overline{W}$,
-and let $\nu$ be a nonnegative uniformly locally bounded Borel measure on $G$. If
-$\gamma < \overline{D}(\nu)$, then there exists $x \in G$ such that
-$\nu(x +ᵥ W) \ge \gamma \mu(W)$. -/
-theorem exists_vadd_measure_ge_of_lt_auud [IsTopologicalAddGroup G] [LocallyCompactSpace G]
-    [T2Space G] [SecondCountableTopology G] [BorelSpace G] {μ ν : Measure G} [μ.IsAddHaarMeasure]
-    (hν : IsUniformlyLocallyBounded ν) {W : Set G} (hWm : MeasurableSet W)
-    (hWc : IsCompact (closure W)) {γ : ℝ≥0∞} (hγ : γ < auud μ ν) :
-    ∃ x : G, γ * μ W ≤ ν (x +ᵥ W) := by
-  by_cases hμW0 : μ W = 0
-  · exact ⟨0, by simp [hμW0]⟩
-  have hWne : W.Nonempty := by
-    by_contra hWempty
-    rw [not_nonempty_iff_eq_empty] at hWempty
-    exact hμW0 (hWempty ▸ measure_empty)
-  have hμW_lt_top : μ W < ⊤ := (measure_mono subset_closure).trans_lt hWc.measure_lt_top
-  by_contra hall
-  push Not at hall
-  have hle_auud : auud μ ν ≤ γ := by
-    refine auud_le_of_isCompact_nonempty hWc.neg hWne.closure.neg fun V hV ↦ ?_
-    let U : Set G := V - closure W
-    have hU_open : IsOpen U := by
-      change IsOpen (V - closure W)
-      rw [sub_eq_add_neg]
-      exact hV.isOpen.add_right
-    have hU_comp : IsCompact (closure U) := by
-      have hkc : IsCompact (closure V - closure W) := by
-        rw [sub_eq_add_neg]
-        exact hV.isCompact_closure.add hWc.neg
-      have hsub_cl : V - closure W ⊆ closure V - closure W := by
-        rw [sub_eq_add_neg, sub_eq_add_neg]
-        exact Set.add_subset_add subset_closure Subset.rfl
-      exact hkc.of_isClosed_subset isClosed_closure (closure_minimal hsub_cl hkc.isClosed)
-    have hU_pre : IsPrecompactOpen U := ⟨hU_open, hV.nonempty.sub hWne.closure, hU_comp⟩
-    have hU_eq : (-closure W) + V = U := by
-      change (-closure W) + V = V - closure W
-      rw [add_comm, sub_eq_add_neg]
-    have hU_pos : 0 < μ U := hU_pre.measure_pos
-    have hU_lt_top : μ U < ⊤ := hU_pre.measure_lt_top
-    obtain ⟨C_V, hCV⟩ := hν (closure V) hV.isCompact_closure
-    have hνV_lt_top : ν V < ⊤ := by
-      have h0 : ν ((0 : G) +ᵥ closure V) ≤ C_V := hCV 0
-      rw [zero_vadd] at h0
-      exact (measure_mono subset_closure).trans_lt (h0.trans_lt ENNReal.coe_lt_top)
-    have : IsFiniteMeasure (μ.restrict U) := ⟨by simp [hU_lt_top]⟩
-    have : IsFiniteMeasure (ν.restrict V) := ⟨by simp [hνV_lt_top]⟩
-    let S_pair : Set (G × G) := {p : G × G | p.2 - p.1 ∈ W}
-    have hS_meas : MeasurableSet S_pair :=
-      (measurable_snd.sub measurable_fst) hWm
-    have hTonelli :
-        ∫⁻ x : G, ∫⁻ y : G, S_pair.indicator 1 (x, y) ∂(ν.restrict V) ∂(μ.restrict U) =
-          ∫⁻ y : G, ∫⁻ x : G, S_pair.indicator 1 (x, y) ∂(μ.restrict U) ∂(ν.restrict V) :=
-      lintegral_lintegral_swap (μ := μ.restrict U) (ν := ν.restrict V)
-        (f := fun x y ↦ S_pair.indicator 1 (x, y))
-        (measurable_one.indicator hS_meas).aemeasurable
-    have hlhs_le :
-        (∫⁻ x : G, ∫⁻ y : G, S_pair.indicator 1 (x, y) ∂(ν.restrict V) ∂(μ.restrict U)) ≤
-          γ * μ W * μ U := by
-      have hinner : ∀ x : G,
-          (∫⁻ y : G, S_pair.indicator 1 (x, y) ∂(ν.restrict V)) ≤ γ * μ W := by
-        intro x
-        have hsec : {y : G | (x, y) ∈ S_pair} = x +ᵥ W := by
-          ext y
-          simp [S_pair, mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add, sub_eq_neg_add]
-        have hmeas_sec : MeasurableSet (x +ᵥ W) := by
-          have : x +ᵥ W = (fun y ↦ (-x) + y) ⁻¹' W := by
-            ext y
-            simp [mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
-          rw [this]
-          exact hWm.preimage (measurable_const_add (-x))
-        have hfn : (fun y : G ↦ S_pair.indicator (1 : G × G → ℝ≥0∞) (x, y)) =
-            ({y : G | (x, y) ∈ S_pair}).indicator 1 := by
-          ext y
-          simp [Set.indicator]
-        calc
-          (∫⁻ y : G, S_pair.indicator 1 (x, y) ∂(ν.restrict V))
-            = (ν.restrict V) {y : G | (x, y) ∈ S_pair} := by
-              rw [hfn, lintegral_indicator_one (hsec ▸ hmeas_sec)]
-          _ = ν ((x +ᵥ W) ∩ V) := by
-              rw [hsec, Measure.restrict_apply hmeas_sec]
-          _ ≤ ν (x +ᵥ W) := measure_mono inter_subset_left
-          _ ≤ γ * μ W := (hall x).le
-      calc
-        (∫⁻ x : G, ∫⁻ y : G, S_pair.indicator 1 (x, y) ∂(ν.restrict V) ∂(μ.restrict U))
-          ≤ ∫⁻ _ : G, γ * μ W ∂(μ.restrict U) := lintegral_mono hinner
-        _ = γ * μ W * (μ.restrict U) univ := lintegral_const _
-        _ = γ * μ W * μ U := by simp
-    have hrhs_eq :
-        (∫⁻ y : G, ∫⁻ x : G, S_pair.indicator 1 (x, y) ∂(μ.restrict U) ∂(ν.restrict V)) =
-          ν V * μ W := by
-      have hinner : ∀ y ∈ V,
-          (∫⁻ x : G, S_pair.indicator 1 (x, y) ∂(μ.restrict U)) = μ W := by
-        intro y hyV
-        have hsec : {x : G | (x, y) ∈ S_pair} = y +ᵥ (-W) := by
-          ext x
-          simp only [S_pair, mem_ofPred_eq, mem_vadd_set_iff_neg_vadd_mem, Set.mem_neg,
-            vadd_eq_add]
-          constructor <;> intro h <;> convert h using 1 <;> abel
-        have hmeas_sec : MeasurableSet (y +ᵥ (-W)) := by
-          have : y +ᵥ (-W) = (fun x ↦ y - x) ⁻¹' W := by
-            ext x
-            simp only [mem_preimage, mem_vadd_set_iff_neg_vadd_mem, Set.mem_neg, vadd_eq_add]
-            constructor <;> intro h <;> convert h using 1 <;> abel
-          rw [this]
-          exact hWm.preimage (measurable_const.sub measurable_id)
-        have hsubU : y +ᵥ (-W) ⊆ U := by
-          rintro _ ⟨w, hw, rfl⟩
-          refine ⟨y, hyV, -w, subset_closure (Set.mem_neg.mp hw), ?_⟩
-          simp [sub_eq_add_neg, vadd_eq_add]
-        have hfn : (fun x : G ↦ S_pair.indicator (1 : G × G → ℝ≥0∞) (x, y)) =
-            ({x : G | (x, y) ∈ S_pair}).indicator 1 := by
-          ext x
-          simp [Set.indicator]
-        calc
-          (∫⁻ x : G, S_pair.indicator 1 (x, y) ∂(μ.restrict U))
-            = (μ.restrict U) {x : G | (x, y) ∈ S_pair} := by
-              rw [hfn, lintegral_indicator_one (hsec ▸ hmeas_sec)]
-          _ = μ ((y +ᵥ (-W)) ∩ U) := by
-              rw [hsec, Measure.restrict_apply hmeas_sec]
-          _ = μ (y +ᵥ (-W)) := by rw [inter_eq_left.mpr hsubU]
-          _ = μ (-W) := measure_vadd μ y (-W)
-          _ = μ W := by
-            have : Measure.Regular μ := inferInstance
-            have : μ.IsNegInvariant := inferInstance
-            exact μ.measure_neg W
-      calc
-        (∫⁻ y : G, ∫⁻ x : G, S_pair.indicator 1 (x, y) ∂(μ.restrict U) ∂(ν.restrict V))
-          = ∫⁻ y : G, μ W ∂(ν.restrict V) :=
-            setLIntegral_congr_fun hV.measurableSet fun y hyV ↦ hinner y hyV
-        _ = μ W * (ν.restrict V) univ := lintegral_const _
-        _ = ν V * μ W := by
-            rw [Measure.restrict_apply_univ, mul_comm]
-    have hprod : ν V * μ W ≤ γ * μ W * μ U := by
-      rw [← hrhs_eq, ← hTonelli]
-      exact hlhs_le
-    have hνV_le : ν V ≤ γ * μ U := by
-      have hprod' : ν V * μ W ≤ (γ * μ U) * μ W := by
-        simpa [mul_assoc, mul_comm, mul_left_comm] using hprod
-      exact (ENNReal.mul_le_mul_iff_left hμW0 hμW_lt_top.ne).mp hprod'
-    rw [hU_eq, ENNReal.div_le_iff_le_mul (Or.inl hU_pos.ne') (Or.inl hU_lt_top.ne)]
-    exact hνV_le
-  exact (hγ.trans_le hle_auud).false
-
-end TranslationLemma
-
-/-! ### 3. Equivalence of $\overline{D}(\nu)$ and $\overline{D}_K(\nu)$ on $\mathbb{R}^d$ -/
+/-! ### Equivalence of $\overline{D}(\nu)$ and $\overline{D}_K(\nu)$ -/
 
 section EuclideanAndLatticeEquivalence
 
@@ -529,7 +125,7 @@ private lemma exists_cthickening_volume_le {d : ℕ} {K : Set (EuclideanSpace �
     (Metric.cthickening_subset_of_subset δ subset_closure).trans hcth_sub
   exact (measure_mono hmono_set).trans hU_lt.le
 
-/-- **General equivalence on $\mathbb{R}^d$** (`Remark \ref{c:easy}`): for any bounded measurable
+/-- **General equivalence on $\mathbb{R}^d$** (`Remark 2`, `c:easy`): for any bounded measurable
 subset $K \subseteq \mathbb{R}^d$ with $|K| = |\overline{K}| = 1$ and any uniformly locally
 bounded Borel measure $\nu$, the generalized asymptotic uniform upper density $\overline{D}(\nu)$
 coincides with the classical Kahane upper density $\overline{D}_K(\nu)$. -/
@@ -727,7 +323,234 @@ theorem auud_eq_kahaneUpperDensity_of_isUniformlyLocallyBounded {d : ℕ}
     exact hquot.trans_le
       (le_iSup_of_le V (le_iSup (fun _ : IsPrecompactOpen V ↦ ν V / volume (C + V)) hV_pre))
 
-/-- **Equivalence on $\mathbb{R}^d$ for bounded open base sets** (`Theorem \ref{th:Requivalence}`):
+/-- Extract a compact witness `M ⊆ closedBall 0 R₀` (`0 < R₀`) witnessing failure of uniform
+local boundedness in `EuclideanSpace ℝ (Fin d)`. -/
+private lemma exists_compact_closedBall_unbounded_vadd {d : ℕ}
+    (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : ¬ IsUniformlyLocallyBounded ν) :
+    ∃ (M : Set (EuclideanSpace ℝ (Fin d))) (R₀ : ℝ),
+      IsCompact M ∧ 0 < R₀ ∧ M ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) R₀ ∧
+        ∀ C : ℝ≥0, ∃ x : EuclideanSpace ℝ (Fin d), (C : ℝ≥0∞) < ν (x +ᵥ M) := by
+  rw [isUniformlyLocallyBounded_iff] at hν
+  push Not at hν
+  obtain ⟨M, hM_comp, hM_unb⟩ := hν
+  obtain ⟨R_M, hM_sub⟩ := hM_comp.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin d))
+  refine ⟨M, max R_M 1, hM_comp, zero_lt_one.trans_le (le_max_right R_M 1),
+    hM_sub.trans (Metric.closedBall_subset_closedBall (le_max_left R_M 1)), hM_unb⟩
+
+/-- If a Borel measure $\nu$ on $\mathbb{R}^d$ fails to be uniformly locally bounded, then
+$\overline{D}(\nu) = \infty$. -/
+private lemma auud_eq_top_of_not_isUniformlyLocallyBounded {d : ℕ}
+    (ν : Measure (EuclideanSpace ℝ (Fin d))) (hν : ¬ IsUniformlyLocallyBounded ν) :
+    auud volume ν = ⊤ := by
+  obtain ⟨M, R₀, _, hR₀_pos, hM_sub_ball, hM_unb⟩ :=
+    exists_compact_closedBall_unbounded_vadd ν hν
+  let U₀ : Set (EuclideanSpace ℝ (Fin d)) := Metric.ball 0 (R₀ + 1)
+  have hU₀_pre : IsPrecompactOpen U₀ :=
+    ⟨Metric.isOpen_ball, ⟨0, Metric.mem_ball_self (by positivity)⟩,
+      isCompact_closure_of_bdd Metric.isBounded_ball⟩
+  have hM_sub_U₀ : M ⊆ U₀ :=
+    hM_sub_ball.trans (Metric.closedBall_subset_ball (by linarith))
+  rw [auud_def]
+  refine top_unique (le_iInf fun C ↦ le_iInf fun hC ↦ le_iInf fun hCne ↦ ?_)
+  have hCU₀ : IsPrecompactOpen (C + U₀) := hU₀_pre.add_isCompact_left hC hCne
+  have hCU₀_pos : 0 < volume (C + U₀) := hCU₀.measure_pos
+  have hCU₀_lt_top : volume (C + U₀) < ⊤ := hCU₀.measure_lt_top
+  rw [ENNReal.eq_top_of_forall_nnreal_le
+    (x := ⨆ (V : Set (EuclideanSpace ℝ (Fin d))) (_ : IsPrecompactOpen V),
+      ν V / volume (C + V)) fun r ↦ ?_]
+  obtain ⟨n, hn⟩ := exists_nat_gt (((r : ℝ≥0∞) * volume (C + U₀)).toReal)
+  obtain ⟨x, hx⟩ := hM_unb n
+  let V : Set (EuclideanSpace ℝ (Fin d)) := x +ᵥ U₀
+  have hV_pre : IsPrecompactOpen V := hU₀_pre.vadd x
+  have hvol_CV : volume (C + V) = volume (C + U₀) := by
+    have hshift : C + V = x +ᵥ (C + U₀) := by
+      rw [add_comm C V, vadd_add_assoc, add_comm U₀ C]
+    rw [hshift, measure_vadd]
+  have hprod_le : (r : ℝ≥0∞) * volume (C + V) ≤ ν V := by
+    have hr_mul_ne : (r : ℝ≥0∞) * volume (C + U₀) ≠ ⊤ :=
+      ENNReal.mul_ne_top ENNReal.coe_ne_top hCU₀_lt_top.ne
+    have hr_le_n : (r : ℝ≥0∞) * volume (C + U₀) ≤ n := by
+      calc
+        (r : ℝ≥0∞) * volume (C + U₀) =
+            ENNReal.ofReal ((r : ℝ≥0∞) * volume (C + U₀)).toReal :=
+          (ENNReal.ofReal_toReal hr_mul_ne).symm
+        _ ≤ ENNReal.ofReal n := ENNReal.ofReal_le_ofReal hn.le
+        _ = n := ENNReal.ofReal_natCast n
+    calc
+      (r : ℝ≥0∞) * volume (C + V) = (r : ℝ≥0∞) * volume (C + U₀) := by rw [hvol_CV]
+      _ ≤ n := hr_le_n
+      _ ≤ ν (x +ᵥ M) := hx.le
+      _ ≤ ν V := measure_mono (vadd_set_mono hM_sub_U₀)
+  have hquot : (r : ℝ≥0∞) ≤ ν V / volume (C + V) := by
+    rw [ENNReal.le_div_iff_mul_le (Or.inl (hvol_CV ▸ hCU₀_pos.ne'))
+      (Or.inl (hvol_CV ▸ hCU₀_lt_top.ne))]
+    exact hprod_le
+  exact hquot.trans
+    (le_iSup_of_le V (le_iSup (fun _ : IsPrecompactOpen V ↦ ν V / volume (C + V)) hV_pre))
+
+/-- **Equivalence on $\mathbb{R}^d$ for locally finite Borel measures** (`Remark 2`, `c:easy`):
+for any bounded measurable subset $K \subseteq \mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) with
+$|K| = |\overline{K}| = 1$ and any locally finite Borel measure $\nu$,
+$\overline{D}(\nu) = \overline{D}_K(\nu)$. -/
+theorem auud_eq_kahaneUpperDensity_of_isFiniteMeasureOnCompacts {d : ℕ}
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK_bdd : Bornology.IsBounded K)
+    (hK_meas : MeasurableSet K) (hK_vol : volume K = 1) (hKc_vol : volume (closure K) = 1)
+    (ν : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasureOnCompacts ν] :
+    auud volume ν = kahaneUpperDensity K ν := by
+  by_cases hν : IsUniformlyLocallyBounded ν
+  · exact auud_eq_kahaneUpperDensity_of_isUniformlyLocallyBounded hK_bdd hK_meas
+      hK_vol hKc_vol hν
+  · have hauud_top : auud volume ν = ⊤ :=
+      auud_eq_top_of_not_isUniformlyLocallyBounded ν hν
+    obtain ⟨M, R₀, hM_comp, hR₀_pos, hM_sub_ball, hM_unb⟩ :=
+      exists_compact_closedBall_unbounded_vadd ν hν
+    obtain ⟨R_K', hK_sub⟩ := hK_bdd.subset_closedBall (0 : EuclideanSpace ℝ (Fin d))
+    let R_K : ℝ := max R_K' 1
+    have hK_sub_ball : K ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) R_K :=
+      hK_sub.trans (Metric.closedBall_subset_closedBall (le_max_left R_K' 1))
+    have hkahane_top : kahaneUpperDensity K ν = ⊤ := by
+      rw [kahaneUpperDensity_def]
+      refine top_unique (le_limsup_of_frequently_le (Filter.frequently_atTop.mpr fun R ↦ ?_)
+        (hu_le := ⟨(⊤ : ℝ≥0∞), Filter.Eventually.of_forall fun _ ↦ le_top⟩))
+      let r : ℝ := max R 1
+      have hr_ge : R ≤ r := le_max_left R 1
+      have hr_pos : 0 < r := zero_lt_one.trans_le (le_max_right R 1)
+      have hrK_meas : MeasurableSet (r • K) := by
+        rw [← Set.preimage_smul_inv₀ hr_pos.ne']
+        exact hK_meas.preimage (continuous_const_smul r⁻¹).measurable
+      have hvol_rK : volume (r • K) = ENNReal.ofReal (r ^ d) := by
+        rw [volume_smul_euclidean hr_pos.le K, hK_vol, mul_one]
+      let B : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall 0 (R₀ + r * R_K)
+      have hB_comp : IsCompact B := isCompact_closedBall 0 (R₀ + r * R_K)
+      have hB_pos : 0 < volume B := by
+        have hball_pos : 0 < volume (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (R₀ + r * R_K)) :=
+          Metric.isOpen_ball.measure_pos volume ⟨0, Metric.mem_ball_self (by positivity)⟩
+        exact hball_pos.trans_le (measure_mono Metric.ball_subset_closedBall)
+      have hB_lt_top : volume B < ⊤ := hB_comp.measure_lt_top
+      have hsup_top : (⨆ z : EuclideanSpace ℝ (Fin d), ν (z +ᵥ (r • K))) = ⊤ := by
+        refine ENNReal.eq_top_of_forall_nnreal_le fun c ↦ ?_
+        obtain ⟨n, hn⟩ := exists_nat_gt (((c : ℝ≥0∞) * volume B).toReal / (r ^ d))
+        obtain ⟨x, hx⟩ := hM_unb n
+        let μ₁ : Measure (EuclideanSpace ℝ (Fin d)) := ν.restrict (x +ᵥ M)
+        let μ₂ : Measure (EuclideanSpace ℝ (Fin d)) := volume.restrict (x +ᵥ B)
+        have hμ₁_fin : IsFiniteMeasure μ₁ :=
+          ⟨by simp only [μ₁, Measure.restrict_apply_univ]; exact (hM_comp.vadd x).measure_lt_top⟩
+        have hμ₂_fin : IsFiniteMeasure μ₂ :=
+          ⟨by simp only [μ₂, Measure.restrict_apply_univ]; exact (hB_comp.vadd x).measure_lt_top⟩
+        let f : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ≥0∞ :=
+          fun p ↦ (r • K).indicator (fun _ ↦ 1) (p.1 - p.2)
+        have hf_meas : Measurable f :=
+          (Measurable.indicator measurable_const hrK_meas).comp
+            (measurable_fst.sub measurable_snd)
+        have hswap := lintegral_lintegral_swap
+          (f := fun y z ↦ f (y, z)) hf_meas.aemeasurable (μ := μ₁) (ν := μ₂)
+        have hlhs : ∫⁻ y, ∫⁻ z, f (y, z) ∂μ₂ ∂μ₁ = ENNReal.ofReal (r ^ d) * ν (x +ᵥ M) := by
+          have hin : ∀ y ∈ x +ᵥ M, ∫⁻ z, f (y, z) ∂μ₂ = ENNReal.ofReal (r ^ d) := by
+            rintro y ⟨m, hm, rfl⟩
+            have hsub_B : (x +ᵥ m) +ᵥ (-(r • K)) ⊆ x +ᵥ B := by
+              rintro _ ⟨w, hw, rfl⟩
+              rcases Set.mem_neg.mp hw with ⟨k, hk, hwk⟩
+              have hw_eq : w = -(r • k) := neg_eq_iff_eq_neg.mp hwk.symm
+              have hm_norm : ‖m‖ ≤ R₀ := by
+                simpa [Metric.mem_closedBall, dist_zero_right] using hM_sub_ball hm
+              have hk_norm : ‖k‖ ≤ R_K := by
+                simpa [Metric.mem_closedBall, dist_zero_right] using hK_sub_ball hk
+              refine ⟨m - r • k, ?_, by rw [hw_eq]; simp [vadd_eq_add]; abel⟩
+              rw [Metric.mem_closedBall, dist_zero_right]
+              calc
+                ‖m - r • k‖ ≤ ‖m‖ + ‖r • k‖ := norm_sub_le m (r • k)
+                _ = ‖m‖ + r * ‖k‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos hr_pos]
+                _ ≤ R₀ + r * R_K := add_le_add hm_norm (mul_le_mul_of_nonneg_left hk_norm hr_pos.le)
+            have hset_eq : (fun z ↦ f (x +ᵥ m, z)) =
+                ((x +ᵥ m) +ᵥ (-(r • K))).indicator (fun _ ↦ 1) := by
+              ext z
+              by_cases hz : (x +ᵥ m) - z ∈ r • K
+              · have hz' : z ∈ (x +ᵥ m) +ᵥ (-(r • K)) := by
+                  refine ⟨-((x +ᵥ m) - z), ?_, ?_⟩
+                  · simpa [Set.mem_neg] using hz
+                  · simp only [vadd_eq_add]; abel
+                dsimp only [f]
+                rw [indicator_of_mem hz, indicator_of_mem hz']
+              · have hz' : z ∉ (x +ᵥ m) +ᵥ (-(r • K)) := by
+                  rintro ⟨w, hw, hwz⟩
+                  apply hz
+                  have hwm : w = -((x +ᵥ m) - z) := by
+                    simp only [vadd_eq_add] at hwz ⊢
+                    exact eq_neg_of_add_eq_zero_left (by rw [← hwz]; abel)
+                  rw [hwm] at hw
+                  simpa [Set.mem_neg] using hw
+                dsimp only [f]
+                rw [indicator_of_notMem hz, indicator_of_notMem hz']
+            have hmeas_set : MeasurableSet ((x +ᵥ m) +ᵥ (-(r • K))) :=
+              MeasurableSet.const_vadd (MeasurableSet.neg hrK_meas) (x +ᵥ m)
+            have hneg_smul : -(r • K) = (-1 : ℝ) • (r • K) := by
+              ext z
+              refine ⟨fun hz ↦ ⟨-z, Set.mem_neg.mp hz, by simp⟩, ?_⟩
+              rintro ⟨w, hw, rfl⟩
+              simpa [Set.mem_neg] using hw
+            rw [hset_eq, lintegral_indicator hmeas_set, setLIntegral_one]
+            simp only [μ₂, Measure.restrict_apply hmeas_set, inter_eq_left.mpr hsub_B, measure_vadd]
+            rw [hneg_smul, Measure.addHaar_smul volume (-1 : ℝ) (r • K)]
+            simp [hvol_rK]
+          rw [lintegral_congr_ae ((ae_restrict_mem (hM_comp.vadd x).measurableSet).mono
+            fun y hy ↦ hin y hy), lintegral_const]
+          rw [Measure.restrict_apply_univ, mul_comm]
+        have hrhs : ∫⁻ z, ∫⁻ y, f (y, z) ∂μ₁ ∂μ₂ ≤
+            (⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K))) * volume B := by
+          have hin_le : ∀ z, ∫⁻ y, f (y, z) ∂μ₁ ≤
+              ⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K)) := by
+            intro z
+            have hset_eq : (fun y ↦ f (y, z)) = (z +ᵥ (r • K)).indicator (fun _ ↦ 1) := by
+              ext y
+              by_cases hy : y - z ∈ r • K
+              · have hy' : y ∈ z +ᵥ (r • K) := ⟨y - z, hy, by simp [vadd_eq_add]⟩
+                dsimp only [f]
+                rw [indicator_of_mem hy, indicator_of_mem hy']
+              · have hy' : y ∉ z +ᵥ (r • K) := by
+                  rintro ⟨w, hw, hwy⟩
+                  apply hy
+                  have : y - z = w := by simp [← hwy, vadd_eq_add]
+                  rwa [this]
+                dsimp only [f]
+                rw [indicator_of_notMem hy, indicator_of_notMem hy']
+            have hmeas_set : MeasurableSet (z +ᵥ (r • K)) := MeasurableSet.const_vadd hrK_meas z
+            rw [hset_eq, lintegral_indicator hmeas_set, setLIntegral_one]
+            calc
+              μ₁ (z +ᵥ (r • K)) = ν ((z +ᵥ (r • K)) ∩ (x +ᵥ M)) :=
+                Measure.restrict_apply hmeas_set
+              _ ≤ ν (z +ᵥ (r • K)) := measure_mono inter_subset_left
+              _ ≤ ⨆ w, ν (w +ᵥ (r • K)) := le_iSup (fun w ↦ ν (w +ᵥ (r • K))) z
+          calc
+            ∫⁻ z, ∫⁻ y, f (y, z) ∂μ₁ ∂μ₂ ≤
+                ∫⁻ _, ⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K)) ∂μ₂ :=
+              lintegral_mono hin_le
+            _ = (⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K))) * volume B := by
+              simp [μ₂, measure_vadd]
+        have hmul_le : (c : ℝ≥0∞) * volume B ≤ ENNReal.ofReal (r ^ d) * ν (x +ᵥ M) := by
+          have h1 : ((c : ℝ≥0∞) * volume B).toReal ≤ r ^ d * (n : ℝ) := by
+            have := (div_lt_iff₀ (pow_pos hr_pos d)).mp hn
+            linarith
+          have hcB_ne : (c : ℝ≥0∞) * volume B ≠ ⊤ :=
+            ENNReal.mul_ne_top ENNReal.coe_ne_top hB_lt_top.ne
+          calc
+            (c : ℝ≥0∞) * volume B = ENNReal.ofReal ((c : ℝ≥0∞) * volume B).toReal :=
+              (ENNReal.ofReal_toReal hcB_ne).symm
+            _ ≤ ENNReal.ofReal (r ^ d * (n : ℝ)) := ENNReal.ofReal_le_ofReal h1
+            _ = ENNReal.ofReal (r ^ d) * (n : ℝ≥0∞) := by
+              rw [ENNReal.ofReal_mul (pow_nonneg hr_pos.le d), ENNReal.ofReal_natCast]
+            _ ≤ ENNReal.ofReal (r ^ d) * ν (x +ᵥ M) := mul_le_mul_of_nonneg_left hx.le zero_le
+        have hle_mul : (c : ℝ≥0∞) * volume B ≤
+            (⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K))) * volume B :=
+          hmul_le.trans (hlhs ▸ hswap ▸ hrhs)
+        have hc_div : (c : ℝ≥0∞) ≤
+            ((⨆ w : EuclideanSpace ℝ (Fin d), ν (w +ᵥ (r • K))) * volume B) / volume B :=
+          (ENNReal.le_div_iff_mul_le (Or.inl hB_pos.ne') (Or.inl hB_lt_top.ne)).mpr hle_mul
+        rwa [ENNReal.mul_div_cancel_right hB_pos.ne' hB_lt_top.ne] at hc_div
+      refine ⟨r, hr_ge, ?_⟩
+      rw [hsup_top, ENNReal.top_div_of_ne_top (hvol_rK ▸ ENNReal.ofReal_ne_top)]
+    rw [hauud_top, hkahane_top]
+
+/-- **Equivalence on $\mathbb{R}^d$ for bounded open base sets** (`Theorem 3`, `th:Requivalence`):
 for any bounded open subset $K \subseteq \mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) with
 $|K| = |\overline{K}| = 1$ and any Borel measure $\nu$,
 $\overline{D}(\nu) = \overline{D}_K(\nu)$. -/
@@ -739,20 +562,16 @@ theorem auud_eq_kahaneUpperDensity_of_isOpen {d : ℕ}
   by_cases hν : IsUniformlyLocallyBounded ν
   · exact auud_eq_kahaneUpperDensity_of_isUniformlyLocallyBounded hK_bdd hK_open.measurableSet
       hK_vol hKc_vol hν
-  · have hK_ne : K.Nonempty := by
+  · have hauud_top : auud volume ν = ⊤ :=
+      auud_eq_top_of_not_isUniformlyLocallyBounded ν hν
+    have hK_ne : K.Nonempty := by
       by_contra hK_empty
       rw [not_nonempty_iff_eq_empty] at hK_empty
       simp [hK_empty] at hK_vol
     obtain ⟨k₀, hk₀⟩ := hK_ne
     obtain ⟨ε₀, hε₀_pos, hball_sub⟩ := Metric.isOpen_iff.mp hK_open k₀ hk₀
-    dsimp [IsUniformlyLocallyBounded] at hν
-    push Not at hν
-    obtain ⟨M, hM_comp, hM_unb⟩ := hν
-    obtain ⟨R_M, hM_sub⟩ := hM_comp.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin d))
-    let R₀ : ℝ := max R_M 1
-    have hR₀_pos : 0 < R₀ := zero_lt_one.trans_le (le_max_right R_M 1)
-    have hM_sub_ball : M ⊆ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) R₀ :=
-      hM_sub.trans (Metric.closedBall_subset_closedBall (le_max_left R_M 1))
+    obtain ⟨M, R₀, _, hR₀_pos, hM_sub_ball, hM_unb⟩ :=
+      exists_compact_closedBall_unbounded_vadd ν hν
     have hkahane_top : kahaneUpperDensity K ν = ⊤ := by
       rw [kahaneUpperDensity_def]
       refine top_unique (le_limsup_of_frequently_le (Filter.frequently_atTop.mpr fun R ↦ ?_)
@@ -777,7 +596,7 @@ theorem auud_eq_kahaneUpperDensity_of_isOpen {d : ℕ}
         refine ⟨r • (k₀ + r⁻¹ • m), ⟨k₀ + r⁻¹ • m, hball_sub hmem_ball, rfl⟩, ?_⟩
         rw [smul_add, smul_inv_smul₀ hr_pos.ne']
         simp only [vadd_eq_add]
-        abel
+        abel_nf
       have hsup_top : (⨆ y : EuclideanSpace ℝ (Fin d), ν (y +ᵥ (r • K))) = ⊤ := by
         refine ENNReal.eq_top_of_forall_nnreal_le fun c ↦ ?_
         obtain ⟨x, hx⟩ := hM_unb (⌈(c : ℝ)⌉₊)
@@ -794,51 +613,6 @@ theorem auud_eq_kahaneUpperDensity_of_isOpen {d : ℕ}
         exact ENNReal.ofReal_ne_top
       refine ⟨r, hr_ge, ?_⟩
       rw [hsup_top, ENNReal.top_div_of_ne_top hvol_lt_top]
-    have hauud_top : auud volume ν = ⊤ := by
-      let U₀ : Set (EuclideanSpace ℝ (Fin d)) := Metric.ball 0 (R₀ + 1)
-      have hU₀_pre : IsPrecompactOpen U₀ :=
-        ⟨Metric.isOpen_ball, ⟨0, Metric.mem_ball_self (by positivity)⟩,
-          isCompact_closure_of_bdd Metric.isBounded_ball⟩
-      have hM_sub_U₀ : M ⊆ U₀ :=
-        hM_sub_ball.trans (Metric.closedBall_subset_ball (by linarith))
-      rw [auud_def]
-      refine top_unique (le_iInf fun C ↦ le_iInf fun hC ↦ le_iInf fun hCne ↦ ?_)
-      have hCU₀ : IsPrecompactOpen (C + U₀) := hU₀_pre.add_isCompact_left hC hCne
-      have hCU₀_pos : 0 < volume (C + U₀) := hCU₀.measure_pos
-      have hCU₀_lt_top : volume (C + U₀) < ⊤ := hCU₀.measure_lt_top
-      rw [ENNReal.eq_top_of_forall_nnreal_le
-        (x := ⨆ (V : Set (EuclideanSpace ℝ (Fin d))) (_ : IsPrecompactOpen V),
-          ν V / volume (C + V)) fun r ↦ ?_]
-      obtain ⟨n, hn⟩ := exists_nat_gt (((r : ℝ≥0∞) * volume (C + U₀)).toReal)
-      obtain ⟨x, hx⟩ := hM_unb n
-      let V : Set (EuclideanSpace ℝ (Fin d)) := x +ᵥ U₀
-      have hV_pre : IsPrecompactOpen V := hU₀_pre.vadd x
-      have hvol_CV : volume (C + V) = volume (C + U₀) := by
-        have hshift : C + V = x +ᵥ (C + U₀) := by
-          rw [add_comm C V, vadd_add_assoc, add_comm U₀ C]
-        rw [hshift, measure_vadd]
-      have hprod_le : (r : ℝ≥0∞) * volume (C + V) ≤ ν V := by
-        have hr_mul_ne : (r : ℝ≥0∞) * volume (C + U₀) ≠ ⊤ :=
-          ENNReal.mul_ne_top ENNReal.coe_ne_top hCU₀_lt_top.ne
-        have hr_le_n : (r : ℝ≥0∞) * volume (C + U₀) ≤ n := by
-          calc
-            (r : ℝ≥0∞) * volume (C + U₀) =
-                ENNReal.ofReal ((r : ℝ≥0∞) * volume (C + U₀)).toReal :=
-              (ENNReal.ofReal_toReal hr_mul_ne).symm
-            _ ≤ ENNReal.ofReal n := ENNReal.ofReal_le_ofReal hn.le
-            _ = n := ENNReal.ofReal_natCast n
-        calc
-          (r : ℝ≥0∞) * volume (C + V) = (r : ℝ≥0∞) * volume (C + U₀) := by rw [hvol_CV]
-          _ ≤ n := hr_le_n
-          _ ≤ ν (x +ᵥ M) := hx.le
-          _ ≤ ν V := measure_mono (vadd_set_mono hM_sub_U₀)
-      have hquot : (r : ℝ≥0∞) ≤ ν V / volume (C + V) := by
-        rw [ENNReal.le_div_iff_mul_le (Or.inl (hvol_CV ▸ hCU₀_pos.ne'))
-          (Or.inl (hvol_CV ▸ hCU₀_lt_top.ne))]
-        exact hprod_le
-      exact hquot.trans
-        (le_iSup_of_le V
-          (le_iSup (fun _ : IsPrecompactOpen V ↦ ν V / volume (C + V)) hV_pre))
     rw [hauud_top, hkahane_top]
 
 /-- Volume of the unit half-open cube `[0, 1)^d` in `EuclideanSpace ℝ (Fin d)` equals `1`. -/
@@ -857,7 +631,7 @@ private lemma volume_unitHalfOpenCube_eq_one (d : ℕ) :
     volume_pi_pi (fun _ : Fin d ↦ Ico (0 : ℝ) 1)]
   simp [Real.volume_Ico]
 
-/-- **Equivalence on $\mathbb{Z}^d$** (`Theorem \ref{th:Requivalence}`, discrete lattice case): for
+/-- **Equivalence on $\mathbb{Z}^d$** (`Theorem 3`, `th:Requivalence`, discrete lattice case): for
 any bounded open subset $K \subseteq \mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`) with
 $|K| = |\overline{K}| = 1$ and any measure $\nu$ on `Fin d → ℤ`, the generalized upper density
 $\overline{D}(\nu)$ with respect to counting Haar measure coincides with the classical Kahane upper
@@ -1163,7 +937,7 @@ theorem auud_count_eq_kahaneUpperDensityInt_of_isOpen {d : ℕ}
       refine ⟨r, hr_ge, ?_⟩
       rw [ENNReal.le_div_iff_mul_le (Or.inl hcountW_pos.ne') (Or.inl hcountW_ne_top)]
       exact hx.trans (le_iSup (fun y : Fin d → ℤ ↦ ν (y +ᵥ W)) x)
-    · dsimp [IsUniformlyLocallyBounded] at hν
+    · rw [isUniformlyLocallyBounded_iff] at hν
       push Not at hν
       obtain ⟨M, hM_comp, hM_unb⟩ := hν
       have hM_fin : M.Finite := hM_comp.finite_of_discrete

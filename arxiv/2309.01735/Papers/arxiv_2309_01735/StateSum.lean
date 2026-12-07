@@ -48,8 +48,8 @@ on an oriented closed $n$-pseudomanifold.
 
 ## Source correspondence
 
-- `\label{sec:definition}`, `\eqref{eq:DW}` (`DW-photography-3.tex`,
-  lines 534--556): `OrientedEdge`, `IsFlatEdgeColoring`, `FlatColoring`, `simplexEdgeTuple`,
+- Section 2, eq. (2) (`DW-photography-3.tex`, lines 534--556):
+  `OrientedEdge`, `IsFlatEdgeColoring`, `FlatColoring`, `simplexEdgeTuple`,
   `simplexWeight`, `boltzmannWeight`, `dijkgraafWittenStateSum`.
 
 ## Formalization Notes

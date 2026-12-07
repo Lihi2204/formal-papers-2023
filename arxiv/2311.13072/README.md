@@ -1,20 +1,22 @@
-# Counting Tilings of the $n \times m$ Grid, Cylinder, and Torus (`arXiv:2311.13072v1`)
+# Counting Tilings of the $n \times m$ Grid, Cylinder, and Torus (`arXiv:2311.13072v2`)
 
-Lean 4 formalization of Peter Kagey and William Keehn, *Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v1`; *Journal of Integer Sequences*, Vol. 27, June 2024), inside `namespace Papers.arxiv_2311_13072`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Peter Kagey and William Keehn, *Counting tilings of the $n \times m$ grid, cylinder, and torus* (`arXiv:2311.13072v2`; *Journal of Integer Sequences*, Vol. 27, June 2024), inside `namespace Papers.arxiv_2311_13072`.
 
 ## Source & Attribution
 
 - **Title**: *Counting tilings of the $n \times m$ grid, cylinder, and torus*
 - **Author(s)**: Peter Kagey, William Keehn
 - **Copyright**: Copyright © 2023 Peter Kagey, William Keehn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.13072 (`arXiv:2311.13072v1`); Journal of Integer Sequences, 27, June 2024
+- **Source**: https://arxiv.org/abs/2311.13072 (`arXiv:2311.13072v2`); Journal of Integer Sequences, 27, June 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, sequence formulas, tabulated initial arrays, and illustration counts in Sections 1–4 and Appendices A–B of `arXiv:2311.13072v1` — together with an unconditional proof of Conjecture 5.1.1 in Section 5.1 (`plane_tiling_fixed_axisSwap_descends_to_gcd_torus`) — are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conjecture hypotheses.
+All definitions, lemmas, propositions, theorems, sequence formulas, tabulated initial arrays, and illustration counts in Sections 1–4 and Appendices A–B of `arXiv:2311.13072v2` — together with an unconditional proof of Conjecture 5.1.1 in Section 5.1 (`plane_tiling_fixed_axisSwap_descends_to_gcd_torus`) — are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conjecture hypotheses.
 
 Sections 5.2–5.9 (`main.tex:1750-1841`) contain open-ended qualitative discussion of prospective generalizations (other grid regions, non-orientable quotients, non-square lattices, polyhedra, hyperbolic and higher-dimensional settings, and color permutations) without mathematical theorem or conjecture statements. Six localized typographical or tabular discrepancies in the compiled preprint (two semidirect-product subscript typos in Section 1.4, one transposed $6 \times 6$ array in Appendix A.1.2, two fixed-tile linear-decomposition typos in Appendix A.2, and two figure-caption count typos in Appendices B.3–B.4) are documented with compiling counterexamples and repaired statements in [Formalization Notes](#formalization-notes).
 
@@ -54,17 +56,17 @@ Sections 5.2–5.9 (`main.tex:1750-1841`) contain open-ended qualitative discuss
 
 ## Formalization Notes
 
-### Source Statement & Tabular Notes (`arXiv:2311.13072v1`)
+### Source Statement & Tabular Notes (`arXiv:2311.13072v2`)
 
-**Paper**: Peter Kagey and William Keehn, *Counting tilings of the $n \times m$ grid, cylinder, and torus*, `arXiv:2311.13072v1` (published in *Journal of Integer Sequences*, Vol. 27, June 2024).
+**Paper**: Peter Kagey and William Keehn, *Counting tilings of the $n \times m$ grid, cylinder, and torus*, `arXiv:2311.13072v2` (published in *Journal of Integer Sequences*, Vol. 27, June 2024).
 
-All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5 (including Conjecture 5.1.1) hold as intended. During formalization against the compiled LaTeX source of `arXiv:2311.13072v1`, six localized typographical or tabular discrepancies were identified, verified via explicit counterexamples on canonical carriers in `namespace Papers.arxiv_2311_13072`, and repaired in the corresponding formal statements.
+All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5 (including Conjecture 5.1.1) hold as intended. During formalization against the compiled LaTeX source of `arXiv:2311.13072v2`, six localized typographical or tabular discrepancies were identified, verified via explicit counterexamples on canonical carriers in `namespace Papers.arxiv_2311_13072`, and repaired in the corresponding formal statements.
 
 ---
 
 ### 1. Semidirect Product Subscript Typo in Section 1.4 (`main.tex:374-378`, `main.tex:396-400`)
 
-- **Source location**: Section 1.4, unlabelled Definition of $\mathbb{Z}/n\mathbb{Z} \rtimes D_4$ (`main.tex:374-378`) and unlabelled Definition of $(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}) \rtimes D_8$ (`main.tex:396-400`), `arXiv:2311.13072v1`.
+- **Source location**: Section 1.4, unlabelled Definition of $\mathbb{Z}/n\mathbb{Z} \rtimes D_4$ (`main.tex:374-378`) and unlabelled Definition of $(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/m\mathbb{Z}) \rtimes D_8$ (`main.tex:396-400`), `arXiv:2311.13072v2`.
 - **Printed text**:
   - Cylinder (`main.tex:374-377`): $(a_1, g_1)(a_2, g_2) = (a_1 + \psi_{g_1}(a_1), g_1 g_2)$.
   - Torus (`main.tex:396-399`): $((a_1, b_1), g_1)((a_2, b_2), g_2) = ((a_1, a_2) + \phi_{g_1}(a_1, a_2), g_1 g_2)$.
@@ -75,7 +77,7 @@ All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5
 
 ### 2. Transposed $6 \times 6$ Array in Appendix A.1.2, Proposition A.1.2.1 (`Subsections/Tables/nXmGrid.tex:148-172`)
 
-- **Source location**: Appendix A.1.2, Proposition A.1.2.1 (`\label{tabl:nXmGrid_f__f}`, OEIS A368221, `Subsections/Tables/nXmGrid.tex:148-172`), `arXiv:2311.13072v1`.
+- **Source location**: Appendix A.1.2, Proposition A.1.2.1 (`\label{tabl:nXmGrid_f__f}`, OEIS A368221, `Subsections/Tables/nXmGrid.tex:148-172`), `arXiv:2311.13072v2`.
 - **Printed table**: Row $n = 1$ prints `2, 3, 6, 10, 20, 36`, and row $n = 3$, column $m = 2$ prints `36`.
 - **Discrepancy**: Under the paper's convention (`main.tex:234-239`, Section 2.1 Theorem 2.1.1) that $n$ is the grid width (number of columns), $m$ is the grid height (number of rows), and horizontal reflection $f$ reflects left-to-right across the width $n$, Burnside's lemma gives $\frac{1}{2}(2^{nm} + 2^{nm/2})$ for even $n$ and $\frac{1}{2}(2^{nm} + 2^{m(n-1)/2} \cdot 2^m)$ for odd $n$. At $(n, m) = (1, 2)$, every $1 \times 2$ column is fixed by $f$, yielding $\frac{1}{2}(4 + 4) = 4$ (whereas $(n, m) = (2, 1)$ gives $3$); at $(n, m) = (3, 2)$, the count is $\frac{1}{2}(64 + 16) = 40$ (matching Appendix B.1 Illustration B.1.2.1, `Subsections/AppendixIllustrations/nXmGrid.tex:37-44`, which explicitly depicts all $40$ tilings of the $3 \times 2$ grid). Every entry of the printed $6 \times 6$ array equals the true $(m, n)$ entry, i.e. the printed array is transposed.
 - **Counterexample & repair**: Verified on `CanonicalOrbitTile (Subgroup.zpowers flipH) ⊤ 2` in `counterexample_prop_nXmGrid_f_f` and proved in un-transposed form in `prop_nXmGrid_f_f_repaired` (`Papers/arxiv_2311_13072/RectGridSequences.lean`).
@@ -84,7 +86,7 @@ All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5
 
 ### 3. Coefficient Typo in Appendix A.2.1 Linear Decomposition (`Subsections/Tables/nXnGrid.tex:34`)
 
-- **Source location**: Appendix A.2.1, second displayed equation of the $D_8 = \langle r, f \rangle$ fixed-tile linear decomposition (`Subsections/Tables/nXnGrid.tex:34`), `arXiv:2311.13072v1`.
+- **Source location**: Appendix A.2.1, second displayed equation of the $D_8 = \langle r, f \rangle$ fixed-tile linear decomposition (`Subsections/Tables/nXnGrid.tex:34`), `arXiv:2311.13072v2`.
 - **Printed equation**:
   $$t_f = t_{r^2 f} = \mathcal{O}^{\langle r, f \rangle}_{\langle r, f \rangle} + 2 \mathcal{O}^{\langle r, f \rangle}_{\langle r^2, f \rangle} + 4 \mathcal{O}^{\langle r, f \rangle}_{\langle f \rangle}.$$
 - **Discrepancy**: A $D_8$-orbit with stabilizer conjugacy class $[\langle f \rangle]$ has size $[D_8 : \langle f \rangle] = 4$, consisting of two elements with stabilizer $\langle f \rangle$ and two elements with conjugate stabilizer $\langle r^2 f \rangle$ (since $r \langle f \rangle r^{-1} = \langle r^2 f \rangle$). Consequently, $f$ fixes exactly $2$ of the $4$ tiles in each such orbit (not all $4$), so the coefficient on $\mathcal{O}^{\langle r, f \rangle}_{\langle f \rangle}$ is $2$:
@@ -96,7 +98,7 @@ All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5
 
 ### 4. Notation Copy-Paste and Omitted Free-Orbit Term in Appendix A.2.2 (`Subsections/Tables/nXnGrid.tex:158-167`)
 
-- **Source location**: Appendix A.2.2 (*Under diagonal and antidiagonal reflection*), introductory sentence and displayed fixed-tile decomposition (`Subsections/Tables/nXnGrid.tex:158-167`), `arXiv:2311.13072v1`.
+- **Source location**: Appendix A.2.2 (*Under diagonal and antidiagonal reflection*), introductory sentence and displayed fixed-tile decomposition (`Subsections/Tables/nXnGrid.tex:158-167`), `arXiv:2311.13072v2`.
 - **Printed equations**: The header and equations write $\langle r^2, f \rangle$, $t_f$, $t_{r^2 f}$, $\mathcal{O}^{\langle r^2, f \rangle}_{\langle f \rangle}$, and $\mathcal{O}^{\langle r^2, f \rangle}_{\langle r^2 f \rangle}$, and write
   $$t_{\mathrm{id}} = \mathcal{O}^{\langle r^2, f \rangle}_{\langle r^2, f \rangle} + 2 \mathcal{O}^{\langle r^2, f \rangle}_{\langle f \rangle} + 2 \mathcal{O}^{\langle r^2, f \rangle}_{\langle r^2 f \rangle} + 2 \mathcal{O}^{\langle r^2, f \rangle}_{\langle r^2 \rangle}$$
   without the $+ 4 \mathcal{O}^{\langle r^2, rf \rangle}_{\mathbbm{1}}$ term for free $4$-element orbits.
@@ -107,7 +109,7 @@ All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5
 
 ### 5. Caption Count Typo in Appendix B.3, Illustration B.3.1.5 (`Subsections/AppendixIllustrations/nXmCyl.tex:35-41`)
 
-- **Source location**: Appendix B.3, Illustration B.3.1.5 (`\label{fig:nXmCyl_rr_f__id}`, `Subsections/AppendixIllustrations/nXmCyl.tex:35-41`), `arXiv:2311.13072v1`.
+- **Source location**: Appendix B.3, Illustration B.3.1.5 (`\label{fig:nXmCyl_rr_f__id}`, `Subsections/AppendixIllustrations/nXmCyl.tex:35-41`), `arXiv:2311.13072v2`.
 - **Printed caption**: *"The $20$ distinct ways of tiling the $2 \times 2$ cylinder up to $D_4 = \langle r^2, f \rangle$ from a set of tile designs that consists of one orbit containing an element whose stabilizer subgroup is $\mathbbm{1} \le D_4$."*
 - **Discrepancy**: For $n = m = 2$ and a single free $D_4$-orbit ($\lvert T \rvert = t_{\mathrm{id}} = 4$, $t_{r^2} = t_f = t_{r^2 f} = 0$), Theorem 3.1 gives $\frac{1}{8}((4^4 + 4^2) + 2 \cdot 4^2 + 2 \cdot 4^2 + (4^2 + 0)) = \frac{352}{8} = 44$ distinct tilings (matching Proposition A.3.1.5, at $(n, m) = (2, 2)$, as well as the $44$ diagrams rendered in `Assets/Cylinder/raw/s_2x2_rr_f__id1.tex`).
 - **Counterexample & repair**: Verified on `CanonicalOrbitTile rectDihedral ⊥ 1` in `counterexample_illus_nXmCyl_rr_f_id_2x2` and `illustrations_B_3_counts` (`Papers/arxiv_2311_13072/CylinderSequences.lean`).
@@ -116,7 +118,7 @@ All main-text theorems, lemmas, and Burnside counting formulas in Sections 1–5
 
 ### 6. Caption Count Typo in Appendix B.4, Illustration B.4.4.1 (`Subsections/AppendixIllustrations/nXmTorus.tex:61-65`)
 
-- **Source location**: Appendix B.4, Illustration B.4.4.1 (`\label{fig:nXmTorus_id__id}`, `Subsections/AppendixIllustrations/nXmTorus.tex:61-65`), `arXiv:2311.13072v1`.
+- **Source location**: Appendix B.4, Illustration B.4.4.1 (`\label{fig:nXmTorus_id__id}`, `Subsections/AppendixIllustrations/nXmTorus.tex:61-65`), `arXiv:2311.13072v2`.
 - **Printed caption**: *"The $15$ distinct ways of tiling the $3 \times 2$ torus from a set of tile designs that consists of two orbits, each containing a single tile design."*
 - **Discrepancy**: For $n = 3$, $m = 2$, $R = \mathbbm{1}$, and $\mathcal{O}^{\mathbbm{1}}_{\mathbbm{1}}(T) = 2$ ($t_{\mathrm{id}} = 2$), Section 4.1 gives
   $$\frac{1}{6} \sum_{c \mid 2} \sum_{d \mid 3} \varphi(c)\varphi(d)\, 2^{6 / \mathrm{lcm}(c,d)} = \frac{2^6 + 2^3 + 2 \cdot 2^2 + 2 \cdot 2^1}{6} = \frac{84}{6} = 14$$

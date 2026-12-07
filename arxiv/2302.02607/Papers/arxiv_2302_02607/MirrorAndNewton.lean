@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Wilder Lavington, Sharan Vaswani,
    Reza Babanezhad, Mark Schmidt, Nicolas Le Roux, "Target-based Surrogates for Stochastic
-   Optimization", arXiv:2302.02607 (v1), https://arxiv.org/abs/2302.02607v1. Original paper
+   Optimization", arXiv:2302.02607 (v2), https://arxiv.org/abs/2302.02607v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Generalized Linear Logistic Model, Target-Space Online Newton Step, and Mirror Descent
 
 Section 2 logistic regression target model (`L = 1 / 4` smoothness and convexity) and Appendix B
-Online Newton Step (B.1) and Stochastic Mirror Descent (B.2) extensions for `arXiv:2302.02607v1`
+Online Newton Step (B.1) and Stochastic Mirror Descent (B.2) extensions for `arXiv:2302.02607v2`
 under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ under standard Lean axioms.
 ## Source correspondence & errata
 
 - `Sections/Problem.tex` (`sec:problem`, line 5) and `Appendix/Algorithms.tex` (`app:newton`,
-  `app:smd`). Two compiled display typos in `Appendix/Algorithms.tex:31, 37` (`arXiv:2302.02607v1`)
+  `app:smd`). Two compiled display typos in `Appendix/Algorithms.tex:31, 37` (`arXiv:2302.02607v2`)
   are repaired alongside genuine-carrier counterexamples; see `README.md#formalization-notes`.
 -/
 

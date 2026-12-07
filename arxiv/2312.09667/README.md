@@ -1,10 +1,12 @@
 # Exponentially Localised Interface Eigenmodes in Finite Chains of Resonators
 
-Lean 4 formalization of `arXiv:2312.09667v1` (*Exponentially localised interface eigenmodes in finite chains of resonators*), proving every compiled mathematical definition, lemma, proposition, theorem, and remark of Sections 2–6 and Appendices A–B under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero extra axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2312.09667v2` (*Exponentially localised interface eigenmodes in finite chains of resonators*), proving every compiled mathematical definition, lemma, proposition, theorem, and remark of Sections 2–6 and Appendices A–B under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero extra axioms.
 
 ## Formalization Notes
 
-The notes below record nine mathematical discrepancies observed in the compiled LaTeX source of `arXiv:2312.09667v1` (`main.tex`, lines 1–1287 through `\end{document}`) together with compiling Lean 4 counterexamples and amended formulations inside `namespace Papers.arxiv_2312_09667`.
+The notes below record nine mathematical discrepancies observed in the compiled LaTeX source of `arXiv:2312.09667v2` (`main.tex`, lines 1–1287 through `\end{document}`) together with compiling Lean 4 counterexamples and amended formulations inside `namespace Papers.arxiv_2312_09667`.
 
 1. **Section 2, Proposition 2.2 (`main.tex:269–284`): eigenmode approximation rate and exterior behavior.**
    - *Discrepancy*: Proposition 2.2 states $u_i(x) = \sum_{j=1}^N \mathbf{a}_i^{(j)} V_j(x) + \mathcal{O}(\delta)$ and describes $V_j$ as compactly supported in $(x_{j-1}^{\mathsf{R}}, x_{j+1}^{\mathsf{L}})$. First, because $\omega_i(\delta) = v_b\sqrt{\delta\lambda_i} + \mathcal{O}(\delta)$, the Dirichlet-to-Neumann coupling across resonator boundaries introduces $\mathcal{O}(\sqrt{\delta})$ terms in the normalized eigenmode $u_i(x)$, so the approximation rate on the resonator set $D$ is $\mathcal{O}(\sqrt{\delta})$ rather than $\mathcal{O}(\delta)$. Second, the true Helmholtz eigenmode does not vanish identically on $(-\infty, x_1^{\mathsf{L}})$ and $(x_N^{\mathsf{R}}, +\infty)$: for $\omega = 0$ any nonzero constant function is an exact Helmholtz solution, whereas any linear combination of compactly supported hat functions $V_j$ vanishes outside $(x_1^{\mathsf{L}}, x_N^{\mathsf{R}})$.
@@ -56,7 +58,7 @@ The notes below record nine mathematical discrepancies observed in the compiled 
 - **Title**: *Exponentially localised interface eigenmodes in finite chains of resonators*
 - **Author(s)**: Habib Ammari, Silvio Barandun, Bryn Davies, Erik Orvehed Hiltunen, Thea Kosche, Ping Liu
 - **Copyright**: Copyright © 2023 Habib Ammari, Silvio Barandun, Bryn Davies, Erik Orvehed Hiltunen, Thea Kosche, Ping Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.09667 (`arXiv:2312.09667v1`); arXiv math-ph (2023)
+- **Source**: https://arxiv.org/abs/2312.09667 (`arXiv:2312.09667v2`); arXiv math-ph (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

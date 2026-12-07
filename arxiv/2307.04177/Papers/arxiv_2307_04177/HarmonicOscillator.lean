@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,14 +26,14 @@ import TauCeti.Geometry.Symplectic.StandardCompatible
 This module formalizes the geometric setup, symplectic structure, Hamiltonian dynamics, and
 scaling/rotational symmetry actions for the 2D harmonic oscillator in Bravetti, Grillo, Marrero,
 and Padrón, *"Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-symmetries"* (`arXiv:2307.04177v1`), under standard Lean axioms:
+symmetries"* (`arXiv:2307.04177v3`), under standard Lean axioms:
 
 1. **Polar manifolds and tangent calculus**: `HO4 = ℝ⁺ × ℝ × ℝ⁺ × ℝ`, `HOP = ℝ⁺ × ℝ⁺ × ℝ`,
    `HOC = ℝ⁺ × ℝ × ℝ`, and `HOK = ℝ⁺ × ℝ`, together with coordinate derivatives and tangent-space
    identifications.
-2. **Polar symplectic structure and Hamiltonian dynamics (`ex:STQho`)**: polar cotangent embedding
+2. **Polar symplectic structure and Hamiltonian dynamics (Example 3.2)**: polar cotangent embedding
    `polarMap` into `T* ℝ²`, symplectic two-form `ω_Q` (`hoSymplecticForm`), Poisson bracket
-   `\label{wP}`, Hamiltonian `H(r, θ, r', θ') = (r² + r'²)/2` (`hoHamiltonian`), and Hamiltonian
+   Eq. (13), Hamiltonian `H(r, θ, r', θ') = (r² + r'²)/2` (`hoHamiltonian`), and Hamiltonian
    vector field `X_H^{ω_Q}`.
 3. **Scaling and rotational symmetries**: `ℝ⁺`-scaling action `s • (r, θ, r', θ') =
    (√s r, θ, √s r', θ')`, rotational symmetry `RotGroup`, all four smooth principal quotients
@@ -261,7 +261,7 @@ private theorem mvfderiv_polarPair (q : PosRealGroup × ℝ)
     rw [hm, hvr, mvfderiv_real_comp (Real.hasDerivAt_sin q.2) hθ v, hvθ]; ring
 
 /-- Polar cotangent embedding `(r, θ, r', θ') ↦ ((r cos θ, r sin θ), (r' cos θ', r' sin θ'))`
-into `(ℝ × ℝ) × (ℝ × ℝ) ≅ T* ℝ²` (`ex:STQho`, eq. `\label{id}`). -/
+into `(ℝ × ℝ) × (ℝ × ℝ) ≅ T* ℝ²` (Example 3.2, Eq. (12)). -/
 def polarMap (p : HO4) : (ℝ × ℝ) × (ℝ × ℝ) := (polarPair (p.1, p.2.1), polarPair (p.2.2.1, p.2.2.2))
 
 /-- Explicit coordinate expansion of `polarMap`. -/
@@ -411,7 +411,7 @@ theorem isNondegenerate_hoSymplecticForm : hoSymplecticForm.IsNondegenerate := b
 theorem isSymplectic_hoSymplecticForm : hoSymplecticForm.IsSymplectic :=
   ⟨isClosed_hoSymplecticForm, isNondegenerate_hoSymplecticForm⟩
 
-/-- **2D harmonic oscillator Hamiltonian `H(r, θ, r', θ') = (r² + r'²) / 2`** (`\label{eq:Hho}`). -/
+/-- **2D harmonic oscillator Hamiltonian `H(r, θ, r', θ') = (r² + r'²) / 2`** (Eq. (14)). -/
 def hoHamiltonian : C^∞⟮IHO4, HO4; ℝ⟯ :=
   ⟨fun p ↦ (p.1.val ^ 2 + p.2.2.1.val ^ 2) / 2,
     ((contMDiff_ho4_r.pow 2).add (contMDiff_ho4_r'.pow 2)).div_const 2⟩
@@ -437,7 +437,7 @@ private theorem mvfderiv_hoHamiltonian (p : HO4) (v : TangentSpace IHO4 p) :
     mvfderiv_ho4_coord₁, mvfderiv_ho4_coord₃]
   simp only [smul_eq_mul]; ring
 
-/-- **Exact formula for `hoSymplecticForm.hamiltonianVectorField`** (`\label{wP}`;
+/-- **Exact formula for `hoSymplecticForm.hamiltonianVectorField`** (Eq. (13);
 `ι_{X_F} ω_Q = +dF` has opposite sign to the paper's `ι_{X_F} ω_Q = -dF`). -/
 theorem hamiltonianVectorField_hoSymplecticForm_apply (F : C^∞⟮IHO4, HO4; ℝ⟯) (p : HO4) :
     hoSymplecticForm.hamiltonianVectorField F p =
@@ -475,7 +475,7 @@ theorem hamiltonianVectorField_hoSymplecticForm_apply (F : C^∞⟮IHO4, HO4; �
      (ho4TangentCoords w).2.2.1 * p.1.val * p.2.2.1.val * mvfderiv IHO4 F p (ho4Basis₃ p) +
      (ho4TangentCoords w).2.2.2 * p.1.val * p.2.2.1.val * mvfderiv IHO4 F p (ho4Basis₄ p)) * hcs
 
-/-- **2D harmonic oscillator Hamiltonian vector field `X_H^{ω_Q}`** (`ex:STQho`; exact negative
+/-- **2D harmonic oscillator Hamiltonian vector field `X_H^{ω_Q}`** (Example 3.2; exact negative
 of the paper's convention since `ι_{X_H} ω_Q = +dH` vs `ι_{X_H} ω_Q = -dH`). -/
 theorem hamiltonianVectorField_hoHamiltonian (p : HO4) :
     hoSymplecticForm.hamiltonianVectorField hoHamiltonian p =
@@ -497,8 +497,8 @@ theorem ho4TangentCoords_hamiltonianVectorField_hoHamiltonian (p : HO4) :
        -(p.1.val * Real.sin (p.2.1 - p.2.2.2) / p.2.2.1.val)) := by
   rw [hamiltonianVectorField_hoHamiltonian]; ext <;> simp
 
-/-- **Explicit symplectic Poisson bracket on `HO4`** (`ex:STQho`, `\label{wP}`; negated relative
-to `\label{wP}` due to `ι_{X_F} ω_Q = +dF`). -/
+/-- **Explicit symplectic Poisson bracket on `HO4`** (Example 3.2, Eq. (13); negated relative
+to Eq. (13) due to `ι_{X_F} ω_Q = +dF`). -/
 theorem symplecticPoissonBracket_hoSymplecticForm_apply (F G : C^∞⟮IHO4, HO4; ℝ⟯) (p : HO4) :
     SmoothTwoForm.symplecticPoissonBracket hoSymplecticForm isNondegenerate_hoSymplecticForm
         F G p =
@@ -553,8 +553,8 @@ instance instMulActionPosRealHO4 : MulAction PosRealGroup HO4 where
 
 /-- Coordinate formula for the `PosRealGroup` scaling action on `HO4`. -/
 @[simp] theorem posReal_smul_ho4 (s : PosRealGroup) (p : HO4) :
-    s • p = (PosRealGroup.sqrtHom s * p.1, p.2.1, PosRealGroup.sqrtHom s * p.2.2.1, p.2.2.2) := by
-  rfl
+    s • p = (PosRealGroup.sqrtHom s * p.1, p.2.1, PosRealGroup.sqrtHom s * p.2.2.1, p.2.2.2) :=
+  by rfl
 
 instance instContMDiffSMulPosRealHO4 : ContMDiffSMul 𝓘(ℝ, ℝ) IHO4 ∞ PosRealGroup HO4 where
   contMDiff_smul :=
@@ -576,8 +576,7 @@ instance instMulActionPosRealHOP : MulAction PosRealGroup HOP where
 
 /-- Coordinate formula for the `PosRealGroup` scaling action on `HOP`. -/
 @[simp] theorem posReal_smul_hop (s : PosRealGroup) (p : HOP) :
-    s • p = (PosRealGroup.sqrtHom s * p.1, PosRealGroup.sqrtHom s * p.2.1, p.2.2) := by
-  rfl
+    s • p = (PosRealGroup.sqrtHom s * p.1, PosRealGroup.sqrtHom s * p.2.1, p.2.2) := by rfl
 
 instance instContMDiffSMulPosRealHOP : ContMDiffSMul 𝓘(ℝ, ℝ) IHO3 ∞ PosRealGroup HOP where
   contMDiff_smul :=

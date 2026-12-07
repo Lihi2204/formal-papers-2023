@@ -1,10 +1,12 @@
-# Sharp Convergence Rates for Matching Pursuit (`arXiv:2307.07679v1`)
+# Sharp Convergence Rates for Matching Pursuit (`arXiv:2307.07679v3`)
 
-Lean 4 formalization of Jason M. Klusowski and Jonathan W. Siegel, *"Sharp Convergence Rates for Matching Pursuit"* (`arXiv:2307.07679v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jason M. Klusowski and Jonathan W. Siegel, *"Sharp Convergence Rates for Matching Pursuit"* (`arXiv:2307.07679v3`).
 
 ## Formalization Notes
 
-The following minor statement discrepancies and typographical slips were identified in the compiled LaTeX source `matching-pursuit.tex` (`arXiv:2307.07679v1`) during formalization:
+The following minor statement discrepancies and typographical slips were identified in the compiled LaTeX source `matching-pursuit.tex` (`arXiv:2307.07679v3`) during formalization:
 
 1. **Omitted infinite-dimensionality and nonvanishing hypotheses in Theorem 1 (`matching-pursuit.tex:264–269`)**
    - **Source text**: States that for every `α > γ / (2(2 + γ))`, there exist a dictionary `𝔻 ⊂ H` and a function `f ∈ 𝒦₁(𝔻)` satisfying `‖f - f_n‖ ≥ C ‖f‖_{𝒦₁(𝔻)} n^{-α}`, without assuming `¬ FiniteDimensional ℝ H` (the construction later fixes `H = ℓ²` in Section 2.1, line 281) or `f ≠ 0` (at `f = 0`, `‖0‖_{𝒦₁(𝔻)} = 0`, so the inequality reduces to `0 ≥ 0`).
@@ -32,7 +34,7 @@ The following minor statement discrepancies and typographical slips were identif
 - **Title**: *Sharp Convergence Rates for Matching Pursuit*
 - **Author(s)**: Jason M. Klusowski, Jonathan W. Siegel
 - **Copyright**: Copyright © 2023 Jason M. Klusowski, Jonathan W. Siegel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.07679 (`arXiv:2307.07679v1`); DOI: https://doi.org/10.1109/tit.2025.3564227; *IEEE Transactions on Information Theory* (2025)
+- **Source**: https://arxiv.org/abs/2307.07679 (`arXiv:2307.07679v3`); DOI: https://doi.org/10.1109/tit.2025.3564227; *IEEE Transactions on Information Theory* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

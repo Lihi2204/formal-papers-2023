@@ -1,4 +1,6 @@
-# PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse Spikes (`arXiv:2301.01514v1`)
+# PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse Spikes (`arXiv:2301.01514v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, optimization model, Smoothed $p$-Over-$q$ (SPOQ)
 and Smoothed One-Over-Two (SOOT) norm-ratio penalties, Trust-Region Block-Coordinate Variable
@@ -8,7 +10,7 @@ SNR/TSNR evaluation metrics from:
 
 - **Authors**: Paul Zheng, Emilie Chouzenoux, Laurent Duval
 - **Title**: *PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse Spikes*
-- **arXiv Version**: `arXiv:2301.01514v1` (https://arxiv.org/abs/2301.01514; *IEEE Signal Processing Letters*, vol. 30, pp. 215–219, 2023, DOI: https://doi.org/10.1109/LSP.2023.3251891)
+- **arXiv Version**: `arXiv:2301.01514v2` (https://arxiv.org/abs/2301.01514; *IEEE Signal Processing Letters*, vol. 30, pp. 215–219, 2023, DOI: https://doi.org/10.1109/LSP.2023.3251891)
 
 ## Scope
 
@@ -42,7 +44,7 @@ open-conjecture assumptions:
 
 This document records three mathematical discrepancies identified during the Lean 4 formalization of
 Paul Zheng, Emilie Chouzenoux, and Laurent Duval, *"PENDANTSS: PEnalized Norm-ratios Disentangling
-Additive Noise, Trend and Sparse Spikes"* (`arXiv:2301.01514v1`, compiled files
+Additive Noise, Trend and Sparse Spikes"* (`arXiv:2301.01514v2`, compiled files
 `main.tex` and
 `supplementary_final.tex`), together with compiling counterexamples
 on the paper's canonical carriers satisfying all standing assumptions and the corresponding sharp
@@ -52,7 +54,7 @@ amended statements.
 
 ### 1. Unguarded Expansion-Point Domain in Eq. (14) and Omitted $1/q$ Exponent in Eq. (16)
 
-- **Compiled Source Location (`arXiv:2301.01514v1`)**:
+- **Compiled Source Location (`arXiv:2301.01514v2`)**:
   `main.tex`, Section III-B.1 (*Signal update*), Eq. (13) (`main.tex:292–295`),
   Eq. (14) (`main.tex:297–301`), and Eq. (16) (`main.tex:314–322`).
 - **Source Statement**:
@@ -109,7 +111,7 @@ amended statements.
 
 ### 2. Omitted Trajectory Boundedness Hypothesis and Positive Lower Curvature Safeguard in Lemma 1 and Theorem 1
 
-- **Compiled Source Location (`arXiv:2301.01514v1`)**:
+- **Compiled Source Location (`arXiv:2301.01514v2`)**:
   `main.tex`, Section III-C (*Convergence Result*), Theorem 1 (`main.tex:358–361`), and
   `supplementary_final.tex`, Section 1 (*Proof of Theorem 1 for
   Algorithm 1*), Lemma 1 (`supplementary_final.tex:131–143`, Eq. (A1)) and line 178.
@@ -175,7 +177,7 @@ amended statements.
 
 ### 3. Step-Size Condition $1 \le \gamma_{s,k}$ and $1 \le \gamma_{\pi,k}$ for Exact Majorant Minimizers
 
-- **Compiled Source Location (`arXiv:2301.01514v1`)**:
+- **Compiled Source Location (`arXiv:2301.01514v2`)**:
   `main.tex`, Section III-B (*Proposed Trust-Region PENDANTSS algorithm*), Algorithm 1
   (`main.tex:264`), Eq. (14) (`main.tex:297–301`), Eq. (17) (`main.tex:324–332`), Eq. (18)
   (`main.tex:335–339`), and Eq. (19) (`main.tex:341–349`).
@@ -217,7 +219,7 @@ amended statements.
 - **Title**: *PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and Sparse Spikes*
 - **Author(s)**: Paul Zheng, Emilie Chouzenoux, Laurent Duval
 - **Copyright**: Copyright © 2023 Paul Zheng, Emilie Chouzenoux, Laurent Duval (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.01514 (`arXiv:2301.01514v1`); DOI: https://doi.org/10.1109/LSP.2023.3251891; arXiv eess.SP (2023)
+- **Source**: https://arxiv.org/abs/2301.01514 (`arXiv:2301.01514v2`); DOI: https://doi.org/10.1109/LSP.2023.3251891; arXiv eess.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

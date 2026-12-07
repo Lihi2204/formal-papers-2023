@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Escorcia, Erwin Suazo, "On explicit
    soliton solutions and blow-up for coupled variable coefficient nonlinear Schr\"{o}dinger
-   equations", arXiv:2310.14440 (v1), https://arxiv.org/abs/2310.14440. Original paper copyright
+   equations", arXiv:2310.14440 (v2), https://arxiv.org/abs/2310.14440. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ dark-bright soliton examples and their bending dynamics, under standard Lean axi
 
 ## Source correspondence
 
-- `main2.tex` (`arXiv:2310.14440v1`):
+- `main2.tex` (`arXiv:2310.14440v2`):
   - Section 3, Theorem 1 (`\ref{Th1}`, lines 224–307): `theorem1_darkBright`,
     `theorem1_rogueWaveI`, `theorem1_rogueWaveII`.
   - Subsection 3.2.1 (`\ref{Ex5a}`–`\ref{Ex5b}`, lines 541–579, Figure `\ref{Fig5}`):

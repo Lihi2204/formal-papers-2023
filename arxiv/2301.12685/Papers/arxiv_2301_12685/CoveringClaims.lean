@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anindya Bijoy Das, Aditya Ramamoorthy,
    David J. Love, Christopher G. Brinton, "Distributed Matrix Computations with Low-weight
-   Encodings", arXiv:2301.12685 (v1), https://arxiv.org/abs/2301.12685v1. Original paper copyright
+   Encodings", arXiv:2301.12685 (v3), https://arxiv.org/abs/2301.12685v3. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Definition 2 and Claims 3, 4, and 5 of Appendix B of Anindya Bijoy Das,
 Aditya Ramamoorthy, David J. Love, and Christopher G. Brinton, *"Distributed Matrix Computations
-with Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean axioms.
+with Low-weight Encodings"* (`arXiv:2301.12685v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ with Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean a
 
 ## Formalization Notes
 
-* Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62--68, `arXiv:2301.12685v1`) states
+* Claim 3 (`\label{cl:cover}`, `appendix_new.tex`, lines 62--68, `arXiv:2301.12685v3`) states
   without qualification on `\tilde{\delta}_j` that every `\tilde{\calM}_j` (`0 ≤ j ≤ k_A - ω_A`)
   covers itself (`\rho_j ≥ \tilde{\delta}_j`). At `j = 0`, `\rho_0 = \omega_A k_B ≥ k_B + 1` holds
   up to `k_B + 1` (`claim_cover_itself_zero`), whereas for `1 ≤ j ≤ k_A - ω_A` Equation
@@ -68,7 +68,7 @@ with Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean a
   `claim_cover_counterexample_n27`). Appendix B invokes Claim 3 only when `\tilde{\delta}_j ≤ k_B`
   (`claim_cover_itself`), so Lemma 1 and Theorem 2 hold unchanged.
 * Claims 4 and 5(a) (`\label{cl:excess}` and `\label{cl:difference}`, `appendix_new.tex`, lines
-  83--93 and 103--115, `arXiv:2301.12685v1`) set `\calU = \calU_{\alpha - 1}` without stating
+  83--93 and 103--115, `arXiv:2301.12685v3`) set `\calU = \calU_{\alpha - 1}` without stating
   `\alpha ≤ k_A - \omega_A + 1`. When `k_A - \omega_A + 1 < \alpha ≤ k_A` (e.g.
   `(k_A, k_B, s, \omega_A, \omega_B) = (6, 5, 5, 4, 2)`, `\tilde{\delta} = [6, 6, 6, 6, 5, 0]`,
   `\alpha = 4 > 3`, `\kappa = 5 > 2`), `\calU_{\alpha - 1}` overlaps `\calV` at `k_A - \omega_A + 1`
@@ -76,7 +76,7 @@ with Low-weight Encodings"* (`arXiv:2301.12685v1`), proved under standard Lean a
   `\calU` to `\calU_{\min(\alpha - 1, k_A - \omega_A)}` establishes both `CoversDisjoint` and
   Equation `\label{eq:provehallfull}` unconditionally (`claim_excess_eq6`,
   `claim_difference_cover_a_eq6`).
-* Definition 2 (`appendix_new.tex`, line 58, `arXiv:2301.12685v1`) displays `=` rather than `\geq`
+* Definition 2 (`appendix_new.tex`, line 58, `arXiv:2301.12685v3`) displays `=` rather than `\geq`
   (`≤` in reversed order) in the disjoint-covering condition (`CoversDisjoint`; strict inequality
   `4 < 6` witnessed on Example 3 parameters in `coversDisjoint_strict_gt_witness`).
 -/

@@ -26,7 +26,7 @@ Formalization of Section 3 of Zhang and Fu (`arXiv:2310.09599`, DOI `10.1051/m2a
 Dirichlet semilinear parabolic problem:
 
 - `IsDirichletNonlinearSol`, `IsDirichletAuxSol`: the nonlinear variable-step BDF2 compact scheme
-  (`\eqref{sch:Non_CDM}`) and its cut-off auxiliary scheme (`\eqref{sch:Non_AE}`).
+  (Eq. (3.10)) and its cut-off auxiliary scheme (Eq. (3.11)).
 - `dirichletConstC8Of`, `dirichletConstC8`: explicit convergence constant `C_8`.
 - `thm_non_solva`, `thm_non_solva_of_le_div`: solvability of the auxiliary scheme under
   `4 K_f \tau \le 1` via homogenization and Temam's acute-angle zero theorem.
@@ -38,7 +38,7 @@ Dirichlet semilinear parabolic problem:
   and uniqueness within `B_\delta` (and within the error ball) for the original nonlinear scheme
   under the mesh aspect ratio bound and `o(h^{1/2})` step-size condition.
 - `dirichlet_nonlinear_global_nonuniqueness`: constructive counterexample showing that global
-  uniqueness outside `B_\delta` fails for `\eqref{sch:Non_CDM}` for every `c > 0` and `\tau_1 > 0`.
+  uniqueness outside `B_\delta` fails for Eq. (3.10) for every `c > 0` and `\tau_1 > 0`.
 
 All results are proved under standard Lean axioms.
 -/
@@ -56,7 +56,7 @@ section SchemeDefs
 
 variable {Nx Ny : ℕ}
 
-/-- Nonlinear variable-step BDF2 compact difference scheme (`\eqref{sch:Non_CDM}`) with Dirichlet
+/-- Nonlinear variable-step BDF2 compact difference scheme (Eq. (3.10)) with Dirichlet
 initial and boundary conditions. -/
 def IsDirichletNonlinearSol (Lx Ly c : ℝ) (Nx Ny N : ℕ) (f : ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ)
     (t τ : ℕ → ℝ) (u0 : GridFun Nx Ny) (bdry : ℕ → GridFun Nx Ny)
@@ -85,7 +85,7 @@ theorem isDirichletNonlinearSol_iff (Lx Ly c : ℝ) (Nx Ny N : ℕ) (f : ℝ →
               compactOp (sampleGrid Lx Ly Nx Ny (fun x y ↦ g x y (t n))) q :=
   Iff.rfl
 
-/-- Auxiliary cut-off nonlinear variable-step BDF2 compact difference scheme (`\eqref{sch:Non_AE}`)
+/-- Auxiliary cut-off nonlinear variable-step BDF2 compact difference scheme (Eq. (3.11))
 obtained by replacing `f` with `cutoffFun f (m - δ) (M + δ)`. -/
 def IsDirichletAuxSol (Lx Ly c : ℝ) (Nx Ny N : ℕ) (f : ℝ → ℝ) (m M δ : ℝ)
     (g : ℝ → ℝ → ℝ → ℝ) (t τ : ℕ → ℝ) (u0 : GridFun Nx Ny) (bdry : ℕ → GridFun Nx Ny)
@@ -407,7 +407,7 @@ private lemma exists_dirichlet_aux_step {Lx Ly T c m M δ Kf : ℝ} {Nx Ny N n :
     linarith
 
 /-- Theorem `thm:Non_solva` (solvability of the auxiliary nonlinear compact difference scheme
-`\eqref{sch:Non_AE}`): under `4 K_f \tau \le 1`, the auxiliary scheme admits a solution on
+Eq. (3.11)): under `4 K_f \tau \le 1`, the auxiliary scheme admits a solution on
 `0 \le n \le N`. -/
 theorem thm_non_solva {Lx Ly T c m M δ Kf : ℝ} {Nx Ny N : ℕ}
     {f : ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ} {u0 : GridFun Nx Ny} {bdry : ℕ → GridFun Nx Ny}
@@ -815,7 +815,7 @@ private lemma doc_energy_gronwall_bound {hx hy T c m M δ Kf : ℝ} {N : ℕ}
   linarith
 
 /-- Theorem `thm:Non_unique` (uniqueness of the auxiliary nonlinear compact difference scheme
-`\eqref{sch:Non_AE}`): under `0 < r_k < 4.8645` and `4 \sqrt{3} K_f \tau \le 1`, any two solutions
+Eq. (3.11)): under `0 < r_k < 4.8645` and `4 \sqrt{3} K_f \tau \le 1`, any two solutions
 agree for all `n \le N`. -/
 theorem thm_non_unique {Lx Ly T c m M δ Kf : ℝ} {Nx Ny N : ℕ}
     {f : ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ} {u0 : GridFun Nx Ny} {bdry : ℕ → GridFun Nx Ny}
@@ -895,7 +895,7 @@ private lemma sum_Icc_triangle_swap_local {α : Type*} [AddCommMonoid α]
       ext k; simp only [Finset.mem_Icc, Finset.mem_filter]; omega
   rw [hL, hR, Finset.sum_comm]
 
-/-- Reusable DOC truncation-error double-sum estimate (`\eqref{EE:non_e7b}` and its `T`-uniform
+/-- Reusable DOC truncation-error double-sum estimate (Eq. (3.29) and its `T`-uniform
 consequence): if `r 1 \le C_5 \tau_1 + C_7 h^4` and `r m \le C_6 \tau_m \tau + C_7 h^4` for
 `2 \le m \le n`, then
 `\sum_{k=1}^n \sum_{m=1}^k \theta^{(k)}_{k-m} r_m \le (2 C_5 + C_6 T)\tau^2 + 3 C_7 T h^4`. -/
@@ -989,7 +989,7 @@ theorem sum_docKernel_trunc_le {t τ r : ℕ → ℝ} {C5 C6 C7 h T : ℝ} {N n 
   linarith
 
 /-- Theorem `thm:Conver_Non` (convergence of the auxiliary nonlinear compact difference scheme
-`\eqref{sch:Non_AE}`): under `0 < r_k < 4.8645` and `4 \sqrt{3} K_f \tau \le 1`,
+Eq. (3.11)): under `0 < r_k < 4.8645` and `4 \sqrt{3} K_f \tau \le 1`,
 `\|U^n - \bar{u}^n\|_h \le C_8 (\tau^2 + h^4)` for all `1 \le n \le N`. -/
 theorem thm_conver_non {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 : ℝ} {Nx Ny N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ} {uBar : ℕ → GridFun Nx Ny}
@@ -1176,7 +1176,7 @@ private lemma mem_Bdelta_of_error_le {Lx Ly T c m M δ ρ C8 Mt2 Mt3 Ms6 : ℝ} 
 
 /-- Theorem `thm:Conver_Non_New` (existence, `O(\tau^2 + h^4)` convergence, and uniqueness inside
 `B_\delta` and inside the error ball for the original nonlinear compact difference scheme
-`\eqref{sch:Non_CDM}`). -/
+Eq. (3.10)). -/
 theorem thm_conver_non_new {Lx Ly T c m M δ Kf Mt2 Mt3 Ms6 ρ : ℝ} {Nx Ny N : ℕ}
     {f : ℝ → ℝ} {g u : ℝ → ℝ → ℝ → ℝ} {t τ : ℕ → ℝ}
     (hLx : 0 < Lx) (hLy : 0 < Ly) (hc : 0 ≤ c) (hNx : 2 ≤ Nx) (hNy : 2 ≤ Ny) (hN : 1 ≤ N)
@@ -1357,7 +1357,7 @@ private lemma contDiff_max_zero_cube : ContDiff ℝ 2 (fun t : ℝ ↦ max 0 t ^
   exact continuous_const.mul (continuous_const.max continuous_id)
 
 /-- Erratum witness for Theorems `thm:Conver_Non_New` and `thm:Conver_Coarse`: without restricting
-solutions to `B_\delta`, the nonlinear compact difference scheme `\eqref{sch:Non_CDM}` fails to
+solutions to `B_\delta`, the nonlinear compact difference scheme Eq. (3.10) fails to
 have a globally unique solution for EVERY `c : \mathbb{R}` (in particular every `c > 0`) and EVERY
 `\tau_1 > 0` (including arbitrarily small `\tau_1 \le 1 / (4 \sqrt{3})`), even with exact solution
 `u \equiv 0`, `g \equiv 0`, `m = M = 0`, `\delta = 1`, `K_f = 1`, and globally `C^2` `f`. -/

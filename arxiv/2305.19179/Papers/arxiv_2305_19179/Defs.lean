@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damien Scieur, "Adaptive Quasi-Newton and
    Anderson Acceleration Framework with Explicit Global (Accelerated) Convergence Rates",
-   arXiv:2305.19179 (v1), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
+   arXiv:2305.19179 (v2), https://arxiv.org/abs/2305.19179. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 Core objects, assumptions, algorithmic models, and matrix/projection algebra for
 Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with Explicit Global
-(Accelerated) Convergence Rates* (`arXiv:2305.19179v1`).
+(Accelerated) Convergence Rates* (`arXiv:2305.19179v2`).
 
 ## Main declarations
 
@@ -40,16 +40,16 @@ Damien Scieur, *Adaptive Quasi-Newton and Anderson Acceleration Framework with E
 ## Source correspondence
 
 `ms.tex`:
-* `\label{assump:lipchitiz_hessian}`: `TauCeti.HasLipschitzHessian`
-* `\label{def:matrices_2}`, `\label{def:matrices}`, `\label{eq:error_vector}`:
+* Assumption 1: `TauCeti.HasLipschitzHessian`
+* Eq. (5), Eq. (6), Eq. (7):
   `dirMatrix`, `gradDiffMatrix`, `errorVector`
-* `\label{eq:type1_bound}`, `\label{eq:type2_bound}`: `type1Matrix`, `type1Model`, `type2Model`
-* `\label{def:p_projector}`, `\label{assump:projector_grad}`, `\label{assump:bounded_epsilon}`,
-  `\label{assump:bounded_conditionning}`: `gramProj`, `ReqProjectorGrad`, `ReqBoundedEpsilon`,
+* Type I bound, Type II bound: `type1Matrix`, `type1Model`, `type2Model`
+* Eq. (10), Requirement 1b, Requirement 2,
+  Requirement 3: `gramProj`, `ReqProjectorGrad`, `ReqBoundedEpsilon`,
   `ReqBoundedCond`
-* `\label{assump:bounded_radius}`, `\label{assump:star_convex}`, `\label{assump:convex}`:
+* Assumption 2, Assumption 3, Assumption 4:
   `HasBoundedSublevel`, `IsStarConvexAt`, `ConvexOn`
-* `\label{eq:inv_D}`, `\label{eq:kappaD}` (`missingproofs.tex`): `pseudoInvLeft`, `condNumber`
+* Eq. (34), Eq. (36) (`missingproofs.tex`): `pseudoInvLeft`, `condNumber`
 
 ## Source notes
 
@@ -57,7 +57,7 @@ None in definitions; see `README.md#formalization-notes` for statement-level fin
 sections.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,11 +76,11 @@ def dirMatrix (y z : Fin N → EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin
 
 /-- Definitional unfolding of `dirMatrix`. -/
 theorem dirMatrix_def (y z : Fin N → EuclideanSpace ℝ (Fin d)) :
-    dirMatrix y z = Matrix.of fun k i ↦ ((y i - z i) k) / ‖y i - z i‖ := rfl
+    dirMatrix y z = Matrix.of fun k i ↦ ((y i - z i) k) / ‖y i - z i‖ := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem dirMatrix_apply (y z : Fin N → EuclideanSpace ℝ (Fin d)) (k : Fin d) (i : Fin N) :
-    dirMatrix y z k i = ((y i - z i) k) / ‖y i - z i‖ := rfl
+    dirMatrix y z k i = ((y i - z i) k) / ‖y i - z i‖ := by with_unfolding_all rfl
 
 /-- Normalized gradient-difference matrix `G` whose `i`-th column is
 `(∇f (y i) - ∇f (z i)) / ‖y i - z i‖`. -/
@@ -92,19 +92,21 @@ def gradDiffMatrix (f : EuclideanSpace ℝ (Fin d) → ℝ)
 theorem gradDiffMatrix_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) :
     gradDiffMatrix f y z =
-      Matrix.of fun k i ↦ ((gradient f (y i) - gradient f (z i)) k) / ‖y i - z i‖ := rfl
+      Matrix.of fun k i ↦ ((gradient f (y i) - gradient f (z i)) k) / ‖y i - z i‖ := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem gradDiffMatrix_apply (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (k : Fin d) (i : Fin N) :
-    gradDiffMatrix f y z k i = ((gradient f (y i) - gradient f (z i)) k) / ‖y i - z i‖ := rfl
+    gradDiffMatrix f y z k i = ((gradient f (y i) - gradient f (z i)) k) / ‖y i - z i‖ := by
+  with_unfolding_all rfl
 
 /-- The `i`-th column of `dirMatrix y z` as a Euclidean vector `(y i - z i) / ‖y i - z i‖`. -/
 def dirCol (y z : Fin N → EuclideanSpace ℝ (Fin d)) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   (‖y i - z i‖)⁻¹ • (y i - z i)
 
 theorem dirCol_def (y z : Fin N → EuclideanSpace ℝ (Fin d)) (i : Fin N) :
-    dirCol y z i = (‖y i - z i‖)⁻¹ • (y i - z i) := rfl
+    dirCol y z i = (‖y i - z i‖)⁻¹ • (y i - z i) := by with_unfolding_all rfl
 
 /-- Multiplying `dirMatrix y z` on the right by standard basis vector `e_i` yields `dirCol`. -/
 theorem toEuclideanLin_dirMatrix_single (y z : Fin N → EuclideanSpace ℝ (Fin d)) (i : Fin N) :
@@ -126,7 +128,8 @@ def gradDiffCol (f : EuclideanSpace ℝ (Fin d) → ℝ)
 
 theorem gradDiffCol_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (y z : Fin N → EuclideanSpace ℝ (Fin d)) (i : Fin N) :
-    gradDiffCol f y z i = (‖y i - z i‖)⁻¹ • (gradient f (y i) - gradient f (z i)) := rfl
+    gradDiffCol f y z i = (‖y i - z i‖)⁻¹ • (gradient f (y i) - gradient f (z i)) := by
+  with_unfolding_all rfl
 
 /-- Multiplying `gradDiffMatrix f y z` by standard basis vector `e_i` yields `gradDiffCol`. -/
 theorem toEuclideanLin_gradDiffMatrix_single (f : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -144,11 +147,12 @@ def errorVector (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace
   WithLp.toLp 2 fun i ↦ ‖y i - z i‖ + 2 * ‖z i - x‖
 
 theorem errorVector_def (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
-    errorVector y z x = WithLp.toLp 2 fun i ↦ ‖y i - z i‖ + 2 * ‖z i - x‖ := rfl
+    errorVector y z x = WithLp.toLp 2 fun i ↦ ‖y i - z i‖ + 2 * ‖z i - x‖ := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem errorVector_apply (y z : Fin N → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d))
-    (i : Fin N) : errorVector y z x i = ‖y i - z i‖ + 2 * ‖z i - x‖ := rfl
+    (i : Fin N) : errorVector y z x i = ‖y i - z i‖ + 2 * ‖z i - x‖ := by with_unfolding_all rfl
 
 theorem errorVector_nonneg (y z : Fin N → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin N) : 0 ≤ errorVector y z x i := by
@@ -166,14 +170,14 @@ def pseudoInvLeft (D : Matrix (Fin d) (Fin N) ℝ) : Matrix (Fin N) (Fin d) ℝ 
   (Dᵀ * D)⁻¹ * Dᵀ
 
 theorem pseudoInvLeft_def (D : Matrix (Fin d) (Fin N) ℝ) :
-    pseudoInvLeft D = (Dᵀ * D)⁻¹ * Dᵀ := rfl
+    pseudoInvLeft D = (Dᵀ * D)⁻¹ * Dᵀ := by with_unfolding_all rfl
 
 /-- Orthogonal projector `P = D * (Dᵀ * D)⁻¹ * Dᵀ` onto the column span of `D`. -/
 def gramProj (D : Matrix (Fin d) (Fin N) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   D * (Dᵀ * D)⁻¹ * Dᵀ
 
 theorem gramProj_def (D : Matrix (Fin d) (Fin N) ℝ) :
-    gramProj D = D * (Dᵀ * D)⁻¹ * Dᵀ := rfl
+    gramProj D = D * (Dᵀ * D)⁻¹ * Dᵀ := by with_unfolding_all rfl
 
 theorem gramProj_eq_mul_pseudoInvLeft (D : Matrix (Fin d) (Fin N) ℝ) :
     gramProj D = D * pseudoInvLeft D := by
@@ -184,7 +188,7 @@ def condNumber (D : Matrix (Fin d) (Fin N) ℝ) : ℝ :=
   ‖pseudoInvLeft D‖ * ‖D‖
 
 theorem condNumber_def (D : Matrix (Fin d) (Fin N) ℝ) :
-    condNumber D = ‖pseudoInvLeft D‖ * ‖D‖ := rfl
+    condNumber D = ‖pseudoInvLeft D‖ * ‖D‖ := by with_unfolding_all rfl
 
 theorem condNumber_nonneg (D : Matrix (Fin d) (Fin N) ℝ) : 0 ≤ condNumber D := by
   rw [condNumber_def]
@@ -277,7 +281,7 @@ theorem toEuclideanLin_mul_apply {m n l : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin l) ℝ) (x : EuclideanSpace ℝ (Fin l)) :
     A.toEuclideanLin (B.toEuclideanLin x) = (A * B).toEuclideanLin x := by
   have hcomp : A.toEuclideanLin (B.toEuclideanLin x) =
-      (A.toLpLin 2 2 ∘ₗ B.toLpLin 2 2) x := rfl
+      (A.toLpLin 2 2 ∘ₗ B.toLpLin 2 2) x := by with_unfolding_all rfl
   rw [hcomp, ← Matrix.toLpLin_mul_same]
 
 /-- Identity matrix acts as identity under `toEuclideanLin`. -/
@@ -333,7 +337,7 @@ theorem norm_toEuclideanLin_gramProj_le {D : Matrix (Fin d) (Fin N) ℝ} (hD : I
     isSymmetric_toEuclideanLin_of_isSymm (isSymm_gramProj D)
   have hp_inner : ⟪p, p⟫_ℝ = ⟪p, v⟫_ℝ := by
     calc
-      ⟪p, p⟫_ℝ = ⟪(gramProj D).toEuclideanLin v, p⟫_ℝ := rfl
+      ⟪p, p⟫_ℝ = ⟪(gramProj D).toEuclideanLin v, p⟫_ℝ := by with_unfolding_all rfl
       _ = ⟪v, (gramProj D).toEuclideanLin p⟫_ℝ := hsym v p
       _ = ⟪v, p⟫_ℝ := by rw [h1]
       _ = ⟪p, v⟫_ℝ := real_inner_comm p v
@@ -423,7 +427,7 @@ def subproblemMatrix (D G : Matrix (Fin d) (Fin N) ℝ) (Γ : Matrix (Fin N) (Fi
   ((1 : ℝ) / 2) • (Gᵀ * D + Dᵀ * G + Γ)
 
 theorem subproblemMatrix_def (D G : Matrix (Fin d) (Fin N) ℝ) (Γ : Matrix (Fin N) (Fin N) ℝ) :
-    subproblemMatrix D G Γ = ((1 : ℝ) / 2) • (Gᵀ * D + Dᵀ * G + Γ) := rfl
+    subproblemMatrix D G Γ = ((1 : ℝ) / 2) • (Gᵀ * D + Dᵀ * G + Γ) := by with_unfolding_all rfl
 
 /-- Symmetry of `subproblemMatrix D G Γ` whenever `Γ` is symmetric. -/
 theorem isSymm_subproblemMatrix (D G : Matrix (Fin d) (Fin N) ℝ)
@@ -457,8 +461,8 @@ def type1Matrix (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin
 theorem type1Matrix_def (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
     (M : ℝ) :
     type1Matrix D G ε M =
-      ((1 : ℝ) / 2) • (Gᵀ * D + Dᵀ * G + (M * ‖D‖ * ‖ε‖) • (1 : Matrix (Fin N) (Fin N) ℝ)) :=
-  rfl
+      ((1 : ℝ) / 2) • (Gᵀ * D + Dᵀ * G + (M * ‖D‖ * ‖ε‖) • (1 : Matrix (Fin N) (Fin N) ℝ)) := by
+  with_unfolding_all rfl
 
 /-- Symmetry of `type1Matrix D G ε M`. -/
 theorem isSymm_type1Matrix (D G : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
@@ -482,8 +486,8 @@ theorem cubicSubspaceModel_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D : Mat
     (α : EuclideanSpace ℝ (Fin N)) :
     cubicSubspaceModel f D H M x α =
       f x + ⟪gradient f x, D.toEuclideanLin α⟫_ℝ +
-        ((1 : ℝ) / 2) * ⟪α, H.toEuclideanLin α⟫_ℝ + (M / 6) * ‖D.toEuclideanLin α‖ ^ 3 :=
-  rfl
+        ((1 : ℝ) / 2) * ⟪α, H.toEuclideanLin α⟫_ℝ + (M / 6) * ‖D.toEuclideanLin α‖ ^ 3 := by
+  with_unfolding_all rfl
 
 /-- Type I cubic-regularized multisecant model `m_I(α)` using `type1Matrix D G ε M`. -/
 def type1Model (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Matrix (Fin d) (Fin N) ℝ)
@@ -497,8 +501,7 @@ theorem type1Model_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Matrix (F
     type1Model f D G ε M x α =
       f x + ⟪gradient f x, D.toEuclideanLin α⟫_ℝ +
         ((1 : ℝ) / 2) * ⟪α, (type1Matrix D G ε M).toEuclideanLin α⟫_ℝ +
-        (M / 6) * ‖D.toEuclideanLin α‖ ^ 3 :=
-  rfl
+        (M / 6) * ‖D.toEuclideanLin α‖ ^ 3 := by with_unfolding_all rfl
 
 /-- Type II gradient-norm upper-bound model `‖∇f x + G α‖ + (M/2) (∑ |α i| * ε i + ‖D α‖^2)`. -/
 def type2Model (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Matrix (Fin d) (Fin N) ℝ)
@@ -512,26 +515,30 @@ theorem type2Model_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D G : Matrix (F
     (α : EuclideanSpace ℝ (Fin N)) :
     type2Model f D G ε M x α =
       ‖gradient f x + G.toEuclideanLin α‖ +
-        (M / 2) * ((∑ i : Fin N, |α i| * ε i) + ‖D.toEuclideanLin α‖ ^ 2) :=
-  rfl
+        (M / 2) * ((∑ i : Fin N, |α i| * ε i) + ‖D.toEuclideanLin α‖ ^ 2) := by
+  with_unfolding_all rfl
 
 /-- Assumption 2: the sublevel set `{x | f x ≤ f x₀}` has radius at most `R` around `xStar`
 (and `0 ≤ R`). -/
+@[expose]
 def HasBoundedSublevel (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ xStar : EuclideanSpace ℝ (Fin d)) (R : ℝ) : Prop :=
   0 ≤ R ∧ ∀ x, f x ≤ f x₀ → ‖x - xStar‖ ≤ R
 
 theorem hasBoundedSublevel_def (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₀ xStar : EuclideanSpace ℝ (Fin d)) (R : ℝ) :
-    HasBoundedSublevel f x₀ xStar R = (0 ≤ R ∧ ∀ x, f x ≤ f x₀ → ‖x - xStar‖ ≤ R) := rfl
+    HasBoundedSublevel f x₀ xStar R = (0 ≤ R ∧ ∀ x, f x ≤ f x₀ → ‖x - xStar‖ ≤ R) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem hasBoundedSublevel_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {x₀ xStar : EuclideanSpace ℝ (Fin d)} {R : ℝ} :
-    HasBoundedSublevel f x₀ xStar R ↔ 0 ≤ R ∧ ∀ x, f x ≤ f x₀ → ‖x - xStar‖ ≤ R := Iff.rfl
+    HasBoundedSublevel f x₀ xStar R ↔ 0 ≤ R ∧ ∀ x, f x ≤ f x₀ → ‖x - xStar‖ ≤ R := by
+  with_unfolding_all exact Iff.rfl
 
 /-- Assumption 3 (star-convexity): `f ((1 - τ) x + τ xStar) ≤ (1 - τ) f x + τ f xStar`
 for all `x` and `τ ∈ [0, 1]`. -/
+@[expose]
 def IsStarConvexAt (f : EuclideanSpace ℝ (Fin d) → ℝ) (xStar : EuclideanSpace ℝ (Fin d)) :
     Prop :=
   ∀ x : EuclideanSpace ℝ (Fin d), ∀ τ ∈ Set.Icc (0 : ℝ) 1,
@@ -540,14 +547,15 @@ def IsStarConvexAt (f : EuclideanSpace ℝ (Fin d) → ℝ) (xStar : EuclideanSp
 theorem isStarConvexAt_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (xStar : EuclideanSpace ℝ (Fin d)) :
     IsStarConvexAt f xStar =
       (∀ x : EuclideanSpace ℝ (Fin d), ∀ τ ∈ Set.Icc (0 : ℝ) 1,
-        f ((1 - τ) • x + τ • xStar) ≤ (1 - τ) * f x + τ * f xStar) := rfl
+        f ((1 - τ) • x + τ • xStar) ≤ (1 - τ) * f x + τ * f xStar) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem isStarConvexAt_iff {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {xStar : EuclideanSpace ℝ (Fin d)} :
     IsStarConvexAt f xStar ↔
       ∀ x : EuclideanSpace ℝ (Fin d), ∀ τ ∈ Set.Icc (0 : ℝ) 1,
-        f ((1 - τ) • x + τ • xStar) ≤ (1 - τ) * f x + τ * f xStar := Iff.rfl
+        f ((1 - τ) • x + τ • xStar) ≤ (1 - τ) * f x + τ * f xStar := by
+  with_unfolding_all exact Iff.rfl
 
 /-- Convex functions on `Set.univ` are star-convex at every point `xStar`. -/
 theorem IsStarConvexAt.of_convexOn {f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -559,41 +567,46 @@ theorem IsStarConvexAt.of_convexOn {f : EuclideanSpace ℝ (Fin d) → ℝ}
   simpa [smul_eq_mul] using h
 
 /-- Requirement 1b at step `x` with direction matrix `D`: `P (∇f x) = ∇f x`. -/
+@[expose]
 def ReqProjectorGrad (f : EuclideanSpace ℝ (Fin d) → ℝ) (D : Matrix (Fin d) (Fin N) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Prop :=
   (gramProj D).toEuclideanLin (gradient f x) = gradient f x
 
 theorem reqProjectorGrad_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (D : Matrix (Fin d) (Fin N) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    ReqProjectorGrad f D x = ((gramProj D).toEuclideanLin (gradient f x) = gradient f x) := rfl
+    ReqProjectorGrad f D x = ((gramProj D).toEuclideanLin (gradient f x) = gradient f x) := by
+  with_unfolding_all rfl
 
 @[simp, grind =]
 theorem reqProjectorGrad_iff {f : EuclideanSpace ℝ (Fin d) → ℝ} {D : Matrix (Fin d) (Fin N) ℝ}
     {x : EuclideanSpace ℝ (Fin d)} :
-    ReqProjectorGrad f D x ↔ (gramProj D).toEuclideanLin (gradient f x) = gradient f x := Iff.rfl
+    ReqProjectorGrad f D x ↔ (gramProj D).toEuclideanLin (gradient f x) = gradient f x := by
+  with_unfolding_all exact Iff.rfl
 
 /-- Requirement 2: relative error bound `‖ε‖ ≤ δ * ‖D‖` (and `0 ≤ δ`, guarding `‖D‖ = 0`). -/
+@[expose]
 def ReqBoundedEpsilon (D : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
     (δ : ℝ) : Prop :=
   0 ≤ δ ∧ ‖ε‖ ≤ δ * ‖D‖
 
 theorem reqBoundedEpsilon_def (D : Matrix (Fin d) (Fin N) ℝ) (ε : EuclideanSpace ℝ (Fin N))
-    (δ : ℝ) : ReqBoundedEpsilon D ε δ = (0 ≤ δ ∧ ‖ε‖ ≤ δ * ‖D‖) := rfl
+    (δ : ℝ) : ReqBoundedEpsilon D ε δ = (0 ≤ δ ∧ ‖ε‖ ≤ δ * ‖D‖) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem reqBoundedEpsilon_iff {D : Matrix (Fin d) (Fin N) ℝ} {ε : EuclideanSpace ℝ (Fin N)}
-    {δ : ℝ} : ReqBoundedEpsilon D ε δ ↔ 0 ≤ δ ∧ ‖ε‖ ≤ δ * ‖D‖ := Iff.rfl
+    {δ : ℝ} : ReqBoundedEpsilon D ε δ ↔ 0 ≤ δ ∧ ‖ε‖ ≤ δ * ‖D‖ := by with_unfolding_all exact Iff.rfl
 
 /-- Requirement 3: `Dᵀ * D` is invertible and `condNumber D ≤ κ` (and `0 ≤ κ`). -/
+@[expose]
 def ReqBoundedCond (D : Matrix (Fin d) (Fin N) ℝ) (κ : ℝ) : Prop :=
   IsUnit (Dᵀ * D) ∧ condNumber D ≤ κ
 
 theorem reqBoundedCond_def (D : Matrix (Fin d) (Fin N) ℝ) (κ : ℝ) :
-    ReqBoundedCond D κ = (IsUnit (Dᵀ * D) ∧ condNumber D ≤ κ) := rfl
+    ReqBoundedCond D κ = (IsUnit (Dᵀ * D) ∧ condNumber D ≤ κ) := by with_unfolding_all rfl
 
 @[simp, grind =]
 theorem reqBoundedCond_iff {D : Matrix (Fin d) (Fin N) ℝ} {κ : ℝ} :
-    ReqBoundedCond D κ ↔ IsUnit (Dᵀ * D) ∧ condNumber D ≤ κ := Iff.rfl
+    ReqBoundedCond D κ ↔ IsUnit (Dᵀ * D) ∧ condNumber D ≤ κ := by with_unfolding_all exact Iff.rfl
 
 end PaperModelsAndAssumptions
 

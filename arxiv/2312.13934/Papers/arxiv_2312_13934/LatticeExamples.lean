@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Empty-Child Obstacle, Parent Bottlenecks, Cyclic Rolewicz Shifts, and Schauder Shifts
 
 This module formalizes the Section 1 empty-child non-hypercyclicity obstacle and the first three
-items of Section 6 of `arXiv:2312.13934v1` under standard Lean axioms:
+items of Section 6 of `arXiv:2312.13934v2` under standard Lean axioms:
 
 1. **Empty-child obstacle (Section 1)**: if `chi G v = ∅`, then `(B f) v = 0` and
    `(B^n f) v = 0` (`n ≥ 1`), so no bounded backward shift on $\ell^p(V, \mu)$ or $c_0(V, \mu)$ is
@@ -60,7 +60,7 @@ items of Section 6 of `arXiv:2312.13934v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Sections 1, 6):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Sections 1, 6):
 Section 1 `Chi(v) = \emptyset`, Example 1 (`bottleneckDigraph`), Example 2 (`cycleNatShiftLp`),
 and the Schauder-basis remark (`schauderCoordSeq_conj_weightedShift`).
 

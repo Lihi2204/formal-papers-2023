@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ prolong2Action}`, together with coordinate-sum expansions, equivalence with
 `SatisfiesLinearisedSymmetry`, and closed-form prolonged infinitesimals of $X_z = \partial_z$
 and $X_G = -K\exp(pz)\partial_z + u\exp(pz)\partial_u$ from Sections 2 and 2.1 (lines 116–165)
 and Supplementary Material Section 1 (lines 480–484) of Borgqvist, Ohlsson, Zhou, and Baker
-(`arXiv:2310.08296v1`).
+(`arXiv:2310.08296v2`).
 
 ## Main declarations
 

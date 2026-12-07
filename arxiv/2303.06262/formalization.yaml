@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.06262"
     source_category: "arxiv"
     arxiv: "2303.06262"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1016/j.laa.2023.07.016"
     venue: "Linear Algebra and its Applications, Volume 676, 1 November 2023, Pages 277-295"
 

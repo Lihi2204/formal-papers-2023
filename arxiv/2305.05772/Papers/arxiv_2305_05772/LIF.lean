@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard A. Moser, Michael Lunglmayr,
    "Spiking Neural Networks in the Alexiewicz Topology: A New Perspective on Analysis and Error
-   Bounds", arXiv:2305.05772 (v1), https://arxiv.org/abs/2305.05772v1. Original paper copyright
+   Bounds", arXiv:2305.05772 (v2), https://arxiv.org/abs/2305.05772v2. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 Formalizes the continuous-time leaky integrate-and-fire (LIF) operator and layered feedforward
 spiking neural networks from Section 2 of Moser & Lunglmayr
-(`arXiv:2305.05772v1`), including *reset-to-zero*, *reset-by-subtraction*, and *reset-to-mod*
+(`arXiv:2305.05772v2`), including *reset-to-zero*, *reset-by-subtraction*, and *reset-to-mod*
 re-initialization modes, equivariance properties, and sub-threshold characterization. (The
 discrete-time LIF models of Section 2 (Algorithm 1, Eq. (8)) are formalized in
 `Papers/arxiv_2305_05772/DiscreteLIF.lean`.)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujie Wang, Xiangru Xu, "Immersion and
    Invariance-based Disturbance Observer and Its Application to Safe Control", arXiv:2309.06718
-   (v1), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2309.06718. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Section IV IIDOB-CBF admissibility conditions (`iidobCBFPsi0`, `iidobCBFPsi1`,
 `iidobCBFInputSet`), safe-set forward invariance theorem (`safeSet_forward_invariant_of_iidobCBF`),
 and the closed-form convex IIDOB-CBF-QP controller (`iidobCBFQPControl`) for
-`arXiv:2309.06718v1`, proved under standard Lean axioms.
+`arXiv:2309.06718v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ and the closed-form convex IIDOB-CBF-QP controller (`iidobCBFQPControl`) for
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2309.06718v1`), Section IV
+From `main.tex` (`arXiv:2309.06718v2`), Section IV
 (`\label{sec:dobcbf}`, lines 530–591):
 * Safe control admissibility `\label{cbfpsi01}`, $K_{BF}$, and
   Theorem 2 `\label{theorem:cbf}`: `iidobCBFPsi0`, `iidobCBFPsi1`, `iidobCBFInputSet`,

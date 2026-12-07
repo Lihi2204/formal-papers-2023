@@ -1,10 +1,10 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Minibatch
-   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307,
+   Adapted (AI-generated Lean 4 formalization) from: Xianjin Yang, Houman Owhadi, "A Mini-Batch
+   Method for Solving Nonlinear PDEs with Gaussian Processes", arXiv:2306.00307v3,
    https://arxiv.org/abs/2306.00307, DOI: https://doi.org/10.1137/23m1576372. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Algorithm 1, Conditional Descent (`pronlmid`), and Main Convergence Theorem (`nlmt`)
+# Algorithm 1, Conditional Descent (Proposition 3.8), and Main Convergence Theorem (Theorem 3.10)
 
 This module formalizes Algorithm 1 and the stochastic convergence theory in
-Section 3.3 of Xianjin Yang and Houman Owhadi, *A Minibatch Method for Solving Nonlinear PDEs with
-Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
+Section 3.3 of Xianjin Yang and Houman Owhadi, *A Mini-Batch Method for Solving Nonlinear PDEs with
+Gaussian Processes* (`arXiv:2306.00307v3`, `MinibatchGP.tex`):
 
-1. **Algorithm 1 (`\label{alg:1}`, lines 408–428)**:
+1. **Algorithm 1 (`MinibatchGP.tex:422-442`, Eqs. (2.11)–(2.12))**:
    - Recursive iterates `algZ` (`z^1, ..., z^{K+1}`), `algU` (`u^{k+1}`), and randomized output
      `algOutput`, `algOutputU`, `algOutputZ`, with
      feasibility `algZ_mem` and step optimality `algPair_isMinOn`.
@@ -35,44 +35,50 @@ Gaussian Processes* (`arXiv:2306.00307`, `StochasticGP.tex`):
      (`algBatchMeasure.prod (uniformFinMeasure K hK)`), paired with the prefix filtration
      `histSigma K k` (`prefixMap K k`) and conditional expectation identity
      `condExp_histSigma_eq_integral`.
-2. **Repaired Proposition `pronlmid` (`\label{nllteq}`, lines 665–685 & 1249–1281)**:
+2. **Repaired Proposition 3.8 (`MinibatchGP.tex:686-706` & `1284-1316`, Eq. (3.14))**:
    `pronlmid_conditional_descent` and `exists_pronlmid_conditional_descent`, proving
    `(ρ(ρ - μ) / (2(γ_k - μ))) ‖zHat^k - z^k‖² + (ρ(γ_k - ρ) / (2(γ_k - μ))) E_k[‖z^{k+1} - z^k‖²]`
    `≤ φ_{1/ρ}(z^k) - E_k[φ_{1/ρ}(z^{k+1})] + ρ ε_k / (γ_k - μ)`
    almost everywhere with the repaired `φ_{1/ρ}(z^k)` term on the right-hand side.
-3. **Repaired Main Theorem `nlmt` (`\label{nlmcvt}`, lines 722–746)**:
-   `exists_convergence_rate_algZ`, `exists_convergence_rate_algZ_at_min`, and
+3. **Repaired Main Theorem 3.10 (`MinibatchGP.tex:740-762`, Eq. (3.16))**:
+   `convergenceConst`, `exists_convergence_rate_algZ`, `exists_convergence_rate_algZ_at_min`, and
    `exists_output_stationarity_rate`, proving
    `E[‖∇φ_{1/ρ}(z^{k*})‖²] ≤ 2ρ(γ - μ)Δ / ((ρ - μ)K) + Cρ² / (M(ρ - μ)min{λ, γ - μ})`
-   with the repaired `Δ = φ_{1/ρ}(z^1) - min_{z ∈ X} φ_{1/ρ}(z)`, together with the representer
-   formula and normal-cone KKT stationarity rate for `(algOutputU, algOutputZ)`.
+   with the repaired `Δ = φ_{1/ρ}(z^1) - min_{z ∈ X} φ_{1/ρ}(z)` and `C = convergenceConst lam`
+   `beta r L U_f G_f` quantified strictly prior to `(U, N, n, phi, f, y, X, H_f)` as well as
+   `(M, K, ρ, γ, z₁)`, together with the representer formula and normal-cone KKT stationarity rate
+   for `(algOutputU, algOutputZ)`.
 
 ## Main declarations
 
 - `algZ`, `algU`, `algOutput`, `algOutputU`, `algOutputZ`, `algZ_mem`, `algPair_isMinOn`.
 - `algBatchMeasure`, `algMeasure`, `prefixMap`, `histSigma`, `condExp_histSigma_eq_integral`.
-- `pronlmid_conditional_descent`, `exists_pronlmid_conditional_descent`.
+- `convergenceConst`, `pronlmid_conditional_descent`, `exists_pronlmid_conditional_descent`.
 - `exists_convergence_rate_algZ`, `exists_convergence_rate_algZ_at_min`,
   `exists_output_stationarity_rate`.
 
 ## Source correspondence
 
-- Algorithm 1 (`lines 408–428`, Eqs. `\label{alg:1:upts}` & `\label{alg:1:fnop}`):
+- Algorithm 1 (`MinibatchGP.tex:422-442`, Eqs. (2.11) & (2.12)):
   `algZ`, `algU`, `algOutput`, `algOutputU`, `algOutputZ`.
-- Proposition `\label{pronlmid}` (`lines 665–685` & `1249–1281`, Eq. `\label{nllteq}`):
+- Proposition 3.8 (`MinibatchGP.tex:686-706` & `1284-1316`, Eq. (3.14)):
   `pronlmid_conditional_descent`, `exists_pronlmid_conditional_descent`.
-- Theorem `\label{nlmt}` (`lines 722–746`, Eq. `\label{nlmcvt}`):
-  `exists_convergence_rate_algZ`, `exists_convergence_rate_algZ_at_min`,
+- Theorem 3.10 (`MinibatchGP.tex:740-762`, Eq. (3.16)):
+  `convergenceConst`, `exists_convergence_rate_algZ`, `exists_convergence_rate_algZ_at_min`,
   `exists_output_stationarity_rate`.
 
 ## Formalization Notes
 
-Both Proposition `\label{pronlmid}` (`line 682`) and Theorem `\label{nlmt}` (`line 729`) in
-`StochasticGP.tex` write `φ_{1/ρ}(zHat^k)` / `φ_{1/ρ}(zHat^1)` instead of `φ_{1/ρ}(z^k)` /
-`φ_{1/ρ}(z^1)` (and line 741 omits the `1/ρ` subscript on `φ`). Explicit counterexamples on
-genuine scalar RKHS carriers appear in `Counterexamples.lean`; this module proves the repaired
-statements. Theorem `\label{nlmt}` is also proved for all `U_f * H_f < ρ` with `0 < ρ` (covering
-both `U_f * H_f = 0` and `0 < U_f * H_f`).
+1. Both Proposition 3.8 (`MinibatchGP.tex:703`, Eq. (3.14)) and Theorem 3.10
+   (`MinibatchGP.tex:747, 759`, Eq. (3.16)) write `φ_{1/ρ}(zHat^k)` / `φ_{1/ρ}(zHat^1)` instead of
+   `φ_{1/ρ}(z^k)` / `φ_{1/ρ}(z^1)` (and line 759 omits the `1/ρ` subscript on `φ`). Explicit
+   counterexamples on `GaussianRKHS2D` appear in `Counterexamples.lean`; this module proves the
+   repaired statements. Theorem 3.10 is also proved for all `U_f * H_f < ρ` with `0 < ρ` (covering
+   both `U_f * H_f = 0` and `0 < U_f * H_f`).
+2. Inheriting Lemma 3.6 (`Stability.lean`), `exists_convergence_rate_algZ` and its companions take
+   `0 ∈ X`, `diam X ≤ r`, and a uniform Lipschitz modulus `G_f` of `f` on `X`, yielding a constant
+   `C = convergenceConst lam beta r L U_f G_f` quantified prior to all problem data
+   `(U, N, n, phi, f, y, X, H_f)` as well as `(M, K, ρ, γ, z₁)`.
 -/
 
 public section
@@ -151,7 +157,8 @@ theorem algU_def
       (modelProx (sampleObj phi f y lam beta) X (γ_seq k.1) (ω k)
         (algZ phi f y X lam beta z₁ γ_seq ω k.1)).1 := by rfl
 
-/-- Final output pair `(uHat^{k*}, zHat^{k*})` of Algorithm 1 (`\label{alg:1:fnop}`, line 423). -/
+/-- Final output pair `(uHat^{k*}, zHat^{k*})` of Algorithm 1 (`MinibatchGP.tex:436`, Eq. (2.12)).
+-/
 def algOutput
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     (f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ)
@@ -338,6 +345,10 @@ instance instIsProbabilityMeasureAlgMeasure (N M K : ℕ) (hN : 0 < N) (hK : 0 <
 def prefixMap {M N : ℕ} (K k : ℕ) (ω : Fin K → (Fin M → Fin N)) :
     {j : Fin K // (j : ℕ) < k} → (Fin M → Fin N) :=
   fun j ↦ ω j.1
+
+/-- Definitional unfolding of `prefixMap`. -/
+theorem prefixMap_def {M N : ℕ} (K k : ℕ) (ω : Fin K → (Fin M → Fin N)) :
+    prefixMap K k ω = fun j : {j : Fin K // (j : ℕ) < k} ↦ ω j.1 := by rfl
 
 /-- History σ-algebra `ℱ_k` generated by the mini-batches drawn strictly before step `k`. -/
 @[instance_reducible]
@@ -651,7 +662,8 @@ private lemma pronlmid_step_integral (hN : 0 < N) {M : ℕ} (hM : 0 < M)
           relaxedMoreauEnv phi f y X lam beta rho (zNext batch) ∂P_B) +
         rho * eps / (gamma - U_f * H_f) := by
   intro P_B zHat zNext
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   set mu := U_f * H_f
   have hgm_pos : 0 < gamma - mu := sub_pos.mpr hgamma
   have hex_rho := exists_relaxedProx_pair hN phi f y hlam hbeta rho hXc hXn hcont zBar
@@ -801,7 +813,7 @@ private lemma pronlmid_step_integral (hN : 0 < N) {M : ℕ} (hM : 0 < M)
   linarith [hphi_zBar, hphi_next_int, hscale,
     congrArg (· * ‖zHat - zBar‖ ^ 2) hcoeff]
 
-/-- **Repaired Proposition `pronlmid`** (`\label{nllteq}`, lines 665–685 & 1249–1281):
+/-- **Repaired Proposition 3.8 (`MinibatchGP.tex:686-706` & `1284-1316`, Eq. (3.14))**:
 for any step `k : Fin K`, step size `U_f * H_f < γ_seq k.1`, envelope parameter `0 < ρ`, and
 stability bound `IsModelProxStable hN (sampleObj phi f y lam beta) X (γ_seq k.1) M hM eps_k`,
 the conditional descent inequality holds almost everywhere wrt `algBatchMeasure N M K hN` with the
@@ -831,7 +843,8 @@ theorem pronlmid_conditional_descent (hN : 0 < N) {M K : ℕ} (hM : 0 < M)
             relaxedMoreauEnv phi f y X lam beta rho
               (algZ phi f y X lam beta z₁ γ_seq ω' (k.1 + 1)) | histSigma N M K k.1] ω) +
         rho * eps_k / (γ_seq k.1 - U_f * H_f) := by
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hcont : ∀ i, ContinuousOn (f i) (X i) :=
+    fun i ↦ ((regularObservations_iff.mp hf).2.2.1 i).continuous.continuousOn
   obtain ⟨zOf, hzOf⟩ := exists_algZ_factor hN phi f y X lam beta z₁ γ_seq k.isLt.le
   let Φ₁ : ({j : Fin K // (j : ℕ) < k.1} → (Fin M → Fin N)) → (Fin M → Fin N) → ℝ :=
     fun p batch ↦
@@ -884,45 +897,6 @@ theorem pronlmid_conditional_descent (hN : 0 < N) {M K : ℕ} (hM : 0 < M)
     hstab_at
   simpa only [Φ₁, Φ₂, ← hzOf ω] using hstep
 
-/-- **Repaired Proposition `pronlmid` with explicit Lemma `nlstles` stability rate**
-(`\label{nllteq}` + `\label{nonepsdef}`): there exists `C > 0` independent of `M`, `K`, `ρ`,
-`γ_seq`, and `z₁` such that for all `0 < M`, `0 < ρ`, `z₁ ∈ Optimization.productSet X`, and `k : Fin
-K`
-with `U_f * H_f < γ_seq k.1`, Eq. `\label{nllteq}` holds with
-`ε_k = C / (M * min lam (γ_seq k.1 - U_f * H_f))`. -/
-theorem exists_pronlmid_conditional_descent (hN : 0 < N)
-    (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
-    {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))}
-    {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ {M K : ℕ}, 0 < M → ∀ {rho : ℝ}, 0 < rho →
-        ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
-        ∀ (γ_seq : ℕ → ℝ) (k : Fin K), U_f * H_f < γ_seq k.1 →
-        let eps_k := C / ((M : ℝ) * min lam (γ_seq k.1 - U_f * H_f))
-        ∀ᵐ ω ∂(algBatchMeasure N M K hN),
-          (rho * (rho - U_f * H_f) / (2 * (γ_seq k.1 - U_f * H_f))) *
-              ‖(relaxedProx phi f y X lam beta rho
-                  (algZ phi f y X lam beta z₁ γ_seq ω k.1)).2 -
-                algZ phi f y X lam beta z₁ γ_seq ω k.1‖ ^ 2 +
-            (rho * (γ_seq k.1 - rho) / (2 * (γ_seq k.1 - U_f * H_f))) *
-              ((algBatchMeasure N M K hN)[fun ω' ↦
-                  ‖algZ phi f y X lam beta z₁ γ_seq ω' (k.1 + 1) -
-                    algZ phi f y X lam beta z₁ γ_seq ω' k.1‖ ^ 2 | histSigma N M K k.1] ω) ≤
-          relaxedMoreauEnv phi f y X lam beta rho (algZ phi f y X lam beta z₁ γ_seq ω k.1) -
-            ((algBatchMeasure N M K hN)[fun ω' ↦
-                relaxedMoreauEnv phi f y X lam beta rho
-                  (algZ phi f y X lam beta z₁ γ_seq ω' (k.1 + 1)) | histSigma N M K k.1] ω) +
-            rho * eps_k / (γ_seq k.1 - U_f * H_f) := by
-  obtain ⟨C, hC, hstab⟩ :=
-    exists_isModelProxStable_sampleObj hN phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨C, hC, fun {M K} hM {rho} hrho {z₁} hz₁ γ_seq k hγk ↦ ?_⟩
-  exact pronlmid_conditional_descent hN hM phi hlam hbeta hrho hXconv hXc hXn hf hz₁ γ_seq k hγk
-    (hstab hM hγk)
-
 omit [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] in
 private lemma sum_range_telescope (V : ℕ → ℝ) (K : ℕ) :
     ∑ k ∈ Finset.range K, (V k - V (k + 1)) = V 0 - V K := by
@@ -932,41 +906,31 @@ private lemma sum_range_telescope (V : ℕ → ℝ) (K : ℕ) :
     rw [Finset.sum_range_succ, ih]
     ring
 
-/-- **Repaired Main Theorem `nlmt`** (`\label{nlmcvt}`, lines 722–746):
-under Assumptions `\label{hypnlphibd}` (`BoundedDualOps`) and `\label{hypf}`
-(`RegularObservations`), there exists a constant `C > 0` independent of `M`, `K`, `ρ`, `γ`, and
-`z₁` such that for all `0 < M`, `0 < K`, `U_f * H_f < ρ`, `ρ < γ`, and `z₁ ∈ Optimization.productSet
-X`,
-the randomized iterate `z^{k*}` of Algorithm 1 with constant step size `γ` satisfies
-`E[‖∇φ_{1/ρ}(z^{k*})‖²] ≤ 2ρ(γ - μ)Δ / ((ρ - μ)K) + Cρ² / (M(ρ - μ)min{λ, γ - μ})`,
-where `Δ = φ_{1/ρ}(z₁) - sInf (φ_{1/ρ} '' Optimization.productSet X)` (`μ = U_f * H_f`). -/
-theorem exists_convergence_rate_algZ (hN : 0 < N)
+private lemma convergence_rate_algZ_of_stability (hN : 0 < N)
     (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
     {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
     {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))}
-    {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
+    {U_f H_f lam beta C_s : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta)
     (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
-        U_f * H_f < rho → rho < gamma →
-        ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
-          let minVal := sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X)
-          let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ - minVal
-          ∫ p : (Fin K → (Fin M → Fin N)) × Fin K,
-              ‖gradient (relaxedMoreauEnv phi f y X lam beta rho)
-                (algZ phi f y X lam beta z₁ (fun _ ↦ gamma) p.1 p.2.1)‖ ^ 2
-              ∂(algMeasure N M K hN hK) ≤
-            2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
-              C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f)) := by
-  obtain ⟨C_s, hCs, hdesc⟩ :=
-    exists_pronlmid_conditional_descent hN phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨2 * C_s, by positivity, fun {M K} hM hK {rho gamma} hrho_mu hgamma_rho {z₁} hz₁ ↦ ?_⟩
+    (hf : RegularObservations f y X U_f H_f)
+    {M K : ℕ} (hM : 0 < M) (hK : 0 < K) {rho gamma : ℝ}
+    (hrho_mu : U_f * H_f < rho) (hgamma_rho : rho < gamma)
+    {z₁ : LatentSpace n} (hz₁ : z₁ ∈ Optimization.productSet X)
+    (hstab : IsModelProxStable hN (sampleObj phi f y lam beta) X gamma M hM
+      (C_s / ((M : ℝ) * min lam (gamma - U_f * H_f)))) :
+    let minVal := sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X)
+    let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ - minVal
+    ∫ p : (Fin K → (Fin M → Fin N)) × Fin K,
+      ‖gradient (relaxedMoreauEnv phi f y X lam beta rho)
+        (algZ phi f y X lam beta z₁ (fun _ ↦ gamma) p.1 p.2.1)‖ ^ 2 ∂(algMeasure N M K hN hK) ≤
+      2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
+        (2 * C_s) * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f)) := by
   intro minVal Δ
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
+  have hf_tuple := regularObservations_iff.mp hf
+  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf_tuple.2.2.1 i).continuous.continuousOn
   set mu := U_f * H_f
-  have hmu_nn : 0 ≤ mu := mul_nonneg hf.1 hf.2.1
+  have hmu_nn : 0 ≤ mu := mul_nonneg hf_tuple.1 hf_tuple.2.1
   have hrho_pos : 0 < rho := lt_of_le_of_lt hmu_nn hrho_mu
   have hgamma_mu : mu < gamma := hrho_mu.trans hgamma_rho
   have hrm_pos : 0 < rho - mu := sub_pos.mpr hrho_mu
@@ -987,7 +951,8 @@ theorem exists_convergence_rate_algZ (hN : 0 < N)
       ((rho - mu) / (2 * rho * (gamma - mu))) * G k ≤
         (V k - V (k + 1)) + rho * eps / (gamma - mu) := by
     intro k hk
-    have hae := hdesc hM hrho_pos hz₁ γ_seq ⟨k, hk⟩ hgamma_mu
+    have hae := pronlmid_conditional_descent hN hM phi hlam hbeta hrho_pos hXconv hXc hXn hf hz₁
+      γ_seq ⟨k, hk⟩ hgamma_mu hstab
     have hae_nn :
         0 ≤ᵐ[P] P[fun ω' ↦
           ‖algZ phi f y X lam beta z₁ γ_seq ω' (k + 1) -
@@ -1118,35 +1083,159 @@ theorem exists_convergence_rate_algZ (hN : 0 < N)
   rw [hlhs_simp, hrhs_simp] at hmult
   exact hmult
 
-/-- Equivalent form of Repaired Main Theorem `nlmt` evaluated against any global
-minimizer `zStar ∈ Optimization.productSet X` of `relaxedMoreauEnv`
-(`exists_isMinOn_relaxedMoreauEnv`), with
-`Δ = φ_{1/ρ}(z₁) - φ_{1/ρ}(zStar)`. -/
-theorem exists_convergence_rate_algZ_at_min (hN : 0 < N)
-    (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
-    {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))}
-    {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
+end ConvergenceProofs
+
+section UniformConvergenceRates
+
+/-- Explicit constant `C` for Theorem 3.10 (`MinibatchGP.tex:742`, Eq. (3.16)),
+depending only on `(lam, beta, r, L, U_f, G_f)`. -/
+def convergenceConst (lam beta r L U_f G_f : ℝ) : ℝ :=
+  2 * stabilityConst lam beta r L U_f G_f
+
+/-- Definitional unfolding of `convergenceConst`. -/
+theorem convergenceConst_def (lam beta r L U_f G_f : ℝ) :
+    convergenceConst lam beta r L U_f G_f = 2 * stabilityConst lam beta r L U_f G_f := by rfl
+
+/-- Strict positivity of `convergenceConst`. -/
+theorem convergenceConst_pos (lam beta r L U_f G_f : ℝ) :
+    0 < convergenceConst lam beta r L U_f G_f := by
+  rw [convergenceConst_def]
+  exact mul_pos zero_lt_two (stabilityConst_pos lam beta r L U_f G_f)
+
+/-- **Repaired Proposition 3.8 with Lemma 3.6 stability rate**
+(`MinibatchGP.tex:686-706`, Eq. (3.14) + Eq. (3.11)): there exists `C > 0` depending only on
+`(lam, beta, r, L, U_f, G_f)` (quantified strictly prior to all problem data
+`(U, N, n, phi, f, y, X, H_f)` as well as `(M, K, ρ, γ_seq, z₁)`) such that for all `0 < M`,
+`0 < ρ`, `z₁ ∈ Optimization.productSet X`, and `k : Fin K` with `U_f * H_f < γ_seq k.1`, Eq. (3.14)
+holds with `ε_k = C / (M * min lam (γ_seq k.1 - U_f * H_f))`. -/
+theorem exists_pronlmid_conditional_descent
+    {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hGf : 0 ≤ G_f) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
-        U_f * H_f < rho → rho < gamma →
-        ∀ {z₁ zStar : LatentSpace n}, z₁ ∈ Optimization.productSet X → zStar ∈
-        Optimization.productSet X →
-          IsMinOn (relaxedMoreauEnv phi f y X lam beta rho) (Optimization.productSet X) zStar →
-          let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ -
-            relaxedMoreauEnv phi f y X lam beta rho zStar
-          ∫ p : (Fin K → (Fin M → Fin N)) × Fin K,
+      ∀ {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+        {N : ℕ} (hN : 0 < N) {n : Fin N → ℕ}
+        (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+        {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+        {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {H_f : ℝ},
+        BoundedDualOps phi L →
+        (∀ i, Convex ℝ (X i)) →
+        (∀ i, IsCompact (X i)) →
+        (∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i) →
+        Metric.diam (Optimization.productSet X) ≤ r →
+        RegularObservations f y X U_f H_f →
+        (∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+          x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖) →
+        ∀ {M K : ℕ}, 0 < M → ∀ {rho : ℝ}, 0 < rho →
+          ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
+          ∀ (γ_seq : ℕ → ℝ) (k : Fin K), U_f * H_f < γ_seq k.1 →
+          let eps_k := C / ((M : ℝ) * min lam (γ_seq k.1 - U_f * H_f))
+          ∀ᵐ ω ∂(algBatchMeasure N M K hN),
+            (rho * (rho - U_f * H_f) / (2 * (γ_seq k.1 - U_f * H_f))) *
+                ‖(relaxedProx phi f y X lam beta rho
+                    (algZ phi f y X lam beta z₁ γ_seq ω k.1)).2 -
+                  algZ phi f y X lam beta z₁ γ_seq ω k.1‖ ^ 2 +
+              (rho * (γ_seq k.1 - rho) / (2 * (γ_seq k.1 - U_f * H_f))) *
+                ((algBatchMeasure N M K hN)[fun ω' ↦
+                    ‖algZ phi f y X lam beta z₁ γ_seq ω' (k.1 + 1) -
+                      algZ phi f y X lam beta z₁ γ_seq ω' k.1‖ ^ 2 | histSigma N M K k.1] ω) ≤
+            relaxedMoreauEnv phi f y X lam beta rho (algZ phi f y X lam beta z₁ γ_seq ω k.1) -
+              ((algBatchMeasure N M K hN)[fun ω' ↦
+                  relaxedMoreauEnv phi f y X lam beta rho
+                    (algZ phi f y X lam beta z₁ γ_seq ω' (k.1 + 1)) | histSigma N M K k.1] ω) +
+              rho * eps_k / (γ_seq k.1 - U_f * H_f) := by
+  obtain ⟨C, hC, hstab⟩ :=
+    exists_isModelProxStable_sampleObj hlam hbeta hr hGf
+  refine ⟨C, hC, fun {U} _ _ _ {N} hN {n} phi {f y X H_f} hL hXconv hXc hX0 hdiam hf hf_lip
+      {M K} hM {rho} hrho {z₁} hz₁ γ_seq k hγk ↦ ?_⟩
+  exact pronlmid_conditional_descent hN hM phi hlam hbeta hrho hXconv hXc (fun i ↦ ⟨0, hX0 i⟩) hf
+    hz₁ γ_seq k hγk (hstab hN phi hL hXconv hXc hX0 hdiam hf hf_lip hM hγk)
+
+/-- **Repaired Main Theorem 3.10 (`MinibatchGP.tex:740-762`, Eq. (3.16))**:
+under Assumptions 1–2 (`BoundedDualOps`, `RegularObservations`), `0 ∈ X`, `diam X ≤ r`, and
+uniform Lipschitz modulus `G_f` of `f` on `X`, there exists a constant `C > 0` depending only on
+`(lam, beta, r, L, U_f, G_f)` (quantified strictly prior to all problem data
+`(U, N, n, phi, f, y, X, H_f)` as well as `(M, K, ρ, γ, z₁)`) such that for all `0 < M`,
+`0 < K`, `U_f * H_f < ρ`, `ρ < γ`, and `z₁ ∈ Optimization.productSet X`, the randomized iterate
+`z^{k*}` of Algorithm 1 with constant step size `γ` satisfies
+`E[‖∇φ_{1/ρ}(z^{k*})‖²] ≤ 2ρ(γ - μ)Δ / ((ρ - μ)K) + Cρ² / (M(ρ - μ)min{λ, γ - μ})`,
+where `Δ = φ_{1/ρ}(z₁) - sInf (φ_{1/ρ} '' Optimization.productSet X)` (`μ = U_f * H_f`). -/
+theorem exists_convergence_rate_algZ
+    {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hGf : 0 ≤ G_f) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+        {N : ℕ} (hN : 0 < N) {n : Fin N → ℕ}
+        (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+        {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+        {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {H_f : ℝ},
+        BoundedDualOps phi L →
+        (∀ i, Convex ℝ (X i)) →
+        (∀ i, IsCompact (X i)) →
+        (∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i) →
+        Metric.diam (Optimization.productSet X) ≤ r →
+        RegularObservations f y X U_f H_f →
+        (∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+          x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖) →
+        ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
+          U_f * H_f < rho → rho < gamma →
+          ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
+            let minVal :=
+              sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X)
+            let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ - minVal
+            ∫ p : (Fin K → (Fin M → Fin N)) × Fin K,
               ‖gradient (relaxedMoreauEnv phi f y X lam beta rho)
                 (algZ phi f y X lam beta z₁ (fun _ ↦ gamma) p.1 p.2.1)‖ ^ 2
               ∂(algMeasure N M K hN hK) ≤
-            2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
-              C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f)) := by
+              2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
+                C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f)) := by
+  refine ⟨convergenceConst lam beta r L U_f G_f, convergenceConst_pos lam beta r L U_f G_f,
+    fun {U} _ _ _ {N} hN {n} phi {f y X H_f} hL hXconv hXc hX0 hdiam hf hf_lip
+      {M K} hM hK {rho gamma} hrho_mu hgamma_rho {z₁} hz₁ ↦ ?_⟩
+  have hgamma_mu : U_f * H_f < gamma := hrho_mu.trans hgamma_rho
+  have hstab := isModelProxStable_sampleObj_stabilityConst hN phi hlam hbeta hr hL hXconv hXc hX0
+    hdiam hf hGf hf_lip hM hgamma_mu
+  rw [convergenceConst_def]
+  exact convergence_rate_algZ_of_stability hN phi hlam hbeta
+    hXconv hXc (fun i ↦ ⟨0, hX0 i⟩) hf hM hK hrho_mu
+    hgamma_rho hz₁ hstab
+
+/-- Equivalent form of Repaired Main Theorem 3.10 evaluated against any global
+minimizer `zStar ∈ Optimization.productSet X` of `relaxedMoreauEnv`
+(`exists_isMinOn_relaxedMoreauEnv`), with `Δ = φ_{1/ρ}(z₁) - φ_{1/ρ}(zStar)`. -/
+theorem exists_convergence_rate_algZ_at_min
+    {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hGf : 0 ≤ G_f) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+        {N : ℕ} (hN : 0 < N) {n : Fin N → ℕ}
+        (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+        {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+        {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {H_f : ℝ},
+        BoundedDualOps phi L →
+        (∀ i, Convex ℝ (X i)) →
+        (∀ i, IsCompact (X i)) →
+        (∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i) →
+        Metric.diam (Optimization.productSet X) ≤ r →
+        RegularObservations f y X U_f H_f →
+        (∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+          x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖) →
+        ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
+          U_f * H_f < rho → rho < gamma →
+          ∀ {z₁ zStar : LatentSpace n}, z₁ ∈ Optimization.productSet X →
+            zStar ∈ Optimization.productSet X →
+            IsMinOn (relaxedMoreauEnv phi f y X lam beta rho) (Optimization.productSet X) zStar →
+            let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ -
+              relaxedMoreauEnv phi f y X lam beta rho zStar
+            ∫ p : (Fin K → (Fin M → Fin N)) × Fin K,
+              ‖gradient (relaxedMoreauEnv phi f y X lam beta rho)
+                (algZ phi f y X lam beta z₁ (fun _ ↦ gamma) p.1 p.2.1)‖ ^ 2
+              ∂(algMeasure N M K hN hK) ≤
+              2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
+                C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f)) := by
   obtain ⟨C, hC, hmain⟩ :=
-    exists_convergence_rate_algZ hN phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨C, hC, fun {M K} hM hK {rho gamma} hrho hgamma {z₁ zStar} hz₁ hzStar hmin ↦ ?_⟩
+    exists_convergence_rate_algZ hlam hbeta hr hGf
+  refine ⟨C, hC, fun {U} _ _ _ {N} hN {n} phi {f y X H_f} hL hXconv hXc hX0 hdiam hf hf_lip
+      {M K} hM hK {rho gamma} hrho hgamma {z₁ zStar} hz₁ hzStar hmin ↦ ?_⟩
   have hminVal :
       sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X) =
         relaxedMoreauEnv phi f y X lam beta rho zStar := by
@@ -1157,57 +1246,69 @@ theorem exists_convergence_rate_algZ_at_min (hN : 0 < N)
     · refine le_csInf ⟨_, ⟨zStar, hzStar, rfl⟩⟩ ?_
       rintro _ ⟨z, hz, rfl⟩
       exact hmin hz
-  have hb := hmain hM hK hrho hgamma hz₁
+  have hb := hmain hN phi hL hXconv hXc hX0 hdiam hf hf_lip hM hK hrho hgamma hz₁
   simpa only [hminVal] using hb
 
-/-- **Algorithm 1 Final Output Representer & KKT Stationarity Rate** (`\label{alg:1:fnop}` +
-Section 3.1 lines 495–496 + Theorem `\label{nlmt}`):
-the final output `(algOutputU, algOutputZ)` of Algorithm 1 satisfies:
+/-- **Algorithm 1 Final Output Representer & KKT Stationarity Rate**
+(`MinibatchGP.tex:436, 509-510, 740-762`, Eqs. (2.12) & (3.16)):
+with `C` quantified strictly prior to all problem data `(U, N, n, phi, f, y, X, H_f)` as well as
+`(M, K, ρ, γ, z₁)`, the final output `(algOutputU, algOutputZ)` of Algorithm 1 satisfies:
 1. `algOutputZ ... p.1 p.2 ∈ Optimization.productSet X`,
 2. `algOutputU ... p.1 p.2 = representerMap phi Finset.univ lam beta (algOutputZ ... p.1 p.2)`,
 3. there exists a normal-cone certificate
    `n_cone p ∈ Optimization.normalCone (Optimization.productSet X) (algOutputZ ... p.1 p.2)` such
-   that both
-   `E[‖∇ψ(algOutputZ) + n_cone‖²]` and `E[ρ² ‖z^{k*} - algOutputZ‖²]` satisfy the `O(1/K + 1/M)`
-   bound of Theorem `\label{nlmt}`. -/
-theorem exists_output_stationarity_rate (hN : 0 < N)
-    (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
-    {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
-    {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))}
-    {L U_f H_f lam beta : ℝ}
-    (hlam : 0 < lam) (hbeta : 0 < beta) (hL : BoundedDualOps phi L)
-    (hXconv : ∀ i, Convex ℝ (X i)) (hXc : ∀ i, IsCompact (X i)) (hXn : ∀ i, (X i).Nonempty)
-    (hf : RegularObservations f y X U_f H_f) :
+   that both `E[‖∇ψ(algOutputZ) + n_cone‖²]` and `E[ρ² ‖z^{k*} - algOutputZ‖²]` satisfy the
+   `O(1/K + 1/M)` bound of Theorem 3.10. -/
+theorem exists_output_stationarity_rate
+    {lam beta r L U_f G_f : ℝ}
+    (hlam : 0 < lam) (hbeta : 0 < beta) (hr : 0 ≤ r) (hGf : 0 ≤ G_f) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
-        U_f * H_f < rho → rho < gamma →
-        ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
-          let γ_seq : ℕ → ℝ := fun _ ↦ gamma
-          let minVal := sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X)
-          let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ - minVal
-          let bound := 2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
-            C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f))
-          (∀ p : (Fin K → (Fin M → Fin N)) × Fin K,
-            algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2 ∈ Optimization.productSet X ∧
-              algOutputU phi f y X lam beta rho z₁ γ_seq p.1 p.2 =
-                representerMap phi Finset.univ lam beta
+      ∀ {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
+        {N : ℕ} (hN : 0 < N) {n : Fin N → ℕ}
+        (phi : ∀ i : Fin N, Fin (n i) → StrongDual ℝ U)
+        {f : ∀ i : Fin N, EuclideanSpace ℝ (Fin (n i)) → ℝ} {y : Fin N → ℝ}
+        {X : ∀ i : Fin N, Set (EuclideanSpace ℝ (Fin (n i)))} {H_f : ℝ},
+        BoundedDualOps phi L →
+        (∀ i, Convex ℝ (X i)) →
+        (∀ i, IsCompact (X i)) →
+        (∀ i, (0 : EuclideanSpace ℝ (Fin (n i))) ∈ X i) →
+        Metric.diam (Optimization.productSet X) ≤ r →
+        RegularObservations f y X U_f H_f →
+        (∀ (i : Fin N) {x w : EuclideanSpace ℝ (Fin (n i))},
+          x ∈ X i → w ∈ X i → |f i x - f i w| ≤ G_f * ‖x - w‖) →
+        ∀ {M K : ℕ}, 0 < M → ∀ (hK : 0 < K) {rho gamma : ℝ},
+          U_f * H_f < rho → rho < gamma →
+          ∀ {z₁ : LatentSpace n}, z₁ ∈ Optimization.productSet X →
+            let γ_seq : ℕ → ℝ := fun _ ↦ gamma
+            let minVal :=
+              sInf (relaxedMoreauEnv phi f y X lam beta rho '' Optimization.productSet X)
+            let Δ := relaxedMoreauEnv phi f y X lam beta rho z₁ - minVal
+            let bound := 2 * rho * (gamma - U_f * H_f) * Δ / ((rho - U_f * H_f) * (K : ℝ)) +
+              C * rho ^ 2 / ((M : ℝ) * (rho - U_f * H_f) * min lam (gamma - U_f * H_f))
+            (∀ p : (Fin K → (Fin M → Fin N)) × Fin K,
+              algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2 ∈ Optimization.productSet X ∧
+                algOutputU phi f y X lam beta rho z₁ γ_seq p.1 p.2 =
+                  representerMap phi Finset.univ lam beta
+                    (algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2)) ∧
+              ∃ n_cone : ((Fin K → (Fin M → Fin N)) × Fin K) → LatentSpace n,
+                (∀ p, n_cone p ∈ Optimization.normalCone (Optimization.productSet X)
                   (algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2)) ∧
-            ∃ n_cone : ((Fin K → (Fin M → Fin N)) × Fin K) → LatentSpace n,
-              (∀ p, n_cone p ∈ Optimization.normalCone (Optimization.productSet X)
-                (algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2)) ∧
-              (∫ p, ‖gradient (reducedFullObj phi f y lam beta)
-                    (algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2) + n_cone p‖ ^ 2
-                  ∂(algMeasure N M K hN hK) ≤ bound) ∧
-              (∫ p, rho ^ 2 *
-                  ‖algZ phi f y X lam beta z₁ γ_seq p.1 p.2.1 -
-                    algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2‖ ^ 2
-                  ∂(algMeasure N M K hN hK) ≤ bound) := by
+                (∫ p, ‖gradient (reducedFullObj phi f y lam beta)
+                      (algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2) + n_cone p‖ ^ 2
+                    ∂(algMeasure N M K hN hK) ≤ bound) ∧
+                (∫ p, rho ^ 2 *
+                    ‖algZ phi f y X lam beta z₁ γ_seq p.1 p.2.1 -
+                      algOutputZ phi f y X lam beta rho z₁ γ_seq p.1 p.2‖ ^ 2
+                    ∂(algMeasure N M K hN hK) ≤ bound) := by
   obtain ⟨C, hC, hmain⟩ :=
-    exists_convergence_rate_algZ hN phi hlam hbeta hL hXconv hXc hXn hf
-  refine ⟨C, hC, fun {M K} hM hK {rho gamma} hrho hgamma {z₁} hz₁ ↦ ?_⟩
+    exists_convergence_rate_algZ hlam hbeta hr hGf
+  refine ⟨C, hC, fun {U} _ _ _ {N} hN {n} phi {f y X H_f} hL hXconv hXc hX0 hdiam hf hf_lip
+      {M K} hM hK {rho gamma} hrho hgamma {z₁} hz₁ ↦ ?_⟩
   intro γ_seq minVal Δ bound
-  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf.2.2.1 i).continuous.continuousOn
-  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf.1 hf.2.1
+  have hXn : ∀ i, (X i).Nonempty := fun i ↦ ⟨0, hX0 i⟩
+  have hf_tuple := regularObservations_iff.mp hf
+  have hcont : ∀ i, ContinuousOn (f i) (X i) := fun i ↦ (hf_tuple.2.2.1 i).continuous.continuousOn
+  have hmu_nn : 0 ≤ U_f * H_f := mul_nonneg hf_tuple.1 hf_tuple.2.1
   have hrho_pos : 0 < rho := lt_of_le_of_lt hmu_nn hrho
   have huniv : (Finset.univ : Finset (Fin N)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩
   have hpt : ∀ p : (Fin K → (Fin M → Fin N)) × Fin K,
@@ -1239,7 +1340,7 @@ theorem exists_output_stationarity_rate (hN : 0 < N)
     exists_normalCone_add_gradient_eq_gradient_relaxedMoreauEnv hN phi hlam hbeta hrho hXconv hXc
       hXn hf (algZ phi f y X lam beta z₁ γ_seq p.1 p.2.1)
   choose n_cone hnc_mem hnc_eq using hnc_all
-  have hrate := hmain hM hK hrho hgamma hz₁
+  have hrate := hmain hN phi hL hXconv hXc hX0 hdiam hf hf_lip hM hK hrho hgamma hz₁
   refine ⟨hpt, n_cone, hnc_mem, ?_, ?_⟩
   · have hcongr :
         (fun p : (Fin K → (Fin M → Fin N)) × Fin K ↦
@@ -1265,6 +1366,6 @@ theorem exists_output_stationarity_rate (hN : 0 < N)
     rw [hcongr]
     exact hrate
 
-end ConvergenceProofs
+end UniformConvergenceRates
 
 end Papers.arxiv_2306_00307

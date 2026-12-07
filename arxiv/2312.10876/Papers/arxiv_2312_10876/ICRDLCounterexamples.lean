@@ -35,11 +35,11 @@ tense operators on residuated lattices* (`arXiv:2312.10876v1`):
 
 Corresponds to `main.tex` (`arXiv:2312.10876v1`), Section 2:
 
-- Proposition 3(8) (`\label{prop_neg}`, line 119): `FiveElemDrastic.not_neg_neg_inf`.
+- Proposition 3(8) (line 119): `FiveElemDrastic.not_neg_neg_inf`.
 - Remark on `Reg(L)` (line 123): `TenElemNonDistribReg.not_distrib_regular`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10876
 
@@ -62,6 +62,7 @@ inductive FiveElemDrastic : Type
 namespace FiveElemDrastic
 
 /-- Order relation on `FiveElemDrastic`: `0 < a, b < c < 1`. -/
+@[expose]
 def le : FiveElemDrastic → FiveElemDrastic → Prop
   | zero, _ => True
   | _, one => True
@@ -76,6 +77,7 @@ instance instDecidableRelLe : DecidableRel le := fun x y ↦ by
   cases x <;> cases y <;> unfold le <;> infer_instance
 
 /-- Join operation on `FiveElemDrastic`. -/
+@[expose]
 def sup : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | zero, y => y
   | x, zero => x
@@ -86,6 +88,7 @@ def sup : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | _, _ => c
 
 /-- Meet operation on `FiveElemDrastic`. -/
+@[expose]
 def inf : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | one, y => y
   | x, one => x
@@ -98,12 +101,14 @@ def inf : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | _, _ => zero
 
 /-- Drastic monoidal product on `FiveElemDrastic`. -/
+@[expose]
 def mul : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | one, y => y
   | x, one => x
   | _, _ => zero
 
 /-- Residual implication on `FiveElemDrastic`. -/
+@[expose]
 def himp : FiveElemDrastic → FiveElemDrastic → FiveElemDrastic
   | x, y => if le x y then one else if x = one then y else c
 
@@ -165,6 +170,7 @@ inductive TenElemNonDistribReg : Type
 namespace TenElemNonDistribReg
 
 /-- Predicate recognizing the three atoms `(1,0,0)`, `(0,1,0)`, `(0,0,1)` in `Bool³`. -/
+@[expose]
 def isAtom : Bool → Bool → Bool → Bool
   | true, false, false => true
   | false, true, false => true
@@ -172,6 +178,7 @@ def isAtom : Bool → Bool → Bool → Bool
   | _, _, _ => false
 
 /-- Boolean decision procedure for the partial order on `TenElemNonDistribReg`. -/
+@[expose]
 def leBool : TenElemNonDistribReg → TenElemNonDistribReg → Bool
   | bot, _ => true
   | _, top => true
@@ -179,6 +186,7 @@ def leBool : TenElemNonDistribReg → TenElemNonDistribReg → Bool
   | _, _ => false
 
 /-- Join on `TenElemNonDistribReg`. -/
+@[expose]
 def sup : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
   | bot, y => y
   | x, bot => x
@@ -187,6 +195,7 @@ def sup : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
   | mid a₁ b₁ c₁, mid a₂ b₂ c₂ => mid (a₁ || a₂) (b₁ || b₂) (c₁ || c₂)
 
 /-- Meet on `TenElemNonDistribReg`. -/
+@[expose]
 def inf : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
   | top, y => y
   | x, top => x
@@ -195,6 +204,7 @@ def inf : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
   | mid a₁ b₁ c₁, mid a₂ b₂ c₂ => mid (a₁ && a₂) (b₁ && b₂) (c₁ && c₂)
 
 /-- Monoidal product on `TenElemNonDistribReg`. -/
+@[expose]
 def mul : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
   | bot, _ => bot
   | _, bot => bot
@@ -206,6 +216,7 @@ def mul : TenElemNonDistribReg → TenElemNonDistribReg → TenElemNonDistribReg
     else mid false false false
 
 /-- Residual implication on `TenElemNonDistribReg`. -/
+@[expose]
 def himp (x y : TenElemNonDistribReg) : TenElemNonDistribReg :=
   if leBool x y then top
   else match x, y with

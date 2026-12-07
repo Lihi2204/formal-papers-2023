@@ -1,13 +1,15 @@
-# On the Regularization of Sequences and Associated Weight Functions (`arXiv:2307.07902v1`)
+# On the Regularization of Sequences and Associated Weight Functions (`arXiv:2307.07902v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Gerhard Schindl, *"On the regularization of sequences and associated weight
-functions"*, `arXiv:2307.07902v1` (2023-07-15), published in *Bull. Belg. Math. Soc. - Simon
+functions"*, `arXiv:2307.07902v3` (2023-07-15), published in *Bull. Belg. Math. Soc. - Simon
 Stevin* 31, no. 2 (2024), 174–210, DOI `10.36045/j.bbms.230808`.
 
 ## Formalization Notes
 
 Compiled-source mathematical discrepancies identified in Gerhard Schindl, *"On the regularization
-of sequences and associated weight functions"*, `arXiv:2307.07902v1`
+of sequences and associated weight functions"*, `arXiv:2307.07902v3`
 (`assofunctions_corrected.tex`), under the paper's standing
 assumptions, together with verified Lean 4 counterexamples and adjusted formulations inside
 `namespace Papers.arxiv_2307_07902`.
@@ -137,7 +139,7 @@ assumptions, together with verified Lean 4 counterexamples and adjusted formulat
 - **Title**: *On the regularization of sequences and associated weight functions*
 - **Author(s)**: Gerhard Schindl
 - **Copyright**: Copyright © 2023 Gerhard Schindl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.07902 (`arXiv:2307.07902v1`); DOI: https://doi.org/10.36045/j.bbms.230808; Bull. Belg. Math. Soc. - Simon Stevin 31, no. 2, 174-210, 2024
+- **Source**: https://arxiv.org/abs/2307.07902 (`arXiv:2307.07902v3`); DOI: https://doi.org/10.36045/j.bbms.230808; Bull. Belg. Math. Soc. - Simon Stevin 31, no. 2, 174-210, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -145,7 +147,7 @@ assumptions, together with verified Lean 4 counterexamples and adjusted formulat
 ## Scope
 
 All definitions, constructions, examples, counterexamples, intermediate lemmas, propositions,
-corollaries, and theorems from Sections 2–5 of `arXiv:2307.07902v1` are formalized inside
+corollaries, and theorems from Sections 2–5 of `arXiv:2307.07902v3` are formalized inside
 `namespace Papers.arxiv_2307_07902` on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`
 and no external axiomatized theorems. Five compiled-source mathematical discrepancies identified

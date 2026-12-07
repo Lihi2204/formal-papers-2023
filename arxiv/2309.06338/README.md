@@ -1,15 +1,17 @@
 # Formalization of *Eccentric graph of trees and their Cartesian products* (`arXiv:2309.06338`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Anita Arora and Rajiv Mishra, *Eccentric graph of trees and their
-Cartesian products*, pinned to the latest arXiv TeX source `arXiv:2309.06338v2`
+Cartesian products*, pinned to the latest arXiv TeX source `arXiv:2309.06338v1`
 (`Verson2.tex`).
 
 ## Formalization Notes
 
-### Source Notes and Formalized Repairs (`arXiv:2309.06338v2`)
+### Source Notes and Formalized Repairs (`arXiv:2309.06338v1`)
 
 This section documents minor hypothesis omissions and typographical/boundary discrepancies encountered
-while formalizing `Verson2.tex` (`arXiv:2309.06338v2`, Anita Arora
+while formalizing `Verson2.tex` (`arXiv:2309.06338v1`, Anita Arora
 and Rajiv Mishra, *Eccentric graph of trees and their Cartesian products*, *Discrete Mathematics*
 2024, DOI `https://doi.org/10.1016/j.disc.2024.114062`), together with the corresponding
 machine-checked counterexamples to the literal text and the sharp repaired statements proved from
@@ -134,7 +136,7 @@ generality.
 - **Title**: *Eccentric graph of trees and their Cartesian products*
 - **Author(s)**: Anita Arora, Rajiv Mishra
 - **Copyright**: Copyright © 2024 Anita Arora, Rajiv Mishra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.06338 (`arXiv:2309.06338v2`, `Verson2.tex`); DOI:
+- **Source**: https://arxiv.org/abs/2309.06338 (`arXiv:2309.06338v1`, `Verson2.tex`); DOI:
   https://doi.org/10.1016/j.disc.2024.114062; *Discrete Mathematics* (2024), 114062.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

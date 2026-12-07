@@ -11,6 +11,7 @@ See README.md. -/
 
 public import Papers.arxiv_2301_00228.Defs
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
@@ -20,18 +21,18 @@ Formalization of the time-integration, boundary-handling, modified LBE, periodic
 and consistency-error results from Sections 3.1, 3.2, and 4.1 of Schlüter, Müller, Yan, Faust, and
 Müller (`arXiv:2301.00228v1`), built directly on `Papers.arxiv_2301_00228.Defs` and
 `PaperLib.NumericalAnalysis.TimeIntegration.Newmark`:
-1. **Explicit Newmark & Dirichlet boundaries (`eq:integration`, `eq:acc_dirichlet`)**:
+1. **Explicit Newmark & Dirichlet boundaries (Eqs. (27), (32))**:
    `explicitNewmarkScheme_def`, `newmarkDispStep_def`, `newmarkVelStep_def`,
    `explicitNewmarkScheme_displUpdate_eq`, `explicitNewmarkScheme_velUpdate_eq`,
    `newmark_quadratic_exact`, `dirichletBoundaryAcc_def`, `newmarkDispStep_dirichletBoundaryAcc`,
    `newmarkDispStep_eq_iff_acc_eq_dirichletBoundaryAcc`, `newmarkVelStep_dirichletBoundaryAcc`.
-2. **Finite-volume Neumann boundary balance (`eq:acc_neumann`)**:
+2. **Finite-volume Neumann boundary balance (Eq. (29))**:
    `stressMulNormal_def`, `stressMulNormal_apply`, `segmentAvgStress_def`, `segmentAvgStress_comm`,
    `neumannBoundaryAcc_def`, `neumannBoundaryAcc_balance`,
    `neumannBoundaryAcc_zero_of_uniform_stress`, `neumannBoundaryAcc_linear_stress_exact`, and
    `errata_neumann_missing_length_counterexample`.
-3. **Boundary resets, modified BGK collision, consistency error & sync (`eq:correction-f`,
-   `eq:LBE_mod`, Section 4.1)**:
+3. **Boundary resets, modified BGK collision, consistency error & sync (Eqs. (41), (43),
+   Section 4.1)**:
    `boundaryDistReset_def`, `macroMoment_boundaryDistReset`, `macroFlux_boundaryDistReset`,
    `boundaryAvgDist_def`, `macroMoment_boundaryAvgDist`, `macroFlux_boundaryAvgDist`,
    `modifiedBGKCollision_def`, `modifiedBGKCollision_interior`,
@@ -47,6 +48,7 @@ public section
 namespace Papers.arxiv_2301_00228
 
 open Elasticity PaperLib.NumericalAnalysis.LatticeBoltzmann InnerProductSpace Matrix
+open scoped ContDiff
 
 /-! ### 1. Explicit Newmark Time Integration and Dirichlet Boundary Acceleration -/
 
@@ -270,49 +272,57 @@ theorem neumannBoundaryAcc_linear_stress_exact {rho dh : ℝ} (hrho : 0 < rho) (
     ring
 
 /-- Counterexample showing that omitting the internal segment-length factor $l_{kr}$ from the
-Neumann cell-balance sum violates static continuum equilibrium: there exist planar energy-coercive
-Lamé moduli $\lambda, \mu$, positive density $\rho > 0$, a static continuum displacement field `u`
-satisfying Cauchy's equation of motion everywhere with identically zero acceleration and spatially
-uniform hydrostatic stress $\sigma = I$, and a flat-boundary half-cell
-$C = [-\Delta h/2, \Delta h/2] \times [-\Delta h/2, 0]$ ($\Delta h = 1/2$, $V_C = \Delta h^2 / 2$)
-whose boundary segments satisfy $\sum_r l_{kr} \mathbf{n}_{kr} + l_{\mathrm{ext}}
-\mathbf{n}_{\mathrm{ext}} = 0$, such that `neumannBoundaryAcc` matches the exact zero continuum
-acceleration `timeSecondDeriv u xNode 0` while omitting `segLen r` yields a nonzero vector. -/
+Neumann cell-balance sum violates static continuum equilibrium: for planar energy-coercive Lamé
+moduli $\lambda = 1, \mu = 1$, positive density $\rho = 1$, the $C^2$ static hydrostatic-expansion
+field $\mathbf{u}(\mathbf{x}, t) = \frac{1}{4}\mathbf{x}$ (satisfying Cauchy's equation of motion
+everywhere with identically zero acceleration and uniform hydrostatic stress $\sigma = I$),
+and the flat-boundary half-cell $C = [-\Delta h/2, \Delta h/2] \times [-\Delta h/2, 0]$
+($\Delta h = 1/2$, $V_C = \Delta h^2 / 2 = 1/8$, positive internal/external face lengths, unit
+normals, distinct neighbor nodes, and closed boundary $\sum_r l_{kr}\mathbf{n}_{kr} +
+l_{\mathrm{ext}}\mathbf{n}_{\mathrm{ext}} = 0$), `neumannBoundaryAcc` matches the exact zero
+continuum acceleration `timeSecondDeriv u xNode 0` while omitting `segLen r` yields a nonzero
+vector. -/
 theorem errata_neumann_missing_length_counterexample :
-    ∃ (lam mu rho dh vCell extLen : ℝ)
-      (u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2))
-      (xNode : EuclideanSpace ℝ (Fin 2)) (xNbr : Fin 3 → EuclideanSpace ℝ (Fin 2))
-      (segLen : Fin 3 → ℝ) (normal : Fin 3 → EuclideanSpace ℝ (Fin 2))
-      (extNormal : EuclideanSpace ℝ (Fin 2)),
-      0 < rho ∧ 0 < dh ∧ 0 < vCell ∧ IsPlanarEnergyCoercive lam mu ∧
-        (∀ x t, SatisfiesCauchyMotionAt lam mu rho u x t) ∧
-        (∀ x t, timeSecondDeriv u x t = 0) ∧
-        (∀ x, realCauchyStress lam mu (fun y ↦ u y 0) x = 1) ∧
-        (∑ r : Fin 3, segLen r • normal r) + extLen • extNormal = 0 ∧
-        neumannBoundaryAcc Finset.univ rho vCell
-          (realCauchyStress lam mu (fun y ↦ u y 0) xNode)
-          (fun r ↦ realCauchyStress lam mu (fun y ↦ u y 0) (xNbr r))
-          segLen normal
-          (extLen • stressMulNormal (realCauchyStress lam mu (fun y ↦ u y 0) xNode) extNormal) =
-          timeSecondDeriv u xNode 0 ∧
-        (rho * vCell)⁻¹ •
-          ((∑ r : Fin 3,
-              stressMulNormal
-                (segmentAvgStress (realCauchyStress lam mu (fun y ↦ u y 0) xNode)
-                  (realCauchyStress lam mu (fun y ↦ u y 0) (xNbr r)))
-                (normal r)) +
-            extLen • stressMulNormal (realCauchyStress lam mu (fun y ↦ u y 0) xNode) extNormal) ≠
-          timeSecondDeriv u xNode 0 := by
-  let u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) :=
-    fun x _ ↦ ((4 : ℝ)⁻¹) • x
-  let e0 : EuclideanSpace ℝ (Fin 2) := planarBasis 0
-  let e1 : EuclideanSpace ℝ (Fin 2) := planarBasis 1
-  let dh : ℝ := 1 / 2
-  let vCell : ℝ := dh ^ 2 / 2
-  let segLen : Fin 3 → ℝ := ![dh / 2, dh / 2, dh]
-  let normal : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![-e0, e0, -e1]
-  let xNode : EuclideanSpace ℝ (Fin 2) := 0
-  let xNbr : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![-dh • e0, dh • e0, -dh • e1]
+    let lam : ℝ := 1
+    let mu : ℝ := 1
+    let rho : ℝ := 1
+    let dh : ℝ := 1 / 2
+    let e0 : EuclideanSpace ℝ (Fin 2) := planarBasis 0
+    let e1 : EuclideanSpace ℝ (Fin 2) := planarBasis 1
+    let vCell : ℝ := dh ^ 2 / 2
+    let segLen : Fin 3 → ℝ := ![dh / 2, dh / 2, dh]
+    let normal : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![-e0, e0, -e1]
+    let extLen : ℝ := dh
+    let extNormal : EuclideanSpace ℝ (Fin 2) := e1
+    let xNode : EuclideanSpace ℝ (Fin 2) := 0
+    let xNbr : Fin 3 → EuclideanSpace ℝ (Fin 2) := ![-dh • e0, dh • e0, -dh • e1]
+    let u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) :=
+      fun x _ ↦ ((4 : ℝ)⁻¹) • x
+    0 < rho ∧ 0 < dh ∧ vCell = dh ^ 2 / 2 ∧ 0 < vCell ∧
+      (∀ r, 0 < segLen r) ∧ 0 < extLen ∧
+      (∀ r, ‖normal r‖ = 1) ∧ ‖extNormal‖ = 1 ∧
+      (∀ r, xNbr r ≠ xNode) ∧ Pairwise (fun r s ↦ xNbr r ≠ xNbr s) ∧
+      IsPlanarEnergyCoercive lam mu ∧
+      ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ u p.1 p.2) ∧
+      (∀ x t, SatisfiesCauchyMotionAt lam mu rho u x t) ∧
+      (∀ x t, timeSecondDeriv u x t = 0) ∧
+      (∀ x, realCauchyStress lam mu (fun y ↦ u y 0) x = 1) ∧
+      (∑ r : Fin 3, segLen r • normal r) + extLen • extNormal = 0 ∧
+      neumannBoundaryAcc Finset.univ rho vCell
+        (realCauchyStress lam mu (fun y ↦ u y 0) xNode)
+        (fun r ↦ realCauchyStress lam mu (fun y ↦ u y 0) (xNbr r))
+        segLen normal
+        (extLen • stressMulNormal (realCauchyStress lam mu (fun y ↦ u y 0) xNode) extNormal) =
+        timeSecondDeriv u xNode 0 ∧
+      (rho * vCell)⁻¹ •
+        ((∑ r : Fin 3,
+            stressMulNormal
+              (segmentAvgStress (realCauchyStress lam mu (fun y ↦ u y 0) xNode)
+                (realCauchyStress lam mu (fun y ↦ u y 0) (xNbr r)))
+              (normal r)) +
+          extLen • stressMulNormal (realCauchyStress lam mu (fun y ↦ u y 0) xNode) extNormal) ≠
+        timeSecondDeriv u xNode 0 := by
+  intro lam mu rho dh e0 e1 vCell segLen normal extLen extNormal xNode xNbr u
   have hpart : ∀ (i j : Fin 2) (x : EuclideanSpace ℝ (Fin 2)),
       realPartial j (fun y : EuclideanSpace ℝ (Fin 2) ↦ ((4 : ℝ)⁻¹ * y i)) x =
         if i = j then (4 : ℝ)⁻¹ else 0 := by
@@ -371,18 +381,45 @@ theorem errata_neumann_missing_length_counterexample :
   have hn0 : normal 0 = -e0 := rfl
   have hn1 : normal 1 = e0 := rfl
   have hn2 : normal 2 = -e1 := rfl
-  have hclosed : (∑ r : Fin 3, segLen r • normal r) + dh • e1 = 0 := by
+  have hclosed : (∑ r : Fin 3, segLen r • normal r) + extLen • extNormal = 0 := by
     have hs0 : segLen 0 = dh / 2 := rfl
     have hs1 : segLen 1 = dh / 2 := rfl
     have hs2 : segLen 2 = dh := rfl
     ext i
     rw [Fin.sum_univ_three, hs0, hs1, hs2, hn0, hn1, hn2]
     fin_cases i <;>
-      simp only [dh, e0, e1, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, PiLp.zero_apply,
-        smul_eq_mul, planarBasis_apply, Fin.isValue] <;>
+      simp only [dh, extLen, extNormal, e0, e1, PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply,
+        PiLp.zero_apply, smul_eq_mul, planarBasis_apply, Fin.isValue] <;>
       norm_num
-  refine ⟨1, 1, 1, dh, vCell, dh, u, xNode, xNbr, segLen, normal, e1,
-    by norm_num, by norm_num [dh], by norm_num [vCell, dh], ⟨by norm_num, by norm_num⟩,
+  have hsegLen_pos : ∀ r, 0 < segLen r := fun r ↦ by
+    fin_cases r <;> dsimp only [segLen, dh] <;> norm_num
+  have hnorm_e0 : ‖e0‖ = 1 := by simp [e0, planarBasis_def]
+  have hnorm_e1 : ‖e1‖ = 1 := by simp [e1, planarBasis_def]
+  have hnormal_unit : ∀ r, ‖normal r‖ = 1 := fun r ↦ by
+    fin_cases r <;> simp [normal, norm_neg, hnorm_e0, hnorm_e1]
+  have hnbr_ne_node : ∀ r, xNbr r ≠ xNode := fun r h ↦ by
+    fin_cases r
+    · have h0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
+      simp [xNbr, xNode, dh, e0] at h0
+    · have h0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
+      simp [xNbr, xNode, dh, e0] at h0
+    · have h1 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h
+      simp [xNbr, xNode, dh, e1] at h1
+  have hnbr_pair : Pairwise (fun r s ↦ xNbr r ≠ xNbr s) := fun r s hrs h ↦ by
+    have h0 : xNbr r 0 = xNbr s 0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h
+    have hx : ∀ k : Fin 3,
+        xNbr k 0 = if k = 0 then -(1 / 2 : ℝ) else if k = 1 then 1 / 2 else 0 := fun k ↦ by
+      fin_cases k <;> simp [xNbr, dh, e0, e1]
+    rw [hx r, hx s] at h0
+    fin_cases r <;> fin_cases s <;>
+      first
+      | exact hrs rfl
+      | norm_num at h0
+  have hu_cd : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin 2) × ℝ ↦ u p.1 p.2) :=
+    contDiff_fst.const_smul ((4 : ℝ)⁻¹)
+  refine ⟨by norm_num [rho], by norm_num [dh], rfl, by norm_num [vCell, dh],
+    hsegLen_pos, by norm_num [extLen, dh], hnormal_unit, hnorm_e1,
+    hnbr_ne_node, hnbr_pair, ⟨by norm_num [lam], by norm_num [mu]⟩, hu_cd,
     hcauchy, hacc, hstress 0, hclosed, ?_, ?_⟩
   · rw [hacc xNode 0]
     have hnb : (fun r ↦ realCauchyStress 1 1 (fun y ↦ u y 0) (xNbr r)) = fun _ ↦ 1 :=
@@ -396,10 +433,10 @@ theorem errata_neumann_missing_length_counterexample :
       ext i j
       simp only [segmentAvgStress_def, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
       ring
-    simp only [hstress 0, havg, Fin.sum_univ_three, hn0, hn1, hn2] at hzero
+    simp only [lam, mu, hstress 0, havg, Fin.sum_univ_three, hn0, hn1, hn2] at hzero
     have h1 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) hzero
     simp only [PiLp.smul_apply, PiLp.add_apply, PiLp.neg_apply, PiLp.zero_apply, smul_eq_mul,
-      stressMulNormal_apply, Fin.sum_univ_two, dh, vCell, e0, e1, Matrix.one_apply,
+      stressMulNormal_apply, Fin.sum_univ_two, rho, dh, vCell, extLen, extNormal, e0, e1,
       planarBasis_apply] at h1
     norm_num at h1
 

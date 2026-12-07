@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Johannes G. Borgqvist, Fredrik Ohlsson,
 Xingjian Zhou, Ruth E. Baker, "Construction of integrable generalised travelling wave models and
-analytical solutions using Lie symmetries", arXiv:2310.08296 (v1),
+analytical solutions using Lie symmetries", arXiv:2310.08296 (v2),
 https://arxiv.org/abs/2310.08296. Original paper copyright (c) 2023 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Corollary 2 (`thm:travelling_wave`, Eq. `eq:limit_TW`, lines 288–295),
 Remark 2 (line 297), and the continuous parameter-root intersection claim (Section 3.2, line 299)
-of Johannes G. Borgqvist, Fredrik Ohlsson, Xingjian Zhou, and Ruth E. Baker (`arXiv:2310.08296v1`),
+of Johannes G. Borgqvist, Fredrik Ohlsson, Xingjian Zhou, and Ruth E. Baker (`arXiv:2310.08296v2`),
 together with sharp domain counterexamples:
 
 1. **Travelling-wave asymptotics and monotonicity (Corollary 2)**:

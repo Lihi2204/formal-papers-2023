@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Per Berglund, Yang-Hui He, Elli Heyes,
    Edward Hirst, Vishnu Jejjala, Andre Lukas, "New Calabi-Yau Manifolds from Genetic
-   Algorithms", arXiv:2306.06159 (v1), https://arxiv.org/abs/2306.06159, DOI:
+   Algorithms", arXiv:2306.06159 (v2), https://arxiv.org/abs/2306.06159, DOI:
    https://doi.org/10.1016/j.physletb.2024.138504. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_2306_06159.FiveDimHodge
 
 /-!
-# Appendix D Example 3 Reflexive Polytope and Hodge Numbers (`arXiv:2306.06159v1`)
+# Appendix D Example 3 Reflexive Polytope and Hodge Numbers (`arXiv:2306.06159v2`)
 
 Formalizes the second five-dimensional Calabi--Yau fourfold reflexive polytope example from
 Appendix D (`ex3V`, `5 × 7`) of Berglund--He--Heyes--Hirst--Jejjala--Lukas, *New Calabi--Yau
-Manifolds from Genetic Algorithms* (`arXiv:2306.06159v1`), proving reflexivity, identifying its
+Manifolds from Genetic Algorithms* (`arXiv:2306.06159v2`), proving reflexivity, identifying its
 polar dual and extreme points, classifying its dual lattice points, counting all lattice points
 (`120` primal, `8` dual, `3` facet-interior points), and establishing the exact Batyrev--Dais
 Hodge and Euler numbers `(h^{1,1}, h^{1,2}, h^{1,3}, h^{2,2}, χ) = (2, 0, 111, 496, 726)` and
@@ -37,7 +37,7 @@ their polar mirror values `(111, 0, 2, 496, 726)` under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Appendix D, second example (`appendices.tex:240-252`, `\label{sec:examples}`) of
-`appendices.tex` (`arXiv:2306.06159v1`).
+`appendices.tex` (`arXiv:2306.06159v2`).
 -/
 
 public section

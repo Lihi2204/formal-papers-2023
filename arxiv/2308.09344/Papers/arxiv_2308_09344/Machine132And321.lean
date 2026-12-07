@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.PermutationPattern.StackSorting
 
 Establishes the pattern-avoidance characterization of permutations sortable by the
 `(132, 321)`-machine in Section 3 of Bao, Cerbai, Choi, Gan, and Zhang, *On a conjecture on
-pattern-avoiding machines* (`arXiv:2308.09344v1`), proved under standard Lean axioms.
+pattern-avoiding machines* (`arXiv:2308.09344v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ pattern-avoiding machines* (`arXiv:2308.09344v1`), proved under standard Lean ax
 ## Source correspondence
 
 Corresponds to the first part of Section 3 (`\label{section_132_321}`, lines 383–454) of
-`arXiv:2308.09344v1`:
+`arXiv:2308.09344v2`:
 
 - Lemma 3.1 (`\label{ltr}`): `ltr_min_output_order`.
 - Proposition 3.2 (`\label{avoid_123}`): `avoids_perm123_of_mem_sort132_321`.

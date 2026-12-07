@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 /-!
 # Directed Lattice Graphs and Backward Shift Boundedness Criteria
 
-This module formalizes the four directed lattice graphs studied in `arXiv:2312.13934v1` — the rooted
+This module formalizes the four directed lattice graphs studied in `arXiv:2312.13934v2` — the rooted
 finite-height strip $G_m$ on $\mathrm{Fin}\, m \times \mathbb{N}$, the unrooted finite-height strip
 $\tilde{G}_m$ on $\mathrm{Fin}\, m \times \mathbb{Z}$, the rooted quarter-plane lattice $G_\infty$
 on $\mathbb{N} \times \mathbb{N}$, and the half-plane lattice $\tilde{G}_\infty$ on
@@ -43,7 +43,7 @@ boundedness on $\ell^p(V, \mu)$ ($1 \le p < \infty$) and $c_0(V, \mu)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Section 2):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Section 2):
 
 - `\label{rty}`: `rootedStripDigraph`, `unrootedStripDigraph`, `rootedQuarterDigraph`,
   `unrootedHalfDigraph`.

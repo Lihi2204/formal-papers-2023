@@ -1,11 +1,13 @@
 # Generating One-Hot Maps under Encryption (`arXiv:2306.06739`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Generating One-Hot Maps under Encryption*
 - **Author(s)**: Ehud Aharoni, Nir Drucker, Eyal Kushnir, Ramy Masalha, Hayim Shaul
 - **Copyright**: Copyright © 2023 Ehud Aharoni, Nir Drucker, Eyal Kushnir, Ramy Masalha, Hayim Shaul (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.06739 (`arXiv:2306.06739`); DOI: https://doi.org/10.1007/978-3-031-34671-2_8
+- **Source**: https://arxiv.org/abs/2306.06739 (`arXiv:2306.06739v1`); DOI: https://doi.org/10.1007/978-3-031-34671-2_8
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License 2.0 (`Apache-2.0`)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

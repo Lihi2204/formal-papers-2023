@@ -1,5 +1,7 @@
 # Meeting Energy Needs by Balancing Cost and Sustainability through Linear Programming
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the linear programming models, primal–dual optimality certificates,
 feasibility thresholds, polyhedral extreme-point characterizations, and parametric sensitivity
 theorems of Daria Soboleva, Alice Hoover, and Melinda Koelling (`arXiv:2311.15820v1`).

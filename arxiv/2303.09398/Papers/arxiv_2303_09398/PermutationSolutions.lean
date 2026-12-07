@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Arpan Kanrar and Saikat Panja, "Cycle matrices: A combinatorial
    approach to the solutions of Quantum Yang-Baxter Equations",
-   arXiv:2303.09398 (v1), https://arxiv.org/abs/2303.09398v1.
+   arXiv:2303.09398 (v2), https://arxiv.org/abs/2303.09398v2.
    Copyright (c) 2023 Arpan Kanrar, Saikat Panja. Licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
 
 Formalization of Section 3 Part 2 (`sec_Sn_action.tex`,
 lines 134--192) of Arpan Kanrar and Saikat Panja, *Cycle matrices: A combinatorial approach to the
-solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v1`), scoped inside
+solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v2`), scoped inside
 `Papers.arxiv_2303_09398`:
 
 - **Row cycle-decomposition invariant (`CycleMatrix.rowCycleTypes`)**: invariance of row cycle

@@ -1,5 +1,7 @@
 # Local Version of Vizing's Theorem for Multi-Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Clinton T. Conley, Jan Grebík, and Oleg Pikhurko**, *"Local version of Vizing's theorem for multi-graphs"*, *Journal of Graph Theory* (2024), https://doi.org/10.1002/jgt.23155 (`arXiv:2306.04173v2`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Juan M. Restrepo, Valerio
    Lucarini, David Weston, "Probabilistic Measures for Biological Adaptation and Resilience",
-   arXiv:2307.06974 (v1), https://arxiv.org/abs/2307.06974, DOI:
+   arXiv:2307.06974 (v3), https://arxiv.org/abs/2307.06974, DOI:
    https://doi.org/10.1103/PhysRevE.109.024413. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import TauCeti.Probability.Distributions.Exponential.Basic
 
 /-!
-# Switched OU Process Witness and Diffusion Errata Counterexamples (`arXiv:2307.06974v1`)
+# Switched OU Process Witness and Diffusion Errata Counterexamples (`arXiv:2307.06974v3`)
 
 Provides a non-vacuous joint instantiation of the Section 3 switched semigroup boundary limits and
 resolvent stopping formula on the 1D Ornstein–Uhlenbeck diffusion (`ou_adaptedProcess_witness`),
@@ -42,7 +42,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence & errata
 
-Compiled source `resilience.tex` (`arXiv:2307.06974v1`):
+Compiled source `resilience.tex` (`arXiv:2307.06974v3`):
 * `\label{def:Resolvent}` (line 162, Eq. (2.4)): `errata_def_Resolvent_ou_counterexample`.
 * `\label{eq:EpoS}` (line 170, Eq. (2.6)): `errata_eq_EpoS_ou_counterexample`.
 * `\label{eq:ES0inf}`, `\label{eq:S10tau}` (lines 187–225): `ou_adaptedProcess_witness`.

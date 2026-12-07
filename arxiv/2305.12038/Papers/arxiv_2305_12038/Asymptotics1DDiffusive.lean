@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 This module formalizes the diffusive-limit ($\alpha \to 0$) asymptotic expansions and cross-term
 analysis (–) from Appendix D of Esmaily and Jia
-(`arXiv:2305.12038v1`), building on `Papers.arxiv_2305_12038.Asymptotics1DConvective`.
+(`arXiv:2305.12038v4`), building on `Papers.arxiv_2305_12038.Asymptotics1DConvective`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ analysis (–) from Appendix D of Esmaily and Jia
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Appendix D):
+* `main.tex` (`arXiv:2305.12038v4`, Appendix D):
   * –: `asympGamma_asymptotic_nhds_zero`, `cosh_sqrt_six_I_mul_eq_tsum`,
     `cosh_asympGamma_joint_bound`, `cosh_asympGamma_joint_bound_sub_cross`,
     `cosh_asympGamma_joint_bound_of_sq_le_cube`, `cosh_asympGamma_c5_cross_term_counterexample`,

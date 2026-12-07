@@ -1,6 +1,8 @@
 # Primary Decompositions of Regular Sequences (`arXiv:2301.02285v1`)
 
-> **Important scope notice (refuted key result):** Theorem 2.2 (, `Main.tex:206-217`, `arXiv:2301.02285v1`) is **not holding as written for regular sequences of length $t \ge 2$**. This formalization proves all sound definitions, intermediate lemmas, the amended Lemma 2.1 (with `IsSMulRegular R x`), the regular-sequence colon and short-exact-sequence machinery, the $P$-primary kernel step, the valid $t = 1$ cases of Theorem 2.2 / Corollary 2.3 / Theorem 1.1, and a machine-checked disproof of Theorem 2.2 (`Papers.arxiv_2301_02285.not_embedding_regular_sequences_into_injective_modules`) together with a joint non-vacuity witness (`Papers.arxiv_2301_02285.embedding_regular_sequences_hypotheses_nonvacuous`). Downstream general-$t$ claims (Corollary 2.3 and Theorem 1.1) depend on the refuted Theorem 2.2 and are not formalized. See [Refuted Key Results](#refuted-key-results) and `## Formalization Notes`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+> **Important scope notice:** Theorem 2.2 (, `Main.tex:206-217`, `arXiv:2301.02285v1`) is **not holding as written for regular sequences of length $t \ge 2$**. This formalization proves all sound definitions, intermediate lemmas, the amended Lemma 2.1 (with `IsSMulRegular R x`), the regular-sequence colon and short-exact-sequence machinery, the $P$-primary kernel step, the valid $t = 1$ cases of Theorem 2.2 / Corollary 2.3 / Theorem 1.1, and a machine-checked disproof of Theorem 2.2 (`Papers.arxiv_2301_02285.not_embedding_regular_sequences_into_injective_modules`) together with a joint non-vacuity witness (`Papers.arxiv_2301_02285.embedding_regular_sequences_hypotheses_nonvacuous`). Downstream general-$t$ claims (Corollary 2.3 and Theorem 1.1) depend on Theorem 2.2 and are not formalized. See `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -26,7 +28,7 @@ When $x$ is a nonzero non-unit zerodivisor, the literal statement is false. Spec
 
 ---
 
-### 2. Theorem 2.2 (, `Main.tex:206-217`, `arXiv:2301.02285v1`) — Not holding as written for $t \ge 2$ (refuted)
+### 2. Theorem 2.2 (, `Main.tex:206-217`, `arXiv:2301.02285v1`) — Not holding as written for $t \ge 2$
 
 #### Location and Statement in Source
 In `Main.tex:206-217`, Theorem 2.2 states:
@@ -50,7 +52,7 @@ The statement of Theorem 2.2 itself is false for $t = 2$:
 #### Formalization and Downstream Scope
 - Public disproof theorem: `Papers.arxiv_2301_02285.not_embedding_regular_sequences_into_injective_modules` (`Refutation.lean`).
 - Public joint non-vacuity theorem: `Papers.arxiv_2301_02285.embedding_regular_sequences_hypotheses_nonvacuous` (`Refutation.lean`).
-- Valid $t = 1$ special case: When $t = 1$ there are no coordinates $j' \neq i$, so the induction step succeeds; Theorem 2.2 and Corollary 2.3 / Theorem 1.1 for $t = 1$ are proved unconditionally in `PrincipalEmbedding.lean` (`embedding_regular_element_into_injective_modules` and `swanson_theorem_for_regular_element`).
+- Valid $t = 1$ special case: When $t = 1$ there are no coordinates $j' \neq i$, so the induction step succeeds; both the $P$-primary kernel lemma from `Main.tex:253-260` and the valid $t = 1$ special cases of Theorem 2.2, Corollary 2.3, and Theorem 1.1 are proved unconditionally in `PrincipalEmbedding.lean` (`embedding_regular_element_into_injective_modules` and `swanson_theorem_for_regular_element`).
 - Downstream claims not formalized: Corollary 2.3 (, `Main.tex:238-245`) and Theorem 1.1 (, `Main.tex:118-125`) for general $t \ge 2$ rely directly on Theorem 2.2 (`Main.tex:248`) and are omitted rather than wrapped conditionally on a refuted hypothesis.
 
 ## Source & Attribution
@@ -62,14 +64,6 @@ The statement of Theorem 2.2 itself is false for $t = 2$:
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2.2** (, `Main.tex:206-217`, `arXiv:2301.02285v1`) — **refuted for $t \ge 2$** by `Papers.arxiv_2301_02285.not_embedding_regular_sequences_into_injective_modules` (with joint non-vacuity witness `Papers.arxiv_2301_02285.embedding_regular_sequences_hypotheses_nonvacuous`; see `## Formalization Notes`).
-
-Over $R = \mathbb{Q}[X_0, X_1]$ with the permutable regular sequence $\underline{x} = (X_0, X_0 + X_1^2)$ ($t = 2$), prime ideal $P = (X_0, X_1)$ ($\Lambda = [P]$), injective envelope $E_R(R/P)$, and $C = 1$, there exists an injection $\varphi_{\underline{1}} : R/(\underline{x}^{\underline{1}}) \hookrightarrow E_R(R/P)$ annihilated by $P^{C|\underline{1}|} = P^2$ (since $P^2 \subseteq (X_0, X_1^2) = (\underline{x}^{\underline{1}})$), and $(x_i) \cap P^{h+1} \subseteq x_i P^h$ holds for all $i \in \{1, 2\}$ and all $h \in \mathbb{N}$. However, for $\underline{n} = (1, 2)$, $C|\underline{n}| = 3$ and $X_1^3 \in P^3$, whereas $X_1^3 \notin (X_0, (X_0 + X_1^2)^2) = (X_0, X_1^4) = (\underline{x}^{(1, 2)})$, so no injection $\varphi_{(1, 2)} : R/(\underline{x}^{(1, 2)}) \to \bigoplus E_R(R/P)$ can have all components annihilated by $P^3$. See `## Formalization Notes` for the full analysis of the induction-step obstruction at `Main.tex:226-235` as well as the repairable hypothesis omission in Lemma 2.1 (`Main.tex:136-143`).
-
-**Downstream results not formalized (depend on refuted Theorem 2.2):** Corollary 2.3 (, `Main.tex:238-245`) for general $t \ge 2$ and Theorem 1.1 (, `Main.tex:118-125`) for general $t \ge 2$. (Both the $P$-primary kernel lemma from `Main.tex:253-260` and the valid $t = 1$ special cases of Theorem 2.2, Corollary 2.3, and Theorem 1.1 are formalized unconditionally in `PrincipalEmbedding.lean`.)
 
 ## Module Map
 

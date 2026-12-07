@@ -1,5 +1,7 @@
 # An Infinite Family of Connected 1-Factorisations of Complete 3-Uniform Hypergraphs (`arXiv:2307.13196`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Barbara Maenhaut, Jeremy Mitchell, and Anna Puskás, *An Infinite Family of Connected 1-Factorisations of Complete 3-Uniform Hypergraphs* (`arXiv:2307.13196`).
 
 All formal theorems and lemmas in this development are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. In Section 5, we prove all necessary conditions for $\mathcal{F}_q$ to be a Hamilton–Berge $1$-factorisation (so `HB1F → C1F`), prove the base cases $q = 2$ and $q = 5$ (and every $1$-factorisation of $K_6^3$), and formalize the open Section 5 conjecture (`ChenLuHamiltonBergeConjecture`) together with its reduction to $q = 11$ and $q = 2^p$ ($p \ge 3$ odd prime); the cited literature and computational HB1F checks for $q \in \{8, 11, 32, 128\}$ mentioned in Section 5 prose serve as external motivation for the conjecture and are not asserted as formal theorems.
@@ -28,7 +30,7 @@ All compiled statements in `main.tex` (`arXiv:2307.13196`) were checked against 
 - **Title**: *An Infinite Family of Connected 1-Factorisations of Complete 3-Uniform Hypergraphs*
 - **Author(s)**: Barbara Maenhaut, Jeremy Mitchell, Anna Puskás
 - **Copyright**: Copyright © 2024 Barbara Maenhaut, Jeremy Mitchell, Anna Puskás (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.13196 (`arXiv:2307.13196`); DOI: https://doi.org/10.37236/12283; The Electronic Journal of Combinatorics (Rank #100)
+- **Source**: https://arxiv.org/abs/2307.13196 (`arXiv:2307.13196v1`); DOI: https://doi.org/10.37236/12283; The Electronic Journal of Combinatorics (Rank #100)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

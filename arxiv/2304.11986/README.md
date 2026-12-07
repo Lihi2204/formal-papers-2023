@@ -1,5 +1,7 @@
 # On Sparse Solution of Tensor Complementarity Problem (`arXiv:2304.11986v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of R. Deb and A. K. Das, *On sparse solution of tensor complementarity problem* (`main.tex`, `arXiv:2304.11986v1`, 2023), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, intermediate lemmas, propositions, theorems, corollaries, remarks, and examples in `main.tex` (lines 190–544) are formalized inside `namespace Papers.arxiv_2304_11986`. Four minor statement discrepancies in the source TeX (Section 2 unnumbered display equation, Example 3.1, Theorem 3.6, and Theorem 3.8) are repaired in the formal statements and verified with constructive counterexamples; see `## Formalization Notes` below.

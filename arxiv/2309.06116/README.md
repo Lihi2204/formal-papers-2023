@@ -1,5 +1,7 @@
 # Distinguishing Colorings, Proper Colorings, and Covering Properties without AC
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the set-theoretic graph results in Amitayu Banerjee,
 Zalán Molnár, and Alexa Gopaulsingh, *"Distinguishing colorings, proper colorings, and covering
 properties without the Axiom of Choice"* (`arXiv:2309.06116`), parameterized over an arbitrary
@@ -13,7 +15,7 @@ transitive $\mathsf{ZF}$ model `M : ZFClass.{u}` (`M.IsZFModel`) and proved enti
 - **Author(s)**: Amitayu Banerjee, Zalán Molnár, Alexa Gopaulsingh
 - **Copyright**: Copyright © 2024 Amitayu Banerjee, Zalán Molnár, Alexa Gopaulsingh (retained
   under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.06116 (`arXiv:2309.06116`; the local staging metadata
+- **Source**: https://arxiv.org/abs/2309.06116 (`arXiv:2309.06116v3`; the local staging metadata
   records arXiv ID `2309.06116` without an explicit `vN` revision suffix); DOI:
   https://doi.org/10.26493/1855-3974.3233.185; *Ars Math. Contemp.* 24(4): 4 (2024).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

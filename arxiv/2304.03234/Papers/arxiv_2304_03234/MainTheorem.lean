@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Main Threshold Theorem for Finite Abelian Groups
 
-Formalizes Theorem `thm:main` of Briët–Castro-Silva (`arXiv:2304.03234v2`, Section 1) under
+Formalizes Theorem `thm:main` of Briët–Castro-Silva (`arXiv:2304.03234v3`, Section 1) under
 standard Lean axioms, combining the symmetrization and sign-average reductions from `Reduction`
 with the even-length (`MainEven`) and odd-length (`MainOddBound`) bounds:
 
@@ -53,7 +53,7 @@ with the even-length (`MainEven`) and odd-length (`MainOddBound`) bounds:
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`): Section 1 (`thm:main`, pp. 3,
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`): Section 1 (`thm:main`, pp. 3,
   lines 271–277) and Section 3 (pp. 8–16).
 
 ## Formalization Notes

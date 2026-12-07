@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frédérique Bassino, Cyril Nicaud, Pascal
    Weil, "Random Generation of Subgroups of the Modular Group with a Fixed Isomorphism Type",
-   arXiv:2310.18923, https://arxiv.org/abs/2310.18923v1, DOI: https://doi.org/10.37236/12559.
+   arXiv:2310.18923, https://arxiv.org/abs/2310.18923v2, DOI: https://doi.org/10.37236/12559.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -738,7 +738,7 @@ theorem sCount_twelve : sCount ⟨12, 6, 0, 0, 0⟩ = 2395008000 := by
   linarith
 
 /-- Counterexample at $n = 2$ to the un-repaired recurrence of Proposition 4.7 in
-`arXiv:2310.18923v1` (which omits the binomial factor $\binom{6n-1}{6m}$). -/
+`arXiv:2310.18923v2` (which omits the binomial factor $\binom{6n-1}{6m}$). -/
 theorem prop_counting_silhouettes_unrepaired_counterexample :
     sCount ⟨12, 6, 0, 0, 0⟩ ≠ t2 6 * t3 4 - t2 3 * t3 2 * sCount ⟨6, 3, 0, 0, 0⟩ := by
   rw [sCount_twelve, sCount_six, show t2 3 = 15 by norm_num [t2_succ, t2_zero],

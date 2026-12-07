@@ -1,5 +1,7 @@
 # Formalization of *Mapping properties of certain integral operators* (`arXiv:2305.08214v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See `## Formalization Notes` for a detailed note on Section 3.2, Theorem 3 (`main.tex` lines 248 and 287), where the denominator in the first threshold branch is printed as $2s_1/p_2$ rather than $2s_1/p_1$, together with formal counterexamples in the $p_1 < p_2$ regime and the amended theorem.

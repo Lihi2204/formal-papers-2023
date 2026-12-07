@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Georgios Fotopoulos, Nikos I. Karachalios,
    Vassilis Koukouloyannis, Paris Kyriazopoulos, Kostas Vetas, "The discrete nonlinear
    Schr\"odinger equation with linear gain and nonlinear loss: the infinite lattice with nonzero
-   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v1),
+   boundary conditions and its finite dimensional approximations", arXiv:2312.03683 (v3),
    https://arxiv.org/abs/2312.03683. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 # Shared Definitions for `arxiv-2312.03683`
 
 Canonical carriers, discrete operators, norms, equations, and plane-wave definitions for
-Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v1`),
+Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.03683v3`),
 *The discrete nonlinear Schrödinger equation with linear gain and nonlinear loss: the infinite
 lattice with nonzero boundary conditions and its finite dimensional approximations*.
 

@@ -1,5 +1,7 @@
 # Tight lower bound on $|A+\lambda A|$ for algebraic integer $\lambda$ (`arXiv:2311.09399v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Dmitry Krachun, Fedor Petrov
 - **Preprint**: `arXiv:2311.09399v1` (submitted 2023-11-15, [https://arxiv.org/abs/2311.09399](https://arxiv.org/abs/2311.09399))
 - **Formalization Scope**: Complete formalization of all definitions, lemmas, propositions, theorems, and proofs in `main.tex`, including all upstream additive-combinatorics (Freiman's theorem, Ruzsa modeling, Bohr progressions, Tao–Vu proper progression embeddings) and continuous geometric/spectral prerequisites (`PaperLib/`), with two minor upstream hypothesis omissions in Section 3 (Lemmas 3.2 and 3.5) disproved via counterexamples and proved in sharp repaired form (see `## Formalization Notes`).

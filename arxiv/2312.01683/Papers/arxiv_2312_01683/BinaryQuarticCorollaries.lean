@@ -15,7 +15,7 @@ public import Papers.arxiv_2312_01683.BinaryTensors
 /-!
 # Section 2 Corollaries, Diagonal Rescaling, and Theorem 1.3 Part 2 for 4th-Order 2D Tensors
 
-Formalizes the remainder of Section 2 and Section 1 Theorem 1.3 Part 2 of `arXiv:2312.01683v1`:
+Formalizes the remainder of Section 2 and Section 1 Theorem 1.3 Part 2 of `arXiv:2312.01683v3`:
 - **Lemma 2.2 (`\label{lem:22}`)**: characterization of copositive and strictly copositive `±1`
   4th-order 2-dimensional symmetric tensors with unit diagonal entries (`main.tex:250-271`).
 - **Corollary 2.1 (`\label{cor:1}`)**: sufficient entrywise lower-bound conditions for strict

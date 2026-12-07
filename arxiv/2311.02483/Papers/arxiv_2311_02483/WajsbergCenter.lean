@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu, "Centers of
-   quantum-Wajsberg algebras", arXiv:2311.02483v1, https://arxiv.org/abs/2311.02483. Public domain
+   quantum-Wajsberg algebras", arXiv:2311.02483v2, https://arxiv.org/abs/2311.02483. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -14,7 +14,7 @@ public import Papers.arxiv_2311_02483.Basic
 # The Wajsberg-Center of Quantum-Wajsberg Algebras
 
 This module formalizes Section 3 of L. C. Ciungu, *Centers of quantum-Wajsberg algebras*
-(`arXiv:2311.02483v1`), establishing the properties of the commutation relation $\mathcal{C}$ and
+(`arXiv:2311.02483v2`), establishing the properties of the commutation relation $\mathcal{C}$ and
 proving that the commutative center $\mathcal{Z}(X)$ of a quantum-Wajsberg algebra $X$ forms a
 Wajsberg subalgebra of $X$ (linearly ordered whenever $X$ is quasi-linear), all proved under
 standard Lean axioms.
@@ -56,7 +56,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 3 (*The Wajsberg-center of quantum-Wajsberg algebras*, lines 376–617) of
-L. C. Ciungu, *Centers of quantum-Wajsberg algebras* (`arXiv:2311.02483v1`):
+L. C. Ciungu, *Centers of quantum-Wajsberg algebras* (`arXiv:2311.02483v2`):
 
 - Definitions 3.1–3.2 and Definition 3.20: defined in `Papers.arxiv_2311_02483.Defs`.
 - Section 3 inline (`main.tex` line 398): `commutes_zero_left`, `commutes_zero_right`,

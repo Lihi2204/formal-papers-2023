@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie, Jun Gao, Hong Liu, "Many
    Hamiltonian subsets in large graphs with given density", arXiv:2301.07467
-   (arXiv:2301.07467v2), https://arxiv.org/abs/2301.07467,
+   (arXiv:2301.07467v1), https://arxiv.org/abs/2301.07467,
    DOI: https://doi.org/10.1017/s0963548323000317. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,12 +19,12 @@ import PaperLib.Combinatorics.SimpleGraph.Hamiltonian
 
 /-!
 # Concluding Remarks: Odd-$d$ Extremal Question, Equality Constructions, and Matchings
-(`arXiv:2301.07467v2`)
+(`arXiv:2301.07467v1`)
 
 This module formalizes under standard Lean axioms all definitions, extremal equality constructions,
-and parity comparisons from Section 6 (`\label{sec:conc}`, `main.tex`, `arXiv:2301.07467v2`, lines
+and parity comparisons from Section 6 (`\label{sec:conc}`, `main.tex`, `arXiv:2301.07467v1`, lines
 798–811) of Stijn Cambie, Jun Gao, and Hong Liu, *Many Hamiltonian subsets in large graphs with
-given density* (`arXiv:2301.07467v2`):
+given density* (`arXiv:2301.07467v1`):
 
 1. **Universe-polymorphic odd-$d$ Komlós extension question and $2 h(K_{d+1})$ identity**:
    `KomlosOddExtensionQuestion`, universe-invariance `komlosOddExtensionQuestion_iff_u0`, and the
@@ -74,14 +74,14 @@ given density* (`arXiv:2301.07467v2`):
 
 ## Source correspondence
 
-- Section 6 (`main.tex`, `arXiv:2301.07467v2`, lines 802–806, Problem 6.1):
+- Section 6 (`main.tex`, `arXiv:2301.07467v1`, lines 802–806, Problem 6.1):
   `KomlosOddExtensionQuestion`.
-- Section 6 (`main.tex`, `arXiv:2301.07467v2`, lines 808–809, odd-$d$ equality constructions):
+- Section 6 (`main.tex`, `arXiv:2301.07467v1`, lines 808–809, odd-$d$ equality constructions):
   `hamiltonianSubsetCount_two_cliques`, `hamiltonianSubsetCount_cliqueStar`,
   `hamiltonianSubsetCount_completeBipartiteGraph_three`,
   `hamiltonianSubsetCount_top_sdiff_maxMatching_eq_two_mul`,
   `exists_maxMatching_completeGraph_succ_succ_of_odd`.
-- Section 6 (`main.tex`, `arXiv:2301.07467v2`, lines 809–810, even-$d$ cocktail-party formula):
+- Section 6 (`main.tex`, `arXiv:2301.07467v1`, lines 809–810, even-$d$ cocktail-party formula):
   `two_mul_hamiltonianSubsetCount_top_succ`, `hamiltonianSubsetCount_cocktailPartyGraph_real`,
   `hamiltonianSubsetCount_cocktailPartyGraph_lt_two_mul_top`,
   `exists_even_minDegree_hamiltonianSubsetCount_lt_two_mul_top`.

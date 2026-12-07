@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jin Yan, Moitrish Majumdar, Stefano Ruffo,
    Yuzuru Sato, Christian Beck, Rainer Klages, "Transition to anomalous dynamics in a simple
-   random map", arXiv:2308.09269 (v1), https://arxiv.org/abs/2308.09269, DOI:
+   random map", arXiv:2308.09269 (v2), https://arxiv.org/abs/2308.09269, DOI:
    https://doi.org/10.1063/5.0176310. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 Coarse-grained midpoint interpolation curve $\tilde{\rho}_p(x)$, affine specialization at $p = 4/5$,
 asymptotic limits $p \to 1^-$ and $p \to (1/2)^+$, strict monotonicity and concavity/convexity
 regimes, and the symmetric-slope generalization $\tilde{\rho}_{s,p}(x)$ for the Pelikan random
-dynamical system (`arXiv:2308.09269v1`, Sections 2.2–2.3 and Appendices A–B).
+dynamical system (`arXiv:2308.09269v2`, Sections 2.2–2.3 and Appendices A–B).
 
 ## Main declarations
 

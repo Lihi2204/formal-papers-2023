@@ -1,5 +1,7 @@
 # Extragradient-Type Methods with $\mathcal{O}(1/k)$ Last-Iterate Convergence Rates for Co-Hypomonotone Inclusions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization (under standard Lean axioms: `propext`,
 `Classical.choice`, `Quot.sound`) of Quoc Tran-Dinh, *"Extragradient-Type Methods with
 $\mathcal{O}(1/k)$ Last-Iterate Convergence Rates for Co-Hypomonotone Inclusions"*

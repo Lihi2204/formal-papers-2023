@@ -1,25 +1,27 @@
-# Formalization of *Interferometric lensless imaging: rank-one projections of image frequencies with speckle illuminations* (`arXiv:2306.12698v1`)
+# Formalization of *Interferometric lensless imaging: rank-one projections of image frequencies with speckle illuminations* (`arXiv:2306.12698v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Interferometric lensless imaging: rank-one projections of image frequencies with speckle illuminations*
 - **Author(s)**: Olivier Leblanc, Mathias Hofer, Siddharth Sivankutty, Hervé Rigneault, Laurent Jacques
 - **Copyright**: Copyright © 2023 Olivier Leblanc, Mathias Hofer, Siddharth Sivankutty, Hervé Rigneault, Laurent Jacques (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.12698 (`arXiv:2306.12698v1`); DOI: https://doi.org/10.1109/TCI.2024.3359178; IEEE Transactions on Computational Imaging, vol. 10, pp. 208-222, 2024
+- **Source**: https://arxiv.org/abs/2306.12698 (`arXiv:2306.12698v3`); DOI: https://doi.org/10.1109/TCI.2024.3359178; IEEE Transactions on Computational Imaging, vol. 10, pp. 208-222, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, working assumptions, sensing equivalences, deterministic recovery theorems, probabilistic concentration inequalities, covering-net bounds, combined instance-optimal $\mathrm{BPDN}_{\ell_1}$ recovery guarantees, and concrete joint non-vacuity witnesses in `arXiv:2306.12698v1` are formalized inside `namespace Papers.arxiv_2306_12698` and proved purely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero conditional conjecture hypotheses.
+All mathematical definitions, working assumptions, sensing equivalences, deterministic recovery theorems, probabilistic concentration inequalities, covering-net bounds, combined instance-optimal $\mathrm{BPDN}_{\ell_1}$ recovery guarantees, and concrete joint non-vacuity witnesses in `arXiv:2306.12698v3` are formalized inside `namespace Papers.arxiv_2306_12698` and proved purely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero conditional conjecture hypotheses.
 
 - **Experimental and numerical sections**: Section IV-E's Monte Carlo phase-transition experiments (1-D synthetic trials and empirical SNR contours) and Section V-C's optical laboratory setup and 1951 USAF target reconstructions are empirical evaluations rather than mathematical theorems; the formal mathematical models underlying those sections—constrained Lasso (`IsConstrainedLassoSolution`), generalized speckle calibration (`genIleOp`, `discreteGenIleOp`, `estVignetting`), and the non-negative TV-regularized estimator (`tvNorm2D`, `IsNonnegTVSolution`)—are formalized together with exact equivalence and zero-observation theorems, while empirical SNR plots and laboratory measurements remain outside formal theorem scope.
-- **Compiled source discrepancies**: Seven mathematical discrepancies in `arXiv:2306.12698v1` (8-step PSI fringe sign, $Q = 2$ trace division in Appendix A Proposition 3, Paley–Wiener incompatibility of simultaneous compact support and strict bandlimitedness in Assumptions A.1–A.2, missing $\|I\|_F$ factor in Appendix C Lemma 5, non-negative codomain $\mathbb{R}^M_+$ written for zero-sum $\boldsymbol{\mathcal{B}}$, missing $\mathbb{E}[\alpha^2] = 0$ in Assumption A.6, and the negative lower factor at $\lambda = 1/4$ in Appendix C's proof of Proposition 2) are documented with compiling genuine-carrier counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
+- **Compiled source discrepancies**: Seven mathematical discrepancies in `arXiv:2306.12698v3` (8-step PSI fringe sign, $Q = 2$ trace division in Appendix A Proposition 3, Paley–Wiener incompatibility of simultaneous compact support and strict bandlimitedness in Assumptions A.1–A.2, missing $\|I\|_F$ factor in Appendix C Lemma 5, non-negative codomain $\mathbb{R}^M_+$ written for zero-sum $\boldsymbol{\mathcal{B}}$, missing $\mathbb{E}[\alpha^2] = 0$ in Assumption A.6, and the negative lower factor at $\lambda = 1/4$ in Appendix C's proof of Proposition 2) are documented with compiling genuine-carrier counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
 
 ## Module Architecture
 
-Root entry point: [`Papers/arxiv_2306_12698.lean`](Papers/arxiv_2306_12698/)
+Package modules under [`Papers/arxiv_2306_12698/`](Papers/arxiv_2306_12698/) (root leaf module: [`RecoveryGuarantees.lean`](Papers/arxiv_2306_12698/RecoveryGuarantees.lean)):
 
 | Module | Paper Coverage | Key Declarations |
 | :--- | :--- | :--- |
@@ -34,13 +36,13 @@ Root entry point: [`Papers/arxiv_2306_12698.lean`](Papers/arxiv_2306_12698/)
 
 ## Verification
 
-Verified under standard Lean axioms (`lake exe axioms --module 'Papers.arxiv_2306_12698'`) with scoped `lake build`, `lake exe runLinter --no-build`, and `lake exe module-system 'Papers.arxiv_2306_12698'`.
+Verified under standard Lean axioms (`lake exe axioms --module Papers.arxiv_2306_12698.RecoveryGuarantees`) with scoped `lake build` and `lake exe module-system` across all eight modules under `Papers.arxiv_2306_12698.*`.
 
 ## Formalization Notes
 
-The items below document mathematical discrepancies identified when formalizing `paper.tex` (`arXiv:2306.12698v1`) under the paper's stated assumptions. For each item, a compiling counterexample on genuine mathematical carriers is proved alongside the repaired statement under standard Lean axioms.
+The items below document mathematical discrepancies identified when formalizing `paper.tex` (`arXiv:2306.12698v3`) under the paper's stated assumptions. For each item, a compiling counterexample on genuine mathematical carriers is proved alongside the repaired statement under standard Lean axioms.
 
-### 1. Eight-Step Phase-Shifting Interferometry (PSI) Fringe Formula (`paper.tex:835-837`, Section V-B `\label{sec:calib}`)
+### 1. Eight-Step Phase-Shifting Interferometry (PSI) Fringe Formula (`paper.tex:835-837`, Section V-B)
 
 - **Source statement**: With core fields $r_q(\boldsymbol{x}) e^{\mathrm{i}\varphi_q(\boldsymbol{x})}$, relative phase $\varphi_{q0} := \varphi_q - \varphi_0$, and reference phase step $\phi_k = 2\pi k / 8$, the paper writes
   $$I_{q0}(\boldsymbol{x}; \phi_k) = \lvert r_0(\boldsymbol{x}) e^{\mathrm{i}(\varphi_0(\boldsymbol{x}) + \phi_k)} + r_q(\boldsymbol{x}) e^{\mathrm{i}\varphi_q(\boldsymbol{x})} \rvert^2 = I_q^{\mathrm{s}}(\boldsymbol{x}) + I_q^{\mathrm{i}}(\boldsymbol{x}) \cos(\varphi_{q0}(\boldsymbol{x}) + \phi_k)$$
@@ -50,7 +52,7 @@ The items below document mathematical discrepancies identified when formalizing 
   - Counterexample: `exists_psiFringeIntensity_ne_plus_cos`
   - Repair: `psiFringeIntensity_eq_cos` ($\cos(\varphi_{q0} - \phi)$) and `psiDft7_psiFringeIntensity` / `psiDft7_div_eight_r₀` (which depend on the minus sign so the 7th 8-point DFT coefficient recovers $e^{+\mathrm{i}\varphi_{q0}}$ rather than its conjugate).
 
-### 2. $Q = 2$ Trace Division and Index Typo in Nyquist Reconstruction (`paper.tex:911-929`, Appendix A Proposition 3 `\label{prop:pair2pair_unit}`)
+### 2. $Q = 2$ Trace Division and Index Typo in Nyquist Reconstruction (`paper.tex:911-929`, Appendix A Proposition 3)
 
 - **Source statement**: The proof of Proposition 3 takes pairwise sketches over $\{ \boldsymbol{\alpha}_\gamma(q, r) : 1 < q < r \le Q \}$ and the beamformed sketch $\boldsymbol{1}$, writes $\Re\{H\} = \boldsymbol{1}^\top \boldsymbol{\mathcal{I}}\boldsymbol{1} + (Q - 2)\mathrm{tr}\,\boldsymbol{\mathcal{I}}$, and concludes that $\boldsymbol{1}$ recovers $\mathrm{tr}\,\boldsymbol{\mathcal{I}}$ for general $Q$.
 - **Discrepancy and counterexample**: Two issues occur in the proof: (i) $1 < q < r \le Q$ omits the index $q = 1$ (needed to reach $Q(Q - 1)$ pairwise sketches), and (ii) the coefficient $Q - 2$ vanishes at $Q = 2$. At $Q = 2$, $\boldsymbol{\alpha}_1(0, 1) = \boldsymbol{e}_0 + \boldsymbol{e}_1 = \boldsymbol{1}$ coincides with the beamformed sketch, so the proposed sketches cannot separate the $2 \times 2$ identity matrix $I_1 = \boldsymbol{I}_2$ from the off-diagonal Hermitian matrix $I_2 = \begin{pmatrix} 0 & 1+\mathrm{i} \\ 1-\mathrm{i} & 0 \end{pmatrix}$ despite identical constant diagonals and distinct traces.
@@ -58,13 +60,13 @@ The items below document mathematical discrepancies identified when formalizing 
   - Counterexample: `exists_nyquist_beamformed_collision_fin2`
   - Repair: `nyquistSketchFamily`, `nyquistReconstruct_sropOp`, and `exists_nyquist_sketch_reconstruction` (using $\boldsymbol{e}_0$ as the auxiliary sketch for $Q = 2$ and $\boldsymbol{1}$ for $Q \ge 3$, establishing Proposition 3 for all $Q \ge 1$).
 
-### 3. Simultaneous Compact Support and Strict Bandlimitedness (`paper.tex:580-591, 753, 1105`, Assumptions A.1–A.2 `\label{h:bounded-FOV}`)
+### 3. Simultaneous Compact Support and Strict Bandlimitedness (`paper.tex:580-591, 753, 1105`, Assumptions A.1–A.2)
 
-- **Source statement**: Assumption A.1 asserts $\mathrm{supp}(f^\circ) \subseteq \mathcal{D}_L = [-L/2, L/2]^2$, while Assumption A.2 asserts $\mathcal{F}[f^\circ](\boldsymbol{\chi}) = 0$ for all $\boldsymbol{\chi}$ with $\|\boldsymbol{\chi}\|_\infty \ge N_1 / (2L)$. Proposition 2 and Corollary 1 simultaneously assume A.1–A.6.
+- **Source statement**: Assumption A.1 asserts $\mathrm{supp}(f^\circ) \subseteq \mathcal{D}_L = [-L/2, L/2]^2$, while Assumption A.2 asserts $\mathcal{F}[f^\circ]\,(\boldsymbol{\chi}) = 0$ for all $\boldsymbol{\chi}$ with $\|\boldsymbol{\chi}\|_\infty \ge N_1 / (2L)$. Proposition 2 and Corollary 1 simultaneously assume A.1–A.6.
 - **Discrepancy and counterexample**: By the 2-D Paley–Wiener / analytic-continuation argument, any bounded measurable function $f^\circ$ supported in $[-L/2, L/2]^2$ has an entire Fourier transform in each coordinate, so vanishing outside $\|\boldsymbol{\chi}\|_\infty < N_1/(2L)$ forces $\mathcal{F}[f^\circ] \equiv 0$ everywhere. Thus no nontrivial bounded measurable vignetted image satisfies both assumptions literally at the same time (e.g., a continuous non-negative tent window with $f \equiv 1$ satisfies `IsBoundedFOV` and $f^\circ(\boldsymbol{0}) = 1 > 0$ yet violates `IsBandlimitedImage` for every $N_1$).
 - **Lean witness and repair** (`Papers/arxiv_2306_12698/FourierInterpolation.lean`):
   - Theorem & counterexample: `realFourierTransform2D_eq_zero_of_isBoundedFOV_of_isBandlimitedImage`, `interferometricMatrix_eq_zero_of_isBoundedFOV_of_isBandlimitedImage`, and `exists_boundedFOV_pos_not_isBandlimitedImage`
-  - Repair: `trigInterp2D` constructs the finite-FOV truncated trigonometric polynomial interpolant for any discrete vector $\boldsymbol{f}$, preserving exact spatial grid values (`trigInterp2D_spatialGridPoint`) and realizing the continuous-to-discrete identities (`interferometricMatrix_trigInterp2D_eq_discreteInterferoMatrix`, `inv_sq_shannonScale_mul_frobNorm_sq_interferometricMatrix_trigInterp2D`) non-vacuously.
+  - Repair: for odd $N_1$, `trigInterp2D` constructs the finite-FOV truncated trigonometric polynomial interpolant for any discrete vector $\boldsymbol{f}$, preserving exact spatial grid values (`trigInterp2D_spatialGridPoint`) and realizing the continuous-to-discrete identities (`interferometricMatrix_trigInterp2D_eq_discreteInterferoMatrix`, `inv_sq_shannonScale_mul_frobNorm_sq_interferometricMatrix_trigInterp2D`) non-vacuously (odd $N_1$ avoids the even-$N_1$ boundary grid coordinate $-L/2$ where $w = 0$ and ensures every grid frequency has a conjugate partner inside $\hat{\mathcal{G}}_N$, while all discrete $\mathrm{RIP}_{\ell_2/\ell_2}$, $\mathrm{RIP}_{\ell_2/\ell_1}$, and $\mathrm{BPDN}_{\ell_1}$ recovery theorems hold for all $N_1 > 0$).
 
 ### 4. Missing Matrix Frobenius Norm Factor in Appendix C Lemma 5 (`paper.tex:1049-1055`)
 

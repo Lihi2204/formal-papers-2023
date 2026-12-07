@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chikara Nakayama, Tsuyoshi Yoneda,
    "Universality of almost periodic orbits in certain composite functions", arXiv:2310.00290
-   (v1), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
+   (v7), https://arxiv.org/abs/2310.00290. Original paper copyright (c) 2025 the author(s),
    licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ periodicity and supremum reduction lemmas, step-difference estimates, and the co
 convergence theorem constructing a continuous Bohr almost periodic limit `ap` from discrete
 approximating orbits `approxOrbit` under the summable step-error condition in Chikara Nakayama
 and Tsuyoshi Yoneda, *Universality of almost periodic orbits in certain composite functions*
-(`arXiv:2310.00290v1`, `main.tex`).
+(`arXiv:2310.00290v7`, `main.tex`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ and Tsuyoshi Yoneda, *Universality of almost periodic orbits in certain composit
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2310.00290v1`, lines 191–213
+Corresponds to `main.tex` (`arXiv:2310.00290v7`, lines 191–213
 and 528–598):
 
 - Lines 192–199: `Papers.arxiv_2310_00290.lcmPeriod`,

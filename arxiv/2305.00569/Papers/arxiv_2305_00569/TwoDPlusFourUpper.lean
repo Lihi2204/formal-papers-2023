@@ -3,8 +3,8 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Antal Joós,
-"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v1),
-https://arxiv.org/abs/2305.00569v1. Original paper copyright (c) 2023 Antal Joós,
+"Covering the Crosspolytope with Crosspolytopes", arXiv:2305.00569 (v2),
+https://arxiv.org/abs/2305.00569v2. Original paper copyright (c) 2023 Antal Joós,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -21,7 +21,7 @@ public import PaperLib.Geometry.Convex.HomotheticCovering.CrossPolytopeFacets
 
 Lean 4 formalization of the explicit $(2d + 4)$-translate covering configuration, facet node
 points $n_{\sigma, k}$, and upper bound $\gamma_{2d + 4}^d(K^d) \le (2d - 3) / (2d - 1)$ for all
-$d \ge 3$ from Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v1`,
+$d \ge 3$ from Antal Joós, *Covering the Crosspolytope with Crosspolytopes* (`arXiv:2305.00569v2`,
 lines 477–493).
 
 ## Main declarations
@@ -43,7 +43,7 @@ lines 477–493).
   `Papers.arxiv_2305_00569.isHomotheticCover_unitCrossPolytope_two_mul_add_four`,
   `Papers.arxiv_2305_00569.coveringFunctional_unitCrossPolytope_two_mul_add_four_le`.
 
-## Source correspondence (`arXiv:2305.00569v1`, `main.tex`)
+## Source correspondence (`arXiv:2305.00569v2`, `main.tex`)
 
 - Lines 477–493 (upper bound $\gamma_{2d + 4}^d(K^d) \le (2d - 3)/(2d - 1)$):
   `Papers.arxiv_2305_00569.planarShiftVec`,

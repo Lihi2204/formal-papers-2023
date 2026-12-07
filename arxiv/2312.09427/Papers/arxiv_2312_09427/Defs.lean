@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhan Jiang, "The doubly asymmetric simple
    exclusion process, the colored Boolean process, and the restricted random growth model",
-   arXiv:2312.09427 (arXiv:2312.09427v1), https://arxiv.org/abs/2312.09427v1. Original paper
+   arXiv:2312.09427 (arXiv:2312.09427v2), https://arxiv.org/abs/2312.09427v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.Data.Fintype.Powerset
 Formalizes the finite state spaces, Young diagram projections, permutation fibers, multinomial
 cardinalities, cyclic bonds, Young diagram covering relations, and parametric $\mathbb{Q}$-algebra
 transition matrices for $\mathrm{DASEP}(n,p,q)$, $\mathrm{CBP}(n,p,q)$, and
-$\mathrm{RRG}(n,p,q)$ from `dasep.tex` (`arXiv:2312.09427v1`,
+$\mathrm{RRG}(n,p,q)$ from `dasep.tex` (`arXiv:2312.09427v2`,
 Sections 1–3).
 ## Main declarations (in `Papers.arxiv_2312_09427`)
 * State spaces: `BinaryWord`, `DASEPState`, `RectDiagram`, `CBPState`,
@@ -40,7 +40,7 @@ Sections 1–3).
   `dasepMatrix_eq_piecewise_of_three_le`, `sum_cbpMatrix_row`,
   `cbpMatrix_eq_piecewise_of_three_le`, `sum_rrgMatrix_row`.
 ## Source correspondence
-`dasep.tex` (`arXiv:2312.09427v1`, Sections 1–3):
+`dasep.tex` (`arXiv:2312.09427v2`, Sections 1–3):
 * Section 1, Definition 1.1 & Remark 1.2: `DASEPState`, `dasepOffDiag`,
   `dasepMatrix`, `sum_dasepMatrix_row`, `dasepMatrix_eq_piecewise_of_three_le`, `cycNext`,
   `cycShift`, `dasepMatrix_cycShift`.

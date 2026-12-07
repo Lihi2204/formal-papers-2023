@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "Meromorphic Continuation Of
-   Global Zeta Function For Number Fields", arXiv:2307.12007 (v1),
-   https://arxiv.org/abs/2307.12007v1, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
+   Global Zeta Function For Number Fields", arXiv:2307.12007 (v3),
+   https://arxiv.org/abs/2307.12007v3, DOI: https://doi.org/10.51483/IJPAMR.4.1.2024.109-125.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ public import Papers.arxiv_2307_12007.ValuationsAndAdeles
 # Global Zeta Function, Truncated Functional Equation, and Meromorphic Continuation
 
 This module formalizes Sections 2 and 4 of Subham De, *Meromorphic Continuation Of Global Zeta
-Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
+Function For Number Fields* (`arXiv:2307.12007v3`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -83,14 +83,14 @@ Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean a
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2307.12007v1`, lines 478–502):
+* Section 2 (`arXiv:2307.12007v3`, lines 478–502):
   - Definition 2.0.1 (eq. (2.1) & line 502): `globalZeta`, `globalZeta_eq_integral_of_one_lt`,
     `differentiableOn_globalZeta_of_one_lt`.
   - Remark 2.0.2 (lines 487–501): `localMultHaarFactor`,
     `localFiniteMulTamagawa_eq_localMultHaarFactor_smul_withDensity`, `localUnitRingVolume`,
     `eventually_localUnitRingVolume_eq_one`, `localMultHaarFactor_rat_prime`,
     `localUnitRingVolume_rat`.
-* Section 4 (`arXiv:2307.12007v1`, lines 638–860):
+* Section 4 (`arXiv:2307.12007v3`, lines 638–860):
   - Eq. (4.2) (line 662): `globalZeta_eq_mellin_of_one_lt`.
   - Eq. (4.3) (line 666): `truncatedZeta`.
   - Proposition 4.0.2 (eq. (4.4), lines 682–715): `truncatedZeta_functional_eq`,
@@ -114,14 +114,14 @@ Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean a
 
 ## Formalization notes
 
-* In Section 4 (eq. (4.3), lines 668–680 of `arXiv:2307.12007v1`), the scaling $tx$
+* In Section 4 (eq. (4.3), lines 668–680 of `arXiv:2307.12007v3`), the scaling $tx$
   for $t \in \mathbb{R}$ is defined by multiplying only a single non-archimedean coordinate
   $x_{\nu'}$ by $t$. At a finite place $\nu'$, local norms take values only in the discrete group
   $q_{\nu'}^{\mathbb{Z}}$, so single-place finite scaling cannot parametrize $(0, \infty)$;
   `truncatedZeta` scales along a global norm section $\tau : \mathbb{R}_{>0} \to \mathbb{I}_K$,
   and `exists_nonarch_place_scaling_not_surjective` proves that no single finite place hits all of
   $(0, \infty)$.
-* In Section 4 (Remark 4.0.4, line 854 of `arXiv:2307.12007v1`), the residue relation is
+* In Section 4 (Remark 4.0.4, line 854 of `arXiv:2307.12007v3`), the residue relation is
   printed with a minus sign as $\mathrm{Vol}(\mathcal{C}_K^1) = -\mathrm{Res}_{s=1}\zeta_K(s)$.
   Since $\zeta_K(s) > 0$ for real $s > 1$ and $\mathrm{Vol}(\mathcal{C}_K^1) > 0$, the residue at
   $s = 1$ is positive and equals $+\mathrm{Vol}(\mathcal{C}_K^1)$ for every number field $K$ under

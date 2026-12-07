@@ -28,12 +28,12 @@ matrix under non-standard inner product and its applications to linear ill-posed
 * `wlsqrPhiBar_nonneg`, `wlsqrPhiBar_pos`, `injective_mulVec_wgkbBidiag`,
   `wlsqrIterate_eq_wgkbQMat_mulVec_pinv`, `euclidNorm_mulVec_wlsqrIterate_sub_eq_phiBar`,
   `euclidNorm_mulVec_wlsqrIterate_anti`, `wlsqr_terminates_at_min_weightedNorm_ls`: Givens QR
-  equivalence (`\eqref{x_k}`), residual norm identity `‖A x_k - b‖₂ = φ̄_k`, monotone residual
+  equivalence (Eq. (4.11)), residual norm identity `‖A x_k - b‖₂ = φ̄_k`, monotone residual
   decay, and finite termination at `weightedMinNormLS` (Theorem 4.1).
 
 ## Formalization Notes
 
-* **Algorithm 2 (`\label{alg2}`, lines 539, 555)**: Line 539 prints `α₁ q₁ = M⁻¹ Aᵀ q₁` instead
+* **Algorithm 2 (lines 539, 555)**: Line 539 prints `α₁ q₁ = M⁻¹ Aᵀ q₁` instead
   of `p₁`, and line 555 prints `w_{i+1} = v_{i+1} - (θ_{i+1}/ρ_i) w_i` instead of `q_{i+1}`.
 -/
 
@@ -73,7 +73,7 @@ corresponding to `(x_i, w_{i+1}, φ̄_{i+1}, ρ̄_{i+1})` in Algorithm 2. -/
   /-- Current Givens diagonal scalar `ρ̄_i`. -/
   rhoBar : ℝ
 
-/-- Totalized 0-indexed Givens-QR recursion for Algorithm 2 (`\label{alg2}`, lines 540–556). -/
+/-- Totalized 0-indexed Givens-QR recursion for Algorithm 2 (lines 540–556). -/
 @[expose] noncomputable def wlsqrRec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) : ℕ → WLSQRState n
   | 0 => ⟨0, wgkbQ A M b 0, wgkbBeta A M b 0, wgkbAlpha A M b 0⟩
@@ -683,7 +683,7 @@ theorem injective_mulVec_wgkbBidiag {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
       simpa [Nat.sub_add_cancel hk] using hb
     exact wlsqrRho_pos_of_beta_pos A M b (k - 1) hβ
 
-/-- **Givens QR equivalence of Algorithm 2 (`\label{alg2}`, Eq. `\eqref{x_k}`)**:
+/-- **Givens QR equivalence of Algorithm 2 (Eq. (4.11))**:
 under `WGKBNonBreakdown A M b k`, the `k`-th WLSQR iterate equals `Q_k (B_k^† (β_0 e_0))`. -/
 theorem wlsqrIterate_eq_wgkbQMat_mulVec_pinv {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (b : Fin m → ℝ) {k : ℕ}

@@ -79,7 +79,7 @@ $C < \varepsilon^{-1}$ whenever $1 < T$.
 
 ## Source correspondence
 
-* Proposition 2.3, Equation (2.12) (`heat-arxiv.tex`, lines 503–518, `arXiv:2311.04065v1`) —
+* Proposition 2.3, Equation (2.12) (`heat-arxiv.tex`, lines 503–518, `arXiv:2311.04065v2`) —
   `Papers.arxiv_2311_04065.yDeformed`, `Papers.arxiv_2311_04065.yDeformed_at_one`,
   `Papers.arxiv_2311_04065.hasDerivAt_yDeformed`,
   `Papers.arxiv_2311_04065.yDeformed_at_zero_eq_one_iff`.
@@ -94,7 +94,7 @@ $C < \varepsilon^{-1}$ whenever $1 < T$.
 
 ## Formalization Notes
 
-* Statement discrepancy at Proposition 2.3 (`heat-arxiv.tex`, line 517, `arXiv:2311.04065v1`):
+* Statement discrepancy at Proposition 2.3 (`heat-arxiv.tex`, line 517, `arXiv:2311.04065v2`):
   the final sentence states that $y(0) = 1$ holds when the transcendental equation
   (2.9) is satisfied with $z_1 = T$, whereas Equation (4.2) (line 1005) uses the
   genuine right-endpoint value $z_1 = z(1) = T^{3/2}$. Because $T^{3/2} \ne T$ for $T > 1$,

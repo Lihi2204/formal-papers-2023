@@ -1,10 +1,12 @@
-# Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint (`arXiv:2307.09616v1`)
+# Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint (`arXiv:2307.09616v3`)
 
-Lean 4 formalization of *Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint* (`arXiv:2307.09616v1`, compiled source `sample.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint* (`arXiv:2307.09616v3`, compiled source `sample.tex`).
 
 ## Formalization Notes
 
-During formalization of Shengminjie Chen, Donglei Du, Wenguo Yang, Dachuan Xu, and Suixiang Gao, *Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint* (`arXiv:2307.09616v1`, compiled source `sample.tex`), five edge-case refinements, domain conventions, or minor typographical details were noted relative to the compiled text of `arXiv:2307.09616v1`. Each item is documented below alongside its Lean verification and the exact formulation used downstream.
+During formalization of Shengminjie Chen, Donglei Du, Wenguo Yang, Dachuan Xu, and Suixiang Gao, *Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint* (`arXiv:2307.09616v3`, compiled source `sample.tex`), five edge-case refinements, domain conventions, or minor typographical details were noted relative to the compiled text of `arXiv:2307.09616v3`. Each item is documented below alongside its Lean verification and the exact formulation used downstream.
 
 ### 1. Box Corner Formula in Lemma 5 (`sample.tex`, Eq. (9), lines 224–228)
 
@@ -46,7 +48,7 @@ During formalization of Shengminjie Chen, Donglei Du, Wenguo Yang, Dachuan Xu, a
 - **Title**: *Continuous Non-monotone DR-submodular Maximization with Down-closed Convex Constraint*
 - **Author(s)**: Shengminjie Chen, Donglei Du, Wenguo Yang, Dachuan Xu, Suixiang Gao
 - **Copyright**: Copyright © 2023 Shengminjie Chen, Donglei Du, Wenguo Yang, Dachuan Xu, Suixiang Gao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.09616 (`arXiv:2307.09616v1`); arXiv cs.DS (2023)
+- **Source**: https://arxiv.org/abs/2307.09616 (`arXiv:2307.09616v3`); arXiv cs.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

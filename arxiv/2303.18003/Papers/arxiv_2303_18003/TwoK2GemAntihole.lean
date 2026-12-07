@@ -21,8 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 Helper structural decomposition and `max(3, ω(G))`-colourability for finite `(2K₂, gem)`-free
 graphs containing an induced `6`-antihole `(cycleGraph 6)ᶜ`, used in the proof of
-Brause–Randerath–Schiermeyer–Vumar's theorem (Theorem 6, `\label{thm:2k2gem}` in
-`main.tex`, line 235).
+Brause–Randerath–Schiermeyer–Vumar's theorem (Theorem 6 in `main.tex`, line 235).
 
 ## Main declarations
 
@@ -31,7 +30,7 @@ Brause–Randerath–Schiermeyer–Vumar's theorem (Theorem 6, `\label{thm:2k2ge
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- Theorem 6 (`\label{thm:2k2gem}`, line 235, cited from Brause–Randerath–Schiermeyer–Vumar 2019):
+- Theorem 6 (line 235, cited from Brause–Randerath–Schiermeyer–Vumar 2019):
   `colorable_of_compl_cycleSix` handles the `6`-antihole branch of the induction.
 
 ## Formalization notes
@@ -39,7 +38,7 @@ All references are to `main.tex` (`arXiv:2303.18003v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 

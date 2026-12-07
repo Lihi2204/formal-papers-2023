@@ -59,7 +59,7 @@ All declarations below reside in `namespace Papers.«arxiv-2310.19370»`:
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4, proof of Theorem 4.10 (`\label{thm4.16}`), Cases 3–7.
+`arXiv:2310.19370v2`, Section 4, proof of Theorem 4.10 (`\label{thm4.16}`), Cases 3–7.
 -/
 
 public section

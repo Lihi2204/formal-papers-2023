@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeow Meng Chee, Quoc Tung Le, Hoang Ta, "On
    the Asymptotic Nonnegative Rank of Matrices and its Applications in Information Theory",
-   arXiv:2308.07187 (v1), https://arxiv.org/abs/2308.07187v1. Original paper copyright (c) 2023
+   arXiv:2308.07187 (v3), https://arxiv.org/abs/2308.07187v3. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 This module proves that real matrix rank is an element of the asymptotic spectrum
 `Order.AsymptoticSpectrum NonnegMatrixQuot` (`𝐗(𝕄₊, ≤₊)`), formalizing Section 4.1 of
-Chee–Le–Ta (`arXiv:2308.07187v1`):
+Chee–Le–Ta (`arXiv:2308.07187v3`):
 
 1. **Minor characterization of rank**: `A.rank` equals the largest `r : ℕ` for which `A` admits
    an invertible `r × r` submatrix (`rank_eq_sSup_isUnit_submatrix`), proved via the determinantal
@@ -48,7 +48,7 @@ Chee–Le–Ta (`arXiv:2308.07187v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2308.07187v1`):
+Corresponds to `main.tex` (`arXiv:2308.07187v3`):
 - Section `\label{sec4:elements_spectral_point}`, Subsection `Rank` (lines 767–780):
   the minor definition of matrix rank (`rank_eq_sSup_isUnit_submatrix`) and the lemma that
   matrix rank belongs to `𝐗(𝕄₊, ≤₊)` (`rankSpectralPoint`).

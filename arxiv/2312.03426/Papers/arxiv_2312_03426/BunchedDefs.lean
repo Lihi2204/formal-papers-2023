@@ -32,7 +32,7 @@ This module formalizes Sections 1.5 and 2.4 of Lyon et al. (`arXiv:2312.03426`):
 - Bunches (`Bunch`), one-hole bunch contexts (`BunchCtx`), structural bunch equivalence
   (`BunchEquiv`), formula translation $\Phi_\Gamma$ (`Bunch.toFormula`), the bunched sequent
   calculus `LBI` (`LBIDeriv`), soundness with respect to `dmKRS` (`LBIDeriv.sound`), and the
-  cut-free worked derivation `lbiExampleDeriv` from `\label{fig:lbi-proof-example}`.
+  cut-free worked derivation `lbiExampleDeriv` from Example 1 (Section 2.4).
 
 ## Main declarations
 
@@ -50,9 +50,10 @@ This module formalizes Sections 1.5 and 2.4 of Lyon et al. (`arXiv:2312.03426`):
 
 ## Source correspondence
 
-- `main.tex`: `BIFormula`, `ResourceMonoid`, `ResourceInterp`, `BIFormula.Forces`,
-  `BIFormula.IsDMValid`, `SingleMonoidRM`, `BIFormula.SMForces`, `BIFormula.dmForces_iff_smForces`.
-- `main.tex`: `Bunch`, `Bunch.toFormula`, `BunchCtx`, `BunchEquiv`,
+- `main_BSL.tex` (§1.5, lines 474–573): `BIFormula`, `ResourceMonoid`, `ResourceInterp`,
+  `BIFormula.Forces`, `BIFormula.IsDMValid`, `SingleMonoidRM`, `BIFormula.SMForces`,
+  `BIFormula.dmForces_iff_smForces`.
+- `main_BSL.tex` (§2.4, lines 1211–1443): `Bunch`, `Bunch.toFormula`, `BunchCtx`, `BunchEquiv`,
   `LBIDeriv`, `LBIProvable`, `LBIDeriv.sound`, `lbiExampleDeriv`.
 
 ## Formalization Notes
@@ -61,7 +62,7 @@ None in this module (the Figure 15 labeled calculus discrepancy is formalized in
 `BunchedGBI.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03426
 
@@ -98,7 +99,7 @@ namespace BIFormula
 variable {P : Type u}
 
 /-- Syntactic size of a `BI` formula, used for well-founded induction in cut admissibility. -/
-@[simp]
+@[expose, simp]
 def size : BIFormula P → ℕ
   | .atom _ => 1
   | .mTop => 1
@@ -134,7 +135,7 @@ structure ResourceMonoid (W : Type w) where
   /-- Absorbing greatest element $\infty$. -/
   top : W
   /-- Preorder accessibility relation $\sqsubseteq$. -/
-  le : W → W → Prop
+  leSet : Set (W × W)
   /-- Associativity of $\otimes$. -/
   mul_assoc : ∀ x y z, mul (mul x y) z = mul x (mul y z)
   /-- Commutativity of $\otimes$. -/
@@ -148,23 +149,27 @@ structure ResourceMonoid (W : Type w) where
   /-- Left unit law $0 \oplus x = x$. -/
   zero_add : ∀ x, add zero x = x
   /-- Reflexivity of $\sqsubseteq$. -/
-  le_refl : ∀ x, le x x
+  le_refl : ∀ x, (x, x) ∈ leSet
   /-- Transitivity of $\sqsubseteq$. -/
-  le_trans : ∀ {x y z}, le x y → le y z → le x z
+  le_trans : ∀ {x y z}, (x, y) ∈ leSet → (y, z) ∈ leSet → (x, z) ∈ leSet
   /-- Greatest-element property $w \sqsubseteq \infty$. -/
-  le_top : ∀ w, le w top
+  le_top : ∀ w, (w, top) ∈ leSet
   /-- Absorbing property $\infty \sqsubseteq \infty \otimes w$. -/
-  top_le_mul : ∀ w, le top (mul top w)
+  top_le_mul : ∀ w, (top, mul top w) ∈ leSet
   /-- Increasing property of $\oplus$: $w \sqsubseteq w \oplus u$. -/
-  le_add : ∀ w u, le w (add w u)
+  le_add : ∀ w u, (w, add w u) ∈ leSet
   /-- Sub-idempotence of $\oplus$: $w \oplus w \sqsubseteq w$. -/
-  add_self_le : ∀ w, le (add w w) w
+  add_self_le : ∀ w, (add w w, w) ∈ leSet
   /-- Monotonicity of $\otimes$ with respect to $\sqsubseteq$. -/
-  mul_mono : ∀ {w u w' u'}, le w u → le w' u' → le (mul w w') (mul u u')
+  mul_mono : ∀ {w u w' u'}, (w, u) ∈ leSet → (w', u') ∈ leSet → (mul w w', mul u u') ∈ leSet
   /-- Monotonicity of $\oplus$ with respect to $\sqsubseteq$. -/
-  add_mono : ∀ {w u w' u'}, le w u → le w' u' → le (add w w') (add u u')
+  add_mono : ∀ {w u w' u'}, (w, u) ∈ leSet → (w', u') ∈ leSet → (add w w', add u u') ∈ leSet
 
 namespace ResourceMonoid
+
+/-- Preorder accessibility relation $\sqsubseteq$. -/
+abbrev le {W : Type w} (M : ResourceMonoid W) (x y : W) : Prop :=
+  (x, y) ∈ M.leSet
 
 variable {W : Type w} (M : ResourceMonoid W)
 
@@ -214,10 +219,12 @@ def withTopNat : ResourceMonoid (Option ℕ) where
     | _, _ => none
   zero := some 0
   top := none
-  le
-    | _, none => True
-    | none, some _ => False
-    | some a, some b => a ≤ b
+  leSet :=
+    {p : Option ℕ × Option ℕ |
+      match p.1, p.2 with
+      | _, none => True
+      | none, some _ => False
+      | some a, some b => a ≤ b}
   mul_assoc := fun x y z ↦ by
     cases x <;> cases y <;> cases z <;> simp [Nat.add_assoc]
   mul_comm := fun x y ↦ by
@@ -272,7 +279,7 @@ namespace BIFormula
 variable {P : Type u} {W : Type w}
 
 /-- Double-monoid Kripke resource forcing $M, w \models A$ (`dmKRS`). -/
-@[simp]
+@[expose, simp]
 def Forces (M : ResourceMonoid W) (I : ResourceInterp P M) : W → BIFormula P → Prop
   | w, .atom p => w ∈ I.val p
   | w, .aBot => M.le M.top w
@@ -327,14 +334,14 @@ theorem Forces.top_forces (M : ResourceMonoid W) (I : ResourceInterp P M) (A : B
 
 /-- Validity in double-monoid Kripke resource semantics (`dmKRS`): $M, 1 \models A$ in every
 resource monoid model in universe `w`. -/
-def IsDMValid (A : BIFormula P) : Prop :=
+@[expose] def IsDMValid (A : BIFormula P) : Prop :=
   ∀ (W : Type w) (M : ResourceMonoid W) (I : ResourceInterp P M), Forces M I M.one A
 
 /-- Definitional expansion of `BIFormula.IsDMValid`. -/
 lemma isDMValid_iff (A : BIFormula P) :
     IsDMValid.{u, w} A ↔
-      ∀ (W : Type w) (M : ResourceMonoid W) (I : ResourceInterp P M), Forces M I M.one A :=
-  Iff.rfl
+      ∀ (W : Type w) (M : ResourceMonoid W) (I : ResourceInterp P M),
+        Forces M I M.one A := by rfl
 
 /-- An arbitrary propositional atom is not `dmKRS`-valid. -/
 theorem not_isDMValid_atom (p : P) : ¬ IsDMValid.{u, 0} (.atom p) := by
@@ -362,8 +369,9 @@ theorem not_isDMValid_mImp_self_mAnd (p : P) :
     top_mem := fun _ ↦ trivial
     mono := fun _ {_ _} hw hle ↦ ResourceMonoid.withTopNat.le_trans hw hle
   }
-  have h1 := h (Option ℕ) ResourceMonoid.withTopNat I (some 1) (some 1) (Nat.le_refl 1)
-    (by simp [ResourceMonoid.withTopNat])
+  have h1 := h (Option ℕ) ResourceMonoid.withTopNat I (some 1) (some 1)
+    (show (some 1, some 1) ∈ ResourceMonoid.withTopNat.leSet from Nat.le_refl 1)
+    (show (some 1, some 1) ∈ ResourceMonoid.withTopNat.leSet from Nat.le_refl 1)
   obtain ⟨u, u', hle, hu, hu'⟩ := h1
   cases u with
   | none => cases u' <;> exact hle
@@ -390,7 +398,7 @@ structure SingleMonoidRM (W : Type w) where
   /-- Absorbing greatest element $\infty$. -/
   top : W
   /-- Preorder accessibility relation $\sqsubseteq$. -/
-  le : W → W → Prop
+  leSet : Set (W × W)
   /-- Associativity of $\otimes$. -/
   mul_assoc : ∀ x y z, mul (mul x y) z = mul x (mul y z)
   /-- Commutativity of $\otimes$. -/
@@ -398,15 +406,19 @@ structure SingleMonoidRM (W : Type w) where
   /-- Left unit law $1 \otimes x = x$. -/
   one_mul : ∀ x, mul one x = x
   /-- Reflexivity of $\sqsubseteq$. -/
-  le_refl : ∀ x, le x x
+  le_refl : ∀ x, (x, x) ∈ leSet
   /-- Transitivity of $\sqsubseteq$. -/
-  le_trans : ∀ {x y z}, le x y → le y z → le x z
+  le_trans : ∀ {x y z}, (x, y) ∈ leSet → (y, z) ∈ leSet → (x, z) ∈ leSet
   /-- Greatest-element property $w \sqsubseteq \infty$. -/
-  le_top : ∀ w, le w top
+  le_top : ∀ w, (w, top) ∈ leSet
   /-- Absorbing property $\infty \sqsubseteq \infty \otimes w$. -/
-  top_le_mul : ∀ w, le top (mul top w)
+  top_le_mul : ∀ w, (top, mul top w) ∈ leSet
   /-- Monotonicity of $\otimes$ with respect to $\sqsubseteq$. -/
-  mul_mono : ∀ {w u w' u'}, le w u → le w' u' → le (mul w w') (mul u u')
+  mul_mono : ∀ {w u w' u'}, (w, u) ∈ leSet → (w', u') ∈ leSet → (mul w w', mul u u') ∈ leSet
+
+/-- Preorder accessibility relation $\sqsubseteq$. -/
+abbrev SingleMonoidRM.le {W : Type w} (M : SingleMonoidRM W) (x y : W) : Prop :=
+  (x, y) ∈ M.leSet
 
 /-- Every double-monoid `ResourceMonoid` restricts to a `SingleMonoidRM` by forgetting $\oplus$
 and $0$. -/
@@ -414,7 +426,7 @@ def ResourceMonoid.toSingleMonoid {W : Type w} (M : ResourceMonoid W) : SingleMo
   mul := M.mul
   one := M.one
   top := M.top
-  le := M.le
+  leSet := M.leSet
   mul_assoc := M.mul_assoc
   mul_comm := M.mul_comm
   one_mul := M.one_mul
@@ -503,8 +515,8 @@ def IsSMValid (A : BIFormula P) : Prop :=
 /-- Definitional expansion of `BIFormula.IsSMValid`. -/
 lemma isSMValid_iff (A : BIFormula P) :
     IsSMValid.{u, w} A ↔
-      ∀ (W : Type w) (M : SingleMonoidRM W) (I : SingleMonoidInterp P M), SMForces M I M.one A :=
-  Iff.rfl
+      ∀ (W : Type w) (M : SingleMonoidRM W) (I : SingleMonoidInterp P M),
+        SMForces M I M.one A := by rfl
 
 /-- On any `ResourceMonoid`, double-monoid forcing (`dmKRS`) and restricted single-monoid forcing
 (`smKRS`) coincide pointwise for every world and every `BI` formula. -/
@@ -603,7 +615,7 @@ namespace BunchCtx
 variable {P : Type u}
 
 /-- Substitute a bunch $\Delta$ into the hole of a context $C$, producing $C(\Delta)$. -/
-@[simp]
+@[expose, simp]
 def plug : BunchCtx P → Bunch P → Bunch P
   | .hole, Δ => Δ
   | .aLeft C Γ, Δ => .aComb (C.plug Δ) Γ
@@ -815,7 +827,7 @@ inductive LBIDeriv {P : Type u} : Bunch P → BIFormula P → Type u where
 
 /-- A formula $A$ is a theorem of `LBI` iff $\varnothing_{\mathfrak{m}} \Rightarrow A$ is provable
 in `LBI`. -/
-def LBIProvable {P : Type u} (A : BIFormula P) : Prop :=
+@[expose] def LBIProvable {P : Type u} (A : BIFormula P) : Prop :=
   Nonempty (LBIDeriv .mEmpty A)
 
 /-- Predicate stating that an `LBI` derivation contains no applications of `(CUT)`. -/
@@ -996,8 +1008,8 @@ section Example
 variable {P : Type u}
 
 /-- The benchmark `BI` formula $((p -\!\ast (q \supset r) \land p -\!\ast q) \ast p) -\!\ast r$
-from Example `\label{fig:lbi-proof-example}`. -/
-def lbiExampleFormula (p q r : P) : BIFormula P :=
+from Example 1 (Section 2.4). -/
+@[expose] def lbiExampleFormula (p q r : P) : BIFormula P :=
   .mImp
     (.mAnd
       (.aAnd (.mImp (.atom p) (.aImp (.atom q) (.atom r))) (.mImp (.atom p) (.atom q)))
@@ -1005,7 +1017,7 @@ def lbiExampleFormula (p q r : P) : BIFormula P :=
     (.atom r)
 
 /-- Cut-free `LBI` derivation of `lbiExampleFormula p q r`, illustrating whole-bunch contraction
-`(CR)` above $(\land_l)$ as in Example `\label{fig:lbi-proof-example}`. -/
+`(CR)` above $(\land_l)$ as in Example 1 (Section 2.4). -/
 def lbiExampleDeriv (p q r : P) : LBIDeriv .mEmpty (lbiExampleFormula p q r) := by
   let P_ := BIFormula.atom p
   let Q_ := BIFormula.atom q

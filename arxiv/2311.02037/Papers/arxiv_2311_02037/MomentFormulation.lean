@@ -50,7 +50,7 @@ equivalences.
 
 ## Source correspondence
 
-Formalizes `arXiv:2311.02037v1` (`main.tex`), Sections 2.1, 2.3,
+Formalizes `arXiv:2311.02037v2` (`main.tex`), Sections 2.1, 2.3,
 2.4, and 3.1:
 * Section 2.1, Eq. (3), Eq. (4) (dimension), Eq. (5) (support), and
   Eq. (6) (`N(p)`): `polySpace`, `finrank_polySpace`, `polySupportCard`, and

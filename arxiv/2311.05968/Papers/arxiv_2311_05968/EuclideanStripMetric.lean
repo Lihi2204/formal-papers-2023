@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Geometry.Polygon.Convex.WeylMinkowski
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Complex.Orientation
 public import Papers.arxiv_2311_05968.CircleOrder
 
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Complex.Orientation
 import Mathlib.Topology.Bases
 import Mathlib.Topology.Compactness.Compact
 import TauCeti.Analysis.InnerProductSpace.TwoDim

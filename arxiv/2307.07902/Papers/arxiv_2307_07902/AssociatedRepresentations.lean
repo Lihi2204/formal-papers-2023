@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gerhard Schindl, "On the regularization of
-   sequences and associated weight functions", arXiv:2307.07902 (v1),
+   sequences and associated weight functions", arXiv:2307.07902 (v3),
    https://arxiv.org/abs/2307.07902, DOI: https://doi.org/10.36045/j.bbms.230808. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 # Representation Formulas and Dual Associated Weight Sequences
 
 Formalization of Section 2.6 of Gerhard Schindl, *"On the regularization of sequences and
-associated weight functions"* (`arXiv:2307.07902v1`), together with the sharp growth repair and
+associated weight functions"* (`arXiv:2307.07902v3`), together with the sharp growth repair and
 counterexample for Section 2.5 and Lemma 2.4, under standard Lean axioms; see
 `Papers/arxiv_2307_07902/AssociatedWeightSequences.lean` for Section 2.7.
 
@@ -56,10 +56,10 @@ counterexample for Section 2.5 and Lemma 2.4, under standard Lean axioms; see
 
 ## Source correspondence
 
-* `arXiv:2307.07902v1`, Section 2.5 (`L231`) and Section 2.6, Lemma 2.4: piecewise formula,
+* `arXiv:2307.07902v3`, Section 2.5 (`L231`) and Section 2.6, Lemma 2.4: piecewise formula,
   continuity, convexity of `ω_M ∘ exp`, and sharp
   logarithmic growth repair.
-* `arXiv:2307.07902v1`, Section 2.6, Lemma 2.5 and Lemma 2.6: integral representations via
+* `arXiv:2307.07902v3`, Section 2.6, Lemma 2.5 and Lemma 2.6: integral representations via
   `Ultradifferentiable.quotCount` in the proper and finite-limit regimes.
 
 ## Formalization Notes

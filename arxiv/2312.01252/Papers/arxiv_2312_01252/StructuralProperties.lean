@@ -9,14 +9,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_01252.Defs
+public import PaperLib.Geometry.Euclidean.SteinerTree.Basic
 
+import Papers.arxiv_2312_01252.Defs
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 
 /-!
 # Section 3 (Part 1): Lower Bound on Edges Between Adjacent Steiner Points
 
-This module formalizes Theorem 3.1 (`\label{SQ6/2}`, `arxiv.tex:188-252`) of Fleischmann, Gamboa,
+This module formalizes Theorem 3.1 (`arxiv.tex:188-252`) of Fleischmann, Gamboa,
 Karthik C. S., Matějka, and Petr, *On Steiner Trees of the Regular Simplex* (`arXiv:2312.01252`),
 proved under standard Lean axioms:
 
@@ -27,7 +28,7 @@ proved under standard Lean axioms:
   `thm_3_1_steiner_edge_lower_bound_euclideanSpace`).
 
 Lemma 3.2, Corollary 3.3 (and their `3`-dimensional non-full tetrahedron counterexample), and
-Lemma 3.4 are formalized in `Papers.«arxiv-2312.01252».CoordinateBounds`.
+Lemma 3.4 are formalized in `Papers.arxiv_2312_01252.CoordinateBounds`.
 -/
 
 public section
@@ -44,17 +45,52 @@ open PaperLib PaperLib.EuclideanGeometry
 
 /-- The finite set of distances from `s₁` or `s₂` to their neighbors in `T` other than `{s₁, s₂}`
 (`arxiv.tex:196`). -/
+@[expose]
 def steinerPairNeighborDists {E : Type*} [PseudoMetricSpace E] {P : Finset E}
     (T : SteinerTree P) (s₁ s₂ : ↥T.vertices) : Finset ℝ := by
   classical exact
     (((T.graph.neighborFinset s₁).erase s₂).image fun v : ↥T.vertices ↦ dist (s₁ : E) (v : E)) ∪
     (((T.graph.neighborFinset s₂).erase s₁).image fun v : ↥T.vertices ↦ dist (s₂ : E) (v : E))
 
+/-- Membership characterization of `steinerPairNeighborDists`. -/
+theorem mem_steinerPairNeighborDists {E : Type*} [PseudoMetricSpace E] {P : Finset E}
+    {T : SteinerTree P} {s₁ s₂ : ↥T.vertices} {r : ℝ} :
+    r ∈ steinerPairNeighborDists T s₁ s₂ ↔
+      (∃ v : ↥T.vertices, v ≠ s₂ ∧ T.graph.Adj s₁ v ∧ dist (s₁ : E) (v : E) = r) ∨
+        (∃ v : ↥T.vertices, v ≠ s₁ ∧ T.graph.Adj s₂ v ∧ dist (s₂ : E) (v : E) = r) := by
+  classical
+  simp only [steinerPairNeighborDists, Finset.mem_union, Finset.mem_image, Finset.mem_erase,
+    _root_.SimpleGraph.mem_neighborFinset]
+  constructor
+  · rintro (⟨v, ⟨hv_ne, hv_adj⟩, rfl⟩ | ⟨v, ⟨hv_ne, hv_adj⟩, rfl⟩)
+    · exact Or.inl ⟨v, hv_ne, hv_adj, rfl⟩
+    · exact Or.inr ⟨v, hv_ne, hv_adj, rfl⟩
+  · rintro (⟨v, hv_ne, hv_adj, rfl⟩ | ⟨v, hv_ne, hv_adj, rfl⟩)
+    · exact Or.inl ⟨v, ⟨hv_ne, hv_adj⟩, rfl⟩
+    · exact Or.inr ⟨v, ⟨hv_ne, hv_adj⟩, rfl⟩
+
 /-- The minimum distance `L₀` from `s₁` or `s₂` to their neighbors in `T` other than `{s₁, s₂}`
 (`arxiv.tex:196`). -/
+@[expose]
 def steinerPairMinNeighborDist {E : Type*} [PseudoMetricSpace E] {P : Finset E}
     (T : SteinerTree P) (s₁ s₂ : ↥T.vertices) : ℝ :=
   sInf (steinerPairNeighborDists T s₁ s₂ : Set ℝ)
+
+/-- Infimum expansion of `steinerPairMinNeighborDist`. -/
+theorem steinerPairMinNeighborDist_eq_sInf {E : Type*} [PseudoMetricSpace E] {P : Finset E}
+    (T : SteinerTree P) (s₁ s₂ : ↥T.vertices) :
+    steinerPairMinNeighborDist T s₁ s₂ = sInf (steinerPairNeighborDists T s₁ s₂ : Set ℝ) :=
+  rfl
+
+/-- Lower-bound characterization of `steinerPairMinNeighborDist` when the neighbor-distance set is
+nonempty. -/
+theorem le_steinerPairMinNeighborDist_iff {E : Type*} [PseudoMetricSpace E] {P : Finset E}
+    {T : SteinerTree P} {s₁ s₂ : ↥T.vertices}
+    (hne : (steinerPairNeighborDists T s₁ s₂).Nonempty) {c : ℝ} :
+    c ≤ steinerPairMinNeighborDist T s₁ s₂ ↔
+      ∀ r ∈ steinerPairNeighborDists T s₁ s₂, c ≤ r := by
+  rw [steinerPairMinNeighborDist_eq_sInf]
+  exact le_csInf_iff (steinerPairNeighborDists T s₁ s₂).bddBelow hne
 
 /-- Every neighbor `v ≠ s₂` of `s₁` in `T` lies at distance at least
 `steinerPairMinNeighborDist T s₁ s₂` from `s₁`. -/
@@ -898,7 +934,7 @@ theorem steiner_edge_lower_bound_of_le {E : Type*} [NormedAddCommGroup E]
     ((hT'_cost.trans (Finset.sum_le_sum_of_subset_of_nonneg (hH_sub _)
       fun e _ _ ↦ edgeLength_nonneg f' e)).trans_lt hunion_lt_T)
 
-/-- **Theorem 3.1 (`\label{SQ6/2}`, `arxiv.tex:194-197`)**:
+/-- **Theorem 3.1 (`arxiv.tex:194-197`)**:
 for any two adjacent Steiner points `s₁, s₂` in an optimal Steiner tree `T` in a real inner product
 space `E`, `(√6 / 2 - 1) * steinerPairMinNeighborDist T s₁ s₂ ≤ dist s₁ s₂`. -/
 theorem thm_3_1_steiner_edge_lower_bound {E : Type*} [NormedAddCommGroup E]

@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2303.00432`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Naqi Fan and Lijun Zhang, *Realization of the transient dynamics of dimension-varying control systems* (`arXiv:2303.00432v1`, `Manuscript.tex`).
 
-All sound definitions, lemmas, theorems, corollaries, remarks, and Example 1 in `arXiv:2303.00432v1` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). **Note on refuted claim**: Proposition 1 (Section 5, `Manuscript.tex:596-620`, `arXiv:2303.00432v1`) does not hold as stated under the paper's standing hypotheses; it has a counterexample formalized in `Papers.arxiv_2303_00432.proposition1_false` (with non-vacuity witness `Papers.arxiv_2303_00432.proposition1_hypotheses_nonvacuous` and a sharp cross-invariance repair in `Papers.arxiv_2303_00432.proposition1_repaired`). See `## Refuted Key Results` below and `## Formalization Notes`.
+All sound definitions, lemmas, theorems, corollaries, remarks, and Example 1 in `arXiv:2303.00432v1` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). **Note on refuted claim**: Proposition 1 (Section 5, `Manuscript.tex:596-620`, `arXiv:2303.00432v1`) does not hold as stated under the paper's standing hypotheses; it has a counterexample formalized in `Papers.arxiv_2303_00432.proposition1_false` (with non-vacuity witness `Papers.arxiv_2303_00432.proposition1_hypotheses_nonvacuous` and a sharp cross-invariance repair in `Papers.arxiv_2303_00432.proposition1_repaired`). See `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -45,10 +47,6 @@ Source: Naqi Fan, Lijun Zhang, *Realization of the transient dynamics of dimensi
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Proposition 1 (Section 5, `Manuscript.tex:596-620`, `arXiv:2303.00432v1`)** — formally refuted by `Papers.arxiv_2303_00432.proposition1_false` (standard Lean axioms only; non-vacuity witness `Papers.arxiv_2303_00432.proposition1_hypotheses_nonvacuous`; sharp cross-invariance repair `Papers.arxiv_2303_00432.proposition1_repaired`; see `## Formalization Notes`). The paper claims that under the hypotheses of Theorem 1 ($p < q$ and $\exists \mathcal{C}_{2^*} \subseteq \mathcal{C}_2$ with $\bar{\mathcal{C}}_1 \vec{\oplus} \bar{\mathcal{C}}_{2^*} = \bar{\mathbb{R}}^q$) and Cheng's convex transient model $\mathbf{A}^* = \mu \mathbf{A}_1 + (1 - \mu) \mathbf{A}_2$, $\mathbf{B}^* = [\mu \mathbf{B}_1, (1 - \mu) \mathbf{B}_2]$ with $\mu = m_1 / (m_1 + m_2) \in (0, 1)$, one always has $\bar{\mathcal{C}}_1 + \bar{\mathcal{C}}_2 \subseteq \bar{\mathcal{C}}_z^*$. Downstream results not formalized (depend on refuted Proposition 1): None.
 
 ## Module Map
 

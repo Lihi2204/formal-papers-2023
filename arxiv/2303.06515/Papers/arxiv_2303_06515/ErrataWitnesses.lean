@@ -11,32 +11,26 @@ module
 -/
 
 public import Papers.arxiv_2303_06515.Convergence
-public import Papers.arxiv_2303_06515.Complexity
-public import PaperLib.Analysis.PositiveDefinite.Universal
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import PaperLib.Analysis.PositiveDefinite.Universal
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
 /-!
-# Compiled Source Discrepancy Counterexamples and Two-Stage Gaussian RKHS Non-Vacuity Witnesses
+# Compiled Source Discrepancy Counterexamples
 
-Formalizes concrete, zero-`sorry`, standard-Lean-axioms counterexamples for every Case-1
-discrepancy in Dimitris Bertsimas and Kimberly Villalobos Carballo, *"Multistage Stochastic
-Optimization via Kernels"* (`arXiv:2303.06515v1`), together with genuine 2-stage compact Gaussian
-RKHS non-vacuity witnesses verifying simultaneous satisfiability of all unconstrained and
-constrained convergence, constraint-violation, and complexity-covering hypotheses.
+Formalizes concrete, zero-`sorry`, standard-Lean-axioms counterexamples for compiled source
+discrepancies in Dimitris Bertsimas and Kimberly Villalobos Carballo, *"Multistage Stochastic
+Optimization via Kernels"* (`arXiv:2303.06515v1`). See `NonvacuityWitnesses.lean` for the
+2-stage compact Gaussian RKHS joint non-vacuity witnesses.
 
 ## Main declarations
 
-* Part 1 (compiled source discrepancies): `erratum_fsgd_append_sign`,
-  `erratum_ls_solution_transpose`,
-  `erratum_komp_incremental_drift`, `erratum_assumption1_kappa_vs_kappa_sq`,
-  `erratum_squared_hinge_not_globally_lipschitz`, `erratum_representer_unattained_lambda_zero`,
-  `erratum_representer_unattained_discontinuous`, `erratum_lemma2b_large_stepsize`,
-  `erratum_lemma6_missing_square`, `erratum_lemma7_missing_lower_bound`.
-* Part 2 (2-stage compact Gaussian RKHS non-vacuity): `intended_domain_nonvacuity_unconstrained`,
-  `intended_domain_nonvacuity_constrained`.
+* `erratum_fsgd_append_sign`, `erratum_ls_solution_transpose`, `erratum_komp_incremental_drift`,
+  `erratum_assumption1_kappa_vs_kappa_sq`, `erratum_squared_hinge_not_globally_lipschitz`,
+  `erratum_convex_constraint_squared_hinge_not_globally_lipschitz`,
+  `erratum_representer_unattained_lambda_zero`, `erratum_representer_unattained_discontinuous`,
+  `erratum_lemma2b_large_stepsize`, `erratum_lemma6_missing_square`,
+  `erratum_theorem1_unbounded_below_rate`, `erratum_lemma7_missing_lower_bound`.
 -/
 
 public section
@@ -163,9 +157,72 @@ private lemma stageKernel_unitConst_zero :
   intro _
   rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
 
+private lemma assumption1_unitConst :
+    let _ := unitConstRKHS
+    Assumption1 (X := Unit) (W := unitW) unitConstH 1 := by
+  let _ := unitConstRKHS
+  rw [assumption1_iff]
+  refine ⟨zero_le_one, fun t ↦ ?_, fun t ↦ ?_, fun t z ↦ ?_⟩
+  · have hconst : (fun p : PrefixData Unit unitW t × PrefixData Unit unitW t ↦
+        stageKernel unitConstH t p.1 p.2) = fun _ ↦ 1 :=
+      funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
+    rw [hconst]; exact continuous_const
+  · have hconst : stageKernel unitConstH t = fun _ _ ↦ 1 :=
+      funext fun _ ↦ funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
+    rw [hconst]
+    let _ : Unique (PrefixData Unit unitW t) :=
+      ⟨⟨((), fun _ ↦ ())⟩, fun p ↦ Prod.ext (Subsingleton.elim _ _) (funext fun _ ↦ rfl)⟩
+    exact TauCeti.IsUniversalKernel.of_unique _ isUnit_one
+  · rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]; norm_num
+
+private lemma assumption2_negCoord00 :
+    Assumption2 (fun (v : DecisionVec 1 unitR) (_ : FullData Unit unitW) ↦ -(v 0 0)) 1 := by
+  rw [assumption2_iff]
+  refine ⟨zero_le_one, fun _ v₁ v₂ ↦ ?_⟩
+  rw [one_mul, decisionVec_one_norm_eq_abs]
+  rw [show -(v₁ 0 0) - -(v₂ 0 0) = -((v₁ - v₂) 0 0) from by
+    simp only [WithLp.ofLp_sub, Pi.sub_apply]; ring, abs_neg]
+
+private lemma assumption3_negCoord00 :
+    Assumption3 (fun (v : DecisionVec 1 unitR) (_ : FullData Unit unitW) ↦ -(v 0 0)) := by
+  rw [assumption3_iff]
+  refine fun _ ↦ ⟨⟨convex_univ, fun v₁ _ v₂ _ a b _ _ _ ↦ by simp⟩,
+    fun v ↦ (hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_neg_coord00 v)).differentiableAt⟩
+
+private abbrev negCoordCost : DecisionVec 1 unitR → FullData Unit unitW → ℝ := fun v _ ↦ -(v 0 0)
+private abbrev unitDirac : Measure (FullData Unit unitW) := Measure.dirac unitZ
+private abbrev unitE0 : ProductRKHS unitConstH unitR :=
+  let _ := unitConstRKHS
+  productAtom unitConstH unitR 0 0 (prefixDataProj 0 unitZ)
+
+private lemma regExpectedLoss_negCoord00_eq (lam : ℝ) (u : ProductRKHS unitConstH unitR) :
+    let _ := unitConstRKHS
+    regExpectedLoss unitConstH negCoordCost unitDirac lam u =
+      -(evalDecision unitConstH u unitZ 0 0) +
+        (lam / 2) * (evalDecision unitConstH u unitZ 0 0) ^ 2 := by
+  intro _
+  rw [regExpectedLoss_def, expectedLoss_def, integral_dirac,
+    norm_unitProductRKHS_sq unitConstH stageKernel_unitConst_zero u]
+
+private lemma evalDecision_fsgdStep_negCoord00 (lam η : ℝ) (v : ProductRKHS unitConstH unitR) :
+    let _ := unitConstRKHS
+    evalDecision unitConstH (fsgdStep unitConstH negCoordCost lam η v unitZ)
+        unitZ 0 0 =
+      (1 - η * lam) * evalDecision unitConstH v unitZ 0 0 + η := by
+  intro _
+  have hgrad : fullGradAtom unitConstH (gradient (fun w : DecisionVec 1 unitR ↦ -(w 0 0))
+      (evalDecision unitConstH v unitZ)) unitZ =
+      (-1 : ℝ) • productAtom unitConstH unitR 0 0 (prefixDataProj 0 unitZ) := by
+    rw [(hasGradientAt_neg_coord00 _).gradient,
+      show -(unitVec 1) = unitVec (-1) from rfl, fullGradAtom_unitVec]
+  rw [fsgdStep_def, lossFuncGrad_def, hgrad, evalDecision_sub, evalDecision_smul,
+    evalDecision_smul]
+  simp only [WithLp.ofLp_sub, Pi.sub_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+  rw [evalDecision_smul_atom, stageKernel_unitConst_zero]; ring
+
 end UnitRKHSHelpers
 
-/-! ### Part 1: Compiled Source Discrepancy Counterexamples (Case 1) -/
+/-! ### Part 1: Compiled Source Discrepancy Counterexamples -/
 
 section ErrataCounterexamples
 
@@ -221,7 +278,7 @@ theorem erratum_fsgd_append_sign :
   have h := congrArg (fun u ↦ evalDecision H u unitZ 0 0) heq
   linarith
 
-/-- **Erratum 2 (Section 4.2, `\eqref{LSsolution}`, line 327)**:
+/-- **Erratum 2 (Section 4.2, Eq. (14), line 327)**:
 for explicit $2 \times 2$ SPD Gram matrix $K_{DD} = \begin{pmatrix} 2 & 1 \\ 1 & 3 \end{pmatrix}$,
 cross matrix $K_{D\tilde{D}} = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$, and
 $\tilde{A} = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$, the paper's left-multiplied formula
@@ -308,7 +365,7 @@ theorem erratum_ls_solution_transpose :
     norm_num at h00
   exact ⟨hposdef, hnorm_left, hnorm_right, hne, hfail_left, hfail_right⟩
 
-/-- **Erratum 3 (Section 4.2 Algorithm 1 `\label{KOMP}` lines 339–349 vs. Appendix B Lemma 4
+/-- **Erratum 3 (Section 4.2 Algorithm 1 lines 339–349 vs. Appendix B Lemma 4
 line 925)**: in a 2-dimensional RKHS on `Fin 2` with identity kernel, for any $\varepsilon > 0$
 and $\tilde{\mathbf{u}} = \varepsilon \mathbf{e}_0 + \varepsilon \mathbf{e}_1$, incremental
 one-atom-at-a-time pruning accepts two consecutive removals each of error $\varepsilon \le
@@ -464,7 +521,7 @@ theorem erratum_assumption1_kappa_vs_kappa_sq :
   rw [hnorm_u, heval_u]
   constructor <;> norm_num
 
-/-- **Erratum 5 (Section 5 line 400 vs. `\eqref{augmented_loss}` lines 462, 831)**:
+/-- **Erratum 5 (Section 5 line 400 vs. Eq. (20) lines 462, 831)**:
 for $T = 1$, $r = (1)$, zero cost $c \equiv 0$, and the 1-Lipschitz convex linear constraint
 $g_0(v) = v_{0,0}$, the squared-hinge penalized loss `penalizedLoss c g ψ` fails global
 `Assumption2` for every $C \in \mathbb{R}$ and every $\psi > 0$. -/
@@ -506,7 +563,89 @@ theorem erratum_squared_hinge_not_globally_lipschitz {ψ : ℝ} (hψ : 0 < ψ) :
       field_simp [hψ.ne'] at this; linarith
     linarith
 
-/-- **Erratum 6a (Appendix A Proposition 1 `\label{repthmsingle}`, line 806)**:
+/-- **Erratum 5b (Section 5 line 400 vs. Eq. (20) lines 462, 831)**:
+moreover, for any nonempty data space, any globally Lipschitz cost $c$, and any convex constraint
+$g_{q_0}$ admitting both a feasible point ($g_{q_0}(v_0) \le 0$) and an infeasible point
+($g_{q_0}(v_1) > 0$), the squared-hinge penalized loss `penalizedLoss c g ψ` fails `Assumption2`
+for every $\psi > 0$ and every $C \in \mathbb{R}$. -/
+theorem erratum_convex_constraint_squared_hinge_not_globally_lipschitz
+    {X : Type*} {T Q : ℕ} {W : Fin T → Type*} {r : Fin T → ℕ}
+    [Nonempty (FullData X W)]
+    {c : DecisionVec T r → FullData X W → ℝ} {C_c : ℝ} (hc : Assumption2 c C_c)
+    {g : Fin Q → DecisionVec T r → ℝ} {q₀ : Fin Q} (hg_conv : ConvexOn ℝ Set.univ (g q₀))
+    {v₀ v₁ : DecisionVec T r} (hv₀ : g q₀ v₀ ≤ 0) (hv₁ : 0 < g q₀ v₁)
+    {ψ : ℝ} (hψ : 0 < ψ) (C : ℝ) :
+    ¬ Assumption2 (penalizedLoss c g ψ) C := by
+  intro hA2
+  obtain ⟨z⟩ := ‹Nonempty (FullData X W)›
+  rcases (assumption2_iff _ C_c).mp hc with ⟨_, hclip⟩
+  rcases (assumption2_iff _ C).mp hA2 with ⟨_, hpenlip⟩
+  set d := v₁ - v₀
+  set A : ℝ := ψ * (g q₀ v₁) ^ 2
+  set B : ℝ := (C_c + C) * ‖d‖
+  set K₀ : ℝ := ψ * constraintViolation g v₀
+  have hApos : 0 < A := mul_pos hψ (sq_pos_of_pos hv₁)
+  have hK₀ : 0 ≤ K₀ := mul_nonneg hψ.le (constraintViolation_nonneg g v₀)
+  set t : ℝ := max 1 ((B + K₀) / A + 1)
+  have ht1 : 1 ≤ t := le_max_left _ _
+  have htpos : 0 < t := lt_of_lt_of_le zero_lt_one ht1
+  have htge : (B + K₀) / A + 1 ≤ t := le_max_right _ _
+  set w := v₀ + t • d
+  have hconv_ineq : g q₀ v₁ ≤ (1 - 1 / t) * g q₀ v₀ + (1 / t) * g q₀ w := by
+    have ha0 : 0 ≤ 1 - 1 / t := sub_nonneg.mpr (div_le_one_of_le₀ ht1 htpos.le)
+    have hb0 : 0 ≤ 1 / t := by positivity
+    have hab : (1 - 1 / t) + (1 / t) = 1 := by ring
+    have hw_comb : (1 - 1 / t) • v₀ + (1 / t) • w = v₁ := by
+      dsimp only [w, d]
+      rw [smul_add, smul_smul, one_div_mul_cancel htpos.ne', one_smul,
+        ← add_assoc, ← add_smul, sub_add_cancel, one_smul, add_sub_cancel]
+    have h := hg_conv.2 (Set.mem_univ v₀) (Set.mem_univ w) ha0 hb0 hab
+    simpa only [hw_comb, smul_eq_mul] using h
+  have hnonpos : (1 - 1 / t) * g q₀ v₀ ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (div_le_one_of_le₀ ht1 htpos.le)) hv₀
+  have hgw_ge : t * g q₀ v₁ ≤ g q₀ w := by
+    have h1 : g q₀ v₁ ≤ (1 / t) * g q₀ w := by linarith
+    have h2 := mul_le_mul_of_nonneg_left h1 htpos.le
+    rwa [← mul_assoc, mul_one_div_cancel htpos.ne', one_mul] at h2
+  have hviol_w : (t * g q₀ v₁) ^ 2 ≤ constraintViolation g w := by
+    rw [constraintViolation_def]
+    have hterm : max (0 : ℝ) (g q₀ w) ^ 2 ≤ ∑ q : Fin Q, max (0 : ℝ) (g q w) ^ 2 :=
+      Finset.single_le_sum (f := fun q : Fin Q ↦ max (0 : ℝ) (g q w) ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ q₀)
+    have hsq : (t * g q₀ v₁) ^ 2 ≤ max (0 : ℝ) (g q₀ w) ^ 2 := by
+      have hpos_tg : 0 ≤ t * g q₀ v₁ := mul_nonneg htpos.le hv₁.le
+      exact sq_le_sq' (by linarith [le_max_left (0 : ℝ) (g q₀ w)])
+        (le_trans hgw_ge (le_max_right _ _))
+    exact hsq.trans hterm
+  have hnorm_w : ‖w - v₀‖ = t * ‖d‖ := by
+    rw [show w - v₀ = t • d from add_sub_cancel_left v₀ (t • d), norm_smul,
+      Real.norm_of_nonneg htpos.le]
+  have hc_bound := hclip z w v₀
+  have hpen_bound := hpenlip z w v₀
+  rw [hnorm_w] at hc_bound hpen_bound
+  have hpen_diff : penalizedLoss c g ψ w z - penalizedLoss c g ψ v₀ z ≤ C * (t * ‖d‖) :=
+    (le_abs_self _).trans hpen_bound
+  have hc_diff : -(C_c * (t * ‖d‖)) ≤ c w z - c v₀ z := by
+    have := neg_le_of_abs_le hc_bound
+    linarith
+  have hlower : A * t ^ 2 - C_c * (t * ‖d‖) - K₀ ≤
+      penalizedLoss c g ψ w z - penalizedLoss c g ψ v₀ z := by
+    rw [penalizedLoss_def, penalizedLoss_def]
+    have hmul := mul_le_mul_of_nonneg_left hviol_w hψ.le
+    have hAt : A * t ^ 2 = ψ * (t * g q₀ v₁) ^ 2 := by dsimp only [A]; ring
+    linarith
+  have hquad : A * t * t ≤ B * t + K₀ := by
+    have hB_eq : B * t = (C_c + C) * (t * ‖d‖) := by dsimp only [B]; ring
+    linarith
+  have hlin : B * t + K₀ ≤ (B + K₀) * t := by nlinarith [ht1, hK₀]
+  have hstrict : B + K₀ < A * t := by
+    have hmul := mul_le_mul_of_nonneg_left htge hApos.le
+    have h1 : A * ((B + K₀) / A + 1) = B + K₀ + A := by
+      rw [mul_add, mul_div_cancel₀ _ hApos.ne', mul_one]
+    linarith
+  nlinarith
+
+/-- **Erratum 6a (Appendix A Proposition 1 line 806)**:
 on a concrete RKHS with $K(0, 0) = 1$, when $\lambda = 0$ and $c(y, z) = e^{-y}$, the empirical
 objective `singleEmpRegObj` admits no minimizer on `Set.univ`. -/
 theorem erratum_representer_unattained_lambda_zero :
@@ -530,7 +669,7 @@ theorem erratum_representer_unattained_lambda_zero :
     zero_mul, add_zero, RKHS.coe_add, Pi.add_apply, he_eval] at hle
   linarith [Real.exp_lt_exp.mpr (by linarith : -(h () + 1) < -h ())]
 
-/-- **Erratum 6b (Appendix A Proposition 1 `\label{repthmsingle}`, line 806)**:
+/-- **Erratum 6b (Appendix A Proposition 1 line 806)**:
 on a concrete RKHS with $K(0, 0) = 1$, even for $\lambda = 1 > 0$, the discontinuous bounded loss
 $c(y, z) = \mathbf{1}_{y \le 0}$ makes `singleEmpRegObj` fail to attain its infimum on `Set.univ`.
 -/
@@ -578,7 +717,7 @@ theorem erratum_representer_unattained_discontinuous :
     rw [hh_sq] at hle
     nlinarith [sq_pos_of_pos hy]
 
-/-- **Erratum 7 (Appendix B Lemma 2b `\label{lemma2b}`, lines 862–887)**:
+/-- **Erratum 7 (Appendix B Lemma 2b lines 862–887)**:
 omitting the step-size bound $\eta_n \lambda \le 1$ makes Lemma 2b false: with $c \equiv 0$,
 $C = 1$, $\kappa = 1$, $\lambda = 1$, $\eta_0 = 3$, $\varepsilon_0 = 0$, and
 $\|\mathbf{u}^0\|_{\mathcal{H}} = 1 \le \kappa C / \lambda = 1$, one SMOK step yields
@@ -639,7 +778,7 @@ theorem erratum_lemma2b_large_stepsize :
     rw [hu1, norm_smul, Real.norm_eq_abs, he₀_norm]; norm_num
   exact ⟨hc2, hmem0, he₀_norm, hnorm1, by linarith⟩
 
-/-- **Erratum 8 (Appendix B Lemma 6 `\label{rate_conv}`, lines 978, 992–995, 1004)**:
+/-- **Erratum 8 (Appendix B Lemma 6 lines 978, 992–995, 1004)**:
 dropping the exponent $2$ on $\|\mathbf{u}^\lambda - \mathbf{u}^0\|_{\mathcal{H}}^2$ makes the
 printed inequality false: on a deterministic 1-stage RKHS with $K = 1$ ($\kappa = 1$),
 $c(v, z) = -v_{0,0}$ ($C = 1$), $\lambda = 1/1000$, $\eta = 10$ ($\eta\lambda = 1/100 \le 1$),
@@ -675,86 +814,207 @@ theorem erratum_lemma6_missing_square :
       ‖u_lam - 0‖ / (2 * η) + 4 * η * 1 ^ 2 * 1 ^ 2 <
         regExpectedLoss H c μ lam u₁ - regExpectedLoss H c μ lam u_lam := by
   refine ⟨unitConstPSD, ?_⟩
-  let H := unitConstH
   let _ := unitConstRKHS
-  let c : DecisionVec 1 unitR → FullData Unit unitW → ℝ := fun v _ ↦ -(v 0 0)
-  let μ : Measure (FullData Unit unitW) := Measure.dirac unitZ
-  let e₀ : ProductRKHS H unitR := productAtom H unitR 0 0 (prefixDataProj 0 unitZ)
-  have hk1 : stageKernel H 0 (prefixDataProj 0 unitZ) (prefixDataProj 0 unitZ) = 1 :=
+  have hk1 : stageKernel unitConstH 0 (prefixDataProj 0 unitZ) (prefixDataProj 0 unitZ) = 1 :=
     stageKernel_unitConst_zero
-  have he₀_norm : ‖e₀‖ = 1 := by
-    have hsq : ‖e₀‖ ^ 2 = 1 := by rw [norm_productAtom_sq, hk1]
-    nlinarith [norm_nonneg e₀]
-  have hA1 : Assumption1 (X := Unit) (W := unitW) H 1 := by
-    rw [assumption1_iff]
-    refine ⟨zero_le_one, fun t ↦ ?_, fun t ↦ ?_, fun t z ↦ ?_⟩
-    · have hconst : (fun p : PrefixData Unit unitW t × PrefixData Unit unitW t ↦
-          stageKernel H t p.1 p.2) = fun _ ↦ 1 :=
-        funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
-      rw [hconst]; exact continuous_const
-    · have hconst : stageKernel H t = fun _ _ ↦ 1 :=
-        funext fun _ ↦ funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
-      rw [hconst]
-      let _ : Unique (PrefixData Unit unitW t) :=
-        ⟨⟨((), fun _ ↦ ())⟩, fun p ↦ Prod.ext (Subsingleton.elim _ _) (funext fun _ ↦ rfl)⟩
-      exact TauCeti.IsUniversalKernel.of_unique _ isUnit_one
-    · rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]; norm_num
-  have hc2 : Assumption2 c 1 := by
-    rw [assumption2_iff]
-    refine ⟨zero_le_one, fun _ v₁ v₂ ↦ ?_⟩
-    rw [one_mul, decisionVec_one_norm_eq_abs]
-    have h : -(v₁ 0 0) - -(v₂ 0 0) = -((v₁ - v₂) 0 0) := by
-      simp only [WithLp.ofLp_sub, Pi.sub_apply]; ring
-    rw [h, abs_neg]
-  have hc3 : Assumption3 c := by
-    rw [assumption3_iff]
-    refine fun _ ↦ ⟨⟨convex_univ, fun v₁ _ v₂ _ a b _ _ _ ↦ by simp [c]⟩,
-      fun v ↦ (hasGradientAt_iff_hasFDerivAt.mp (hasGradientAt_neg_coord00 v)).differentiableAt⟩
-  have hreg_eq : ∀ u : ProductRKHS H unitR,
-      regExpectedLoss H c μ (1 / 1000) u =
-        -(evalDecision H u unitZ 0 0) + (1 / 2000 : ℝ) * (evalDecision H u unitZ 0 0) ^ 2 := by
-    intro u
-    rw [regExpectedLoss_def, expectedLoss_def, integral_dirac, norm_unitProductRKHS_sq H hk1 u]
-    simp only [c]; ring
-  have hmin : IsMinOn (regExpectedLoss H c μ (1 / 1000)) Set.univ ((1000 : ℝ) • e₀) := by
+  have he₀_norm : ‖unitE0‖ = 1 := by
+    have hsq : ‖unitE0‖ ^ 2 = 1 := by rw [norm_productAtom_sq, hk1]
+    nlinarith [norm_nonneg unitE0]
+  have hreg_eq := regExpectedLoss_negCoord00_eq (1 / 1000)
+  have hmin : IsMinOn (regExpectedLoss unitConstH negCoordCost unitDirac (1 / 1000))
+      Set.univ ((1000 : ℝ) • unitE0) := by
     intro u _
-    change regExpectedLoss H c μ (1 / 1000) ((1000 : ℝ) • e₀) ≤
-      regExpectedLoss H c μ (1 / 1000) u
+    change regExpectedLoss unitConstH negCoordCost unitDirac (1 / 1000) ((1000 : ℝ) • unitE0) ≤
+      regExpectedLoss unitConstH negCoordCost unitDirac (1 / 1000) u
     rw [hreg_eq, hreg_eq, evalDecision_smul_atom, hk1, mul_one]
-    nlinarith [sq_nonneg (evalDecision H u unitZ 0 0 - 1000)]
-  have hnorm_lam : ‖(1000 : ℝ) • e₀‖ = 1000 := by
+    nlinarith [sq_nonneg (evalDecision unitConstH u unitZ 0 0 - 1000)]
+  have hnorm_lam : ‖(1000 : ℝ) • unitE0‖ = 1000 := by
     rw [norm_smul, Real.norm_of_nonneg (by norm_num), he₀_norm, mul_one]
-  have hfsgd : fsgdStep H c (1 / 1000) 10 (0 : ProductRKHS H unitR) unitZ = (10 : ℝ) • e₀ := by
-    rw [fsgdStep_def, lossFuncGrad_def, (hasGradientAt_neg_coord00 _).gradient]
-    have hneg : fullGradAtom H (-(unitVec 1)) unitZ = (-1 : ℝ) • e₀ := by
-      have hvec : -(unitVec 1) = unitVec (-1) := rfl
-      rw [hvec, fullGradAtom_unitVec]
-    rw [hneg, smul_zero, zero_sub, smul_smul, ← neg_smul]; norm_num
-  have hu1_eq : smokEmpiricalMin (M := 0) H c (1 / 1000) (fun _ ↦ 10) (fun _ ↦ 0) (smokZeroInit H)
-      (fun _ : Fin 1 ↦ unitZ) = (10 : ℝ) • e₀ := by
+  have hfsgd : fsgdStep unitConstH negCoordCost (1 / 1000) 10
+      (0 : ProductRKHS unitConstH unitR) unitZ = (10 : ℝ) • unitE0 := by
+    rw [fsgdStep_def, lossFuncGrad_def, (hasGradientAt_neg_coord00 _).gradient,
+      show -(unitVec 1) = unitVec (-1) from rfl, fullGradAtom_unitVec, smul_zero, zero_sub,
+      smul_smul, ← neg_smul]; norm_num
+  have hu1_eq : smokEmpiricalMin (M := 0) unitConstH negCoordCost (1 / 1000) (fun _ ↦ 10)
+      (fun _ ↦ 0) (smokZeroInit unitConstH) (fun _ : Fin 1 ↦ unitZ) = (10 : ℝ) • unitE0 := by
     rw [smokEmpiricalMin_def]; dsimp only; rw [Fin.eq_zero (argminFin _)]
-    change smokIterate H c (1 / 1000) (fun _ ↦ 10) (fun _ ↦ 0) (smokZeroInit H)
-      (fun _ : Fin 1 ↦ unitZ) (0 : Fin 1).succ = (10 : ℝ) • e₀
+    change smokIterate unitConstH negCoordCost (1 / 1000) (fun _ ↦ 10) (fun _ ↦ 0)
+      (smokZeroInit unitConstH) (fun _ : Fin 1 ↦ unitZ) (0 : Fin 1).succ = (10 : ℝ) • unitE0
     rw [smokIterate_succ, show (Fin.castSucc (0 : Fin 1)) = 0 from rfl, smokIterateSeq_zero,
       smokStep_u_eq_komp, smokZeroInit_u, smokZeroInit_dict, List.nil_append]
-    have hmem : fsgdStep H c (1 / 1000) 10 (0 : ProductRKHS H unitR) unitZ ∈
-        dictListSpan (r := unitR) H [unitZ] := by
-      have h0mem : (0 : ProductRKHS H unitR) ∈ dictListSpan (r := unitR) H [] :=
-        Submodule.zero_mem _
-      simpa only [List.nil_append] using
-        fsgdStep_mem_dictListSpan_append H c (1 / 1000) 10 h0mem unitZ
-    have h0 := norm_le_zero_iff.mp (norm_sub_komp_le H (le_refl (0 : ℝ)) hmem)
+    have hmem : fsgdStep unitConstH negCoordCost (1 / 1000) 10
+        (0 : ProductRKHS unitConstH unitR) unitZ ∈
+        dictListSpan (r := unitR) unitConstH [unitZ] := by
+      simpa only [List.nil_append] using fsgdStep_mem_dictListSpan_append unitConstH negCoordCost
+        (1 / 1000) 10 (Submodule.zero_mem (dictListSpan (r := unitR) unitConstH [])) unitZ
+    have h0 := norm_le_zero_iff.mp (norm_sub_komp_le unitConstH (le_refl (0 : ℝ)) hmem)
     rw [← hfsgd]; exact (sub_eq_zero.mp h0).symm
-  have hdiff : regExpectedLoss H c μ (1 / 1000)
-        (smokEmpiricalMin (M := 0) H c (1 / 1000) (fun _ ↦ 10) (fun _ ↦ 0) (smokZeroInit H)
-          (fun _ : Fin 1 ↦ unitZ)) -
-      regExpectedLoss H c μ (1 / 1000) ((1000 : ℝ) • e₀) = 9801 / 20 := by
+  have hdiff : regExpectedLoss unitConstH negCoordCost unitDirac (1 / 1000)
+        (smokEmpiricalMin (M := 0) unitConstH negCoordCost (1 / 1000) (fun _ ↦ 10) (fun _ ↦ 0)
+          (smokZeroInit unitConstH) (fun _ : Fin 1 ↦ unitZ)) -
+      regExpectedLoss unitConstH negCoordCost unitDirac (1 / 1000) ((1000 : ℝ) • unitE0) =
+      9801 / 20 := by
     rw [hu1_eq, hreg_eq, hreg_eq, evalDecision_smul_atom, evalDecision_smul_atom, hk1]; norm_num
-  have hrhs : ‖(1000 : ℝ) • e₀ - 0‖ / (2 * 10) + 4 * 10 * 1 ^ 2 * 1 ^ 2 = 90 := by
+  have hrhs : ‖(1000 : ℝ) • unitE0 - 0‖ / (2 * 10) + 4 * 10 * 1 ^ 2 * 1 ^ 2 = 90 := by
     rw [sub_zero, hnorm_lam]; norm_num
-  exact ⟨hA1, hc2, hc3, by norm_num, hmin, hnorm_lam, hdiff, hrhs, by linarith⟩
+  exact ⟨assumption1_unitConst, assumption2_negCoord00, assumption3_negCoord00, by norm_num,
+    hmin, hnorm_lam, hdiff, hrhs, by linarith⟩
 
-/-- **Erratum 9 (Appendix B Lemma 7 `\label{const-violation}`, line 1018)**:
+/-- **Erratum 8b (Section 5 Theorem 1 lines 405–415)**:
+for every fixed constant $B \in \mathbb{R}$, without a lower bound $E_* \le E(\mathbf{u})$ on
+the expected loss, Theorem 1's uniform $\mathcal{O}(\eta / \lambda)$ rate fails even when
+$\lambda \le 1$, $\eta \le 1$, $\eta\lambda \le 1$, $\eta = P_1 / \sqrt{N}$ ($P_1 = 1/4$), and
+$\varepsilon = P_2 \eta^2$ ($P_2 = 1$). -/
+theorem erratum_theorem1_unbounded_below_rate (B : ℝ) :
+    let z₀ : FullData Unit (fun _ : Fin 1 ↦ Unit) := ((), fun _ ↦ ())
+    let c : DecisionVec 1 (fun _ ↦ 1) → FullData Unit (fun _ : Fin 1 ↦ Unit) → ℝ :=
+      fun v _ ↦ -(v 0 0)
+    let μ : Measure (FullData Unit (fun _ : Fin 1 ↦ Unit)) := Measure.dirac z₀
+    ∃ (M : ℕ) (hk : ∀ t : Fin 1,
+        Matrix.PosSemidef (fun _ _ : PrefixData Unit (fun _ : Fin 1 ↦ Unit) t ↦ (1 : ℝ))),
+      let H : Fin 1 → Type := fun t ↦ (hk t).KolmogorovSpace
+      let _ : ∀ t : Fin 1, RKHS ℝ (H t) (PrefixData Unit (fun _ : Fin 1 ↦ Unit) t) ℝ :=
+        fun t ↦ (hk t).rkhs
+      let lam : ℝ := 1 / √(M + 1 : ℝ)
+      let η : ℝ := (1 / 4 : ℝ) / √(M + 1 : ℝ)
+      let u_lam : ProductRKHS H (fun _ ↦ 1) :=
+        (1 / lam) • productAtom H (fun _ ↦ 1) 0 0 (prefixDataProj 0 z₀)
+      Assumption1 (X := Unit) (W := fun _ : Fin 1 ↦ Unit) H 1 ∧ Assumption2 c 1 ∧ Assumption3 c ∧
+      0 < lam ∧ lam ≤ 1 ∧ 0 < η ∧ η ≤ 1 ∧ η * lam ≤ 1 ∧
+      IsMinOn (regExpectedLoss H c μ lam) Set.univ u_lam ∧
+      B * (η / lam) < ∫ S', (regExpectedLoss H c μ lam
+          (smokEmpiricalMin H c lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2) (smokZeroInit H) S') -
+        regExpectedLoss H c μ lam u_lam) ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ) := by
+  have hexM : ∃ M : ℕ, 8 * max B 0 + 1 < √(M + 1 : ℝ) := by
+    refine ⟨Nat.ceil ((8 * max B 0 + 1) ^ 2), Real.lt_sqrt_of_sq_lt ?_⟩
+    exact lt_of_le_of_lt (Nat.le_ceil ((8 * max B 0 + 1) ^ 2)) (by linarith)
+  obtain ⟨M, hrt_gt⟩ := hexM
+  refine ⟨M, unitConstPSD, ?_⟩
+  let _ := unitConstRKHS
+  set rt : ℝ := √(M + 1 : ℝ)
+  set lam : ℝ := 1 / rt
+  set η : ℝ := (1 / 4 : ℝ) / rt
+  have hMpos : (0 : ℝ) < (M + 1 : ℝ) := by positivity
+  have hrt1 : (1 : ℝ) ≤ rt := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith [Nat.cast_nonneg (α := ℝ) M])
+  have hlam_pos : 0 < lam := by positivity
+  have hlam1 : lam ≤ 1 := div_le_one_of_le₀ hrt1 (by positivity)
+  have hη_pos : 0 < η := by positivity
+  have hη1 : η ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+  have hηlam : η * lam ≤ 1 := by nlinarith
+  have hmin : IsMinOn (regExpectedLoss unitConstH negCoordCost unitDirac lam)
+      Set.univ ((1 / lam) • unitE0) := by
+    intro u _
+    change regExpectedLoss unitConstH negCoordCost unitDirac lam ((1 / lam) • unitE0) ≤
+      regExpectedLoss unitConstH negCoordCost unitDirac lam u
+    rw [regExpectedLoss_negCoord00_eq, regExpectedLoss_negCoord00_eq, evalDecision_smul_atom,
+      stageKernel_unitConst_zero, mul_one]
+    have hsq : 0 ≤ (lam / 2) * (evalDecision unitConstH u unitZ 0 0 - 1 / lam) ^ 2 := by
+      positivity
+    have hid : -(1 / lam) + lam / 2 * (1 / lam) ^ 2 +
+        lam / 2 * (evalDecision unitConstH u unitZ 0 0 - 1 / lam) ^ 2 =
+        -(evalDecision unitConstH u unitZ 0 0) +
+          lam / 2 * (evalDecision unitConstH u unitZ 0 0) ^ 2 := by
+      field_simp [hlam_pos.ne']; ring
+    linarith
+  let S : Fin (M + 1) → FullData Unit unitW := fun _ ↦ unitZ
+  have hstep : ∀ n : Fin (M + 2),
+      evalDecision unitConstH (smokIterate unitConstH negCoordCost lam (fun _ ↦ η)
+        (fun _ ↦ 1 * η ^ 2) (smokZeroInit unitConstH) S n) unitZ 0 0 ≤
+        (n.1 : ℝ) * (η + η ^ 2) := by
+    refine Fin.induction (by simp [smokIterate_def, smokIterateSeq_zero, smokZeroInit_u]) ?_
+    intro i ih
+    rw [smokIterate_succ, smokStep_u_eq_komp]
+    set cur := smokIterateSeq unitConstH negCoordCost lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
+      (smokZeroInit unitConstH) S i.castSucc
+    have hSi : S i = unitZ := rfl
+    have hmem : fsgdStep unitConstH negCoordCost lam η cur.u (S i) ∈
+        dictListSpan (r := unitR) unitConstH (cur.dict ++ [S i]) :=
+      fsgdStep_mem_dictListSpan_append unitConstH negCoordCost lam η
+        ((SMOKIterate.memSpan_iff unitConstH _).mp
+          (smokIterateSeq_memSpan unitConstH _ _ _ _ (smokZeroInit_memSpan unitConstH) _ _))
+        (S i)
+    set fstep := fsgdStep unitConstH negCoordCost lam η cur.u (S i)
+    set kstep := komp unitConstH fstep (1 * η ^ 2) (cur.dict ++ [S i])
+    have hkomp : ‖kstep - fstep‖ ≤ 1 * η ^ 2 := by
+      have hk : ‖fstep - kstep‖ ≤ 1 * η ^ 2 := norm_sub_komp_le unitConstH (by positivity) hmem
+      rwa [norm_sub_rev] at hk
+    have hdiff_le : evalDecision unitConstH kstep unitZ 0 0 -
+        evalDecision unitConstH fstep unitZ 0 0 ≤ η ^ 2 := by
+      have hdiff_eq : evalDecision unitConstH kstep unitZ 0 0 -
+          evalDecision unitConstH fstep unitZ 0 0 =
+          evalDecision unitConstH (kstep - fstep) unitZ 0 0 := by
+        rw [evalDecision_sub]; rfl
+      rw [hdiff_eq]
+      set w := kstep - fstep
+      have hsq : (evalDecision unitConstH w unitZ 0 0) ^ 2 = ‖w‖ ^ 2 :=
+        (norm_unitProductRKHS_sq unitConstH stageKernel_unitConst_zero w).symm
+      nlinarith [norm_nonneg w, hkomp]
+    have hfsgd : evalDecision unitConstH fstep unitZ 0 0 =
+        (1 - η * lam) * evalDecision unitConstH cur.u unitZ 0 0 + η := by
+      change evalDecision unitConstH (fsgdStep unitConstH negCoordCost lam η cur.u (S i))
+          unitZ 0 0 = _
+      rw [hSi]; exact evalDecision_fsgdStep_negCoord00 lam η cur.u
+    have h1ml : 0 ≤ 1 - η * lam := sub_nonneg.mpr hηlam
+    have h1ml1 : 1 - η * lam ≤ 1 := sub_le_self 1 (by positivity)
+    rw [smokIterate_def] at ih
+    have hprod : (1 - η * lam) * evalDecision unitConstH cur.u unitZ 0 0 ≤
+        (i.1 : ℝ) * (η + η ^ 2) :=
+      (mul_le_mul_of_nonneg_left ih h1ml).trans (mul_le_of_le_one_left (by positivity) h1ml1)
+    simp only [Fin.val_succ, Nat.cast_add, Nat.cast_one]
+    change evalDecision unitConstH kstep unitZ 0 0 ≤ ((i.1 : ℝ) + 1) * (η + η ^ 2)
+    linarith
+  set u_emp := smokEmpiricalMin unitConstH negCoordCost lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
+    (smokZeroInit unitConstH) S
+  have hu_le : evalDecision unitConstH u_emp unitZ 0 0 ≤ rt / 2 := by
+    change evalDecision unitConstH (smokEmpiricalMin unitConstH negCoordCost lam (fun _ ↦ η)
+      (fun _ ↦ 1 * η ^ 2) (smokZeroInit unitConstH) S) unitZ 0 0 ≤ rt / 2
+    rw [smokEmpiricalMin_def]; dsimp only
+    let j := argminFin fun k : Fin (M + 1) ↦ regEmpiricalLoss unitConstH negCoordCost S lam
+      (smokIterate unitConstH negCoordCost lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
+        (smokZeroInit unitConstH) S k.succ)
+    have hj_le : (j.succ.1 : ℝ) ≤ (M + 1 : ℝ) := by exact_mod_cast Nat.succ_le_of_lt j.isLt
+    have hle := (hstep j.succ).trans (mul_le_mul_of_nonneg_right hj_le (by positivity))
+    have hmul : ((M + 1 : ℝ)) * (η + η ^ 2) = rt / 4 + 1 / 16 := by
+      have hsq : rt * rt = (M + 1 : ℝ) := Real.mul_self_sqrt hMpos.le
+      dsimp only [η]; rw [← hsq]; field_simp [(by positivity : rt ≠ 0)]; ring
+    linarith
+  have hgap : rt / 8 ≤ regExpectedLoss unitConstH negCoordCost unitDirac lam u_emp -
+      regExpectedLoss unitConstH negCoordCost unitDirac lam ((1 / lam) • unitE0) := by
+    rw [regExpectedLoss_negCoord00_eq, regExpectedLoss_negCoord00_eq, evalDecision_smul_atom,
+      stageKernel_unitConst_zero, mul_one]
+    have h1lam : 1 / lam = rt := by dsimp only [lam]; field_simp
+    have hsq : (rt / 2) ^ 2 ≤ (evalDecision unitConstH u_emp unitZ 0 0 - 1 / lam) ^ 2 := by
+      rw [h1lam]; nlinarith
+    have hid : -(evalDecision unitConstH u_emp unitZ 0 0) +
+          lam / 2 * (evalDecision unitConstH u_emp unitZ 0 0) ^ 2 -
+        (-(1 / lam) + lam / 2 * (1 / lam) ^ 2) =
+        lam / 2 * (evalDecision unitConstH u_emp unitZ 0 0 - 1 / lam) ^ 2 := by
+      field_simp [hlam_pos.ne']; ring
+    rw [hid]
+    calc rt / 8 = (1 / rt) / 2 * (rt / 2) ^ 2 := by field_simp [(by positivity : rt ≠ 0)]; ring
+      _ ≤ lam / 2 * (evalDecision unitConstH u_emp unitZ 0 0 - 1 / lam) ^ 2 :=
+          mul_le_mul_of_nonneg_left hsq (by positivity)
+  have hint : ∫ S', (regExpectedLoss unitConstH negCoordCost unitDirac lam
+          (smokEmpiricalMin unitConstH negCoordCost lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
+            (smokZeroInit unitConstH) S') -
+        regExpectedLoss unitConstH negCoordCost unitDirac lam ((1 / lam) • unitE0))
+        ∂(Measure.pi fun _ : Fin (M + 1) ↦ unitDirac) =
+      regExpectedLoss unitConstH negCoordCost unitDirac lam
+        (smokEmpiricalMin unitConstH negCoordCost lam (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
+          (smokZeroInit unitConstH) S) -
+      regExpectedLoss unitConstH negCoordCost unitDirac lam ((1 / lam) • unitE0) := by
+    have : IsProbabilityMeasure (Measure.pi fun _ : Fin (M + 1) ↦ unitDirac) := inferInstance
+    have hS_all : ∀ S' : Fin (M + 1) → FullData Unit unitW, S' = S := fun S' ↦
+      funext fun k ↦ by rcases S' k with ⟨⟨⟩, f⟩; exact Prod.ext rfl (funext fun _ ↦ rfl)
+    simp_rw [hS_all]; simp
+  have hB : B * (η / lam) < rt / 8 := by
+    have hratio : η / lam = 1 / 4 := by dsimp only [η, lam]; field_simp
+    rw [hratio]; linarith [le_max_left B 0]
+  exact ⟨assumption1_unitConst, assumption2_negCoord00, assumption3_negCoord00, hlam_pos, hlam1,
+    hη_pos, hη1, hηlam, hmin, hB.trans_le (hgap.trans_eq hint.symm)⟩
+
+/-- **Erratum 9 (Appendix B Lemma 7 line 1018)**:
 omitting the lower-bound term $-c_0$ from the violation numerator makes the literal inequality
 false for costs taking negative values: with $K = 1$, $c(v, z) = -v_{0,0}$, $g_0(v) = v_{0,0}$,
 feasible $\hat{\mathbf{u}} = 0$ ($C_0 = 0$), $\lambda = 1$, and $\psi = 1$, the regularized
@@ -782,704 +1042,45 @@ theorem erratum_lemma7_missing_lower_bound :
       (0 : ℝ) + ((1 : ℝ) / 2) * ‖u_hat‖ ^ 2 <
         (1 : ℝ) * (∫ z, constraintViolation g (evalDecision H u_min z) ∂μ) := by
   refine ⟨unitConstPSD, ?_⟩
-  let H := unitConstH
   let _ := unitConstRKHS
-  let c : DecisionVec 1 unitR → FullData Unit unitW → ℝ := fun v _ ↦ -(v 0 0)
   let g : Fin 1 → DecisionVec 1 unitR → ℝ := fun _ v ↦ v 0 0
-  let μ : Measure (FullData Unit unitW) := Measure.dirac unitZ
-  let e₀ : ProductRKHS H unitR := productAtom H unitR 0 0 (prefixDataProj 0 unitZ)
-  have hk1 : stageKernel H 0 (prefixDataProj 0 unitZ) (prefixDataProj 0 unitZ) = 1 :=
+  have hk1 : stageKernel unitConstH 0 (prefixDataProj 0 unitZ) (prefixDataProj 0 unitZ) = 1 :=
     stageKernel_unitConst_zero
-  have hfeas : ∀ z, IsVecFeasible g (evalDecision H (0 : ProductRKHS H unitR) z) := fun z ↦ by
-    rw [isVecFeasible_iff]; intro _; simp [g]
-  have hC0 : ∀ z, c (evalDecision H (0 : ProductRKHS H unitR) z) z ≤ 0 := fun _ ↦ by simp [c]
-  have hreg_eq : ∀ u : ProductRKHS H unitR,
-      regExpectedLoss H (penalizedLoss c g 1) μ 1 u =
-        -(evalDecision H u unitZ 0 0) + max (0 : ℝ) (evalDecision H u unitZ 0 0) ^ 2 +
-          (1 / 2 : ℝ) * (evalDecision H u unitZ 0 0) ^ 2 := by
+  have hfeas : ∀ z, IsVecFeasible g
+      (evalDecision unitConstH (0 : ProductRKHS unitConstH unitR) z) :=
+    fun z ↦ by rw [isVecFeasible_iff]; intro _; simp [g]
+  have hC0 : ∀ z, negCoordCost (evalDecision unitConstH (0 : ProductRKHS unitConstH unitR) z) z ≤
+      0 := fun _ ↦ by simp [negCoordCost]
+  have hreg_eq : ∀ u : ProductRKHS unitConstH unitR,
+      regExpectedLoss unitConstH (penalizedLoss negCoordCost g 1) unitDirac 1 u =
+        -(evalDecision unitConstH u unitZ 0 0) +
+          max (0 : ℝ) (evalDecision unitConstH u unitZ 0 0) ^ 2 +
+          (1 / 2 : ℝ) * (evalDecision unitConstH u unitZ 0 0) ^ 2 := by
     intro u
     rw [regExpectedLoss_def, expectedLoss_def, integral_dirac, penalizedLoss_def,
-      constraintViolation_def, Fin.sum_univ_one, norm_unitProductRKHS_sq H hk1 u]
-    simp only [c, g, one_mul]
-  have hmin : IsMinOn (regExpectedLoss H (penalizedLoss c g 1) μ 1) Set.univ
-      ((1 / 3 : ℝ) • e₀) := by
+      constraintViolation_def, Fin.sum_univ_one, norm_unitProductRKHS_sq unitConstH hk1 u]
+    simp only [negCoordCost, g, one_mul]
+  have hmin : IsMinOn (regExpectedLoss unitConstH (penalizedLoss negCoordCost g 1) unitDirac 1)
+      Set.univ ((1 / 3 : ℝ) • unitE0) := by
     intro u _
-    change regExpectedLoss H (penalizedLoss c g 1) μ 1 ((1 / 3 : ℝ) • e₀) ≤
-      regExpectedLoss H (penalizedLoss c g 1) μ 1 u
+    change regExpectedLoss unitConstH (penalizedLoss negCoordCost g 1) unitDirac 1
+        ((1 / 3 : ℝ) • unitE0) ≤
+      regExpectedLoss unitConstH (penalizedLoss negCoordCost g 1) unitDirac 1 u
     rw [hreg_eq, hreg_eq, evalDecision_smul_atom, hk1, mul_one,
       max_eq_right (by norm_num : (0 : ℝ) ≤ 1 / 3)]
-    set a := evalDecision H u unitZ 0 0
+    set a := evalDecision unitConstH u unitZ 0 0
     rcases le_or_gt a 0 with ha | ha
     · rw [max_eq_left ha]; nlinarith [sq_nonneg a]
     · rw [max_eq_right ha.le]; nlinarith [sq_nonneg (a - 1 / 3)]
   have hviol : (1 : ℝ) * (∫ z, constraintViolation g
-      (evalDecision H ((1 / 3 : ℝ) • e₀) z) ∂μ) = 1 / 9 := by
+      (evalDecision unitConstH ((1 / 3 : ℝ) • unitE0) z) ∂unitDirac) = 1 / 9 := by
     rw [one_mul, integral_dirac, constraintViolation_def, Fin.sum_univ_one]
-    change max (0 : ℝ) (evalDecision H ((1 / 3 : ℝ) • e₀) unitZ 0 0) ^ 2 = 1 / 9
+    change max (0 : ℝ) (evalDecision unitConstH ((1 / 3 : ℝ) • unitE0) unitZ 0 0) ^ 2 = 1 / 9
     rw [evalDecision_smul_atom, hk1, mul_one, max_eq_right (by norm_num : (0 : ℝ) ≤ 1 / 3)]
     norm_num
   refine ⟨hfeas, hC0, hmin, hviol, ?_⟩
   rw [hviol, norm_zero]; norm_num
 
 end ErrataCounterexamples
-
-/-! ### Part 2: Two-Stage Compact Gaussian RKHS Non-Vacuity Witnesses -/
-
-section TwoStageGaussianWitness
-
-private abbrev unitIcc : Type := Set.Icc (0 : ℝ) 1
-private abbrev witnessW : Fin 2 → Type := fun _ ↦ unitIcc
-private abbrev witnessR : Fin 2 → ℕ := fun _ ↦ 1
-
-private def witnessZero : unitIcc := ⟨0, le_rfl, zero_le_one⟩
-private def witnessOne : unitIcc := ⟨1, zero_le_one, le_rfl⟩
-private def witnessZ0 : FullData unitIcc witnessW := (witnessZero, fun _ ↦ witnessZero)
-private def witnessZ1 : FullData unitIcc witnessW := (witnessOne, fun _ ↦ witnessOne)
-
-private abbrev witnessGauss1D (x y : unitIcc) : ℝ :=
-  Real.exp (-1 * ‖(x : ℝ) - (y : ℝ)‖ ^ 2)
-
-private abbrev witnessStageK (t : Fin 2) (p q : PrefixData unitIcc witnessW t) : ℝ :=
-  witnessGauss1D p.1 q.1 * ∏ s : Fin t.1, witnessGauss1D (p.2 s) (q.2 s)
-
-private lemma witnessStageK_posSemidef (t : Fin 2) :
-    Matrix.PosSemidef (witnessStageK t) := by
-  let emb : PrefixData unitIcc witnessW t → EuclideanSpace ℝ (Fin (t.1 + 1)) :=
-    fun p ↦ WithLp.toLp 2 (Fin.cons (p.1 : ℝ) fun s ↦ (p.2 s : ℝ))
-  have hpsd := (TauCeti.posSemidef_exp_neg_mul_sq_dist
-    (E := EuclideanSpace ℝ (Fin (t.1 + 1))) (by norm_num : (0 : ℝ) ≤ 1)).submatrix emb
-  have heq : (fun p q : PrefixData unitIcc witnessW t ↦
-      Real.exp (-1 * ‖emb p - emb q‖ ^ 2)) = witnessStageK t := by
-    funext p q
-    have hnorm : ‖emb p - emb q‖ ^ 2 =
-        ‖(p.1 : ℝ) - (q.1 : ℝ)‖ ^ 2 + ∑ s : Fin t.1, ‖(p.2 s : ℝ) - (q.2 s : ℝ)‖ ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
-      simp [emb, Real.norm_eq_abs, sq_abs]
-    rw [hnorm, mul_add, Real.exp_add, Finset.mul_sum, Real.exp_sum]
-  change Matrix.PosSemidef (fun p q ↦ Real.exp (-1 * ‖emb p - emb q‖ ^ 2)) at hpsd
-  rwa [heq] at hpsd
-
-private lemma assumption1_witness :
-    let H : Fin 2 → Type := fun t ↦ (witnessStageK_posSemidef t).KolmogorovSpace
-    let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData unitIcc witnessW t) ℝ :=
-      fun t ↦ (witnessStageK_posSemidef t).rkhs
-    Assumption1 (X := unitIcc) (W := witnessW) H 1 := by
-  let H : Fin 2 → Type := fun t ↦ (witnessStageK_posSemidef t).KolmogorovSpace
-  let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData unitIcc witnessW t) ℝ :=
-    fun t ↦ (witnessStageK_posSemidef t).rkhs
-  rw [assumption1_iff]
-  refine ⟨zero_le_one, fun t ↦ ?_, fun t ↦ ?_, fun t z ↦ ?_⟩
-  · have h : (fun p : PrefixData unitIcc witnessW t × PrefixData unitIcc witnessW t ↦
-        stageKernel H t p.1 p.2) = fun p ↦ witnessStageK t p.1 p.2 :=
-      funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
-    rw [h]; fun_prop
-  · have h : stageKernel H t = witnessStageK t :=
-      funext fun _ ↦ funext fun _ ↦ by rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
-    rw [h]
-    have hk1 : TauCeti.IsUniversalKernel witnessGauss1D :=
-      TauCeti.isUniversalKernel_exp_neg_mul_sq_dist (K := Set.Icc (0 : ℝ) 1) zero_lt_one
-    exact hk1.prod (TauCeti.IsUniversalKernel.finPi (fun _ ↦ hk1))
-  · rw [stageKernel_def, Matrix.PosSemidef.rkhs_kernel_one]
-    simp [witnessStageK, witnessGauss1D]
-
-private def witnessMeasure : Measure (FullData unitIcc witnessW) :=
-  (1 / 2 : ENNReal) • Measure.dirac witnessZ0 + (1 / 2 : ENNReal) • Measure.dirac witnessZ1
-
-private lemma isProbabilityMeasure_witnessMeasure : IsProbabilityMeasure witnessMeasure := by
-  refine ⟨?_⟩
-  simp only [witnessMeasure, add_apply, smul_apply, smul_eq_mul,
-    Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one]
-  exact ENNReal.add_halves 1
-
-private lemma integrable_witnessMeasure {f : FullData unitIcc witnessW → ℝ} :
-    Integrable f witnessMeasure := by
-  have hhalf : (1 / 2 : ENNReal) ≠ ⊤ := by simp
-  exact ((integrable_dirac (a := witnessZ0) (by simp)).smul_measure hhalf).add_measure
-    ((integrable_dirac (a := witnessZ1) (by simp)).smul_measure hhalf)
-
-private abbrev smoothAbs (s : ℝ) : ℝ := √(1 + s ^ 2)
-
-private lemma one_le_smoothAbs (s : ℝ) : 1 ≤ smoothAbs s :=
-  calc (1 : ℝ) = √1 := Real.sqrt_one.symm
-    _ ≤ √(1 + s ^ 2) := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg s])
-
-private lemma smoothAbs_lip (s₁ s₂ : ℝ) : |smoothAbs s₁ - smoothAbs s₂| ≤ |s₁ - s₂| := by
-  have h1 : 0 < smoothAbs s₁ := lt_of_lt_of_le zero_lt_one (one_le_smoothAbs s₁)
-  have h2 : 0 < smoothAbs s₂ := lt_of_lt_of_le zero_lt_one (one_le_smoothAbs s₂)
-  have hsum_pos : 0 < smoothAbs s₁ + smoothAbs s₂ := add_pos h1 h2
-  have hdiff : (smoothAbs s₁ - smoothAbs s₂) * (smoothAbs s₁ + smoothAbs s₂) =
-      (s₁ - s₂) * (s₁ + s₂) := by
-    have hs1 : smoothAbs s₁ ^ 2 = 1 + s₁ ^ 2 := Real.sq_sqrt (by positivity)
-    have hs2 : smoothAbs s₂ ^ 2 = 1 + s₂ ^ 2 := Real.sq_sqrt (by positivity)
-    nlinarith
-  have habs : ∀ s : ℝ, |s| ≤ smoothAbs s := fun s ↦ by
-    rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by linarith)
-  have hsum_le : |s₁ + s₂| ≤ smoothAbs s₁ + smoothAbs s₂ :=
-    (abs_add_le s₁ s₂).trans (add_le_add (habs s₁) (habs s₂))
-  have hmul : |smoothAbs s₁ - smoothAbs s₂| * (smoothAbs s₁ + smoothAbs s₂) ≤
-      |s₁ - s₂| * (smoothAbs s₁ + smoothAbs s₂) := by
-    rw [← abs_of_pos hsum_pos, ← abs_mul, hdiff, abs_mul, abs_of_pos hsum_pos]
-    exact mul_le_mul_of_nonneg_left hsum_le (abs_nonneg _)
-  exact le_of_mul_le_mul_right hmul hsum_pos
-
-private lemma convexOn_smoothAbs : ConvexOn ℝ Set.univ smoothAbs := by
-  refine ⟨convex_univ, fun s₁ _ s₂ _ a b ha hb hab ↦ ?_⟩
-  simp only [smul_eq_mul, smoothAbs]
-  have hrhs_nn : 0 ≤ a * √(1 + s₁ ^ 2) + b * √(1 + s₂ ^ 2) := by positivity
-  rw [← Real.sqrt_sq hrhs_nn]
-  refine Real.sqrt_le_sqrt ?_
-  have hprod : 1 + s₁ * s₂ ≤ √(1 + s₁ ^ 2) * √(1 + s₂ ^ 2) := by
-    rw [← Real.sqrt_mul (by positivity)]
-    rcases le_or_gt (1 + s₁ * s₂) 0 with hle | hgt
-    · exact hle.trans (Real.sqrt_nonneg _)
-    · rw [← Real.sqrt_sq hgt.le]
-      exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (s₁ - s₂)])
-  have hs1 : √(1 + s₁ ^ 2) ^ 2 = 1 + s₁ ^ 2 := Real.sq_sqrt (by positivity)
-  have hs2 : √(1 + s₂ ^ 2) ^ 2 = 1 + s₂ ^ 2 := Real.sq_sqrt (by positivity)
-  have hcs : 0 ≤ 2 * a * b * (√(1 + s₁ ^ 2) * √(1 + s₂ ^ 2) - (1 + s₁ * s₂)) :=
-    mul_nonneg (by positivity) (sub_nonneg.mpr hprod)
-  have hsub : (a * √(1 + s₁ ^ 2) + b * √(1 + s₂ ^ 2)) ^ 2 - (1 + (a * s₁ + b * s₂) ^ 2) =
-      2 * a * b * (√(1 + s₁ ^ 2) * √(1 + s₂ ^ 2) - (1 + s₁ * s₂)) := by
-    linear_combination a ^ 2 * hs1 + b ^ 2 * hs2 + (a + b + 1) * hab
-  linarith
-
-private lemma differentiable_smoothAbs : Differentiable ℝ smoothAbs := fun s ↦ by
-  have hpos : 1 + s ^ 2 ≠ 0 := by positivity
-  have heq : smoothAbs = fun x : ℝ ↦ (1 + x ^ 2) ^ (1 / 2 : ℝ) :=
-    funext fun x ↦ Real.sqrt_eq_rpow _
-  rw [heq]
-  exact ((differentiableAt_const (1 : ℝ)).add (differentiableAt_id.pow 2)).rpow_const (Or.inl hpos)
-
-private abbrev witnessCost (v : DecisionVec 2 witnessR) (z : FullData unitIcc witnessW) : ℝ :=
-  smoothAbs (v 0 0 - (z.1 : ℝ)) + smoothAbs (v 0 0 + v 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))
-
-private lemma two_le_witnessCost (v : DecisionVec 2 witnessR) (z : FullData unitIcc witnessW) :
-    2 ≤ witnessCost v z := by
-  linarith [one_le_smoothAbs (v 0 0 - (z.1 : ℝ)),
-    one_le_smoothAbs (v 0 0 + v 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))]
-
-private lemma witnessCost_zero_le_four (z : FullData unitIcc witnessW) :
-    witnessCost 0 z ≤ 4 := by
-  have hx0 : (0 : ℝ) ≤ (z.1 : ℝ) := z.1.2.1
-  have hx1 : (z.1 : ℝ) ≤ 1 := z.1.2.2
-  have hw0 : (0 : ℝ) ≤ (z.2 0 : ℝ) := (z.2 0).2.1
-  have hw1 : (z.2 0 : ℝ) ≤ 1 := (z.2 0).2.2
-  have h1 : smoothAbs (0 - (z.1 : ℝ)) ≤ 3 / 2 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 3 / 2)]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  have h2 : smoothAbs (0 + 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) ≤ 5 / 2 := by
-    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 5 / 2)]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  calc witnessCost 0 z
-      = smoothAbs (0 - (z.1 : ℝ)) + smoothAbs (0 + 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) := rfl
-    _ ≤ 3 / 2 + 5 / 2 := add_le_add h1 h2
-    _ = 4 := by norm_num
-
-private lemma abs_coord_le_norm_decisionVec2 (v : DecisionVec 2 witnessR) (t : Fin 2) :
-    |v t 0| ≤ ‖v‖ := by
-  have hsq : (v t 0) ^ 2 ≤ ‖v‖ ^ 2 := by
-    rw [decisionVec_norm_sq, Fin.sum_univ_two]
-    fin_cases t <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.sum_univ_one] <;>
-      nlinarith [sq_nonneg (v 0 0), sq_nonneg (v 1 0)]
-  nlinarith [norm_nonneg v, abs_nonneg (v t 0), sq_abs (v t 0)]
-
-private lemma assumption2_witnessCost : Assumption2 witnessCost 3 := by
-  rw [assumption2_iff]
-  refine ⟨by norm_num, fun z v₁ v₂ ↦ ?_⟩
-  have hd0 : |v₁ 0 0 - v₂ 0 0| ≤ ‖v₁ - v₂‖ := abs_coord_le_norm_decisionVec2 (v₁ - v₂) 0
-  have hd1 : |v₁ 1 0 - v₂ 1 0| ≤ ‖v₁ - v₂‖ := abs_coord_le_norm_decisionVec2 (v₁ - v₂) 1
-  have h1 := smoothAbs_lip (v₁ 0 0 - (z.1 : ℝ)) (v₂ 0 0 - (z.1 : ℝ))
-  have h2 := smoothAbs_lip (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))
-    (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))
-  rw [show (v₁ 0 0 - (z.1 : ℝ)) - (v₂ 0 0 - (z.1 : ℝ)) = v₁ 0 0 - v₂ 0 0 by ring] at h1
-  rw [show (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) -
-      (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) =
-      (v₁ 0 0 - v₂ 0 0) + (v₁ 1 0 - v₂ 1 0) by ring] at h2
-  have htri := abs_add_le (smoothAbs (v₁ 0 0 - (z.1 : ℝ)) - smoothAbs (v₂ 0 0 - (z.1 : ℝ)))
-    (smoothAbs (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) -
-      smoothAbs (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)))
-  have hadd := abs_add_le (v₁ 0 0 - v₂ 0 0) (v₁ 1 0 - v₂ 1 0)
-  have heq : witnessCost v₁ z - witnessCost v₂ z =
-      (smoothAbs (v₁ 0 0 - (z.1 : ℝ)) - smoothAbs (v₂ 0 0 - (z.1 : ℝ))) +
-      (smoothAbs (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) -
-        smoothAbs (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))) := by ring
-  rw [heq]; linarith
-
-private lemma differentiable_coord_decisionVec2 (t : Fin 2) :
-    Differentiable ℝ (fun v : DecisionVec 2 witnessR ↦ v t 0) := by
-  let L : DecisionVec 2 witnessR →L[ℝ] ℝ :=
-    (EuclideanSpace.proj (0 : Fin 1)).comp
-      (PiLp.proj 2 (fun s : Fin 2 ↦ EuclideanSpace ℝ (Fin (witnessR s))) t)
-  exact L.differentiable
-
-private lemma assumption3_witnessCost : Assumption3 witnessCost := by
-  rw [assumption3_iff]
-  intro z
-  refine ⟨⟨convex_univ, fun v₁ _ v₂ _ a b ha hb hab ↦ ?_⟩, ?_⟩
-  · simp only [witnessCost, smul_eq_mul, WithLp.ofLp_add, Pi.add_apply, WithLp.ofLp_smul,
-      Pi.smul_apply]
-    have hc1 := convexOn_smoothAbs.2 (Set.mem_univ (v₁ 0 0 - (z.1 : ℝ)))
-      (Set.mem_univ (v₂ 0 0 - (z.1 : ℝ))) ha hb hab
-    have hc2 := convexOn_smoothAbs.2
-      (Set.mem_univ (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)))
-      (Set.mem_univ (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ))) ha hb hab
-    simp only [smul_eq_mul] at hc1 hc2
-    have he1 : a * v₁ 0 0 + b * v₂ 0 0 - (z.1 : ℝ) =
-        a * (v₁ 0 0 - (z.1 : ℝ)) + b * (v₂ 0 0 - (z.1 : ℝ)) := by
-      linear_combination (z.1 : ℝ) * hab
-    have he2 : a * v₁ 0 0 + b * v₂ 0 0 + (a * v₁ 1 0 + b * v₂ 1 0) - (z.1 : ℝ) - (z.2 0 : ℝ) =
-        a * (v₁ 0 0 + v₁ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) +
-          b * (v₂ 0 0 + v₂ 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) := by
-      have hz0 : (z.2 0 : ℝ) = (z.2 0).1 := rfl
-      rw [hz0]
-      linear_combination ((z.1 : ℝ) + (z.2 0).1) * hab
-    rw [he1, he2]; linarith
-  · have h0 := differentiable_coord_decisionVec2 0
-    have h1 := differentiable_coord_decisionVec2 1
-    exact (differentiable_smoothAbs.comp (h0.sub (differentiable_const _))).add
-      (differentiable_smoothAbs.comp
-        (((h0.add h1).sub (differentiable_const _)).sub (differentiable_const _)))
-
-private lemma measurable_witnessCost (v : DecisionVec 2 witnessR) :
-    Measurable (fun z : FullData unitIcc witnessW ↦ witnessCost v z) := by
-  have hcont : Continuous (fun z : FullData unitIcc witnessW ↦ witnessCost v z) := by fun_prop
-  exact hcont.measurable
-
-private def witnessUStar : AugmentedRule unitIcc witnessW witnessR := fun t ↦
-  match t with
-  | ⟨0, _⟩ =>
-      ⟨fun p ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ (p.1 : ℝ),
-        (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦
-          continuous_subtype_val.comp continuous_fst)⟩
-  | ⟨1, _⟩ =>
-      ⟨fun p ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ (p.2 (0 : Fin 1) : ℝ),
-        (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ ↦
-          continuous_subtype_val.comp ((continuous_apply _).comp continuous_snd))⟩
-
-private lemma isMinOn_witnessUStar :
-    IsMinOn (uncondExpectedCost witnessCost witnessMeasure) Set.univ witnessUStar := by
-  intro u _
-  change uncondExpectedCost witnessCost witnessMeasure witnessUStar ≤
-    uncondExpectedCost witnessCost witnessMeasure u
-  rw [uncondExpectedCost_def, uncondExpectedCost_def]
-  have huStar_eq : ∀ z : FullData unitIcc witnessW,
-      witnessCost (evalAugmentedRule witnessUStar z) z = 2 := fun z ↦ by
-    have h0 : evalAugmentedRule witnessUStar z 0 0 = (z.1 : ℝ) := by
-      simp [evalAugmentedRule_apply, witnessUStar, prefixDataProj_def]
-    have h1 : evalAugmentedRule witnessUStar z 1 0 = (z.2 0 : ℝ) := by
-      simp [evalAugmentedRule_apply, witnessUStar, prefixDataProj_def]
-    rw [witnessCost, h0, h1]
-    norm_num [smoothAbs]
-  refine integral_mono integrable_witnessMeasure integrable_witnessMeasure fun z ↦ ?_
-  rw [huStar_eq z]; exact two_le_witnessCost _ z
-
-private def huberPos (s : ℝ) : ℝ :=
-  if s ≤ 0 then 0 else if s ≤ 1 then s ^ 2 / 2 else s - 1 / 2
-
-private lemma huberPos_nonneg (s : ℝ) : 0 ≤ huberPos s := by
-  unfold huberPos
-  split_ifs with h1 h2
-  · exact le_rfl
-  · positivity
-  · linarith
-
-private lemma huberPos_pos_of_pos {s : ℝ} (hs : 0 < s) : 0 < huberPos s := by
-  unfold huberPos
-  split_ifs with h1 h2
-  · linarith
-  · positivity
-  · linarith
-
-private lemma hasDerivAt_huberPos (s : ℝ) :
-    HasDerivAt huberPos (max 0 (min 1 s)) s := by
-  rcases lt_trichotomy s 0 with hs0 | rfl | hs0
-  · have hloc : huberPos =ᶠ[𝓝 s] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [Iio_mem_nhds hs0] with x hx
-      simp [huberPos, le_of_lt hx]
-    rw [max_eq_left ((min_le_right 1 s).trans hs0.le)]
-    exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hloc
-  · rw [show max (0 : ℝ) (min 1 0) = 0 by norm_num, hasDerivAt_iff_tendsto_slope_zero]
-    have hloc : (fun t : ℝ ↦ t⁻¹ • (huberPos (0 + t) - huberPos 0)) =ᶠ[𝓝[≠] 0]
-        fun t : ℝ ↦ if t ≤ 0 then 0 else t / 2 := by
-      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (zero_lt_one : (0 : ℝ) < 1)),
-        self_mem_nhdsWithin] with t ht1 ht0
-      have htne : t ≠ 0 := Set.mem_compl_singleton_iff.mp ht0
-      simp only [zero_add, smul_eq_mul, huberPos, le_refl, ↓reduceIte, sub_zero]
-      split_ifs with h1 h2
-      · simp
-      · field_simp [htne]
-      · exfalso; linarith [Set.mem_Iio.mp ht1]
-    refine Filter.Tendsto.congr' hloc.symm ?_
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : ℝ) (by positivity : 0 < 2 * ε))]
-      with t ht
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at ht
-    rw [Real.dist_eq, sub_zero]
-    split_ifs
-    · simpa using hε
-    · rw [abs_div, abs_two]; linarith
-  · rcases lt_trichotomy s 1 with hs1 | rfl | hs1
-    · have hloc : huberPos =ᶠ[𝓝 s] fun x : ℝ ↦ x ^ 2 / 2 := by
-        filter_upwards [Ioo_mem_nhds hs0 hs1] with x hx
-        simp [huberPos, not_le.mpr hx.1, hx.2.le]
-      rw [min_eq_right hs1.le, max_eq_right hs0.le]
-      exact (by simpa using (hasDerivAt_pow 2 s).div_const 2 :
-        HasDerivAt (fun x : ℝ ↦ x ^ 2 / 2) s s).congr_of_eventuallyEq hloc
-    · rw [show max (0 : ℝ) (min 1 1) = 1 by norm_num, hasDerivAt_iff_tendsto_slope_zero]
-      have hloc : (fun t : ℝ ↦ t⁻¹ • (huberPos (1 + t) - huberPos 1)) =ᶠ[𝓝[≠] 0]
-          fun t : ℝ ↦ if t ≤ 0 then 1 + t / 2 else 1 := by
-        filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 0)),
-          self_mem_nhdsWithin] with t ht1 ht0
-        have htne : t ≠ 0 := Set.mem_compl_singleton_iff.mp ht0
-        have hpos : 0 < 1 + t := by linarith [Set.mem_Ioi.mp ht1]
-        simp only [smul_eq_mul, huberPos, not_le.mpr zero_lt_one, le_refl, ↓reduceIte, one_pow,
-          not_le.mpr hpos]
-        split_ifs with h1 h2
-        · field_simp [htne]; ring
-        · exfalso; linarith
-        · exfalso; linarith
-        · field_simp [htne]; ring
-      refine Filter.Tendsto.congr' hloc.symm ?_
-      rw [Metric.tendsto_nhds]
-      intro ε hε
-      filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (0 : ℝ) (by positivity : 0 < 2 * ε))]
-        with t ht
-      rw [Metric.mem_ball, Real.dist_eq, sub_zero] at ht
-      rw [Real.dist_eq]
-      split_ifs
-      · simp only [add_sub_cancel_left, abs_div, abs_two]; linarith
-      · simpa using hε
-    · have hloc : huberPos =ᶠ[𝓝 s] fun x : ℝ ↦ x - 1 / 2 := by
-        filter_upwards [Ioi_mem_nhds hs1] with x hx
-        simp [huberPos, not_le.mpr (lt_trans zero_lt_one hx), not_le.mpr hx]
-      rw [min_eq_left hs1.le, max_eq_right zero_le_one]
-      exact (by simpa using (hasDerivAt_id s).sub_const (1 / 2 : ℝ) :
-        HasDerivAt (fun x : ℝ ↦ x - 1 / 2) 1 s).congr_of_eventuallyEq hloc
-
-private lemma convexOn_huberPos : ConvexOn ℝ Set.univ huberPos := by
-  refine Monotone.convexOn_univ_of_deriv (fun s ↦ (hasDerivAt_huberPos s).differentiableAt) ?_
-  intro a b hab
-  rw [(hasDerivAt_huberPos a).deriv, (hasDerivAt_huberPos b).deriv]
-  exact max_le_max_left 0 (min_le_min_left 1 hab)
-
-private lemma huberPos_lip (s₁ s₂ : ℝ) : |huberPos s₁ - huberPos s₂| ≤ |s₁ - s₂| := by
-  have hbound : ∀ x : ℝ, ‖deriv huberPos x‖ ≤ (1 : ℝ) := fun x ↦ by
-    rw [(hasDerivAt_huberPos x).deriv, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
-    exact max_le zero_le_one (min_le_left _ _)
-  have hlip := Convex.lipschitzOnWith_of_nnNorm_deriv_le (𝕜 := ℝ) (C := 1)
-    (fun x _ ↦ (hasDerivAt_huberPos x).differentiableAt)
-    (fun x _ ↦ by rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one]; exact hbound x)
-    convex_univ
-  simpa [Real.dist_eq] using hlip.dist_le_mul s₁ (Set.mem_univ s₁) s₂ (Set.mem_univ s₂)
-
-private def witnessConstraint (_ : Fin 1) (v : DecisionVec 2 witnessR) : ℝ :=
-  let s := v 0 0 + v 1 0 - 1
-  if s ≤ 0 then s else √(huberPos s)
-
-private lemma constraintViolation_witnessConstraint (v : DecisionVec 2 witnessR) :
-    constraintViolation witnessConstraint v = huberPos (v 0 0 + v 1 0 - 1) := by
-  rw [constraintViolation_def, Fin.sum_univ_one]
-  dsimp only [witnessConstraint]
-  split_ifs with hs
-  · rw [max_eq_left hs, zero_pow two_ne_zero]; simp [huberPos, hs]
-  · rw [max_eq_right (Real.sqrt_nonneg _), Real.sq_sqrt (huberPos_nonneg _)]
-
-private lemma witnessConstraint_feasible_iff (v : DecisionVec 2 witnessR) :
-    IsVecFeasible witnessConstraint v ↔ v 0 0 + v 1 0 ≤ 1 := by
-  rw [isVecFeasible_iff, Fin.forall_fin_one]
-  dsimp only [witnessConstraint]
-  split_ifs with hs
-  · exact ⟨fun _ ↦ by linarith, fun _ ↦ hs⟩
-  · push Not at hs
-    have hpos : 0 < √(huberPos (v 0 0 + v 1 0 - 1)) :=
-      Real.sqrt_pos.mpr (huberPos_pos_of_pos hs)
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
-
-private lemma assumption2_penalized_witness {ψ : ℝ} (hψ : 0 < ψ) :
-    Assumption2 (penalizedLoss witnessCost witnessConstraint ψ) (3 + √2 * ψ) := by
-  rw [assumption2_iff]
-  refine ⟨by positivity, fun z v₁ v₂ ↦ ?_⟩
-  have hc := ((assumption2_iff witnessCost 3).mp assumption2_witnessCost).2 z v₁ v₂
-  have hv12 : |huberPos (v₁ 0 0 + v₁ 1 0 - 1) - huberPos (v₂ 0 0 + v₂ 1 0 - 1)| ≤
-      √2 * ‖v₁ - v₂‖ := by
-    refine (huberPos_lip _ _).trans ?_
-    rw [show (v₁ 0 0 + v₁ 1 0 - 1) - (v₂ 0 0 + v₂ 1 0 - 1) =
-      (v₁ 0 0 - v₂ 0 0) + (v₁ 1 0 - v₂ 1 0) by ring]
-    have hsq : ((v₁ 0 0 - v₂ 0 0) + (v₁ 1 0 - v₂ 1 0)) ^ 2 ≤ (√2 * ‖v₁ - v₂‖) ^ 2 := by
-      have hnsq : ‖v₁ - v₂‖ ^ 2 = (v₁ 0 0 - v₂ 0 0) ^ 2 + (v₁ 1 0 - v₂ 1 0) ^ 2 := by
-        rw [decisionVec_norm_sq, Fin.sum_univ_two]; simp
-      rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), hnsq]
-      nlinarith [sq_nonneg ((v₁ 0 0 - v₂ 0 0) - (v₁ 1 0 - v₂ 1 0))]
-    nlinarith [abs_nonneg ((v₁ 0 0 - v₂ 0 0) + (v₁ 1 0 - v₂ 1 0)),
-      sq_abs ((v₁ 0 0 - v₂ 0 0) + (v₁ 1 0 - v₂ 1 0)),
-      mul_nonneg (Real.sqrt_nonneg 2) (norm_nonneg (v₁ - v₂))]
-  simp only [penalizedLoss_def, constraintViolation_witnessConstraint]
-  have htri : |(witnessCost v₁ z + ψ * huberPos (v₁ 0 0 + v₁ 1 0 - 1)) -
-      (witnessCost v₂ z + ψ * huberPos (v₂ 0 0 + v₂ 1 0 - 1))| ≤
-      |witnessCost v₁ z - witnessCost v₂ z| +
-        ψ * |huberPos (v₁ 0 0 + v₁ 1 0 - 1) - huberPos (v₂ 0 0 + v₂ 1 0 - 1)| := by
-    rw [show (witnessCost v₁ z + ψ * huberPos (v₁ 0 0 + v₁ 1 0 - 1)) -
-        (witnessCost v₂ z + ψ * huberPos (v₂ 0 0 + v₂ 1 0 - 1)) =
-        (witnessCost v₁ z - witnessCost v₂ z) +
-          ψ * (huberPos (v₁ 0 0 + v₁ 1 0 - 1) - huberPos (v₂ 0 0 + v₂ 1 0 - 1)) by ring]
-    refine (abs_add_le _ _).trans ?_; rw [abs_mul, abs_of_pos hψ]
-  linarith [mul_le_mul_of_nonneg_left hv12 hψ.le]
-
-private def witnessLam (N : ℕ) : ℝ :=
-  if N = 0 then 1 else 1 / √(√(N : ℝ))
-
-private lemma witnessLam_pos (N : ℕ) : 0 < witnessLam N := by
-  unfold witnessLam; split_ifs with h
-  · exact zero_lt_one
-  · have hN : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero h); positivity
-
-private lemma tendsto_sqrt_atTop : Tendsto (fun x : ℝ ↦ √x) atTop atTop := by
-  rw [tendsto_atTop_atTop]
-  intro b
-  refine ⟨max 0 b ^ 2, fun x hx ↦ (le_max_right 0 b).trans ?_⟩
-  rw [← Real.sqrt_sq (le_max_left 0 b)]; exact Real.sqrt_le_sqrt hx
-
-private lemma tendsto_witnessLam_zero : Tendsto witnessLam atTop (𝓝 0) := by
-  have h1 : Tendsto (fun N : ℕ ↦ 1 / √(√(N : ℝ))) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop
-      (tendsto_sqrt_atTop.comp (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop))
-  refine h1.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with N hN
-  have h0 : N ≠ 0 := by omega
-  simp [witnessLam, h0]
-
-private lemma tendsto_witnessLam_mul_sqrt :
-    Tendsto (fun N : ℕ ↦ witnessLam (N + 1) * √(N + 1 : ℝ)) atTop atTop := by
-  have h1 : Tendsto (fun N : ℕ ↦ √(√(N + 1 : ℝ))) atTop atTop := by
-    have hnat : Tendsto (fun N : ℕ ↦ (N + 1 : ℝ)) atTop atTop := by
-      simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one] using
-        tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
-    exact tendsto_sqrt_atTop.comp (tendsto_sqrt_atTop.comp hnat)
-  refine h1.congr fun N ↦ ?_
-  simp only [witnessLam, Nat.succ_ne_zero, ↓reduceIte, Nat.cast_add, Nat.cast_one]
-  have hpos : 0 < √(N + 1 : ℝ) := Real.sqrt_pos.mpr (by positivity)
-  have hspos : 0 < √(√(N + 1 : ℝ)) := Real.sqrt_pos.mpr hpos
-  field_simp [hspos.ne']
-  exact Real.sq_sqrt hpos.le
-
-/-- **Intended-domain non-vacuity (unconstrained 2-stage compact Gaussian RKHS)**:
-on compact intervals $X = W_0 = W_1 = [0, 1]$ with universal product Gaussian stage kernels, a
-non-degenerate two-point probability mixture $\mu = \frac{1}{2}\delta_{(0,(0,0))} +
-\frac{1}{2}\delta_{(1,(1,1))}$, and the smooth convex 3-Lipschitz 2-stage cost
-$c(v, z) = \sqrt{1 + (v_0 - x)^2} + \sqrt{1 + (v_0 + v_1 - x - w_0)^2}$, ALL hypotheses and
-conclusions of `Assumption1 H 1`, `Assumption2 c 3`, `Assumption3 c`,
-`theorem1_convergence_rate_bddBelow`, `corollary1_l1_convergence`, `isCompact_kernelFeatureRange`,
-and `coveringNumber_pruningCoverRadius_ne_top` hold simultaneously. -/
-theorem intended_domain_nonvacuity_unconstrained :
-    let X : Type := Set.Icc (0 : ℝ) 1
-    let W : Fin 2 → Type := fun _ ↦ X
-    let r : Fin 2 → ℕ := fun _ ↦ 1
-    let K : (t : Fin 2) → PrefixData X W t → PrefixData X W t → ℝ :=
-      fun t p q ↦
-        Real.exp (-1 * ‖(p.1 : ℝ) - (q.1 : ℝ)‖ ^ 2) *
-          ∏ s : Fin t.1, Real.exp (-1 * ‖(p.2 s : ℝ) - (q.2 s : ℝ)‖ ^ 2)
-    let c : DecisionVec 2 r → FullData X W → ℝ :=
-      fun v z ↦ √(1 + (v 0 0 - (z.1 : ℝ)) ^ 2) +
-        √(1 + (v 0 0 + v 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) ^ 2)
-    ∃ (hk : ∀ t : Fin 2, Matrix.PosSemidef (K t))
-      (μ : Measure (FullData X W))
-      (_ : IsProbabilityMeasure μ)
-      (uStar : AugmentedRule X W r)
-      (lam : ℕ → ℝ),
-      let H : Fin 2 → Type := fun t ↦ (hk t).KolmogorovSpace
-      let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData X W t) ℝ := fun t ↦ (hk t).rkhs
-      (∃ z₀ z₁ : FullData X W, z₀ ≠ z₁ ∧ μ {z₀} = 1 / 2 ∧ μ {z₁} = 1 / 2) ∧
-      Assumption1 (X := X) (W := W) H 1 ∧
-      Assumption2 c 3 ∧
-      Assumption3 c ∧
-      (∀ v, Measurable (fun z ↦ c v z)) ∧
-      Integrable (fun z ↦ c 0 z) μ ∧
-      IsMinOn (uncondExpectedCost c μ) Set.univ uStar ∧
-      IsCompact (kernelFeatureRange (X := X) (W := W) H) ∧
-      Metric.coveringNumber (pruningCoverRadius 1 1 3)
-        (kernelFeatureRange (X := X) (W := W) H) ≠ ⊤ ∧
-      (∀ (M : ℕ) (u_lam : ProductRKHS H r),
-        IsMinOn (regExpectedLoss H c μ (1 / 2)) Set.univ u_lam →
-        let η : ℝ := 1 / √(M + 1 : ℝ)
-        (∫ S, (regExpectedLoss H c μ (1 / 2)
-              (smokEmpiricalMin H c (1 / 2) (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2) (smokZeroInit H) S) -
-            regExpectedLoss H c μ (1 / 2) u_lam) ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ)) ≤
-          ((expectedLoss H c μ 0 - 2) / 1 ^ 2 + 2 * 1 * 1 * 3 + 8 * 1 ^ 2 * 3 ^ 2 +
-            2 * 1 * 1 * 3 + 1 ^ 2 + 2 * rademacherConst 2 r * 1 ^ 2 * 3 ^ 2 / 1) *
-            (η / (1 / 2))) ∧
-      Tendsto (fun M : ℕ ↦
-          let η : ℝ := 1 / √(M + 1 : ℝ)
-          ∫ S, |expectedLoss H c μ
-              (smokEmpiricalMin H c (lam (M + 1)) (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
-                (smokZeroInit H) S) - uncondExpectedCost c μ uStar|
-            ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ))
-        atTop (𝓝 0) := by
-  let _ : IsProbabilityMeasure witnessMeasure := isProbabilityMeasure_witnessMeasure
-  refine ⟨witnessStageK_posSemidef, witnessMeasure, isProbabilityMeasure_witnessMeasure,
-    witnessUStar, witnessLam, ?_⟩
-  let H : Fin 2 → Type := fun t ↦ (witnessStageK_posSemidef t).KolmogorovSpace
-  let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData unitIcc witnessW t) ℝ :=
-    fun t ↦ (witnessStageK_posSemidef t).rkhs
-  have hA1 : Assumption1 (X := unitIcc) (W := witnessW) H 1 := assumption1_witness
-  have hnondeg : ∃ z₀ z₁ : FullData unitIcc witnessW,
-      z₀ ≠ z₁ ∧ witnessMeasure {z₀} = 1 / 2 ∧ witnessMeasure {z₁} = 1 / 2 := by
-    have hne : witnessZ0 ≠ witnessZ1 := fun h ↦ by
-      have := congrArg (fun z : FullData unitIcc witnessW ↦ (z.1 : ℝ)) h
-      simp [witnessZ0, witnessZ1, witnessZero, witnessOne] at this
-    refine ⟨witnessZ0, witnessZ1, hne, ?_, ?_⟩
-    · simp [witnessMeasure, Measure.dirac_apply' _ (measurableSet_singleton _), hne.symm]
-    · simp [witnessMeasure, Measure.dirac_apply' _ (measurableSet_singleton _), hne]
-  have hlow : ∀ u : ProductRKHS H witnessR, 2 ≤ expectedLoss H witnessCost witnessMeasure u := by
-    intro u
-    rw [expectedLoss_def, show (2 : ℝ) = ∫ _z, (2 : ℝ) ∂witnessMeasure by simp [Measure.real_def]]
-    exact integral_mono (integrable_const 2) integrable_witnessMeasure fun z ↦
-      two_le_witnessCost _ z
-  have hthm1 : ∀ (M : ℕ) (u_lam : ProductRKHS H witnessR),
-      IsMinOn (regExpectedLoss H witnessCost witnessMeasure (1 / 2)) Set.univ u_lam →
-      let η : ℝ := 1 / √(M + 1 : ℝ)
-      (∫ S, (regExpectedLoss H witnessCost witnessMeasure (1 / 2)
-            (smokEmpiricalMin H witnessCost (1 / 2) (fun _ ↦ η) (fun _ ↦ 1 * η ^ 2)
-              (smokZeroInit H) S) -
-          regExpectedLoss H witnessCost witnessMeasure (1 / 2) u_lam)
-          ∂(Measure.pi fun _ : Fin (M + 1) ↦ witnessMeasure)) ≤
-        ((expectedLoss H witnessCost witnessMeasure 0 - 2) / 1 ^ 2 + 2 * 1 * 1 * 3 +
-          8 * 1 ^ 2 * 3 ^ 2 + 2 * 1 * 1 * 3 + 1 ^ 2 +
-          2 * rademacherConst 2 witnessR * 1 ^ 2 * 3 ^ 2 / 1) * (η / (1 / 2)) := by
-    intro M u_lam hmin
-    have hsqrt1 : (1 : ℝ) ≤ √(M + 1 : ℝ) :=
-      calc (1 : ℝ) = √1 := Real.sqrt_one.symm
-        _ ≤ √(M + 1 : ℝ) := Real.sqrt_le_sqrt (by linarith [Nat.cast_nonneg (α := ℝ) M])
-    have hη_le1 : 1 / √(M + 1 : ℝ) ≤ 1 := div_le_one_of_le₀ hsqrt1 (Real.sqrt_nonneg _)
-    have hη_lam : (1 / √(M + 1 : ℝ)) * (1 / 2) ≤ 1 := by nlinarith
-    exact theorem1_convergence_rate_bddBelow (M := M) H hA1 assumption2_witnessCost
-      assumption3_witnessCost measurable_witnessCost integrable_witnessMeasure
-      (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ 1)
-      zero_lt_one zero_le_one hη_le1 hη_lam hlow hmin
-  have hcor1 := corollary1_l1_convergence H hA1 assumption2_witnessCost assumption3_witnessCost
-    measurable_witnessCost integrable_witnessMeasure zero_lt_one zero_le_one witnessUStar
-    isMinOn_witnessUStar witnessLam witnessLam_pos tendsto_witnessLam_zero
-    tendsto_witnessLam_mul_sqrt
-  exact ⟨hnondeg, hA1, assumption2_witnessCost, assumption3_witnessCost, measurable_witnessCost,
-    integrable_witnessMeasure, isMinOn_witnessUStar, isCompact_kernelFeatureRange H hA1,
-    coveringNumber_pruningCoverRadius_ne_top H hA1 zero_lt_one zero_lt_one (by norm_num),
-    hthm1, hcor1⟩
-
-/-- **Intended-domain non-vacuity (constrained 2-stage compact Gaussian RKHS)**:
-on the same 2-stage compact Gaussian RKHS problem with nontrivial Huber-squared-hinge constraint
-$g_0(v)$ whose feasible region is $\{v_0 + v_1 \le 1\}$ (satisfied by $\hat{\mathbf{u}} = 0$ with
-$c(0, z) \le 4$, and violated by the unconstrained minimizer at $z_1 = (1, (1, 1))$), ALL
-hypotheses and conclusions of `lemma7_tendsto_constraintViolation_zero` and
-`corollary2a_constraintViolation_eventually_lt` hold simultaneously. -/
-theorem intended_domain_nonvacuity_constrained :
-    let X : Type := Set.Icc (0 : ℝ) 1
-    let W : Fin 2 → Type := fun _ ↦ X
-    let r : Fin 2 → ℕ := fun _ ↦ 1
-    let K : (t : Fin 2) → PrefixData X W t → PrefixData X W t → ℝ :=
-      fun t p q ↦
-        Real.exp (-1 * ‖(p.1 : ℝ) - (q.1 : ℝ)‖ ^ 2) *
-          ∏ s : Fin t.1, Real.exp (-1 * ‖(p.2 s : ℝ) - (q.2 s : ℝ)‖ ^ 2)
-    let c : DecisionVec 2 r → FullData X W → ℝ :=
-      fun v z ↦ √(1 + (v 0 0 - (z.1 : ℝ)) ^ 2) +
-        √(1 + (v 0 0 + v 1 0 - (z.1 : ℝ) - (z.2 0 : ℝ)) ^ 2)
-    ∃ (hk : ∀ t : Fin 2, Matrix.PosSemidef (K t))
-      (μ : Measure (FullData X W))
-      (_ : IsProbabilityMeasure μ)
-      (g : Fin 1 → DecisionVec 2 r → ℝ)
-      (lam : ℕ → ℝ)
-      (u_lam_psi : ℝ → ProductRKHS (fun t ↦ (hk t).KolmogorovSpace) r),
-      let H : Fin 2 → Type := fun t ↦ (hk t).KolmogorovSpace
-      let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData X W t) ℝ := fun t ↦ (hk t).rkhs
-      (∀ v, IsVecFeasible g v ↔ v 0 0 + v 1 0 ≤ 1) ∧
-      (∀ z, IsVecFeasible g (evalDecision H (0 : ProductRKHS H r) z)) ∧
-      (∃ v : DecisionVec 2 r, ¬ IsVecFeasible g v) ∧
-      (∀ z, c (evalDecision H (0 : ProductRKHS H r) z) z ≤ 4) ∧
-      (∀ ψ > 0, Assumption2 (penalizedLoss c g ψ) (3 + √2 * ψ)) ∧
-      (∀ ψ > 0, Assumption3 (penalizedLoss c g ψ)) ∧
-      (∀ ψ > 0, IsMinOn (regExpectedLoss H (penalizedLoss c g ψ) μ 1) Set.univ (u_lam_psi ψ)) ∧
-      Tendsto (fun ψ : ℝ ↦ ∫ z, constraintViolation g (evalDecision H (u_lam_psi ψ) z) ∂μ)
-        atTop (𝓝 0) ∧
-      ∀ δ > 0, ∀ᶠ ψ : ℝ in atTop, ∀ᶠ M : ℕ in atTop,
-        let η : ℝ := 1 / √(M + 1 : ℝ)
-        (∫ S, (∫ z, constraintViolation g (evalDecision H
-              (smokEmpiricalMin H (penalizedLoss c g ψ) (lam (M + 1)) (fun _ ↦ η)
-                (fun _ ↦ 1 * η ^ 2) (smokZeroInit H) S) z) ∂μ)
-            ∂(Measure.pi fun _ : Fin (M + 1) ↦ μ)) < δ := by
-  let _ : IsProbabilityMeasure witnessMeasure := isProbabilityMeasure_witnessMeasure
-  let H : Fin 2 → Type := fun t ↦ (witnessStageK_posSemidef t).KolmogorovSpace
-  let _ : ∀ t : Fin 2, RKHS ℝ (H t) (PrefixData unitIcc witnessW t) ℝ :=
-    fun t ↦ (witnessStageK_posSemidef t).rkhs
-  have hA1 : Assumption1 (X := unitIcc) (W := witnessW) H 1 := assumption1_witness
-  have hp3 : ∀ ψ > 0, Assumption3 (penalizedLoss witnessCost witnessConstraint ψ) := by
-    intro ψ hψ
-    rw [assumption3_iff]
-    intro z
-    have hcv_conv : ConvexOn ℝ Set.univ (fun v : DecisionVec 2 witnessR ↦
-        huberPos (v 0 0 + v 1 0 - 1)) := by
-      refine ⟨convex_univ, fun v₁ _ v₂ _ a b ha hb hab ↦ ?_⟩
-      simp only [smul_eq_mul, WithLp.ofLp_add, Pi.add_apply, WithLp.ofLp_smul, Pi.smul_apply]
-      have hc := convexOn_huberPos.2 (Set.mem_univ (v₁ 0 0 + v₁ 1 0 - 1))
-        (Set.mem_univ (v₂ 0 0 + v₂ 1 0 - 1)) ha hb hab
-      simp only [smul_eq_mul] at hc
-      rw [show a * v₁ 0 0 + b * v₂ 0 0 + (a * v₁ 1 0 + b * v₂ 1 0) - 1 =
-        a * (v₁ 0 0 + v₁ 1 0 - 1) + b * (v₂ 0 0 + v₂ 1 0 - 1) by
-          linear_combination (1 : ℝ) * hab]
-      exact hc
-    have hcv_diff : Differentiable ℝ (fun v : DecisionVec 2 witnessR ↦
-        huberPos (v 0 0 + v 1 0 - 1)) :=
-      Differentiable.comp (fun x ↦ (hasDerivAt_huberPos x).differentiableAt)
-        (((differentiable_coord_decisionVec2 0).add
-          (differentiable_coord_decisionVec2 1)).sub (differentiable_const 1))
-    have hpen_eq : (fun v ↦ penalizedLoss witnessCost witnessConstraint ψ v z) =
-        fun v ↦ witnessCost v z + ψ * huberPos (v 0 0 + v 1 0 - 1) :=
-      funext fun v ↦ by simp [penalizedLoss_def, constraintViolation_witnessConstraint]
-    rw [hpen_eq]
-    refine ⟨((assumption3_iff witnessCost).mp assumption3_witnessCost z).1.add
-        (hcv_conv.smul hψ.le),
-      ((assumption3_iff witnessCost).mp assumption3_witnessCost z).2.add
-        ((differentiable_const ψ).mul hcv_diff)⟩
-  have hm_p : ∀ ψ > 0, ∀ v,
-      Measurable (fun z ↦ penalizedLoss witnessCost witnessConstraint ψ v z) :=
-    fun ψ _ v ↦ by
-      have heq : (fun z ↦ penalizedLoss witnessCost witnessConstraint ψ v z) =
-          fun z ↦ witnessCost v z + ψ * constraintViolation witnessConstraint v :=
-        funext fun z ↦ penalizedLoss_def _ _ _ _ _
-      rw [heq]; exact (measurable_witnessCost v).add measurable_const
-  have hp0 : ∀ ψ > 0, Integrable (fun z ↦ penalizedLoss witnessCost witnessConstraint ψ 0 z)
-      witnessMeasure := fun _ _ ↦ integrable_witnessMeasure
-  have hex : ∀ ψ : ℝ, 0 < ψ → ∃ u : ProductRKHS H witnessR,
-      IsMinOn (regExpectedLoss H (penalizedLoss witnessCost witnessConstraint ψ)
-        witnessMeasure 1) Set.univ u := fun ψ hψ ↦
-    (existsUnique_isMinOn_regExpectedLoss H hA1 (assumption2_penalized_witness hψ) (hp3 ψ hψ)
-      (hm_p ψ hψ) (hp0 ψ hψ) zero_lt_one).exists
-  let u_lam_psi : ℝ → ProductRKHS H witnessR := fun ψ ↦
-    if hψ : 0 < ψ then (hex ψ hψ).choose else 0
-  have hu_min : ∀ ψ > 0,
-      IsMinOn (regExpectedLoss H (penalizedLoss witnessCost witnessConstraint ψ)
-        witnessMeasure 1) Set.univ (u_lam_psi ψ) := fun ψ hψ ↦ by
-    dsimp only [u_lam_psi]
-    rw [dite_eq_left hψ]
-    exact (hex ψ hψ).choose_spec
-  have hfeas0 : ∀ z, IsVecFeasible witnessConstraint
-      (evalDecision H (0 : ProductRKHS H witnessR) z) := fun z ↦ by
-    rw [witnessConstraint_feasible_iff]; simp
-  have hC0 : ∀ z, witnessCost (evalDecision H (0 : ProductRKHS H witnessR) z) z ≤ 4 := fun z ↦ by
-    rw [evalDecision_zero]; exact witnessCost_zero_le_four z
-  have hinfeas : ∃ v : DecisionVec 2 witnessR, ¬ IsVecFeasible witnessConstraint v := by
-    refine ⟨WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 fun _ ↦ (1 : ℝ), ?_⟩
-    rw [witnessConstraint_feasible_iff]; norm_num
-  have hlem7 := lemma7_tendsto_constraintViolation_zero H hA1 assumption2_witnessCost
-    measurable_witnessCost integrable_witnessMeasure zero_lt_one
-    (fun ψ hψ ↦ assumption2_penalized_witness hψ) hm_p hp0 hfeas0 hC0 hu_min
-  have hcor2a := corollary2a_constraintViolation_eventually_lt H hA1 assumption2_witnessCost
-    measurable_witnessCost integrable_witnessMeasure two_le_witnessCost hfeas0 hC0
-    (fun ψ hψ ↦ assumption2_penalized_witness hψ) hp3 hm_p hp0 zero_lt_one zero_le_one
-    witnessLam witnessLam_pos tendsto_witnessLam_zero tendsto_witnessLam_mul_sqrt
-  exact ⟨witnessStageK_posSemidef, witnessMeasure, isProbabilityMeasure_witnessMeasure,
-    witnessConstraint, witnessLam, u_lam_psi,
-    witnessConstraint_feasible_iff, hfeas0, hinfeas, hC0,
-    fun ψ hψ ↦ assumption2_penalized_witness hψ, hp3, hu_min, hlem7, hcor2a⟩
-
-end TwoStageGaussianWitness
 
 end Papers.arxiv_2303_06515

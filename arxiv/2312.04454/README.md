@@ -1,5 +1,7 @@
 # On the Zeros of Reciprocal Littlewood Polynomials (`arXiv:2312.04454v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Benjamin Bedert's paper proving that the minimum number $Z_{\mathcal{L}}(N)$ of unimodular zeros of a degree-$N$ reciprocal Littlewood polynomial tends to infinity as $N \to \infty$, together with the analogous divergence $Z_{\{\pm 1\}}(N) \to \infty$ for $\{\pm 1\}$-cosine polynomials on $[0, 2\pi]$.
 
 ## Formalization Notes

@@ -24,7 +24,7 @@ import TauCeti.Algebra.Lie.Derivation.Solvable
 
 Formalization of the first part of Section 2 (`\label{section2}`, lines 142--189) of Zhiqi Chen,
 Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms. Levi decomposition, nilpotency, and
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms. Levi decomposition, nilpotency, and
 the nilradical are formalized in `Papers.arxiv-2301.13203.LeibnizLeviNilradical`.
 
 ## Main declarations

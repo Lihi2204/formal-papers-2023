@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, "Maker-Breaker
-   domination game on Cartesian products of graphs", arXiv:2310.04103 (v1),
+   domination game on Cartesian products of graphs", arXiv:2310.04103 (v3),
    https://arxiv.org/abs/2310.04103. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2310_04103.ThinGridHypergraph
 This module establishes the inductive Staller lower bounds for both the S-game and the D-game on
 thin grids $P_2 \mathbin{\square} P_n$ used in `ThinGrids.lean` to prove Forcan and Qi's exact
 Maker–Breaker domination number formulas in Pakanun Dokyeesun, *Maker-Breaker domination game on
-Cartesian products of graphs* (`arXiv:2310.04103v1`), under standard Lean axioms.
+Cartesian products of graphs* (`arXiv:2310.04103v3`), under standard Lean axioms.
 
 Using boundary-truncated closed-neighborhood hypergraphs `bEdges` and `uEdges` together with
 column-peeling reductions (`peel_col0`, `peel_01`, `peel_c2`, `peel_03`, `peel_13`, `peel_ge4`),

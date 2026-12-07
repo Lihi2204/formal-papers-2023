@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Zhanhong Ye, Xiang Huang, Hongsheng Liu,
    Bin Dong, "Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving
    Parametric Partial Differential Equations", arXiv:2302.08263,
-   https://arxiv.org/abs/2302.08263v1, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
+   https://arxiv.org/abs/2302.08263v2, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the physics-informed loss analysis of the visualization o
 equation and the two evolutionary PDE benchmarks—the 1D viscous Burgers equation and the 2D
 transverse-electric (TE) time-domain Maxwell system—from Sections 3.2.1, 4.1, and 4.2 of Zhanhong
 Ye, Xiang Huang, Hongsheng Liu, and Bin Dong, *Meta-Auto-Decoder: A Meta-Learning Based Reduced
-Order Model for Solving Parametric Partial Differential Equations* (`arXiv:2302.08263v1`).
+Order Model for Solving Parametric Partial Differential Equations* (`arXiv:2302.08263v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Order Model for Solving Parametric Partial Differential Equations* (`arXiv:2302.
 
 ## Source correspondence
 
-* `sn-article.tex` (`arXiv:2302.08263v1`):
+* `sn-article.tex` (`arXiv:2302.08263v2`):
   - `\label{sec:MAD_L}` (`lines 683–715`): `visOdeResidual`, `visOdeBoundaryResidual`,
     `piLoss_visOdeFun`, `mcPiLoss_visOdeFun`, `isExactDecoderScenario_visOdeSol`,
     `exists_closedBall_zero_loss_visOdeSol`, `exists_closedBall_zero_piLoss_visOdeSol`.

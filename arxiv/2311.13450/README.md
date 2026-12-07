@@ -1,6 +1,8 @@
-# Exploring a Modification of $d_p$ Convergence (`arXiv:2311.13450v4`)
+# Exploring a Modification of $d_p$ Convergence (`arXiv:2311.13450v3`)
 
-Lean 4 (`v4.36.0`) formalization of Brian Allen and Edward Bryden, *Exploring a Modification of $d_p$ Convergence* (`arXiv:2311.13450v4`, compiled source `d_pFinal_v4.tex`, DOI `10.1016/j.na.2024.113598`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Brian Allen and Edward Bryden, *Exploring a Modification of $d_p$ Convergence* (`arXiv:2311.13450v3`, compiled source `d_pFinal_v4.tex`, DOI `10.1016/j.na.2024.113598`).
 
 ## Scope & Overview
 
@@ -53,7 +55,7 @@ In Section 2.1, Proposition 2.6 (`d_pFinal_v4.tex`, Section 2.1) asserts that fo
 
 ## Formalization Notes
 
-1. **Proposition 2.6 (`d_pFinal_v4.tex`, Section 2.1, `arXiv:2311.13450v4`):** The proposition as printed asserts that if $(M, d^D_{p,g,g_0})$ and $(M, d^D_{p,h,g_0})$ are isometric metric spaces for any $p > n$ and $D > 0$, then $(M, g)$ and $(M, h)$ are isometric Riemannian manifolds. When $D > 0$ is small enough that the Hölder constraint $\mathcal{H}_{p,g_0}(f) \le D$ dominates the $p$-Dirichlet energy constraint for both $g$ and $h$, both modified distances degenerate to $D \cdot d_{g_0}^{(p-n)/p}$. Specifically, on the oriented flat $3$-torus $T^3 = \mathrm{UnitAddTorus}\ (\mathrm{Fin}\ 3)$ with $g_0 = g = \mathrm{flatMetric}\ 3$, $h = 4 g_0$, $p = 4 > 3$, and $D = 1/8$, both $d^{1/8}_{4,g_0,g_0}$ and $d^{1/8}_{4,h,g_0}$ equal $\frac{1}{8} d_{g_0}^{1/4}$ (`Papers.arxiv_2311_13450.counterexample_prop_isometry_rigidity_small_D`, `Papers.arxiv_2311_13450.not_prop_isometry_rigidity_forall_pos`), whereas $(T^3, g_0)$ and $(T^3, h)$ are not isometric (`Vol(T^3, g_0) = 1 \ne 8 = Vol(T^3, h)`). Adding the Morrey threshold hypothesis $D \ge \bar{D}(g, h, g_0, p) > 0$ yields the valid rigidity statement formalized in `Papers.arxiv_2311_13450.exists_threshold_nonempty_riemannianIsometry_of_modifiedDpDist_equiv`.
+1. **Proposition 2.6 (`d_pFinal_v4.tex`, Section 2.1, `arXiv:2311.13450v3`):** The proposition as printed asserts that if $(M, d^D_{p,g,g_0})$ and $(M, d^D_{p,h,g_0})$ are isometric metric spaces for any $p > n$ and $D > 0$, then $(M, g)$ and $(M, h)$ are isometric Riemannian manifolds. When $D > 0$ is small enough that the Hölder constraint $\mathcal{H}_{p,g_0}(f) \le D$ dominates the $p$-Dirichlet energy constraint for both $g$ and $h$, both modified distances degenerate to $D \cdot d_{g_0}^{(p-n)/p}$. Specifically, on the oriented flat $3$-torus $T^3 = \mathrm{UnitAddTorus}\ (\mathrm{Fin}\ 3)$ with $g_0 = g = \mathrm{flatMetric}\ 3$, $h = 4 g_0$, $p = 4 > 3$, and $D = 1/8$, both $d^{1/8}_{4,g_0,g_0}$ and $d^{1/8}_{4,h,g_0}$ equal $\frac{1}{8} d_{g_0}^{1/4}$ (`Papers.arxiv_2311_13450.counterexample_prop_isometry_rigidity_small_D`, `Papers.arxiv_2311_13450.not_prop_isometry_rigidity_forall_pos`), whereas $(T^3, g_0)$ and $(T^3, h)$ are not isometric (`Vol(T^3, g_0) = 1 \ne 8 = Vol(T^3, h)`). Adding the Morrey threshold hypothesis $D \ge \bar{D}(g, h, g_0, p) > 0$ yields the valid rigidity statement formalized in `Papers.arxiv_2311_13450.exists_threshold_nonempty_riemannianIsometry_of_modifiedDpDist_equiv`.
 2. **Proof-internal exponent steps (`d_pFinal_v4.tex`, Section 3):** All remaining statements in the paper hold as written. In Theorem 3.1 (`LimInfEst`), the monotonicity direction of $k \mapsto k(p-1)/(k+1-n)$ is stated in reverse, which we bypass by applying Hölder's inequality directly at the conjugate endpoint exponents $n$ and $n/(n-1)$ (used in `tendsto_integral_weight_sub_one` and `tendsto_integral_eig_sub_one`, together with $n - 1$ and $(n - 1)/(n - 2)$ in `tendsto_integral_prod_eig_sub_one`). In Theorem 3.3 (`thm:pointwiseBelow`), the intermediate norm metric in the Cauchy–Schwarz step is $g_j$ rather than $g_0$ (resolved via the duality identity $|g_j^{-1} - g_0^{-1}|_{g_j} = |g_j - g_0|_{g_0}$ and Vitali/Chebyshev $L^r$ convergence for $0 < r < 1$), and the conjugate exponent $\eta' = \frac{5n}{5n - 12}$ satisfies $\eta' / p < 2/3 < 1$ rather than $\eta' < 1$, which likewise yields $L^{\eta'/p}$ convergence via Vitali/Chebyshev convergence in measure.
 
 ## Source & Attribution
@@ -61,7 +63,7 @@ In Section 2.1, Proposition 2.6 (`d_pFinal_v4.tex`, Section 2.1) asserts that fo
 - **Title**: *Exploring a modification of dp convergence*
 - **Author(s)**: Brian Allen, Edward Bryden
 - **Copyright**: Copyright © 2023 Brian Allen, Edward Bryden (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2311.13450 (`arXiv:2311.13450v4`); DOI: https://doi.org/10.1016/j.na.2024.113598; Nonlinear Analysis
+- **Source**: https://arxiv.org/abs/2311.13450 (`arXiv:2311.13450v3`); DOI: https://doi.org/10.1016/j.na.2024.113598; Nonlinear Analysis
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

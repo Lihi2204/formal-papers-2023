@@ -1,7 +1,9 @@
-# Lean 4 Formalization of arXiv:2306.16899
+# Lean 4 Formalization of arXiv:2306.16899v2
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of Maël Dumas and Anthony Perez,
-*"An improved kernelization algorithm for Trivially Perfect Editing"* (`arXiv:2306.16899`),
+*"An improved kernelization algorithm for Trivially Perfect Editing"* (`arXiv:2306.16899v2`),
 proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with zero `sorry`s and zero megatheorem axioms.
 
@@ -10,14 +12,14 @@ with zero `sorry`s and zero megatheorem axioms.
 - **Title**: *An improved kernelization algorithm for Trivially Perfect Editing*
 - **Author(s)**: Maël Dumas, Anthony Perez
 - **Copyright**: Copyright © 2023 Maël Dumas, Anthony Perez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.16899 (`arXiv:2306.16899`)
+- **Source**: https://arxiv.org/abs/2306.16899 (`arXiv:2306.16899v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Main Results Formalized
 
-The formalization proves the full structural and algorithmic pipeline of `arXiv:2306.16899`:
+The formalization proves the full structural and algorithmic pipeline of `arXiv:2306.16899v2`:
 
 1. **Definitions, Universal Clique Decompositions, and Preliminaries**
    (`Defs.lean`, `UCD.lean`):
@@ -30,12 +32,14 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
    uniqueness (`CombDecomp`, `obs_combmodules`, `prop_unique_isTriviallyPerfect`,
    `prop_unique_decomp`), safeness of Rule 4 on comb shafts (`lem_shaft`, `obs_shaft`), and
    safeness of Rule 5 on comb teeth (`lem_teeth`).
-3. **Structural Module Bounds and Quadratic Kernel Size**
-   (`Nodam.lean`, `ModuleBounds.lean`, `Strategy.lean`):
+3. **Structural Module Bounds, Constructive Lemma 5, and Quadratic Kernel Size**
+   (`Nodam.lean`, `PolyNodam.lean`, `PolyNodamCorrect.lean`, `ModuleBounds.lean`, `Strategy.lean`):
    The repaired comb-decomposition bound for anti-matching-free trivially perfect graphs
    (`lem_nodam_repaired`, together with the concrete counterexample to the literal statement of
-   Lemma 5 in `nodamCounterexampleGraph` / `lem_nodam_literal_counterexample`), the `11k + 2`
-   bound on reduced trivially perfect modules (`lem_reducedmodule`), the `45k + 8` comb-size bound
+   Lemma 5 in `nodamCounterexampleGraph` / `lem_nodam_literal_counterexample`) and its
+   constructive polynomial-time Turing-machine implementation (`nodamCombAux`, `nodamComb`,
+   `lem_nodam_polyTime`, `lem_nodam_comb_correct`, `lem_nodam_poly`), the `11k + 2` bound on
+   reduced trivially perfect modules (`lem_reducedmodule`), the `45k + 8` comb-size bound
    (`lem_combs`), the general strategy theorem (`thm_strategy`), and the resulting explicit
    quadratic vertex bound `|V(G)| ≤ 276k² + 58k` on reduced YES-instances (`reduced_vertex_bound`).
 4. **Polynomial-Time Exhaustive Reduction and Formal Kernelization Certificates**
@@ -57,18 +61,18 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
 | Theorem 1 (`thm:strategy`) | `thm_strategy`, `reduced_vertex_bound` | `Strategy.lean` |
 | Definition 1 (`def:ucd`) | `RootedForest`, `UniversalCliqueForest`, `UniversalCliqueDecomposition`, `isTriviallyPerfect_iff_exists_ucd` | `UCD.lean` |
 | Lemma 1 (`lem:TP_recons`) | `lem_TP_recons` | `Defs.lean` |
-| Observation 1 (`obs:packing`) | `IsRPacking`, `obs_packing`, `exists_isRPacking` | `Defs.lean` |
-| Definition 2 (`def:am`) | `IsAntiMatching`, `antiMatchingVerts` | `Defs.lean` |
+| Definition 2 (`r`-packing), Observation 1 (`obs:packing`) | `IsRPacking`, `obs_packing`, `exists_isRPacking` | `Defs.lean` |
+| Definition 3 (`def:am`) | `IsAntiMatching`, `antiMatchingVerts` | `Defs.lean` |
 | Observation 2 (`obs:c4dam`) | `obs_c4dam` | `Defs.lean` |
-| Definition 3 (`def:blowup`) | `blowup` | `Defs.lean` |
+| Definition 4 (`def:blowup`) | `blowup` | `Defs.lean` |
 | Proposition 1 (`prop:blowup`) | `prop_blowup` | `Defs.lean` |
-| Rule 1 (`rule:compTP`), Rule 2 (`rule:borneCC-TP`), Lemma 2 (`lem:simple`) | `ReducedRule1`, `ReducedRule2`, `rule1_safe`, `rule2_safe` | `Rules123.lean` |
+| Rule 1 (`rule:compTP`), Rule 2 (`rule:borneCC-TP`), Lemma 2 (`lem:simple`) | `ReducedRule1`, `ReducedRule2`, `rule1_safe`, `rule2_safe`, `stepRule1`, `stepRule2`, `computableInPolyTime_stepRule1`, `computableInPolyTime_stepRule2` | `Rules123.lean`, `PolyRules12.lean` |
 | Rule 3 (`rule:dam`), Lemma 3 (`lem:moduleTP`) | `ReducedRule3`, `lem_moduleTP` | `Rules123.lean` |
 | Definition 5 (`def:comb`) | `CombDecomp`, `IsComb` | `Combs.lean` |
 | Proposition 2 (`prop:unique`) | `prop_unique_isTriviallyPerfect`, `prop_unique_decomp` | `Combs.lean` |
 | Observation 3 (`obs:combmodules`) | `obs_combmodules` | `Combs.lean` |
 | Rule 4 (`rule:shaft`), Lemma 4 (`lem:shaft`), Claims 1–2 (`claim:RMmodule`, `claim:tp`), Observation 4 (`obs:shaft`) | `ReducedRule4`, `rule4_lift`, `lem_shaft`, `obs_shaft` | `Combs.lean`, `Rule4.lean` |
-| Lemma 5 (`lem:nodam`) | `nodamCounterexampleGraph`, `lem_nodam_literal_counterexample`, `lem_nodam_repaired` | `Nodam.lean` |
+| Lemma 5 (`lem:nodam`) | `nodamCounterexampleGraph`, `lem_nodam_literal_counterexample`, `lem_nodam_repaired`, `nodamCombAux`, `nodamComb`, `lem_nodam_polyTime`, `lem_nodam_comb_correct`, `lem_nodam_poly` | `Nodam.lean`, `PolyNodam.lean`, `PolyNodamCorrect.lean` |
 | Lemma 6 (`lem:reducedmodule`) | `lem_reducedmodule` | `ModuleBounds.lean` |
 | Rule 5 (`rule:teeth`), Lemma 7 (`lem:teeth`), Claims 3–5 (`claim:rbclique`, `claim:CMmodule`, `claim:tpteeth`) | `ReducedRule5`, `rule5_lift`, `lem_teeth` | `Teeth.lean` |
 | Lemma 8 (`lem:combs`) | `lem_combs` | `ModuleBounds.lean` |
@@ -79,9 +83,9 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
 
 ## Upstream Library Reuse
 
-- **`PaperLib`**: `PaperLib.SimpleGraph.IsP4Free`, `PaperLib.SimpleGraph.isP4Free_iff_no_P4`,
-  `PaperLib.SimpleGraph.pathGraph4` (`PaperLib.Combinatorics.StructuralDecomposition.Cograph`);
-  `PaperLib.SimpleGraph.IsModule` (`PaperLib.Combinatorics.StructuralDecomposition.Twin`).
+- **`PaperLib`**: `SimpleGraph.IsCograph`, `SimpleGraph.isCograph_iff_forall_four`,
+  `SimpleGraph.Embedding.isCograph` (`PaperLib.Combinatorics.StructuralDecomposition.Cograph`);
+  `SimpleGraph.IsModule` (`PaperLib.Combinatorics.StructuralDecomposition.Twin` / `Modular`).
 - **`CslibFrontier` / `Cslib`**: `Cslib.Complexity.IsKernelization`,
   `Cslib.Complexity.HasPolyKernel`, `Cslib.polynomiallyBounded_iff_le`,
   `Cslib.Complexity.Graph`, `Cslib.Complexity.Graph.maximumMatching` (Blossom maximum-matching
@@ -93,7 +97,7 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
 ## Formalization Notes
 
 1. **Lemma 5 (`lem:nodam`) — boundary case for a large terminal critical clique**:
-   In `arXiv:2306.16899`, Lemma 5 states that every connected trivially perfect graph `G` with
+   In `arXiv:2306.16899v2`, Lemma 5 states that every connected trivially perfect graph `G` with
    maximum anti-matching size `α` admits a comb `(C, R)` spanning `V(G)` with `|R| ≤ 4α`. Under
    Definition 5 (`def:comb`), every tooth `R_i` of a comb is nonempty and `R` is the union of all
    teeth. When the universal-clique decomposition tree is a single path ending in a large leaf
@@ -111,16 +115,21 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
      `U_last = V_f` disjoint from `C ∪ R` such that `C ∪ R ∪ U_last = Set.univ`, `D.Vp = ∅`,
      `D.Vf = U_last`, and either `U_last = ∅` with `|R| ≤ 4α` or `U_last.Nonempty` with
      `IsCriticalClique G U_last` and `|R| ≤ α`.
-   - **Omitted unused polytime clause**: `lem_nodam_repaired` omits Lemma 5's trailing
-     polynomial-time computability clause, which is not needed downstream because
-     `PolyReduce.lean` (together with `PolyCombs.lean`–`PolyCombsComplete.lean`) proves Lemma 9
-     (`lem_rulespoly`) directly by triple enumeration of comb candidates.
+   - **Constructive polynomial-time algorithm (`PolyNodam.lean`, `PolyNodamCorrect.lean`)**:
+     Complementing `lem_nodam_repaired`, `nodamComb` (parameterized variant `nodamCombAux`)
+     implements the constructive decomposition of Lemma 5 directly over `Cslib.Complexity.Graph`
+     (computing `α = |(compGraph G vs).maximumMatching|`), is proved polynomial-time computable in
+     `CslibFrontier`'s multi-tape Turing machine model (`lem_nodam_polyTime`,
+     `computableInPolyTime_nodamCombAux`), and satisfies the exact sharp soundness, completeness,
+     and tooth/terminal-clique bounds of `lem_nodam_repaired` (`lem_nodam_comb_correct`,
+     `lem_nodam_poly`).
    - **Downstream impact**: None on any subsequent lemma or theorem. Because Rule 2 bounds every
      critical clique by `|U_last| ≤ k + 1` and `obs_shaft` gives `|C| ≤ 6k + 2`,
      `lem_nodam_repaired` yields the exact downstream bound in Lemma 6 (`lem_reducedmodule`) with
      zero loss: in the `U_last = ∅` branch, `|C| ≤ 6k + 2` and `|R| ≤ 4α ≤ 4k` give
-     `|M| ≤ 10k + 2 ≤ 11k + 2`; in the `U_last.Nonempty` branch, `|C| ≤ 6k + 2`, `|R| ≤ α ≤ k`,
-     and `|U_last| ≤ k + 1` give `|M| ≤ 8k + 3 ≤ 10k + 2 ≤ 11k + 2`.
+     `|M| ≤ 10k + 2 ≤ 11k + 2`; in the `U_last.Nonempty` branch, `1 ≤ α ≤ k` holds (forced by a
+     non-edge between the nonempty disjoint sets `R` and `U_last`), so `|C| ≤ 6k + 2`,
+     `|R| ≤ α ≤ k`, and `|U_last| ≤ k + 1` give `|M| ≤ 8k + 3 ≤ 10k + 2 ≤ 11k + 2`.
 
 2. **Lemma 6 (`lem:reducedmodule`) — explicit bound and critical-clique cases**:
    Using `lem_nodam_repaired` together with Rules 2, 3, and 4, `lem_reducedmodule` proves the
@@ -130,7 +139,7 @@ The formalization proves the full structural and algorithmic pipeline of `arXiv:
    have size `≤ k`, `card_le_three_mul_of_components_le` gives `|M| ≤ 3k`), complete modules
    satisfy `|M| ≤ k + 1` by Rule 2, and non-complete connected modules are covered by
    `lem_nodam_repaired` (`|C| ≤ 6k + 2` by `obs_shaft`, `|R| ≤ 4k` when `U_last = ∅` giving
-   `10k + 2 ≤ 11k + 2`, or `|R| ≤ k` and `|U_last| ≤ k + 1` giving `8k + 3 ≤ 11k + 2`; when a
+   `10k + 2 ≤ 11k + 2`, or `|R| ≤ k` and `|U_last| ≤ k + 1` with `1 ≤ k` giving `8k + 3 ≤ 11k + 2`; when a
    critical clique of `G[M]` lifts to a larger critical clique of `G`, Rule 2 still bounds each
    critical clique of `G[M]` by `k + 1`).
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fattah Sakuldee, Behnam Tonekaboni, "Noise
-   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v1),
-   https://arxiv.org/abs/2307.02059v1. Original paper copyright (c) 2023 the author(s), licensed
+   Decoupling for State Transfer in Continuous Variable Systems", arXiv:2307.02059 (v4),
+   https://arxiv.org/abs/2307.02059v4. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Gaussian Displacement Covariance, Double-Integral Formulas, and CPP Extremes
 
 Gaussian noise covariance matrices, double-integral filter representations, 2D Gaussian Fourier
-inversion, and Compound Poisson Process (CPP) extreme regimes for `arXiv:2307.02059v1`
+inversion, and Compound Poisson Process (CPP) extreme regimes for `arXiv:2307.02059v4`
 (Sec. 3.3, `main.tex:324–370`, Eqs. `(41)–(49)`):
 
 * Alternating piecewise-constant filter kernel `altStepFn` (Eq. `(47)`), interval-integral sum

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason M. Klusowski, Jonathan W. Siegel,
-   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v1),
+   "Sharp Convergence Rates for Matching Pursuit", arXiv:2307.07679 (v3),
    https://arxiv.org/abs/2307.07679, DOI: https://doi.org/10.1109/tit.2025.3564227.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Inductive Worst-Case Dictionary Construction in `ℓ²(ℕ)`
 
 Formalizes the inductive `ℓ²(ℕ)` residual and dictionary construction of Klusowski and Siegel for
-lower-bounding matching pursuit (`arXiv:2307.07679v1`, Sections 2.1, 3.1, and 3.3):
+lower-bounding matching pursuit (`arXiv:2307.07679v3`, Sections 2.1, 3.1, and 3.3):
 1. Ambient Hilbert space `SeqL2`, basis `stdBasis`, perturbation `hVec`, inductive sequences `rSeq`,
    `alphaSeq`, `xiSeq`, `dSeq`, perturbed atom `dTilde`, step invariant `stepConditions`, and
    symmetric unit dictionary `worstCaseDict`.
@@ -51,7 +51,7 @@ Every result in this module is proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-`matching-pursuit.tex` (`arXiv:2307.07679v1`):
+`matching-pursuit.tex` (`arXiv:2307.07679v3`):
 * `basic-construction` (lines 280–341), `condition-on-h` (line 394), `condition-on-xi` (line 398),
   `inner-product-rel-ngk` (line 449), `initial-inner-product` (line 455),
   `inner-product-rel-ntildeN` (line 463), `inductive-relation-kgn` (line 488),

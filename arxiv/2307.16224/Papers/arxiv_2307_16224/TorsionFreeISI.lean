@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2307_16224.SplittingISI
 # Torsion-Free ISI-Groups, Direct Sums, Products, and Types
 
 This module formalizes the torsion-free, direct-summand, direct-sum, direct-product, and type-set
-results from Subsection 2.1 of Chekhlov and Danchev (`arXiv:2307.16224`, source lines 383–592):
+results from Subsection 2.1 of Chekhlov and Danchev (`arXiv:2307.16224v1`, `main.tex:383-592`):
 
 - $n$-divisibility on fully invariant subgroups (`nsmul_map_eq_of_isFullyInvariant`),
   prime-purity outside $\le 1$ prime (`isPrimePure_and_nsmulSubgroup_lt_of_isISI`), and
@@ -26,23 +26,24 @@ results from Subsection 2.1 of Chekhlov and Danchev (`arXiv:2307.16224`, source 
   (`IsStronglyInvariant.isStronglyIrreducible_of_isISI`).
 - Direct sums and powers (`divisionSubgroup_isStronglyInvariant_directSum`,
   `isStronglyIrreducible_directSum_iff`, `isSISimple_directSum_iff`, `IsISI.directSum`).
-- Binary products: sound sufficient and non-si-simple iff characterizations, plus counterexample
-  (`exists_isISI_prod_violating_prop539`).
+- Binary products (Proposition 2.26): sound sufficient and non-si-simple iff characterizations,
+  plus counterexample (`exists_isISI_prod_violating_prop539`).
 - Two-type theorem (`typeSet_eq_pair_of_isISI_of_not_isHomogeneous`), s-irreducibility of $G(t_2)$
   (`isStronglyIrreducible_typeSubgroup_of_isISI`), and homogeneity corollary
   (`isHomogeneous_and_nsmul_le_of_not_isPrimePure`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`), Subsection 2.1 (lines 383–592).
+- `main.tex` (`arXiv:2307.16224v1`), Subsection 2.1 (`main.tex:383-592`).
 
 ## Formalization Notes
 
-- Proposition at line 539 claims that for ISI-groups $A, B$ with $\mathrm{Hom}(A, B) \ne 0$,
-  $\mathrm{Hom}(B, A) \ne 0$, and nonzero si-subgroups $H \le A$, $F \le B$, $A \oplus B$ being an
-  ISI-group implies $\mathrm{Hom}(H, B)H = F$ and $\mathrm{Hom}(F, A)F = H$. This fails when $A$
-  is si-simple and $B$ is not: $A = \mathbb{Z}$, $B = (\mathbb{Z}/2\mathbb{Z}) \times \mathbb{Z}$
-  yields $S_A(B) = B \ne F$ and $S_F(A) = 0 \ne A$ (`exists_isISI_prod_violating_prop539`).
+- Proposition 2.26 (`main.tex:539-543`) claims that for ISI-groups $A, B$ with
+  $\mathrm{Hom}(A, B) \ne 0$, $\mathrm{Hom}(B, A) \ne 0$, and nonzero si-subgroups $H \le A$,
+  $F \le B$, $A \oplus B$ being an ISI-group implies $\mathrm{Hom}(H, B)H = F$ and
+  $\mathrm{Hom}(F, A)F = H$. This fails when $A$ is si-simple and $B$ is not: $A = \mathbb{Z}$,
+  $B = (\mathbb{Z}/2\mathbb{Z}) \times \mathbb{Z}$ yields $S_A(B) = B \ne F$ and
+  $S_F(A) = 0 \ne A$ (`exists_isISI_prod_violating_prop539`).
 -/
 
 public section
@@ -225,8 +226,8 @@ end Helpers
 
 section NsmulAndPrimePurity
 
-/-- Observation (L385): If $G$ is torsion-free and $nG = G$ for $n \ne 0$, then $nH = H$ for every
-fully invariant subgroup $H \le G$. -/
+/-- Observation (`main.tex:385`): If $G$ is torsion-free and $nG = G$ for $n \ne 0$, then $nH = H$
+for every fully invariant subgroup $H \le G$. -/
 theorem nsmul_map_eq_of_isFullyInvariant {G : Type*} [AddCommGroup G] [IsAddTorsionFree G]
     {n : ℕ} (hn : n ≠ 0) (hdiv : nsmulSubgroup G n = ⊤) {H : AddSubgroup G}
     (hH : IsFullyInvariant H) :
@@ -254,8 +255,8 @@ theorem exists_nsmul_eq_of_isFullyInvariant {G : Type*} [AddCommGroup G] [IsAddT
   rcases AddSubgroup.mem_map.mp hx' with ⟨y, hy, rfl⟩
   exact ⟨y, hy, rfl⟩
 
-/-- Helper for Proposition `\label{pG}`: in a torsion-free ISI-group $G$, if a proper nonzero
-si-subgroup $H$ is not $p$-pure for a prime $p$, then $pG < H$. -/
+/-- Helper for Proposition 2.17 (`main.tex:405-406`): in a torsion-free ISI-group $G$, if a proper
+nonzero si-subgroup $H$ is not $p$-pure for a prime $p$, then $pG < H$. -/
 theorem nsmulSubgroup_lt_of_not_isPrimePure {G : Type*} [AddCommGroup G] [IsAddTorsionFree G]
     (hG : IsISI G) {H : AddSubgroup G} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥) (hHt : H ≠ ⊤)
     {p : ℕ} (hp : p.Prime) (hnpp : ¬ IsPrimePure p H) :
@@ -297,9 +298,9 @@ theorem nsmulSubgroup_lt_of_not_isPrimePure {G : Type*} [AddCommGroup G] [IsAddT
   exact hHt (eq_top_of_isStronglyInvariant_of_nonempty_addEquiv hH
     ⟨(AddEquiv.ofBijective f ⟨hfinj, hfsurj⟩).symm⟩)
 
-/-- Uniqueness form of Proposition `\label{pG}`: for any proper nonzero strongly invariant
-subgroup $H$ of a torsion-free ISI-group $G$, either $H$ is $q$-pure for all primes $q$, or there
-exists a unique prime $p$ for which $H$ fails to be $p$-pure. -/
+/-- Uniqueness form of Proposition 2.17 (`main.tex:405-406`): for any proper nonzero strongly
+invariant subgroup $H$ of a torsion-free ISI-group $G$, either $H$ is $q$-pure for all primes $q$,
+or there exists a unique prime $p$ for which $H$ fails to be $p$-pure. -/
 theorem exists_prime_unique_not_isPrimePure {G : Type*} [AddCommGroup G] [IsAddTorsionFree G]
     (hG : IsISI G) {H : AddSubgroup G} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥) (hHt : H ≠ ⊤) :
     (∀ q : ℕ, q.Prime → IsPrimePure q H) ∨ ∃! p : ℕ, p.Prime ∧ ¬ IsPrimePure p H := by
@@ -318,8 +319,8 @@ theorem exists_prime_unique_not_isPrimePure {G : Type*} [AddCommGroup G] [IsAddT
     exact H.add_mem (H.zsmul_mem (by rw [natCast_zsmul]; exact hp_le ⟨x, rfl⟩) _)
       (H.zsmul_mem (by rw [natCast_zsmul]; exact hq_le ⟨x, rfl⟩) _)
 
-/-- Proposition `\label{pG}` (L405): If $G$ is a torsion-free ISI-group and $\{0\} \ne H < G$ is a
-si-subgroup, then $H$ is $q$-pure in $G$ for all primes $q$ except possibly one prime $p$, and
+/-- Proposition 2.17 (`main.tex:405-406`): If $G$ is a torsion-free ISI-group and $\{0\} \ne H < G$
+is a si-subgroup, then $H$ is $q$-pure in $G$ for all primes $q$ except possibly one prime $p$, and
 whenever $H$ is not $p$-pure for a prime $p$, one has $pG < H$. -/
 theorem isPrimePure_and_nsmulSubgroup_lt_of_isISI {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsISI G) {H : AddSubgroup G} (hH : IsStronglyInvariant H)
@@ -331,8 +332,8 @@ theorem isPrimePure_and_nsmulSubgroup_lt_of_isISI {G : Type*} [AddCommGroup G]
   · exact ⟨0, fun q hq _ ↦ hall q hq⟩
   · exact ⟨p, fun q hq hqp ↦ by by_contra hnq; exact hqp (huniq q ⟨hq, hnq⟩)⟩
 
-/-- Remark (L420): In an ISI-group $G$ that is not si-simple with proper nonzero si-subgroup $H$,
-every proper nonzero $A$-socle `aSocle A G` equals $H$. -/
+/-- Remark 2.18 (`main.tex:420`): In an ISI-group $G$ that is not si-simple with proper nonzero
+si-subgroup $H$, every proper nonzero $A$-socle `aSocle A G` equals $H$. -/
 theorem aSocle_eq_of_isISI {G A : Type*} [AddCommGroup G] [AddCommGroup A] (hG : IsISI G)
     (hnot : ¬ IsSISimple G) {H : AddSubgroup G} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥)
     (hHt : H ≠ ⊤) (hne1 : aSocle A G ≠ ⊥) (hne2 : aSocle A G ≠ ⊤) :
@@ -342,8 +343,9 @@ theorem aSocle_eq_of_isISI {G A : Type*} [AddCommGroup G] [AddCommGroup A] (hG :
   exact (huniq (aSocle A G) ⟨isStronglyInvariant_aSocle A G, hne1, hne2⟩).trans
     (huniq H ⟨hH, hHb, hHt⟩).symm
 
-/-- Variant of Remark (L420) for `homSubgroup K`: every proper nonzero `homSubgroup K` in an
-ISI-group $G$ equals any proper nonzero strongly invariant subgroup $H \le G$. -/
+/-- Variant of Remark 2.18 (`main.tex:420`) for `homSubgroup K`: every proper nonzero
+`homSubgroup K` in an ISI-group $G$ equals any proper nonzero strongly invariant subgroup
+$H \le G$. -/
 theorem homSubgroup_eq_of_isISI {G : Type*} [AddCommGroup G] (hG : IsISI G)
     {H K : AddSubgroup G} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥) (hHt : H ≠ ⊤)
     (hne1 : homSubgroup K ≠ ⊥) (hne2 : homSubgroup K ≠ ⊤) :
@@ -416,8 +418,7 @@ private lemma isPureSubgroup_sup_of_isCompl {G : Type*} [AddCommGroup G] {A B : 
     _ = ((n • (⟨a, ha⟩ : A) : A) : G) + ((n • (⟨b, hb⟩ : B) : B) : G) := by rw [hnh', hnf']
     _ = n • (a + b) := (smul_add n a b).symm
 
-/-- Lemma `\label{summand}` (L425): A direct summand of an ISI-group $G$ is again an
-ISI-group. -/
+/-- Lemma 2.19 (`main.tex:425`): A direct summand of an ISI-group $G$ is again an ISI-group. -/
 theorem IsISI.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G} (hAB : IsCompl A B)
     (hG : IsISI G) [Nontrivial A] :
     IsISI A := by
@@ -431,9 +432,9 @@ theorem IsISI.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G} (hAB
       ← comap_subtype_sup_map_eq hAB S₂ (aSocle S₂ B), hUeq]
   rw [hSeq]; exact ⟨AddEquiv.refl _⟩
 
-/-- Lemma L487 (1): If $H \le G$ is a strongly invariant subgroup of an additive commutative group
-$G$ (in particular, torsion-free), then $H_* = H.\mathrm{divisionSubgroup}$ is also strongly
-invariant in $G$. -/
+/-- Lemma 2.23(1) (`main.tex:487-488`): If $H \le G$ is a strongly invariant subgroup of an additive
+commutative group $G$ (in particular, torsion-free), then $H_* = H.\mathrm{divisionSubgroup}$ is
+also strongly invariant in $G$. -/
 theorem IsStronglyInvariant.divisionSubgroup {G : Type*} [AddCommGroup G]
     {H : AddSubgroup G} (hH : IsStronglyInvariant H) :
     IsStronglyInvariant (AddSubgroup.divisionSubgroup H) := by
@@ -448,7 +449,8 @@ theorem IsStronglyInvariant.divisionSubgroup {G : Type*} [AddCommGroup G]
     rw [hinc_eq, map_nsmul]
   exact (AddSubgroup.mem_divisionSubgroup_iff).mpr ⟨n, hn, heq ▸ hmem⟩
 
-/-- Lemma L487 (2b): A direct summand of a si-simple group $G$ is again si-simple. -/
+/-- Lemma 2.23(2) (`main.tex:490`, si-simple): A direct summand of a si-simple group $G$ is again
+si-simple. -/
 theorem IsSISimple.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G}
     (hAB : IsCompl A B) (hG : IsSISimple G) [Nontrivial A] :
     IsSISimple A := by
@@ -460,7 +462,8 @@ theorem IsSISimple.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G}
       (hG.2 _ (isStronglyInvariant_sup_aSocle hAB hH)).resolve_left (sup_map_ne_bot_left hHb _)
     rw [← comap_subtype_sup_map_eq hAB H (aSocle H B), hUt]; rfl
 
-/-- Lemma L487 (2a): A direct summand of an s-irreducible group $G$ is again s-irreducible. -/
+/-- Lemma 2.23(2) (`main.tex:490`, s-irreducible): A direct summand of an s-irreducible group $G$ is
+again s-irreducible. -/
 theorem IsStronglyIrreducible.of_isCompl {G : Type*} [AddCommGroup G] {A B : AddSubgroup G}
     (hAB : IsCompl A B) (hG : IsStronglyIrreducible G) [Nontrivial A] :
     IsStronglyIrreducible A := by
@@ -497,7 +500,7 @@ theorem IsStronglyIrreducible.of_isCompl {G : Type*} [AddCommGroup G] {A B : Add
     rw [← comap_subtype_sup_map_eq hAB H F, show H.map A.subtype ⊔ F.map B.subtype = ⊤ from hUt]
     rfl
 
-/-- Proposition `\label{s-irr}` (L503): If $G$ is a torsion-free s-irreducible ISI-group with a
+/-- Proposition 2.24 (`main.tex:503-504`): If $G$ is a torsion-free s-irreducible ISI-group with a
 proper nonzero strongly invariant subgroup $H$ (which automatically forces `¬ IsSISimple G`), then
 $H$ is also s-irreducible. -/
 theorem IsStronglyInvariant.isStronglyIrreducible_of_isISI {G : Type*} [AddCommGroup G]
@@ -666,8 +669,8 @@ private lemma iSup_hom_set_ne_bot_ne_top {ι : Type*} [DecidableEq ι] {A : ι �
     rw [mem_iSup_range_directSum_iff] at hmem
     exact (fun ⟨f, hf⟩ ↦ hf (hno f)) (hmem j (by simpa only [DirectSum.of_eq_same] using hb0))
 
-/-- Proposition L516 (1): For any strongly invariant subgroup $H$ of a direct sum
-$G = \bigoplus_{i \in \iota} A_i$ of s-irreducible torsion-free groups, its division closure
+/-- Proposition 2.25(1) (`main.tex:516-518`): For any strongly invariant subgroup $H$ of a direct
+sum $G = \bigoplus_{i \in \iota} A_i$ of s-irreducible torsion-free groups, its division closure
 $H_* = H.\mathrm{divisionSubgroup}$ is a fully invariant direct summand $\bigoplus_{j \in J} A_j$
 of $G$. -/
 theorem divisionSubgroup_isStronglyInvariant_directSum {ι : Type*} [DecidableEq ι]
@@ -708,8 +711,9 @@ theorem divisionSubgroup_isStronglyInvariant_directSum {ι : Type*} [DecidableEq
   exact ⟨J, hEq, hdiv_fi, ⨆ j ∈ Jᶜ, (DirectSum.of A j).range,
     hEq.symm ▸ isCompl_iSup_directSum J⟩
 
-/-- Pure specialization of Proposition L516 (1): every pure strongly invariant subgroup $H$ of a
-direct sum of s-irreducible torsion-free groups coincides with a fully invariant summand. -/
+/-- Pure specialization of Proposition 2.25(1) (`main.tex:516-518`): every pure strongly invariant
+subgroup $H$ of a direct sum of s-irreducible torsion-free groups coincides with a fully invariant
+summand. -/
 theorem pure_isStronglyInvariant_directSum {ι : Type*} [DecidableEq ι] {A : ι → Type*}
     [∀ i, AddCommGroup (A i)] (hirr : ∀ i, IsStronglyIrreducible (A i))
     {H : AddSubgroup (⨁ i, A i)} (hHp : IsPureSubgroup H) (hH : IsStronglyInvariant H) :
@@ -720,9 +724,9 @@ theorem pure_isStronglyInvariant_directSum {ι : Type*} [DecidableEq ι] {A : ι
     (isPureSubgroup_iff_divisionSubgroup_eq H).mp hHp
   simpa only [hdiv] using divisionSubgroup_isStronglyInvariant_directSum hirr hH
 
-/-- Proposition L516 (2): A direct sum $\bigoplus_{i \in \iota} A_i$ ($|\iota| \ge 2$) of
-s-irreducible torsion-free groups is s-irreducible if and only if $\mathrm{Hom}(A_i, A_j) \ne 0$
-for all $i, j \in \iota$. -/
+/-- Proposition 2.25(2) (`main.tex:519-520`): A direct sum $\bigoplus_{i \in \iota} A_i$
+($|\iota| \ge 2$) of s-irreducible torsion-free groups is s-irreducible if and only if
+$\mathrm{Hom}(A_i, A_j) \ne 0$ for all $i, j \in \iota$. -/
 theorem isStronglyIrreducible_directSum_iff {ι : Type*} [Nontrivial ι] {A : ι → Type*}
     [∀ i, AddCommGroup (A i)] (hirr : ∀ i, IsStronglyIrreducible (A i)) :
     IsStronglyIrreducible (⨁ i, A i) ↔ ∀ i j : ι, ∃ f : A i →+ A j, f ≠ 0 := by
@@ -783,8 +787,9 @@ theorem isStronglyIrreducible_directSum_iff {ι : Type*} [Nontrivial ι] {A : ι
       rw [hHJ, hJuniv, eq_top_iff]
       intro x _; rw [mem_iSup_range_directSum_iff]; exact fun _ _ ↦ trivial
 
-/-- Proposition L516 (3): A direct sum $\bigoplus_{i \in \iota} A_i$ ($|\iota| \ge 2$) of
-si-simple groups is si-simple iff $\mathrm{Hom}(A_i, A_j) \ne 0$ for all $i, j \in \iota$. -/
+/-- Proposition 2.25(3) (`main.tex:521-522`): A direct sum $\bigoplus_{i \in \iota} A_i$
+($|\iota| \ge 2$) of si-simple groups is si-simple iff $\mathrm{Hom}(A_i, A_j) \ne 0$ for all
+$i, j \in \iota$. -/
 theorem isSISimple_directSum_iff {ι : Type*} [Nontrivial ι] {A : ι → Type*}
     [∀ i, AddCommGroup (A i)] (hsis : ∀ i, IsSISimple (A i)) :
     IsSISimple (⨁ i, A i) ↔ ∀ i j : ι, ∃ f : A i →+ A j, f ≠ 0 := by
@@ -832,7 +837,7 @@ theorem isSISimple_directSum_iff {ι : Type*} [Nontrivial ι] {A : ι → Type*}
         exact ((hsis k).2 _ (isStronglyInvariant_comap_directSum hHsi k)).resolve_left hk_b
       exact (by rw [hk_top]; trivial : x k ∈ H.comap (DirectSum.of A k))
 
-/-- Corollary `\label{cartesian}` (L564, si-simple): If $G$ is si-simple and $|\iota| \ge 2$, then
+/-- Corollary 2.27 (`main.tex:564-565`, si-simple): If $G$ is si-simple and $|\iota| \ge 2$, then
 $\bigoplus_{i \in \iota} G$ is si-simple. -/
 theorem IsSISimple.directSum {ι G : Type*} [Nontrivial ι] [AddCommGroup G]
     (h : IsSISimple G) :
@@ -841,7 +846,7 @@ theorem IsSISimple.directSum {ι G : Type*} [Nontrivial ι] [AddCommGroup G]
     have : Nontrivial G := h.1
     obtain ⟨g, hg0⟩ := exists_ne (0 : G); exact hg0 (DFunLike.congr_fun h0 g)⟩
 
-/-- Corollary `\label{cartesian}` (L564, s-irreducible): If $G$ is s-irreducible torsion-free and
+/-- Corollary 2.27 (`main.tex:564-565`, s-irreducible): If $G$ is s-irreducible torsion-free and
 $|\iota| \ge 2$, then $\bigoplus_{i \in \iota} G$ is s-irreducible. -/
 theorem IsStronglyIrreducible.directSum {ι G : Type*} [Nontrivial ι]
     [AddCommGroup G] (h : IsStronglyIrreducible G) :
@@ -850,7 +855,7 @@ theorem IsStronglyIrreducible.directSum {ι G : Type*} [Nontrivial ι]
     have : Nontrivial G := h.1
     obtain ⟨g, hg0⟩ := exists_ne (0 : G); exact hg0 (DFunLike.congr_fun h0 g)⟩
 
-/-- Corollary `\label{cartesian}` (L564, ISI): If $G$ is an ISI-group and $|\iota| \ge 2$, then
+/-- Corollary 2.27 (`main.tex:564-565`, ISI): If $G$ is an ISI-group and $|\iota| \ge 2$, then
 $\bigoplus_{i \in \iota} G$ is an ISI-group. -/
 theorem IsISI.directSum {ι G : Type*} [Nontrivial ι] [AddCommGroup G]
     (h : IsISI G) :
@@ -1006,8 +1011,9 @@ private lemma aSocle_top_eq_aSocle {A B : Type*} [AddCommGroup A] [AddCommGroup 
       AddSubgroup.mem_iSup_of_mem (f.comp AddSubgroup.topEquiv.toAddMonoidHom)
         ⟨⟨a, trivial⟩, rfl⟩)
 
-/-- Case (a) of Proposition L539: If $A$ and $B$ are si-simple with $\mathrm{Hom}(A, B) \ne 0$
-and $\mathrm{Hom}(B, A) \ne 0$, then $A \times B$ is si-simple and hence an ISI-group. -/
+/-- Case (a) of Proposition 2.26 (`main.tex:539-543`): If $A$ and $B$ are si-simple with
+$\mathrm{Hom}(A, B) \ne 0$ and $\mathrm{Hom}(B, A) \ne 0$, then $A \times B$ is si-simple and hence
+an ISI-group. -/
 theorem isISI_prod_of_isSISimple {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsSISimple A) (hB : IsSISimple B)
     (hAB : ∃ f : A →+ B, f ≠ 0) (hBA : ∃ g : B →+ A, g ≠ 0) :
@@ -1031,9 +1037,9 @@ theorem isISI_prod_of_isSISimple {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     have hUBt := (hB.2 _ (isStronglyInvariant_comap_inr hUsi)).resolve_left hUBb
     exact hdecomp.trans ((prod_eq_top_iff _ _).mpr ⟨hUAt, hUBt⟩)
 
-/-- Case (b) sufficiency of Proposition L539: If $A$ and $B$ are non-si-simple ISI-groups with
-proper nonzero si-subgroups $H < A$ and $F < B$ satisfying $S_H(B) = F$, $S_F(A) = H$,
-$S_A(B) = B$, and $S_B(A) = A$, then $A \times B$ is an ISI-group. -/
+/-- Case (b) sufficiency of Proposition 2.26 (`main.tex:539-543`): If $A$ and $B$ are
+non-si-simple ISI-groups with proper nonzero si-subgroups $H < A$ and $F < B$ satisfying
+$S_H(B) = F$, $S_F(A) = H$, $S_A(B) = B$, and $S_B(A) = A$, then $A \times B$ is an ISI-group. -/
 theorem isISI_prod_of_not_isSISimple_of_aSocle {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsISI A) (hB : IsISI B)
     {H : AddSubgroup A} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥) (hHt : H ≠ ⊤)
@@ -1076,9 +1082,9 @@ theorem isISI_prod_of_not_isSISimple_of_aSocle {A B : Type*} [AddCommGroup A] [A
   refine ⟨nontrivial_prod_left, fun U₁ U₂ hU₁ h1b h1t hU₂ h2b h2t ↦ ?_⟩
   rw [huniq U₁ hU₁ h1b h1t, huniq U₂ hU₂ h2b h2t]; exact ⟨AddEquiv.refl _⟩
 
-/-- Proposition L539 (non-si-simple iff): When neither $A$ nor $B$ is si-simple, with proper
-nonzero si-subgroups $H < A$ and $F < B$, $A \times B$ is an ISI-group if and only if
-$S_H(B) = F$, $S_F(A) = H$, $S_A(B) = B$, and $S_B(A) = A$. -/
+/-- Proposition 2.26 (`main.tex:539-543`, non-si-simple iff): When neither $A$ nor $B$ is
+si-simple, with proper nonzero si-subgroups $H < A$ and $F < B$, $A \times B$ is an ISI-group if
+and only if $S_H(B) = F$, $S_F(A) = H$, $S_A(B) = B$, and $S_B(A) = A$. -/
 theorem isISI_prod_of_non_siSimple_iff {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsISI A) (hB : IsISI B)
     {H : AddSubgroup A} (hH : IsStronglyInvariant H) (hHb : H ≠ ⊥) (hHt : H ≠ ⊤)
@@ -1147,9 +1153,9 @@ theorem isISI_prod_of_non_siSimple_iff {A B : Type*} [AddCommGroup A] [AddCommGr
     exact ⟨fun _ ↦ trivial, fun _ ↦ hHB ▸ hm.2⟩
   exact ⟨hHB, hFA, hAB, hBA⟩
 
-/-- Case (c) sufficiency of Proposition L539: If $A$ is si-simple, $B$ is a non-si-simple
-ISI-group with proper nonzero si-subgroup $F < B$, $\mathrm{Hom}(B, A) \ne 0$, $S_A(B) = F$, and
-$S_F(A) = A$, then $A \times B$ is an ISI-group. -/
+/-- Case (c) sufficiency of Proposition 2.26 (`main.tex:539-543`): If $A$ is si-simple, $B$ is a
+non-si-simple ISI-group with proper nonzero si-subgroup $F < B$, $\mathrm{Hom}(B, A) \ne 0$,
+$S_A(B) = F$, and $S_F(A) = A$, then $A \times B$ is an ISI-group. -/
 theorem isISI_prod_of_isSISimple_of_not_isSISimple {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (hA : IsSISimple A) (hB : IsISI B) (hBA : ∃ g : B →+ A, g ≠ 0)
     {F : AddSubgroup B} (hF : IsStronglyInvariant F) (hFb : F ≠ ⊥) (hFt : F ≠ ⊤)
@@ -1206,11 +1212,12 @@ private theorem isSISimple_int : IsSISimple ℤ := by
 private lemma zmod2_two_nsmul (x : ZMod 2) : (2 : ℕ) • x = 0 := by
   rw [nsmul_eq_mul]; exact (ZMod.natCast_self 2).symm ▸ zero_mul x
 
-/-- Counterexample to the unrestricted forward implication of Proposition L539: taking
-$A = \mathbb{Z}$ (si-simple) and $B = (\mathbb{Z}/2\mathbb{Z}) \times \mathbb{Z}$ (non-si-simple
-ISI-group with unique proper nonzero si-subgroup $F = (\mathbb{Z}/2\mathbb{Z}) \times \{0\}$),
-$A \times B$ is an ISI-group with $\mathrm{Hom}(A, B) \ne 0$ and $\mathrm{Hom}(B, A) \ne 0$, yet
-$S_A(B) \ne F$ and $S_F(A) \ne A$. -/
+/-- Discrepancy witness for the unrestricted forward implication of Proposition 2.26
+(`main.tex:539-543`): taking $A = \mathbb{Z}$ (si-simple) and
+$B = (\mathbb{Z}/2\mathbb{Z}) \times \mathbb{Z}$ (non-si-simple ISI-group with unique proper
+nonzero si-subgroup $F = (\mathbb{Z}/2\mathbb{Z}) \times \{0\}$), $A \times B$ is an ISI-group
+with $\mathrm{Hom}(A, B) \ne 0$ and $\mathrm{Hom}(B, A) \ne 0$, yet $S_A(B) \ne F$ and
+$S_F(A) \ne A$. -/
 theorem exists_isISI_prod_violating_prop539 :
     IsSISimple ℤ ∧ IsISI (ZMod 2 × ℤ) ∧ ¬ IsSISimple (ZMod 2 × ℤ) ∧
       IsISI (ℤ × (ZMod 2 × ℤ)) ∧
@@ -1331,8 +1338,8 @@ end DirectProducts
 
 section TypeSetAndCorollaries
 
-/-- Proposition `\label{01new}` (L569): If $G$ is a non-homogeneous torsion-free ISI-group, then
-$\tau(G) = \{t_1, t_2\}$ with $t_1 < t_2$, and the unique proper nonzero strongly invariant
+/-- Proposition 2.28 (`main.tex:569-570`): If $G$ is a non-homogeneous torsion-free ISI-group,
+then $\tau(G) = \{t_1, t_2\}$ with $t_1 < t_2$, and the unique proper nonzero strongly invariant
 subgroup of $G$ is $G(t_2)$. -/
 theorem typeSet_eq_pair_of_isISI_of_not_isHomogeneous {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsISI G) (hnh : ¬ IsHomogeneous G) :
@@ -1408,9 +1415,9 @@ theorem typeSet_eq_pair_of_isISI_of_not_isHomogeneous {G : Type*} [AddCommGroup 
   exact ⟨fun ht ↦ if ht2 : t = t₂ then Or.inr ht2 else Or.inl (hclass t ht ht2).1,
     by rintro (rfl | rfl); exacts [⟨x₁, hx₁0, rfl⟩, ⟨y₀, hy₀, hy₀_type⟩]⟩
 
-/-- Uniqueness addendum to Proposition `\label{01new}`: in a non-homogeneous torsion-free
-ISI-group $G$ with $\tau(G) = \{t_1, t_2\}$ ($t_1 < t_2$), every proper nonzero strongly invariant
-subgroup of $G$ equals $G(t_2)$. -/
+/-- Uniqueness addendum to Proposition 2.28 (`main.tex:569-570`): in a non-homogeneous
+torsion-free ISI-group $G$ with $\tau(G) = \{t_1, t_2\}$ ($t_1 < t_2$), every proper nonzero
+strongly invariant subgroup of $G$ equals $G(t_2)$. -/
 theorem eq_typeSubgroup_of_isISI_of_not_isHomogeneous {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsISI G) {t₂ : BaerType} (hbot : typeSubgroup G t₂ ≠ ⊥)
     (htop : typeSubgroup G t₂ ≠ ⊤) {H : AddSubgroup G} (hH : IsStronglyInvariant H)
@@ -1418,7 +1425,7 @@ theorem eq_typeSubgroup_of_isISI_of_not_isHomogeneous {G : Type*} [AddCommGroup 
     H = typeSubgroup G t₂ :=
   eq_of_isISI_of_proper hG hH hHb hHt (isStronglyInvariant_typeSubgroup G t₂) hbot htop
 
-/-- Note (L576): For a torsion-free ISI-group $G$ with a proper nonzero type subgroup
+/-- Note (`main.tex:576`): For a torsion-free ISI-group $G$ with a proper nonzero type subgroup
 $H = G(t_2)$, $G(t_2)$ is s-irreducible. -/
 theorem isStronglyIrreducible_typeSubgroup_of_isISI {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsISI G) {t₂ : BaerType}
@@ -1448,9 +1455,9 @@ theorem isStronglyIrreducible_typeSubgroup_of_isISI {G : Type*} [AddCommGroup G]
     rcases AddSubgroup.mem_map.mp (hH_le_FG x.2) with ⟨y, hyF, hyx⟩
     exact Subtype.ext hyx ▸ hyF
 
-/-- Corollary (L582): If a torsion-free ISI-group $G$ has a proper nonzero strongly invariant
-subgroup $H$ that is not $p$-pure for a prime $p$, then $G$ is homogeneous and $pG \le F$ for
-every nonzero strongly invariant subgroup $F \le H$. -/
+/-- Corollary 2.29 (`main.tex:582-583`): If a torsion-free ISI-group $G$ has a proper nonzero
+strongly invariant subgroup $H$ that is not $p$-pure for a prime $p$, then $G$ is homogeneous and
+$pG \le F$ for every nonzero strongly invariant subgroup $F \le H$. -/
 theorem isHomogeneous_and_nsmul_le_of_not_isPrimePure {G : Type*} [AddCommGroup G]
     [IsAddTorsionFree G] (hG : IsISI G) {H : AddSubgroup G} (hH : IsStronglyInvariant H)
     (hHb : H ≠ ⊥) (hHt : H ≠ ⊤) {p : ℕ} (hp : p.Prime) (hnpp : ¬ IsPrimePure p H) :

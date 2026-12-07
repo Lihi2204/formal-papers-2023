@@ -17,44 +17,44 @@ public import TauCeti.Probability.Kernel.Invariance
 public import TauCeti.Probability.Kernel.Reachability
 
 /-!
-# Markov Kernel of Definition 6 (`\label{randomwalk}`)
+# Markov Kernel of Definition 6 (`main.tex:350-388`)
 
 This module formalizes the discrete-time Markov kernel `randomWalkKernel` of Definition 6
-(`\label{randomwalk}`, `main.tex:350-388`) on `CutWalkPoint D X` using `PMF` and
+(`main.tex:350-388`) on `CutWalkPoint D X` using `PMF` and
 `ProbabilityTheory.Kernel.ofPMF`, together with support, pure-step, and n-step transition helpers
-used to refute Proposition `\label{irreducibility}` in
-`Papers.«arxiv-2311.05248».IrreducibilityDisproof`.
+used to refute Proposition 6 in
+`Papers.arxiv_2311_05248.IrreducibilityDisproof`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2311.05248».cutWalkPointMeasurableSpace`,
-  `Papers.«arxiv-2311.05248».cutWalkPointMeasurableSingletonClass`,
-  `Papers.«arxiv-2311.05248».cutWalkPointCountable`: scoped measurable and countable instances on
+- `Papers.arxiv_2311_05248.cutWalkPointMeasurableSpace`,
+  `Papers.arxiv_2311_05248.cutWalkPointMeasurableSingletonClass`,
+  `Papers.arxiv_2311_05248.cutWalkPointCountable`: scoped measurable and countable instances on
   `CutWalkPoint D X`.
-- `Papers.«arxiv-2311.05248».WalkParams`, `Papers.«arxiv-2311.05248».defaultWalkParams`:
+- `Papers.arxiv_2311_05248.WalkParams`, `Papers.arxiv_2311_05248.defaultWalkParams`:
   transition probabilities `q₀, ..., q₅ ∈ (0, 1)` and explicit non-vacuity witness.
-- `Papers.«arxiv-2311.05248».MergePreservesOrder`, `Papers.«arxiv-2311.05248».SplitPreservesOrder`:
+- `Papers.arxiv_2311_05248.MergePreservesOrder`, `Papers.arxiv_2311_05248.SplitPreservesOrder`:
   untouched-module relative order preservation predicates for Steps 2(a)–(b).
-- `Papers.«arxiv-2311.05248».step1PMF`, `Papers.«arxiv-2311.05248».step2aPMF`,
-  `Papers.«arxiv-2311.05248».step2bPMF`, `Papers.«arxiv-2311.05248».randomWalkPMF`,
-  `Papers.«arxiv-2311.05248».randomWalkKernel`: Definition 6 Markov kernel.
-- `Papers.«arxiv-2311.05248».pos_randomWalkKernel_of_split`,
-  `Papers.«arxiv-2311.05248».randomWalkKernel_pow_of_pure`: positivity of valid Step 2(b)
+- `Papers.arxiv_2311_05248.step1PMF`, `Papers.arxiv_2311_05248.step2aPMF`,
+  `Papers.arxiv_2311_05248.step2bPMF`, `Papers.arxiv_2311_05248.randomWalkPMF`,
+  `Papers.arxiv_2311_05248.randomWalkKernel`: Definition 6 Markov kernel.
+- `Papers.arxiv_2311_05248.pos_randomWalkKernel_of_split`,
+  `Papers.arxiv_2311_05248.randomWalkKernel_pow_of_pure`: positivity of valid Step 2(b)
   transitions and exact absorbing behavior at pure states.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2311.05248v1`):
-  - Definition 6 (`\label{randomwalk}`, `main.tex:350-388`): `step1PMF`,
+  - Definition 6 (`main.tex:350-388`): `step1PMF`,
     `MergePreservesOrder`, `step2aMoves`, `step2aPMF`, `validSplitBlocks`, `SplitPreservesOrder`,
     `step2bPMF`, `randomWalkPMF`, `randomWalkKernel`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2311.05248/RandomWalkStep1.lean`, `RandomWalkMerge.lean`, and `RandomWalk.lean`
+See `Papers/arxiv_2311_05248/RandomWalkStep1.lean`, `RandomWalkMerge.lean`, and `RandomWalk.lean`
 for boundary repairs on Steps 1(a)(ii), 2(a), and 2(b), and
-`Papers/arxiv-2311.05248/IrreducibilityDisproof.lean` for the formal disproofs of
-Proposition 6 (`\label{irreducibility}`).
+`Papers/arxiv_2311_05248/IrreducibilityDisproof.lean` for the formal disproofs of
+Proposition 6 (`main.tex:403-405`).
 -/
 
 public section
@@ -63,13 +63,13 @@ namespace Papers.arxiv_2311_05248
 
 section CutWalkPointMeasurability
 
-/-- Discrete measurable space on `CutWalkPoint D X`, scoped to `Papers.«arxiv-2311.05248»` to
+/-- Discrete measurable space on `CutWalkPoint D X`, scoped to `Papers.arxiv_2311_05248` to
 avoid global instance pollution. -/
 scoped instance cutWalkPointMeasurableSpace
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) (X : Finset V) :
     MeasurableSpace (CutWalkPoint D X) := ⊤
 
-/-- Singleton measurability on `CutWalkPoint D X`, scoped to `Papers.«arxiv-2311.05248»`. -/
+/-- Singleton measurability on `CutWalkPoint D X`, scoped to `Papers.arxiv_2311_05248`. -/
 scoped instance cutWalkPointMeasurableSingletonClass
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) (X : Finset V) :
     MeasurableSingletonClass (CutWalkPoint D X) := ⟨fun _ ↦ trivial⟩
@@ -176,7 +176,7 @@ private lemma encodeWalkPoint_injective {V : Type*} [Fintype V] [DecidableEq V]
   subst hG; subst hS; subst h𝒟; rfl
 
 /-- Countability of `CutWalkPoint D X` for finite vertex types, scoped to
-`Papers.«arxiv-2311.05248»`. -/
+`Papers.arxiv_2311_05248`. -/
 noncomputable scoped instance cutWalkPointCountable
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) (X : Finset V) :
     Countable (CutWalkPoint D X) :=
@@ -364,7 +364,11 @@ theorem step1PMF_eq_pure_of_sharedParams_empty {V : Type*} [Fintype V] [Decidabl
     step1PMF D X p s = PMF.pure s := by
   classical
   dsimp only [step1PMF]
-  rw [dite_eq_right (Finset.not_nonempty_iff_eq_empty.mpr h)]
+  exact dite_eq_right
+    (t := fun hs : (sharedParams D X s.partition).Nonempty ↦
+      (uniformFinsetPick (sharedParams D X s.partition).attach
+        ⟨hs.choose, hs.choose_spec⟩).bind fun θ ↦ step1ThetaPMF D X p s θ.1 θ.2)
+    (Finset.not_nonempty_iff_eq_empty.mpr h)
 
 /-- Order-preservation predicate for Step 2(a) (`main.tex:369`): `S'` preserves the relative
 order of `s.ordering` on all untouched modules (`C, D ∉ {A, B}`). -/
@@ -539,55 +543,59 @@ theorem validSplitBlocks_eq_empty_of_card_le_one {V : Type*} [Fintype V] [Decida
   have hK := hle K
   omega
 
+private noncomputable def step2bActive {V : Type*} [Fintype V] [DecidableEq V]
+    (D : Digraph V) (X : Finset V) (p : WalkParams) (s : CutWalkPoint D X)
+    (hs : (validSplitBlocks s).Nonempty) : PMF (CutWalkPoint D X) := by
+  classical
+  let kp₀ : {x : s.partition.parts × Finset V // x ∈ validSplitBlocks s} :=
+    ⟨hs.choose, hs.choose_spec⟩
+  exact (uniformFinsetPick (validSplitBlocks s).attach kp₀).bind fun kp ↦
+    let K := kp.1.1
+    let K₁ := kp.1.2
+    have hkp := mem_validSplitBlocks_iff.mp kp.2
+    have hK₁ : K₁.Nonempty := hkp.2.1
+    have hK₂ : (K.1 \ K₁).Nonempty := hkp.2.2
+    have hdisj : Disjoint K₁ (K.1 \ K₁) := disjoint_sdiff_self_right
+    have hunion : K₁ ∪ (K.1 \ K₁) = K.1 := Finset.union_sdiff_of_subset hkp.1
+    let P' := splitPartition s.partition K hK₁ hK₂ hdisj hunion
+    let ordPairs := (Finset.univ :
+        Finset (Bool × (Fin (Fintype.card P'.parts) → P'.parts))).filter fun x ↦
+      ∃ hf : Function.Bijective x.2,
+        (splitDigraph D X s.partition s.dirGraph K hK₁ hK₂ hdisj hunion
+          x.1).IsTopologicalOrdering (Equiv.ofBijective x.2 hf) ∧
+        SplitPreservesOrder s K hK₁ hK₂ hdisj hunion (Equiv.ofBijective x.2 hf)
+    if ho : ordPairs.Nonempty then
+      let op₀ : {x // x ∈ ordPairs} := ⟨ho.choose, ho.choose_spec⟩
+      (uniformFinsetPick ordPairs.attach op₀).bind fun op ↦
+        have hop := (Finset.mem_filter.mp op.2).2
+        have hf : Function.Bijective op.1.2 := hop.choose
+        have hS' := hop.choose_spec.1
+        (bernoulliFamilyPMF (V := V) p.q5 p.hq5).bind fun mode1a ↦
+          (uniformFinsetPick (Finset.univ :
+              Finset (∀ θ, Fin (moduleSetOfParam D X s.partition θ).card → Bool))
+            (fun _ _ ↦ false)).bind fun wireSecond ↦
+            (uniformFinsetPick (Finset.univ : Finset (V → Bool))
+              (fun _ ↦ false)).bind fun keepSecond ↦
+              (uniformFinsetPick (Finset.univ : Finset (V → Bool))
+                (fun _ ↦ false)).bind fun firstKeepsOld ↦
+                (uniformFinsetPick (Finset.univ :
+                    Finset (∀ θ, Fin ((moduleSetOfParam D X s.partition θ).card + 1)))
+                  (fun _ ↦ 0)).bind fun parent1b ↦
+                  (uniformFinsetPick (Finset.univ :
+                      Finset (∀ θ, Fin (max (moduleSetOfParam D X s.partition θ).card 1)))
+                    (fun _ ↦ ⟨0, by omega⟩)).bind
+                    fun parent2 ↦
+                      PMF.pure (splitCutWalkPoint s K hK₁ hK₂ hdisj hunion op.1.1
+                        (Equiv.ofBijective op.1.2 hf) hS' mode1a wireSecond keepSecond
+                        firstKeepsOld parent1b parent2)
+    else PMF.pure s
+
 /-- Step 2(b) transition kernel (`main.tex:376-385`). -/
 noncomputable def step2bPMF {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) (X : Finset V) (p : WalkParams) (s : CutWalkPoint D X) :
     PMF (CutWalkPoint D X) := by
   classical
-  exact if hs : (validSplitBlocks s).Nonempty then
-    let kp₀ : {x : s.partition.parts × Finset V // x ∈ validSplitBlocks s} :=
-      ⟨hs.choose, hs.choose_spec⟩
-    (uniformFinsetPick (validSplitBlocks s).attach kp₀).bind fun kp ↦
-      let K := kp.1.1
-      let K₁ := kp.1.2
-      have hkp := mem_validSplitBlocks_iff.mp kp.2
-      have hK₁ : K₁.Nonempty := hkp.2.1
-      have hK₂ : (K.1 \ K₁).Nonempty := hkp.2.2
-      have hdisj : Disjoint K₁ (K.1 \ K₁) := disjoint_sdiff_self_right
-      have hunion : K₁ ∪ (K.1 \ K₁) = K.1 := Finset.union_sdiff_of_subset hkp.1
-      let P' := splitPartition s.partition K hK₁ hK₂ hdisj hunion
-      let ordPairs := (Finset.univ :
-          Finset (Bool × (Fin (Fintype.card P'.parts) → P'.parts))).filter fun x ↦
-        ∃ hf : Function.Bijective x.2,
-          (splitDigraph D X s.partition s.dirGraph K hK₁ hK₂ hdisj hunion
-            x.1).IsTopologicalOrdering (Equiv.ofBijective x.2 hf) ∧
-          SplitPreservesOrder s K hK₁ hK₂ hdisj hunion (Equiv.ofBijective x.2 hf)
-      if ho : ordPairs.Nonempty then
-        let op₀ : {x // x ∈ ordPairs} := ⟨ho.choose, ho.choose_spec⟩
-        (uniformFinsetPick ordPairs.attach op₀).bind fun op ↦
-          have hop := (Finset.mem_filter.mp op.2).2
-          have hf : Function.Bijective op.1.2 := hop.choose
-          have hS' := hop.choose_spec.1
-          (bernoulliFamilyPMF (V := V) p.q5 p.hq5).bind fun mode1a ↦
-            (uniformFinsetPick (Finset.univ :
-                Finset (∀ θ, Fin (moduleSetOfParam D X s.partition θ).card → Bool))
-              (fun _ _ ↦ false)).bind fun wireSecond ↦
-              (uniformFinsetPick (Finset.univ : Finset (V → Bool))
-                (fun _ ↦ false)).bind fun keepSecond ↦
-                (uniformFinsetPick (Finset.univ : Finset (V → Bool))
-                  (fun _ ↦ false)).bind fun firstKeepsOld ↦
-                  (uniformFinsetPick (Finset.univ :
-                      Finset (∀ θ, Fin ((moduleSetOfParam D X s.partition θ).card + 1)))
-                    (fun _ ↦ 0)).bind fun parent1b ↦
-                    (uniformFinsetPick (Finset.univ :
-                        Finset (∀ θ, Fin (max (moduleSetOfParam D X s.partition θ).card 1)))
-                      (fun _ ↦ ⟨0, by omega⟩)).bind
-                      fun parent2 ↦
-                        PMF.pure (splitCutWalkPoint s K hK₁ hK₂ hdisj hunion op.1.1
-                          (Equiv.ofBijective op.1.2 hf) hS' mode1a wireSecond keepSecond
-                          firstKeepsOld parent1b parent2)
-      else PMF.pure s
-  else PMF.pure s
+  exact if hs : (validSplitBlocks s).Nonempty then step2bActive D X p s hs else PMF.pure s
 
 /-- If every block of `s.partition` has cardinality `≤ 1`, then `step2bPMF D X p s = PMF.pure s`.
 -/
@@ -597,10 +605,10 @@ theorem step2bPMF_eq_pure_of_card_le_one {V : Type*} [Fintype V] [DecidableEq V]
     step2bPMF D X p s = PMF.pure s := by
   classical
   dsimp only [step2bPMF]
-  rw [dite_eq_right (Finset.not_nonempty_iff_eq_empty.mpr
-    (validSplitBlocks_eq_empty_of_card_le_one hle))]
+  exact dite_eq_right (t := step2bActive D X p s)
+    (Finset.not_nonempty_iff_eq_empty.mpr (validSplitBlocks_eq_empty_of_card_le_one hle))
 
-/-- Full Definition 6 random walk step `PMF` (`\label{randomwalk}`, `main.tex:350-388`). -/
+/-- Full Definition 6 random walk step `PMF` (`main.tex:350-388`). -/
 noncomputable def randomWalkPMF {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) (X : Finset V) (p : WalkParams) (s : CutWalkPoint D X) :
     PMF (CutWalkPoint D X) :=
@@ -651,7 +659,7 @@ theorem randomWalkKernel_def {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) (X : Finset V) (p : WalkParams) (s t : CutWalkPoint D X) :
     randomWalkKernel D X p s {t} = randomWalkPMF D X p s t := by
   dsimp only [randomWalkKernel]
-  exact ProbabilityTheory.Kernel.ofPMF_apply_singleton _ s t
+  exact ProbabilityTheory.Kernel.ofPMF_apply_singleton (randomWalkPMF D X p) s t
 
 /-- `randomWalkKernel` is a Markov kernel. -/
 instance instIsMarkovKernelRandomWalkKernel {V : Type*} [Fintype V] [DecidableEq V]
@@ -689,7 +697,7 @@ theorem pos_randomWalkKernel_of_split {V : Type*} [Fintype V] [DecidableEq V]
   rw [Bool.cond_false, PMF.mem_support_bind_iff]
   refine ⟨false, mem_support_bernoulliPMF p.q4 p.hq4 false, ?_⟩
   rw [Bool.cond_false]
-  dsimp only [step2bPMF]
+  dsimp only [step2bPMF, step2bActive]
   have hkp_mem : (K, K₁) ∈ validSplitBlocks s :=
     mem_validSplitBlocks_iff.mpr ⟨hsub, hK₁, hK₂⟩
   have hs_ne : (validSplitBlocks s).Nonempty := ⟨(K, K₁), hkp_mem⟩

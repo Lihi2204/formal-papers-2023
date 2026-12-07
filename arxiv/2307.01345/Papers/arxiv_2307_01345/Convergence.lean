@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Lajos Lóczi, "Linear multistep
-   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v1),
+   methods with repeated global Richardson extrapolation", arXiv:2307.01345 (v2),
    https://arxiv.org/abs/2307.01345. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Convergence Acceleration of LMM-RGRE Methods
 
-Complete formalization of Section 2 (`\label{secconv}`) of `arXiv:2307.01345v1`:
+Complete formalization of Section 2 (`\label{secconv}`) of `arXiv:2307.01345v2`:
 
 1. **Starting-value asymptotic expansions (`HasLMMStartingExpansion`)**: characterization of
    asymptotic starting-value error expansions in powers of $h$ and derivation from $C^{p+\ell}$
@@ -61,7 +61,7 @@ Complete formalization of Section 2 (`\label{secconv}`) of `arXiv:2307.01345v1`:
 
 ## Source correspondence
 
-- `FL_ArXiv.tex` (`arXiv:2307.01345v1`):
+- `FL_ArXiv.tex` (`arXiv:2307.01345v2`):
   - Assumptions `\boxed{a1}`–`\boxed{a4}` (`FL_ArXiv.tex:180-187`) and Theorem
     `\label{convergencethm}` (`FL_ArXiv.tex:194-232`): `HasLMMStartingExpansion`,
     `hasLMMStartingExpansion_of_contDiff`, `hasAsymptoticErrorExpansion_of_lmm`,

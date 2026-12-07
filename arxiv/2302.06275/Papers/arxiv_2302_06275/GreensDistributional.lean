@@ -28,10 +28,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Green's Function Unit Mass, Space-Time Weak Solution, and Section 6 Steady States
 
-Unit total probability mass for arbitrary source `a : ℝ` (`\eqref{GV}`, `\eqref{GVD}`), full
+Unit total probability mass for arbitrary source `a : ℝ` (`(5.1)`, `(5.11)`), full
 space-time distributional weak solution identities for `G(t, x; a)` and `G_D(t, x; a)`, and
-Section 6 steady-state verification (`\eqref{6.C}`) with the sinusoidal sojourn time
-(`\eqref{6.2}`) from Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous
+Section 6 steady-state verification (`(6.3)`) with the sinusoidal sojourn time
+(`(6.5)`) from Jaywan Chung, Yong-Jung Kim, and Min-Gi Lee, *Random walk with heterogeneous
 sojourn time* (`arXiv:2302.06275v1`). All results are proved under standard Lean axioms.
 -/
 
@@ -323,7 +323,7 @@ private lemma mass_combine {B : ℝ} (hB : 0 < B) :
     hc, ← mul_add, add_comm, hsum]; field_simp [hπ.ne']
 
 /-- Unit total probability mass `∫ x, G(t, x; a) dx = 1` for arbitrary source `a : ℝ`
-and `t > 0` (`\eqref{GV}`). -/
+and `t > 0` (`(5.1)`). -/
 theorem integral_greensG_eq_one {t : ℝ} (ht : 0 < t) (a : ℝ) :
     (∫ x : ℝ, greensG t x a) = 1 := by
   have hπ : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
@@ -389,12 +389,12 @@ theorem integral_greensG_eq_one {t : ℝ} (ht : 0 < t) (a : ℝ) :
     rw [hneg, hpos]
     convert mass_combine (div_pos (mul_pos ha h2) (by positivity) : 0 < B) using 1; ring
 /-- Unit total probability mass `∫ x, G_D(t, x; a) dx = 1` for the rescaled Green's function
-with diffusion coefficient `D > 0` (`\eqref{GVD}`). -/
+with diffusion coefficient `D > 0` (`(5.11)`). -/
 theorem integral_greensGRescaled_eq_one {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (a : ℝ) :
     (∫ x : ℝ, greensGRescaled D t x a) = 1 := by
   simp_rw [greensGRescaled_def]; exact integral_greensG_eq_one (mul_pos hD ht) a
 
-/-! ### Section 2: Full Space-Time Distributional Weak Solution of `\eqref{GV}` and `\eqref{GVD}` -/
+/-! ### Section 2: Full Space-Time Distributional Weak Solution of `(5.1)` and `(5.11)` -/
 
 private lemma exists_L1_bound_deriv_greensW (a : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {t : ℝ}, 0 < t →
@@ -761,7 +761,7 @@ private lemma spacetime_weak_pde_trunc (a : ℝ) {ϕ : ℝ → ℝ → ℝ}
       rw [Measure.volume_eq_prod, ← Measure.restrict_prod_eq_prod_univ,
         integral_prod _ hint_rhs]] at h1; exact h1
 
-/-- **Full space-time distributional weak solution of `\eqref{GV}`**: for every source `a : ℝ`
+/-- **Full space-time distributional weak solution of `(5.1)`**: for every source `a : ℝ`
 and every test function `ϕ ∈ C_c^1(ℝ × ℝ)`,
 `∬_{(0, ∞) × ℝ} G(t, x; a) ∂_t ϕ(t, x) dx dt + ϕ(0, a) =
  ∬_{(0, ∞) × ℝ} ∂_x (γ(x) G(t, x; a)) ∂_x ϕ(t, x) dx dt`. -/
@@ -810,7 +810,7 @@ private lemma setIntegral_Ioi_prod_time_scale {D : ℝ} (hD : 0 < D) {F : ℝ ×
   simpa [smul_eq_mul] using
     (MeasureTheory.integral_comp_mul_left_Ioi' (fun s ↦ ∫ x : ℝ, F (s, x)) (0 : ℝ) hD).symm
 
-/-- **Full space-time distributional weak solution of `\eqref{GVD}`**: for every diffusion
+/-- **Full space-time distributional weak solution of `(5.11)`**: for every diffusion
 coefficient `D > 0`, source `a : ℝ`, and test function `ϕ ∈ C_c^1(ℝ × ℝ)`,
 `∬_{(0, ∞) × ℝ} G_D(t, x; a) ∂_t ϕ(t, x) dx dt + ϕ(0, a) =
  D ∬_{(0, ∞) × ℝ} ∂_x (γ(x) G_D(t, x; a)) ∂_x ϕ(t, x) dx dt`. -/
@@ -854,15 +854,15 @@ theorem greensGRescaled_spacetime_weak_pde {D : ℝ} (hD : 0 < D) (a : ℝ) {ϕ 
       congr 1; ext p; rw [show deriv (ψ (D * p.1)) p.2 = deriv (ϕ (D * p.1 / D)) p.2 from rfl,
         mul_div_cancel_left₀ _ hD.ne']; simp_rw [greensGRescaled_def]] at hmain; exact hmain
 
-/-! ### Section 3: Section 6 Steady-State Verification (`\eqref{6.C}`) & Sinusoidal Sojourn Time -/
+/-! ### Section 3: Section 6 Steady-State Verification (`(6.3)`) & Sinusoidal Sojourn Time -/
 
-/-- Steady-state PDE verification (`\eqref{6.C}`): for any everywhere-nonzero sojourn time
+/-- Steady-state PDE verification (`(6.3)`): for any everywhere-nonzero sojourn time
 `τ : ℝ → ℝ` and constant `C : ℝ`, `u(x) = C * τ(x)` satisfies `(u / τ)'' = 0`. -/
 theorem steadyState_deriv_deriv_eq_zero {τ : ℝ → ℝ} (hτ : ∀ x, τ x ≠ 0) (C x : ℝ) :
     deriv (deriv (fun z ↦ (C * τ z) / τ z)) x = 0 := by
   rw [show (fun z ↦ (C * τ z) / τ z) = fun _ ↦ C from funext fun z ↦ mul_div_cancel_right₀ C
     (hτ z)]; simp
-/-- Sinusoidal sojourn time `τ(x) = 1 + (1 / 2) sin(x)` from Section 6 (`\eqref{6.2}`). -/
+/-- Sinusoidal sojourn time `τ(x) = 1 + (1 / 2) sin(x)` from Section 6 (`(6.5)`). -/
 def sinusoidalSojourn (x : ℝ) : ℝ := 1 + (1 / 2 : ℝ) * Real.sin x
 /-- Definitional unfolding lemma for `sinusoidalSojourn`. -/
 theorem sinusoidalSojourn_def (x : ℝ) : sinusoidalSojourn x = 1 + (1 / 2 : ℝ) * Real.sin x := by
@@ -876,7 +876,7 @@ theorem sinusoidalSojourn_pos (x : ℝ) : 0 < sinusoidalSojourn x := by
 /-- Uniform upper bound `sinusoidalSojourn x ≤ 3 / 2`. -/
 theorem sinusoidalSojourn_le_three_halves (x : ℝ) : sinusoidalSojourn x ≤ 3 / 2 := by
   rw [sinusoidalSojourn_def]; linarith [Real.sin_le_one x]
-/-- Total integral `∫₀^{2π} (1 + (1 / 2) sin x) dx = 2π` over one period (`\eqref{6.2}`). -/
+/-- Total integral `∫₀^{2π} (1 + (1 / 2) sin x) dx = 2π` over one period (`(6.5)`). -/
 theorem integral_sinusoidalSojourn :
     (∫ x in (0 : ℝ)..(2 * Real.pi), sinusoidalSojourn x) = 2 * Real.pi := by
   simp_rw [sinusoidalSojourn_def]
@@ -885,12 +885,12 @@ theorem integral_sinusoidalSojourn :
   rw [intervalIntegral.integral_add intervalIntegrable_const hc2, intervalIntegral.integral_const,
     intervalIntegral.integral_const_mul, integral_sin, Real.cos_zero, Real.cos_two_pi]; ring
 /-- Steady-state normalization constant `C = (∫₀^{2π} u₀) / (2π)` for `sinusoidalSojourn`
-(`\eqref{6.C}`, `\eqref{6.2}`). -/
+(`(6.3)`, `(6.5)`). -/
 theorem steadyStateConst_sinusoidalSojourn (u₀ : ℝ → ℝ) :
     steadyStateConst u₀ sinusoidalSojourn (2 * Real.pi) =
       (∫ x in (0 : ℝ)..(2 * Real.pi), u₀ x) / (2 * Real.pi) := by
   rw [steadyStateConst_def, integral_sinusoidalSojourn]
-/-- Mass-conservation identity for `C * sinusoidalSojourn` on `[0, 2π]` (`\eqref{6.C}`). -/
+/-- Mass-conservation identity for `C * sinusoidalSojourn` on `[0, 2π]` (`(6.3)`). -/
 theorem integral_steadyState_sinusoidalSojourn (u₀ : ℝ → ℝ) :
     (∫ x in (0 : ℝ)..(2 * Real.pi),
         steadyStateConst u₀ sinusoidalSojourn (2 * Real.pi) * sinusoidalSojourn x) =

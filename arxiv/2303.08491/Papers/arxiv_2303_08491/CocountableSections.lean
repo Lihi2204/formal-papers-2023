@@ -63,7 +63,7 @@ Pieter Hart, *Many subalgebras of $\mathcal{P}(\omega)/\mathit{fin}$* (`arXiv:23
     `exists_cocountableIntervalMap_of_isBernsteinSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_08491
 
@@ -80,7 +80,7 @@ noncomputable def chosenPreimage (f : CocountableIntervalMap) (y : f.imageS) : u
 
 /-- Definitional unfolding of `CocountableIntervalMap.chosenPreimage`. -/
 lemma chosenPreimage_def (f : CocountableIntervalMap) (y : f.imageS) :
-    f.chosenPreimage y = y.2.choose :=
+    f.chosenPreimage y = y.2.choose := by
   rfl
 
 /-- Every chosen preimage belongs to `f.dom`. -/
@@ -119,7 +119,7 @@ noncomputable def chosenSection (f : CocountableIntervalMap) : Set unitInterval 
 
 /-- Definitional unfolding of `CocountableIntervalMap.chosenSection`. -/
 lemma chosenSection_def (f : CocountableIntervalMap) :
-    f.chosenSection = Set.range f.chosenPreimage :=
+    f.chosenSection = Set.range f.chosenPreimage := by
   rfl
 
 @[simp, grind =]
@@ -216,12 +216,12 @@ noncomputable def chosenSectionEquivImageS (f : CocountableIntervalMap) :
 @[simp, grind =]
 lemma coe_chosenSectionEquivImageS_apply (f : CocountableIntervalMap) (x : f.chosenSection) :
     (f.chosenSectionEquivImageS x : unitInterval) =
-      f.apply x.1 (f.chosenSection_subset_dom x.2) :=
+      f.apply x.1 (f.chosenSection_subset_dom x.2) := by
   rfl
 
 @[simp, grind =]
 lemma coe_chosenSectionEquivImageS_symm_apply (f : CocountableIntervalMap) (y : f.imageS) :
-    (f.chosenSectionEquivImageS.symm y : unitInterval) = f.chosenPreimage y :=
+    (f.chosenSectionEquivImageS.symm y : unitInterval) = f.chosenPreimage y := by
   rfl
 
 /-- The chosen section `C(f)` and moved-point image `f[S(f)]` have the same cardinality. -/
@@ -405,11 +405,11 @@ def id : CocountableIntervalMap where
 
 /-- Definitional unfolding of `CocountableIntervalMap.id`. -/
 lemma id_def :
-    id = ⟨univ, by simp, ⟨Subtype.val, continuous_subtype_val⟩⟩ :=
+    id = ⟨univ, by simp, ⟨Subtype.val, continuous_subtype_val⟩⟩ := by
   rfl
 
 @[simp, grind =]
-lemma dom_id : id.dom = univ :=
+lemma dom_id : id.dom = univ := by
   rfl
 
 /-- Every element of `unitInterval` belongs to `id.dom`. -/
@@ -417,7 +417,7 @@ lemma mem_dom_id (x : unitInterval) : x ∈ id.dom :=
   mem_univ x
 
 @[simp, grind =]
-lemma apply_id (x : unitInterval) (hx : x ∈ id.dom) : id.apply x hx = x :=
+lemma apply_id (x : unitInterval) (hx : x ∈ id.dom) : id.apply x hx = x := by
   rfl
 
 /-- Every point of `[0, 1]` is fixed by `CocountableIntervalMap.id`: `id.E = Set.univ`. -/
@@ -453,11 +453,11 @@ def symm : CocountableIntervalMap where
 /-- Definitional unfolding of `CocountableIntervalMap.symm`. -/
 lemma symm_def :
     symm = ⟨univ, by simp, ⟨fun x ↦ unitInterval.symm x.1,
-      unitInterval.continuous_symm.comp continuous_subtype_val⟩⟩ :=
+      unitInterval.continuous_symm.comp continuous_subtype_val⟩⟩ := by
   rfl
 
 @[simp, grind =]
-lemma dom_symm : symm.dom = univ :=
+lemma dom_symm : symm.dom = univ := by
   rfl
 
 /-- Every element of `unitInterval` belongs to `symm.dom`. -/
@@ -466,7 +466,7 @@ lemma mem_dom_symm (x : unitInterval) : x ∈ symm.dom :=
 
 @[simp, grind =]
 lemma apply_symm (x : unitInterval) (hx : x ∈ symm.dom) :
-    symm.apply x hx = unitInterval.symm x :=
+    symm.apply x hx = unitInterval.symm x := by
   rfl
 
 /-- The midpoint `1 / 2 ∈ unitInterval`, the unique fixed point of `x ↦ 1 - x`. -/
@@ -474,11 +474,11 @@ noncomputable def midpoint : unitInterval :=
   ⟨1 / 2, by norm_num⟩
 
 /-- Definitional unfolding of `CocountableIntervalMap.midpoint`. -/
-lemma midpoint_def : midpoint = ⟨1 / 2, by norm_num⟩ :=
+lemma midpoint_def : midpoint = ⟨1 / 2, by norm_num⟩ := by
   rfl
 
 @[simp, grind =]
-lemma coe_midpoint : (midpoint : ℝ) = 1 / 2 :=
+lemma coe_midpoint : (midpoint : ℝ) = 1 / 2 := by
   rfl
 
 /-- The fixed-point locus of `x ↦ 1 - x` on `[0, 1]` is `{1 / 2}`. -/

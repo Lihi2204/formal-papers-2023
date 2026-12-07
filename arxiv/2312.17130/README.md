@@ -1,12 +1,14 @@
-# Hadwiger's Conjecture and Topological Bounds (`arXiv:2312.17130v1`)
+# Hadwiger's Conjecture and Topological Bounds (`arXiv:2312.17130v2`)
 
-Lean 4 formalization of Raphael Steiner, *"Hadwiger’s conjecture and topological bounds"*, `arXiv:2312.17130v1`. All definitions, lemmas, propositions, claims, theorems, and corollaries of the paper are formalized in `namespace Papers.arxiv_2312_17130` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom or external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Raphael Steiner, *"Hadwiger’s conjecture and topological bounds"*, `arXiv:2312.17130v2`. All definitions, lemmas, propositions, claims, theorems, and corollaries of the paper are formalized in `namespace Papers.arxiv_2312_17130` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom or external axioms.
 
 ## Formalization Notes
 
-We record one domain-boundary clarification on the empty hyperedge when stating Definition 3, the Dol'nikov–Kříž theorem (Theorem 1), and Theorem 3 of `main.tex` (`arXiv:2312.17130v1`) on the upstream `Hypergraph V` carrier:
+We record one domain-boundary clarification on the empty hyperedge when stating Definition 3, the Dol'nikov–Kříž theorem (Theorem 1), and Theorem 3 of `main.tex` (`arXiv:2312.17130v2`) on the upstream `Hypergraph V` carrier:
 
-1. **Exclusion of the empty hyperedge (`∅ ∉ E(H)`) in Definition 3, the Dol'nikov–Kříž theorem (Theorem 1, `main.tex:125–136`), and Theorem 3 (`main.tex:157–159`; `arXiv:2312.17130v1`)**:
+1. **Exclusion of the empty hyperedge (`∅ ∉ E(H)`) in Definition 3, the Dol'nikov–Kříž theorem (Theorem 1, `main.tex:125–136`), and Theorem 3 (`main.tex:157–159`; `arXiv:2312.17130v2`)**:
    - In hypergraph Kneser and colorability-defect theory, hyperedges are implicitly nonempty subsets of the ground set $V$. On the upstream carrier `Hypergraph V` (`TauCeti.Combinatorics.Hypergraph.Basic`), the empty set $\emptyset$ may belong to $E(\mathcal{H})$.
    - If $\emptyset \in E(\mathcal{H})$, then for every deletion set $U \subseteq V$, the induced subhypergraph $\mathcal{H} - U = (V \setminus U, \{e \in E : e \cap U = \emptyset\})$ still contains $\emptyset$, which cannot contain vertices of both colors under any $2$-coloring; thus $\{U \subseteq V : \mathcal{H} - U \text{ is } 2\text{-colorable}\}$ is empty and `twoColorabilityDefect H = ⊤` in `ℕ∞`. On $V = \mathrm{Fin}\,1$ with $E(\mathcal{H}) = \{\emptyset\}$, $\mathrm{KG}(\mathcal{H}) \cong K_1$ has $\chi(K_1) = 1 < \top = \mathrm{cd}(\mathcal{H})$ and satisfies $2 \le \mathrm{cd}(\mathcal{H})$ while lacking a $K_2$-minor.
    - This compiling counterexample (`twoColorabilityDefect H = ⊤`, `¬ (twoColorabilityDefect H ≤ (completeGraph (Fin 1)).chromaticNumber)`, and `(2 : ℕ∞) ≤ twoColorabilityDefect H ∧ ¬ (completeGraph (Fin 1)).HasCliqueMinor 2`) is proved in `Papers.arxiv_2312_17130.exists_empty_hyperedge_not_twoColorableAfterDeletion` (`Papers/arxiv_2312_17130/Defs.lean`), while `exists_kneserRepresentation_nonempty_edges` verifies that every simple graph $G$ admits a Kneser representation satisfying `∅ ∉ E(H)`, and `dolnikov_kriz_colorable`, `dolnikov_kriz_chromaticNumber`, and `hasCliqueMinor_of_le_twoColorabilityDefect` include `(hH : ∅ ∉ E(H))` explicitly.
@@ -16,7 +18,7 @@ We record one domain-boundary clarification on the empty hyperedge when stating 
 - **Title**: *Hadwiger’s conjecture and topological bounds*
 - **Author(s)**: Raphael Steiner
 - **Copyright**: Copyright © 2024 Raphael Steiner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.17130 (`arXiv:2312.17130v1`); DOI: https://doi.org/10.1016/j.ejc.2024.104033; *European Journal of Combinatorics* (2024), 104033.
+- **Source**: https://arxiv.org/abs/2312.17130 (`arXiv:2312.17130v2`); DOI: https://doi.org/10.1016/j.ejc.2024.104033; *European Journal of Combinatorics* (2024), 104033.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

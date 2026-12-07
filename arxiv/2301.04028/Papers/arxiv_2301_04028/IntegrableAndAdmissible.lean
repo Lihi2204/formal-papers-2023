@@ -17,7 +17,7 @@ public import PaperLib.NumberTheory.ModularForms.JacobiTheta.ZwegersAppell
 # Sections 2--4: Appell--Lerch Functions, Integrable Characters, and Principal Admissible Modules
 
 Formalizes 100% of Sections 2, 3, and 4 of Minoru Wakimoto, *On the characters of a certain series
-of N=4 superconformal modules* (`arXiv:2301.04028v1`, `main.tex:309–1625`):
+of N=4 superconformal modules* (`arXiv:2301.04028v2`, `main.tex:309–1625`):
 
 - **Section 2 (`main.tex:309–557`)**:
   - Equations (2.2) & (2.3) (`eq_2_2_appellPhi_one_int`, `eq_2_3_appellPsi_one_int`).
@@ -94,7 +94,7 @@ theorem eq_2_3_appellPsi_one_int {M : ℕ} (hM : 0 < M) (s : ℤ) (ε j k : ℝ)
    appellPsi_one_int_eq_zero hM s ε j k hτ z₁ z₂ t hz₁ hz₂,
    appellPsi_one_int_eq hM s ε j k hτ z₁ z₂ t hz₁ hz₂⟩
 
-/-- **Lemma 2.1 1) (`\label{n4:lemma:2022-1207a}`, `main.tex:408–416`)**: modular
+/-- **Lemma 2.1 1) (`main.tex:408–416`)**: modular
 $S$-transformation of $\Psi^{[M, 1; 0; \varepsilon]}_{j, k; \varepsilon'}$. -/
 theorem lemma_2_1_1_S_transform {M : ℕ} (hM : 0 < M) (ε ε' j k : ℝ)
     (hε : ε = 0 ∨ ε = 1 / 2) (hε' : ε' = 0 ∨ ε' = 1 / 2)
@@ -116,7 +116,7 @@ theorem lemma_2_1_1_S_transform {M : ℕ} (hM : 0 < M) (ε ε' j k : ℝ)
     (by rcases hε' with rfl | rfl <;> [exact ⟨0, by norm_num⟩; exact ⟨1, by norm_num⟩])
     hj hk hτ z₁ z₂ t hz₁ hz₂
 
-/-- **Lemma 2.1 2) (`\label{n4:lemma:2022-1207a}`, `main.tex:418–423`)**: modular
+/-- **Lemma 2.1 2) (`main.tex:418–423`)**: modular
 $T$-transformation $\tau \mapsto \tau + 1$ of $\Psi^{[M, 1; 0; \varepsilon]}_{j, k; \varepsilon'}$
 (both unreduced $\varepsilon + \varepsilon'$ and $\bmod 1$ reduced form). -/
 theorem lemma_2_1_2_T_transform {M : ℕ} (hM : 0 < M) (ε ε' j k : ℝ)
@@ -137,7 +137,7 @@ theorem lemma_2_1_2_T_transform {M : ℕ} (hM : 0 < M) (ε ε' j k : ℝ)
       hj hk hτ z₁ z₂ t hz₁ hz₂,
    appellPsi_one_zero_T_transform_half hM ε ε' j k hε hε' hj hk hτ z₁ z₂ t hz₁ hz₂⟩
 
-/-- **Lemma 2.2 1) (`\label{lemma:2022-1021a}`, `main.tex:435–440`)**: lattice shift
+/-- **Lemma 2.2 1) (`main.tex:435–440`)**: lattice shift
 $(j, k) \mapsto (j + a M, k + b M)$ in $\Psi^{[M, 1; 0; \varepsilon]}_{j, k}$. -/
 theorem lemma_2_2_1_lattice_shift {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (a b : ℤ)
     {τ : ℂ} (hτ : 0 < τ.im) (z₁ z₂ : ℂ)
@@ -149,7 +149,7 @@ theorem lemma_2_2_1_lattice_shift {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (a b : �
       cexp (2 * π * I * ((a : ℂ) - b) * ε) * appellPsi M 1 0 ε j k τ z₁ z₂ 0 :=
   appellPsi_one_zero_add_int_mul hM ε j k a b hτ z₁ z₂ 0 hz₁ hz₂
 
-/-- **Lemma 2.2 2) (`\label{lemma:2022-1021a}`, `main.tex:442–445`)**: combined negation and swap
+/-- **Lemma 2.2 2) (`main.tex:442–445`)**: combined negation and swap
 symmetry $\Psi^{[M, 1; 0; \varepsilon]}_{j, k}(\tau, -z_1, -z_2, 0) =
 -\Psi^{[M, 1; 0; \varepsilon]}_{-k, -j}(\tau, z_2, z_1, 0)$. -/
 theorem lemma_2_2_2_neg_swap {M : ℕ} (hM : 0 < M) (ε j k : ℝ)
@@ -161,7 +161,7 @@ theorem lemma_2_2_2_neg_swap {M : ℕ} (hM : 0 < M) (ε j k : ℝ)
     appellPsi M 1 0 ε j k τ (-z₁) (-z₂) 0 = -appellPsi M 1 0 ε (-k) (-j) τ z₂ z₁ 0 :=
   appellPsi_one_zero_neg_pair_swap hM ε j k hτ z₁ z₂ 0 hz₁ hz₂
 
-/-- **Lemma 2.2 3) (`\label{lemma:2022-1021a}`, `main.tex:449–452`)**: swap symmetry
+/-- **Lemma 2.2 3) (`main.tex:449–452`)**: swap symmetry
 $\Psi^{[M, 1; 0; \varepsilon]}_{j, k}(\tau, z_2, z_1, 0) =
 \Psi^{[M, 1; 0; \varepsilon]}_{k, j}(\tau, z_1, z_2, 0)$ for $\varepsilon \in \{0, 1/2\}$. -/
 theorem lemma_2_2_3_swap {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (hε : ε = 0 ∨ ε = 1 / 2)
@@ -175,7 +175,7 @@ theorem lemma_2_2_3_swap {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (hε : ε = 0 ∨
     (by rcases hε with rfl | rfl <;> [exact ⟨0, by norm_num⟩; exact ⟨1, by norm_num⟩])
     hτ z₁ z₂ 0 hz₁ hz₂
 
-/-- **Lemma 2.2 4) (`\label{lemma:2022-1021a}`, `main.tex:456–459`)**: negation symmetry
+/-- **Lemma 2.2 4) (`main.tex:456–459`)**: negation symmetry
 $\Psi^{[M, 1; 0; \varepsilon]}_{j, k}(\tau, -z_1, -z_2, 0) =
 -\Psi^{[M, 1; 0; \varepsilon]}_{-j, -k}(\tau, z_1, z_2, 0)$ for $\varepsilon \in \{0, 1/2\}$. -/
 theorem lemma_2_2_4_neg_pair {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (hε : ε = 0 ∨ ε = 1 / 2)
@@ -189,7 +189,7 @@ theorem lemma_2_2_4_neg_pair {M : ℕ} (hM : 0 < M) (ε j k : ℝ) (hε : ε = 0
     (by rcases hε with rfl | rfl <;> [exact ⟨0, by norm_num⟩; exact ⟨1, by norm_num⟩])
     hτ z₁ z₂ 0 hz₁ hz₂
 
-/-- **Note 2.1 (`\label{n4:note:2022-1223a}`, `main.tex:502–512`)**: fundamental difference
+/-- **Note 2.1 (`main.tex:502–512`)**: fundamental difference
 identity $\Phi^{(A(1|1))[m, s]} - \Phi^{(A(1|1))[m, s+1]} = \Phi^{[m, s]}$. -/
 theorem note_2_1_appellA11Phi_sub_succ {m : ℝ} (hm : 0 < m) (s : ℝ) {τ : ℂ} (hτ : 0 < τ.im)
     (z₁ z₂ t : ℂ) :
@@ -209,7 +209,7 @@ theorem atypicality_integrableWeight (m m₂ : ℂ) :
   ⟨bilinearForm_integrableWeight_add_rho_alpha1 m m₂,
    bilinearForm_integrableWeight_add_rho_alpha3 m m₂⟩
 
-/-- **Lemma 3.1 (`\label{n4:lemma:2022-1206a}`, `main.tex:627–632`)**: $\Lambda^{[K(m), m_2]}$ is
+/-- **Lemma 3.1 (`main.tex:627–632`)**: $\Lambda^{[K(m), m_2]}$ is
 integrable with respect to $\alpha_2$ and $\delta - \alpha_2$ iff $m, m_2 \in \mathbb{Z}_{\ge 0}$
 with $m_2 \le m$. -/
 theorem lemma_3_1_integrable_iff (m m₂ : ℂ) :
@@ -231,7 +231,7 @@ def integrableSumTerm (sign : Bool) (m m₂ : ℂ) (h : Cartan) (j : ℤ) : ℂ 
 def integrableSumF (sign : Bool) (m m₂ : ℂ) (h : Cartan) : ℂ :=
   ∑' j : ℤ, integrableSumTerm sign m m₂ h j
 
-/-- **Note 3.1 1)(i) & 2)(i) (`\label{note:2022-1012e}`, `main.tex:748–753, 764–769`)**: explicit
+/-- **Note 3.1 1)(i) & 2)(i) (`main.tex:748–753, 764–769`)**: explicit
 series expansion of $F^{(\pm)}_{\Lambda^{[K(m), m_2]} + \rho}(h)$ with $q = e^{-\delta(h)}$. -/
 theorem note_3_1_i (sign : Bool) (m m₂ : ℂ) (h : Cartan) :
     integrableSumF sign m m₂ h =
@@ -265,7 +265,7 @@ theorem note_3_1_i (sign : Bool) (m m₂ : ℂ) (h : Cartan) :
     rw [← Complex.exp_add]; congr 1; simp; ring
   rw [hnum, hd1, hd3, mul_div_assoc]
 
-/-- **Note 3.1 1)(ii) & 2)(ii) (`\label{note:2022-1012e}`, `main.tex:754–760, 770–776`)**: explicit
+/-- **Note 3.1 1)(ii) & 2)(ii) (`main.tex:754–760, 770–776`)**: explicit
 series expansion of $(r_{\alpha_2} F^{(\pm)}_{\Lambda^{[K(m), m_2]} + \rho})(h) =
 F^{(\pm)}_{\Lambda^{[K(m), m_2]} + \rho}(r_{\alpha_2}(h))$. -/
 theorem note_3_1_ii (sign : Bool) (m m₂ : ℂ) (h : Cartan) :
@@ -292,7 +292,7 @@ theorem note_3_1_ii (sign : Bool) (m m₂ : ℂ) (h : Cartan) :
     have h3 : bilinearForm alpha3 (rAlpha2 h) = bilinearForm (alpha2 + alpha3) h := by simp; ring
     rw [hn, hd, h1, h3]
 
-/-- **Note 3.2 (`\label{n4:note:2022-1203a}`, `main.tex:808–823`)**: root exponentials on
+/-- **Note 3.2 (`main.tex:808–823`)**: root exponentials on
 `coord τ z₁ z₂ t` and quadratic norm `(finiteCoord z₁ z₂ | finiteCoord z₁ z₂) = -2 z₁ z₂`. -/
 theorem note_3_2 (τ z₁ z₂ t : ℂ) :
     let h := coord τ z₁ z₂ t
@@ -311,7 +311,7 @@ theorem note_3_2 (τ z₁ z₂ t : ℂ) :
    exp_neg_alpha1_add_two_alpha2_add_alpha3_coord τ z₁ z₂ t,
    bilinearForm_finiteCoord_self z₁ z₂⟩
 
-/-- **Lemma 3.2 1)(i)–(ii) (`\label{lemma:2022-1014a}`, `main.tex:838–846`)**: for $m, m_2 \in
+/-- **Lemma 3.2 1)(i)–(ii) (`main.tex:838–846`)**: for $m, m_2 \in
 \mathbb{N}$, $F^{(+)}_{\Lambda^{[K(m), m_2]} + \rho}$ and its $r_{\alpha_2}$-reflection in Cartan
 coordinates equal $(-1)^{m_2 + 1} \Phi_{1, 2}^{(A(1|1))[m, m_2 + 1]}(\tau, z_1 + \frac{1}{2},
 z_2 + \frac{1}{2}, t)$. -/
@@ -390,7 +390,7 @@ theorem lemma_3_2_1 (m m₂ : ℕ) (τ z₁ z₂ t : ℂ) :
           norm_num
         rw [hexp_d]; simp only [↓reduceIte]; ring
 
-/-- **Lemma 3.2 2)(i)–(ii) (`\label{lemma:2022-1014a}`, `main.tex:849–855`)**: for $m, m_2 \in
+/-- **Lemma 3.2 2)(i)–(ii) (`main.tex:849–855`)**: for $m, m_2 \in
 \mathbb{N}$, $F^{(-)}_{\Lambda^{[K(m), m_2]} + \rho}$ and its $r_{\alpha_2}$-reflection in Cartan
 coordinates equal $\Phi_{1, 2}^{(A(1|1))[m, m_2 + 1]}(\tau, z_1, z_2, t)$. -/
 theorem lemma_3_2_2 (m m₂ : ℕ) (τ z₁ z₂ t : ℂ) :
@@ -421,7 +421,7 @@ theorem lemma_3_2_2 (m m₂ : ℕ) (τ z₁ z₂ t : ℂ) :
             -2 * π * I * z₂ + -(-2 * π * I * τ) * j by ring,
           Complex.exp_add]; simp only [Bool.false_eq_true, ↓reduceIte]; ring
 
-/-- **Lemma 3.3 (Repaired, `\label{lemma:2022-1120a}`, `main.tex:894–912`)**: for integers
+/-- **Lemma 3.3 (Repaired, `main.tex:894–912`)**: for integers
 $m > 0$, $0 \le m_2 \le m$, and $(\tau, z_1, z_2) \in \mathcal{C}_{\mathrm{WK}}$, the
 $\widehat{\mathfrak{psl}}(2\mid 2)$ character and supercharacter numerators (with denominator
 `a11Denom`) of $L(\Lambda^{[K(m), m_2]}; 0)$ equal
@@ -461,7 +461,7 @@ theorem admissibleSimpleRoots_eq_image (tp : AdmissibleType) (M : ℕ) (k₁ k�
     tp.admissibleTransform k₁ k₂ (baseSimpleRoots M i) = tp.simpleRoots M k₁ k₂ i :=
   tp.admissibleTransform_baseSimpleRoots M k₁ k₂ i
 
-/-- **Note 4.1 (Repaired, `\label{note:Vol.325p.73}`, `main.tex:1007–1051`)**: exact formulas for
+/-- **Note 4.1 (Repaired, `main.tex:1007–1051`)**: exact formulas for
 $\overline{y}^{-1}(z)$ and $\overline{y}^{-1}(z + \tau\beta)$ across $\heartsuit \in
 \{\mathrm{I}, \mathrm{II}, \mathrm{III}, \mathrm{IV}\}$ (repairing the `(II)`/`(IV)` transposition;
 see `not_note_4_1_II_verbatim` and `not_note_4_1_IV_verbatim` in `Counterexamples.lean`). -/
@@ -481,7 +481,7 @@ theorem note_4_1_repaired (tp : AdmissibleType) (k₁ k₂ τ z₁ z₂ : ℂ) :
   ⟨tp.weylElem_symm_finiteCoord z₁ z₂,
    tp.weylElem_symm_finiteCoord_add_smul_shiftVec k₁ k₂ τ z₁ z₂⟩
 
-/-- **Lemma 4.1 (`\label{lemma:Vol.325p.74}`, `main.tex:1058–1102`)**: explicit coordinate form of
+/-- **Lemma 4.1 (`main.tex:1058–1102`)**: explicit coordinate form of
 $(M\tau, \overline{y}^{-1}(z + \tau\beta), \frac{1}{M}(t + (z\mid\beta) + \frac{\tau|\beta|^2}{2}))$
 for $\heartsuit \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}, \mathrm{IV}\}$. -/
 theorem lemma_4_1_admissibleCoord (tp : AdmissibleType) (M k₁ k₂ τ z₁ z₂ t : ℂ) :
@@ -501,7 +501,7 @@ theorem lemma_4_1_admissibleCoord (tp : AdmissibleType) (M k₁ k₂ τ z₁ z�
   ⟨tp.admissibleCoord_eq_coord M k₁ k₂ τ z₁ z₂ t,
    tp.admissibleCoord_eq M k₁ k₂ τ z₁ z₂ t⟩
 
-/-- **Note 4.2 (`\label{note:2022-1128d}`, `main.tex:1113–1137`)**: pairings of
+/-- **Note 4.2 (`main.tex:1113–1137`)**: pairings of
 $t_\beta\overline{y}(\alpha_1 + \alpha_3)$, $\overline{y}(\alpha_1 + \alpha_3)$, and $\beta$ with
 $\alpha_2$. -/
 theorem note_4_2 (tp : AdmissibleType) (k₁ k₂ : ℂ) :
@@ -516,7 +516,7 @@ theorem note_4_2 (tp : AdmissibleType) (k₁ k₂ : ℂ) :
    tp.bilinearForm_weylElem_alpha1_add_alpha3_alpha2,
    tp.bilinearForm_shiftVec_alpha2 k₁ k₂⟩
 
-/-- **Note 4.3 (`\label{note:2022-1128c}`, `main.tex:1143–1166`)**: pairings of
+/-- **Note 4.3 (`main.tex:1143–1166`)**: pairings of
 $t_\beta\overline{y}(\alpha_1 + \alpha_3)$, $\overline{y}(\alpha_1 + \alpha_3)$, and $\beta$ with
 $\theta$. -/
 theorem note_4_3 (tp : AdmissibleType) (k₁ k₂ : ℂ) :
@@ -572,7 +572,7 @@ private lemma inWeylKacCone_admissible (tp : AdmissibleType) {M : ℕ} {k₁ k�
     rw [Complex.add_im, Complex.sub_im, hk1τ, hk12τ]
     exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
 
-/-- **Lemma 4.2 (`\label{lemma:2022-1018a}`, `main.tex:1227–1273`)**: for $M, m > 0$,
+/-- **Lemma 4.2 (`main.tex:1227–1273`)**: for $M, m > 0$,
 $0 \le m_2 \le m$, $\gcd(M, m) = 1$, $(\tau, z_1, z_2) \in \mathcal{C}_{\mathrm{WK}}$, and
 $(M, k_1, k_2)$ in the admissible parameter range, conditional on
 `KacWakimotoA11AdmissibleConjecture`, the $\widehat{\mathfrak{psl}}(2\mid 2)$ Weyl--Kac numerator
@@ -598,7 +598,7 @@ theorem lemma_4_2_admissible_char_eq_integrable
     kac_wakimoto_a11_admissible_character m m₂ hm hm₂ hcone_adm
       (tp.admissibleT M k₁ k₂ τ z₁ z₂ t) sign]
 
-/-- **Proposition 4.1 (`\label{n4:prop:2022-1212a}`, `main.tex:1283–1388`)**: conditional on
+/-- **Proposition 4.1 (`main.tex:1283–1388`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, explicit untwisted $(\pm)$ $\widehat{\mathfrak{psl}}(2\mid 2)$
 Weyl--Kac numerators of $L(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2}; 0)$ (for $M, m > 0$)
 across all four admissible types $\heartsuit \in \{\mathrm{I}, \mathrm{II}, \mathrm{III},
@@ -638,7 +638,7 @@ theorem prop_4_1_admissible_char
     cases tp <;> simp only [AdmissibleType.admissibleT_def] <;> rw [← Complex.exp_add] <;>
       congr 1 <;> push_cast <;> field_simp [hM0] <;> ring
 
-/-- **Proposition 4.2 (`\label{n4:prop:2022-1212b}`, `main.tex:1441–1574`)**: conditional on
+/-- **Proposition 4.2 (`main.tex:1441–1574`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, explicit $w_0$-twisted $(\pm)$
 $\widehat{\mathfrak{psl}}(2\mid 2)$ Weyl--Kac numerators of
 $L(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2}; 0)$ (for $M, m > 0$) across all four

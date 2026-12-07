@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaus Vertovec, Kostas Margellos, "State
-   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v1),
-   https://arxiv.org/abs/2303.10675v1, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
+   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v3),
+   https://arxiv.org/abs/2303.10675v3, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Counterexamples to Source Pseudocode and Proof Steps
 
-Formal counterexamples to two literal statements in Vertovec and Margellos (`arXiv:2303.10675v1`):
+Formal counterexamples to two literal statements in Vertovec and Margellos (`arXiv:2303.10675v3`):
 
 1. **Algorithm 1, Step 11 (`main.tex:159, 206-207`)**: The literal broadcast condition checks
    $(\ell, m) \notin \bigcup_{i=k-B+1}^k E(i)$ inside the branch $(\ell, m) \in E(k)$, which is

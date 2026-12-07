@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander A. Davydov, Stefano Marcugini,
    Fernanda Pambianco, "Further results on covering codes with radius R and codimension tR + 1",
-   arXiv:2310.02715 (v1), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
+   arXiv:2310.02715 (v2), https://arxiv.org/abs/2310.02715. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms the concrete radius-three Construction B
 specialization, direct `gMin`-based step and trace bounds, asymptotic equivalence for `dMinus`, and
-the multi-block constant-ratio counterexamples and monotone enclosure for `arXiv:2310.02715v1`:
+the multi-block constant-ratio counterexamples and monotone enclosure for `arXiv:2310.02715v2`:
 
 1. **Radius-three specialization**: `example_R3_startingSet`, `example_R3_coordPoints`, and
    `example_R3_step_geometry` in $\mathrm{PG}(3, q)$.
@@ -41,26 +41,26 @@ the multi-block constant-ratio counterexamples and monotone enclosure for `arXiv
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2310.02715v1`, Section 2.4, lines 542–563):
+* `main.tex` (`arXiv:2310.02715v2`, Section 2.4, lines 542–563):
   `example_R3_startingSet`, `example_R3_coordPoints`, `example_R3_step_geometry`.
-* `main.tex` (`arXiv:2310.02715v1`, Section 3.2, lines 650–699):
+* `main.tex` (`arXiv:2310.02715v2`, Section 3.2, lines 650–699):
   `ncard_uncoveredSet_trace_le_gMin_repaired`,
   `ncard_uncoveredSet_trace_le_gBound_repaired`, `one_sub_gMin_div_lt_exp`,
   `one_sub_gMin_sub_div_le_exp_repaired`.
-* `main.tex` (`arXiv:2310.02715v1`, Section 3.2, lines 751–755): `tendsto_natCast_div_add_one`,
+* `main.tex` (`arXiv:2310.02715v2`, Section 3.2, lines 751–755): `tendsto_natCast_div_add_one`,
   `dMinus_isEquivalent_mul_log_div`,
   `tendsto_dMinus_atTop`.
-* `main.tex` (`arXiv:2310.02715v1`, Section 5, lines 969–975):
+* `main.tex` (`arXiv:2310.02715v2`, Section 5, lines 969–975):
   `cKnw_div_cNew_three_lt_multiCodimRatio`, `tendsto_cKnw_div_cNew_multi_atTop`,
   `not_tendsto_cKnw_div_cNew_multi_const`, `cKnw_div_cNew_multi_enclosed_from_three`,
   `exists_strictMonoOn_enclosure_cKnw_div_cNew_multi`.
 
 ## Formalization notes
 
-* In Section 3.2 of `arXiv:2310.02715v1`, `\eqref{eq42:Rwp1}` uses $\mathfrak{G}^{\min}_m$ without
+* In Section 3.2 of `arXiv:2310.02715v2`, `\eqref{eq42:Rwp1}` uses $\mathfrak{G}^{\min}_m$ without
   subtracting up to `bCount R m 1 * theta (R - 3) q` forbidden points in $\Pi_m$; Theorem
   `ncard_uncoveredSet_trace_le_gMin_repaired` proves the repaired product bound directly on `gMin`.
-* At lines 969–972 of `arXiv:2310.02715v1`, the final lemma of Section 5 writes
+* At lines 969–972 of `arXiv:2310.02715v2`, the final lemma of Section 5 writes
   $c^{\mathrm{knw}}_R / c^{\mathrm{new}}_R = 3.43 R / c^{\mathrm{new}}_R$ for $R \ge 3, t \ge 2$
   and $c^{\mathrm{knw}}_R / c^{\mathrm{new}}_R \approx 3.43 e \approx 9.32 R$. At $R = 3$,
   `\eqref{eq1:c knw}` gives $c^{\mathrm{knw}}_3 = 18^{1/3} < 10.29 = 3.43 \cdot 3$

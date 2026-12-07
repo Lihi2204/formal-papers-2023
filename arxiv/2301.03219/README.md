@@ -1,6 +1,8 @@
 # Formal Matrix Rings: Isomorphism Problem (`arXiv:2301.03219v1`)
 
-Lean 4 formalization of P. A. Krylov and A. A. Tuganbaev, *Formal Matrix Rings: Isomorphism Problem* (`arXiv:2301.03219v1`) inside `namespace Papers.arxiv_2301_03219`, built on `Ring.FormalMatrixPairing` and `Ring.FormalMatrix` (`PaperLib.RingTheory.Morita.FormalMatrix.Defs`), `TwoSidedIdeal.primeRadical` (`PaperLib.RingTheory.TwoSidedIdeal.PrimeRadical`), `IsIndecomposableRing` (`PaperLib.RingTheory.SimpleModule.ExactAlgebra`), and `IsLeftOreDomain` (`PaperLib.RingTheory.OreLocalization.LeftOreDomain`). All sound definitions, Section 2 lemmas and remarks, the $(n, m)$-condition for commutative, local, and left/right principal ideal domains, Theorem 3.1.1, Corollary 3.2, and the $k \le 2$ / $n \le 2$ cases of Theorem 3.1.2 are proved under standard Lean axioms, while the unrestricted converse assertion in Theorem 3.1.2 is refuted under all standing and local paper hypotheses by an explicit $10 \times 10$ counterexample (`Papers.arxiv_2301_03219.theorem_3_1_part2_false`; see `## Refuted Key Results` and `## Formalization Notes` below).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of P. A. Krylov and A. A. Tuganbaev, *Formal Matrix Rings: Isomorphism Problem* (`arXiv:2301.03219v1`) inside `namespace Papers.arxiv_2301_03219`, built on `Ring.FormalMatrixPairing` and `Ring.FormalMatrix` (`PaperLib.RingTheory.Morita.FormalMatrix.Defs`), `TwoSidedIdeal.primeRadical` (`PaperLib.RingTheory.TwoSidedIdeal.PrimeRadical`), `IsIndecomposableRing` (`PaperLib.RingTheory.SimpleModule.ExactAlgebra`), and `IsLeftOreDomain` (`PaperLib.RingTheory.OreLocalization.LeftOreDomain`). All sound definitions, Section 2 lemmas and remarks, the $(n, m)$-condition for commutative, local, and left/right principal ideal domains, Theorem 3.1.1, Corollary 3.2, and the $k \le 2$ / $n \le 2$ cases of Theorem 3.1.2 are proved under standard Lean axioms, while the unrestricted converse assertion in Theorem 3.1.2 is refuted under all standing and local paper hypotheses by an explicit $10 \times 10$ counterexample (`Papers.arxiv_2301_03219.theorem_3_1_part2_false`; see `## Formalization Notes` below).
 
 ## Source & Attribution
 
@@ -11,10 +13,6 @@ Lean 4 formalization of P. A. Krylov and A. A. Tuganbaev, *Formal Matrix Rings: 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3.1.2** (`main.tex:146`, proof at `main.tex:160`, `arXiv:2301.03219v1`): Refuted under all standing and local paper hypotheses by `Papers.arxiv_2301_03219.theorem_3_1_part2_false` and `Papers.arxiv_2301_03219.isEmpty_formalMatrix_ringEquiv_counterexample` (with standing-hypothesis non-vacuity verified in `Papers.arxiv_2301_03219.theorem_3_1_hypotheses_nonvacuous`); see `## Formalization Notes` below for full mathematical details. No downstream results depend on refuted Theorem 3.1.2 (Corollary 3.2 is independent of Theorem 3.1.2 and is formalized unconditionally in `Papers.arxiv_2301_03219.corollary_3_2`).
 
 ## Formalization Notes
 
@@ -27,6 +25,7 @@ Lean 4 formalization of P. A. Krylov and A. A. Tuganbaev, *Formal Matrix Rings: 
   2. The two cyclic block orders $0 \to 1 \to 2 \to 3 \to 0$ (`counterexampleFactorSystem₁`) and $0 \to 2 \to 1 \to 3 \to 0$ (`counterexampleFactorSystem₂`) define binary $(\varepsilon, 1)$-factor systems on `Fin 10` whose principal factor matrices coincide and are already in canonical block form (`counterexample_principalFactorMatrix_eq`, `counterexample_isBlockCanonicalForm`).
   3. Any ring isomorphism $K_1 \simeq+* K_2$ is $\mathbb{Q}$-linear and maps $P(K_1)^2$ isomorphically onto $P(K_2)^2$, whereas $\dim_{\mathbb{Q}} P(K_1)^2 = 146 \ne 149 = \dim_{\mathbb{Q}} P(K_2)^2$, proving `IsEmpty (FormalMatrix (Fin 10) (DualNumber ℚ) counterexampleFactorSystem₁ ≃+* FormalMatrix (Fin 10) (DualNumber ℚ) counterexampleFactorSystem₂)` and `Papers.arxiv_2301_03219.theorem_3_1_part2_false`.
   4. In `Papers/arxiv_2301_03219/IsomorphismTheorem.lean` (`theorem_3_1_part2_of_two_blocks`, `theorem_3_1_part2_of_le_two`), we also formalize the positive cases of Theorem 3.1.2 that hold unconditionally for $k \le 2$ blocks or $n \le 2$.
+- **Downstream impact**: No downstream results depend on Theorem 3.1.2 (Corollary 3.2 is independent of Theorem 3.1.2 and is formalized unconditionally in `Papers.arxiv_2301_03219.corollary_3_2`).
 
 ## Scope & Summary of Results
 

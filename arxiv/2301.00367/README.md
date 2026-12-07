@@ -1,5 +1,7 @@
 # Constructing Nonstandard Hulls and Loeb Measures in Internal Set Theories
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karel Hrbacek and Mikhail G. Katz, *Constructing nonstandard hulls and Loeb measures in internal set theories* (`arXiv:2301.00367`, DOI [`10.1017/bsl.2022.43`](https://doi.org/10.1017/bsl.2022.43)).
 
 ## Formalization Notes
@@ -30,7 +32,7 @@ Formalization notes for Karel Hrbacek and Mikhail G. Katz, *Constructing nonstan
 - **Title**: *Constructing nonstandard hulls and Loeb measures in internal set theories*
 - **Author(s)**: Karel Hrbacek, Mikhail G. Katz
 - **Copyright**: Copyright © 2023 Karel Hrbacek, Mikhail G. Katz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.00367 (`arXiv:2301.00367`); DOI: https://doi.org/10.1017/bsl.2022.43
+- **Source**: https://arxiv.org/abs/2301.00367 (`arXiv:2301.00367v1`); DOI: https://doi.org/10.1017/bsl.2022.43
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

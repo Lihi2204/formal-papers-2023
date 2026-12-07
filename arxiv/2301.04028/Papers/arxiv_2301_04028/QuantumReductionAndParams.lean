@@ -11,13 +11,13 @@ module
 -/
 
 public import PaperLib.Algebra.Lie.AffineA11.MinimalQHR
-public import Papers.arxiv_2301_04028.IntegrableAndAdmissible
+import Papers.arxiv_2301_04028.IntegrableAndAdmissible
 
 /-!
 # Sections 5 & 6: QHR Characters, Highest-Weight Parameters, and Module Equivalences
 
 Formalizes 100% of Sections 5 and 6 of Minoru Wakimoto, *On the characters of a certain series of
-N=4 superconformal modules* (`arXiv:2301.04028v1`, `main.tex:1628–2654`):
+N=4 superconformal modules* (`arXiv:2301.04028v2`, `main.tex:1628–2654`):
 
 - **Section 5 (`main.tex:1628–2111`)**:
   - Untwisted and $w_0$-twisted quantum Hamiltonian reduction modules `qhrModule` ($H(\lambda)$)
@@ -60,14 +60,14 @@ abbrev qhrModule (lam : Cartan) (p₀ : ZMod 2 := 0) : SmallN4Supermodule .NS :=
 abbrev qhrModuleTw (lam : Cartan) (p₀ : ZMod 2 := 0) : SmallN4Supermodule .R :=
   qhrReducedModule .R lam p₀
 
-/-- **Equation (5.1) (`\label{n4:eqn:2022-1212b}`, `main.tex:1640–1658`)**: QHR Cartan
+/-- **Equation (5.1) (`main.tex:1640–1658`)**: QHR Cartan
 specialization equals `coord τ (z + τ / 2) (z - τ / 2) (τ / 4)`. -/
 theorem eq_5_1_qhrCoord (τ z : ℂ) :
     qhrCoord τ z = coord τ (z + τ / 2) (z - τ / 2) (τ / 4) :=
   qhrCoord_eq_coord τ z
 
-/-- **Equations (5.2a–b) (`\label{n4:eqn:2022-1212c}`, `\label{n4:eqn:2022-1212c2}`,
-`main.tex:1669–1701`)**: Euler--Poincaré character specialization along `qhrRegCoord` on
+/-- **Equations (5.2a–b) (`main.tex:1669–1701`)**: Euler--Poincaré character specialization along
+`qhrRegCoord` on
 `InSmallN4Strip τ z` with the $\widehat{\mathfrak{psl}}(2\mid 2)$ Weyl--Kac denominator
 `a11Denom`, for any non-critical, Sugawara zero-Casimir normalized weight `lam`
 (`lam.lam0 ≠ 0` and `(lam | lam + 2ρ) = 0`). -/
@@ -105,8 +105,8 @@ theorem eq_5_4_smallN4Denom_theta {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
         I * (jacobiTheta00 τ z * jacobiTheta01 τ z * jacobiTheta10 τ z) / jacobiTheta11 τ z) :=
   smallN4Denom_eq_theta_quot hτ z
 
-/-- **Equations (5.5a–b) (`\label{n4:eqn:2022-1210c1}`, `\label{n4:eqn:2022-1210c2}`,
-`main.tex:1786–1800`)**: modular $S$- and $T$-transformation laws of the $N=4$ denominators. -/
+/-- **Equations (5.5a–b) (`main.tex:1786–1800`)**: modular $S$- and $T$-transformation laws of the
+$N=4$ denominators. -/
 theorem eq_5_5_smallN4Denom_modular {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
     (smallN4Denom .NS true (-1 / τ) (z / τ) =
       -τ * cexp (2 * π * I * z ^ 2 / τ) * smallN4Denom .NS true τ z ∧
@@ -123,7 +123,7 @@ theorem eq_5_5_smallN4Denom_modular {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
         | .R => smallN4Denom .R sign τ z :=
   ⟨smallN4Denom_S_transform hτ z, fun σ sign ↦ smallN4Denom_T_transform σ sign τ z⟩
 
-/-- **Equation (5.6) (`\label{n4:eqn:2023-111a}`, `main.tex:1802–1809`)**: half-period elliptic
+/-- **Equation (5.6) (`main.tex:1802–1809`)**: half-period elliptic
 shift $z \mapsto z + 1/2$ flips `(±)` on `smallN4Denom`. -/
 theorem eq_5_6_smallN4Denom_add_half (σ : SmallN4Sector) (sign : Bool) (τ z : ℂ) :
     smallN4Denom σ sign τ (z + 1 / 2) = smallN4Denom σ (!sign) τ z :=
@@ -261,7 +261,7 @@ theorem qhrReducedModule_admissible_numerator
   · simp only [hns, ↓reduceIte, one_mul] at heq ⊢
     linear_combination heq
 
-/-- **Proposition 5.1 (Repaired, `\label{n4:prop:2022-1212c}`, `main.tex:1823–1920`)**: conditional
+/-- **Proposition 5.1 (Repaired, `main.tex:1823–1920`)**: conditional
 on `KacWakimotoA11AdmissibleConjecture`, untwisted Neveu--Schwarz `(±)` character numerators of
 $H(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ across all four admissible types
 $\heartsuit \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}, \mathrm{IV}\}$ on `InSmallN4Strip τ z`
@@ -319,7 +319,7 @@ theorem prop_5_1_repaired
      · rw [← Complex.exp_add]; congr 1; push_cast; field_simp [hM0]; ring
      · congr 1 <;> ring)
 
-/-- **Proposition 5.2 (`\label{n4:prop:2022-1212d}`, `main.tex:1973–2066`)**: conditional on
+/-- **Proposition 5.2 (`main.tex:1973–2066`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, Ramond $w_0$-twisted `(±)` character numerators of
 $H^{\mathrm{tw}}(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ across all four admissible types
 $\heartsuit \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}, \mathrm{IV}\}$ on `InSmallN4Strip τ z`
@@ -379,7 +379,7 @@ theorem prop_5_2_twisted_qhr_char
 /-! ### Section 6: $(h_\lambda, s_\lambda)$ and $(h_\lambda^{\mathrm{tw}}, s_\lambda^{\mathrm{tw}})$
 (`main.tex:2114–2654`) -/
 
-/-- **Lemma 6.1 (`\label{n4:lemma:2022-1229a}`, `main.tex:2156–2182`)**: untwisted and twisted
+/-- **Lemma 6.1 (`main.tex:2156–2182`)**: untwisted and twisted
 $J_0$-charges $s_\lambda$ and $s_\lambda^{\mathrm{tw}}$ for
 $\lambda = \Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2}$. -/
 theorem lemma_6_1_jCharge (tp : AdmissibleType) {M : ℂ} (hM : M ≠ 0) (m m₂ k₁ k₂ : ℂ) :
@@ -391,7 +391,7 @@ theorem lemma_6_1_jCharge (tp : AdmissibleType) {M : ℂ} (hM : M ≠ 0) (m m₂
   ⟨jCharge_principalAdmissibleWeight tp hM m m₂ k₁ k₂,
    jChargeTw_principalAdmissibleWeight tp hM m m₂ k₁ k₂⟩
 
-/-- **Lemma 6.2 (`\label{n4:lemma:2022-1214a}`, `main.tex:2288–2325`)**: untwisted and twisted
+/-- **Lemma 6.2 (`main.tex:2288–2325`)**: untwisted and twisted
 conformal weights $h_\lambda$ and $h_\lambda^{\mathrm{tw}}$ for
 $\lambda = \Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2}$. -/
 theorem lemma_6_2_conformalWeight (tp : AdmissibleType) {M m : ℂ} (hM : M ≠ 0) (hm : m ≠ 0)
@@ -413,13 +413,13 @@ theorem lemma_6_2_conformalWeight (tp : AdmissibleType) {M m : ℂ} (hM : M ≠ 
   ⟨conformalWeight_principalAdmissibleWeight tp hM hm m₂ k₁ k₂,
    conformalWeightTw_principalAdmissibleWeight tp hM hm m₂ k₁ k₂⟩
 
-/-- **Equation (6.2) (`\label{n4:eqn:2023-102a}`, `main.tex:2336–2344`)**: central charge
+/-- **Equation (6.2) (`main.tex:2336–2344`)**: central charge
 $c_{H(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})} = 6(\frac{m}{M} - 1)$. -/
 theorem eq_6_2_centralCharge (tp : AdmissibleType) {M : ℂ} (hM : M ≠ 0) (m m₂ k₁ k₂ : ℂ) :
     centralCharge (principalAdmissibleWeight tp M m m₂ k₁ k₂) = 6 * (m / M - 1) :=
   centralCharge_principalAdmissibleWeight tp hM m m₂ k₁ k₂
 
-/-- **Proposition 6.1 1) (`\label{n4:prop:2023-102a}`, `main.tex:2361–2371`)**: for coprime
+/-- **Proposition 6.1 1) (`main.tex:2361–2371`)**: for coprime
 positive integers $M, m$, $0 \le m_2 \le m$, $k_1, k_2 \ge 0$, and $2k_1 + k_2 \le M - 2$, both the
 untwisted (`.NS`) and Ramond-twisted (`.R`) QHR modules satisfy the graded module isomorphism
 $H^{(\mathrm{tw})}(\Lambda^{(M)[K(m), m_2](\mathrm{I})}_{k_1, k_2}) \cong
@@ -483,7 +483,7 @@ theorem prop_6_1_1_equiv_I_IV
   rw [hc, hh, hs] at e₁
   exact ⟨e₁.trans e₄.symm⟩
 
-/-- **Proposition 6.1 2) (`\label{n4:prop:2023-102a}`, `main.tex:2373–2389`)**: for coprime
+/-- **Proposition 6.1 2) (`main.tex:2373–2389`)**: for coprime
 positive integers $M, m$, $0 \le m_2 \le m$, $k_1 \ge 0$, $k_2 \ge 1$, and $2k_1 + k_2 \le M - 2$,
 both the untwisted (`.NS`) and Ramond-twisted (`.R`) QHR modules satisfy the graded module
 isomorphism $H^{(\mathrm{tw})}(\Lambda^{(M)[K(m), m_2](\mathrm{III})}_{k_1, k_2}) \cong
@@ -547,7 +547,7 @@ theorem prop_6_1_2_equiv_III_II
   rw [hc, hh, hs] at e₃
   exact ⟨e₃.trans e₂.symm⟩
 
-/-- **Proposition 6.2 (`\label{prop:2022-1204a}`, `main.tex:2405–2438`)**: explicit highest-weight
+/-- **Proposition 6.2 (`main.tex:2405–2438`)**: explicit highest-weight
 parameters $(h_\lambda, s_\lambda)$ and $(h_\lambda^{\mathrm{tw}}, s_\lambda^{\mathrm{tw}})$ in the
 nice boundary cases $\lambda = \Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2}$ with
 $\heartsuit \in \{\mathrm{I}, \mathrm{III}\}$ and $2k_1 + k_2 = M - 1$. -/
@@ -591,7 +591,7 @@ theorem niceJNS_def (tp : AdmissibleType) (k₁ : ℤ) :
 theorem niceJR_def (tp : AdmissibleType) (k₁ : ℤ) :
     niceJR tp k₁ = if tp = .I then -k₁ else k₁ + 1 := rfl
 
-/-- **Corollary 6.1 (`\label{cor:2022-1222a}`, `main.tex:2557–2647`)**: unified parameterization of
+/-- **Corollary 6.1 (`main.tex:2557–2647`)**: unified parameterization of
 $(h_\lambda, s_\lambda)$ by $j \in \frac{1}{2}\mathbb{Z}_{\mathrm{odd}}$ and of
 $(h_\lambda^{\mathrm{tw}}, s_\lambda^{\mathrm{tw}})$ by $j \in \mathbb{Z}$ for
 $\lambda = \Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2}$ ($\heartsuit \in \{\mathrm{I},

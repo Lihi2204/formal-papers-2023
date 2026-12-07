@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caroline Brosse, Oscar Defrain, Kazuhiro
    Kurita, Vincent Limouzy, Takeaki Uno, Kunihiro Wasa, "On the hardness of inclusion-wise
-   minimal separators enumeration", arXiv:2308.15444 (v1), https://arxiv.org/abs/2308.15444v1.
+   minimal separators enumeration", arXiv:2308.15444 (v2), https://arxiv.org/abs/2308.15444v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the polynomial-size graph construction $G(\Phi)$ from a 3
 and the two-way equivalence between the satisfiability of $\Phi$ and the existence of an
 inclusion-wise minimal separator of size at least $4$ in $G(\Phi)$, from Section 3 of Brosse,
 Defrain, Kurita, Limouzy, Uno, and Wasa, *On the hardness of inclusion-wise minimal separators
-enumeration* (`arXiv:2308.15444v1`).
+enumeration* (`arXiv:2308.15444v2`).
 
 ## Main declarations
 

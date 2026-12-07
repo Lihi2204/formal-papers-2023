@@ -53,7 +53,7 @@ $[a, 1]$ ($0 \le a < 1$) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.01041v1`), Section 4.1 (lines 922–934):
+- `main.tex` (`arXiv:2301.01041v2`), Section 4.1 (lines 922–934):
   positive-quadrant trapping of the stable manifold above $v = 1 / t^2$ away from $t = 0$, and
   global continuation of the unstable separatrix from $(1, 1)$ across the funnel
   $1 < v < 1 / \sqrt{t}$ to the $v$-axis $t = 0$.

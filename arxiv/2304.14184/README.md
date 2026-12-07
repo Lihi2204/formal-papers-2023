@@ -1,5 +1,7 @@
 # Compact Distance Oracles with Large Sensitivity and Low Stretch (`arXiv:2304.14184`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of every numbered theorem, lemma, and
 corollary of *Compact Distance Oracles with Large Sensitivity and Low Stretch* (`arXiv:2304.14184`),
 proved unconditionally under standard Lean axioms with zero megatheorem axioms.
@@ -9,7 +11,7 @@ proved unconditionally under standard Lean axioms with zero megatheorem axioms.
 - **Title**: *Compact Distance Oracles with Large Sensitivity and Low Stretch*
 - **Author(s)**: Davide Bilò, Keerti Choudhary, Sarel Cohen, Tobias Friedrich, Simon Krogmann, Martin Schirneck
 - **Copyright**: Copyright © 2023 Davide Bilò, Keerti Choudhary, Sarel Cohen, Tobias Friedrich, Simon Krogmann, Martin Schirneck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.14184 (`arXiv:2304.14184`)
+- **Source**: https://arxiv.org/abs/2304.14184 (`arXiv:2304.14184v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

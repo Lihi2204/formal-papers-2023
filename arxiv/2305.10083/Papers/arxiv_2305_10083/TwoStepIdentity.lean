@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hristo Sariev, Mladen Savov,
-   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v1,
-   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-ejp1132. Original paper
+   "Characterization of exchangeable measure-valued Pólya urn sequences", arXiv:2305.10083v4,
+   https://arxiv.org/abs/2305.10083, DOI: https://doi.org/10.1214/24-EJP1132. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.Kernel.CompProdEqIff
 # Separable Support Transfer and Two-Step Quadratic Urn Identity
 
 This module establishes null-set preservation for exchangeable measure-valued Pólya urn sequences
-(MVPS) in Sariev and Savov (`arXiv:2305.10083v1`), separable pullback support transfer of two-step
+(MVPS) in Sariev and Savov (`arXiv:2305.10083v4`), separable pullback support transfer of two-step
 predictive symmetry from `Measure.pi`-almost every prefix to all prefixes in a measurable
 $\nu$-conull set $G$, and the denominator-cleared master quadratic identity on bounded-mass
 rectangles.
@@ -41,16 +41,15 @@ rectangles.
 
 ## Source correspondence
 
-- `\label{section:proofs}` (proof preliminaries to `\label{result:general:balance}` and
-  `\label{result:general:main}`) in
-  `manuscript_submit_arxiv.tex`.
+- Section 4 (proof preliminaries to Theorem 3.2 and Theorem 3.7) in
+  `manuscript_submit_arxiv.tex` (`arXiv:2305.10083v4`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -133,11 +132,14 @@ theorem IsMVPS.ae_normalizeKernel_apply_eq_zero_of_measure_eq_zero [StandardBore
 def nextStepKernel (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) {n : ℕ}
     (xs : Fin n → 𝕏) : Kernel 𝕏 𝕏 :=
   (mvpsPredictiveKernel θ ν R (n + 1)).comap (fun u : 𝕏 ↦ Fin.snoc xs u)
-    ((prodSnocEquiv 𝕏 n).measurable.comp (measurable_const.prodMk measurable_id))
+    (by
+      have hm : Measurable (fun u : 𝕏 ↦ prodSnocEquiv 𝕏 n (xs, u)) :=
+        (prodSnocEquiv 𝕏 n).measurable.comp (measurable_const.prodMk measurable_id)
+      simpa only [prodSnocEquiv_apply] using hm)
 
 lemma nextStepKernel_apply (θ : ℝ) (ν : Measure 𝕏) (R : Kernel 𝕏 𝕏) {n : ℕ}
     (xs : Fin n → 𝕏) (u : 𝕏) :
-    nextStepKernel θ ν R xs u = mvpsPredictiveKernel θ ν R (n + 1) (Fin.snoc xs u) :=
+    nextStepKernel θ ν R xs u = mvpsPredictiveKernel θ ν R (n + 1) (Fin.snoc xs u) := by
   rfl
 
 lemma isMarkovKernel_nextStepKernel {θ : ℝ} (hθ : 0 < θ) (ν : Measure 𝕏)
@@ -208,7 +210,11 @@ private lemma measurable_twoStepProb {θ : ℝ} (hθ : 0 < θ) (ν : Measure �
     dsimp only [K₂]
     rw [Kernel.compProd_apply_prod hA hB, ← twoStepMeasure_real_prod hθ ν hR xs hA hB,
       measureReal_def, twoStepMeasure, Measure.compProd_apply_prod hA hB]
-    rfl
+    congr 1
+    refine lintegral_congr_ae (Eventually.of_forall fun u ↦ ?_)
+    dsimp only
+    rw [nextStepKernel_apply]
+    simp [η, prodSnocEquiv_apply]
   rw [h_eq]
   exact (K₂.measurable_coe (hA.prod hB)).ennreal_toReal
 
@@ -228,8 +234,9 @@ private lemma setIntegral_twoStep_eq [StandardBorelSpace 𝕏]
   let SA : Set Ω := (prefixTuple X n ⁻¹' T) ∩ (X n ⁻¹' D1)
   have hSA_meas1 : MeasurableSet[prefixSigma X (n + 1)] SA := by
     have hS_le : MeasurableSet[prefixSigma X (n + 1)] (prefixTuple X n ⁻¹' T) :=
-      prefixSigma_mono (X := X) (Nat.le_succ n) _ ⟨T, hT, rfl⟩
+      prefixSigma_mono (X := X) (Nat.le_succ n) _ (by rw [prefixSigma_def]; exact ⟨T, hT, rfl⟩)
     have hD1_le : MeasurableSet[prefixSigma X (n + 1)] (X n ⁻¹' D1) := by
+      rw [prefixSigma_def]
       refine ⟨(fun xs : Fin (n + 1) → 𝕏 ↦ xs (Fin.last n)) ⁻¹' D1,
         (measurable_pi_apply (Fin.last n)) hD1, ?_⟩
       ext ω; simp [prefixTuple_apply]
@@ -252,9 +259,16 @@ private lemma setIntegral_twoStep_eq [StandardBorelSpace 𝕏]
   rw [hcond_n1]
   let g_pair : (Fin n → 𝕏) × 𝕏 → ℝ := fun p ↦
     (mvpsPredictiveKernel θ ν R (n + 1) (Fin.snoc p.1 p.2)).real D2
-  have hm_g : Measurable g_pair :=
-    ((mvpsPredictiveKernel θ ν R (n + 1)).measurable_coe hD2).ennreal_toReal.comp
-      (prodSnocEquiv 𝕏 n).measurable
+  have hm_g : Measurable g_pair := by
+    have hmeas_snoc :
+        Measurable (fun p : (Fin n → 𝕏) × 𝕏 ↦ Fin.snoc (α := fun _ ↦ 𝕏) p.1 p.2) := by
+      have h_eq : (fun p : (Fin n → 𝕏) × 𝕏 ↦ Fin.snoc (α := fun _ ↦ 𝕏) p.1 p.2) =
+          ⇑(prodSnocEquiv 𝕏 n) :=
+        funext fun p ↦ (prodSnocEquiv_apply n p).symm
+      rw [h_eq]
+      exact (prodSnocEquiv 𝕏 n).measurable
+    exact ((mvpsPredictiveKernel θ ν R (n + 1)).measurable_coe hD2).ennreal_toReal.comp
+      hmeas_snoc
   have hpref_snoc : ∀ ω, prefixTuple X (n + 1) ω = Fin.snoc (prefixTuple X n ω) (X n ω) := by
     intro ω
     ext i
@@ -332,7 +346,8 @@ private lemma ae_pi_twoStepProb_symm [StandardBorelSpace 𝕏]
         ((exchangeable_iff_predictive_characterization h.measurable_coord).mp hexch).2.1
           n hn A B hA hB
       have hle_n : prefixSigma X n ≤ _ := prefixSigma_le h.measurable_coord n
-      have hTm : MeasurableSet[prefixSigma X n] (prefixTuple X n ⁻¹' T) := ⟨T, hT, rfl⟩
+      have hTm : MeasurableSet[prefixSigma X n] (prefixTuple X n ⁻¹' T) := by
+        rw [prefixSigma_def]; exact ⟨T, hT, rfl⟩
       have hf1 : Integrable
           (((fun ω ↦ (X n ω, X (n + 1) ω)) ⁻¹' (A ×ˢ B)).indicator (fun _ ↦ (1 : ℝ))) P :=
         Integrable.indicator (integrable_const 1)

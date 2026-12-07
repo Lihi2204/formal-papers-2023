@@ -1,5 +1,7 @@
 # On Mahler's Inequality and Small Integral Generators of Totally Complex Number Fields
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In Section 2 (`main.tex`, line 628), the proof of sharpness of the exponent $2d - 3$ places $d - 2$ distinct fixed points on the $(k - 1)$-sphere of radius $r$ centred at the origin together with an antipodal pair $\pm \boldsymbol{\alpha}_1$ of arbitrarily large Euclidean distance. For $k \ge 2$ this sphere construction holds verbatim (`EuclideanConfig.exponent_two_mul_sub_three_sharp_on_sphere`). In dimension $k = 1$ with $d \ge 5$, the $0$-sphere $\{-r, r\}$ contains only two points (`EuclideanConfig.not_exists_injective_fin_sub_two_sphere_dim_one`), whereas placing the $d - 2$ distinct points inside the closed ball of radius $r$ establishes sharpness of $2d - 3$ for all $k \ge 1$ and $d \ge 2$ (`EuclideanConfig.exponent_two_mul_sub_three_sharp`).
@@ -14,7 +16,7 @@ None.
 - **Title**: *On Mahler's inequality and small integral generators of totally complex number fields*
 - **Author(s)**: Murray Child, Martin Widmer
 - **Copyright**: Copyright © 2024 Murray Child, Martin Widmer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2308.05188 (`arXiv:2308.05188`); DOI: https://doi.org/10.4064/aa230601-18-9; Acta Arithmetica
+- **Source**: https://arxiv.org/abs/2308.05188 (`arXiv:2308.05188v2`); DOI: https://doi.org/10.4064/aa230601-18-9; Acta Arithmetica
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

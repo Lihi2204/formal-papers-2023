@@ -1,16 +1,18 @@
 # BASS: Boolean Automorphisms Signature Scheme
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algebraic structures, propositions, and
 quantitative bounds in:
 
 > Dima Grigoriev, Ilia Ilmer, Alexey Ovchinnikov, and Vladimir Shpilrain,
-> *BASS: Boolean Automorphisms Signature Scheme*, `arXiv:2306.11303v1` (2023).
+> *BASS: Boolean Automorphisms Signature Scheme*, `arXiv:2306.11303v2` (2023).
 
 ## Formalization Notes
 
 ### 1. Section 8: Combinations-with-Repetitions Monomial Count
 
-- **Source location**: `arXiv:2306.11303v1`, Section 8 (*Linear algebra attack*,
+- **Source location**: `arXiv:2306.11303v2`, Section 8 (*Linear algebra attack*,
   `BASS_paper_lncs.tex`, line 434):
   > "By a well-known formula of counting combinations with repetitions, the number of monomials of
   > degree at most 27 in 31 variables is equal to ${57}\choose{30}$ $\approx 1.4 \cdot 10^{16} >
@@ -43,7 +45,7 @@ quantitative bounds in:
 
 ### 2. Section 3.2 & Proposition 1(b): Constant Polynomials in $\mathbb{G}$ and the $n = 1$ Boundary Case
 
-- **Source location**: `arXiv:2306.11303v1`, Section 3.2 (`BASS_paper_lncs.tex`,
+- **Source location**: `arXiv:2306.11303v2`, Section 3.2 (`BASS_paper_lncs.tex`,
   line 192), Section 4 (`BASS_paper_lncs.tex`, line 260), and Appendix (`BASS_paper_lncs.tex`,
   line 534):
   > Section 3.2: "Assign all variables $x_1, \ldots, x_n$ to $\mathbb{G}$. Then keep adding more
@@ -94,7 +96,7 @@ quantitative bounds in:
 - **Title**: *BASS: Boolean Automorphisms Signature Scheme*
 - **Author(s)**: Dima Grigoriev, Ilia Ilmer, Alexey Ovchinnikov, Vladimir Shpilrain
 - **Copyright**: Copyright © 2023 Dima Grigoriev, Ilia Ilmer, Alexey Ovchinnikov, Vladimir Shpilrain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.11303 (`arXiv:2306.11303v1`); arXiv cs.CR / math.RA (2023)
+- **Source**: https://arxiv.org/abs/2306.11303 (`arXiv:2306.11303v2`); arXiv cs.CR / math.RA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -116,12 +118,12 @@ All results in this directory are proved under standard Lean axioms (`propext`, 
 Empirical Julia benchmark timings, key/signature Kbyte measurements, and informal cryptographic
 security heuristics (Sections 6, 7, 9, and 10) are experimental/expository prose rather than
 mathematical theorems; every formal mathematical definition, algebraic construction, proposition,
-and quantitative bound in `arXiv:2306.11303v1` is formalized and proved, with two minor repairable
+and quantitative bound in `arXiv:2306.11303v2` is formalized and proved, with two minor repairable
 statement discrepancies documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2306.11303v1`) | Lean module | Key formalized contents |
+| Source section (`arXiv:2306.11303v2`) | Lean module | Key formalized contents |
 |:--- |:--- |:--- |
 | Section 2 (`\label{description}`, lines 83–98) | `Papers/arxiv_2306_11303/Booleanization.lean` | Booleanization ideal `booleanIdeal n` (`MvPolynomial.fieldEqIdeal ℤ n`), factor algebra `Booleanization n` (`MvPolynomial.BooleanPolynomialRing ℤ n`), canonical ring isomorphisms `booleanizationRingEquiv` ($B(K) \simeq_{+\ast} ((\mathrm{Fin}\ n \to \mathrm{Bool}) \to \mathbb{Z})$) and `booleanizationFinRingEquiv` ($B(K) \simeq_{+\ast} (\mathrm{Fin}\ (2^n) \to \mathbb{Z})$), evaluation formula `aut_toBooleanization_eq_aeval` ($\varphi(P) = P(\varphi(x_1), \ldots, \varphi(x_n))$), and non-constant monomial / $(1 - \text{monomial})$ membership in $\mathbb{G}$. |
 | Section 2 & 2.1 (`\label{description}`, lines 109–166) | `Papers/arxiv_2306_11303/SignatureScheme.lean` | Extension of $\varphi \in \mathrm{Aut}(B(K))$ to $n+1$ variables via $r \in \mathbb{G}_n$ (`extendAut`), distinctness for distinct $r_1, r_2$ (`extendAut_ne_of_toBooleanization_ne`, Remark 2), signing (`signPolynomial`), combiner polynomials (`IsVerifierCombiner`, `verifierR`, `verifierS`), verification identity $S = \tilde{\varphi}_r(R)$ (`verifierS_eq_extendAut_verifierR`), deterministic verification correctness (`positiveProportion_verifierS`, `deterministicVerify_valid_signature`), and Monte Carlo proportion estimation (`monteCarloPositiveProportion`, `monteCarloVerify`, `monteCarloVerify_of_valid_signature_same_orbit`, `monteCarloPositiveProportion_exhaustive`). |

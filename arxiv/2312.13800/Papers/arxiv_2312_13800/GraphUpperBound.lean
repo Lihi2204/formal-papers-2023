@@ -17,7 +17,7 @@ public import PaperLib.Probability.LevyProcess.IsotropicStable.Covering
 /-!
 # Graph Upper Bounds via Parabolic Random Coverings (`arXiv:2312.13800`, Section 4)
 
-This module formalizes Section 4 of Kern–Pleschberger (`arXiv:2312.13800v1`), establishing
+This module formalizes Section 4 of Kern–Pleschberger (`arXiv:2312.13800v2`), establishing
 almost-sure upper bounds on the Euclidean and $\alpha$-parabolic Hausdorff dimensions of the
 perturbed graph $\mathcal{G}_T(X + f) = \{(t, X_t(\omega) + f(t)) : t \in T\}$ for any isotropic
 $\alpha$-stable Lévy process $X$ in $\mathbb{R}^d$ ($\alpha \in (0, 2]$), any time set

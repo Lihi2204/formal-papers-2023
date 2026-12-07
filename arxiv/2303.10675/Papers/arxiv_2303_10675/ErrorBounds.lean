@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaus Vertovec, Kostas Margellos, "State
-   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v1),
-   https://arxiv.org/abs/2303.10675v1, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
+   Aggregation for Distributed Value Iteration in Dynamic Programming", arXiv:2303.10675 (v3),
+   https://arxiv.org/abs/2303.10675v3, DOI: https://doi.org/10.1109/LCSYS.2023.3285655. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Error Bounds Between Aggregated Limit Values and Optimal Bellman Values
 
-Proof of Theorem 2 of Vertovec and Margellos (`arXiv:2303.10675v1`),
+Proof of Theorem 2 of Vertovec and Margellos (`arXiv:2303.10675v3`),
 bounding the approximation error $|V_\ell^*(i) - J^*(i)| \le \frac{\alpha \delta}{1 - \alpha}$ under
 all-to-all communication ($B = 0$) as well as arbitrary finite connectivity period $B \in
 \mathbb{N}$ and for the repaired threshold-gated Algorithm 1 (`thresholdDistVIRun`), where

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prashant Giri, Aleksandra Grzesiek,
    Wojciech Żuławiński, S. Sundar, Agnieszka Wyłomańska, "The modified Yule-Walker method for
    multidimensional infinite-variance periodic autoregressive model of order 1",
-   arXiv:2308.11293 (v1), https://arxiv.org/abs/2308.11293, DOI:
+   arXiv:2308.11293 (v2), https://arxiv.org/abs/2308.11293, DOI:
    https://doi.org/10.1007/s42952-022-00191-3. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Stable.PDF
 
 This module formalizes Section 3 Lemma 1 (`\label{covariation_general}`, Appendix A) and Lemma 2
 (`\label{lemma3}` and the subsequent periodicity remark) of Giri, Grzesiek, Żuławiński, Sundar,
-and Wyłomańska (`arXiv:2308.11293v1`) under standard Lean axioms.
+and Wyłomańska (`arXiv:2308.11293v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ and Wyłomańska (`arXiv:2308.11293v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2308.11293v1`), Section 3 (lines 276–321)
+- `main.tex` (`arXiv:2308.11293v2`), Section 3 (lines 276–321)
   and Appendix A (lines 688–705): Lemma 1 (`\label{covariation_general}`, Eqs. `(\ref{CV1})`
   and `(285)`), Lemma 2 (`\label{lemma3}`, Eqs. `(\ref{CV_1})` and `(313)`), and periodicity
   (line 321).

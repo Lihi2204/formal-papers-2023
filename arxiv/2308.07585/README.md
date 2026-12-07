@@ -1,5 +1,7 @@
 # Generalized Fourier Quasicrystals and Almost Periodic Sets (`arXiv:2308.07585v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergii Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`), constructed on top of `Mathlib`, `TauCeti`, `PaperLib.Analysis.AlmostPeriodic.Basic`, and `PaperLib.Analysis.AlmostPeriodic.BochnerCriterion`.
 
 ## Formalization Notes

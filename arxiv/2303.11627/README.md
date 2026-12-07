@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2303.11627v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Maksim V. Kukushkin, *Schatten-von Neumann classes with more subtle asymptotics than one of the power type*, `arXiv:2303.11627v1` (2023-03-21).
 
 ## Formalization Notes
@@ -49,10 +51,16 @@ The items below document mathematical discrepancies identified in the compiled L
 ### 6. Line 658 (Section 3.4): Trivial adjoint nullspace `N(L*) = {0}` for `L := a₂Δ + a₀`
 
 - **Source statement (`main.tex` lines 656–659)**: For $L := a_2\Delta + a_0$ with arbitrary constant complex coefficients acting in $L^2(\Omega)$ ($\Omega \subset \mathbb{E}^2$ smooth bounded domain) under Dirichlet boundary conditions, claims $\mathrm{N}(L^\ast) = 0$ and $\overline{\mathrm{R}(L)} = L^2(\Omega)$ without restricting the coefficients. Whenever $a_2 = 0$ and $a_0 = 0$, or more generally when $a_2 \ne 0$ and $a_0 / a_2$ equals a Dirichlet eigenvalue of $-\Delta$ on $\Omega$, the formal adjoint $\overline{a_2}\Delta + \overline{a_0}$ annihilates the corresponding nonzero Dirichlet eigenfunction, so $\mathrm{N}(L^\ast) \ne \{0\}$.
-- **Counterexample (`Laplacian2DApplication.lean`: `erratum_L658_laplacian_nullspace`)**: On $\Omega = (0, \pi) \times (0, \pi)$ with $a_2 = 1 \ne 0$ and $a_0 = 2$ ($-a_0/a_2 = -2$, matching $-\Delta e_{0,0} = 2 e_{0,0}$), the nonzero Dirichlet eigenfunction $e_{0,0}(x_0, x_1) = \frac{2}{\pi}\sin x_0 \sin x_1 \in L^2(\Omega)$ vanishes on $\partial\Omega$, solves $\overline{a_2}\Delta e_{0,0} + \overline{a_0} e_{0,0} = 0$, and satisfies $\langle e_{0,0}, L f\rangle = 0$ for all $f \in \mathfrak{M}_\Delta$.
-- **Repair (`Laplacian2DApplication.lean`: `lap2Nullspace_trivial`)**: Proves $\mathrm{N}(L^\ast) = \{0\}$ unconditionally under the sectorial coefficient hypothesis $-a_2 \in \mathfrak{L}_0(\theta) \setminus \{0\}$ and $a_0 \in \mathfrak{L}_0(\theta)$ ($0 \le \theta < \pi/2$), which guarantees $-a_2 \lambda_k(-\Delta) + a_0 \ne 0$ for all $k$.
+- **Counterexample (`Laplacian2DApplication.lean`: `erratum_L658_laplacian_nullspace`)**: On $\Omega = (0, \pi) \times (0, \pi)$ with $a_2 = 1 \ne 0$ and $a_0 = 2$ ($a_0/a_2 = 2$, matching $-\Delta e_{0,0} = 2 e_{0,0}$), the nonzero Dirichlet eigenfunction $e_{0,0}(x_0, x_1) = \frac{2}{\pi}\sin x_0 \sin x_1 \in L^2(\Omega)$ vanishes on $\partial\Omega$, solves $\overline{a_2}\Delta e_{0,0} + \overline{a_0} e_{0,0} = 0$, and satisfies $\langle e_{0,0}, L f\rangle = 0$ for all $f \in \mathfrak{M}_\Delta$.
+- **Repair (`Laplacian2DApplication.lean`: `lap2Nullspace_trivial`; `GeneralLaplacian2DApplication.lean`: `genLap2Nullspace_trivial`)**: Proves $\mathrm{N}(L^\ast) = \{0\}$ unconditionally under the sectorial coefficient hypothesis $-a_2 \in \mathfrak{L}_0(\theta) \setminus \{0\}$ and $a_0 \in \mathfrak{L}_0(\theta)$ ($0 \le \theta < \pi/2$), both concretely on $(0, \pi)^2$ and on arbitrary nonempty bounded open domains $\Omega \subset \mathbb{E}^2$, guaranteeing $-a_2 \lambda_k(-\Delta_\Omega) + a_0 \ne 0$ for all $k$.
 
-### 7. Line 835 (Section 3.5): Inverted singular-value exponent `s_m⁻¹` vs `s_m`
+### 7. Lines 660–671 (Section 3.4): Spectral shift $-u'' + 16u$ for 1D Sturm–Liouville $\varphi(L)$ inversion
+
+- **Source statement (`main.tex` lines 660–671, Section 3.4)**: Applies the subtle operator-function framework ($\mu = 2$, $\xi = 1/2$) to the 1D Dirichlet Sturm–Liouville operator $L u = -u''$ on $(0, \pi)$, whose Dirichlet eigenvalues are $\lambda_n = (n + 1)^2$ ($n \ge 0$, i.e., $1, 4, 9, \dots$).
+- **Issue (`DifferentialApplications.lean`: `phiFun_sturmLiouvilleEig_zero`)**: Under Eq. (11), $\varphi(z) = z^{\kappa/2} (\ln z)^\kappa (\ln\ln z)^\kappa$ vanishes at the lowest eigenvalue $\lambda_0 = 1$ ($\ln 1 = 0$, giving `phiFun (1/2) κ 1 = 0`), so unshifted $\varphi(-u'')$ is not invertible (consistent with `main.tex` line 627's restriction to sufficiently large $|z|$); moreover at $\lambda_1 = 4 < e^e$ one has $0 < \ln\ln 4 < 1$ and $\psi(4) = 2\ln 4 \ln\ln 4 < 1$, so $\ln \varphi(\lambda_1) < 0$.
+- **Repair (`DifferentialApplications.lean`: `sl_theorem1_memSchattenStar_half`, `sturmLiouville_subtle_theorem3`; `ExamplesAndErrata.lean`: `sturmLiouville_domain_and_asymptotics`)**: Proves `(H1)`/`(H2)`, Theorem 1 ($R_L \in \mathfrak{S}^\star_{1/2}$), $D_1(L) \subseteq D_1(\varphi)$, and `logPowDeriv` asymptotics directly for the unshifted operator $-u''$, and instantiates Theorem 3 for the positive spectral shift $-u'' + 16u$ (where all eigenvalues satisfy $\lambda_n + 16 \ge 17 > e^e$, ensuring $\ln(\ln(\lambda_n + 16)) > 1$, $\varphi(\lambda_n + 16) > 1$, and comparison with `example1Seq κ 16`).
+
+### 8. Line 835 (Section 3.5): Inverted singular-value exponent `s_m⁻¹` vs `s_m`
 
 - **Source statement (`main.tex` line 835, Section 3.5 counting-function relation)**: Writes
   $$s_m^{-1}(B) = o(m^{-1/\rho}) \implies \frac{n(r)}{r^\rho} \to 0$$
@@ -60,12 +68,12 @@ The items below document mathematical discrepancies identified in the compiled L
 - **Counterexample (`DifferentialApplications.lean`: `erratum_L835_singularValue_inv_typo`)**: For every $\rho > 0$, the diagonal Example 2 operator `example2Op ρ` satisfies compactness, sectoriality ($\theta = 0$), $B \in \mathfrak{S}^\star_\rho$, $s_m(B) = o((m+1)^{-1/\rho})$, and $n(r)/r^\rho \to 0$, yet $\neg\, (s_m(B)^{-1} = o((m+1)^{-1/\rho}))$.
 - **Repair (`SubtleSymbolAsymptotics.lean`: `countingFun_div_rpow_tendsto_zero_of_isLittleO`; `AbelLidskii.lean`: `theorem2_abelLidskii`)**: Proves the implication $n(r)/r^\rho \to 0$ and Theorem 2 directly from the valid rate $s_m(B) = o((m+1)^{-1/\rho})$.
 
-### 8. Lines 837 and 1111 (Section 3.5): Degenerate `m = 1` index in `(m ln m)^{-1/ρ}`
+### 9. Lines 837 and 1111 (Section 3.5): Degenerate `m = 1` index in `(m ln m)^{-1/ρ}`
 
 - **Source statement (`main.tex` lines 837 and 1111)**: Specifies $s_m = (m \ln m)^{-1/\rho}$ under $1$-based indexing $m \in \mathbb{N} = \{1, 2, \dots\}$. At $m = 1$, $1 \ln 1 = 0$, making $(1 \ln 1)^{-1/\rho}$ singular ($0^{-1/\rho}$ with $-1/\rho < 0$).
 - **Verification (`DifferentialApplications.lean`: `erratum_L837_one_log_one`)**: Verifies $1 \ln 1 = 0$ and $-1/\rho < 0$, while shifting the index to $n + 2$ ($((n + 2)\ln(n + 2))^{-1/\rho}$, as in `example2SV`) gives strictly positive singular values for all $n \in \mathbb{N}$ while preserving `example2Op` in $\mathfrak{S}^\star_\rho$ and $s_n = o((n+1)^{-1/\rho})$.
 
-### 9. Line 876, Theorem 3 (Section 3.5): Intra-block index for $\alpha > 1$
+### 10. Line 876, Theorem 3 (Section 3.5): Intra-block index for $\alpha > 1$
 
 - **Source statement (`main.tex` line 876 vs line 1033)**: Theorem 3 (line 876) states the intra-block inequality with upper index on the right-hand side:
   $$|\lambda_{N_\nu + k}|^{-1} - |\lambda_{N_\nu + k - 1}|^{-1} \le K |\lambda_{N_\nu + k}|^{\alpha - 1}, \quad k = 2, 3, \dots, N_{\nu+1} - N_\nu,$$
@@ -73,13 +81,13 @@ The items below document mathematical discrepancies identified in the compiled L
 - **Counterexample (`ErratumL876.lean`: `erratum_L876_alpha_gt_one`)**: Constructs an explicit compact positive diagonal (hence sectorial with $\theta = 0$) operator $B$ on $\ell^2(\mathbb{N}, \mathbb{C})$ satisfying $B \in \mathfrak{S}^\star_{3/2}$ and $(\ln^{1+2/3} x)'_{s_m(B)^{-1}} = o((m + 1)^{-2/3})$, for which no eigenvalue enumeration `ev`, bracket sequence `N`, and constant $K > 0$ can satisfy both the gap condition (line 872) and the literal upper-index intra-block condition (line 876) simultaneously.
 - **Repair (`AbelLidskii.lean`: `theorem3_abelLidskii_with_gaps`, `theorem3_abelLidskii_with_gaps_of_lt_one`)**: `theorem3_abelLidskii_with_gaps` proves the valid line-1033 lower-index bound jointly with line 872 and `(S1)` for all positive non-integer $\alpha > 0$, while `theorem3_abelLidskii_with_gaps_of_lt_one` additionally proves the literal line-876 upper-index bound whenever $0 < \alpha < 1$.
 
-### 10. Line 902 (Section 3.5): Mean-value lower-bound exponent $p + 1$ vs $p - 1$
+### 11. Line 902 (Section 3.5): Mean-value lower-bound exponent $p + 1$ vs $p - 1$
 
 - **Source statement (`main.tex` line 902)**: For $p \ge 1$ and $\xi_{n+1} \ge \xi_n > 0$ with $\Delta\xi_n := \xi_{n+1} - \xi_n$, writes $\xi_{n+1}^p - \xi_n^p \ge p\,\xi_n^{p+1}\Delta\xi_n$. By the mean value theorem applied to $x \mapsto x^p$ (whose derivative is $p x^{p-1}$, matching the denominator $\xi_n^{p-1}$ at line 900), the lower-bound exponent is $p - 1$ rather than $p + 1$.
 - **Counterexample (`ExamplesAndErrata.lean`: `erratum_L902_mvt_exponent`)**: With $p = 2$, $\xi_0 = 2$, $\xi_1 = 3$, one gets $\xi_1^p - \xi_0^p = 5 < 16 = p\,\xi_0^{p+1}(\xi_1 - \xi_0)$.
 - **Repair (`BetaIntegralAndGaps.lean`: `exists_frequently_power_gap`)**: Proves the Agranovich power-gap implication using the exact derivative lower bound with exponent $p - 1$.
 
-### 11. Line 1117 (Section 3.5, Example 2): Polar angle condition on `f ∈ R(B)` vs `f ∈ H`
+### 12. Line 1117 (Section 3.5, Example 2): Polar angle condition on `f ∈ R(B)` vs `f ∈ H`
 
 - **Source statement (`main.tex` line 1117, Example 2)**: Requires
   $$\bigl|\arg(f, e_n) - \arg(f, g_n)\bigr| < \theta, \quad n \in \mathbb{N},\; f \in \mathrm{R}(B),$$
@@ -99,7 +107,7 @@ The items below document mathematical discrepancies identified in the compiled L
 
 ## Scope
 
-Every module under `Papers/arxiv_2303_11627/` and `Papers/arxiv_2303_11627.lean` compiles with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) only, with zero external axioms or open conjectures assumed.
+Every module under `Papers/arxiv_2303_11627/` compiles with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) only, with zero external axioms or open conjectures assumed.
 
 ### Formalized Results from `main.tex` (Compiled Lines 1–1487)
 
@@ -115,24 +123,24 @@ Every module under `Papers/arxiv_2303_11627/` and `Papers/arxiv_2303_11627.lean`
   - Contour residue equivalence (`contourRes_circleCycle`, `tendsto_contourRes_circleCycle`) and `ℓ²`-norm convergence of regularized Abel–Lidskii series (`tendsto_contourEvalApprox`, `tendsto_diagRegOp_apply`).
   - Holomorphic symbol asymptotics for `psiFun` and `phiFun` (`tendsto_arg_psiFun_sub`, `psiFun_sector_eventually`, `re_phiFun_asymp`, `logPowDeriv_re_phiFun_isLittleO`) and normal restriction (`subtle_normal_restriction_order`).
 - **Section 3.4 (Concrete Differential Operators: 2D Dirichlet Laplacian and 1D Dirichlet Sturm–Liouville)**:
-  - **2D Dirichlet operator `L := a₂Δ + a₀` (`main.tex` lines 656–659, `μ = 1`)**: constructed on the smooth boundary-vanishing core `M_Lap2 ⊆ L²((0, π)²)` via `TauCeti.laplacian`, proving the 2D Weyl bounds `k + 1 ≤ λ_k(-Δ) ≤ 8(k + 1)`, `(H1)`/`(H2)` verification (`lap2_satisfies_H1_H2`), trivial adjoint nullspace `N(L*) = {0}` under sectorial coefficient hypotheses (`lap2Nullspace_trivial`), Theorem 1 `MemSchattenStar 1` and subtle `φ(L)` order (`lap2_theorem1_and_subtle_order`), plus `erratum_L658_laplacian_nullspace`.
-  - **Connected 1D Dirichlet Sturm–Liouville (`main.tex` lines 660–671, `μ = 2`, `ξ = 1/2`)**: complete Hilbert basis `dirichletSinBasis` on `L²(0, π)`, boundary/ODE verification `dirichletSin_boundary_and_ode`, explicit differential operator `sturmLiouvilleRawOp` (`-u'' + a₀ u`) on `M_SL`, `(H1)`/`(H2)` and Theorem 1 `MemSchattenStar (1/2)` for `-u''` (`sl_satisfies_H1_H2`, `sl_theorem1_memSchattenStar_half`), `phiFun (1/2) κ 1 = 0` at `λ₀ = 1`, and full wiring of `-u'' + 16u` through `sectorialFormInv` to `theorem3_abelLidskii_with_gaps` (`sturmLiouville_subtle_theorem3`, `sturmLiouville_subtle_theorem3_concrete`).
-  - *Boundary note*: Subsections 1–4 of Section 3.4 (lines 676–775: Kolmogorov operator, elliptic + Kipriyanov combination, elliptic + Riesz potential combination, and shift-semigroup fractional-power perturbation) only recall concrete PDE/fractional operator definitions and cite external prior papers without stating or proving new theorems in `main.tex`; accordingly they are outside the formalized theorem scope.
+  - **2D Dirichlet operator `L := a₂Δ + a₀` (`main.tex` lines 656–659, `μ = 1`) on general domains**: `GeneralLaplacian2DApplication.lean` constructs `L = a₂Δ + a₀` on the complexified $H^1_0(\Omega)$ Dirichlet eigenbasis `MGenLap2 ⊆ L²(Ω)` for any nonempty bounded open domain $\Omega \subset \mathbb{E}^2$ (in particular any nonempty smooth bounded domain), proves Courant–Hilbert Weyl bounds `e₁ (k + 1) ≤ λ_k(-Δ_Ω) ≤ e₂ (k + 1)` (`genLap2_weyl_bounds`), distributional PDE agreement against `C_c^∞(Ω)` (`genLap2OpOnCore_distributional`), `(H1)`/`(H2)` verification (`genLap2_satisfies_H1_H2`), trivial adjoint nullspace `N(L*) = {0}` and dense range (`genLap2Nullspace_trivial`, `genLap2_dense_range`) under sectorial coefficient hypotheses, Theorem 1 `MemSchattenStar 1` and subtle `φ(L)` order (`genLap2_theorem1_and_subtle_order`), and a concrete non-rectangular unit-disk witness (`genLap2_unitBall_witness`).
+  - **2D Dirichlet operator `L := a₂Δ + a₀` on `(0, π)²`**: `Laplacian2DApplication.lean` gives the explicit Fourier-sine construction on `MLap2 ⊆ L²((0, π)²)` via `TauCeti.laplacian`, explicit Weyl bounds `k + 1 ≤ λ_k(-Δ) ≤ 8(k + 1)`, `(H1)`/`(H2)`, `N(L*) = {0}`, Theorem 1 `MemSchattenStar 1` + subtle `φ(L)` order (`lap2_theorem1_and_subtle_order`), and `erratum_L658_laplacian_nullspace`.
+  - **Connected 1D Dirichlet Sturm–Liouville (`main.tex` lines 660–671, `μ = 2`, `ξ = 1/2`)**: complete Hilbert basis `dirichletSinBasis` on `L²(0, π)`, boundary/ODE verification `dirichletSin_boundary_and_ode`, explicit differential operator `sturmLiouvilleRawOp` (`-u'' + a₀ u`) on `MSL`, `(H1)`/`(H2)` and Theorem 1 `MemSchattenStar (1/2)` for `-u''` (`sl_satisfies_H1_H2`, `sl_theorem1_memSchattenStar_half`), `phiFun (1/2) κ 1 = 0` at `λ₀ = 1`, and full wiring of `-u'' + 16u` through `sectorialFormInv` to `theorem3_abelLidskii_with_gaps` (`sturmLiouville_subtle_theorem3`, `sturmLiouville_subtle_theorem3_concrete`).
+  - **Section 3.4 subsections 1–4 (lines 676–775)**: Kolmogorov operator, elliptic + Kipriyanov combination, elliptic + Riesz potential combination, and shift-semigroup fractional-power perturbation recall concrete PDE and fractional operator definitions from prior literature without stating or proving separate theorems in `main.tex`.
 - **Section 3.5 (Theorems 2 and 3, Remark, and Example 2)**:
   - Resolvent estimates outside closed sectors (`isUnit_one_sub_smul_and_norm_ringInverse_le`), quasinilpotent sectorial rigidity (`quasinilpotent_sectorial_eq_zero`), root-subspace residue blocks (`sum_eigenvalueResidueTerm_eq_cycleIntegral`), and contour cell telescoping (`satisfiesS1_of_ring_bounds`).
-  - Integral transform Eq. (14) (`tendsto_log_mul_betaIntegral_zero`), canonical product bound (`tprod_one_add_mul_singularValue_le_exp_beta`), Section 3.5 counting-function implications (`countingFun_div_rpow_tendsto_zero_of_isLittleO`, `log_mul_countingFun_div_rpow_tendsto_zero`), Agranovich power gaps (`exists_frequently_power_gap`), and annular Levin minimum-modulus resolvent bounds (`exists_annular_resolvent_bound`).
+  - Integral transform Eq. (14) (`tendsto_log_mul_betaIntegral_zero`), canonical product bound (`tprod_one_add_mul_singularValue_le_exp_beta`), Section 3.5 counting-function implications (`countingFun_div_rpow_tendsto_zero_of_isLittleO`, `log_mul_countingFun_div_rpow_tendsto_zero_of_logPowDeriv`), Agranovich power gaps (`exists_frequently_power_gap`), and annular Levin minimum-modulus resolvent bounds (`exists_annular_resolvent_bound`).
   - **Theorem 2** (`theorem2_abelLidskii`): Abel–Lidskii basis expansion `(S1)` under `s_n(B) = o(n^{-1/α})` for positive non-integer `α` and `θ < π / (2α)`.
   - **Theorem 3** (`theorem3_abelLidskii_with_gaps`, `theorem3_abelLidskii_with_gaps_of_lt_one`): Abel–Lidskii expansion `(S1)` with power-type inter-block gaps (line 872) and intra-block clustering (line 1033 for all positive non-integer `α > 0`, and literal line 876 for `0 < α < 1`; see `## Formalization Notes` for `α > 1`).
   - **Remark** (lines 1092–1108): unconditional Schatten-star equivalence `memSchattenStar_iff_realPart_of_isSectorialCLM`, `sectorial_isLittleO_singularValue_of_realPart`, and `sectorial_logPowDeriv_isLittleO_of_realPart`.
   - **Example 2**: polar sectoriality criteria (`isSectorialCLM_of_polar_series`, `isSectorialCLM_of_polar_series_arg`), diagonal operator `example2Op_theorem2_cond`, and strictly non-normal witness `example2NonNormalOp_properties`.
 - **Joint Non-Vacuity Witnesses & Formalization Notes Counterexamples**:
-  - Concrete non-selfadjoint / non-normal joint witnesses (`theorem1_joint_witness`, `theorem2_joint_witness`, `theorem3_joint_witness`) and machine-checked counterexamples for eleven compiled-source discrepancies (detailed in `## Formalization Notes`).
+  - Concrete non-selfadjoint / non-normal joint witnesses (`theorem1_joint_witness`, `theorem2_joint_witness`, `theorem3_joint_witness`) and machine-checked counterexamples for compiled-source discrepancies (detailed in `## Formalization Notes`).
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2303_11627.lean` | Public root umbrella re-exporting all 17 paper modules |
 | `Papers/arxiv_2303_11627/Defs.lean` | Sectors, sectorial CLMs, `MemSchattenStar`, `countingFun`, `logPowDeriv`, `(H1)`/`(H2)`, Hankel contour integrals, Lidskii blocks, `(S1)` |
 | `Papers/arxiv_2303_11627/BetaIntegralAndGaps.lean` | Beta integral transform (Eq. (14)), canonical product bound, Agranovich power-gap lemmas |
 | `Papers/arxiv_2303_11627/WeightedOperatorCalc.lean` | Example 1, weighted Hilbert space `(H1)`/`(H2)`, real-part eigenvalues (Eq. (10)) |
@@ -148,7 +156,8 @@ Every module under `Papers/arxiv_2303_11627/` and `Papers/arxiv_2303_11627.lean`
 | `Papers/arxiv_2303_11627/AbelLidskii.lean` | Unconditional `ℜ` equivalence, Theorem 2, Theorem 3 (including `0 < α < 1` upper-index case) |
 | `Papers/arxiv_2303_11627/ErratumL876.lean` | Counterexample `erratum_L876_alpha_gt_one` refuting literal line 876 jointly with line 872 at `α = 3/2` |
 | `Papers/arxiv_2303_11627/JointWitnesses.lean` | Joint non-selfadjoint / non-normal non-vacuity witnesses for Theorems 1, 2, and 3 |
-| `Papers/arxiv_2303_11627/Laplacian2DApplication.lean` | 2D Dirichlet operator `L := a₂Δ + a₀` (`μ = 1`), Weyl bounds, `N(L*) = {0}`, Theorem 1 + subtle order, `erratum_L658_laplacian_nullspace` |
+| `Papers/arxiv_2303_11627/GeneralLaplacian2DApplication.lean` | General-domain 2D Dirichlet operator `L := a₂Δ + a₀` (`μ = 1`) on arbitrary nonempty bounded open `Ω ⊂ E²`, Courant–Hilbert Weyl bounds, distributional PDE, `N(L*) = {0}`, dense range, Theorem 1 + subtle order, unit-disk witness |
+| `Papers/arxiv_2303_11627/Laplacian2DApplication.lean` | Concrete `(0, π)²` 2D Dirichlet operator `L := a₂Δ + a₀` (`μ = 1`), explicit Weyl bounds, `N(L*) = {0}`, Theorem 1 + subtle order, `erratum_L658_laplacian_nullspace` |
 | `Papers/arxiv_2303_11627/DifferentialApplications.lean` | Connected 1D Sturm–Liouville (`-u''` and `-u'' + 16u` wired to Theorem 3) and formalization notes counterexamples (`L1117`, `L835`, `L837/1111`) |
 
 ### Supporting Paper-Independent `PaperLib` Modules Added

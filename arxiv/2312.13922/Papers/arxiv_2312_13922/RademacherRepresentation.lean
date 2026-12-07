@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph Kalarickal, David Rotunno, Salil
    Singh, and Tomasz Tkocz, "Convexity properties of sections of 1-symmetric bodies and
-   Rademacher sums", arXiv:2312.13922 (v1), https://arxiv.org/abs/2312.13922 (published in
+   Rademacher sums", arXiv:2312.13922 (v3), https://arxiv.org/abs/2312.13922 (published in
    Proc. Amer. Math. Soc. Ser. B 12 (2025), 187-196). Original paper copyright (c) 2023-2024
    the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5, see
@@ -25,7 +25,7 @@ analysis, and the inverse-moment log-convexity conjecture) and Section 3.4 (repr
 `L¹` Rademacher norms as finite maxima of linear forms over ordered nonnegative coefficients,
 and the resulting alternative proof of log-convexity) of Joseph Kalarickal, David Rotunno, Salil
 Singh, and Tomasz Tkocz, *"Convexity properties of sections of 1-symmetric bodies and Rademacher
-sums"* (`arXiv:2312.13922v1`), proved under standard Lean axioms.
+sums"* (`arXiv:2312.13922v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -108,7 +108,7 @@ sums"* (`arXiv:2312.13922v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2312.13922v1`):
+Anchored to `main.tex` (`arXiv:2312.13922v3`):
 * Section 3.2 (lines 293–305): `Papers.arxiv_2312_13922.stretchedCrossPolytope`,
   `Papers.arxiv_2312_13922.stretchedCrossPolytopeDiagProj`,
   `Papers.arxiv_2312_13922.volume_real_stretchedCrossPolytopeDiagProj`,
@@ -131,7 +131,7 @@ Anchored to `main.tex` (`arXiv:2312.13922v1`):
 
 ## Formalization Notes
 
-In Section 3.2 (`main.tex`, `arXiv:2312.13922v1`, lines 297–299),
+In Section 3.2 (`main.tex`, `arXiv:2312.13922v3`, lines 297–299),
 the `(n - 1)`-volume of each facet of `conv{± e^{t_j} e_j}` is written as
 `n (∑ e^{-2t_j})^{1/2} e^{∑ t_j}` instead of `((n - 1)!)⁻¹ (∑ e^{-2t_j})^{1/2} e^{∑ t_j}`
 (omitting the simplex factor `1 / n!` in `n / n!`), and the subsequent application of Cauchy's

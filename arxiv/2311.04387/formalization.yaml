@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2311.04387"
-  description: "Lean 4 formalization of \"The Maximum Overlap Time in the M/M/1 Queue\" (arXiv:2311.04387v1)."
+  description: "Lean 4 formalization of \"The Maximum Overlap Time in the M/M/1 Queue\" (arXiv:2311.04387v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
     authors:
       - "Sergio Palomo"
       - "Jamol Pender"
-    id: "https://arxiv.org/abs/2311.04387v1"
+    id: "https://arxiv.org/abs/2311.04387v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2023
-    url: "https://arxiv.org/abs/2311.04387v1"
+    url: "https://arxiv.org/abs/2311.04387v2"
     source_category: "arxiv"
-    arxiv: "2311.04387v1"
+    arxiv: "2311.04387"
+    arxiv_version: "v2"
     submitted_date: "2023-11-07"
     updated_date: "2023-11-13"
 

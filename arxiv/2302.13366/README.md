@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2302.13366v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of S. M. Bakiev and A. A. Kon'kov, *"On the existence of solutions of the Dirichlet problem for $p$-Laplacian on Riemannian manifolds"* (`arXiv:2302.13366v1`).
 
 ## Formalization Notes

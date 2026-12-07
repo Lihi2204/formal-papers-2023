@@ -1,5 +1,7 @@
 # Conway and Doyle Can Divide by Three, But I Can't (`arXiv:2309.11634`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Patrick Lutz, *"Conway and Doyle Can Divide by Three, But I Can't"* (`arXiv:2309.11634`, DOI `10.1007/s00283-023-10296-0`), verified with zero `sorry`s under standard Lean axioms.
 
 ## Overview
@@ -67,7 +69,7 @@ None.
 - **Title**: *Conway and Doyle Can Divide by Three, But I Can't*
 - **Author(s)**: Patrick Lutz
 - **Copyright**: Copyright © 2023 Patrick Lutz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.11634 (`arXiv:2309.11634`); DOI: https://doi.org/10.1007/s00283-023-10296-0; Springer Mathematics Journals (Rank #176)
+- **Source**: https://arxiv.org/abs/2309.11634 (`arXiv:2309.11634v1`); DOI: https://doi.org/10.1007/s00283-023-10296-0; Springer Mathematics Journals (Rank #176)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

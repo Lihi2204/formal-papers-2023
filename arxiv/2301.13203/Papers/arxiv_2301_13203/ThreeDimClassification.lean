@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Trace
 Formalization of the complete isomorphism classification of nonzero three-dimensional complex
 symmetric Leibniz algebras supporting Section 5.2 (Table I) and Erratum 2 of Zhiqi Chen,
 Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved using standard Lean axioms.
+(`arXiv:2301.13203v3`), proved using standard Lean axioms.
 
 ## Main declarations
 

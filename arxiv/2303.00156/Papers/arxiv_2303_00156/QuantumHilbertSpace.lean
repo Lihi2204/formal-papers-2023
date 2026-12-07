@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian P. C. Lim, "An unitary
    representation of inhomogeneous ${\rm SL}(2,\mathbb{C})$ using surfaces in $\mathbb{R}^4$",
-   arXiv:2303.00156 (v1), https://arxiv.org/abs/2303.00156. Original paper copyright (c) 2023
+   arXiv:2303.00156 (v4), https://arxiv.org/abs/2303.00156. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 Formalizes the Hilbert-space completion `QuantumHilbertSpace 𝒱` ($\mathscr{H}$, Section 3,
 Definition `d.inn.2`, and the non-separability proposition `main.tex:335-341`) of Adrian P. C. Lim,
 *An unitary representation of inhomogeneous $\mathrm{SL}(2, \mathbb{C})$ using surfaces in
-$\mathbb{R}^4$* (`arXiv:2303.00156v1`), under standard Lean axioms:
+$\mathbb{R}^4$* (`arXiv:2303.00156v4`), under standard Lean axioms:
 
 - `QuantumHilbertSpace 𝒱`: completion of the separation quotient of `SurfaceVectorSpace 𝒱` with
   canonical linear isometry `toHilbert` (`toHilbertCLM`), piece embedding `ofSurfacePiece`, and

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.04041v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ahmed Zahari, *Classification, $\alpha^k$-Derivations and Centroids of
 $4$-dimensional Complex Hom-associative Dialgebras* (`arXiv:2305.04041v1`,
 `main.tex`).
@@ -12,45 +14,7 @@ derivation, and centroid claims in Sections 3–5 fail under the paper's standin
 hypotheses; each is formally disproved in `namespace Papers.arxiv_2305_04041` under standard
 Lean axioms only (with standing-hypothesis non-vacuity witnesses). Two downstream 4-dimensional
 tables—Theorem 4.11 and Theorem 5.10—depend strictly on the refuted 4-dimensional classification
-(Theorem 3.3) and are omitted (see `## Refuted Key Results` below).
-
-## Refuted Key Results
-
-Each refuted statement in `main.tex` (`arXiv:2305.04041v1`) has a
-public zero-`sorry` disproof theorem in `Papers.arxiv_2305_04041` under standard Lean axioms
-only:
-
-- **Theorem 3.1 (`main.tex:503–630`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_theo1_completeness` (plus invalid table entries
-  `Papers.arxiv_2305_04041.refute_theo1_hd2_2_invalid` and
-  `Papers.arxiv_2305_04041.refute_theo1_hd2_6_invalid`).
-- **Theorem 3.2 (`main.tex:695–954`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_td2_completeness` (plus non-multiplicative table entries
-  `Papers.arxiv_2305_04041.refute_td2_hd3_1_not_multiplicative` and
-  `Papers.arxiv_2305_04041.refute_td2_hd3_4_not_multiplicative`).
-- **Theorem 3.3 (`main.tex:998–1520`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_td3_completeness` (plus non-multiplicative table entry
-  `Papers.arxiv_2305_04041.refute_td3_hd4_7_not_multiplicative`).
-  Downstream results not formalized (depend on refuted Theorem 3.3):
-  Theorem 4.11 (`main.tex:1926–2198`, 4-dimensional derivation table) and
-  Theorem 5.10 (`main.tex:2615–2865`, 4-dimensional centroid table).
-- **Proposition 4.6 (`main.tex:1647–1668`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_prop46_pro1` (repaired in characteristic zero by
-  `Papers.arxiv_2305_04041.isAssocTripleDerivation_iff_jordan_and_symm`).
-- **Proposition 4.7 (`main.tex:1670–1679`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_prop47_genTripleDerivation`.
-- **Theorem 4.9 (`main.tex:1734–1777`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_thm49_2d_derivation_dim`.
-- **Theorem 4.10 (`main.tex:1784–1925`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_thm410_dthieo2_3d_derivation_dim`.
-- **Corollary 4.12 (`main.tex:2200–2206`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_cor412_dim_bounds`.
-- **Theorem 5.8 (`main.tex:2329–2437`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_thm58_cthieo1_2d_centroid`.
-- **Theorem 5.9 (`main.tex:2440–2613`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_thm59_cthieo2_3d_centroid`.
-- **Corollary 5.11 (`main.tex:2867–2873`, `arXiv:2305.04041v1`):**
-  `Papers.arxiv_2305_04041.refute_cor511_centroid_dim_bounds`.
+(Theorem 3.3) and are omitted (see `## Formalization Notes` below).
 
 ## Formalization Notes
 
@@ -158,51 +122,60 @@ and are verified in Lean 4 under standard axioms (`propext`, `Classical.choice`,
 
 ### Refuted Claims & Omitted Downstream Dependents
 
+Each statement below from `main.tex` (`arXiv:2305.04041v1`) has a public zero-`sorry` disproof
+theorem in `Papers.arxiv_2305_04041` under standard Lean axioms only:
+
 - **Theorem 3.1 (`main.tex:503–630`, `arXiv:2305.04041v1`):**
   `Papers.arxiv_2305_04041.refute_theo1_completeness` constructs `eigenTwoWitness2D`
   (multiplicative, nonzero products, bijective $\alpha = \mathrm{diag}(1, 2)$) which is not
   isomorphic to any dialgebra with any of the 9 listed twisting maps
   (`eigenTwoWitness2D_isEmpty_equiv_theo1`); listed entries $\mathcal{H}d_2^2$ and
   $\mathcal{H}d_2^6$ also fail the Hom-dialgebra axioms
-  (`refute_theo1_hd2_2_invalid`, `refute_theo1_hd2_6_invalid`). Standing-hypothesis non-vacuity
+  (`Papers.arxiv_2305_04041.refute_theo1_hd2_2_invalid`,
+  `Papers.arxiv_2305_04041.refute_theo1_hd2_6_invalid`). Standing-hypothesis non-vacuity
   is proved in `exists_nontrivial_homDialgebra_fin2_complex`.
 - **Theorem 3.2 (`main.tex:695–954`, `arXiv:2305.04041v1`):**
   `Papers.arxiv_2305_04041.refute_td2_completeness` constructs `eigenTwoWitness3D`
   (multiplicative, nonzero products, bijective $\alpha = \mathrm{diag}(1, 2, 1)$) not isomorphic
   to any algebra with any of the 14 listed twisting maps (`eigenTwoWitness3D_isEmpty_equiv_td2`);
   entries $\mathcal{H}d_3^1$ and $\mathcal{H}d_3^4$ also fail multiplicativity
-  (`refute_td2_hd3_1_not_multiplicative`, `refute_td2_hd3_4_not_multiplicative`). Standing-hypothesis
+  (`Papers.arxiv_2305_04041.refute_td2_hd3_1_not_multiplicative`,
+  `Papers.arxiv_2305_04041.refute_td2_hd3_4_not_multiplicative`). Standing-hypothesis
   non-vacuity is proved in `exists_nontrivial_mult_homDialgebra_fin3_complex`.
 - **Theorem 3.3 (`main.tex:998–1520`, `arXiv:2305.04041v1`):**
   `Papers.arxiv_2305_04041.refute_td3_completeness` proves that all 20 listed twisting maps
   $\alpha$ are non-injective (`not_injective_td3Alpha`), hence none is isomorphic to
   `idWitness4DReal` ($\alpha = I$) or `eigenTwoWitness4DReal` ($\alpha = \mathrm{diag}(1, 2, 1, 1)$);
-  entry $\mathcal{H}d_4^7$ fails multiplicativity (`refute_td3_hd4_7_not_multiplicative`).
+  entry $\mathcal{H}d_4^7$ fails multiplicativity
+  (`Papers.arxiv_2305_04041.refute_td3_hd4_7_not_multiplicative`).
   Standing-hypothesis non-vacuity is proved in `exists_nontrivial_mult_homDialgebra_fin4_real`.
 - **Propositions 4.6–4.7 (`main.tex:1647–1679`, `arXiv:2305.04041v1`):**
-  `refute_prop46_pro1` and `refute_prop47_genTripleDerivation` refute the printed cyclic-sum
-  conditions on `truncPoly3HomDialgebra`, while `isAssocTripleDerivation_iff_jordan_and_symm`
+  `Papers.arxiv_2305_04041.refute_prop46_pro1` and
+  `Papers.arxiv_2305_04041.refute_prop47_genTripleDerivation` refute the printed cyclic-sum
+  conditions on `truncPoly3HomDialgebra`, while
+  `Papers.arxiv_2305_04041.isAssocTripleDerivation_iff_jordan_and_symm`
   and `isGenAssocTripleDerivation_iff_genJordan_and_symm` give the exact characteristic-zero
   polarizations.
 - **Theorems 4.9–4.10 & Corollary 4.12 (`main.tex:1734–1925, 2200–2206`, `arXiv:2305.04041v1`):**
   `singleSquareHomDialgebra n` has $\dim_{\mathbb{C}} \mathrm{Der}_\alpha = 1 + (n + 1)^2$,
-  attaining $2 \ne 1$ in 2D (`refute_thm49_2d_derivation_dim`), $5 > 4$ in 3D
-  (`refute_thm410_dthieo2_3d_derivation_dim`), and (with `zeroIdHomDialgebra 2` and
-  `coordProdHomDialgebra 4`) disproving the dimension bounds of Corollary 4.12
-  (`refute_cor412_dim_bounds`).
+  attaining $2 \ne 1$ in 2D (`Papers.arxiv_2305_04041.refute_thm49_2d_derivation_dim`), $5 > 4$ in 3D
+  (`Papers.arxiv_2305_04041.refute_thm410_dthieo2_3d_derivation_dim`), and (with
+  `zeroIdHomDialgebra 2` and `coordProdHomDialgebra 4`) disproving the dimension bounds of
+  Corollary 4.12 (`Papers.arxiv_2305_04041.refute_cor412_dim_bounds`).
 - **Theorem 5.8 (`main.tex:2329–2437`, `arXiv:2305.04041v1`):**
   `singleSquareHomDialgebra 0` has $\dim_{\mathbb{C}} \mathrm{Cent}_{(\alpha)} = 2$ and admits a
   nonzero nilpotent centroid (`isAlphaCentroid_singleSquareZeroNilpotentCentroid`), refuting the
-  2-dimensional centroid classification (`refute_thm58_cthieo1_2d_centroid`).
+  2-dimensional centroid classification (`Papers.arxiv_2305_04041.refute_thm58_cthieo1_2d_centroid`).
 - **Theorem 5.9 (`main.tex:2440–2613`, `arXiv:2305.04041v1`):**
   `singleSquareHomDialgebra 1` has $\dim_{\mathbb{C}} \mathrm{Cent}_{(\alpha)} = 5 > 4$, refuting
-  the claimed 3-dimensional centroid upper bound (`refute_thm59_cthieo2_3d_centroid`).
+  the claimed 3-dimensional centroid upper bound
+  (`Papers.arxiv_2305_04041.refute_thm59_cthieo2_3d_centroid`).
 - **Corollary 5.11 (`main.tex:2867–2873`, `arXiv:2305.04041v1`):**
   Using $\dim_{\mathbb{C}} \mathrm{Cent}_{(\alpha)}(\text{singleSquareHomDialgebra } n) = 1 + (n + 1)^2$,
   the witnesses `zeroIdHomDialgebra 2` (dimension $4 > 3$), `zeroIdHomDialgebra 3` (dimension
   $9 > 5$), and `singleSquareHomDialgebra 2` (dimension $10 > 6$) refute all three claimed
-  centroid-dimension upper bounds (`refute_cor511_centroid_dim_bounds`).
-- **Downstream tables of Theorem 3.3:**
+  centroid-dimension upper bounds (`Papers.arxiv_2305_04041.refute_cor511_centroid_dim_bounds`).
+- **Downstream tables of Theorem 3.3 (not formalized):**
   Theorem 4.11 (`main.tex:1926–2198`, 4-dimensional derivation table) and
   Theorem 5.10 (`main.tex:2615–2865`, 4-dimensional centroid table) tabulate
   entries indexed directly by the refuted 4-dimensional classification (Theorem 3.3).

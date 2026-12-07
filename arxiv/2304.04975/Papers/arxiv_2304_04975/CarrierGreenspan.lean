@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexei Rybkin, Efim Pelinovsky, Noah
    Palmer, "Inverse problem for the nonlinear long wave runup on a plane sloping beach",
-   arXiv:2304.04975 (v1), https://arxiv.org/abs/2304.04975v1. Original paper copyright (c) 2023
+   arXiv:2304.04975 (v2), https://arxiv.org/abs/2304.04975v2. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Carrier-Greenspan Hodograph Transformation and Linearization
 
 This module formalizes the Carrier-Greenspan (CG) hodograph transformation from Section 2 of
-Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v1`), establishing forward/backward coordinate
+Rybkin, Pelinovsky, and Palmer (`arXiv:2304.04975v2`), establishing forward/backward coordinate
 inversion, the forward and inverse hodograph Jacobian determinants, equivalence between the
 nonlinear shallow water system and the linear hyperbolic CG system, and reduction to the
 cylindrical wave equation (including the $\tau = \lambda / 2$ time rescaling).
@@ -46,7 +46,7 @@ cylindrical wave equation (including the $\tau = \lambda / 2$ time rescaling).
 
 ## Source correspondence
 
-* `RybkinetalAML2023.tex` (`arXiv:2304.04975v1`, Section 2):
+* `RybkinetalAML2023.tex` (`arXiv:2304.04975v2`, Section 2):
   * `\label{CG}`: `cgPhysicalX`, `cgPhysicalT`, `cgPhysicalEta`, `cgPhysicalU`, `cgToPhysical`,
     `physicalToCG`, `IsCarrierGreenspanTransform`, `IsPhysicalCGTransform`,
     `cg_forward_of_backward`, `cg_backward_of_forward`, `cg_shoreline_at_sigma_zero`.

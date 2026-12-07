@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Prathamesh Mayekar, Jonathan Scarlett,
    Vincent Y. F. Tan, "Communication-Constrained Bandits under Additive Gaussian Noise",
-   arXiv:2304.12680 (v1), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
+   arXiv:2304.12680 (v2), https://arxiv.org/abs/2304.12680. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2304_12680.UCBMartingale
 This module proves the shifted-start Phase-2 UCB regret bound `ucb_phase_regret_bound_from`,
 its `T₀ = 0` specialization `ucb_phase_regret_bound`, and the classical UCB regret bound
 `ucb_regret_bound` matching Lemma 2.2 (`\ref{l:UCB}`) from Section 2 of Mayekar, Scarlett, and
-Tan (`arXiv:2304.12680v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Tan (`arXiv:2304.12680v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

@@ -24,8 +24,8 @@ import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 # Normal Hyperbolicity and Fenichel Slow-Fast Persistence of the VC Critical Curve
 
 This module formalizes the multiple-timescale geometric singular perturbation theory (GSPT)
-analysis in the Main Text of Amakhin et al. (`arXiv:2308.15477v3`, lines 181–239 and
-`\cite{fenichel1979}`):
+analysis in the Main Text of Amakhin et al. (`arXiv:2308.15477v3`, lines 181–239, citing
+Fenichel (1979)):
 
 1. **Critical equilibrium manifold `S^0`**: for the voltage-clamp (VC) fast-slow vector field
    `ConductanceMembrane.vcSlowFastField M g_c \varepsilon \Delta_V` at `\varepsilon = 0`, any
@@ -72,12 +72,12 @@ analysis in the Main Text of Amakhin et al. (`arXiv:2308.15477v3`, lines 181–2
 ## Source correspondence
 
 - `ACGDSR_main_and_SI.tex`:
-  - Eqs. `\eqref{eq:VCSR}`, `\eqref{eq:VCSRfast1eq}` (lines 181–187, 202–213):
+  - Eqs. (2), (4) (lines 181–187, 202–213):
     `vcSlowFastSwappedField`, `vcCriticalGraph`, `vcCriticalCurve`,
     `vcCriticalGraph_isCkSubmanifold`, `vcCriticalCurve_isCkSubmanifold`.
   - Lines 212–213 (normal hyperbolicity of `S^0` at `\varepsilon = 0`):
     `vcCriticalGraph_isNormallyHyperbolic`, `vcCriticalCurve_isNormallyHyperbolic`.
-  - Lines 230–239 (`\cite{fenichel1979}`, persistence of slow manifold `S^\varepsilon` up to
+  - Lines 230–239 (Fenichel (1979), persistence of slow manifold `S^\varepsilon` up to
     `O(\varepsilon)`): `vcSlowFastField_localPersistence`,
     `passiveLeak_vcSlowFast_localPersistence`.
 -/
@@ -495,7 +495,7 @@ private lemma isC1CloseOn_vcSlowFastField (M : ConductanceMembrane ι) (g_c ε �
     rw [hfd, sub_self, norm_zero]
     exact abs_nonneg _
 
-/-- **Fenichel slow-fast persistence of the VC critical curve (`\cite{fenichel1979}`, lines
+/-- **Fenichel slow-fast persistence of the VC critical curve (Fenichel (1979), lines
 230–239)**: let `y_{\mathrm{eq}} : \mathbb{R} \to (\mathrm{Option}\,\iota \to \mathbb{R})` be a
 `C^r` (`1 \le r`) equilibrium branch of `M.\mathrm{vcVectorField}\,g_{\mathrm{c}}\,V_{\mathrm{h}}`
 such that `vcCriticalCurve y_eq` is normally hyperbolic for

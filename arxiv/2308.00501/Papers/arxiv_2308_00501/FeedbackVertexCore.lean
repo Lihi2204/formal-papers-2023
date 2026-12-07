@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lito Goldmann, Leon Kellerhals, Tomohiro
    Koana, "Structural Parameterizations of the Biclique-Free Vertex Deletion Problem",
-   arXiv:2308.00501, https://arxiv.org/abs/2308.00501, DOI:
+   arXiv:2308.00501v1, https://arxiv.org/abs/2308.00501, DOI:
    https://doi.org/10.46298/dmtcs.13018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,20 +19,20 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Tactic.Linarith
 
 /-!
-# Section 4 Combinatorics: Observation 11, Lemma 12, and Lemma 13
+# Section 4 Combinatorics: Observation 10, Lemma 11, and Lemma 12
 
 This module proves the structural forest-decomposition lemmas for **Algorithm 1 (`alg:fpt-fvn`)**
-and **Theorem 9 (`thm:fpt-fvn`)** of `arXiv:2308.00501`:
+and **Theorem 8 (`main.tex:545–547`)** of `arXiv:2308.00501`:
 
 ## Main results
 
-* `Papers.«arxiv-2308.00501».obs_q_center`: **Observation 11 (`\label{obs:q-center}`)** — if
+* `Papers.«arxiv-2308.00501».obs_q_center`: **Observation 10 (`main.tex:591–593`)** — if
   $j > |D| + 1$ for a feedback vertex set $D$, then the smaller side $S$ of every $K_{i,j}$
   contains at most one vertex of $F = G - D$.
-* `Papers.«arxiv-2308.00501».lem_large_r`: **Lemma 12 (`\label{lem:large-r}`)** — if
+* `Papers.«arxiv-2308.00501».lem_large_r`: **Lemma 11 (`main.tex:599–601`)** — if
   $|R| > 3k$ where $R = \{v \in V(F) \mid |N_F[v] \cap \bigcup_{S \in \mathcal{S}_G} S| \ge 3\}$,
   then no BFVD solution of size $\le k$ is contained in $V(F)$.
-* `Papers.«arxiv-2308.00501».lem_large_q`: **Lemma 13 (`\label{lem:large-q}`)** — if
+* `Papers.«arxiv-2308.00501».lem_large_q`: **Lemma 12 (`main.tex:625–627`)** — if
   $|V(F) \cap \bigcup_{S \in \mathcal{S}_G} S| > 2k$, then no BFVD solution of size $\le k$ is
   contained in $V(F) \setminus R$.
 -/
@@ -43,9 +43,9 @@ namespace Papers.arxiv_2308_00501
 
 open SimpleGraph
 
-/-! ### Observation 11 (`obs:q-center`) -/
+/-! ### Observation 10 (`main.tex:591–593`) -/
 
-/-- **Observation 11 (`\label{obs:q-center}`)**: if `D` is a feedback vertex set of `G` and
+/-- **Observation 10 (`main.tex:591–593`)**: if `D` is a feedback vertex set of `G` and
 `j > D.card + 1`, then the smaller side `S` of every `K_{i, j}` biclique `(S, T)` contains at most
 one vertex of `V(F) = V(G) \ D`. -/
 theorem obs_q_center {V : Type*} [DecidableEq V]
@@ -179,7 +179,7 @@ private theorem acyclic_parent_unique {W : Type*} (F : SimpleGraph W) (hF : F.Is
   have hrev := congrArg (fun wk : F.Walk r u => wk.reverse.getVert 1) heq
   simpa [Walk.reverse_concat] using hrev
 
-/-! ### Lemma 12 (`lem:large-r`) and Lemma 13 (`lem:large-q`) -/
+/-! ### Lemma 11 (`lem:large-r`) and Lemma 12 (`lem:large-q`) -/
 
 /-- The set `R` of Algorithm 1: vertices `v ∈ V(F)` whose closed neighborhood in `F = G - D`
 contains at least `3` vertices of `smallerSideUnion G i j`. -/
@@ -198,7 +198,7 @@ noncomputable def fvnSmallerSideF {V : Type*} [Fintype V] [DecidableEq V]
   classical
   exact Finset.univ.filter (fun v : { w : V // w ∉ D } => v.1 ∈ smallerSideUnion G i j)
 
-/-- **Lemma 12 (`\label{lem:large-r}`)**: if `D` is a feedback vertex set of `G`, `j > |D| + 1`,
+/-- **Lemma 11 (`main.tex:599–601`)**: if `D` is a feedback vertex set of `G`, `j > |D| + 1`,
 and `|R| > 3k`, then no BFVD solution `V'` of `(G, i, j, k)` is disjoint from `D` (i.e. contained
 in `V(F)`). -/
 theorem lem_large_r {V : Type*} [Fintype V] [DecidableEq V]
@@ -353,7 +353,7 @@ theorem lem_large_r {V : Type*} [Fintype V] [DecidableEq V]
     have hcomp_q : F.connectedComponentMk q = F.connectedComponentMk v :=
       ConnectedComponent.eq.mpr hvq.symm.reachable
     rcases Finset.mem_union.mp hwST with hwS | hwT
-    · -- `w ∈ S \ D`: by Observation 11, `S \ D = {q.1}`, so `u = q`!
+    · -- `w ∈ S \ D`: by Observation 10, `S \ D = {q.1}`, so `u = q`!
       have hle1 := obs_q_center G hD hj hST
       have huq : u = q := by
         apply Subtype.ext
@@ -435,7 +435,7 @@ theorem lem_large_r {V : Type*} [Fintype V] [DecidableEq V]
           exact (hhit_spec v hv).1
   omega
 
-/-- **Lemma 13 (`\label{lem:large-q}`)**: if `D` is a feedback vertex set of `G`, `j > |D| + 1`,
+/-- **Lemma 12 (`main.tex:625–627`)**: if `D` is a feedback vertex set of `G`, `j > |D| + 1`,
 and `|V(F) ∩ smallerSideUnion G i j| > 2k`, then no BFVD solution `V'` of `(G, i, j, k)` is
 disjoint from `D ∪ R` (i.e. contained in `V(F) \ R`). -/
 theorem lem_large_q {V : Type*} [Fintype V] [DecidableEq V]

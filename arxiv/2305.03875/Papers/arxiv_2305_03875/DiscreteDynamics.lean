@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pickard, Can Chen, Cooper Stansbury,
    Amit Surana, Anthony M. Bloch, Indika Rajapakse, "Kronecker Product of Tensors and
-   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v2, https://arxiv.org/abs/2305.03875,
+   Hypergraphs: Structure and Dynamics", arXiv:2305.03875v4, https://arxiv.org/abs/2305.03875,
    DOI: https://doi.org/10.1137/23m1592547. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ Formalization of discrete-time homogeneous polynomial and hypergraph dynamical s
 stability, basin-of-attraction, divergence, linear (`k = 2`), and fixed-point theory for
 orthogonally decomposable (`odeco`) tensors (`main.tex:672–685`, Property 3.2,
 `\label{property: D stability}`) from Pickard, Chen, Stansbury, Surana, Bloch, and Rajapakse,
-*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v2`).
+*Kronecker Product of Tensors and Hypergraphs: Structure and Dynamics* (`arXiv:2305.03875v4`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,13 +19,13 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Block-Diagonal Hermitian Matrices and STIN-GPI Complexity (`arXiv:2309.06325v1`)
+# Block-Diagonal Hermitian Matrices and STIN-GPI Complexity (`arXiv:2309.06325v4`)
 
 Hermitian structure, positive semidefiniteness, positive definiteness, blockwise inversion on
 Mathlib's canonical `Matrix.blockDiagonal`, Kronecker-product block-diagonal bridges for
 stream-first `(o × m)` stacked precoder matrices, and cubic operation-count bounds for Stage 1 and
-Stage 2 of the STIN-GPI algorithm (Section IV-C, Remark 2) of `arXiv:2309.06325v1` under standard
-Lean axioms.
+Stage 2 of the STIN-GPI algorithm (Section IV-C) of `arXiv:2309.06325v4` under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -45,12 +45,12 @@ Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section III-A, Eqs. (31)–(45) (lines 468–511): Kronecker-product block-diagonal structure of
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section III-A, Eqs. (27)–(30) (lines 593–613): Kronecker-product block-diagonal structure of
   stacked precoder matrices.
-- Section IV-C, Remark 2 (lines 780–786): blockwise inversion of `B(f̄)` and `D(v̄)` and cubic
-  operation-count reduction from `((K_s + 1) M)^3` and `(K_t N)^3` to `(K_s + 1) M^3` and
-  `K_t N^3`.
+- Section IV-B Lemma 1 (lines 936–964) and Section IV-C (lines 1007–1031): blockwise inversion of
+  `B(f̄)` and `D(v̄)` and cubic operation-count reduction from `((K_s + 1) M)^3` and `(K_t N)^3` to
+  `(K_s + 1) M^3` and `K_t N^3`.
 
 ## Formalization Notes
 
@@ -207,7 +207,7 @@ theorem inv_blockDiagonal_of_posDef {m o : Type*} [Fintype m] [Fintype o]
 /-! ### 2. Stream-First Kronecker Block-Diagonal Representation (`o × m`) -/
 
 /-- Stream-first reindexing `(Matrix.blockDiagonal B).submatrix Prod.swap Prod.swap` on `o × m`,
-matching Kronecker products `E ⊗ₖ A : Matrix (o × m) (o × m) ℂ` in Eqs. (31)–(45). -/
+matching Kronecker products `E ⊗ₖ A : Matrix (o × m) (o × m) ℂ` in Eqs. (27)–(30). -/
 def streamBlockDiag {o m : Type*} [DecidableEq o] (B : o → Matrix m m ℂ) :
     Matrix (o × m) (o × m) ℂ :=
   (Matrix.blockDiagonal B).submatrix Prod.swap Prod.swap
@@ -357,10 +357,10 @@ theorem inv_streamBlockDiag_of_posDef {o m : Type*} [Fintype o] [Fintype m]
     (streamBlockDiag B)⁻¹ = streamBlockDiag (fun k ↦ (B k)⁻¹) :=
   inv_streamBlockDiag fun k ↦ (hB k).isUnit
 
-/-! ### 3. Operation-Count Complexity Bounds (Section IV-C, Remark 2) -/
+/-! ### 3. Operation-Count Complexity Bounds (Section IV-C) -/
 
-/-- Operation-count inequality (Remark 2): inverting `K` blocks of size `M × M` costs `K * M ^ 3`,
-which never exceeds the dense `(K * M) ^ 3` complexity. -/
+/-- Operation-count inequality (Section IV-C): inverting `K` blocks of size `M × M` costs
+`K * M ^ 3`, which never exceeds the dense `(K * M) ^ 3` complexity. -/
 theorem blockDiagInverseFlops_le_dense (K M : ℕ) : K * M ^ 3 ≤ (K * M) ^ 3 := by
   rw [mul_pow]
   refine Nat.mul_le_mul_right (M ^ 3) ?_
@@ -384,7 +384,7 @@ matrix inversion. -/
 theorem blockDiagInverseFlops_speedup (K M : ℕ) : (K * M) ^ 3 = K ^ 2 * (K * M ^ 3) := by
   ring
 
-/-- Two-stage STIN-GPI complexity bound (Remark 2, lines 783–785):
+/-- Two-stage STIN-GPI complexity bound (Section IV-C, lines 1024–1031):
 `(K_s + 1) * M ^ 3 + K_t * N ^ 3 ≤ ((K_s + 1) * M) ^ 3 + (K_t * N) ^ 3`. -/
 theorem stinGpiInverseFlops_le_dense (K_s M K_t N : ℕ) :
     (K_s + 1) * M ^ 3 + K_t * N ^ 3 ≤ ((K_s + 1) * M) ^ 3 + (K_t * N) ^ 3 :=

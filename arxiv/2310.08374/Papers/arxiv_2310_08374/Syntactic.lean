@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Guffanti, "Rich doctrines and
-   Henkin's Theorem", arXiv:2310.08374 (v1), https://arxiv.org/abs/2310.08374v1. Original paper
+   Henkin's Theorem", arXiv:2310.08374 (v2), https://arxiv.org/abs/2310.08374v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.ModelTheory.Term.Substitution
 # Syntactic Category of Contexts and Lindenbaum–Tarski Doctrine
 
 This module formalizes Examples 2.3(b), 2.6(b), and 2.10(b) of Francesca Guffanti,
-"Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v1`), constructing the syntactic
+"Rich doctrines and Henkin's Theorem" (`arXiv:2310.08374v2`), constructing the syntactic
 category of contexts $\mathbb{C}\mathrm{tx}_{\mathcal{L}}$ and the Lindenbaum–Tarski
 doctrine $\mathtt{LT}^{\mathcal{L}}_{\mathcal{T}} :
 \mathbb{C}\mathrm{tx}_{\mathcal{L}}^{\mathrm{op}} \to \mathrm{Pos}$ for an arbitrary

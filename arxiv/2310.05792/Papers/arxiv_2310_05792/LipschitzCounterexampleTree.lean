@@ -29,7 +29,7 @@ Lipschitz continuity of the instantaneous loss (`HasLipschitzLoss`, Assumption E
 omitted from either the conditional epoch-bias bound (`lem:bound_term_2`, Appendix C Lemma C.2,
 and `lem:bound_four_terms`, Section 4 Lemma 4.2) or the main convergence rate theorem (`thm1`,
 Section 3 Theorem 3.1) of Haitong Liu, Qiang Li, and Hoi-To Wai, *Two-timescale Derivative Free
-Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v1`) when
+Optimization for Performative Prediction with Markovian Data* (`arXiv:2310.05792v4`) when
 `0 < lam < 1` and `0 < ρ < 1`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -46,7 +46,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-Read against `arXiv:2310.05792v1`:
+Read against `arXiv:2310.05792v4`:
 
 * `appendix.tex`, Lemma C.2 (lines 105–232) and `proof_outline.tex`,
   Lemma 4.2 (lines 89–115):

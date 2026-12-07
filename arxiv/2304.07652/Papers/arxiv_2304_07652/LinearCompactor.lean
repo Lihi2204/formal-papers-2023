@@ -42,7 +42,7 @@ Guarantees"* (`arXiv:2304.07652`).
 * `Papers.arxiv_2304_07652.LinearCompactor`: a sorted table of `m` strictly increasing real
   endpoints with nonnegative weights (`main.tex`, Section 3).
 * `Papers.arxiv_2304_07652.LinearCompactor.rankFn`: the piecewise-linear rank function
-  `f_L(q)` defined in Equation (1) (`\label{eq:rank}`, `main.tex:198-202`).
+  `f_L(q)` defined in Equation (1) (`eq:rank`, `main.tex:198-202`).
 * `Papers.arxiv_2304_07652.LinearCompactor.IsValidCompaction`,
   `Papers.arxiv_2304_07652.LinearCompactor.RetainsEndpoints`,
   `Papers.arxiv_2304_07652.LinearCompactor.restrict`: valid sub-compactors preserving total
@@ -54,11 +54,11 @@ Guarantees"* (`arXiv:2304.07652`).
 ## Main results
 
 * `Papers.arxiv_2304_07652.LinearCompactor.exists_discarded_endpoint_eq_sup_error`
-  (Lemma `\label{lma:discarded-endpoints}`, `main.tex:316-345`): the supremum compaction error
+  (Lemma 2, `lma:discarded-endpoints`, `main.tex:316-345`): the supremum compaction error
   on `[z₁, zₘ]` is attained at a discarded endpoint `z_i ∈ Z \ Z'`.
 * `Papers.arxiv_2304_07652.LinearCompactor.displaced_weight_literal_counterexample`:
-  disproves the literal bound `sup_{z ∈ Z} |f(z) - f'(z)| ≤ max_i F_i` of Lemma
-  `\label{lma:displaced-weight}` (`main.tex:295-312`), which omits `w(z_b)` at line 309.
+  disproves the literal bound `sup_{z ∈ Z} |f(z) - f'(z)| ≤ max_i F_i` of Lemma 1
+  (`lma:displaced-weight`, `main.tex:295-312`), which omits `w(z_b)` at line 309.
 * `Papers.arxiv_2304_07652.LinearCompactor.displaced_weight_repaired`: sharp repaired bound
   `|f(z_j) - f'(z_j)| ≤ F + w(z_b)` for every interior removed run `(a, b)`.
 -/
@@ -110,11 +110,12 @@ theorem prefixWeight_nonneg {m : ℕ} (L : LinearCompactor m) (j : Fin m) :
 theorem totalWeight_eq_sum {m : ℕ} (L : LinearCompactor m) :
     L.totalWeight = ∑ i : Fin m, L.weight i := by
   unfold totalWeight
-  rfl
+  exact (rfl : (∑ i : Fin m, L.weight i) = _)
 
 /-- Total weight of an empty linear compactor is `0`. -/
 theorem totalWeight_zero_size (L : LinearCompactor 0) : L.totalWeight = 0 := by
-  simp [totalWeight]
+  rw [L.totalWeight_eq_sum]
+  simp
 
 /-- Nonnegativity of total weight. -/
 theorem totalWeight_nonneg {m : ℕ} (L : LinearCompactor m) : 0 ≤ L.totalWeight :=
@@ -203,21 +204,21 @@ theorem stepRank_eq_sum {m : ℕ} (L : LinearCompactor m) (q : ℝ)
     [DecidablePred fun i : Fin m => L.pos i ≤ q] :
     L.stepRank q = ∑ i ∈ Finset.univ.filter (fun i : Fin m => L.pos i ≤ q), L.weight i := by
   unfold stepRank
-  congr 1
+  refine Finset.sum_congr ?_ (fun i _ => (rfl : L.weight i = L.weight i))
   ext i
   simp
 
 /-- Step rank of an empty linear compactor is `0`. -/
 theorem stepRank_zero_size (L : LinearCompactor 0) (q : ℝ) : L.stepRank q = 0 := by
   classical
-  rw [stepRank_eq_sum]
+  rw [L.stepRank_eq_sum]
   simp
 
 /-- Step rank agrees on two queries with the same set of endpoints `≤ q`. -/
 theorem stepRank_congr {m : ℕ} (L : LinearCompactor m) {q₁ q₂ : ℝ}
     (h : ∀ i : Fin m, L.pos i ≤ q₁ ↔ L.pos i ≤ q₂) : L.stepRank q₁ = L.stepRank q₂ := by
   classical
-  rw [stepRank_eq_sum, stepRank_eq_sum]
+  rw [L.stepRank_eq_sum, L.stepRank_eq_sum]
   congr 1
   ext i
   simp [h i]
@@ -277,7 +278,7 @@ theorem stepRank_on_Ico {m : ℕ} (L : LinearCompactor m) (a : Fin m) (ha : a.va
   · intro hle
     exact (L.pos_strictMono.monotone hle).trans hlo
 
-/-- The piecewise-linear rank function `f_L(q)` defined in Equation (1) (`\label{eq:rank}`,
+/-- The piecewise-linear rank function `f_L(q)` defined in Equation (1) (`eq:rank`,
 `main.tex:198-202`): `0` for `q < y₁`, `∑ w_i` for `q ≥ yₘ`, and linearly interpolating
 `w_{i*}` across `[y_{i*-1}, y_{i*}]` where `i*` is the smallest index with `y_{i*} > q`. -/
 noncomputable def rankFn {m : ℕ} (L : LinearCompactor m) (q : ℝ) : ℝ :=
@@ -296,6 +297,7 @@ noncomputable def rankFn {m : ℕ} (L : LinearCompactor m) (q : ℝ) : ℝ :=
 
 /-- Rank function of an empty linear compactor is identically `0`. -/
 theorem rankFn_zero_size (L : LinearCompactor 0) (q : ℝ) : L.rankFn q = 0 := by
+  cases L
   unfold rankFn
   simp only [↓reduceDIte]
 
@@ -304,7 +306,8 @@ theorem rankFn_of_lt_first {m : ℕ} (L : LinearCompactor m) (hm : 0 < m) {q : �
     (hq : q < L.pos ⟨0, hm⟩) : L.rankFn q = 0 := by
   unfold rankFn
   have hne : m ≠ 0 := Nat.ne_of_gt hm
-  simp only [hne, ↓reduceDIte, hq]
+  have hq' : q < L.pos ⟨0, hm⟩ := hq
+  simp only [hne, ↓reduceDIte, hq']
 
 /-- Rank function equals total weight at or right of the last endpoint. -/
 theorem rankFn_of_last_le {m : ℕ} (L : LinearCompactor m) (hm : 0 < m) {q : ℝ}
@@ -604,7 +607,7 @@ def restrict {m m' : ℕ} (L : LinearCompactor m) (ι : Fin m' ↪o Fin m) : Lin
 theorem restrict_pos {m m' : ℕ} (L : LinearCompactor m) (ι : Fin m' ↪o Fin m) (j : Fin m') :
     (L.restrict ι).pos j = L.pos (ι j) := by
   unfold restrict
-  rfl
+  exact (rfl : L.pos (ι j) = _)
 
 /-- Prefix weights of `L.restrict ι` match the original prefix weights at retained indices. -/
 theorem restrict_prefixWeight {m m' : ℕ} (L : LinearCompactor m) (ι : Fin m' ↪o Fin m)
@@ -1283,9 +1286,9 @@ theorem IsOptimalCompaction.retains {m m' : ℕ} {L : LinearCompactor m} {L' : L
 /-- An optimal compaction minimizes `compactionSupError` over all valid endpoint-retaining
 compactions. -/
 theorem IsOptimalCompaction.le {m m' : ℕ} {L : LinearCompactor m} {L' : LinearCompactor m'}
-    (h : IsOptimalCompaction L L') (L'' : LinearCompactor m')
-    (hvalid : IsValidCompaction L L'') (hend : RetainsEndpoints L L'') :
-    compactionSupError L L' ≤ compactionSupError L L'' := h.2.2 L'' hvalid hend
+    (h : IsOptimalCompaction L L') (K : LinearCompactor m')
+    (hvalid : IsValidCompaction L K) (hend : RetainsEndpoints L K) :
+    compactionSupError L L' ≤ compactionSupError L K := h.2.2 K hvalid hend
 
 /-- For any `2 ≤ m' ≤ m`, there exists a valid endpoint-retaining compaction of size `m'`
 minimizing the global supremum rank error `compactionSupError L L'`. -/

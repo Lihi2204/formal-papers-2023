@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifan Shi, Li Shen, Kang Wei, Yan Sun, Bo
    Yuan, Xueqian Wang, Dacheng Tao, "Improving the Model Consistency of Decentralized Federated
-   Learning", arXiv:2302.04083 (v1), https://arxiv.org/abs/2302.04083. Original paper copyright
+   Learning", arXiv:2302.04083 (v2), https://arxiv.org/abs/2302.04083. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ objectives `IsLipschitzSmooth (localObj 𝒟 F) L`, single-point bounded varianc
 `HasBoundedVariance 𝒟 F σ_l σ_g`, consensus initialization `IsConsensusInit x₀`, a valid gossip
 matrix `IsGossipMatrix G W`, and the step-size condition `η * K * L ≤ 1 / 10` do not imply the
 local SAM drift bound when samplewise smoothness `IsSampleLipschitzSmooth F L` is omitted,
-refuting the literal statement of Lemma `\label{y_x_delta}` in `arXiv:2302.04083v1`.
+refuting the literal statement of Lemma `\label{y_x_delta}` in `arXiv:2302.04083v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ refuting the literal statement of Lemma `\label{y_x_delta}` in `arXiv:2302.04083
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2302.04083v1`):
+From `main.tex` (`arXiv:2302.04083v2`):
 
 * Assumption `\label{Lipschitzian_gradient}` (`main.tex:358-363`) and Lemma `\label{y_x_delta}`
   (`main.tex:799-853`): `counterexample_unsmooth_samples_local_drift`,
@@ -55,7 +55,7 @@ From `main.tex` (`arXiv:2302.04083v1`):
 
 ## Formalization notes
 
-In `arXiv:2302.04083v1`, Assumption `\label{Lipschitzian_gradient}` (`main.tex:360-363`) states
+In `arXiv:2302.04083v2`, Assumption `\label{Lipschitzian_gradient}` (`main.tex:360-363`) states
 `L`-smoothness only for the expected objectives `f_i`, whereas the proof of Lemma
 `\label{y_x_delta}` (`main.tex:822`) invokes `L`-Lipschitz gradients for individual stochastic
 samples `F_i(·; ξ)`. See `Papers/arxiv_2302_04083/README.md` (`## Formalization Notes`).

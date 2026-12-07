@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergei Drozdov, "Egan conjecture holds",
-arXiv:2310.10816 (arXiv:2310.10816v1, 2023-10-16), https://arxiv.org/abs/2310.10816v1.
+arXiv:2310.10816 (arXiv:2310.10816v2, 2023-10-16), https://arxiv.org/abs/2310.10816v2.
 Original paper copyright © 2023 Sergei Drozdov, licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legal code:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (see Section 5
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (Step 1, Step 2, and the main theorem `\label{th:main}`,
 including the `n = 3` Cho–Naranjo equality `\eqref{spherical}`) and Section 3 (Corollary
-`\label{cor:sphgd}`) of Sergei Drozdov's paper `arXiv:2310.10816v1`:
+`\label{cor:sphgd}`) of Sergei Drozdov's paper `arXiv:2310.10816v2`:
 
 1. **Circumradius sum bound (`circumradius_add_gt_angle_add_pi_div_two`, `\eqref{eq:betagamma2}`)**:
    for mutually polar spherical simplices `U, V` in `ℝ^n` (`3 ≤ n`) with circumscribed spheres
@@ -76,7 +76,7 @@ nondegenerate `(n + 1)`-vertex spherical simplex on `S^n`
 
 ## Formalization Notes
 
-* In `arXiv:2310.10816v1`, Section 3, Corollary `\label{cor:sphgd}`, the paper asserts strict
+* In `arXiv:2310.10816v2`, Section 3, Corollary `\label{cor:sphgd}`, the paper asserts strict
   inequality `(R - n * r) * (R + (n - 2) * r) > d²` from `(R - r)² - (1 + R * r)² * d² ≥
   (n - 1)² * (1 + d²) * r²` by invoking `1 + d² > 1`. When the circumcenter and incenter
   coincide (`O = I`, so `α = 0` and `d = 0`), as on `stdOrthonormalSphericalSimplex (n + 1)` where

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Meyerovitch, Shrey Sanadhya, Yaar
-   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255,
+   Solomon, "Periodicity of joint co-tiles in $\mathbb{Z}^d$", arXiv:2301.11255v4,
    https://arxiv.org/abs/2301.11255 (Discrete Analysis 2024:13, DOI: 10.19086/da.125855).
    Original paper copyright (c) 2023 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -20,11 +20,11 @@ import Mathlib.Topology.Order.Bornology
 /-!
 # Følner Boxes, Cesàro Means, Density Bounds, and the $\mathbb{Z}^3$ Property-$(\star)$ Witness
 
-Formalizes the three-dimensional property-$(\star)$ witness (Example 1.7), symmetric Følner boxes
-$B_n = \{-n, \dots, n\}^d$, the Cesàro mean on $\mathbb{Z}^d$, and Proposition 2.5 (box-sum
+Formalizes the three-dimensional property-$(\star)$ witness (Example 1.5), symmetric Følner boxes
+$B_n = \{-n, \dots, n\}^d$, the Cesàro mean on $\mathbb{Z}^d$, and Proposition 2.7 (box-sum
 density estimates, mean $1 / |F|$, and equal cardinality of tiles sharing a bounded co-tile) from
 Tom Meyerovitch, Shrey Sanadhya, and Yaar Solomon, *Periodicity of joint co-tiles in
-$\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13).
+$\mathbb{Z}^d$* (`arXiv:2301.11255v4`, Discrete Analysis 2024:13).
 
 ## Main declarations
 
@@ -39,31 +39,31 @@ $\mathbb{Z}^d$* (`arXiv:2301.11255`, Discrete Analysis 2024:13).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2301.11255`):
-- **Section 1**: Example 1.7 (lines 293–298).
-- **Section 2**: `\label{def:mean}`, `\eqref{eq:mean}`, `\eqref{eq:co_tile_density_estimates}`.
+Corresponds to `main.tex` (`arXiv:2301.11255v4`):
+- **Section 1**: Example 1.5 (`main.tex:293-298`).
+- **Section 2**: Definition 2.3 and Eq. (3) (`main.tex:383-395`), Proposition 2.7 and Eq. (6)
+  (`main.tex:428-440`).
 
 ## Formalization Notes
 
-- **Display `(3)` (`\eqref{eq:co_tile_density_estimates}` in `\label{prop:mean}`, Section 2,
-  `arXiv:2301.11255` lines 429–435)**: With $C = |F|(\max f - \min f)$, centering the two-sided
-  box-sum inequality at $|B_{n - n_0}|$ fails when $\sup f - \inf f$ is small relative to $1/|F|$
-  (for $d = 1$, $F = \{0, 1\} \subseteq B_1$, $n_0 = 1$, $n = 2$, and $f \equiv 1/2$, one has
-  $\mathbf{1}_F * f = 1$ and $C = 0$, whereas $|F| \sum_{w \in B_2} f(w) = 5 > 3 = |B_1|$; see
-  `not_literal_zdBox_sub_sandwich_const_half`). The inequality holds with
-  $C = |F|(\sup f - \inf f)$ centered at $|B_n|$ (`abs_card_mul_sum_zdBox_sub_card_le`) and holds
-  centered at $|B_{n - n_0}|$ with $C = |F| \sup |f|$
-  (`card_zdBox_sub_sandwich_of_finsetIndConv_eq_one`). Both yield mean $1/|F|$ and
-  `|F₁| = |F₂|` unconditionally.
+- **Eq. (6) in Proposition 2.7 (Section 2, `arXiv:2301.11255v4`, `main.tex:428-440`)**: With
+  $C = |F|(\max f - \min f)$, centering the two-sided box-sum inequality at $|B_{n - n_0}|$ fails
+  when $\sup f - \inf f$ is small relative to $1/|F|$ (for $d = 1$, $F = \{0, 1\} \subseteq B_1$,
+  $n_0 = 1$, $n = 2$, and $f \equiv 1/2$, one has $\mathbf{1}_F * f = 1$ and $C = 0$, whereas
+  $|F| \sum_{w \in B_2} f(w) = 5 > 3 = |B_1|$; see `not_literal_zdBox_sub_sandwich_const_half`).
+  The inequality holds with $C = |F|(\sup f - \inf f)$ centered at $|B_n|$
+  (`abs_card_mul_sum_zdBox_sub_card_le`) and holds centered at $|B_{n - n_0}|$ with
+  $C = |F| \sup |f|$ (`card_zdBox_sub_sandwich_of_finsetIndConv_eq_one`). Both yield mean $1/|F|$
+  and `|F₁| = |F₂|` unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11255
 
 open Set Function Filter
 
-/-! ### 1. Three-dimensional witness for property `(⋆)` (Example 1.7) -/
+/-! ### 1. Three-dimensional witness for property `(⋆)` (Example 1.5) -/
 
 section ExampleStar
 
@@ -71,20 +71,22 @@ section ExampleStar
 witness for property `(⋆)`. -/
 def exampleStarF1 : Finset (Fin 3 → ℤ) := {![0, 0, 0], ![1, 0, 0], ![0, 1, 0], ![1, 1, 0]}
 theorem exampleStarF1_def :
-    exampleStarF1 = ({![0, 0, 0], ![1, 0, 0], ![0, 1, 0], ![1, 1, 0]} : Finset (Fin 3 → ℤ)) := rfl
+    exampleStarF1 = ({![0, 0, 0], ![1, 0, 0], ![0, 1, 0], ![1, 1, 0]} : Finset (Fin 3 → ℤ)) := by
+  rfl
 
 /-- Second concrete tile `F₂ = {(0,0,0), (1,0,1), (0,1,1), (1,1,1)} ⊆ ℤ^3` in the three-dimensional
 witness for property `(⋆)`. -/
 def exampleStarF2 : Finset (Fin 3 → ℤ) := {![0, 0, 0], ![1, 0, 1], ![0, 1, 1], ![1, 1, 1]}
 theorem exampleStarF2_def :
-    exampleStarF2 = ({![0, 0, 0], ![1, 0, 1], ![0, 1, 1], ![1, 1, 1]} : Finset (Fin 3 → ℤ)) := rfl
+    exampleStarF2 = ({![0, 0, 0], ![1, 0, 1], ![0, 1, 1], ![1, 1, 1]} : Finset (Fin 3 → ℤ)) := by
+  rfl
 
 /-- Periodic joint co-tile `2ℤ × 2ℤ × ℤ ⊆ ℤ^3` for `(exampleStarF1, exampleStarF2)`. -/
 def exampleStarCoTile : Set (Fin 3 → ℤ) := {x : Fin 3 → ℤ | 2 ∣ x 0 ∧ 2 ∣ x 1}
-theorem exampleStarCoTile_def : exampleStarCoTile = {x : Fin 3 → ℤ | 2 ∣ x 0 ∧ 2 ∣ x 1} := rfl
+theorem exampleStarCoTile_def : exampleStarCoTile = {x : Fin 3 → ℤ | 2 ∣ x 0 ∧ 2 ∣ x 1} := by rfl
 @[simp, grind =]
 theorem mem_exampleStarCoTile_iff {x : Fin 3 → ℤ} :
-    x ∈ exampleStarCoTile ↔ 2 ∣ x 0 ∧ 2 ∣ x 1 := Iff.rfl
+    x ∈ exampleStarCoTile ↔ 2 ∣ x 0 ∧ 2 ∣ x 1 := by exact Iff.rfl
 
 private theorem zero_eq_vec3 : (0 : Fin 3 → ℤ) = ![0, 0, 0] := by ext i; fin_cases i <;> rfl
 
@@ -197,7 +199,7 @@ section FolnerBoxesAndMean
 def zdBox (d n : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(n : ℤ)) (n : ℤ)
 theorem zdBox_def (d n : ℕ) :
-    zdBox d n = Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(n : ℤ)) (n : ℤ) := rfl
+    zdBox d n = Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(n : ℤ)) (n : ℤ) := by rfl
 @[simp, grind =]
 theorem mem_zdBox_iff {d n : ℕ} {v : Fin d → ℤ} :
     v ∈ zdBox d n ↔ ∀ i : Fin d, -(n : ℤ) ≤ v i ∧ v i ≤ (n : ℤ) := by simp [zdBox_def]
@@ -231,12 +233,12 @@ def HasMean {d : ℕ} (f : (Fin d → ℤ) → ℝ) (m : ℝ) : Prop :=
 theorem hasMean_def {d : ℕ} (f : (Fin d → ℤ) → ℝ) (m : ℝ) :
     HasMean f m = (Bornology.IsBounded (Set.range f) ∧
       Filter.Tendsto (fun n : ℕ ↦ ((zdBox d n).card : ℝ)⁻¹ * ∑ v ∈ zdBox d n, f v)
-        Filter.atTop (nhds m)) := rfl
+        Filter.atTop (nhds m)) := by rfl
 @[simp, grind =]
 theorem hasMean_iff {d : ℕ} {f : (Fin d → ℤ) → ℝ} {m : ℝ} :
     HasMean f m ↔ Bornology.IsBounded (Set.range f) ∧
       Filter.Tendsto (fun n : ℕ ↦ ((zdBox d n).card : ℝ)⁻¹ * ∑ v ∈ zdBox d n, f v)
-        Filter.atTop (nhds m) := Iff.rfl
+        Filter.atTop (nhds m) := by exact Iff.rfl
 
 /-- Uniqueness of the mean of a bounded function on `ℤ^d`. -/
 theorem HasMean.unique {d : ℕ} {f : (Fin d → ℤ) → ℝ} {m₁ m₂ : ℝ}

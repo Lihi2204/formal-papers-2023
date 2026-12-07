@@ -1,45 +1,47 @@
-# Saddle-to-Saddle Dynamics in Diagonal Linear Networks (`arXiv:2304.00488v1`)
+# Saddle-to-Saddle Dynamics in Diagonal Linear Networks (`arXiv:2304.00488v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Saddle-to-Saddle Dynamics in Diagonal Linear Networks*
 - **Author(s)**: Scott Pesme, Nicolas Flammarion
 - **Copyright**: Copyright © 2023 Scott Pesme, Nicolas Flammarion (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2304.00488 (`arXiv:2304.00488v1`); arXiv cs.LG (2023)
+- **Source**: https://arxiv.org/abs/2304.00488 (`arXiv:2304.00488v2`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the mathematical definitions, constructions, algorithms, intermediate lemmas, propositions, and main convergence theorems of Scott Pesme and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v1`), in Lean 4 (`namespace Papers.arxiv_2304_00488`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms, no `sorry`s, and canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
+This directory formalizes the mathematical definitions, constructions, algorithms, intermediate lemmas, propositions, and main convergence theorems of Scott Pesme and Nicolas Flammarion, *Saddle-to-Saddle Dynamics in Diagonal Linear Networks* (`arXiv:2304.00488v2`), in Lean 4 (`namespace Papers.arxiv_2304_00488`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms, no `sorry`s, and canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Scope Notes
 
 - **Subsequential graph convergence (`cor:graph_convergence`)**: In `Sections/rescaled.tex` (lines 47–52), Proposition 1 / Corollary 1 writes `α → 0` without indexing the extracted subsequence `α_k` along which the rescaled limit `(tHat, betaHat)` exists. The formalization proves the subsequential Hausdorff graph convergence established in `Appendix/appendix.tex` (lines 748–765): along every `RescaledSubseqLimit X y α φ tHat betaHat`, `Metric.hausdorffDist (accelBeta X y (α (φ k)) '' Set.Icc 0 T) (betaHat '' Set.Ici 0) → 0` for all `T > t_p` (`hausdorffDist_accelBeta_image`, `exists_hausdorffDist_accelBeta_image`).
 - **Empirical figures and plots**: Section A of `Appendix/appendix.tex` and the numerical plots (`fig1`, `app:fig`, `app:fig1`, `Illustrations/for_neurips4.pdf`, `Illustrations/for_neurips2.pdf`, `Illustrations/for_neurips_connections.pdf`) depict numerical simulations and schematic illustrations rather than theorem statements; all mathematical objects illustrated there (including the Section 2.1 2D system and heteroclinic connections) are formalized analytically.
-- **Compiled source discrepancies**: Four minor repairable statement or proof discrepancies in `arXiv:2304.00488v1` are documented with machine-checked counterexamples and repaired theorems under `## Formalization Notes` below.
+- **Compiled source discrepancies**: Four minor repairable statement or proof discrepancies in `arXiv:2304.00488v2` are documented with machine-checked counterexamples and repaired theorems under `## Formalization Notes` below.
 
 ## Formalization Notes
 
-The following four minor repairable statement or proof discrepancies in the compiled LaTeX source of `arXiv:2304.00488v1` were identified during formalization, verified with machine-checked counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and paired with sharp repaired statements and all downstream proofs:
+The following four minor repairable statement or proof discrepancies in the compiled LaTeX source of `arXiv:2304.00488v2` were identified during formalization, verified with machine-checked counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and paired with sharp repaired statements and all downstream proofs:
 
-1. **Non-positive-semidefinite Gram matrix in the 2D illustrative example (`Sections/intuition.tex:72`, `arXiv:2304.00488v1`)**:
+1. **Non-positive-semidefinite Gram matrix in the 2D illustrative example (`Sections/intuition.tex:72`, `arXiv:2304.00488v2`)**:
    - *Compiled statement*: Sets $n = d = 2$ and a real matrix $X \in \mathbb{R}^{2 \times 2}$ with $X^\top X = \begin{pmatrix} 1 & 0.2 \\ 0.2 & -0.2 \end{pmatrix}$, $\beta^\star = (-0.2, 2)$, and $y = X\beta^\star$, reporting saddle iterates $\beta_{c,0} = (0,0)$, $\beta_{c,1} = (0.2,0)$, and $\beta_{c,2} = (0, 1.6)$.
    - *Counterexample*: No real matrix $X \in \mathbb{R}^{2 \times 2}$ satisfies $(X^\top X)_{2,2} = -0.2 < 0$, since $(X^\top X)_{2,2} = X_{1,2}^2 + X_{2,2}^2 \ge 0$ (`Papers.arxiv_2304_00488.erratum_2d_example_not_psd` in `Algorithm.lean`).
    - *Repair*: Setting $(X^\top X)_{2,2} = 0.1$ yields a positive-definite Gram matrix $\begin{pmatrix} 1 & 0.2 \\ 0.2 & 0.1 \end{pmatrix}$ in general position whose constrained minimizers match the stated saddle points $\beta_1 = (0.2, 0)$ and $\beta_2 = (0, 1.6)$ at jump times $t_1 = 10$, $t_2 = 40/3$, and $t_3 = 140/3$ (`example2dMatrix`, `example2dMatrix_gram`, `generalPosition_example2dMatrix`, `s2sState_example2d`).
 
-2. **Upper endpoint typo in the RIP coordinate interval (`Sections/intuition.tex:215`, `app:cor:RIP`, `arXiv:2304.00488v1`)**:
+2. **Upper endpoint typo in the RIP coordinate interval (`Sections/intuition.tex:215`, `app:cor:RIP`, `arXiv:2304.00488v2`)**:
    - *Compiled statement*: Under the RIP and gap setting, states $\beta_1[1] \in [\beta^\star_1 - \varepsilon \|\beta^\star\|, \beta^\star_2 + \varepsilon \|\beta^\star\|]$, printing $\beta^\star_2$ instead of $\beta^\star_1$ at the upper endpoint.
    - *Counterexample*: Whenever $\beta^\star_2 + \varepsilon \|\beta^\star\| < \beta^\star_1 - \varepsilon \|\beta^\star\|$, the printed interval is empty (`Papers.arxiv_2304_00488.erratum_rip_interval_empty_counterexample` on `ripCounterexampleSetting` with $n = d = r = 2$, $X = \sqrt{2}\,I_2$, $\beta^\star = (10, 1)$, $\tilde{\varepsilon} = 0.005$, $\varepsilon = 0.025$ in `RIP.lean`).
    - *Repair*: Replacing the upper endpoint by $\beta^\star_1 + \varepsilon \|\beta^\star\|$ (and, for general signs, $|\beta_k[i] - \beta^\star_i| \le \varepsilon \|\beta^\star\|$ matching the induction in `Appendix/appendix.tex` §D.2) yields `s2s_rip_props` and its positive-entry specialization `s2s_rip_pos`.
 
-3. **Strict vs. non-strict column-subset size in `app:addit_lemma` (`Appendix/appendix.tex:143`, `arXiv:2304.00488v1`)**:
+3. **Strict vs. non-strict column-subset size in `app:addit_lemma` (`Appendix/appendix.tex:143`, `arXiv:2304.00488v2`)**:
    - *Compiled statement*: Assumes every subset of columns of size *strictly smaller* than $\min(n, d)$ is linearly independent and concludes that $\arg\min_{\beta_i = 0,\, i \notin \mathrm{supp}(\beta_c)} L(\beta)$ has a unique minimum whenever $L(\beta_c) > 0$.
    - *Counterexample*: For $n = d = 2$, the rank-$1$ matrix $X = \begin{pmatrix} 1 & 2 \\ 0 & 0 \end{pmatrix}$ and $y = (1, 1)$ satisfy both `GeneralPosition X` and linear independence of subsets of size $< 2$, yet admit distinct full-support minimizers with positive loss (`Papers.arxiv_2304_00488.erratum_strict_lt_min_counterexample` in `CriticalPoints.lean`).
    - *Repair*: Requiring linear independence of every column subset of size $\le \min(n, d)$ yields zero-loss interpolation when $n \le d$ (`quadLoss_eq_zero_of_isMinOn_of_linIndep_le`), strict support bound $|\mathrm{supp}(\beta_c)| < n$ when $L(\beta_c) > 0$ (`support_card_lt_of_isMinOn_of_pos_loss`), uniqueness in both regimes (`unique_subspaceMin_of_linIndep_le`, `unique_subspaceMin_of_pos_loss_of_linIndep_le`, `unique_subspaceMin_of_dim_le_of_linIndep_le`), and finiteness of positive-loss saddles (`finite_pos_loss_subspaceMin_of_linIndep_le`, `finite_pos_loss_critical_beta_of_linIndep_le`).
 
-4. **Supremum vs. infimum departure time in the proof of Theorem 2 (`Appendix/appendix.tex:642`, `th:rescaled_time`, `arXiv:2304.00488v1`)**:
+4. **Supremum vs. infimum departure time in the proof of Theorem 2 (`Appendix/appendix.tex:642`, `th:rescaled_time`, `arXiv:2304.00488v2`)**:
    - *Compiled proof step*: Defines the departure time from saddle $\beta_{k-1}$ as $\tau_k := \sup\{\tau \mid \hat{t}_\tau \le t_k\}$ and asserts that $\hat{\beta}_\tau$ cannot remain constant on $(\tau_k, \tau_k + \varepsilon)$ for any $\varepsilon > 0$.
    - *Counterexample*: Because $\hat{t}_\tau = t_k$ across the entire non-degenerate heteroclinic orbit interval $[\tau^{\mathrm{leave}}_k, \tau'_k]$ with $\tau^{\mathrm{leave}}_k < \tau'_k$, $\sup\{\tau \ge 0 \mid \hat{t}_\tau \le t_k\}$ equals the *arrival* time $\tau'_k$ at the next saddle $\beta_k$, on whose right-neighborhood $[\tau'_k, \tau'_k + \delta_0]$ ($\delta_0 > 0$) $\hat{\beta}_\tau$ is constant equal to $\beta_k$ (`Papers.arxiv_2304_00488.erratum_thm2_proof_sup_eq_arrival_gt_leave` and concrete 2D instantiation `Papers.arxiv_2304_00488.erratum_thm2_proof_example2d` in `RescaledConvergence.lean`).
    - *Repair*: Defining the departure time as $\tau^{\mathrm{leave}}_k := \inf\{\tau \ge 0 \mid \hat{t}_\tau = t_k\}$ (equivalently $\tau'_{k-1} + \Delta_{k-1}$ along the unit-speed plateau) completes the induction cleanly (`rescaled_time_convergence`, `exists_rescaled_time_convergence`).
@@ -68,7 +70,7 @@ The following four minor repairable statement or proof discrepancies in the comp
 
 ## Source Correspondence
 
-| Source Result (`arXiv:2304.00488v1`) | Lean Declaration(s) |
+| Source Result (`arXiv:2304.00488v2`) | Lean Declaration(s) |
 | :--- | :--- |
 | `Sections/setup.tex`: Assumption 1 (`ass:general_pos`) | `GeneralPosition` (`Setup.lean`) |
 | `Sections/setup.tex`, `Appendix/appendix.tex` §B: Proposition 1 (`prop:function_F`) | `criticalPoint_dlnLoss_saddle_and_constrained_min` (`CriticalPoints.lean`) |

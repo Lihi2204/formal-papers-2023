@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Std.Data.HashMap
 public import Papers.arxiv_2302_05792.Eval
 public import Papers.arxiv_2302_05792.PHL
 import Mathlib.Logic.Relation
@@ -27,14 +28,14 @@ for Datalog with Equality* (`arXiv:2302.05792`):
   (`online_incremental_closure_sound`).
 * **Section 3.2 (Symmetries, `main.tex:483-505`)**: premise symmetries (`PremiseSymmetry`),
   single-loop completeness for symmetric 2-atom premises (`symmetry_reduced_semiNaive_complete`),
-  and concrete instantiations for binary functionality (`binaryFunctionality_symmetry`) and
-  antisymmetry (`antisymmetry_symmetry`).
+  and concrete instantiations for binary functionality (`binaryFunctionalitySymmetry`) and
+  antisymmetry (`antisymmetrySymmetry`).
 * **Section 3.3 (Indices, occurrence lists, and split conclusion phase, `main.tex:506-554`)**:
-  single-projection indices (`indexedLookup_eq_filter`), transitivity indexed-join equivalence
-  (`transitivity_indexedJoin_eq_nestedLoop`), occurrence-list incremental normalization
-  (`occurrenceList_normalize_eq_full_normalize`), work-minimizing canonical representative choice
-  (`occurrenceList_longer_kept_minimizes_work`), and split equality/normalize/relation conclusion
-  application (`splitConclusion_phase_equiv`).
+  materialized hash-map single-projection indices (`SingleProjIndex`, `mem_singleProjIndex_iff`),
+  transitivity indexed-join equivalence (`transitivity_indexedJoin_eq_nestedLoop`), occurrence-list
+  incremental normalization (`occurrenceList_normalize_eq_full_normalize`), work-minimizing
+  canonical representative selection (`occurrenceList_longer_kept_minimizes_work`), and split
+  equality/normalize/relation conclusion application (`splitConclusion_phase_equiv`).
 * **Section 3.4 (Functional projections, `main.tex:555-570`)**: functional projection predicate
   (`IsFunctionalProjection`), functionality and injectivity instances, at-most-one-tuple
   `FunctionalIndex` with collision-time equality emission, and equivalence with full-relation
@@ -46,8 +47,9 @@ for Datalog with Equality* (`arXiv:2302.05792`):
   and delta-restricted premise matching (`main.tex:441-472`).
 * `Papers.arxiv_2302_05792.PremiseSymmetry`: variable/atom symmetry of a sequent premise
   (`main.tex:499-504`).
-* `Papers.arxiv_2302_05792.occurrenceListNormalize`, `splitConclusionStep`: incremental
-  occurrence-list normalization and split equality/relation phase (`main.tex:537-553`).
+* `Papers.arxiv_2302_05792.SingleProjIndex`, `occurrenceListNormalize`, `splitConclusionStep`:
+  materialized projection indices, incremental occurrence-list normalization, and split
+  equality/relation phase (`main.tex:509-553`).
 * `Papers.arxiv_2302_05792.IsFunctionalProjection`, `FunctionalIndex`: functional projections and
   signature-table functional index (`main.tex:557-569`).
 
@@ -55,8 +57,8 @@ for Datalog with Equality* (`arXiv:2302.05792`):
 
 * `semiNaive_matches_complete`, `semiNaive_fixpoint_satisfies`,
   `semiNaive_normalization_delta_necessary`, `online_incremental_closure_sound`.
-* `symmetry_reduced_semiNaive_complete`, `binaryFunctionality_symmetry`, `antisymmetry_symmetry`.
-* `indexedLookup_eq_filter`, `transitivity_indexedJoin_eq_nestedLoop`,
+* `symmetry_reduced_semiNaive_complete`, `binaryFunctionalitySymmetry`, `antisymmetrySymmetry`.
+* `mem_singleProjIndex_iff`, `transitivity_indexedJoin_eq_nestedLoop`,
   `occurrenceList_normalize_eq_full_normalize`, `occurrenceList_longer_kept_minimizes_work`,
   `splitConclusion_phase_equiv`.
 * `functionality_isFunctionalProjection`, `injectivity_isFunctionalProjection`,
@@ -98,7 +100,7 @@ theorem SemiNaiveState.isDeltaOf_iff {sig : RHLSignature.{0, 0}} (prev : FinRHLS
     sns.IsDeltaOf prev ↔
       prev.IsCanonical ∧ sns.all.IsCanonical ∧ Evolves prev sns.all ∧
       (∀ s x, x ∈ ufRoots (sns.all.uf s) → x ∈ ufRoots (prev.uf s) ∨ x ∈ sns.newElems s) ∧
-      (∀ r t, t ∈ sns.all.rels r → t ∈ prev.rels r ∨ t ∈ sns.newRels r) := Iff.rfl
+      (∀ r t, t ∈ sns.all.rels r → t ∈ prev.rels r ∨ t ∈ sns.newRels r) := by rfl
 
 /-- An atom matches the *new* data of `sns` under root assignment `ρ` (`main.tex:440-442`). -/
 def MatchesAtomNew {sig : RHLSignature.{0, 0}} {α : Type*} {varSort : α → sig.Sorts}
@@ -112,13 +114,13 @@ theorem matchesAtomNew_rel_iff {sig : RHLSignature.{0, 0}} {α : Type*} {varSort
     (sns : SemiNaiveState sig) (ρ : α → ℕ) (r : sig.Rels)
     (args : Fin (sig.arity r).length → α) (hargs : ∀ i, varSort (args i) = (sig.arity r)[i]) :
     MatchesAtomNew sns ρ (.rel r args hargs) ↔
-      FinRHLState.normTuple sns.all.uf r (fun i ↦ ρ (args i)) ∈ sns.newRels r := Iff.rfl
+      FinRHLState.normTuple sns.all.uf r (fun i ↦ ρ (args i)) ∈ sns.newRels r := by rfl
 
 /-- Characterization of `MatchesAtomNew` on a sort atom. -/
 theorem matchesAtomNew_sort_iff {sig : RHLSignature.{0, 0}} {α : Type*} (varSort : α → sig.Sorts)
     (sns : SemiNaiveState sig) (ρ : α → ℕ) (v : α) :
     MatchesAtomNew sns ρ (RHLAtom.sort (varSort := varSort) v) ↔
-      ρ v ∈ sns.newElems (varSort v) := Iff.rfl
+      ρ v ∈ sns.newElems (varSort v) := by rfl
 
 /-- Semi-naive premise matches of `seq` in `sns` (`main.tex:442-472`): the union over all premise
 atom positions `i` of matches where atom `i` is matched against new data and all atoms match
@@ -137,7 +139,9 @@ theorem mem_findSemiNaiveMatches_iff {sig : RHLSignature.{0, 0}} (sns : SemiNaiv
       ρ ∈ findMatches sns.all seq ∧
         ∃ i : Fin seq.premise.length, MatchesAtomNew sns ρ seq.premise[i] := by
   classical
-  simp [findSemiNaiveMatches]
+  change ρ ∈ (findMatches sns.all seq).filter
+    (fun ρ ↦ ∃ i : Fin seq.premise.length, MatchesAtomNew sns ρ seq.premise[i]) ↔ _
+  simp
 
 /-- Completeness of semi-naive matching (`main.tex:439-442`): if `sns` is a valid delta over a
 canonical state `prev` and `seq` has no equality atoms in its premise (Section 1.2,
@@ -370,6 +374,9 @@ theorem semiNaive_normalization_delta_necessary :
     ∃ (sig : RHLSignature.{0, 0}) (seq : RHLSequent sig) (prev : FinRHLState sig)
       (stMerged : FinRHLState sig) (ρ : Fin seq.nPrem → ℕ),
       prev.IsCanonical ∧ stMerged.IsCanonical ∧ Evolves prev stMerged ∧
+      stMerged.uf ≠ prev.uf ∧
+      (∀ s, (stMerged.uf s).size = (prev.uf s).size) ∧
+      stMerged = ({ prev with uf := stMerged.uf } : FinRHLState sig).normalize ∧
       ρ ∉ findMatches prev seq ∧
       ρ ∈ findMatches stMerged seq ∧
       ρ ∉ findSemiNaiveMatches
@@ -394,8 +401,7 @@ theorem semiNaive_normalization_delta_necessary :
         [.rel ⟨2, by decide⟩ (fun i ↦ if i.1 = 0 then .inl ⟨0, by decide⟩ else .inl ⟨2, by decide⟩)
           (fun _ ↦ rfl)] }
   -- 4 elements `{0, 1, 2, 3}`, `P = {(0, 1)}`, `Q = {(2, 3)}`, `R = ∅`.
-  let uf4 : Batteries.UnionFind :=
-    Batteries.UnionFind.empty.push.push.push.push
+  let uf4 : Batteries.UnionFind := Batteries.UnionFind.empty.push.push.push.push
   have huf4_sz : uf4.size = 4 := by
     simp [uf4, Cslib.DataStructure.DisjointSet.UnionFind.size_push]
   have huf4_root : ∀ x, uf4.rootD x = x := fun x ↦ by
@@ -404,36 +410,24 @@ theorem semiNaive_normalization_delta_necessary :
       Batteries.UnionFind.root_push, Batteries.UnionFind.root_push]
     unfold Batteries.UnionFind.rootD
     have hem : Batteries.UnionFind.empty.size = 0 := rfl
-    split_ifs with h
-    · omega
-    · rfl
+    split_ifs with h <;> [omega; rfl]
   let p2 : ℕ → ℕ → Fin 2 → ℕ := fun a b i ↦ if i.1 = 0 then a else b
   let prev : FinRHLState sig :=
     { uf := fun _ ↦ uf4
-      rels := fun r ↦
-        match r.1 with
-        | 0 => {p2 0 1}
-        | 1 => {p2 2 3}
-        | _ => ∅ }
+      rels := fun r ↦ match r.1 with | 0 => {p2 0 1} | 1 => {p2 2 3} | _ => ∅ }
   have hprev_wf : prev.WellFormed := by
     rw [FinRHLState.wellFormed_iff]
-    intro r t ht i
-    rcases r with ⟨rk, hrk⟩
+    intro r t ht i; rcases r with ⟨rk, hrk⟩
     match rk with
     | 0 =>
-      simp only [prev, Finset.mem_singleton] at ht
-      subst ht; rw [huf4_sz]; rcases i with ⟨k, hk⟩
-      match k with | 0 => simp [p2] | 1 => simp [p2]
+      simp only [prev, Finset.mem_singleton] at ht; subst ht; rw [huf4_sz]
+      rcases i with ⟨k, hk⟩; match k with | 0 => simp [p2] | 1 => simp [p2]
     | 1 =>
-      simp only [prev, Finset.mem_singleton] at ht
-      subst ht; rw [huf4_sz]; rcases i with ⟨k, hk⟩
-      match k with | 0 => simp [p2] | 1 => simp [p2]
-    | 2 =>
-      exact False.elim (Finset.notMem_empty _ ht)
-  have hprev_can : prev.IsCanonical := by
-    rw [FinRHLState.isCanonical_iff]
-    exact ⟨hprev_wf, fun _ _ _ _ ↦ huf4_root _⟩
-  -- Merge `1` and `2` in `uf4`, then normalize!
+      simp only [prev, Finset.mem_singleton] at ht; subst ht; rw [huf4_sz]
+      rcases i with ⟨k, hk⟩; match k with | 0 => simp [p2] | 1 => simp [p2]
+    | 2 => exact False.elim (Finset.notMem_empty _ ht)
+  have hprev_can : prev.IsCanonical :=
+    (FinRHLState.isCanonical_iff _).mpr ⟨hprev_wf, fun _ _ _ _ ↦ huf4_root _⟩
   let ufM : Batteries.UnionFind := ufUnionD uf4 1 2
   have hufM_sz : ufM.size = 4 := (ufUnionD_size uf4 1 2).trans huf4_sz
   have hev_pre : Evolves prev { uf := fun _ ↦ ufM, rels := prev.rels } :=
@@ -441,12 +435,10 @@ theorem semiNaive_normalization_delta_necessary :
       equiv_mono := fun _ x y hxy ↦
         (ufUnionD_equiv (by rw [huf4_sz]; decide) (by rw [huf4_sz]; decide)).mpr (.inl hxy)
       rels_mono := fun r t ht ↦ Finset.mem_image.mpr ⟨t, ht, rfl⟩ }
-  let stMerged : FinRHLState sig := ({ uf := fun _ ↦ ufM, rels :=
-    prev.rels } : FinRHLState sig).normalize
+  let stMerged : FinRHLState sig :=
+    ({ uf := fun _ ↦ ufM, rels := prev.rels } : FinRHLState sig).normalize
   have hwf_pre : ({ uf := fun _ ↦ ufM, rels := prev.rels } : FinRHLState sig).WellFormed := by
-    rw [FinRHLState.wellFormed_iff]
-    intro r t ht i
-    rw [hufM_sz, ← huf4_sz]
+    rw [FinRHLState.wellFormed_iff]; intro r t ht i; rw [hufM_sz, ← huf4_sz]
     exact ((FinRHLState.wellFormed_iff _).mp hprev_wf) r t ht i
   have hm_can : stMerged.IsCanonical := FinRHLState.normalize_isCanonical hwf_pre
   have hev : Evolves prev stMerged := hev_pre.trans (Evolves.toNormalize _)
@@ -455,7 +447,14 @@ theorem semiNaive_normalization_delta_necessary :
   have heq12 : ufM.rootD 1 = ufM.rootD 2 :=
     (ufUnionD_equiv (by rw [huf4_sz]; decide) (by rw [huf4_sz]; decide)).mpr
       (.inr (.inl ⟨Batteries.UnionFind.Equiv.rfl, Batteries.UnionFind.Equiv.rfl⟩))
-  refine ⟨sig, seq, prev, stMerged, ρ, hprev_can, hm_can, hev, ?_, ?_, ?_⟩
+  refine ⟨sig, seq, prev, stMerged, ρ, hprev_can, hm_can, hev, ?_,
+    fun _ ↦ hufM_sz.trans huf4_sz.symm, rfl, ?_, ?_, ?_⟩
+  · intro heq
+    have hr1 := congrArg (fun f ↦ (f ()).rootD 1) heq
+    have hr2 := congrArg (fun f ↦ (f ()).rootD 2) heq
+    change ufM.rootD 1 = (prev.uf ()).rootD 1 at hr1
+    change ufM.rootD 2 = (prev.uf ()).rootD 2 at hr2
+    rw [heq12, hr2, huf4_root, huf4_root] at hr1; omega
   · intro hmem
     have hp := ((mem_findMatches_iff prev seq ρ).mp hmem).2
     have h0 := hp _ List.mem_cons_self
@@ -464,14 +463,10 @@ theorem semiNaive_normalization_delta_necessary :
     simp only [prev, Finset.mem_singleton] at h0 h1
     have hv1 : ρ ⟨1, by decide⟩ = 1 := by
       have := congrFun h0 ⟨1, by decide⟩
-      rw [FinRHLState.normTuple_eval] at this
-      dsimp only [p2] at this
-      rwa [huf4_root] at this
+      rw [FinRHLState.normTuple_eval] at this; dsimp only [p2] at this; rwa [huf4_root] at this
     have hv2 : ρ ⟨1, by decide⟩ = 2 := by
       have := congrFun h1 ⟨0, by decide⟩
-      rw [FinRHLState.normTuple_eval] at this
-      dsimp only [p2] at this
-      rwa [huf4_root] at this
+      rw [FinRHLState.normTuple_eval] at this; dsimp only [p2] at this; rwa [huf4_root] at this
     omega
   · rw [mem_findMatches_iff]
     refine ⟨fun v ↦ ?_, fun a ha ↦ ?_⟩
@@ -601,7 +596,7 @@ abbrev binFuncSequent : RHLSequent binFuncSig where
 
 /-- The symmetry swapping `u` and `w` in the binary functionality axiom `binFuncSequent`
 (`main.tex:500-503`), eliminating the second semi-naive loop. -/
-def binaryFunctionality_symmetry : PremiseSymmetry binFuncSequent where
+def binaryFunctionalitySymmetry : PremiseSymmetry binFuncSequent where
   varPerm := Equiv.swap ⟨2, by decide⟩ ⟨3, by decide⟩
   sort_eq _ := rfl
   atomPerm := Equiv.swap ⟨0, by decide⟩ ⟨1, by decide⟩
@@ -663,7 +658,7 @@ theorem binaryFunctionality_single_loop_complete (sns : SemiNaiveState binFuncSi
       MatchesAtomNew sns ρ binFuncSequent.premise[0] →
         HasCanonExtension sns.all binFuncSequent ρ) :
     ∀ ρ ∈ findSemiNaiveMatches sns binFuncSequent, HasCanonExtension sns.all binFuncSequent ρ :=
-  symmetry_reduced_semiNaive_complete rfl binaryFunctionality_symmetry rfl sns hloop0
+  symmetry_reduced_semiNaive_complete rfl binaryFunctionalitySymmetry rfl sns hloop0
 
 /-- Signature for a binary order relation `Le` (`main.tex:504, 511`). -/
 abbrev leSig : RHLSignature.{0, 0} where
@@ -683,7 +678,7 @@ abbrev antisymSequent : RHLSequent leSig where
   conclusion := [.eq (.inl ⟨0, by decide⟩) (.inl ⟨1, by decide⟩) rfl]
 
 /-- The symmetry swapping `u` and `v` in the anti-symmetry axiom (`main.tex:504`). -/
-def antisymmetry_symmetry : PremiseSymmetry antisymSequent where
+def antisymmetrySymmetry : PremiseSymmetry antisymSequent where
   varPerm := Equiv.swap ⟨0, by decide⟩ ⟨1, by decide⟩
   sort_eq _ := rfl
   atomPerm := Equiv.swap ⟨0, by decide⟩ ⟨1, by decide⟩
@@ -741,29 +736,117 @@ theorem antisymmetry_single_loop_complete (sns : SemiNaiveState leSig)
       MatchesAtomNew sns ρ antisymSequent.premise[0] →
         HasCanonExtension sns.all antisymSequent ρ) :
     ∀ ρ ∈ findSemiNaiveMatches sns antisymSequent, HasCanonExtension sns.all antisymSequent ρ :=
-  symmetry_reduced_semiNaive_complete rfl antisymmetry_symmetry rfl sns hloop0
+  symmetry_reduced_semiNaive_complete rfl antisymmetrySymmetry rfl sns hloop0
 
 /-! ### Section 3.3: Indices, occurrence lists & split conclusion phase (`main.tex:506-554`) -/
 
-/-- Single-projection index on a relation `R`: maps each value `v` of coordinate `k` to all tuples
-in `R` whose `k`-th entry equals `v` (`main.tex:509-513`). -/
-@[expose]
-def singleProjIndex {n : ℕ} (R : Finset (Fin n → ℕ)) (k : Fin n) (v : ℕ) :
-    Finset (Fin n → ℕ) :=
-  R.filter (fun t ↦ t k = v)
+/-- Materialized single-projection hash-map index on a relation (`main.tex:509-522`): stores a
+`Std.HashMap` mapping each value `v` of coordinate `coord` to the bucket of tuples whose
+`coord`-th entry equals `v`. -/
+structure SingleProjIndex (n : ℕ) where
+  /-- Indexed coordinate. -/
+  coord : Fin n
+  /-- Materialized hash map from coordinate values to tuple buckets. -/
+  buckets : Std.HashMap ℕ (Finset (Fin n → ℕ))
 
-/-- Soundness and completeness of single-projection indexed lookup (`main.tex:509-513`). -/
+namespace SingleProjIndex
+
+/-- Empty materialized index for coordinate `k`. -/
+@[expose] def empty {n : ℕ} (k : Fin n) : SingleProjIndex n := ⟨k, ∅⟩
+
+/-- Sublinear hash-map lookup of all indexed tuples with `t idx.coord = v`. -/
+@[expose] def lookup {n : ℕ} (idx : SingleProjIndex n) (v : ℕ) : Finset (Fin n → ℕ) :=
+  idx.buckets.getD v ∅
+
+/-- Insert a tuple `t` into the materialized index (`main.tex:526`). -/
+@[expose] def insert {n : ℕ} (idx : SingleProjIndex n) (t : Fin n → ℕ) : SingleProjIndex n :=
+  ⟨idx.coord, idx.buckets.insert (t idx.coord) (Insert.insert t (idx.lookup (t idx.coord)))⟩
+
+/-- Remove a tuple `t` from the materialized index (`main.tex:545`). -/
+@[expose] def erase {n : ℕ} (idx : SingleProjIndex n) (t : Fin n → ℕ) : SingleProjIndex n :=
+  ⟨idx.coord, idx.buckets.insert (t idx.coord) ((idx.lookup (t idx.coord)).erase t)⟩
+
+/-- Construct a materialized index from a list of tuples (`main.tex:522`). -/
+@[expose] def ofList {n : ℕ} (k : Fin n) (ts : List (Fin n → ℕ)) : SingleProjIndex n :=
+  ts.foldl SingleProjIndex.insert (SingleProjIndex.empty k)
+
+/-- Specification predicate: `idx` is a sound and complete materialized index on coordinate `k`
+for relation `R` (`main.tex:509-513`). -/
+def IsIndexFor {n : ℕ} (idx : SingleProjIndex n) (R : Finset (Fin n → ℕ))
+    (k : Fin n) : Prop :=
+  idx.coord = k ∧ ∀ v t, t ∈ idx.lookup v ↔ t ∈ R ∧ t k = v
+
+/-- The empty index represents the empty relation. -/
+theorem empty_isIndexFor {n : ℕ} (k : Fin n) : (empty k).IsIndexFor ∅ k :=
+  ⟨rfl, fun v t ↦ by simp [lookup, empty]⟩
+
+/-- Inserting `t` into an index for `R` yields an index for `insert t R` (`main.tex:526`). -/
+theorem insert_isIndexFor {n : ℕ} {idx : SingleProjIndex n} {R : Finset (Fin n → ℕ)}
+    {k : Fin n} (hidx : idx.IsIndexFor R k) (t : Fin n → ℕ) :
+    (idx.insert t).IsIndexFor (Insert.insert t R) k := by
+  rcases hidx with ⟨rfl, hmem⟩; dsimp only [lookup] at hmem; refine ⟨rfl, fun v t' ↦ ?_⟩
+  simp only [lookup, insert, Std.HashMap.getD_insert]
+  by_cases hv : t idx.coord = v
+  · simp only [hv, beq_self_eq_true, ↓reduceIte, Finset.mem_insert]; rw [hmem]
+    exact ⟨fun h ↦ h.elim (fun heq ↦ ⟨.inl heq, heq ▸ hv⟩) (fun ⟨h1, h2⟩ ↦ ⟨.inr h1, h2⟩),
+      fun ⟨h, h2⟩ ↦ h.elim .inl (fun h1 ↦ .inr ⟨h1, h2⟩)⟩
+  · simp only [beq_false_of_ne hv, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert]; rw [hmem]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨.inr h1, h2⟩,
+      fun ⟨h, h2⟩ ↦ ⟨h.resolve_left (fun heq ↦ hv (heq ▸ h2)), h2⟩⟩
+
+/-- Erasing `t` from an index for `R` yields an index for `R.erase t` (`main.tex:545`). -/
+theorem erase_isIndexFor {n : ℕ} {idx : SingleProjIndex n} {R : Finset (Fin n → ℕ)}
+    {k : Fin n} (hidx : idx.IsIndexFor R k) (t : Fin n → ℕ) :
+    (idx.erase t).IsIndexFor (R.erase t) k := by
+  rcases hidx with ⟨rfl, hmem⟩; dsimp only [lookup] at hmem; refine ⟨rfl, fun v t' ↦ ?_⟩
+  simp only [lookup, erase, Std.HashMap.getD_insert]
+  by_cases hv : t idx.coord = v
+  · simp only [hv, beq_self_eq_true, ↓reduceIte, Finset.mem_erase]; rw [hmem]
+    exact ⟨fun ⟨hne, h1, h2⟩ ↦ ⟨⟨hne, h1⟩, h2⟩, fun ⟨⟨hne, h1⟩, h2⟩ ↦ ⟨hne, h1, h2⟩⟩
+  · simp only [beq_false_of_ne hv, Bool.false_eq_true, ↓reduceIte, Finset.mem_erase]; rw [hmem]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨fun heq ↦ hv (heq ▸ h2), h1⟩, h2⟩, fun ⟨⟨_, h1⟩, h2⟩ ↦ ⟨h1, h2⟩⟩
+
+/-- Folding `insert` over a list `ts` builds a valid materialized index for `ts.toFinset`. -/
+theorem ofList_isIndexFor {n : ℕ} (k : Fin n) (ts : List (Fin n → ℕ)) :
+    (ofList k ts).IsIndexFor ts.toFinset k := by
+  have hgen : ∀ (l : List (Fin n → ℕ)) (R : Finset (Fin n → ℕ)) (idx : SingleProjIndex n),
+      idx.IsIndexFor R k → (l.foldl SingleProjIndex.insert idx).IsIndexFor (R ∪ l.toFinset) k := by
+    intro l; induction l with
+    | nil => intro R idx hidx; simpa using hidx
+    | cons t rest ih =>
+      intro R idx hidx; simp only [List.foldl_cons]
+      have h := ih (Insert.insert t R) (idx.insert t) (insert_isIndexFor hidx t)
+      have hset : Insert.insert t R ∪ rest.toFinset = R ∪ (t :: rest).toFinset := by
+        ext x; simp
+      rwa [hset] at h
+  have h := hgen ts ∅ (empty k) (empty_isIndexFor k)
+  rwa [Finset.empty_union] at h
+
+end SingleProjIndex
+
+/-- Materialized single-projection hash-map index built from relation `R` on coordinate `k`
+(`main.tex:509-513, 521-522`). -/
+noncomputable def singleProjIndex {n : ℕ} (R : Finset (Fin n → ℕ)) (k : Fin n) :
+    SingleProjIndex n := SingleProjIndex.ofList k R.toList
+
+/-- Correctness of `singleProjIndex`: `singleProjIndex R k` satisfies `IsIndexFor R k`. -/
+theorem singleProjIndex_isIndexFor {n : ℕ} (R : Finset (Fin n → ℕ)) (k : Fin n) :
+    (singleProjIndex R k).IsIndexFor R k := by
+  simpa [singleProjIndex] using SingleProjIndex.ofList_isIndexFor k R.toList
+
+/-- Soundness and completeness of materialized single-projection indexed lookup
+(`main.tex:509-513`). -/
 theorem mem_singleProjIndex_iff {n : ℕ} (R : Finset (Fin n → ℕ)) (k : Fin n) (v : ℕ)
-    (t : Fin n → ℕ) :
-    t ∈ singleProjIndex R k v ↔ t ∈ R ∧ t k = v := by
-  simp [singleProjIndex]
+    (t : Fin n → ℕ) : t ∈ (singleProjIndex R k).lookup v ↔ t ∈ R ∧ t k = v :=
+  (singleProjIndex_isIndexFor R k).2 v t
 
 /-- Indexed join for the transitivity premise `Le(u, v) ∧ Le(v, w)` (`main.tex:511-520`):
-for each `(u, v) ∈ Le`, looks up all `(v, w)` in `singleProjIndex Le 0 v`. -/
+for each `(u, v) ∈ Le`, looks up all `(v, w)` in the materialized index `idx` at key `v`. -/
 @[expose]
-def transitivityIndexedJoin (Le : Finset (Fin 2 → ℕ)) : Finset (ℕ × ℕ × ℕ) :=
+def transitivityIndexedJoin (Le : Finset (Fin 2 → ℕ)) (idx : SingleProjIndex 2) :
+    Finset (ℕ × ℕ × ℕ) :=
   Le.biUnion fun t₁ ↦
-    (singleProjIndex Le ⟨0, by decide⟩ (t₁ ⟨1, by decide⟩)).image fun t₂ ↦
+    (idx.lookup (t₁ ⟨1, by decide⟩)).image fun t₂ ↦
       (t₁ ⟨0, by decide⟩, t₁ ⟨1, by decide⟩, t₂ ⟨1, by decide⟩)
 
 /-- Nested-loop enumeration of `Le(u, v) ∧ Le(v, w)` (`main.tex:511-520`). -/
@@ -773,10 +856,15 @@ def transitivityNestedLoop (Le : Finset (Fin 2 → ℕ)) : Finset (ℕ × ℕ ×
     (Le.filter fun t₂ ↦ t₂ ⟨0, by decide⟩ = t₁ ⟨1, by decide⟩).image fun t₂ ↦
       (t₁ ⟨0, by decide⟩, t₁ ⟨1, by decide⟩, t₂ ⟨1, by decide⟩)
 
-/-- Indexed join for transitivity enumerates the exact same set of matches `(u, v, w)` as the
-nested loop (`main.tex:511-520`). -/
-theorem transitivity_indexedJoin_eq_nestedLoop (Le : Finset (Fin 2 → ℕ)) :
-    transitivityIndexedJoin Le = transitivityNestedLoop Le := rfl
+/-- Indexed join for transitivity using any valid materialized index `idx` (whether incrementally
+maintained or freshly rebuilt) enumerates the exact same set of matches `(u, v, w)` as the nested
+loop (`main.tex:511-520`). -/
+theorem transitivity_indexedJoin_eq_nestedLoop (Le : Finset (Fin 2 → ℕ))
+    (idx : SingleProjIndex 2) (hidx : idx.IsIndexFor Le ⟨0, by decide⟩) :
+    transitivityIndexedJoin Le idx = transitivityNestedLoop Le := by
+  ext ⟨u, v, w⟩
+  simp only [transitivityIndexedJoin, transitivityNestedLoop, Finset.mem_biUnion,
+    Finset.mem_image, Finset.mem_filter, hidx.2]
 
 /-- Occurrence-list invariant (`main.tex:537-545`): for every relation `r`, every stored tuple
 `t ∈ st.rels r`, and every coordinate `i`, the tagged tuple `⟨r, t⟩` appears in the occurrence
@@ -800,6 +888,32 @@ def occurrenceListNormalize {sig : RHLSignature.{0, 0}}
       (st.rels r).filter (fun t ↦ (⟨r, t⟩ : Σ r, Fin (sig.arity r).length → ℕ) ∈ touched)
     (st.rels r \ affected) ∪ affected.image (FinRHLState.normTuple uf' r)
 
+private theorem occurrenceList_normalize_aux {sig : RHLSignature.{0, 0}}
+    (st : FinRHLState sig) [DecidableEq sig.Rels] (uf' : sig.Sorts → Batteries.UnionFind)
+    (touched : Finset (Σ r : sig.Rels, Fin (sig.arity r).length → ℕ))
+    (hdemoted : ∀ r, ∀ t₀ ∈ st.rels r, ∀ i : Fin (sig.arity r).length,
+      (uf' (sig.arity r)[i]).rootD (t₀ i) ≠ t₀ i →
+        (⟨r, t₀⟩ : Σ r, Fin (sig.arity r).length → ℕ) ∈ touched) :
+    ∀ r, (occurrenceListNormalize st uf' touched).rels r =
+      ({ st with uf := uf' } : FinRHLState sig).normalize.rels r := by
+  intro r; ext t; rw [FinRHLState.normalize_rels]
+  simp only [occurrenceListNormalize, Finset.mem_union, Finset.mem_sdiff,
+    Finset.mem_filter, Finset.mem_image]
+  constructor
+  · rintro (⟨ht_mem, ht_not⟩ | ⟨t₀, ⟨ht₀_mem, _⟩, rfl⟩)
+    · exact ⟨t, ht_mem, funext fun i ↦ by
+        by_contra hne; exact ht_not ⟨ht_mem, hdemoted r t ht_mem i hne⟩⟩
+    · exact ⟨t₀, ht₀_mem, rfl⟩
+  · rintro ⟨t₀, ht₀_mem, rfl⟩
+    by_cases hchg : ∃ i, (uf' (sig.arity r)[i]).rootD (t₀ i) ≠ t₀ i
+    · obtain ⟨i, hi⟩ := hchg; exact .inr ⟨t₀, ⟨ht₀_mem, hdemoted r t₀ ht₀_mem i hi⟩, rfl⟩
+    · push Not at hchg
+      have hfixed : FinRHLState.normTuple uf' r t₀ = t₀ := funext hchg
+      rw [hfixed]
+      by_cases htouch : (⟨r, t₀⟩ : Σ r, Fin (sig.arity r).length → ℕ) ∈ touched
+      · exact .inr ⟨t₀, ⟨ht₀_mem, htouch⟩, hfixed⟩
+      · exact .inl ⟨ht₀_mem, fun h ↦ htouch h.2⟩
+
 /-- Exactness of occurrence-list incremental normalization (`main.tex:535-545`): if `st` is
 canonical, `occ` satisfies `OccurrenceListInv st occ`, and `touched` contains the occurrence list
 of every element that ceased to be canonical under `uf'` (i.e., `uf' s |>.rootD x ≠ x`), then
@@ -811,43 +925,149 @@ theorem occurrenceList_normalize_eq_full_normalize {sig : RHLSignature.{0, 0}}
     (touched : Finset (Σ r : sig.Rels, Fin (sig.arity r).length → ℕ))
     (hdemoted : ∀ s x, (uf' s).rootD x ≠ x → occ s x ⊆ touched) :
     ∀ r, (occurrenceListNormalize st uf' touched).rels r =
-      ({ st with uf := uf' } : FinRHLState sig).normalize.rels r := by
-  intro r
-  ext t
-  rw [FinRHLState.normalize_rels]
-  simp only [occurrenceListNormalize, Finset.mem_union, Finset.mem_sdiff,
-    Finset.mem_filter, Finset.mem_image]
-  constructor
-  · rintro (⟨ht_mem, ht_not⟩ | ⟨t₀, ⟨ht₀_mem, _⟩, rfl⟩)
-    · have hfixed : FinRHLState.normTuple uf' r t = t := by
-        funext i
-        by_contra hne
-        have hin : (⟨r, t⟩ : Σ r, Fin (sig.arity r).length → ℕ) ∈ touched :=
-          hdemoted (sig.arity r)[i] (t i) hne (hocc r t ht_mem i)
-        exact ht_not ⟨ht_mem, hin⟩
-      exact ⟨t, ht_mem, hfixed⟩
-    · exact ⟨t₀, ht₀_mem, rfl⟩
-  · rintro ⟨t₀, ht₀_mem, rfl⟩
-    by_cases hchg : ∃ i, (uf' (sig.arity r)[i]).rootD (t₀ i) ≠ t₀ i
-    · obtain ⟨i, hi⟩ := hchg
-      right
-      exact ⟨t₀, ⟨ht₀_mem, hdemoted _ _ hi (hocc r t₀ ht₀_mem i)⟩, rfl⟩
-    · push Not at hchg
-      have hfixed : FinRHLState.normTuple uf' r t₀ = t₀ := funext hchg
-      rw [hfixed]
-      by_cases htouch : (⟨r, t₀⟩ : Σ r, Fin (sig.arity r).length → ℕ) ∈ touched
-      · exact .inr ⟨t₀, ⟨ht₀_mem, htouch⟩, hfixed⟩
-      · exact .inl ⟨ht₀_mem, fun h ↦ htouch h.2⟩
+      ({ st with uf := uf' } : FinRHLState sig).normalize.rels r :=
+  occurrenceList_normalize_aux st uf' touched fun r t₀ ht₀ i hne ↦
+    hdemoted (sig.arity r)[i] (t₀ i) hne (hocc r t₀ ht₀ i)
 
-/-- Work-minimizing canonical representative choice (`main.tex:547-549`): when merging classes `x`
-and `y`, keeping the representative with the larger occurrence list as canonical minimizes the
-number of tuples requiring normalization. -/
-theorem occurrenceList_longer_kept_minimizes_work {α : Type*} (occX occY : Finset α) :
-    (if occX.card ≥ occY.card then occY.card else occX.card) ≤ occX.card ∧
-    (if occX.card ≥ occY.card then occY.card else occX.card) ≤ occY.card := by
-  split_ifs with h
-  · exact ⟨h, Nat.le_refl _⟩
-  · exact ⟨Nat.le_refl _, Nat.le_of_not_ge h⟩
+/-- Merge two distinct canonical roots `kept` and `demoted` of a `Batteries.UnionFind`,
+keeping `kept` as the canonical root of the merged class (`main.tex:547-549`). -/
+def ufLinkKeep (uf : Batteries.UnionFind) (kept demoted : ℕ)
+    (hk : kept < uf.size) (hd : demoted < uf.size)
+    (hrk : uf.parent kept = kept) (hrd : uf.parent demoted = demoted)
+    (hne : kept ≠ demoted) : Batteries.UnionFind where
+  arr :=
+    let rk := max (uf.rank kept) (uf.rank demoted + 1)
+    (uf.arr.set kept ⟨kept, rk⟩ hk).set demoted ⟨kept, uf.rank demoted⟩ (by simp [hd])
+  parentD_lt {i} hi := by
+    dsimp only; have hsz2 : i < uf.arr.size := by simpa [Array.size_set] using hi
+    rw [Batteries.UnionFind.parentD_set, Batteries.UnionFind.parentD_set]
+    simp only [Array.size_set]; split_ifs <;> [exact hk; exact hk; exact uf.parentD_lt hsz2]
+  rankD_lt {i} hne_p := by
+    dsimp only at hne_p ⊢
+    rw [Batteries.UnionFind.parentD_set, Batteries.UnionFind.parentD_set] at hne_p ⊢
+    rw [Batteries.UnionFind.rankD_set, Batteries.UnionFind.rankD_set]
+    by_cases hid : demoted = i
+    · subst hid
+      simp only [↓reduceIte, Batteries.UnionFind.rankD_set]
+      rw [ite_eq_right (fun h ↦ False.elim (hne h.symm))]
+      exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_right _ _)
+    · simp only [hid, ↓reduceIte] at hne_p ⊢
+      by_cases hik : kept = i
+      · subst hik; simp at hne_p
+      · simp only [hik, ↓reduceIte] at hne_p ⊢
+        have hlt := uf.rank_lt hne_p
+        rw [Batteries.UnionFind.rankD_set, Batteries.UnionFind.rankD_set]
+        split_ifs with h1 h2
+        · subst h1; exact hlt
+        · subst h2; exact Nat.lt_of_lt_of_le hlt (Nat.le_max_left (uf.rank (uf.parent i)) _)
+        · exact hlt
+
+private theorem ufLinkKeep_parent (uf : Batteries.UnionFind) (kept demoted : ℕ)
+    (hk : kept < uf.size) (hd : demoted < uf.size)
+    (hrk : uf.parent kept = kept) (hrd : uf.parent demoted = demoted)
+    (hne : kept ≠ demoted) (i : ℕ) :
+    (ufLinkKeep uf kept demoted hk hd hrk hrd hne).parent i =
+      if demoted = i then kept else if kept = i then kept else uf.parent i := by
+  dsimp only [ufLinkKeep, Batteries.UnionFind.parent]
+  rw [Batteries.UnionFind.parentD_set, Batteries.UnionFind.parentD_set]
+
+/-- Linking `demoted` under `kept` maps `demoted`'s equivalence class to `kept` and leaves all
+other canonical roots unchanged (`main.tex:547-549`). -/
+theorem ufLinkKeep_rootD (uf : Batteries.UnionFind) (kept demoted : ℕ)
+    (hk : kept < uf.size) (hd : demoted < uf.size)
+    (hrk : uf.parent kept = kept) (hrd : uf.parent demoted = demoted)
+    (hne : kept ≠ demoted) (z : ℕ) :
+    (ufLinkKeep uf kept demoted hk hd hrk hrd hne).rootD z =
+      if uf.rootD z = demoted then kept else uf.rootD z := by
+  set uf' := ufLinkKeep uf kept demoted hk hd hrk hrd hne
+  have hrk' : uf'.rootD kept = kept := by
+    rw [Batteries.UnionFind.rootD_eq_self, ufLinkKeep_parent]; simp [hne.symm]
+  have hrd' : uf'.rootD demoted = kept := by
+    have hp : uf'.parent demoted = kept := by rw [ufLinkKeep_parent]; simp
+    rw [← Batteries.UnionFind.rootD_parent, hp, hrk']
+  have hind : ∀ n z, uf.rankMax - uf.rank z ≤ n →
+      uf'.rootD z = if uf.rootD z = demoted then kept else uf.rootD z := by
+    intro n; induction n with
+    | zero => intro z hz; have := uf.lt_rankMax z; omega
+    | succ n ih =>
+      intro z hz
+      by_cases hpz : uf.parent z = z
+      · rw [Batteries.UnionFind.rootD_eq_self.mpr hpz]
+        by_cases hzd : z = demoted
+        · subst hzd; simpa using hrd'
+        · by_cases hzk : z = kept
+          · subst hzk; simpa [hne] using hrk'
+          · have hpz' : uf'.parent z = z := by
+              rw [ufLinkKeep_parent]; simp [Ne.symm hzd, Ne.symm hzk, hpz]
+            rw [Batteries.UnionFind.rootD_eq_self.mpr hpz']; simp [hzd]
+      · have hpz' : uf'.parent z = uf.parent z := by
+          rw [ufLinkKeep_parent]
+          simp [show demoted ≠ z from fun h ↦ hpz (h ▸ hrd),
+            show kept ≠ z from fun h ↦ hpz (h ▸ hrk)]
+        have hlt₁ := uf.rank_lt hpz; have hlt₂ := uf.lt_rankMax (uf.parent z)
+        have hrec := ih (uf.parent z) (by omega)
+        rw [← Batteries.UnionFind.rootD_parent (self := uf') z, hpz', hrec,
+          Batteries.UnionFind.rootD_parent]
+  exact hind (uf.rankMax - uf.rank z) z (Nat.le_refl _)
+
+/-- Union-find family obtained from `st.uf` by merging distinct canonical roots `kept` and
+`demoted` of sort `s` while keeping `kept` canonical (`main.tex:547-549`). -/
+def mergeRootsUF {sig : RHLSignature.{0, 0}} [DecidableEq sig.Sorts]
+    (st : FinRHLState sig) (s : sig.Sorts) (kept demoted : ℕ)
+    (hk : kept < (st.uf s).size) (hd : demoted < (st.uf s).size)
+    (hrk : (st.uf s).parent kept = kept) (hrd : (st.uf s).parent demoted = demoted)
+    (hne : kept ≠ demoted) : sig.Sorts → Batteries.UnionFind :=
+  let ufNew := ufLinkKeep (st.uf s) kept demoted hk hd hrk hrd hne
+  fun s' ↦ if s' = s then ufNew else st.uf s'
+
+/-- Work-minimizing canonical representative choice (`main.tex:547-549`): when merging distinct
+canonical classes `rx` and `ry` of sort `s` in a canonical state `st` equipped with occurrence
+lists `occ`, keeping the representative `kept` with the longer occurrence list unifies `rx` and `ry`
+under `kept`, and passing only the demoted representative's occurrence list `occ s demoted` to
+`occurrenceListNormalize` produces the exact same relations as full normalization while minimizing
+the number of tuples touched (`(occ s demoted).card ≤ (occ s rx).card` and `≤ (occ s ry).card`). -/
+theorem occurrenceList_longer_kept_minimizes_work {sig : RHLSignature.{0, 0}}
+    [DecidableEq sig.Sorts] [DecidableEq sig.Rels]
+    (st : FinRHLState sig) (hcan : st.IsCanonical)
+    (occ : (s : sig.Sorts) → ℕ → Finset (Σ r : sig.Rels, Fin (sig.arity r).length → ℕ))
+    (hocc : OccurrenceListInv st occ) (s : sig.Sorts) (rx ry : ℕ)
+    (hrx_lt : rx < (st.uf s).size) (hry_lt : ry < (st.uf s).size)
+    (hrx_root : (st.uf s).parent rx = rx) (hry_root : (st.uf s).parent ry = ry)
+    (hne : rx ≠ ry) :
+    let kept := if (occ s rx).card ≥ (occ s ry).card then rx else ry
+    let demoted := if (occ s rx).card ≥ (occ s ry).card then ry else rx
+    let uf' := mergeRootsUF st s kept demoted
+      (by dsimp only [kept]; split_ifs <;> assumption)
+      (by dsimp only [demoted]; split_ifs <;> assumption)
+      (by dsimp only [kept]; split_ifs <;> assumption)
+      (by dsimp only [demoted]; split_ifs <;> assumption)
+      (by dsimp only [kept, demoted]; split_ifs <;> [exact hne; exact hne.symm])
+    (uf' s).rootD rx = kept ∧ (uf' s).rootD ry = kept ∧
+    (∀ r, (occurrenceListNormalize st uf' (occ s demoted)).rels r =
+      ({ st with uf := uf' } : FinRHLState sig).normalize.rels r) ∧
+    (occ s demoted).card ≤ (occ s rx).card ∧
+    (occ s demoted).card ≤ (occ s ry).card := by
+  intro kept demoted uf'
+  have hrx' : (st.uf s).rootD rx = rx := Batteries.UnionFind.rootD_eq_self.mpr hrx_root
+  have hry' : (st.uf s).rootD ry = ry := Batteries.UnionFind.rootD_eq_self.mpr hry_root
+  refine ⟨?_, ?_,
+    occurrenceList_normalize_aux st uf' (occ s demoted) (fun r t₀ ht₀ i hchg ↦ ?_), ?_⟩
+  · dsimp only [uf', mergeRootsUF]; simp only [↓reduceIte, ufLinkKeep_rootD, hrx']
+    by_cases hc : (occ s rx).card ≥ (occ s ry).card <;> simp [kept, demoted, hc, hne]
+  · dsimp only [uf', mergeRootsUF]; simp only [↓reduceIte, ufLinkKeep_rootD, hry']
+    by_cases hc : (occ s rx).card ≥ (occ s ry).card <;> simp [kept, demoted, hc, hne.symm]
+  · have hcan_i : (st.uf (sig.arity r)[i]).rootD (t₀ i) = t₀ i :=
+      (FinRHLState.isCanonical_iff st).mp hcan |>.2 r t₀ ht₀ i
+    by_cases hs : (sig.arity r)[i] = s
+    · dsimp only [uf', mergeRootsUF] at hchg
+      have hcan_s : (st.uf s).rootD (t₀ i) = t₀ i := by rw [← hs]; exact hcan_i
+      simp only [hs, ↓reduceIte] at hchg; rw [ufLinkKeep_rootD, hcan_s] at hchg
+      have hti : t₀ i = demoted := by by_contra hne_d; simp [hne_d] at hchg
+      simpa [hs, hti] using hocc r t₀ ht₀ i
+    · simp only [uf', mergeRootsUF, hs, ↓reduceIte] at hchg; exact False.elim (hchg hcan_i)
+  · dsimp only [demoted]; split_ifs with h
+    · exact ⟨h, Nat.le_refl _⟩
+    · exact ⟨Nat.le_refl _, Nat.le_of_not_ge h⟩
 
 /-- Split conclusion application (`main.tex:551-553`): first apply all equality atoms, then
 normalize existing relations, then insert already-normalized tuples for all relation atoms. -/
@@ -1052,7 +1272,7 @@ theorem splitConclusion_phase_equiv {sig : RHLSignature.{0, 0}}
 def IsFunctionalProjection {sig : RHLSignature.{u, v}} (M : RHLStructure.{u, v, w} sig)
     (r : sig.Rels) (I : Finset (Fin (sig.arity r).length)) : Prop :=
   ∀ t₁ t₂ : Tuple sig M.carrier r,
-    M.interp r t₁ → M.interp r t₂ →
+    t₁ ∈ M.interp r → t₂ ∈ M.interp r →
     (∀ j, j ∉ I → t₁ j = t₂ j) →
     ∀ i ∈ I, t₁ i = t₂ i
 
@@ -1061,9 +1281,9 @@ theorem isFunctionalProjection_iff {sig : RHLSignature.{u, v}} (M : RHLStructure
     (r : sig.Rels) (I : Finset (Fin (sig.arity r).length)) :
     IsFunctionalProjection M r I ↔
       ∀ t₁ t₂ : Tuple sig M.carrier r,
-        M.interp r t₁ → M.interp r t₂ →
+        t₁ ∈ M.interp r → t₂ ∈ M.interp r →
         (∀ j, j ∉ I → t₁ j = t₂ j) →
-        ∀ i ∈ I, t₁ i = t₂ i := Iff.rfl
+        ∀ i ∈ I, t₁ i = t₂ i := by rfl
 
 /-- Functionality example (`main.tex:559`): in any structure satisfying the PHL functionality axiom
 for an `n`-ary function `f`, the last projection `{Fin.last n}` of the graph relation of `f` is
@@ -1093,7 +1313,7 @@ theorem injectivity_isFunctionalProjection {sig : RHLSignature.{u, v}}
     (M : RHLStructure.{u, v, w} sig) (r : sig.Rels) (n : ℕ)
     (hlen : (sig.arity r).length = n + 1)
     (hinj : ∀ t₁ t₂ : Tuple sig M.carrier r,
-      M.interp r t₁ → M.interp r t₂ →
+      t₁ ∈ M.interp r → t₂ ∈ M.interp r →
       t₁ ⟨n, by omega⟩ = t₂ ⟨n, by omega⟩ →
       ∀ i : Fin (sig.arity r).length, i.1 < n → t₁ i = t₂ i) :
     IsFunctionalProjection M r (Finset.univ.filter fun i : Fin (sig.arity r).length ↦ i.1 < n) := by

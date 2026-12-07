@@ -1,5 +1,7 @@
 # The Diameter of Randomly Twisted Hypercubes (`arxiv-2306.01728`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Lucas Aragão, Maurício Collares, Gabriel Dahia, and João Pedro Marciano,
 *"The diameter of randomly twisted hypercubes"* (*European Journal of Combinatorics*, 2025),
 anchored to `main.tex`.
@@ -72,7 +74,7 @@ re-exported by `Papers/arxiv_2306_01728.lean`, building on `Mathlib`, `TauCeti`
 
 - **Title**: *The diameter of randomly twisted hypercubes*
 - **Author(s)**: Lucas Aragão, Maurício Collares, Gabriel Dahia, and João Pedro Marciano
-- **Source**: [https://arxiv.org/abs/2306.01728](https://arxiv.org/abs/2306.01728) (latest arXiv record: [`arXiv:2306.01728v2`](https://arxiv.org/abs/2306.01728v2), 2024-10-10; initial submission: [`arXiv:2306.01728v1`](https://arxiv.org/abs/2306.01728v1), 2023-06-02); DOI: [10.1016/j.ejc.2024.104078](https://doi.org/10.1016/j.ejc.2024.104078); Journal reference: *European J. Combin.* 124 (2025) 104078
+- **Source**: [https://arxiv.org/abs/2306.01728](https://arxiv.org/abs/2306.01728) (latest arXiv record: [`arXiv:2306.01728v2`](https://arxiv.org/abs/2306.01728v2), 2024-10-10; initial submission: [`arXiv:2306.01728v2`](https://arxiv.org/abs/2306.01728v2), 2023-06-02); DOI: [10.1016/j.ejc.2024.104078](https://doi.org/10.1016/j.ejc.2024.104078); Journal reference: *European J. Combin.* 124 (2025) 104078
 - **Copyright**: Copyright © 2023–2024 Lucas Aragão, Maurício Collares, Gabriel Dahia, João Pedro Marciano (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

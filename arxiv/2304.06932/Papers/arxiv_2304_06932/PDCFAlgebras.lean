@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nathaniel Gallup, "The Grothendieck Ring of
-   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v1),
+   Certain Non-Noetherian Group-Graded Algebras via $K$-Series", arXiv:2304.06932 (v2),
    https://arxiv.org/abs/2304.06932. Original paper copyright (c) 2023 Nathaniel Gallup, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 
 This file formalizes Section 3 and the graded local structure of Section 6 (Lemma 7 and the graded
 residue field) of Nathaniel Gallup, *The Grothendieck Ring of Certain Non-Noetherian Group-Graded
-Algebras via $K$-Series* (`arXiv:2304.06932v1`), proved under standard Lean axioms:
+Algebras via $K$-Series* (`arXiv:2304.06932v2`), proved under standard Lean axioms:
 
 * `IsFiniteDimGraded`, `gradedSupport`, and `imageMonoid`: finite-dimensionally graded modules,
   homogeneous support `{g | ℳ g ≠ ⊥}`, closure under shifts, graded submodules, and quotients,

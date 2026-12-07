@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2304.08918`: Symmetric $(\sigma,\tau)$-algebras and $(\sigma,\tau)$-Hochschild cohomology
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the compiled mathematical statement discrepancies identified while formalizing Kwalombota Ilwale, *Symmetric $(\sigma,\tau)$-algebras and $(\sigma,\tau)$-Hochschild cohomology* (`arXiv:2304.08918v1`, `symmetricsigmatau.tex`, submitted 2023-04-18). Each entry pairs the compiled preprint location with a compiling Lean 4 counterexample satisfying all stated assumptions and the corresponding repaired Lean declarations proved under standard Lean axioms.

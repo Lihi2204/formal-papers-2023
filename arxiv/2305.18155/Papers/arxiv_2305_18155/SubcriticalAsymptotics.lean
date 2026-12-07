@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Papers.arxiv_2305_18155.RenewalTheory
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
-# Subcritical Pointwise Asymptotics (`arXiv:2305.18155v1`)
+# Subcritical Pointwise Asymptotics (`arXiv:2305.18155v2`)
 
 Formalization of the subcritical ($T < T_c(d)$) magnetisation positivity and uniform pointwise
 power-law asymptotic of Appendix Part 6 of Henkel and Stoimenov,
 *Dynamical symmetries in the non-equilibrium dynamics of the directed spherical model*
-(`arXiv:2305.18155v1`, *Nucl. Phys. B* **997**, 116379 (2023)):
+(`arXiv:2305.18155v2`, *Nucl. Phys. B* **997**, 116379 (2023)):
 1. Positivity of equilibrium magnetisation squared `magnetisationSq_pos` (`eq. (A.11)`).
 2. Uniform subcritical power-law asymptotic `tendsto_volterra_below_tc` for all `d > 2`,
    `-1 < \alpha < 0`, and `0 \le T < T_c(d)`.

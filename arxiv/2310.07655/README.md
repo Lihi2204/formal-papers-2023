@@ -1,5 +1,7 @@
 # `arXiv:2310.07655` — On the Diameter of Semigroups of Transformations and Partitions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *On the diameter of semigroups of transformations and partitions*
 by James East, Victoria Gould, Craig Miller, Thomas Quinn‐Gregson, and Nik Ruškuc, inside
 `namespace Papers.arxiv_2310_07655`. Every result in the paper—all numbered lemmas, propositions,
@@ -18,7 +20,7 @@ additional multiplicative-closure hypothesis:
 
 ### 1. Multiplicative Closure in the Prose Remark Before Theorem 4.14
 
-- **Location**: Section 4 (`arXiv:2310.07655v1`), between Proposition 4.13 and Theorem 4.14:
+- **Location**: Section 4 (`arXiv:2310.07655v2`), between Proposition 4.13 and Theorem 4.14:
   > *"Note that the set $\mathcal{S}\mathit{urj}_X \setminus \mathcal{DBL}_X$ is not a subsemigroup
   > of $\mathcal{S}\mathit{urj}_X$ (in contrast to the situation for $\mathcal{I}\mathit{nj}_X$,
   > where $\mathcal{I}\mathit{nj}_X \setminus \mathcal{BL}_X$ is a subsemigroup). However, for a
@@ -61,7 +63,7 @@ additional multiplicative-closure hypothesis:
 - **Title**: *On the diameter of semigroups of transformations and partitions*
 - **Author(s)**: James East, Victoria Gould, Craig Miller, Thomas Quinn‐Gregson, Nik Ruškuc
 - **Copyright**: Copyright © 2023–2024 James East, Victoria Gould, Craig Miller, Thomas Quinn‐Gregson, Nik Ruškuc (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.07655 (`arXiv:2310.07655v1`, 2023); published in *Journal of the London Mathematical Society* (2024), DOI: https://doi.org/10.1112/jlms.12944
+- **Source**: https://arxiv.org/abs/2310.07655 (`arXiv:2310.07655v2`, 2023); published in *Journal of the London Mathematical Society* (2024), DOI: https://doi.org/10.1112/jlms.12944
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

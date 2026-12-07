@@ -25,15 +25,15 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Basic.Complex.Basic
 
 /-!
-# Elementary `(Sys7)` Solution and `(Sys8)` Converse Parameter Necessity
+# Elementary Eq. (A.8) Solution and Eq. (A.9) Converse Parameter Necessity
 
-Formalization of the elementary solution to `(Sys7)` when `s₂ = s₃ = s₄ = s₅ = 0` and converse
-parameter necessity from `(Sys8)` in Appendix A of
+Formalization of the elementary solution to Eq. (A.8) when `s₂ = s₃ = s₄ = s₅ = 0` and converse
+parameter necessity from Eq. (A.9) in Appendix A of
 `heisenberg-motion.tex`:
-- the auxiliary function `appendixPhi` and elementary solution `appendixH` solving `(Sys7)`
+- the auxiliary function `appendixPhi` and elementary solution `appendixH` solving Eq. (A.8)
   when `s₂ = s₃ = s₄ = s₅ = 0` (`differentiableAt_appendixH`, `sys7Residual_appendixH_eq_zero`);
 - sufficiency (`sys8Residual_appendixH_zero_eq_zero`) and converse parameter necessity
-  (`sys8Residual_appendixH_eq_zero_imp_params`) for `(Sys8)`, proving that `c₁ = c₅ = c₆ = c₈ =
+  (`sys8Residual_appendixH_eq_zero_imp_params`) for Eq. (A.9), proving that `c₁ = c₅ = c₆ = c₈ =
   c₉ = s₁ = 0` and `ψ` has vanishing gradient everywhere.
 
 ## Main declarations
@@ -45,9 +45,8 @@ parameter necessity from `(Sys8)` in Appendix A of
 
 ## Source correspondence
 
-From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
-`\label{AppendixIntegrals}`):
-- Elementary `\eqref{Sys7}` solution (`s₂ = s₃ = s₄ = s₅ = 0`) and `\eqref{Sys8}` parameter
+From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix A):
+- Elementary Eq. (A.8) solution (`s₂ = s₃ = s₄ = s₅ = 0`) and Eq. (A.9) parameter
   analysis: `appendixPhi`, `appendixH`, `sys7Residual_appendixH_eq_zero`,
   `sys8Residual_appendixH_zero_eq_zero`, `sys8Residual_appendixH_eq_zero_imp_params`.
 
@@ -56,9 +55,11 @@ From `heisenberg-motion.tex` (`arXiv:2311.15746`, Appendix
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace HeisenbergKepler
 
@@ -146,12 +147,12 @@ private lemma hasDerivAt_angleZ_comp {f : (Fin 2 → ℝ) → ℝ} {q : Fin 3 �
 
 end PrivateSolutionHelpers
 
-/-! ### Elementary Solution to `(Sys7)` and `(Sys8)` Parameter Necessity -/
+/-! ### Elementary Solution to Eq. (A.8) and Eq. (A.9) Parameter Necessity -/
 
 section ConverseParameterAnalysis
 
 /-- Auxiliary polynomial/trigonometric function `φ(r, θ, z)` in the elementary solution of
-`\eqref{Sys7}` when `s₂ = s₃ = s₄ = s₅ = 0`. -/
+Eq. (A.8) when `s₂ = s₃ = s₄ = s₅ = 0`. -/
 noncomputable def appendixPhi (c : Fin 9 → ℝ) (q : Fin 3 → ℝ) : ℝ :=
   (c 8 * (q 0) ^ 2 + q 2 * (4 * c 7 + c 2 * (q 0) ^ 2 + c 5 * (q 0) ^ 2 * q 2 -
       4 * c 4 * (q 2) ^ 2)) * Real.cos (2 * q 1) +
@@ -162,16 +163,16 @@ lemma appendixPhi_def (c : Fin 9 → ℝ) (q : Fin 3 → ℝ) : appendixPhi c q 
     (c 8 * (q 0) ^ 2 + q 2 * (4 * c 7 + c 2 * (q 0) ^ 2 + c 5 * (q 0) ^ 2 * q 2 -
         4 * c 4 * (q 2) ^ 2)) * Real.cos (2 * q 1) +
       (c 7 * (q 0) ^ 2 + q 2 * (-4 * c 8 + c 1 * (q 0) ^ 2 + c 4 * (q 0) ^ 2 * q 2 +
-        4 * c 5 * (q 2) ^ 2)) * Real.sin (2 * q 1) + 8 * q 2 * (c 3 * (q 2) ^ 2 - c 6) := rfl
+        4 * c 5 * (q 2) ^ 2)) * Real.sin (2 * q 1) + 8 * q 2 * (c 3 * (q 2) ^ 2 - c 6) := by rfl
 
 /-- Elementary solution `h(r, θ, z) = ψ(θ, z) + k / (4 z √(r^4 + 16 z^2)) * φ(r, θ, z)` to
-`\eqref{Sys7}` in the case `s₂ = s₃ = s₄ = s₅ = 0`. -/
+Eq. (A.8) in the case `s₂ = s₃ = s₄ = s₅ = 0`. -/
 noncomputable def appendixH (k : ℝ) (c : Fin 9 → ℝ) (ψ : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) : ℝ :=
   ψ ![q 1, q 2] + (k / (4 * q 2 * √((q 0) ^ 4 + 16 * (q 2) ^ 2))) * appendixPhi c q
 
 lemma appendixH_def (k : ℝ) (c : Fin 9 → ℝ) (ψ : (Fin 2 → ℝ) → ℝ) (q : Fin 3 → ℝ) :
     appendixH k c ψ q =
-      ψ ![q 1, q 2] + (k / (4 * q 2 * √((q 0) ^ 4 + 16 * (q 2) ^ 2))) * appendixPhi c q := rfl
+      ψ ![q 1, q 2] + (k / (4 * q 2 * √((q 0) ^ 4 + 16 * (q 2) ^ 2))) * appendixPhi c q := by rfl
 
 private lemma differentiableAt_appendixPhi (c : Fin 9 → ℝ) (q : Fin 3 → ℝ) :
     DifferentiableAt ℝ (appendixPhi c) q := by
@@ -273,7 +274,7 @@ private lemma partialDeriv_appendixH (k : ℝ) (c : Fin 9 → ℝ) {ψ : (Fin 2 
   · rw [hpd 2]; dsimp only [r, θ, z]; simp; field_simp [hz, hsne, hDpos.ne']
     rw [hsq]; dsimp only [D]; ring
 
-/-- When `s₂ = s₃ = s₄ = s₅ = 0`, `appendixH k c ψ` satisfies `\eqref{Sys7}` identically at
+/-- When `s₂ = s₃ = s₄ = s₅ = 0`, `appendixH k c ψ` satisfies Eq. (A.8) identically at
 every point `q` with `q 2 ≠ 0` where `ψ` is differentiable at `![q 1, q 2]`. -/
 theorem sys7Residual_appendixH_eq_zero (k : ℝ) (c : Fin 9 → ℝ) {s : Fin 5 → ℝ}
     (hs1 : s 1 = 0) (hs2 : s 2 = 0) (hs3 : s 3 = 0) (hs4 : s 4 = 0)
@@ -396,7 +397,7 @@ private lemma sys8Residual_appendixH_eq (k : ℝ) (c : Fin 9 → ℝ) {s : Fin 5
   linear_combination k * hk_eq
 
 /-- When `ψ = 0`, `c 0 = c 4 = c 5 = c 7 = c 8 = 0`, and `s = 0`, `appendixH k c 0` satisfies
-`\eqref{Sys8}` identically for all `q` with `q 2 ≠ 0`. -/
+Eq. (A.9) identically for all `q` with `q 2 ≠ 0`. -/
 theorem sys8Residual_appendixH_zero_eq_zero (k : ℝ) {c : Fin 9 → ℝ}
     (hc0 : c 0 = 0) (hc4 : c 4 = 0) (hc5 : c 5 = 0) (hc7 : c 7 = 0) (hc8 : c 8 = 0)
     {q : Fin 3 → ℝ} (hz : q 2 ≠ 0) :
@@ -589,8 +590,8 @@ private lemma sys8Residual_appendixH_eq_zero_pointwise {k : ℝ} (hk : k ≠ 0) 
   exact ⟨hψth_zero, hψz_zero, (mul_eq_zero.mp (by linarith : 4 * z * s 0 = 0)).resolve_left
     (mul_ne_zero (by norm_num) hz), hR8_zero, hR6_zero⟩
 
-/-- Converse parameter necessity for `\eqref{Sys8}`: when `k ≠ 0`, `s₂ = s₃ = s₄ = s₅ = 0`, and
-`ψ` is differentiable everywhere, if `appendixH k c ψ` satisfies `\eqref{Sys8}` for all `r > 0`,
+/-- Converse parameter necessity for Eq. (A.9): when `k ≠ 0`, `s₂ = s₃ = s₄ = s₅ = 0`, and
+`ψ` is differentiable everywhere, if `appendixH k c ψ` satisfies Eq. (A.9) for all `r > 0`,
 `θ`, and `z ≠ 0`, then `c₁ = c₅ = c₆ = c₈ = c₉ = s₁ = 0` (`c 0 = c 4 = c 5 = c 7 = c 8 = s 0 = 0`)
 and `ψ` has vanishing gradient everywhere. -/
 theorem sys8Residual_appendixH_eq_zero_imp_params {k : ℝ} (hk : k ≠ 0) (c : Fin 9 → ℝ)

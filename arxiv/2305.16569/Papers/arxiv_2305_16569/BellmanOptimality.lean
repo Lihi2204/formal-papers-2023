@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jongmin Lee, Ernest K. Ryu, "Accelerating
-   Value Iteration with Anchoring", arXiv:2305.16569 (v1), https://arxiv.org/abs/2305.16569v1.
+   Value Iteration with Anchoring", arXiv:2305.16569 (v2), https://arxiv.org/abs/2305.16569v2.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2305_16569.BellmanOptimalityBounds
 /-!
 # Bellman Optimality Operator: Sandwich Induction and `thm::Anc-VIC`
 
-Formalization of Section 2.2 and Appendix B.2 of Lee and Ryu (`arXiv:2305.16569v1`) for the
+Formalization of Section 2.2 and Appendix B.2 of Lee and Ryu (`arXiv:2305.16569v2`) for the
 Bellman optimality ($T^\star$) and anti-optimality ($\hat{T}^\star$) operators on general
 measurable MDPs (`MeasurableMDP`), building on `BellmanOptimalityBounds` under standard Lean
 axioms:
@@ -57,7 +57,7 @@ axioms:
 
 ## Source correspondence
 
-- `AnchoredVI.tex` (`arXiv:2305.16569v1`):
+- `AnchoredVI.tex` (`arXiv:2305.16569v2`):
   - `lem::Anc-VIC-1-1`, `lem::Anc-VIC-1-2` (`L1125–L1209`): `lem_Anc_VIC_1_1_V`,
     `lem_Anc_VIC_1_1_Q`, `lem_Anc_VIC_1_2_V`, `lem_Anc_VIC_1_2_Q`.
   - `lem::Inital_cond` (optimality, `L862–L889`), `lem::Anc-VIC-2-1`, `lem::Anc-VIC-2-2`

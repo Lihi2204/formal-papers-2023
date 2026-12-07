@@ -11,7 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_07652.LinearCompactorMerge
+public import Papers.arxiv_2304_07652.LinearCompactor
+import Papers.arxiv_2304_07652.LinearCompactorMerge
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
@@ -24,8 +25,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear Compactor Weight Bounds, Single-Compaction Error, and Multi-Compaction Analysis
 
-This module proves Lemma `\label{lma:compactor-weight-bound}` (`main.tex:349-367`), Theorem
-`\label{thm:single-linear-compaction}` (`main.tex:372-397`), and the cumulative multi-compaction
+This module proves Lemma 3 (`lma:compactor-weight-bound`, `main.tex:349-367`), Theorem 3
+(`thm:single-linear-compaction`, `main.tex:372-397`), and the cumulative multi-compaction
 error and space bounds (`main.tex:419-428`) for the linear compactor of Schiefer et al.
 (`arXiv:2304.07652`).
 
@@ -38,13 +39,13 @@ error and space bounds (`main.tex:419-428`) for the linear compactor of Schiefer
 ## Main results
 
 * `Papers.arxiv_2304_07652.LinearCompactor.compactor_weight_bound`
-  (Lemma `\label{lma:compactor-weight-bound}`, `main.tex:349-367`): at least half of the
+  (Lemma 3, `lma:compactor-weight-bound`, `main.tex:349-367`): at least half of the
   endpoints after the `c`-th compaction have weight at most `(2c + 3) 2^{H - t}`.
 * `Papers.arxiv_2304_07652.LinearCompactor.exists_compaction_supError_le`: greedy knot
   selection constructs a valid endpoint-retaining compaction of size `m` (`2 ∣ m`, `2 ≤ m`)
   with supremum error at most `2 * L.totalWeight / m`.
 * `Papers.arxiv_2304_07652.LinearCompactor.single_linear_compaction_error`
-  (Theorem `\label{thm:single-linear-compaction}`, `main.tex:372-397`): the `(c + 1)`-th
+  (Theorem 3, `thm:single-linear-compaction`, `main.tex:372-397`): the `(c + 1)`-th
   optimal linear compaction introduces error at most `(c + 2) 2^{H - t + 1}`.
 * `Papers.arxiv_2304_07652.DynLinearCompactor.cumulative_error_le`: across `M` compactions
   on stream items of total weight `≤ n`, the total linear-compactor error is at most
@@ -666,13 +667,14 @@ theorem listStepRank_cons (x : ℝ) (xs : List ℝ) (w₀ q : ℝ) :
 
 theorem pushList_nil {m : ℕ} (hm2 : 2 ≤ m) (w₀ : ℝ) (hw₀ : 0 ≤ w₀) (D : DynLinearCompactor m) :
     pushList hm2 w₀ hw₀ D [] = D := by
-  unfold pushList; rfl
+  unfold pushList
+  exact (rfl : D = D)
 
 theorem pushList_append {m : ℕ} (hm2 : 2 ≤ m) (w₀ : ℝ) (hw₀ : 0 ≤ w₀)
     (D : DynLinearCompactor m) (xs ys : List ℝ) :
     pushList hm2 w₀ hw₀ D (xs ++ ys) = pushList hm2 w₀ hw₀ (pushList hm2 w₀ hw₀ D xs) ys := by
   unfold pushList
-  exact List.foldl_append
+  exact List.foldl_append (b := D)
 
 /-- Step preservation of `Inv` on inserting a fresh item `x ∉ seen`. -/
 theorem pushItem_inv {m : ℕ} (hm_even : 2 ∣ m) (hm2 : 2 ≤ m) {w₀ : ℝ} (hw₀ : 0 < w₀)

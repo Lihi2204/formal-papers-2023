@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurence Boxer, "Limiting Sets in Digital
-   Topology", arXiv:2302.01383 (v1), https://arxiv.org/abs/2302.01383v1. Original paper copyright
+   Topology", arXiv:2302.01383 (v3), https://arxiv.org/abs/2302.01383v3. Original paper copyright
    (c) 2023 Laurence Boxer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 # Limiting Sets, Diameter Bounds, Hyperspace Metrics, and Rigid Digital Images
 
 This module formalizes Section 3 of Laurence Boxer, *"Limiting Sets in Digital Topology"*,
-`arXiv:2302.01383v1`, under standard Lean axioms on canonical `SimpleGraph` and integer-lattice
+`arXiv:2302.01383v3`, under standard Lean axioms on canonical `SimpleGraph` and integer-lattice
 `Combinatorics.Grid` carriers.
 
 ## Main declarations
@@ -73,7 +73,7 @@ This module formalizes Section 3 of Laurence Boxer, *"Limiting Sets in Digital T
 
 ## Formalization Notes
 
-- **Example 3.4** (`arXiv:2302.01383v1`, p. 4, lines 465–474): Definition 3.2 defines an
+- **Example 3.4** (`arXiv:2302.01383v3`, p. 4, lines 465–474): Definition 3.2 defines an
   $(m, n)$-limiting set for any subset $A \subseteq X$ (consistent with Proposition 3.5 at $a = b$,
   where $\{a\}$ fails minimality because $\emptyset \subset \{a\}$ is limiting). On
   $([0, 1]_{\mathbb{Z}}, c_1)$, the diameter is $1$, so every self-map is a $1$-map and $\emptyset$

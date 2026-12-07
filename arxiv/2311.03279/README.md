@@ -1,5 +1,7 @@
 # A Representation for the Expected Signature of Brownian Motion up to the First Exit Time of the Planar Unit Disc (`arXiv:2311.03279v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Horatio Boedihardjo, Lin He, and Lisa Wang, *A representation for the Expected Signature of Brownian motion up to the first exit time of the planar unit disc* (`arXiv:2311.03279v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes

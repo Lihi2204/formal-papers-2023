@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curtis Bright, "A New Lower Bound in the
-   $abc$ Conjecture", arXiv:2301.11056 (v1), https://arxiv.org/abs/2301.11056v1, DOI:
+   $abc$ Conjecture", arXiv:2301.11056 (v2), https://arxiv.org/abs/2301.11056v2, DOI:
    https://doi.org/10.4153/S0008439523000784. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

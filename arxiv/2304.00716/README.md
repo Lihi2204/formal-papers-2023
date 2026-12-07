@@ -1,5 +1,7 @@
 # Lean 4 Formalization of "A Spectral Extremal Problem on Non-Bipartite Triangle-Free Graphs" (`arXiv:2304.00716v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory formalizes in Lean 4 (under standard Lean axioms) the complete solution for all even $m \ge 258$ (strengthening the manuscript's threshold $m \ge 4.7 \times 10^5$) to Zhai and Shu's spectral extremal question for even-size non-bipartite triangle-free graphs (`arXiv:2304.00716v2`, published in *The Electronic Journal of Combinatorics* 31 (1) (2024), `#P1.52`, DOI [`10.37236/12009`](https://doi.org/10.37236/12009)), by Yongtao Li, Lihua Feng, and Yuejian Peng.
 
 ## Main Result

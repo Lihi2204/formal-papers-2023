@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paolo Dolce, "A note on some Diophantine
-   inequalities over adelic curves", arXiv:2308.02998, https://arxiv.org/abs/2308.02998.
+   inequalities over adelic curves", arXiv:2308.02998v1, https://arxiv.org/abs/2308.02998.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,8 @@ import TauCeti.NumberTheory.Transcendental.Lindemann.Theorem
 # Diophantine Inequalities over Adelic Curves: Second Gap Principle
 
 This module formalizes Section 3.2 (Definition 3.3 on logarithmic length, the parameter bounds for
-`N` and `Γ`, the adelic Dyson `h`-gap contradiction `\label{eq:h_gap}`, general real-line
-covering lemmas, and the repaired second gap principle `\label{prop:gap2}`) of Paolo Dolce,
+`N` and `Γ`, the adelic Dyson `h`-gap contradiction Eq. (10), general real-line
+covering lemmas, and the repaired second gap principle Proposition 3.9) of Paolo Dolce,
 *A note on some Diophantine inequalities over adelic curves*
 (`Dioph_Inequalities.tex`).
 
@@ -48,7 +48,7 @@ covering lemmas, and the repaired second gap principle `\label{prop:gap2}`) of P
   `Papers.arxiv_2308_02998.mem_bigApproxSolSet_log_iff`: parameter bounds for the Dyson dimension
   `N`, the scale parameter `Γ = 8 * n * N ^ 2 * N!`, and the height threshold `Real.log A`.
 * `Papers.arxiv_2308_02998.no_hGap_chain_of_isApproxSol`: Dyson `h`-gap contradiction
-  (`\label{eq:h_gap}`) ruling out `N` large solutions `β j` with
+  (Eq. (10)) ruling out `N` large solutions `β j` with
   `Γ * X.logHeight (β j) ≤ X.logHeight (β (j + 1))` under
   `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A`.
 * `Papers.arxiv_2308_02998.exists_Icc_cover_of_no_strict_chain`,
@@ -56,7 +56,7 @@ covering lemmas, and the repaired second gap principle `\label{prop:gap2}`) of P
   at most `N - 1` intervals `[a, Γ * a]` or `[a, Γ * a)`.
 * `Papers.arxiv_2308_02998.exists_interval_cover_of_isApproxSol`,
   `Papers.arxiv_2308_02998.exists_Ico_cover_of_isApproxSol_of_min`: repaired second gap principle
-  (`\label{prop:gap2}`) and its half-open ratio-interval variant for downstream cardinality bounds.
+  (Proposition 3.9) and its half-open ratio-interval variant for downstream cardinality bounds.
 
 ## Source correspondence
 
@@ -64,15 +64,15 @@ covering lemmas, and the repaired second gap principle `\label{prop:gap2}`) of P
   * Definition 3.3: `Papers.arxiv_2308_02998.logLength`, `Papers.arxiv_2308_02998.logLength_def`,
     `Papers.arxiv_2308_02998.logLength_nonneg`, `Papers.arxiv_2308_02998.logLength_pos`,
     `Papers.arxiv_2308_02998.logLength_lt_div`.
-  * `\label{eq:h_gap}`: `Papers.arxiv_2308_02998.no_hGap_chain_of_isApproxSol`.
-  * `\label{prop:gap2}`: `Papers.arxiv_2308_02998.exists_interval_cover_of_isApproxSol`,
+  * Eq. (10): `Papers.arxiv_2308_02998.no_hGap_chain_of_isApproxSol`.
+  * Proposition 3.9: `Papers.arxiv_2308_02998.exists_interval_cover_of_isApproxSol`,
     `Papers.arxiv_2308_02998.exists_Ico_cover_of_isApproxSol_of_min`.
 
 ## Formalization notes
 
-* In `\label{prop:gap2}` (`Dioph_Inequalities.tex`), the parameter
+* In Proposition 3.9 (`Dioph_Inequalities.tex`), the parameter
   inequality is written in the reversed direction `A ≤ 4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n)`,
-  whereas the derivation of `\label{eq:h_gap}` and the column-bounding inequality require
+  whereas the derivation of Eq. (10) and the column-bounding inequality require
   `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A` so that `log ρ_j ≤ h(β_j) + log A`.
 * The repaired covering conclusion separates the ratio bound `b_k / a_k ≤ Γ` (so `a_k, b_k` cover
   all large solution heights with `b_k = Γ * a_k` and `logLength (a_k) (b_k) < Γ`) from the
@@ -80,7 +80,7 @@ covering lemmas, and the repaired second gap principle `\label{prop:gap2}`) of P
   ratios `b_k / a_k` up to `Real.exp Γ` rather than `Γ`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -92,7 +92,7 @@ section LogLength
 
 /-- The **logarithmic length** of an interval with positive endpoints `a` and `b`, defined as
 `Real.log (b / a)`. -/
-noncomputable def logLength (a b : ℝ) : ℝ :=
+@[expose] noncomputable def logLength (a b : ℝ) : ℝ :=
   Real.log (b / a)
 
 /-- Defining equation of `Papers.arxiv_2308_02998.logLength`. -/
@@ -312,7 +312,7 @@ theorem mem_bigApproxSolSet_log_iff {K Ω : Type*} [Field K] [MeasurableSpace Ω
 
 end ParameterBounds
 
-/-! ### Core Dyson contradiction (`\label{eq:h_gap}`) -/
+/-! ### Core Dyson contradiction (Eq. (10)) -/
 
 section DysonContradiction
 
@@ -333,7 +333,7 @@ private lemma four_mul_log_two_le_log_of_dysonScale {K Ω : Type*} [Field K] [Me
     exact Real.log_le_log (by norm_num) h16_le_A
   exact ⟨h16_le_A, hA_pos, h4log2_le_A⟩
 
-/-- **Core Dyson `h`-gap contradiction** (`\label{eq:h_gap}`): on a proper normalized adelic curve
+/-- **Core Dyson `h`-gap contradiction** (Eq. (10)): on a proper normalized adelic curve
 `X` over a field `K` of characteristic zero, if `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A`
 and `2 + ε ≤ ∫ ω in S, θ ω ∂X.measure`, there cannot exist `N` solutions `β : Fin N → K` of
 system `(1)` satisfying `A ≤ X.mulHeight (β j)` and
@@ -725,7 +725,7 @@ private lemma no_weak_logHeight_chain {K Ω : Type*} [Field K] [CharZero K] [Mea
   rw [hβ_eq j, hβ_eq ⟨j.1 + 1, hj⟩]
   exact hx_gap j hj
 
-/-- **Repaired second gap principle** (`\label{prop:gap2}`): on a proper normalized adelic curve
+/-- **Repaired second gap principle** (Proposition 3.9): on a proper normalized adelic curve
 `X` over a characteristic-zero field `K`, if `4 ^ (2 * N!) * ∏ H(α_i) ^ (2 * N! / n) ≤ A` and
 `2 + ε ≤ ∫ ω in S, θ ω ∂X.measure`, then the logarithmic heights of all solutions `β` of system
 `(1)` satisfying `A ≤ X.mulHeight β` are covered by at most `N - 1` closed intervals `[a k, b k]`

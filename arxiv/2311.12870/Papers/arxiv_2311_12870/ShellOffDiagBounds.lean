@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mads J. Damgaard, "Self-adjointness of a
-   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v1),
+   simplified Dirac interaction operator without any cutoffs", arXiv:2311.12870 (v4),
    https://arxiv.org/abs/2311.12870. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ counterexample refuting the un-squared linear factor $(i_n + 1)$ in Eq.
 `\label{F_n_A_l_upper_bound_v1}`,
 the multiplicity-controlled off-diagonal finite-sum upper bound, and the uniform $\varepsilon_3$
 dominance estimate from Section 7 of Mads J. Damgaard, *Self-adjointness of a simplified Dirac
-interaction operator without any cutoffs* (`arXiv:2311.12870v1`), proved under standard Lean
+interaction operator without any cutoffs* (`arXiv:2311.12870v4`), proved under standard Lean
 axioms.
 
 ## Main declarations and source correspondence

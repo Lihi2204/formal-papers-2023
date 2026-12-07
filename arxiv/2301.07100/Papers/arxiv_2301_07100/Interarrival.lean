@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Nick Laskin, "A New Family of Fractional Counting Probability Distributions",
-   arXiv:2301.07100 (v1), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
+   arXiv:2301.07100 (v2), https://arxiv.org/abs/2301.07100. Copyright (c) 2023 Nick Laskin
    (retained under CC BY 4.0), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Interarrival Time Distribution of the Fractional Generalized Counting Process
 
 Formalizes Section 5 of Nick Laskin, *A New Family of Fractional Counting Probability
-Distributions* (`arXiv:2301.07100v1`), constructing the survival (tail) function
+Distributions* (`arXiv:2301.07100v2`), constructing the survival (tail) function
 `P_{\mu,\nu}^{\gamma,\sigma}(\tau)`, the interarrival probability density function
 `\psi_{\mu,\nu}^{\gamma,\sigma}(\tau)`, and the canonical `MeasureTheory.Measure ℝ` carrier
 `frGenInterarrivalMeasure`, together with specializations to the Poisson, fractional Poisson,
@@ -58,7 +58,7 @@ of the stretched exponential distribution (Subsection 5.1).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2301.07100v1`, Section 5):
+- `main.tex` (`arXiv:2301.07100v2`, Section 5):
   - `\label{eq3.2}`: `frGenInterarrivalTail`, `frGenInterarrivalTail_def`,
     `frGenInterarrivalTail_zero`, `frGenInterarrivalTail_eq_zero_count`,
     `frGenInterarrivalTail_eq_one_sub_tsum`, `frGenInterarrivalTail_nonneg`,
@@ -81,10 +81,10 @@ of the stretched exponential distribution (Subsection 5.1).
 
 ## Formalization Notes
 
-- In `arXiv:2301.07100v1`, `\label{eq3.2}` prints the argument of `E_{\mu,\nu}^\gamma` as
+- In `arXiv:2301.07100v2`, `\label{eq3.2}` prints the argument of `E_{\mu,\nu}^\gamma` as
   `-\lambda_\sigma^\sigma \tau^\sigma` instead of `-\lambda_\sigma \tau^\sigma` as in
   `\label{eq1.1}` and `\label{eq3.3}`; `frGenInterarrivalTail` uses `-(lam * τ ^ σ)`.
-- In `arXiv:2301.07100v1`, `\label{eq3.3}` evaluates
+- In `arXiv:2301.07100v2`, `\label{eq3.3}` evaluates
   `-\Gamma(\nu) \frac{d}{d\tau} E_{\mu,\nu}^\gamma(-\lambda_\sigma \tau^\sigma)` as
   `\gamma \sigma \lambda_\sigma \tau^{\sigma - 1}`
   `E_{\mu,\nu+\mu}^{\gamma+1}(-\lambda_\sigma \tau^\sigma)`,
@@ -93,7 +93,7 @@ of the stretched exponential distribution (Subsection 5.1).
   `\mu = 1/2, \nu = 3, \gamma = 2, \sigma = 1, \lambda = 1` in
   `unrepaired_frGenInterarrivalPDF_integral_ne_one`). `frGenInterarrivalPDF` includes
   `Real.Gamma ν` so that `\label{eq3.1}` and normalization hold for all valid parameters.
-- In `arXiv:2301.07100v1`, `\label{eq3.10}` prints `(2^{2/\sigma} \sigma)^2` in the numerator
+- In `arXiv:2301.07100v2`, `\label{eq3.10}` prints `(2^{2/\sigma} \sigma)^2` in the numerator
   inside the braces instead of `2^{2/\sigma} \sigma`; `variance_stretchedExpMeasure_eq_realBeta`
   proves the repaired identity and `variance_stretchedExpMeasure_ne_unrepaired_at_one` shows
   that the printed expression gives `7 \ne 1` at `\sigma = 1, \lambda = 1`.

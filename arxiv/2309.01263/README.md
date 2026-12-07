@@ -1,5 +1,7 @@
 # P-log-Sobolev Inequalities on $\mathbb{N}$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bartłomiej Polaczyk's paper *"P-log-Sobolev inequalities on $\mathbb{N}$"*, proving a characterization of birth–death $p$-log-Sobolev inequalities on $\mathbb{N}$ for $p \in (0, 1]$ and resolving in the negative the Mossel–Oleszkiewicz–Sen interval problem via Conway–Maxwell–Poisson measures.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Bartłomiej Polaczyk's paper *"P-log-Sobolev inequalitie
 - **Title**: *P-log-Sobolev inequalities on $\mathbb{N}$*
 - **Author**: Bartłomiej Polaczyk
 - **Copyright**: Copyright © 2025 the author(s), retained under CC BY 4.0
-- **Source**: [https://arxiv.org/abs/2309.01263](https://arxiv.org/abs/2309.01263) (`arXiv:2309.01263`), published in *Electronic Journal of Probability* (2025), DOI [https://doi.org/10.1214/25-ejp1307](https://doi.org/10.1214/25-ejp1307)
+- **Source**: [https://arxiv.org/abs/2309.01263](https://arxiv.org/abs/2309.01263) (`arXiv:2309.01263v2`), published in *Electronic Journal of Probability* (2025), DOI [https://doi.org/10.1214/25-ejp1307](https://doi.org/10.1214/25-ejp1307)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2309_01263/` and `Papers/arxiv_2309_01263.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from the paper above, translating its mathematical definitions, lemmas, propositions, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holders is implied.

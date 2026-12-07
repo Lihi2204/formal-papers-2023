@@ -11,13 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2311_16332.Defs
+public import PaperLib.Optimization.Control.Riccati.ContinuousSolution
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Optimal Control, SDRE, Tensor Trains, and Statistical POD (Sects. 2–3)
@@ -29,7 +32,9 @@ Formalizes the mathematical statements and proofs from Sections 2 and 3 of Dolgo
    `integral_eq_integral_productDensity` and `finiteHorizonCost_le_of_pontryagin`.
 2. **LQR / CARE optimality & SDRE (Sect. 2.2)**:
    `lqr_finiteHorizon_completion_of_squares`, `lqr_finiteHorizon_bolza_optimality`,
-   `lqr_finiteHorizon_optimality`, `sdreFeedback_eq_quadAffineMinimizer`,
+   `lqr_finiteHorizon_optimality`, `lqr_infiniteHorizon_closedLoop_cost`,
+   `lqr_infiniteHorizon_optimality`, `lqr_infiniteHorizon_eq_iff`,
+   `lqr_infiniteHorizon_careSolution_of_posDef`, `sdreFeedback_eq_quadAffineMinimizer`,
    `sdreFeedback_minimizes_hamiltonian`, `sdreFeedback_hamiltonian_eq_zero_of_isSdreSolution`,
    and `sdre_fin_two_witness`.
 3. **Functional Tensor Train, complexity & TT-Cross recovery (Sect. 2.3)**:
@@ -70,6 +75,74 @@ private lemma ofLpCLM_apply {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) : ofLpCLM
 private lemma posDef_quad_nonneg {m : ℕ} {R : Matrix (Fin m) (Fin m) ℝ}
     (hR : R.PosDef) (v : Fin m → ℝ) : 0 ≤ v ⬝ᵥ (R *ᵥ v) := by
   simpa only [star_trivial] using hR.posSemidef.dotProduct_mulVec_nonneg v
+
+private lemma posDef_quad_add_le {m : ℕ} {R : Matrix (Fin m) (Fin m) ℝ}
+    (hR : R.PosDef) (a b : Fin m → ℝ) :
+    (a + b) ⬝ᵥ (R *ᵥ (a + b)) ≤ 2 * (a ⬝ᵥ (R *ᵥ a)) + 2 * (b ⬝ᵥ (R *ᵥ b)) := by
+  have hneg := posDef_quad_nonneg hR (a - b)
+  have hsymm : R.IsSymm := hR.isHermitian.isSymm
+  have hcross : a ⬝ᵥ (R *ᵥ b) = b ⬝ᵥ (R *ᵥ a) := by
+    rw [Matrix.dotProduct_mulVec, ← hsymm.eq, Matrix.vecMul_transpose, dotProduct_comm, hsymm.eq]
+  simp only [Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, add_dotProduct,
+    dotProduct_sub, sub_dotProduct, hcross] at hneg ⊢
+  linarith
+
+open scoped Matrix.Norms.L2Operator in
+private lemma hasDerivAt_exp_smul_mulVec {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
+    (x₀ : Fin d → ℝ) (t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A) *ᵥ x₀)
+      (A *ᵥ (NormedSpace.exp (t • A) *ᵥ x₀)) t := by
+  let : NormedAlgebra ℚ (Matrix (Fin d) (Fin d) ℝ) := .restrictScalars ℚ ℝ _
+  have h : HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A))
+      (A * NormedSpace.exp (t • A)) t := hasDerivAt_exp_smul_const' A t
+  let evalCLM : Matrix (Fin d) (Fin d) ℝ →L[ℝ] (Fin d → ℝ) :=
+    { toFun := fun M ↦ M *ᵥ x₀
+      map_add' := fun M N ↦ Matrix.add_mulVec M N x₀
+      map_smul' := fun c M ↦ by simp [Matrix.smul_mulVec]
+      cont := continuous_id.matrix_mulVec continuous_const }
+  simpa only [evalCLM, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+    Function.comp_def, Matrix.mulVec_mulVec] using (evalCLM.hasFDerivAt.comp_hasDerivAt t h)
+
+private lemma tendsto_exp_smul_mulVec_zero {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
+    (hA : A.IsHurwitzStable) (x₀ : Fin d → ℝ) :
+    Filter.Tendsto (fun t : ℝ ↦ NormedSpace.exp (t • A) *ᵥ x₀) Filter.atTop (nhds 0) := by
+  have hcont : Continuous (fun M : Matrix (Fin d) (Fin d) ℝ ↦ M *ᵥ x₀) :=
+    continuous_id.matrix_mulVec continuous_const
+  simpa only [Function.comp_def, Matrix.zero_mulVec] using
+    (hcont.continuousAt.tendsto.comp hA.tendsto_exp_smul_atTop_zero)
+
+open scoped Matrix.Norms.L2Operator in
+private lemma integrableOn_exp_smul_quadForm {d : ℕ} {CL : Matrix (Fin d) (Fin d) ℝ}
+    (hCL : CL.IsHurwitzStable) (M : Matrix (Fin d) (Fin d) ℝ) (x₀ : Fin d → ℝ) :
+    IntegrableOn (fun t : ℝ ↦
+      (NormedSpace.exp (t • CL) *ᵥ x₀) ⬝ᵥ (M *ᵥ (NormedSpace.exp (t • CL) *ᵥ x₀)))
+      (Set.Ici (0 : ℝ)) := by
+  have hint := hCL.transpose.integrableOn_exp_smul_mul_exp_smul_transpose M
+  let qCLM : Matrix (Fin d) (Fin d) ℝ →L[ℝ] ℝ :=
+    { toFun := fun X ↦ x₀ ⬝ᵥ (X *ᵥ x₀)
+      map_add' := fun X Y ↦ by rw [Matrix.add_mulVec, dotProduct_add]
+      map_smul' := fun c X ↦ by simp [Matrix.smul_mulVec, dotProduct_smul]
+      cont := Continuous.dotProduct continuous_const
+        (continuous_id.matrix_mulVec continuous_const) }
+  refine IntegrableOn.congr_fun (qCLM.integrable_comp hint) (fun t _ ↦ ?_) measurableSet_Ici
+  dsimp only [Function.comp_def, qCLM, ContinuousLinearMap.coe_mk', LinearMap.coe_mk,
+    AddHom.coe_mk]
+  have hrhs :
+      x₀ ⬝ᵥ ((NormedSpace.exp (t • CLᵀ) * M * NormedSpace.exp (t • CLᵀᵀ)) *ᵥ x₀) =
+        (NormedSpace.exp (t • CL) *ᵥ x₀) ⬝ᵥ (M *ᵥ (NormedSpace.exp (t • CL) *ᵥ x₀)) := by
+    rw [Matrix.transpose_transpose, ← Matrix.transpose_smul, Matrix.exp_transpose,
+      ← Matrix.mulVec_mulVec x₀ ((NormedSpace.exp (t • CL))ᵀ * M) (NormedSpace.exp (t • CL)),
+      ← Matrix.mulVec_mulVec (NormedSpace.exp (t • CL) *ᵥ x₀) (NormedSpace.exp (t • CL))ᵀ M,
+      Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  exact hrhs
+
+private lemma tendsto_intervalIntegral_of_integrableOn_Ici {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Set.Ici (0 : ℝ))) :
+    Filter.Tendsto (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T, f t) Filter.atTop
+      (nhds (∫ t in Set.Ici (0 : ℝ), f t)) := by
+  rw [integral_Ici_eq_integral_Ioi]
+  exact intervalIntegral_tendsto_integral_Ioi (0 : ℝ)
+    ((integrableOn_Ici_iff_integrableOn_Ioi).mp hf) Filter.tendsto_id
 
 /-! ### Section 2.1: Product-Density Expectation and PMP Sufficiency -/
 
@@ -276,6 +349,362 @@ theorem lqr_finiteHorizon_optimality {d m : ℕ}
     simpa only [star_trivial] using hP.dotProduct_mulVec_nonneg (y_star T)
   have hyT_zero : y T ⬝ᵥ (P *ᵥ y T) = 0 := by simp [hyT]
   linarith
+
+/-- **Infinite-horizon closed-loop LQR trajectory and exact cost** (Sect. 2.2, L252–271):
+for any stabilizing CARE solution `P` (`Matrix.IsStabilizingCARE A B R Q P`, `R.PosDef`) and
+initial state `x₀`, the closed-loop trajectory `y_star t = exp (t • (A - B K)) *ᵥ x₀` with
+feedback `u_star t = -K *ᵥ y_star t` (`K = R⁻¹ Bᵀ P`) solves the linear ODE, decays to `0` as
+`t → +∞`, has integrable stage cost on `[0, ∞)`, and achieves
+`J_∞(u_star; x₀) = x₀ᵀ P x₀`. -/
+theorem lqr_infiniteHorizon_closedLoop_cost {d m : ℕ}
+    {A : Matrix (Fin d) (Fin d) ℝ} {B : Matrix (Fin d) (Fin m) ℝ}
+    {R : Matrix (Fin m) (Fin m) ℝ} {Q P : Matrix (Fin d) (Fin d) ℝ}
+    (hcare : Matrix.IsStabilizingCARE A B R Q P) (hR : R.PosDef) (x₀ : Fin d → ℝ) :
+    let K := Matrix.careGain B R P
+    let CL := Matrix.careClosedLoop A B R P
+    let y_star : ℝ → Fin d → ℝ := fun t ↦ NormedSpace.exp (t • CL) *ᵥ x₀
+    let u_star : ℝ → Fin m → ℝ := fun t ↦ -(K *ᵥ y_star t)
+    y_star 0 = x₀ ∧
+      (∀ t : ℝ, HasDerivAt y_star (A *ᵥ y_star t + B *ᵥ u_star t) t) ∧
+      Filter.Tendsto y_star Filter.atTop (nhds 0) ∧
+      IntegrableOn
+        (fun t ↦ y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t))
+        (Set.Ici (0 : ℝ)) ∧
+      infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star =
+        x₀ ⬝ᵥ (P *ᵥ x₀) := by
+  intro K CL y_star u_star
+  have hy0 : y_star 0 = x₀ := by simp [y_star]
+  have hderiv : ∀ t : ℝ, HasDerivAt y_star (A *ᵥ y_star t + B *ᵥ u_star t) t := fun t ↦ by
+    refine (hasDerivAt_exp_smul_mulVec CL x₀ t).congr_deriv ?_
+    change CL *ᵥ y_star t = A *ᵥ y_star t + B *ᵥ (-(K *ᵥ y_star t))
+    dsimp only [CL]
+    rw [Matrix.careClosedLoop_def, Matrix.sub_mulVec,
+      ← Matrix.mulVec_mulVec (y_star t) B (B.careGain R P), Matrix.mulVec_neg, sub_eq_add_neg]
+  have hlim : Filter.Tendsto y_star Filter.atTop (nhds 0) :=
+    tendsto_exp_smul_mulVec_zero hcare.2 x₀
+  have hint_Q : IntegrableOn (fun t ↦ y_star t ⬝ᵥ (Q *ᵥ y_star t)) (Set.Ici (0 : ℝ)) :=
+    integrableOn_exp_smul_quadForm hcare.2 Q x₀
+  have hint_R : IntegrableOn (fun t ↦ u_star t ⬝ᵥ (R *ᵥ u_star t)) (Set.Ici (0 : ℝ)) := by
+    have hM := integrableOn_exp_smul_quadForm hcare.2 (Kᵀ * R * K) x₀
+    refine hM.congr_fun (fun t _ ↦ ?_) measurableSet_Ici
+    have hrhs : y_star t ⬝ᵥ ((Kᵀ * R * K) *ᵥ y_star t) =
+        (K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (K *ᵥ y_star t)) := by
+      rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec (y_star t) Kᵀ (R * K),
+        ← Matrix.mulVec_mulVec (y_star t) R K, Matrix.dotProduct_mulVec,
+        Matrix.vecMul_transpose]
+    dsimp only [u_star]
+    rw [Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg, hrhs]
+  have hint : IntegrableOn
+      (fun t ↦ y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t))
+      (Set.Ici (0 : ℝ)) := hint_Q.add hint_R
+  have hT_lim := tendsto_intervalIntegral_of_integrableOn_Ici hint
+  have hT_eq : ∀ T : ℝ, 0 ≤ T →
+      (∫ t in (0 : ℝ)..T, (y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t))) =
+        x₀ ⬝ᵥ (P *ᵥ x₀) - y_star T ⬝ᵥ (P *ᵥ y_star T) := fun T hT ↦ by
+    have hIcc : Set.uIcc (0 : ℝ) T ⊆ Set.Ici 0 := by
+      rw [Set.uIcc_of_le hT]; exact fun _ ht ↦ ht.1
+    have hint_stage : IntervalIntegrable
+        (fun t ↦ y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t)) volume 0 T :=
+      (hint.mono_set hIcc).intervalIntegrable
+    have hres0 : ∀ t, (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t)) = 0 :=
+      fun t ↦ by simp [u_star]
+    have hint_res : IntervalIntegrable
+        (fun t ↦ (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t))) volume 0 T := by
+      simpa only [hres0] using (intervalIntegrable_const (c := (0 : ℝ)))
+    have hcomp := lqr_finiteHorizon_completion_of_squares hcare.1 hR
+      (fun t _ ↦ hderiv t) hint_stage hint_res
+    rw [finiteHorizonCost_eq_integral, hy0] at hcomp
+    have hres_int :
+        ∫ t in (0 : ℝ)..T,
+          (u_star t + K *ᵥ y_star t) ⬝ᵥ (R *ᵥ (u_star t + K *ᵥ y_star t)) = 0 := by
+      simp [hres0]
+    rw [hres_int, add_zero] at hcomp
+    linarith
+  have hquad_lim :
+      Filter.Tendsto (fun T : ℝ ↦ x₀ ⬝ᵥ (P *ᵥ x₀) - y_star T ⬝ᵥ (P *ᵥ y_star T)) Filter.atTop
+        (nhds (x₀ ⬝ᵥ (P *ᵥ x₀))) := by
+    have hq : Filter.Tendsto (fun T : ℝ ↦ y_star T ⬝ᵥ (P *ᵥ y_star T)) Filter.atTop (nhds 0) := by
+      have hcont : Continuous (fun z : Fin d → ℝ ↦ z ⬝ᵥ (P *ᵥ z)) :=
+        continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+      simpa only [Function.comp_def, Matrix.mulVec_zero, dotProduct_zero] using
+        (hcont.continuousAt.tendsto.comp hlim)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hq
+  have h_eventually_eq :
+      (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T,
+        (y_star t ⬝ᵥ (Q *ᵥ y_star t) + u_star t ⬝ᵥ (R *ᵥ u_star t))) =ᶠ[Filter.atTop]
+      (fun T : ℝ ↦ x₀ ⬝ᵥ (P *ᵥ x₀) - y_star T ⬝ᵥ (P *ᵥ y_star T)) :=
+    Filter.eventually_atTop.mpr ⟨0, hT_eq⟩
+  have hcost : infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star =
+      x₀ ⬝ᵥ (P *ᵥ x₀) := by
+    rw [infiniteHorizonCost_eq_integral]
+    exact tendsto_nhds_unique (hT_lim.congr' h_eventually_eq) hquad_lim
+  exact ⟨hy0, hderiv, hlim, hint, hcost⟩
+
+/-- **Infinite-horizon LQR optimality** (Sect. 2.2, L252–271): for any stabilizing CARE solution
+`P` (`Matrix.IsStabilizingCARE A B R Q P`, `R.PosDef`) and any measurable stabilizing control `u`
+from `y 0 = x₀` driving `y t → 0` with integrable infinite-horizon cost, the feedback
+`u_star = -R⁻¹ Bᵀ P y_star` minimizes `infiniteHorizonCost` with optimal value `x₀ᵀ P x₀`. -/
+theorem lqr_infiniteHorizon_optimality {d m : ℕ}
+    {A : Matrix (Fin d) (Fin d) ℝ} {B : Matrix (Fin d) (Fin m) ℝ}
+    {R : Matrix (Fin m) (Fin m) ℝ} {Q P : Matrix (Fin d) (Fin d) ℝ}
+    (hcare : Matrix.IsStabilizingCARE A B R Q P) (hR : R.PosDef) {x₀ : Fin d → ℝ}
+    {y : ℝ → Fin d → ℝ} {u : ℝ → Fin m → ℝ}
+    (hx₀ : y 0 = x₀)
+    (hy : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivAt y (A *ᵥ y t + B *ᵥ u t) t)
+    (hy_lim : Filter.Tendsto y Filter.atTop (nhds 0))
+    (hu_meas : AEStronglyMeasurable u (volume.restrict (Set.Ici (0 : ℝ))))
+    (hint : IntegrableOn
+      (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) (Set.Ici (0 : ℝ))) :
+    let y_star : ℝ → Fin d → ℝ :=
+      fun t ↦ NormedSpace.exp (t • Matrix.careClosedLoop A B R P) *ᵥ x₀
+    let u_star : ℝ → Fin m → ℝ := fun t ↦ -(Matrix.careGain B R P *ᵥ y_star t)
+    infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star =
+        x₀ ⬝ᵥ (P *ᵥ x₀) ∧
+      x₀ ⬝ᵥ (P *ᵥ x₀) ≤
+        infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y u ∧
+      infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star ≤
+        infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y u := by
+  intro y_star u_star
+  obtain ⟨_, _, _, _, hcost_star⟩ := lqr_infiniteHorizon_closedLoop_cost hcare hR x₀
+  set K := Matrix.careGain B R P
+  have hy_cont : ContinuousOn y (Set.Ici (0 : ℝ)) := fun t ht ↦
+    (hy t ht).continuousAt.continuousWithinAt
+  have hT_ineq : ∀ T : ℝ, 0 ≤ T →
+      x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T) ≤
+        ∫ t in (0 : ℝ)..T, (y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) := fun T hT ↦ by
+    have hIcc_sub : Set.Icc (0 : ℝ) T ⊆ Set.Ici 0 := fun _ ht ↦ ht.1
+    have huIcc_sub : Set.uIcc (0 : ℝ) T ⊆ Set.Ici 0 := by
+      rw [Set.uIcc_of_le hT]; exact hIcc_sub
+    have hy_cont_T : ContinuousOn y (Set.Icc 0 T) := hy_cont.mono hIcc_sub
+    have hQy_cont : ContinuousOn (fun t ↦ Q *ᵥ y t) (Set.Icc 0 T) :=
+      (continuous_const.matrix_mulVec continuous_id).comp_continuousOn hy_cont_T
+    have hquad_y_cont : ContinuousOn (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t)) (Set.Icc 0 T) :=
+      (continuous_fst.dotProduct continuous_snd).comp_continuousOn (hy_cont_T.prodMk hQy_cont)
+    have hKy_cont : ContinuousOn (fun t ↦ K *ᵥ y t) (Set.Icc 0 T) :=
+      (continuous_const.matrix_mulVec continuous_id).comp_continuousOn hy_cont_T
+    have hRKy_cont : ContinuousOn (fun t ↦ R *ᵥ (K *ᵥ y t)) (Set.Icc 0 T) :=
+      (continuous_const.matrix_mulVec continuous_id).comp_continuousOn hKy_cont
+    have hKyR_cont : ContinuousOn (fun t ↦ (K *ᵥ y t) ⬝ᵥ (R *ᵥ (K *ᵥ y t))) (Set.Icc 0 T) :=
+      (continuous_fst.dotProduct continuous_snd).comp_continuousOn (hKy_cont.prodMk hRKy_cont)
+    have hint_T : IntegrableOn (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) (Set.Icc 0 T) :=
+      hint.mono_set hIcc_sub
+    have hint_uRu : IntegrableOn (fun t ↦ u t ⬝ᵥ (R *ᵥ u t)) (Set.Icc 0 T) := by
+      have hsub := hint_T.sub hquad_y_cont.integrableOn_Icc
+      refine hsub.congr_fun (fun t _ ↦ by dsimp only [Pi.sub_apply]; ring) measurableSet_Icc
+    have hu_T : AEStronglyMeasurable u (volume.restrict (Set.Icc 0 T)) :=
+      hu_meas.mono_measure (Measure.restrict_mono hIcc_sub le_rfl)
+    have hKy_meas : AEStronglyMeasurable (fun t ↦ K *ᵥ y t) (volume.restrict (Set.Icc 0 T)) :=
+      hKy_cont.aestronglyMeasurable measurableSet_Icc
+    let res : ℝ → ℝ := fun t ↦ (u t + K *ᵥ y t) ⬝ᵥ (R *ᵥ (u t + K *ᵥ y t))
+    have hsum_meas :
+        AEStronglyMeasurable (fun t ↦ u t + K *ᵥ y t) (volume.restrict (Set.Icc 0 T)) :=
+      hu_T.add hKy_meas
+    have hres_meas : AEStronglyMeasurable res (volume.restrict (Set.Icc 0 T)) := by
+      have hR_meas : AEStronglyMeasurable (fun t ↦ R *ᵥ (u t + K *ᵥ y t))
+          (volume.restrict (Set.Icc 0 T)) :=
+        (continuous_const.matrix_mulVec continuous_id).comp_aestronglyMeasurable hsum_meas
+      exact (continuous_fst.dotProduct continuous_snd).comp_aestronglyMeasurable
+        (hsum_meas.prodMk hR_meas)
+    have hint_bound : IntegrableOn
+        (fun t ↦ 2 * (u t ⬝ᵥ (R *ᵥ u t)) + 2 * ((K *ᵥ y t) ⬝ᵥ (R *ᵥ (K *ᵥ y t))))
+        (Set.Icc 0 T) :=
+      (hint_uRu.const_mul 2).add ((hKyR_cont.integrableOn_Icc).const_mul 2)
+    have hint_res_Icc : IntegrableOn res (Set.Icc 0 T) := by
+      refine hint_bound.mono' hres_meas (ae_of_all _ fun t ↦ ?_)
+      have h0 : 0 ≤ res t := posDef_quad_nonneg hR _
+      have hle : res t ≤ 2 * (u t ⬝ᵥ (R *ᵥ u t)) + 2 * ((K *ᵥ y t) ⬝ᵥ (R *ᵥ (K *ᵥ y t))) :=
+        posDef_quad_add_le hR (u t) (K *ᵥ y t)
+      rw [Real.norm_of_nonneg h0]
+      exact hle
+    have hint_res : IntervalIntegrable res volume 0 T :=
+      (hint_res_Icc.mono_set (by rw [Set.uIcc_of_le hT])).intervalIntegrable
+    have hint_stage : IntervalIntegrable
+        (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) volume 0 T :=
+      (hint.mono_set huIcc_sub).intervalIntegrable
+    have hcomp := lqr_finiteHorizon_completion_of_squares hcare.1 hR
+      (fun t ht ↦ hy t (huIcc_sub ht)) hint_stage hint_res
+    rw [finiteHorizonCost_eq_integral, hx₀] at hcomp
+    have hres_nonneg : 0 ≤ ∫ t in (0 : ℝ)..T, res t :=
+      intervalIntegral.integral_nonneg hT fun t _ ↦ posDef_quad_nonneg hR _
+    linarith
+  have h_lhs_lim :
+      Filter.Tendsto (fun T : ℝ ↦ x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T)) Filter.atTop
+        (nhds (x₀ ⬝ᵥ (P *ᵥ x₀))) := by
+    have hcont : Continuous (fun z : Fin d → ℝ ↦ z ⬝ᵥ (P *ᵥ z)) :=
+      continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+    have hq : Filter.Tendsto (fun T : ℝ ↦ y T ⬝ᵥ (P *ᵥ y T)) Filter.atTop (nhds 0) := by
+      simpa only [Function.comp_def, Matrix.mulVec_zero, dotProduct_zero] using
+        (hcont.continuousAt.tendsto.comp hy_lim)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hq
+  have h_rhs_lim := tendsto_intervalIntegral_of_integrableOn_Ici hint
+  have hle : x₀ ⬝ᵥ (P *ᵥ x₀) ≤
+      infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y u := by
+    rw [infiniteHorizonCost_eq_integral]
+    exact le_of_tendsto_of_tendsto h_lhs_lim h_rhs_lim (Filter.eventually_atTop.mpr ⟨0, hT_ineq⟩)
+  exact ⟨hcost_star, hle, hcost_star.symm ▸ hle⟩
+
+/-- **Infinite-horizon LQR uniqueness for continuous controls** (Sect. 2.2, L252–271):
+for any stabilizing CARE solution `P` (`R.PosDef`) and continuous stabilizing control `u` on
+`[0, ∞)` with `y 0 = x₀`, `y t → 0`, and integrable cost, `J_∞(u; x₀) = x₀ᵀ P x₀` holds if and
+only if `u t = -R⁻¹ Bᵀ P y t` for all `t ≥ 0`. -/
+theorem lqr_infiniteHorizon_eq_iff {d m : ℕ}
+    {A : Matrix (Fin d) (Fin d) ℝ} {B : Matrix (Fin d) (Fin m) ℝ}
+    {R : Matrix (Fin m) (Fin m) ℝ} {Q P : Matrix (Fin d) (Fin d) ℝ}
+    (hcare : Matrix.IsStabilizingCARE A B R Q P) (hR : R.PosDef) {x₀ : Fin d → ℝ}
+    {y : ℝ → Fin d → ℝ} {u : ℝ → Fin m → ℝ}
+    (hx₀ : y 0 = x₀)
+    (hy : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivAt y (A *ᵥ y t + B *ᵥ u t) t)
+    (hy_lim : Filter.Tendsto y Filter.atTop (nhds 0))
+    (huc : ContinuousOn u (Set.Ici (0 : ℝ)))
+    (hint : IntegrableOn
+      (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) (Set.Ici (0 : ℝ))) :
+    infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y u = x₀ ⬝ᵥ (P *ᵥ x₀) ↔
+      ∀ t ∈ Set.Ici (0 : ℝ), u t = -(Matrix.careGain B R P *ᵥ y t) := by
+  set K := Matrix.careGain B R P
+  let res : ℝ → ℝ := fun t ↦ (u t + K *ᵥ y t) ⬝ᵥ (R *ᵥ (u t + K *ᵥ y t))
+  have hy_cont : ContinuousOn y (Set.Ici (0 : ℝ)) := fun t ht ↦
+    (hy t ht).continuousAt.continuousWithinAt
+  have hres_cont_Ici : ContinuousOn res (Set.Ici (0 : ℝ)) := by
+    have hsum : ContinuousOn (fun t ↦ u t + K *ᵥ y t) (Set.Ici (0 : ℝ)) :=
+      huc.add ((continuous_const.matrix_mulVec continuous_id).comp_continuousOn hy_cont)
+    have hRsum : ContinuousOn (fun t ↦ R *ᵥ (u t + K *ᵥ y t)) (Set.Ici (0 : ℝ)) :=
+      (continuous_const.matrix_mulVec continuous_id).comp_continuousOn hsum
+    exact (continuous_fst.dotProduct continuous_snd).comp_continuousOn (hsum.prodMk hRsum)
+  have hT_eq : ∀ T : ℝ, 0 ≤ T →
+      (∫ t in (0 : ℝ)..T, (y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t))) =
+        x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T) + ∫ t in (0 : ℝ)..T, res t := fun T hT ↦ by
+    have hIcc : Set.uIcc (0 : ℝ) T ⊆ Set.Ici 0 := by
+      rw [Set.uIcc_of_le hT]; exact fun _ ht ↦ ht.1
+    have hint_stage : IntervalIntegrable
+        (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) volume 0 T :=
+      (hint.mono_set hIcc).intervalIntegrable
+    have hint_res : IntervalIntegrable res volume 0 T :=
+      (hres_cont_Ici.mono hIcc).intervalIntegrable
+    have hcomp := lqr_finiteHorizon_completion_of_squares hcare.1 hR
+      (fun t ht ↦ hy t (hIcc ht)) hint_stage hint_res
+    rw [finiteHorizonCost_eq_integral, hx₀] at hcomp
+    linarith
+  have h_rhs_lim := tendsto_intervalIntegral_of_integrableOn_Ici hint
+  have h_quad_lim :
+      Filter.Tendsto (fun T : ℝ ↦ x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T)) Filter.atTop
+        (nhds (x₀ ⬝ᵥ (P *ᵥ x₀))) := by
+    have hcont : Continuous (fun z : Fin d → ℝ ↦ z ⬝ᵥ (P *ᵥ z)) :=
+      continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+    have hq : Filter.Tendsto (fun T : ℝ ↦ y T ⬝ᵥ (P *ᵥ y T)) Filter.atTop (nhds 0) := by
+      simpa only [Function.comp_def, Matrix.mulVec_zero, dotProduct_zero] using
+        (hcont.continuousAt.tendsto.comp hy_lim)
+    simpa only [sub_zero] using tendsto_const_nhds.sub hq
+  constructor
+  · intro heq
+    rw [infiniteHorizonCost_eq_integral] at heq
+    have hI_lim : Filter.Tendsto (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T, res t) Filter.atTop (nhds 0) := by
+      have hsub : Filter.Tendsto
+          (fun T : ℝ ↦ (∫ t in (0 : ℝ)..T, (y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t))) -
+            (x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T))) Filter.atTop (nhds 0) := by
+        simpa only [heq, sub_self] using h_rhs_lim.sub h_quad_lim
+      refine hsub.congr' (Filter.eventually_atTop.mpr ⟨0, fun T hT ↦ ?_⟩)
+      linarith [hT_eq T hT]
+    have hI_zero : ∀ T : ℝ, 0 < T → ∫ t in (0 : ℝ)..T, res t = 0 := fun T hT ↦ by
+      have hnonneg : 0 ≤ ∫ t in (0 : ℝ)..T, res t :=
+        intervalIntegral.integral_nonneg hT.le fun t _ ↦ posDef_quad_nonneg hR _
+      have hle0 : ∫ t in (0 : ℝ)..T, res t ≤ 0 := by
+        refine ge_of_tendsto hI_lim (Filter.eventually_atTop.mpr ⟨T, fun T' hTT' ↦ ?_⟩)
+        have hI0T : IntervalIntegrable res volume 0 T :=
+          (hres_cont_Ici.mono (by
+            rw [Set.uIcc_of_le hT.le]; exact fun _ ht ↦ ht.1)).intervalIntegrable
+        have hITT' : IntervalIntegrable res volume T T' :=
+          (hres_cont_Ici.mono (by
+            rw [Set.uIcc_of_le hTT']; exact fun _ ht ↦ le_trans hT.le ht.1)).intervalIntegrable
+        have hadd := intervalIntegral.integral_add_adjacent_intervals hI0T hITT'
+        have hnonneg_tail : 0 ≤ ∫ t in T..T', res t :=
+          intervalIntegral.integral_nonneg hTT' fun t _ ↦ posDef_quad_nonneg hR _
+        linarith
+      linarith
+    intro t ht
+    set T := max (t + 1) 1
+    have hTpos : 0 < T := by positivity
+    have hIcc_sub : Set.Icc (0 : ℝ) T ⊆ Set.Ici 0 := fun _ h ↦ h.1
+    have hres_cont_T : ContinuousOn res (Set.Icc 0 T) := hres_cont_Ici.mono hIcc_sub
+    have hae : res =ᵐ[volume.restrict (Set.Ioc 0 T)] 0 :=
+      (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hTpos.le
+        (Filter.Eventually.of_forall fun τ ↦ posDef_quad_nonneg hR _)
+        (hres_cont_T.intervalIntegrable_of_Icc hTpos.le)).mp (hI_zero T hTpos)
+    have hIoo := ae_restrict_of_ae_restrict_of_subset Set.Ioo_subset_Ioc_self hae
+    have heq_Icc : Set.EqOn res 0 (Set.Icc 0 T) :=
+      (Measure.eqOn_open_of_ae_eq hIoo isOpen_Ioo (hres_cont_T.mono Set.Ioo_subset_Icc_self)
+        continuousOn_const).of_subset_closure hres_cont_T continuousOn_const
+        Set.Ioo_subset_Icc_self (by rw [closure_Ioo hTpos.ne])
+    have ht_Icc : t ∈ Set.Icc (0 : ℝ) T := ⟨ht, le_trans (by linarith) (le_max_left _ _)⟩
+    have hvec0 : u t + K *ᵥ y t = 0 := hR.mulVec_injective (by
+      simpa only [Matrix.mulVec_zero] using
+        hR.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa [res] using heq_Icc ht_Icc))
+    exact eq_neg_of_add_eq_zero_left hvec0
+  · intro hu
+    have hev : (fun T : ℝ ↦ ∫ t in (0 : ℝ)..T,
+        (y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t))) =ᶠ[Filter.atTop]
+        (fun T : ℝ ↦ x₀ ⬝ᵥ (P *ᵥ x₀) - y T ⬝ᵥ (P *ᵥ y T)) := by
+      refine Filter.eventually_atTop.mpr ⟨0, fun T hT ↦ ?_⟩
+      have hres_int : ∫ t in (0 : ℝ)..T, res t = 0 := by
+        have hcongr : ∫ t in (0 : ℝ)..T, res t = ∫ _ in (0 : ℝ)..T, (0 : ℝ) :=
+          intervalIntegral.integral_congr fun t ht ↦ by
+            have ht0 : t ∈ Set.Ici (0 : ℝ) := by rw [Set.uIcc_of_le hT] at ht; exact ht.1
+            simp [res, hu t ht0]
+        rw [hcongr, intervalIntegral.integral_zero]
+      linarith [hT_eq T hT, hres_int]
+    rw [infiniteHorizonCost_eq_integral]
+    exact tendsto_nhds_unique (h_rhs_lim.congr' hev) h_quad_lim
+
+/-- **Infinite-horizon LQR existence, uniqueness, and feedback optimality under `Q.PosDef`,
+`R.PosDef`, and stabilizability** (Sect. 2.2, eq. `are`, L252–271):
+`P := Matrix.careSolution A B R Q` is the unique positive-definite CARE solution, is stabilizing,
+yields optimal feedback `Matrix.careOptimalFeedback A B R Q *ᵥ y = -(R⁻¹ * Bᵀ * P) *ᵥ y`, and
+minimizes `infiniteHorizonCost` with optimal value `x₀ᵀ P x₀`. -/
+theorem lqr_infiniteHorizon_careSolution_of_posDef {d m : ℕ}
+    {A Q : Matrix (Fin d) (Fin d) ℝ} {B : Matrix (Fin d) (Fin m) ℝ}
+    {R : Matrix (Fin m) (Fin m) ℝ}
+    (hQ : Q.PosDef) (hR : R.PosDef) (hstab : Matrix.IsContinuousStabilizable A B)
+    (x₀ : Fin d → ℝ) :
+    let P := Matrix.careSolution A B R Q
+    let y_star : ℝ → Fin d → ℝ :=
+      fun t ↦ NormedSpace.exp (t • Matrix.careClosedLoop A B R P) *ᵥ x₀
+    let u_star : ℝ → Fin m → ℝ := fun t ↦ Matrix.careOptimalFeedback A B R Q *ᵥ y_star t
+    P.PosDef ∧
+      Matrix.IsStabilizingCARE A B R Q P ∧
+      (∀ P' : Matrix (Fin d) (Fin d) ℝ, P'.PosDef → Matrix.IsContinuousARE A B R Q P' → P' = P) ∧
+      (∀ z : Fin d → ℝ,
+        Matrix.careOptimalFeedback A B R Q *ᵥ z = -(R⁻¹ * Bᵀ * P) *ᵥ z) ∧
+      infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star =
+        x₀ ⬝ᵥ (P *ᵥ x₀) ∧
+      (∀ y : ℝ → Fin d → ℝ, ∀ u : ℝ → Fin m → ℝ,
+        y 0 = x₀ →
+        (∀ t ∈ Set.Ici (0 : ℝ), HasDerivAt y (A *ᵥ y t + B *ᵥ u t) t) →
+        Filter.Tendsto y Filter.atTop (nhds 0) →
+        AEStronglyMeasurable u (volume.restrict (Set.Ici (0 : ℝ))) →
+        IntegrableOn (fun t ↦ y t ⬝ᵥ (Q *ᵥ y t) + u t ⬝ᵥ (R *ᵥ u t)) (Set.Ici (0 : ℝ)) →
+        infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y_star u_star ≤
+          infiniteHorizonCost (fun z w ↦ z ⬝ᵥ (Q *ᵥ z) + w ⬝ᵥ (R *ᵥ w)) y u) := by
+  intro P y_star u_star
+  have hP_pos : P.PosDef := Matrix.posDef_careSolution hQ hR hstab
+  have hP_stab : Matrix.IsStabilizingCARE A B R Q P :=
+    Matrix.isStabilizingCARE_careSolution hQ hR hstab
+  have huniq : ∀ P' : Matrix (Fin d) (Fin d) ℝ,
+      P'.PosDef → Matrix.IsContinuousARE A B R Q P' → P' = P := by
+    intro P' hP' hcare'
+    have hstab' : Matrix.IsStabilizingCARE A B R Q P' :=
+      (Matrix.existsUnique_posDef_isContinuousARE_of_posDef hQ hR hstab).2 P' hP' hcare'
+    exact Matrix.eq_of_isStabilizingCARE hR.isHermitian.isSymm hstab' hP_stab
+  have hfb : ∀ z : Fin d → ℝ,
+      Matrix.careOptimalFeedback A B R Q *ᵥ z = -(R⁻¹ * Bᵀ * P) *ᵥ z := fun z ↦ by
+    rw [Matrix.careOptimalFeedback_eq]
+  have hu_eq : (fun t ↦ -(Matrix.careGain B R P *ᵥ y_star t)) = u_star := by
+    funext t
+    dsimp only [u_star]
+    rw [Matrix.careOptimalFeedback_def, Matrix.neg_mulVec]
+  obtain ⟨_, _, _, _, hcost_star⟩ := lqr_infiniteHorizon_closedLoop_cost hP_stab hR x₀
+  rw [hu_eq] at hcost_star
+  refine ⟨hP_pos, hP_stab, huniq, hfb, hcost_star, fun y u hx₀ hy hlim hu_meas hint ↦ ?_⟩
+  obtain ⟨_, _, hle⟩ := lqr_infiniteHorizon_optimality hP_stab hR hx₀ hy hlim hu_meas hint
+  rwa [hu_eq] at hle
 
 /-- For frozen state `y`, `sdreFeedback B R P y` equals the unconstrained quadratic HJB minimizer
 `Matrix.quadAffineMinimizer (B y) R ((2 : ℝ) • (P y *ᵥ y))` (eq. `control_sdre_feed`, L274). -/
@@ -878,10 +1307,11 @@ theorem spodEnergyRatio_mono {M : ℕ} (σ : Fin M → ℝ) :
   rw [spodEnergyRatio_def, spodEnergyRatio_def]
   exact ReducedOrder.podEnergyRatio_mono (fun j ↦ sq_nonneg (σ j)) hab
 
-/-- **Errata #2 (Case-1 disproof of literal `err_ind` / `alg_1` stopping criterion, L360, L395)**:
-for genuine positive antitone singular values `σ = ![2, 1]` and threshold `ε = 1 / 2` (`0 < ε < 1`),
-`spodEnergyRatio σ 0 = 0 < ε ^ 2` holds while `spodEnergyRatio σ 1 = 4 / 5 ≥ ε ^ 2` and
-`spodEnergyRatio σ 2 = 1 ≥ ε ^ 2`, so literal `min ℓ : ℰ_{μ_}(ℓ) < ε^2` selects `ℓ = 0`. -/
+/-- **Constructive disproof of literal `err_ind` / `alg_1` stopping criterion (Eq. 20,
+L360, L395)**: for genuine positive antitone singular values `σ = ![2, 1]` and threshold
+`ε = 1 / 2` (`0 < ε < 1`), `spodEnergyRatio σ 0 = 0 < ε ^ 2` holds while
+`spodEnergyRatio σ 1 = 4 / 5 ≥ ε ^ 2` and `spodEnergyRatio σ 2 = 1 ≥ ε ^ 2`, so literal
+`min ℓ : ℰ_{μ_}(ℓ) < ε^2` selects `ℓ = 0`. -/
 theorem errata_pod_energy_indicator_disproof :
     let σ : Fin 2 → ℝ := ![2, 1]
     let ε : ℝ := 1 / 2

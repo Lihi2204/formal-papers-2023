@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2309_06925.ThreeOneThreeDeriv
 public import Papers.arxiv_2309_06925.ThreeOneThreeDerivModFive
 
+import Papers.arxiv_2309_06925.ThreeOneThreePeriod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -23,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the unconditional motivic lift of Section 6's $\{3\}_a, 1, \{3\}_b$ sum
 identity in Ce Xu and Jianqiang Zhao, *On some unramified families of motivic Euler sums*
-(`arXiv:2309.06925v1`), together with the exact boundary-tensor $D_r$ formula for
+(`arXiv:2309.06925v3`), together with the exact boundary-tensor $D_r$ formula for
 $r \equiv 1 \pmod 6$ ($r \ge 7$) repairing Subsubsection 6.2.3.
 
 ## Main declarations
@@ -41,10 +42,9 @@ $r \equiv 1 \pmod 6$ ($r \ge 7$) repairing Subsubsection 6.2.3.
 ## Source correspondence
 
 Corresponds to Section 6 (Subsubsections 6.2.1 and 6.2.3) of
-`main.tex` (`arXiv:2309.06925v1`):
-- Equation `(6.6)` (`\label{equ:type(i)Contr313}`): `motivicMZV_one_three_rep`,
-  `sum_motivicMZV_three_four_three_eq`
-- Subsubsection 6.2.3 (`\label{sec:D_6n+7-1bar2k1}`): `deriv_mod_seven_sumMotivicThreeOneThree`
+`main.tex` (`arXiv:2309.06925v3`):
+- Equation `(6.6)`: `motivicMZV_one_three_rep`, `sum_motivicMZV_three_four_three_eq`
+- Subsubsection 6.2.3: `deriv_mod_seven_sumMotivicThreeOneThree`
 
 ## Formalization notes
 
@@ -54,7 +54,7 @@ tensor `deriv_mod_seven_sumMotivicThreeOneThree`, which matches the correspondin
 $D_{6n+7} \zeta^{\mathfrak{m}}(\{1, \overline{2}\}_m, 1)$ in `OneBarTwoOne.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06925
 

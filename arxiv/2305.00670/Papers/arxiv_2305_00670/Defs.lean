@@ -19,7 +19,7 @@ public import PaperLib.RingTheory.StanleyReisner.PathIdeal
 # Core Definitions for Powers of Path Ideals of Line Graphs
 
 Core definitions and canonical carrier abbreviations for the formalization of Jiawen Shan and
-Dancheng Lu, *Regularity of powers of path ideals of line graphs* (`arXiv:2305.00670v1`,
+Dancheng Lu, *Regularity of powers of path ideals of line graphs* (`arXiv:2305.00670v3`,
 `main.tex`; published version DOI `10.1080/00927872.2024.2367170`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

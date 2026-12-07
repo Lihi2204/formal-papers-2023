@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jop Briët, Davi Castro-Silva, "On the
-   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v2),
-   https://arxiv.org/abs/2304.03234v2, DOI: https://doi.org/10.37236/12415. Original paper
+   Threshold for Szemerédi's Theorem with Random Differences", arXiv:2304.03234 (v3),
+   https://arxiv.org/abs/2304.03234v3, DOI: https://doi.org/10.37236/12415. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Row-Grouped Pair Matrices and Hypergraph Pruning for Odd Progressions
 
 Formalizes Sections 3.5–3.6 (hypergraph pruning step) of Briët–Castro-Silva
-(`arXiv:2304.03234v2`) for odd progression lengths `k = 2 * r + 1` (`r ≥ 1`, `k ≥ 3`):
+(`arXiv:2304.03234v3`) for odd progression lengths `k = 2 * r + 1` (`r ≥ 1`, `k ≥ 3`):
 
 1. **Row-grouped symmetric matrices and unsigned row weight** (`pairRowMatrix`, `oddRowWeight`):
    groups `pairMatrix D r s i j` over `j ∈ R` with fixed signs `τ : R → Bool`, defines the
@@ -51,7 +51,7 @@ Formalizes Sections 3.5–3.6 (hypergraph pruning step) of Briët–Castro-Silva
 ## Source correspondence
 
 * Jop Briët and Davi Castro-Silva, *On the Threshold for Szemerédi's Theorem with Random
-  Differences*, `arXiv:2304.03234v2` (`random_szemeredi.tex`): Sections 3.5–3.6 (pp. 13–15,
+  Differences*, `arXiv:2304.03234v3` (`random_szemeredi.tex`): Sections 3.5–3.6 (pp. 13–15,
   lines 755–888).
 
 ## Formalization Notes

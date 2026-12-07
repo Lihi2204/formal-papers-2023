@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juemin Lin, Jianchun Wu, "Deciding whether
-   a mapping torus is of full rank", arXiv:2306.07602, https://arxiv.org/abs/2306.07602.
+   a mapping torus is of full rank", arXiv:2306.07602v1, https://arxiv.org/abs/2306.07602v1.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Main Results: Full-Rank Criterion and Decidability of Mapping Torus Rank
 
 This module formalizes the main theorems and corollaries of Juemin Lin and Jianchun Wu,
-*Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602`):
+*Deciding whether a mapping torus is of full rank* (`arXiv:2306.07602v1`):
 - `cor_3_7_minOrbitGen_lt_of_typeH` (Corollary 3.7).
 - `thm_3_8_minOrbitGen_eq_dim_iff` and `thm_3_8_rank_eq_full_iff` (Theorem 3.8).
 - `thm_1_1_decidable_rank_eq_two` and `thm_1_1_decidable_rank_eq_two_fixed` (Theorem 1.1).
@@ -229,7 +229,7 @@ theorem cor_3_7_minOrbitGen_lt_of_typeH {n : ℕ} (hn : 3 ≤ n) (H : GL (Fin n)
           (gcd_top_bottom_eq_one hn H'' hH''_gcd h21 hmid)⟩
       exact lemma_3_6_minOrbitGen_lt_of_typeHn hn H'' hHn (Or.inl hcondI)
 
-/-- **Theorem 3.8 (`\label{mthm2}`, orbit-generator form)**: For $A \in GL_n(\mathbb{Z})$ with
+/-- **Theorem 3.8 (orbit-generator form)**: For $A \in GL_n(\mathbb{Z})$ with
 $n \ge 3$, $m_A = n$ if and only if $\gcd(A - a_{11} I) \neq 1$. -/
 theorem thm_3_8_minOrbitGen_eq_dim_iff {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) ℤ) :
     minOrbitGen (A : Matrix (Fin n) (Fin n) ℤ) = n ↔
@@ -255,7 +255,7 @@ theorem thm_3_8_minOrbitGen_eq_dim_iff {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) 
     rw [← lemma_2_2_minOrbitGen_sub_smul_one Amat (Amat i0 i0)]
     exact lemma_2_5_minOrbitGen_eq_dim_of_entryGcd_ne_one _ hgcd
 
-/-- **Theorem 3.8 (`\label{mthm2}`, mapping-torus rank form)**: For $A \in GL_n(\mathbb{Z})$ with
+/-- **Theorem 3.8 (mapping-torus rank form)**: For $A \in GL_n(\mathbb{Z})$ with
 $n \ge 3$, $\mathrm{rank}(\mathbb{Z}^n \rtimes_A \mathbb{Z}) = n + 1$ if and only if
 $\gcd(A - a_{11} I) \neq 1$. -/
 theorem thm_3_8_rank_eq_full_iff {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) ℤ) :
@@ -267,7 +267,7 @@ theorem thm_3_8_rank_eq_full_iff {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) ℤ) :
 
 /-! ### Section 1: Theorem 1.1, Theorem 1.3, and Corollary 1.4 -/
 
-/-- **Theorem 1.1 (`\label{rk2}`, Levitt–Metaftsis Theorem 1.1, uniform version)**: Deciding
+/-- **Theorem 1.1 (Levitt–Metaftsis Theorem 1.1, uniform version)**: Deciding
 whether a list-encoded matrix belongs to $GL_n(\mathbb{Z})$ with mapping torus rank $2$. -/
 theorem thm_1_1_decidable_rank_eq_two :
     ComputablePred fun L : List (List ℤ) ↦
@@ -276,7 +276,7 @@ theorem thm_1_1_decidable_rank_eq_two :
         Group.rank (mappingTorus g) = 2 :=
   FreeByCyclic.levittMetaftsis_computablePred_rank_eq_two
 
-/-- **Theorem 1.1 (`\label{rk2}`, Levitt–Metaftsis Theorem 1.1, fixed-dimension version)**: For
+/-- **Theorem 1.1 (Levitt–Metaftsis Theorem 1.1, fixed-dimension version)**: For
 every fixed $n \in \mathbb{N}$, recognizing matrices in $GL_n(\mathbb{Z})$ of mapping torus
 rank $2$ is decidable. -/
 theorem thm_1_1_decidable_rank_eq_two_fixed (n : ℕ) :
@@ -286,7 +286,7 @@ theorem thm_1_1_decidable_rank_eq_two_fixed (n : ℕ) :
         Group.rank (mappingTorus g) = 2 :=
   FreeByCyclic.computablePred_rank_eq_two_fixed n
 
-/-- **Theorem 1.3 (`\label{mthm}`, dimensions $n \ge 3$)**: For every fixed $n \ge 3$, deciding
+/-- **Theorem 1.3 (dimensions $n \ge 3$)**: For every fixed $n \ge 3$, deciding
 whether an $n \times n$ integer matrix belongs to $GL_n(\mathbb{Z})$ and induces a mapping torus
 of full rank $n + 1$ is computable (standard Lean axioms only). -/
 theorem thm_1_3_decidable_full_rank_of_three_le {n : ℕ} (hn : 3 ≤ n) :
@@ -313,7 +313,7 @@ theorem thm_1_3_decidable_full_rank_of_three_le {n : ℕ} (hn : 3 ≤ n) :
   · rintro ⟨g, rfl, hr⟩
     exact ⟨(Matrix.isUnit_iff_isUnit_det _).mp g.isUnit, (thm_3_8_rank_eq_full_iff hn g).mp hr⟩
 
-/-- **Theorem 1.3 (`\label{mthm}`, explicit Boolean decision algorithm for $n \ge 3$)**: For every
+/-- **Theorem 1.3 (explicit Boolean decision algorithm for $n \ge 3$)**: For every
 fixed $n \ge 3$, there exists a computable Boolean function deciding on $GL_n(\mathbb{Z})$
 whether $\mathrm{rank}(\mathbb{Z}^n \rtimes_g \mathbb{Z}) = n + 1$ (standard Lean axioms only). -/
 theorem thm_1_3_exists_computable_decide_full_rank_of_three_le {n : ℕ} (hn : 3 ≤ n) :
@@ -328,7 +328,7 @@ theorem thm_1_3_exists_computable_decide_full_rank_of_three_le {n : ℕ} (hn : 3
   rw [← congrFun hpf (g : Matrix (Fin n) (Fin n) ℤ)]
   exact ⟨fun ⟨g', hg', hr⟩ ↦ by rwa [← Units.ext hg'], fun hr ↦ ⟨g, rfl, hr⟩⟩
 
-/-- **Theorem 1.3 (`\label{mthm}`, uniform across all dimensions $n$)**: Given a list-encoded
+/-- **Theorem 1.3 (uniform across all dimensions $n$)**: Given a list-encoded
 integer matrix $L$, it is decidable whether $L$ encodes $g \in GL_n(\mathbb{Z})$ whose mapping
 torus $\mathbb{Z}^n \rtimes_g \mathbb{Z}$ has full rank $n + 1$. -/
 theorem thm_1_3_decidable_full_rank :
@@ -389,7 +389,7 @@ theorem thm_1_3_decidable_full_rank :
           Matrix.listEntryGcd_toListList]
         exact (thm_3_8_rank_eq_full_iff (by omega) g).mp hr
 
-/-- **Theorem 1.3 (`\label{mthm}`, fixed-dimension version for all $n$)**: For every $n \in
+/-- **Theorem 1.3 (fixed-dimension version for all $n$)**: For every $n \in
 \mathbb{N}$, recognizing matrices in $GL_n(\mathbb{Z})$ whose mapping torus has full rank $n + 1$
 is decidable. -/
 theorem thm_1_3_decidable_full_rank_fixed (n : ℕ) :

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2310.14807v8`: On Chaitin's Heuristic Principle and Halting Probability
 
+> This formalization is of v8 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Saeed Salehi, *On Chaitin's Heuristic Principle and Halting Probability* (`arXiv:2310.14807v8`; Part II is joint work with Manizheh Jalilvand and Behzad Nikzad). All definitions, examples, lemmas, propositions, theorems, and corollaries across Parts I and II are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 Two theorems in Part II (Part II Theorem 4.3, `thm:dis`, and Part II Theorem 4.4, `thm:disagree-n`) omit the length-uniformity hypothesis used in their proofs; both counterexamples (including explicit universal refutations) to the literal unrestricted statements and the sharp length-uniform repairs (together with concrete Turing-complete instantiations) are formalized and documented in [Formalization Notes](#formalization-notes).

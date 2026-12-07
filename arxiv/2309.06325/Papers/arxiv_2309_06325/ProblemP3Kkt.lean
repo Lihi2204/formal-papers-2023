@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doseon Kim, Sungyoon Cho, Wonjae Shin,
    Jeonghun Park, Dong Ku Kim, "Distributed Precoding for Satellite-Terrestrial Integrated
-   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v1),
+   Networks Without Sharing CSIT: A Rate-Splitting Approach", arXiv:2309.06325 (v4),
    https://arxiv.org/abs/2309.06325. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2309_06325.BlockDiagonal
 public import Papers.arxiv_2309_06325.ProblemP3
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -18,12 +19,12 @@ import Mathlib.Tactic.Positivity
 import Papers.arxiv_2309_06325.SignalAndRates
 
 /-!
-# Concrete `P₃` KKT Conditions, Stage Decoupling & Blockwise Inversion (`arXiv:2309.06325v1`)
+# Concrete `P₃` KKT Conditions, Stage Decoupling & Blockwise Inversion (`arXiv:2309.06325v4`)
 
 Concrete KKT nonlinear eigenvalue operators, Stage-1/Stage-2 Fréchet derivative decoupling,
-unit-sphere KKT ↔ fixed-point eigenvector equivalences, and Remark 2 block-diagonal matrix
-inversion of `B(f̄)` and `D(v̄)` for Problem `P₃` (Section IV-B Lemma 1 and Section IV-C Remark 2)
-of `arXiv:2309.06325v1` under standard Lean axioms.
+unit-sphere KKT ↔ fixed-point eigenvector equivalences, and Section IV-C block-diagonal matrix
+inversion of `B(f̄)` and `D(v̄)` for Problem `P₃` (Section IV-B Lemma 1 and Section IV-C lines
+1024–1031) of `arXiv:2309.06325v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -32,7 +33,7 @@ of `arXiv:2309.06325v1` under standard Lean axioms.
 - **Spectral & definiteness properties**: `stinP3EigSat_eq_rpow`, `stinP3EigSat_pos`,
   `stinP3EigBs_eq_rpow`, `stinP3EigBs_pos`, `isHermitian_stinP3MatA`, `posDef_stinP3MatB`,
   `isHermitian_stinP3MatC`, `posSemidef_stinP3MatC`, `posDef_stinP3MatD`
-- **Remark 2 blockwise inversion**: `stinP3MatBBlock`, `stinP3MatB_eq_streamBlockDiag`,
+- **Blockwise inversion**: `stinP3MatBBlock`, `stinP3MatB_eq_streamBlockDiag`,
   `posDef_stinP3MatBBlock`, `inv_stinP3MatB_eq_streamBlockDiag`, `stinP3MatDBlock`,
   `stinP3MatD_eq_streamBlockDiag`, `posDef_stinP3MatDBlock`, `inv_stinP3MatD_eq_streamBlockDiag`
 - **Stage decoupling, radial derivative & KKT equivalences**:
@@ -46,21 +47,22 @@ of `arXiv:2309.06325v1` under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.06325v1`):
-- Section IV-B, Lemma 1 (`\label{lem:1}`, lines 666–735): Eqs. (58)–(69), plus derivative
-  decoupling (lines 737–738).
-- Section IV-C, Remark 2 (lines 780–786): block-diagonal structure and submatrix inversion of
-  `B(f̄)` and `D(v̄)`.
+In `main.tex` (`arXiv:2309.06325v4`):
+- Section IV-B, Lemma 1 (lines 920–968): Eqs. (45)–(52), derivative decoupling
+  (line 972), and Appendix A (lines 1284–1335, Eqs. (53)–(63)).
+- Section IV-C (commented complexity remark, lines 1024–1031): block-diagonal structure and
+  submatrix inversion of `B(f̄)` and `D(v̄)`.
 
 ## Formalization Notes
 
 See `LogSumExp.lean` and `NonlinearEigenvalueKKT.lean` for the unified softmax denominator and
 `2 ^ f` eigenvalue counterexamples. Here, `fderiv_stinSatObjP3_ne_zero` refutes unconstrained
-`∂f_1 / ∂f̄ = 0` (`K_t > 0`, lines 682, 692), `counterexample_lemma1_L_deriv_and_epsHat` refutes
-`L(f̄)`-divided private-SU terms, `+ L(f̄) / (∇L · f̄)`, and missing `2^{ε̂}` in Eqs. (59),
-(63)–(65), and `stinP3Sat_omitted_leakage_iff_collinear` /
-`counterexample_lemma1_omitted_KI_and_leakage` refute the omission of `+ K_t I` in `A(f̄)` and the
-leakage sum in `B(f̄)` even at an exact sphere-KKT stationary point.
+`∂f_1 / ∂f̄ = 0` (`K_t > 0`, Appendix A Eqs. (53), (57), lines 1288, 1307–1309),
+`counterexample_lemma1_L_deriv_and_epsHat` refutes `L(f̄)`-divided private-SU terms,
+`+ L(f̄) / (∇L · f̄)`, and missing `2^{ε̂}` in Eqs. (46)–(48) and Appendix A Eqs. (56)–(57), and
+`stinP3Sat_omitted_leakage_iff_collinear` / `counterexample_lemma1_omitted_KI_and_leakage` refute
+the omission of `+ K_t I` in `A(f̄)` (Eq. (47)) and the leakage sum in `B(f̄)` (Eq. (48)) even at
+an exact sphere-KKT stationary point.
 -/
 
 public section
@@ -73,7 +75,7 @@ open scoped ComplexOrder Topology
 /-! ### 1. Concrete `P₃` Generalized Nonlinear Eigenvalues and Matrices -/
 
 /-- Concrete Stage-1 generalized nonlinear eigenvalue `λ^{sat}(f̄)` for Problem `P₃`
-(Eq. `\label{lambda_sat}`, lines 698–700). -/
+(Eq. (46), line 928). -/
 noncomputable def stinP3EigSat {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ ε_hat : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -98,7 +100,8 @@ theorem stinP3EigSat_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
         (stinP3PrivNum P_s σ_sq g_hat Ψ_sat) (stinP3PrivDen P_s σ_sq g_hat Ψ_sat) Finset.univ
         (stinP3LeakMat K_s P_s P_t z_hat Φ_sat ε) f_bar := by rfl
 
-/-- Concrete Stage-1 left-hand matrix `A(f̄)` for Problem `P₃` (Eq. `\label{A}`, lines 701–705). -/
+/-- Concrete Stage-1 left-hand matrix `A(f̄)` for Problem `P₃`
+(Eq. (47), lines 937–939). -/
 noncomputable def stinP3MatA {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ ε_hat : ℝ) (ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -122,7 +125,8 @@ theorem stinP3MatA_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
         (stinP3CommonDen P_s P_t σ_sq g_hat Ψ_sat z_hat Φ_sat ω) μ ε_hat Finset.univ
         (stinP3PrivNum P_s σ_sq g_hat Ψ_sat) K_t f_bar := by rfl
 
-/-- Concrete Stage-1 right-hand matrix `B(f̄)` for Problem `P₃` (Eq. `\label{B}`, lines 708–711). -/
+/-- Concrete Stage-1 right-hand matrix `B(f̄)` for Problem `P₃`
+(Eq. (48), lines 940–942). -/
 noncomputable def stinP3MatB {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -149,7 +153,7 @@ theorem stinP3MatB_def {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
         (stinP3LeakMat K_s P_s P_t z_hat Φ_sat ε) f_bar := by rfl
 
 /-- Concrete Stage-2 generalized nonlinear eigenvalue `λ^{bs}(v̄)` for Problem `P₃`
-(Eq. `\label{lambda_bs}`, lines 727–729). -/
+(Eq. (50), lines 956–958). -/
 noncomputable def stinP3EigBs {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) : ℝ :=
@@ -163,7 +167,7 @@ theorem stinP3EigBs_def {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
       sumLogRayleighEig Finset.univ (stinP3BsNum h_hat)
         (stinP3BsDen P_t σ_sq h_hat Φ_bs) v_bar := by rfl
 
-/-- Concrete Stage-2 left-hand matrix `C(v̄)` for Problem `P₃` (Eq. `\label{C_D}`, line 732). -/
+/-- Concrete Stage-2 left-hand matrix `C(v̄)` for Problem `P₃` (Eq. (51), line 962). -/
 noncomputable def stinP3MatC {N : Type*} [Fintype N] {K_t : ℕ}
     (h_hat : Fin K_t → N → ℂ) (v_bar : Fin K_t × N → ℂ) :
     Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
@@ -174,7 +178,8 @@ theorem stinP3MatC_def {N : Type*} [Fintype N] {K_t : ℕ}
     (h_hat : Fin K_t → N → ℂ) (v_bar : Fin K_t × N → ℂ) :
     stinP3MatC h_hat v_bar = sumLogRayleighMatC Finset.univ (stinP3BsNum h_hat) v_bar := by rfl
 
-/-- Concrete Stage-2 right-hand matrix `D(v̄)` for Problem `P₃` (Eq. `\label{C_D}`, line 733). -/
+/-- Concrete Stage-2 right-hand matrix `D(v̄)` for Problem `P₃`
+(Eq. (52), line 963). -/
 noncomputable def stinP3MatD {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) : Matrix (Fin K_t × N) (Fin K_t × N) ℂ :=
@@ -313,10 +318,10 @@ theorem posDef_stinP3MatD {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
   posDef_sumLogRayleighMatD (Finset.univ_nonempty_iff.mpr ⟨⟨0, hKt⟩⟩) _
     (fun k _ ↦ posDef_stinP3BsDen hPt hσ h_hat hΦ k) hv
 
-/-! ### 3. Remark 2 Block-Diagonal Representation & Blockwise Inversion of `B(f̄)` and `D(v̄)` -/
+/-! ### 3. Block-Diagonal Representation & Blockwise Inversion of `B(f̄)` and `D(v̄)` -/
 
-/-- Remark 2 explicit `M × M` diagonal block function of `stinP3MatB` indexed by stream
-`s : Fin (K_s + 1)` (lines 782–784). -/
+/-- Explicit `M × M` diagonal block function of `stinP3MatB` indexed by stream `s : Fin (K_s + 1)`
+(Section IV-C, lines 1024–1031). -/
 noncomputable def stinP3MatBBlock {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -389,8 +394,8 @@ private lemma streamBlockDiag_weighted_sum {κ o m : Type*} [DecidableEq o] (s :
   rw [streamBlockDiag_sum]
   exact Finset.sum_congr rfl fun x _ ↦ (streamBlockDiag_smul (c x) (B x)).symm
 
-/-- Remark 2 exact block-diagonal representation of Stage-1 matrix `B(f̄)` into `(K_s + 1)` blocks
-of size `M × M` (lines 782–784). -/
+/-- Exact block-diagonal representation of Stage-1 matrix `B(f̄)` into `(K_s + 1)` blocks
+of size `M × M` (Section IV-C, lines 1024–1031). -/
 theorem stinP3MatB_eq_streamBlockDiag {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (K_t_int : Finset (Fin K_t)) (P_s P_t σ_sq μ : ℝ) (ε ω : Fin K_t → ℝ)
     (g_hat : Fin K_s → M → ℂ) (Ψ_sat : Fin K_s → Matrix M M ℂ)
@@ -491,8 +496,8 @@ theorem posDef_stinP3MatBBlock {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t 
   rw [stinP3MatB_eq_streamBlockDiag, posDef_streamBlockDiag_iff] at hpd
   exact hpd s
 
-/-- Remark 2 blockwise inverse formula `(B(f̄))⁻¹ = streamBlockDiag (fun s ↦ (B_block s)⁻¹)`
-(lines 782–784). -/
+/-- Blockwise inverse formula `(B(f̄))⁻¹ = streamBlockDiag (fun s ↦ (B_block s)⁻¹)`
+(Section IV-C, lines 1024–1031). -/
 theorem inv_stinP3MatB_eq_streamBlockDiag {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     {P_s P_t σ_sq : ℝ} (hPs : 0 < P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq)
@@ -508,8 +513,8 @@ theorem inv_stinP3MatB_eq_streamBlockDiag {M : Type*} [Fintype M] [DecidableEq M
   exact inv_streamBlockDiag_of_posDef
     (posDef_stinP3MatBBlock hKs K_t_int hPs hPt hσ μ hε hω g_hat hΨ z_hat hΦ hf)
 
-/-- Remark 2 explicit `N × N` diagonal block function of `stinP3MatD` indexed by TU `j : Fin K_t`
-(lines 784–785). -/
+/-- Explicit `N × N` diagonal block function of `stinP3MatD` indexed by TU `j : Fin K_t`
+(Section IV-C, lines 1024–1031). -/
 noncomputable def stinP3MatDBlock {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) (j : Fin K_t) : Matrix N N ℂ :=
@@ -533,8 +538,8 @@ theorem stinP3MatDBlock_def {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
       sumLogRayleighEigDen Finset.univ U v_bar •
         ∑ k : Fin K_t, (hermitianQuadForm (U k) v_bar)⁻¹ • uBlk k j := by rfl
 
-/-- Remark 2 exact block-diagonal representation of Stage-2 matrix `D(v̄)` into `K_t` blocks of
-size `N × N` (lines 784–785). -/
+/-- Exact block-diagonal representation of Stage-2 matrix `D(v̄)` into `K_t` blocks of
+size `N × N` (Section IV-C, lines 1024–1031). -/
 theorem stinP3MatD_eq_streamBlockDiag {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (P_t σ_sq : ℝ) (h_hat : Fin K_t → N → ℂ) (Φ_bs : Fin K_t → Matrix N N ℂ)
     (v_bar : Fin K_t × N → ℂ) :
@@ -567,8 +572,8 @@ theorem posDef_stinP3MatDBlock {N : Type*} [Fintype N] [DecidableEq N] {K_t : �
   rw [stinP3MatD_eq_streamBlockDiag, posDef_streamBlockDiag_iff] at hpd
   exact hpd j
 
-/-- Remark 2 blockwise inverse formula `(D(v̄))⁻¹ = streamBlockDiag (fun j ↦ (D_block j)⁻¹)`
-(lines 784–785). -/
+/-- Blockwise inverse formula `(D(v̄))⁻¹ = streamBlockDiag (fun j ↦ (D_block j)⁻¹)`
+(Section IV-C, lines 1024–1031). -/
 theorem inv_stinP3MatD_eq_streamBlockDiag {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (hKt : 0 < K_t) {P_t σ_sq : ℝ} (hPt : 0 < P_t) (hσ : 0 < σ_sq)
     (h_hat : Fin K_t → N → ℂ) {Φ_bs : Fin K_t → Matrix N N ℂ}
@@ -581,7 +586,7 @@ theorem inv_stinP3MatD_eq_streamBlockDiag {N : Type*} [Fintype N] [DecidableEq N
 /-! ### 4. Stage Derivative Decoupling & Concrete KKT Equivalences (Section IV-B) -/
 
 /-- Stage-1 derivative decoupling: holding `v̄` fixed, the partial Fréchet derivative of
-`stinProblemP3Obj` wrt `f̄` equals that of `stinSatObjP3` alone (Section IV-B, lines 737–738). -/
+`stinProblemP3Obj` wrt `f̄` equals that of `stinSatObjP3` alone (Section IV-B, line 972). -/
 theorem hasFDerivAt_stinProblemP3Obj_sat {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ} (K_t_int : Finset (Fin K_t))
     (hDec : (commonDecoderFinset (K_s := K_s) K_t_int).Nonempty)
@@ -633,7 +638,7 @@ theorem hasFDerivAt_stinProblemP3Obj_sat {M N : Type*} [Fintype M] [DecidableEq 
         f v_bar)
 
 /-- Stage-2 derivative decoupling: holding `f̄` fixed, the partial Fréchet derivative of
-`stinProblemP3Obj` wrt `v̄` equals that of `stinBsObjP3` alone (Section IV-B, lines 737–738). -/
+`stinProblemP3Obj` wrt `v̄` equals that of `stinBsObjP3` alone (Section IV-B, line 972). -/
 theorem hasFDerivAt_stinProblemP3Obj_bs {M N : Type*} [Fintype M] [DecidableEq M]
     [Fintype N] [DecidableEq N] {K_s K_t : ℕ} (K_t_int : Finset (Fin K_t))
     {P_s P_t σ_sq : ℝ} (hPt : 0 < P_t) (hσ : 0 < σ_sq) (μ ε_hat : ℝ) (ε ω : Fin K_t → ℝ)
@@ -666,7 +671,7 @@ theorem hasFDerivAt_stinProblemP3Obj_bs {M N : Type*} [Fintype M] [DecidableEq M
         f_bar v)
 
 /-- Concrete Stage-1 unit-sphere KKT ↔ fixed-point eigenvector equivalence
-`B(f̄)⁻¹ *ᵥ (A(f̄) *ᵥ f̄) = λ^{sat}(f̄) • f̄` (Eq. `\label{KKT_sat}`, line 716). -/
+`B(f̄)⁻¹ *ᵥ (A(f̄) *ᵥ f̄) = λ^{sat}(f̄) • f̄` (Eq. (45), line 923). -/
 theorem stinP3Sat_sphereKKT_iff_invMulVec {M : Type*} [Fintype M] [DecidableEq M] {K_s K_t : ℕ}
     (hKs : 0 < K_s) (K_t_int : Finset (Fin K_t))
     {P_s P_t σ_sq μ : ℝ} (hPs : 0 < P_s) (hPt : 0 < P_t) (hσ : 0 < σ_sq) (hμ : μ ≠ 0)
@@ -725,7 +730,7 @@ theorem stinP3Sat_sphereKKT_iff_invMulVec {M : Type*} [Fintype M] [DecidableEq M
       (posDef_stinP3LeakMat K_s hPs.le hPt.le z_hat hΦ hε j) hf_ne)
 
 /-- Concrete Stage-2 stationarity ↔ fixed-point eigenvector equivalence
-`D(v̄)⁻¹ *ᵥ (C(v̄) *ᵥ v̄) = λ^{bs}(v̄) • v̄` (Eq. `\label{KKT_bs}`, line 723). -/
+`D(v̄)⁻¹ *ᵥ (C(v̄) *ᵥ v̄) = λ^{bs}(v̄) • v̄` (Eq. (49), line 952). -/
 theorem stinP3Bs_eq_zero_iff_invMulVec {N : Type*} [Fintype N] [DecidableEq N] {K_t : ℕ}
     (hKt : 0 < K_t) {P_t σ_sq : ℝ} (hPt : 0 < P_t) (hσ : 0 < σ_sq)
     (h_hat : Fin K_t → N → ℂ) {Φ_bs : Fin K_t → Matrix N N ℂ}

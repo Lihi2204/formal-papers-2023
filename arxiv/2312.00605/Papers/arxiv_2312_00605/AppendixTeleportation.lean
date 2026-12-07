@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Wong, "Edge modes, extended TQFT,
-   and measurement based quantum computation", arXiv:2312.00605 (v1),
-   https://arxiv.org/abs/2312.00605v1, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
+   and measurement based quantum computation", arXiv:2312.00605 (v4),
+   https://arxiv.org/abs/2312.00605v4, DOI: https://doi.org/10.1007/JHEP06(2025)205. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.LinearAlgebra.QuantumInformation.Basic
 # Appendix A: Superdense Coding and Closed-Loop Teleportation on 6 Qubits
 
 Formalization of Appendix A (`superdense` / `sec:telecircle`) of Gabriel Wong's *"Edge modes,
-extended TQFT, and measurement based quantum computation"* (`arXiv:2312.00605v1`) under standard
+extended TQFT, and measurement based quantum computation"* (`arXiv:2312.00605v4`) under standard
 Lean axioms:
 1. **Superdense coding (`main.tex:1487–1495`, Fig. `superdense1.pdf`)**:
    - Alice's wire-1 encoding `aliceEncodeOp` and full two-qubit circuit `superdenseCircuit`,

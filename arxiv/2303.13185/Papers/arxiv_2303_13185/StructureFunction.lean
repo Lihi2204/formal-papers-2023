@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alexey Semenov, Alexander Shen, Nikolay
 Vereshchagin, "Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)",
-arXiv:2303.13185 (v1), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
+arXiv:2303.13185 (v2), https://arxiv.org/abs/2303.13185. Original paper copyright (c) 2023 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Computability.Primrec.Bitwise
 
 Formalizes Sections 2–3 (*Двухчастные описания и структурная функция Колмогорова*,
 compiled lines 208–438) of Semenov, Shen, and Vereshchagin,
-*Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`):
+*Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v2`):
 - **Asymmetric coin / binary entropy bound**: `Papers.«arxiv-2303.13185».wordsWithOnes`,
   `Papers.«arxiv-2303.13185».card_wordsWithOnes`,
   `Papers.«arxiv-2303.13185».logb_two_choose_le_mul_binEntropy`, and
@@ -756,7 +756,7 @@ private lemma exists_finset_of_total_prog :
 
 /-- Quantitative equivalence between Koppel's total-program $c$-sophistication
 `Papers.«arxiv-2303.13185».progSophistication` and finite-set $c$-sophistication
-`Papers.«arxiv-2303.13185».setSophistication` (`arXiv:2303.13185v1`, Section 2, lines 308–334). -/
+`Papers.«arxiv-2303.13185».setSophistication` (`arXiv:2303.13185v2`, Section 2, lines 308–334). -/
 theorem exists_progSophistication_equiv_setSophistication :
     ∃ c₁ c₀ : ℕ, ∀ (n : ℕ) (x : List Bool), x.length = n → ∀ c : ℝ,
       let M := n + Nat.ceil (max c 0)

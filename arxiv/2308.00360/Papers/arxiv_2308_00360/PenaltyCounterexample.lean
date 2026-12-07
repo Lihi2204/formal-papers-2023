@@ -12,7 +12,7 @@ optimum `z = (1/2, 1/2; 1, 0, 0)` that preserves an exact tie between the two ro
 `0` for all `k`. This disproves the tied-argmax subsequence equality claim in Section 4 /
 Appendix A of Yukai Zheng, Weikun Chen, and Qingna Li,
 *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`), while
+(`arXiv:2308.00360v2`, 2023-08-01, CC0 1.0, `https://arxiv.org/abs/2308.00360`), while
 confirming the sharp subset repair on the same instance.
 
 ## Main declarations
@@ -30,7 +30,7 @@ confirming the sharp subset repair on the same instance.
 
 ## Source correspondence
 
-Source file: `interactnlmsample.tex` (`arXiv:2308.00360v1`):
+Source file: `interactnlmsample.tex` (`arXiv:2308.00360v2`):
 
 - Section 4, `\label{theorem3}`(iii) (lines 394–397) and Appendix A
   (`\label{appendixa}`, lines 886–896): `penaltyCounterexampleSeq`, `penaltyCounterexampleLim`,

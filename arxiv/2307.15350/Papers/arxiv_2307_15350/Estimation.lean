@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Philip Kennerberg and Ernst C. Wit, "Optimal worst-risk minimization in structural equation models
-with random coefficients", arXiv:2307.15350 (v1), https://arxiv.org/abs/2307.15350. Original paper
+with random coefficients", arXiv:2307.15350 (v3), https://arxiv.org/abs/2307.15350. Original paper
 copyright (c) 2023 Philip Kennerberg and Ernst C. Wit, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ Formalization of coercivity, strict convexity, existence and uniqueness of the w
 minimizer (`Theorem 1`, Part 1), and global empirical plug-in consistency
 (`ae_tendsto_globalPlugInMinimizer`, `ae_tendsto_semGlobalPlugInMinimizer`) for Kennerberg and Wit
 (2023), *Optimal worst-risk minimization in structural equation models with random coefficients*
-(`arXiv:2307.15350v1`).
+(`arXiv:2307.15350v3`).
 
 ## Main declarations
 
@@ -35,8 +35,8 @@ minimizer (`Theorem 1`, Part 1), and global empirical plug-in consistency
 
 ## Source correspondence
 
-From `arXiv_version.tex` (`arXiv:2307.15350v1`):
-- Section 4.1 / Theorem 1 (`\label{optimalregthm}`, lines 521–527) and Appendix A Part 1
+From `arXiv_version.tex` (`arXiv:2307.15350v3`):
+- Section 4.1 / Theorem 1 (`arXiv_version.tex:521-527`) and Appendix A Part 1
   (lines 857–903): `existsUnique_argmin_worstRiskSupOfParam`, `tendsto_argmin_of_tendsto_envParam`,
   `ae_tendsto_globalPlugInMinimizer`, `ae_tendsto_semGlobalPlugInMinimizer`.
 
@@ -44,12 +44,12 @@ From `arXiv_version.tex` (`arXiv:2307.15350v1`):
 
 - Global plug-in consistency (`ae_tendsto_globalPlugInMinimizer`,
   `ae_tendsto_semGlobalPlugInMinimizer`) holds for all $k \ge 1$ and $\tau \ge -1/2$; the
-  constructive candidate-reduction formula in Theorem 1 (`\eqref{Bij}`, `\eqref{betaeqemp}`) is
+  constructive candidate-reduction formula in Theorem 1 (Eqs. (4.13), (4.14)) is
   formalized in `Papers.arxiv_2307_15350.ConstructiveEstimator` and counterexamples for $k \ge 3$
   and $\tau \neq 0$ are given in `Papers.arxiv_2307_15350.Counterexamples`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15350
 

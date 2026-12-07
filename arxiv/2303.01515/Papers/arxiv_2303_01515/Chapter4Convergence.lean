@@ -100,7 +100,6 @@ theorem loaAcceptU_def (f : E → ℝ) (gradf : E → E) (g : ι → E → F) (�
           -(1 / a) * ‖u - x‖ ^ 2) := by rfl
 
 /-- Characterization of `loaAcceptU`. -/
-@[simp]
 theorem loaAcceptU_iff (f : E → ℝ) (gradf : E → E) (g : ι → E → F) (κ ε a : ℝ) (x u : E) :
     loaAcceptU f gradf g κ ε a x u ↔
       ‖loaSmoothedGrad gradf g κ ε x‖ ≤ a * ‖u - x‖ ∧
@@ -117,9 +116,9 @@ noncomputable def loaCandidateV (f : E → ℝ) (gradf : E → E) (g : ι → E 
 theorem loaCandidateV_def (f : E → ℝ) (gradf : E → E) (g : ι → E → F)
     (κ ε αInit ρ a : ℝ) (x : E) :
     loaCandidateV f gradf g κ ε αInit ρ a x =
-      let α := gdBacktrackStep (loaSmoothedObjective f g κ ε)
-        (loaSmoothedGrad gradf g κ ε) x αInit ρ a
-      x - α • loaSmoothedGrad gradf g κ ε x := by rfl
+      x - gdBacktrackStep (loaSmoothedObjective f g κ ε)
+          (loaSmoothedGrad gradf g κ ε) x αInit ρ a •
+        loaSmoothedGrad gradf g κ ε x := by rfl
 
 /-- One iteration of the inner loop of Algorithm 1 at fixed smoothing parameter `ε`. -/
 noncomputable def loaFixedStep (f : E → ℝ) (gradf : E → E) (g : ι → E → F)
@@ -369,8 +368,10 @@ theorem loaFixedStep_decrease_and_grad_sq_le
     let φ := loaSmoothedObjective f g κ ε
     let gφ := loaSmoothedGrad gradf g κ ε
     let α := gdBacktrackStep φ gφ x αInit ρ a
-    have hL_on : TauCeti.IsLipschitzGradOn L φ gφ (Metric.closedBall 0 (‖x‖ + αInit * ‖gφ x‖)) :=
-      (TauCeti.isLipschitzGradOn_univ_iff_hasLipschitzGrad.mpr hL).subset (Set.subset_univ _)
+    have hL_on : PaperLib.Optimization.IsLipschitzGradOn L φ gφ
+        (Metric.closedBall 0 (‖x‖ + αInit * ‖gφ x‖)) :=
+      (PaperLib.Optimization.isLipschitzGradOn_univ_iff_hasLipschitzGrad.mpr hL).subset
+        (Set.subset_univ _)
     have hx_ball : x ∈ Metric.closedBall (0 : E) ‖x‖ :=
       Metric.mem_closedBall.mpr (by rw [dist_zero_right])
     have hα0 : 0 < αInit := hαMin.trans_le hα
@@ -683,13 +684,13 @@ variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ
 `φ_{ε_{t+1}}(x_{t+1}) + κ * m * ε_{t+1} ≤ φ_{ε_t}(x_t) + κ * m * ε_t`. -/
 theorem loaIter_phi_add_eps_antitone_step
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F}
-    {Lf Lg M κ ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
+    {Lf Lg M κ ρ γ a σ ε₀ : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf) (hκ : 0 ≤ κ) (hLg : 0 ≤ Lg) (hM : 0 ≤ M)
     (hg_diff : ∀ j : ι, Differentiable ℝ (g j))
     (hg_lip : ∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖)
     (hg_bd : ∀ j x, ‖fderiv ℝ (g j) x‖ ≤ M)
     (hε₀ : 0 < ε₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (ha : 0 < a) (hαMin : 0 < αMin) (hαInit : ∀ t, αMin ≤ αInit t) (t : ℕ) :
+    (ha : 0 < a) (hαInit : ∀ t, 0 < αInit t) (t : ℕ) :
     let x := loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀
     let ε := loaEps f gradf g κ αInit τ ρ γ a σ ε₀ x₀
     loaSmoothedObjective f g κ (ε (t + 1)) (x (t + 1)) + κ * (Fintype.card ι : ℝ) * ε (t + 1) ≤
@@ -702,7 +703,7 @@ theorem loaIter_phi_add_eps_antitone_step
       loaSmoothedObjective f g κ (ε t) (x t) :=
     (loaFixedStep_decrease_and_grad_sq_le
       (hasLipschitzGrad_loaSmoothedObjective hf hκ hεt hLg hM hg_diff hg_lip hg_bd)
-      hαMin (hαInit t) hρ0 hρ1 ha (x t)).1
+      (hαInit t) le_rfl hρ0 hρ1 ha (x t)).1
   have hmono := loaSmoothedObjective_add_mono f g hκ hεt1.le hε_le (x (t + 1))
   linarith
 
@@ -710,13 +711,13 @@ theorem loaIter_phi_add_eps_antitone_step
 `φ_{ε_t}(x_t) + κ * m * ε_t ≤ φ_{ε₀}(x₀) + κ * m * ε₀`. -/
 theorem loaIter_phi_add_eps_le
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F}
-    {Lf Lg M κ ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
+    {Lf Lg M κ ρ γ a σ ε₀ : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf) (hκ : 0 ≤ κ) (hLg : 0 ≤ Lg) (hM : 0 ≤ M)
     (hg_diff : ∀ j : ι, Differentiable ℝ (g j))
     (hg_lip : ∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖)
     (hg_bd : ∀ j x, ‖fderiv ℝ (g j) x‖ ≤ M)
     (hε₀ : 0 < ε₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (ha : 0 < a) (hαMin : 0 < αMin) (hαInit : ∀ t, αMin ≤ αInit t) (t : ℕ) :
+    (ha : 0 < a) (hαInit : ∀ t, 0 < αInit t) (t : ℕ) :
     let x := loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀
     let ε := loaEps f gradf g κ αInit τ ρ γ a σ ε₀ x₀
     loaSmoothedObjective f g κ (ε t) (x t) + κ * (Fintype.card ι : ℝ) * ε t ≤
@@ -726,25 +727,25 @@ theorem loaIter_phi_add_eps_le
         (loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀ s) +
       κ * (Fintype.card ι : ℝ) * loaEps f gradf g κ αInit τ ρ γ a σ ε₀ x₀ s) :=
     antitone_nat_of_succ_le (loaIter_phi_add_eps_antitone_step hf hκ hLg hM hg_diff hg_lip hg_bd
-      hε₀ hρ0 hρ1 hγ0 hγ1 ha hαMin hαInit)
+      hε₀ hρ0 hρ1 hγ0 hγ1 ha hαInit)
   exact hanti (Nat.zero_le t)
 
 /-- Upper bound on the nonsmooth objective along `loaIter`:
 `φ(x_t) ≤ φ_{ε_t}(x_t) + κ * m * ε_t ≤ φ_{ε₀}(x₀) + κ * m * ε₀`. -/
 theorem loaObjective_loaState_le
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F}
-    {Lf Lg M κ ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
+    {Lf Lg M κ ρ γ a σ ε₀ : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf) (hκ : 0 ≤ κ) (hLg : 0 ≤ Lg) (hM : 0 ≤ M)
     (hg_diff : ∀ j : ι, Differentiable ℝ (g j))
     (hg_lip : ∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖)
     (hg_bd : ∀ j x, ‖fderiv ℝ (g j) x‖ ≤ M)
     (hε₀ : 0 < ε₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (ha : 0 < a) (hαMin : 0 < αMin) (hαInit : ∀ t, αMin ≤ αInit t) (t : ℕ) :
+    (ha : 0 < a) (hαInit : ∀ t, 0 < αInit t) (t : ℕ) :
     loaObjective f g κ (loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀ t) ≤
       loaSmoothedObjective f g κ ε₀ x₀ + κ * (Fintype.card ι : ℝ) * ε₀ :=
   (loaObjective_le_loaSmoothedObjective_add f g hκ _ _).trans
     (loaIter_phi_add_eps_le hf hκ hLg hM hg_diff hg_lip hg_bd
-      hε₀ hρ0 hρ1 hγ0 hγ1 ha hαMin hαInit t)
+      hε₀ hρ0 hρ1 hγ0 hγ1 ha hαInit t)
 
 end PhiDecay
 
@@ -951,37 +952,37 @@ theorem loaReductionSubseq_eps
 /-- Boundedness of the full iterate sequence `loaState` via coercivity (`a4`). -/
 theorem loaIter_bounded
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F}
-    {Lf Lg M κ ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
+    {Lf Lg M κ ρ γ a σ ε₀ : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf) (hκ : 0 ≤ κ) (hLg : 0 ≤ Lg) (hM : 0 ≤ M)
     (hg_diff : ∀ j : ι, Differentiable ℝ (g j))
     (hg_lip : ∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖)
     (hg_bd : ∀ j x, ‖fderiv ℝ (g j) x‖ ≤ M)
     (hcoer : VariationalAnalysis.IsCoercive (fun x ↦ (loaObjective f g κ x : EReal)))
     (hε₀ : 0 < ε₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (ha : 0 < a) (hαMin : 0 < αMin) (hαInit : ∀ t, αMin ≤ αInit t) :
+    (ha : 0 < a) (hαInit : ∀ t, 0 < αInit t) :
     ∃ R : ℝ, 0 ≤ R ∧
       ∀ t : ℕ, loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀ t ∈ Metric.closedBall (0 : E) R := by
   obtain ⟨R, hR0, hsub⟩ := exists_bound_of_isCoercive hcoer
     (loaSmoothedObjective f g κ ε₀ x₀ + κ * (Fintype.card ι : ℝ) * ε₀)
   exact ⟨R, hR0, fun t ↦ hsub _ (loaObjective_loaState_le hf hκ hLg hM hg_diff hg_lip hg_bd
-    hε₀ hρ0 hρ1 hγ0 hγ1 ha hαMin hαInit t)⟩
+    hε₀ hρ0 hρ1 hγ0 hγ1 ha hαInit t)⟩
 
 /-- Boundedness of the reduction subsequence `l ↦ loaState ... (sub l + 1)`. -/
 theorem loaReductionSubseq_bounded
     {f : E → ℝ} {gradf : E → E} {g : ι → E → F}
-    {Lf Lg M κ ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
+    {Lf Lg M κ ρ γ a σ ε₀ : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf) (hκ : 0 ≤ κ) (hLg : 0 ≤ Lg) (hM : 0 ≤ M)
     (hg_diff : ∀ j : ι, Differentiable ℝ (g j))
     (hg_lip : ∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖)
     (hg_bd : ∀ j x, ‖fderiv ℝ (g j) x‖ ≤ M)
     (hcoer : VariationalAnalysis.IsCoercive (fun x ↦ (loaObjective f g κ x : EReal)))
     (hε₀ : 0 < ε₀) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
-    (ha : 0 < a) (hαMin : 0 < αMin) (hαInit : ∀ t, αMin ≤ αInit t) :
+    (ha : 0 < a) (hαInit : ∀ t, 0 < αInit t) :
     let sub := loaReductionSubseq f gradf g κ αInit τ ρ γ a σ ε₀ x₀
     ∃ R : ℝ, 0 ≤ R ∧ ∀ l : ℕ, loaState f gradf g κ αInit τ ρ γ a σ ε₀ x₀ (sub l + 1) ∈
       Metric.closedBall (0 : E) R :=
   let ⟨R, hR0, hbd⟩ := loaIter_bounded (τ := τ) (x₀ := x₀) (σ := σ) hf hκ hLg hM
-    hg_diff hg_lip hg_bd hcoer hε₀ hρ0 hρ1 hγ0 hγ1 ha hαMin hαInit
+    hg_diff hg_lip hg_bd hcoer hε₀ hρ0 hρ1 hγ0 hγ1 ha hαInit
   ⟨R, hR0, fun _ ↦ hbd _⟩
 
 /-- **Chapter 4 Main Convergence Theorem (`theorem a6`)**: along the reduction subsequence
@@ -1006,7 +1007,7 @@ theorem loaIter_subseq_clarke_stationary
         (0 : E) ∈ VariationalAnalysis.clarkeGradSubdiff (loaObjective f g κ) xhat) := by
   intro sub
   obtain ⟨R, _, hbd⟩ := loaReductionSubseq_bounded (τ := τ) (x₀ := x₀) (σ := σ) hf hκ hLg hM
-    hg_diff hg_lip hg_bd hcoer hε₀ hρ0 hρ1 hγ0 hγ1.le ha hαMin hαInit
+    hg_diff hg_lip hg_bd hcoer hε₀ hρ0 hρ1 hγ0 hγ1.le ha (fun t ↦ hαMin.trans_le (hαInit t))
   obtain ⟨xCluster, _, hxCluster⟩ := exists_mapClusterPt_of_closedBall hbd
   refine ⟨⟨xCluster, hxCluster⟩, fun xhat hxhat ↦ ?_⟩
   obtain ⟨ψ, hψ_mono, hψ_tend⟩ := hxhat.tendsto_subseq
@@ -1062,10 +1063,10 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ
 variable [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 omit [Fintype ι] [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
-private theorem vanillaCnn_family_regularity [Finite ι] {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
-    (W_in : ι → E →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hidden : ι → List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (W_out : ι → EuclideanSpace ℝ (Fin d) →L[ℝ] F) :
+private theorem vanillaCnn_family_regularity [Finite ι] {d_in d_out : ι → ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (W_in : ∀ j : ι, E →L[ℝ] EuclideanSpace ℝ (Fin (d_in j)))
+    (hidden : ∀ j : ι, CnnHidden (d_in j) (d_out j))
+    (W_out : ∀ j : ι, EuclideanSpace ℝ (Fin (d_out j)) →L[ℝ] F) :
     let g := fun j ↦ vanillaCnn δ (W_in j) (hidden j) (W_out j)
     ∃ Lg M : ℝ, 0 ≤ Lg ∧ 0 ≤ M ∧ (∀ j : ι, Differentiable ℝ (g j)) ∧
       (∀ j x y, ‖fderiv ℝ (g j) x - fderiv ℝ (g j) y‖ ≤ Lg * ‖x - y‖) ∧
@@ -1086,12 +1087,13 @@ private theorem vanillaCnn_family_regularity [Finite ι] {d : ℕ} {δ : ℝ} (h
       (Finset.single_le_sum (fun i _ ↦ (hM_pos i).le) (Finset.mem_univ j))⟩
 
 /-- Specialization of Chapter 4 Theorem (`theorem a6`) to the task-weighted model
-`κ = Real.sigmoid ω` and bias-free vanilla CNN regularizer `g j = vanillaCnn δ (W_in j) ...`. -/
+`κ = Real.sigmoid ω` and bias-free vanilla CNN regularizer `g j = vanillaCnn δ (W_in j) ...`
+with arbitrary per-channel and per-layer hidden widths. -/
 theorem loaIter_subseq_clarke_stationary_vanillaCnn
-    {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
-    (W_in : ι → E →L[ℝ] EuclideanSpace ℝ (Fin d))
-    (hidden : ι → List (EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)))
-    (W_out : ι → EuclideanSpace ℝ (Fin d) →L[ℝ] F)
+    {d_in d_out : ι → ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (W_in : ∀ j : ι, E →L[ℝ] EuclideanSpace ℝ (Fin (d_in j)))
+    (hidden : ∀ j : ι, CnnHidden (d_in j) (d_out j))
+    (W_out : ∀ j : ι, EuclideanSpace ℝ (Fin (d_out j)) →L[ℝ] F)
     {f : E → ℝ} {gradf : E → E} {Lf ω ρ γ a σ ε₀ αMin : ℝ} {αInit τ : ℕ → ℝ} {x₀ : E}
     (hf : TauCeti.HasLipschitzGrad Lf f gradf)
     (hcoer : VariationalAnalysis.IsCoercive
@@ -1113,16 +1115,26 @@ theorem loaIter_subseq_clarke_stationary_vanillaCnn
     hcoer hε₀ hρ0 hρ1 hγ0 hγ1 ha hσ hαMin hαInit
 
 /-- Concrete non-vacuity witness instantiating `loaIter_subseq_clarke_stationary_vanillaCnn`
-on `E = ℝ`, `F = ℝ`, `κ = Real.sigmoid 0 = 1 / 2`, a non-constant 2-layer `vanillaCnn`, and the
-coercive quadratic `f x = (x - 2)² / 2` starting from a non-stationary point `x₀ = 3`. -/
+on `E = ℝ`, `F = ℝ`, `κ = Real.sigmoid 0 = 1 / 2`, a non-constant 3-layer `vanillaCnn`
+(two smoothed-ReLU activation layers) with non-uniform hidden widths `1 → 2`, and the coercive
+quadratic `f x = (x - 2)² / 2` starting from a non-stationary point `x₀ = 3`. -/
 theorem chapter4_convergence_nonvacuous_witness :
     let e : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ :=
       (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 1 ↦ ℝ)).trans
         (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℝ)
-    let W_in : Fin 1 → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) := fun _ ↦ e.symm.toContinuousLinearMap
-    let hidden : Fin 1 → List (EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1)) :=
-      fun _ ↦ [ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))]
-    let W_out : Fin 1 → (EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) := fun _ ↦ e.toContinuousLinearMap
+    let d_in : Fin 1 → ℕ := fun _ ↦ 1
+    let d_out : Fin 1 → ℕ := fun _ ↦ 2
+    let W_in : ∀ j : Fin 1, ℝ →L[ℝ] EuclideanSpace ℝ (Fin (d_in j)) :=
+      fun _ ↦ e.symm.toContinuousLinearMap
+    let W_hid : EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+      LinearMap.toContinuousLinearMap
+        { toFun := fun u ↦ WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then u 0 else 0)
+          map_add' := fun u v ↦ by ext i; fin_cases i <;> simp
+          map_smul' := fun c u ↦ by ext i; fin_cases i <;> simp }
+    let hidden : ∀ j : Fin 1, CnnHidden (d_in j) (d_out j) :=
+      fun _ ↦ CnnHidden.cons W_hid CnnHidden.nil
+    let W_out : ∀ j : Fin 1, EuclideanSpace ℝ (Fin (d_out j)) →L[ℝ] ℝ :=
+      fun _ ↦ PiLp.proj 2 (fun _ : Fin 2 ↦ ℝ) 0
     let g : Fin 1 → ℝ → ℝ := fun j ↦ vanillaCnn 1 (W_in j) (hidden j) (W_out j)
     let f : ℝ → ℝ := fun x ↦ (x - 2) ^ 2 / 2
     let gradf : ℝ → ℝ := fun x ↦ x - 2
@@ -1138,7 +1150,7 @@ theorem chapter4_convergence_nonvacuous_witness :
             1)) ∧
         (0 : ℝ) ∈ VariationalAnalysis.clarkeGradSubdiff (loaObjective f g (Real.sigmoid 0)) xhat)
           := by
-  intro e W_in hidden W_out g f gradf αInit τ sub
+  intro e d_in d_out W_in W_hid hidden W_out g f gradf αInit τ sub
   have hf_lip : TauCeti.HasLipschitzGrad 1 f gradf := by
     rw [TauCeti.hasLipschitzGrad_iff]
     refine ⟨zero_le_one, fun x ↦ ?_, fun x y ↦ by simp [gradf, Real.norm_eq_abs]⟩
@@ -1160,13 +1172,9 @@ theorem chapter4_convergence_nonvacuous_witness :
     dsimp only [f]; linarith [le_max_left (2 * M) 1]
   have hcoer := isCoercive_loaObjective_of_isCoercive f g (Real.sigmoid_pos 0).le hf_coer
   have hg_eval (x : ℝ) : g 0 x = smoothRelu 1 (smoothRelu 1 x) := by
-    have he_apply (u : EuclideanSpace ℝ (Fin 1)) : e u = u 0 := by simp [e]
-    have hsr (u : EuclideanSpace ℝ (Fin 1)) : e (smoothReluVec 1 u) = smoothRelu 1 (e u) := by
-      rw [he_apply, he_apply, smoothReluVec_apply]
-    dsimp only [g, W_in, hidden, W_out]
+    dsimp only [g, W_in, hidden, W_out, W_hid, e]
     rw [vanillaCnn_def, cnnHiddenLayers_cons, cnnHiddenLayers_nil]
-    simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearMap.id_apply]
-    rw [hsr, hsr, e.apply_symm_apply]
+    simp [smoothReluVec_apply]
   have hg_diff : g 0 1 ≠ g 0 (-1) := by
     have hsr1 : smoothRelu 1 1 = 1 := smoothRelu_of_ge zero_lt_one le_rfl
     have hsrm1 : smoothRelu 1 (-1) = 0 := smoothRelu_of_le_neg (by norm_num)

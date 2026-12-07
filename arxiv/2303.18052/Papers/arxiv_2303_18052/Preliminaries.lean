@@ -49,23 +49,23 @@ Removing* (`arXiv:2303.18052v2`), Sections 1–3:
 
 ## Main declarations
 
-- Euclidean matrix operators (`Papers.«arxiv-2303.18052»` namespace): `euclideanCLM`,
+- Euclidean matrix operators (`Papers.arxiv_2303_18052` namespace): `euclideanCLM`,
   `euclideanCLM_def`, `euclideanCLM_apply_ofLp`, `euclideanCLM_toLp`,
   `euclideanCLM_mul`, `inner_euclideanCLM_left`, `inner_euclideanCLM_right`,
   `adjoint_euclideanCLM`, `norm_transpose_euclideanCLM`,
   `continuous_euclideanCLM`, `euclideanCLM_mul_inv`, `euclideanCLM_inv_mul`,
   `posDef_euclideanCLM_inv_apply_self`, `posDef_euclideanCLM_apply_inv_self`.
-- Positive-definite & Loewner quadratic bounds (`Papers.«arxiv-2303.18052»` namespace):
+- Positive-definite & Loewner quadratic bounds (`Papers.arxiv_2303_18052` namespace):
   `posDef_iff_isSymm_and_exists_pos_inner_ge`,
   `minEigenvalue_mul_norm_sq_le_inner`,
   `inner_le_maxEigenvalue_mul_norm_sq`,
   `inner_euclideanCLM_nonpos_of_le_zero`.
-- Weighted range identity & sharpness (`Papers.«arxiv-2303.18052»` namespace):
+- Weighted range identity & sharpness (`Papers.arxiv_2303_18052` namespace):
   `transpose_mul_inv_mul_transpose_mul_mulVec_eq`,
   `transpose_mul_inv_mul_transpose_mul_euclideanCLM_eq`,
   `transpose_mul_inv_mul_transpose_mul_mul_eq`, `card_le_of_hasFullRowRank`,
   `exists_transpose_mul_inv_mul_transpose_mul_euclideanCLM_ne_fin_two`.
-- Set-valued Lur'e plant & assumptions (`Papers.«arxiv-2303.18052»` namespace): `lurePlantField`,
+- Set-valued Lur'e plant & assumptions (`Papers.arxiv_2303_18052` namespace): `lurePlantField`,
   `IsLurePlantSolFrom`, `lureOutput`, `IsLureFeedbackAssump1`,
   `IsLureFeedbackAssump1.isMarchaudMap`, `IsLureLipschitzAssump2`,
   `IsLureUncertaintyAssump3`, `IsLureObserverLMIAssump4With`,
@@ -112,7 +112,7 @@ Minor typographical notes in `arXiv:2303.18052v2` reflected in the formal defini
   \mathrm{im}(P^{-1} F^{\mathrm{T}})$.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Matrix MatrixOrder InnerProductSpace Pointwise
@@ -148,14 +148,14 @@ omit [Fintype l] in
 /-- Coordinate evaluation of `euclideanCLM` in terms of `Matrix.mulVec`. -/
 @[simp, grind =]
 theorem euclideanCLM_apply_ofLp (M : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
-    (euclideanCLM M x).ofLp = M *ᵥ x.ofLp :=
+    (euclideanCLM M x).ofLp = M *ᵥ x.ofLp := by
   rfl
 
 omit [Fintype l] in
 /-- Action of `euclideanCLM` on `WithLp.toLp 2 v`. -/
 @[simp]
 theorem euclideanCLM_toLp (M : Matrix m n ℝ) (v : n → ℝ) :
-    (euclideanCLM M) (WithLp.toLp 2 v) = WithLp.toLp 2 (M *ᵥ v) :=
+    (euclideanCLM M) (WithLp.toLp 2 v) = WithLp.toLp 2 (M *ᵥ v) := by
   rfl
 
 omit [Fintype l] in
@@ -539,7 +539,7 @@ theorem lurePlantField_def {n m r l : ℕ}
     lurePlantField A B C 𝓕 f₁ f₂ u θ t x =
       {z | ∃ ω ∈ -𝓕 (euclideanCLM C x),
         z = euclideanCLM A x + euclideanCLM B ω + f₁ x (u t) +
-          (euclideanCLM (f₂ x (u t))) (θ t x (u t))} := rfl
+          (euclideanCLM (f₂ x (u t))) (θ t x (u t))} := by rfl
 
 /-- Membership characterization for `lurePlantField`. -/
 @[simp, grind =]
@@ -578,7 +578,7 @@ theorem isLurePlantSolFrom_def {n m r l : ℕ}
     (θ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin l))
     (t₀ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) :
     IsLurePlantSolFrom A B C 𝓕 f₁ f₂ u θ t₀ x =
-      IsNonautDiffInclusionSolFrom (lurePlantField A B C 𝓕 f₁ f₂ u θ) t₀ x := rfl
+      IsNonautDiffInclusionSolFrom (lurePlantField A B C 𝓕 f₁ f₂ u θ) t₀ x := by rfl
 
 /-- Characterization of `IsLurePlantSolFrom`. -/
 @[simp, grind =]
@@ -602,13 +602,13 @@ noncomputable def lureOutput {n p : ℕ} (F : Matrix (Fin p) (Fin n) ℝ)
 /-- Definitional unfolding of `lureOutput`. -/
 theorem lureOutput_def {n p : ℕ} (F : Matrix (Fin p) (Fin n) ℝ)
     (x : ℝ → EuclideanSpace ℝ (Fin n)) :
-    lureOutput F x = fun t ↦ (euclideanCLM F) (x t) := rfl
+    lureOutput F x = fun t ↦ (euclideanCLM F) (x t) := by rfl
 
 /-- Pointwise evaluation of `lureOutput`. -/
 @[simp, grind =]
 theorem lureOutput_apply {n p : ℕ} (F : Matrix (Fin p) (Fin n) ℝ)
     (x : ℝ → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
-    lureOutput F x t = euclideanCLM F (x t) := rfl
+    lureOutput F x t = euclideanCLM F (x t) := by rfl
 
 /-- Standing regularity and monotonicity assumption on the set-valued feedback operator
 `𝓕 : EuclideanSpace ℝ (Fin m) → Set (EuclideanSpace ℝ (Fin m))`: monotonicity, nonempty closed
@@ -625,11 +625,11 @@ theorem isLureFeedbackAssump1_def {m : ℕ}
     IsLureFeedbackAssump1 𝓕 =
       (MonotoneOperator.IsSetMonotone 𝓕 ∧
         (∀ z, (𝓕 z).Nonempty ∧ IsClosed (𝓕 z) ∧ Convex ℝ (𝓕 z) ∧ Bornology.IsBounded (𝓕 z)) ∧
-        ∀ z, Dynamics.IsUpperSemicontinuousSetValuedAt 𝓕 z) :=
+        ∀ z, Dynamics.IsUpperSemicontinuousSetValuedAt 𝓕 z) := by
   rfl
 
 /-- Characterization of `IsLureFeedbackAssump1`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureFeedbackAssump1_iff {m : ℕ}
     {𝓕 : EuclideanSpace ℝ (Fin m) → Set (EuclideanSpace ℝ (Fin m))} :
     IsLureFeedbackAssump1 𝓕 ↔
@@ -685,11 +685,11 @@ theorem isLureLipschitzAssump2_def {n r l : ℕ}
     IsLureLipschitzAssump2 f₁ f₂ L₁ L₂ =
       (0 < L₁ ∧ 0 < L₂ ∧
         (∀ x₁ x₂ u, ‖f₁ x₁ u - f₁ x₂ u‖ ≤ L₁ * ‖x₁ - x₂‖) ∧
-        ∀ x₁ x₂ u, ‖euclideanCLM (f₂ x₁ u - f₂ x₂ u)‖ ≤ L₂ * ‖x₁ - x₂‖) :=
+        ∀ x₁ x₂ u, ‖euclideanCLM (f₂ x₁ u - f₂ x₂ u)‖ ≤ L₂ * ‖x₁ - x₂‖) := by
   rfl
 
 /-- Characterization of `IsLureLipschitzAssump2`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureLipschitzAssump2_iff {n r l : ℕ}
     {f₁ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin n)}
     {f₂ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → Matrix (Fin n) (Fin l) ℝ}
@@ -710,10 +710,10 @@ def IsLureUncertaintyAssump3 {n r l : ℕ}
 theorem isLureUncertaintyAssump3_def {n r l : ℕ}
     (θ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin l))
     (L₃ : ℝ) :
-    IsLureUncertaintyAssump3 θ L₃ = (0 < L₃ ∧ ∀ t x u, ‖θ t x u‖ ≤ L₃) := rfl
+    IsLureUncertaintyAssump3 θ L₃ = (0 < L₃ ∧ ∀ t x u, ‖θ t x u‖ ≤ L₃) := by rfl
 
 /-- Characterization of `IsLureUncertaintyAssump3`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureUncertaintyAssump3_iff {n r l : ℕ}
     {θ : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin l)}
     {L₃ : ℝ} :
@@ -721,7 +721,7 @@ theorem isLureUncertaintyAssump3_iff {n r l : ℕ}
 
 /-- Parameterized observer LMI, passivity matching, and uncertainty matching conditions for a
 general scalar weight `γ` and strict dissipation margin `ε > 0`. -/
-def IsLureObserverLMIAssump4With {n m p r l : ℕ}
+@[expose] def IsLureObserverLMIAssump4With {n m p r l : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin m) (Fin n) ℝ)
     (F : Matrix (Fin p) (Fin n) ℝ)
     (f₂ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → Matrix (Fin n) (Fin l) ℝ)
@@ -743,10 +743,10 @@ theorem isLureObserverLMIAssump4With_def {n m p r l : ℕ}
     IsLureObserverLMIAssump4With A B C F f₂ γ ε P L K h =
       (0 < ε ∧ P.PosDef ∧
         P * (A - L * F) + (A - L * F)ᵀ * P + γ • P ^ 2 + γ • 1 + ε • 1 ≤ 0 ∧
-        Bᵀ * P = C - K * F ∧ ∀ x u, (f₂ x u)ᵀ * P = h x u * F) := rfl
+        Bᵀ * P = C - K * F ∧ ∀ x u, (f₂ x u)ᵀ * P = h x u * F) := by rfl
 
 /-- Characterization of `IsLureObserverLMIAssump4With`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureObserverLMIAssump4With_iff {n m p r l : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} {B : Matrix (Fin n) (Fin m) ℝ} {C : Matrix (Fin m) (Fin n) ℝ}
     {F : Matrix (Fin p) (Fin n) ℝ}
@@ -761,7 +761,7 @@ theorem isLureObserverLMIAssump4With_iff {n m p r l : ℕ}
 
 /-- Observer LMI, passivity matching, and uncertainty matching conditions at the Lipschitz gain
 `γ = L₁ + L₂ * L₃`. -/
-def IsLureObserverLMIAssump4 {n m p r l : ℕ}
+@[expose] def IsLureObserverLMIAssump4 {n m p r l : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin m) (Fin n) ℝ)
     (F : Matrix (Fin p) (Fin n) ℝ)
     (f₂ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → Matrix (Fin n) (Fin l) ℝ)
@@ -779,7 +779,7 @@ theorem isLureObserverLMIAssump4_def {n m p r l : ℕ}
     (K : Matrix (Fin m) (Fin p) ℝ)
     (h : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin r) → Matrix (Fin l) (Fin p) ℝ) :
     IsLureObserverLMIAssump4 A B C F f₂ L₁ L₂ L₃ ε P L K h =
-      IsLureObserverLMIAssump4With A B C F f₂ (L₁ + L₂ * L₃) ε P L K h := rfl
+      IsLureObserverLMIAssump4With A B C F f₂ (L₁ + L₂ * L₃) ε P L K h := by rfl
 
 /-- Characterization of `IsLureObserverLMIAssump4`. -/
 @[simp, grind =]

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dafa Li, "Simplifying the axiomatization
    for the ordered affine geometry via a theorem prover", arXiv:2301.11206,
-   https://arxiv.org/abs/2301.11206v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2301.11206v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,10 +18,10 @@ public import Papers.arxiv_2301_11206.Defs
 
 Syntactic intuitionistic first-order theory and constructive Hilbert-system derivations of the
 directed-line fragment of von Plato's ordered affine geometry as simplified by Dafa Li
-(`arXiv:2301.11206v1`), built on Mathlib's `FirstOrder.Language` and
+(`arXiv:2301.11206v2`), built on Mathlib's `FirstOrder.Language` and
 `PaperLib.Logic.Intuitionistic.Predicate.{Syntax, Hilbert}` under standard Lean axioms.
 
-## Source correspondence (`main.tex`, `arXiv:2301.11206v1`)
+## Source correspondence (`main.tex`, `arXiv:2301.11206v2`)
 
 - Section 2, eqs. (1)–(9): `sentenceI5`–`sentenceI8`, `vonPlatoSentenceSet`, `conFormula`,
   `sentenceConv`, `provable_sentenceConv_biimp_sentenceI7`, `sentenceW1`–`sentenceW4`,

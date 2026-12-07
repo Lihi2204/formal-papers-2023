@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,8 +17,8 @@ public import Papers.arxiv_2312_00235.SimplicialHomology
 
 This module formalizes Sections 3.1–3.3 (`\label{sect:span-trees}`, lines 276–399) and
 Theorem 1.1 (lines 119–121) of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning
-trees in multiparameter persistent homology* (`arXiv:2312.00235v1`,
-<https://arxiv.org/abs/2312.00235v1>).
+trees in multiparameter persistent homology* (`arXiv:2312.00235v2`,
+<https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ trees in multiparameter persistent homology* (`arXiv:2312.00235v1`,
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Sections 1 & 3.1–3.3):
+* `arXiv:2312.00235v2` (`stp.tex`, Sections 1 & 3.1–3.3):
   - Theorem 1.1 (lines 119–121): `spanningTreeHomologyIsoOfDimOne`.
   - Definition 3.1 (`\label{def:st}`, lines 291–300): `IsHomologicalSpanningTree`,
     `IsHomologicalSpanningTree.of_linearOrder`, `IsHomologicalSpanningTree.skeleton_one_eq`.

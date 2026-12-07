@@ -1,4 +1,6 @@
-# Formalization of arXiv:2305.18574v1 — *On the number of primitive and quasi-primitive irreducible characters in finite groups*
+# Formalization of arXiv:2305.18574v2 — *On the number of primitive and quasi-primitive irreducible characters in finite groups*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -9,7 +11,7 @@ None. (See `## Formalization Notes`. Note a minor internal cross-reference typo 
 - **Title**: *On the number of primitive and quasi-primitive irreducible characters in finite groups*
 - **Authors**: Riad Youmbai and Gang Chen
 - **Copyright**: Copyright © 2023 Riad Youmbai, Gang Chen (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2305.18574](https://arxiv.org/abs/2305.18574) (`arXiv:2305.18574v1`, submitted 2023-05-29;On_number_of_primitive_and_quasi-primitive_characters.tex`)
+- **Source**: [https://arxiv.org/abs/2305.18574](https://arxiv.org/abs/2305.18574) (`arXiv:2305.18574v2`, submitted 2023-05-29;On_number_of_primitive_and_quasi-primitive_characters.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2305_18574.lean` and `Papers/arxiv_2305_18574/` together with this `README.md` constitute an AI-generated Lean 4 formalization adapted from the source preprint. Mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs have been translated into machine-checked Lean 4 code. No endorsement by or affiliation with Riad Youmbai, Gang Chen, or any copyright holder is implied.
@@ -17,7 +19,7 @@ None. (See `## Formalization Notes`. Note a minor internal cross-reference typo 
 ## Scope
 
 - **Root umbrella**: `Papers/arxiv_2305_18574.lean` (`Papers.arxiv_2305_18574`)
-- **Formalization scope**: Complete, unconditional formalization of all definitions, lemmas, theorems, corollaries, and Section 3 counterexample and inclusion remarks in `arXiv:2305.18574v1`.
+- **Formalization scope**: Complete, unconditional formalization of all definitions, lemmas, theorems, corollaries, and Section 3 counterexample and inclusion remarks in `arXiv:2305.18574v2`.
 
 ## Mathematical Overview
 

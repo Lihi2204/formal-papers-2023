@@ -48,9 +48,8 @@ and every color.
 
 ## Source correspondence
 
-Formalizes the infinite-family strict improvement over `theo:Multi-cycle` (b) announced in
-Section 1 (`main.tex` lines 72–78 and 99) for the Section 3 color-degree theorem (`main.tex`
-lines 373–390) of `main.tex` (`arXiv:2303.02548`).
+Formalizes the infinite-family strict improvement over Theorem 2(b) announced in Section 1
+(`main.tex:72-78,99`) for Section 3 Theorem 16 (`main.tex:373-390`).
 
 ## Formalization Notes
 
@@ -71,6 +70,7 @@ section Construction
 * `k = 0`: cliques on `A₀` and `A₁` joined by the identity matching `t ↔ t + m`;
 * `k = 1`: cliques on `A₀` and `A₁` joined by the shifted matching `t ↔ (t + 1) % m + m`;
 * `2 ≤ k`: complete bipartite graph between `A₀` and `A₁`. -/
+@[expose]
 def evenColorLayerAdj (m k : ℕ) (x y : Fin (2 * m)) : Prop :=
   match k with
   | 0 =>
@@ -96,7 +96,8 @@ theorem evenColorLayerAdj_def (m k : ℕ) (x y : Fin (2 * m)) :
         (x.1 < m ∧ m ≤ y.1) ∨ (m ≤ x.1 ∧ y.1 < m) := by
   rfl
 
-private lemma evenColorLayerAdj_symm (m k : ℕ) {x y : Fin (2 * m)}
+/-- Symmetry of `evenColorLayerAdj`. -/
+theorem evenColorLayerAdj_symm (m k : ℕ) {x y : Fin (2 * m)}
     (h : evenColorLayerAdj m k x y) : evenColorLayerAdj m k y x := by
   rcases k with _ | _ | k
   · refine ⟨h.1.symm, ?_⟩
@@ -115,7 +116,8 @@ private lemma evenColorLayerAdj_symm (m k : ℕ) {x y : Fin (2 * m)}
     · exact Or.inr ⟨h2, h1⟩
     · exact Or.inl ⟨h2, h1⟩
 
-private lemma evenColorLayerAdj_loopless (m k : ℕ) (x : Fin (2 * m)) :
+/-- Irreflexivity of `evenColorLayerAdj`. -/
+theorem evenColorLayerAdj_loopless (m k : ℕ) (x : Fin (2 * m)) :
     ¬ evenColorLayerAdj m k x x := by
   rcases k with _ | _ | k
   · exact fun h ↦ h.1 rfl
@@ -123,6 +125,7 @@ private lemma evenColorLayerAdj_loopless (m k : ℕ) (x : Fin (2 * m)) :
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> omega
 
 /-- Simple graph on `Fin (2 * m)` for color index `k : ℕ`. -/
+@[expose]
 def evenColorSimpleGraph (m k : ℕ) : SimpleGraph (Fin (2 * m)) where
   Adj := evenColorLayerAdj m k
   symm := ⟨fun _ _ ↦ evenColorLayerAdj_symm m k⟩
@@ -134,6 +137,7 @@ theorem evenColorSimpleGraph_adj (m k : ℕ) (x y : Fin (2 * m)) :
   rfl
 
 /-- Color-indexed family of simple graphs `Fin c → SimpleGraph (Fin (2 * m))`. -/
+@[expose]
 def evenColorLayer (m c : ℕ) (i : Fin c) : SimpleGraph (Fin (2 * m)) :=
   evenColorSimpleGraph m i.1
 
@@ -149,6 +153,7 @@ abbrev EvenColorEdge (m c : ℕ) : Type :=
 
 /-- The loopless `c`-edge-colored multigraph on `Fin (2 * m)` whose `i`-th color layer is
 `evenColorLayer m c i`. -/
+@[expose]
 def evenColorDegreeGraph (m c : ℕ) : Graph (Fin (2 * m)) (EvenColorEdge m c) where
   vertexSet := Set.univ
   edgeSet := {e | (evenColorLayer m c e.2).Adj e.1.1.1 e.1.1.2}
@@ -204,6 +209,7 @@ theorem vertexSet_evenColorDegreeGraph_nonempty {m : ℕ} (hm : 1 ≤ m) (c : �
   ⟨⟨0, by omega⟩, by simp⟩
 
 /-- Edge-coloring of `evenColorDegreeGraph m c` projecting each edge to its `Fin c` color index. -/
+@[expose]
 def evenColoring (m c : ℕ) (e : E(evenColorDegreeGraph m c)) : Fin c :=
   e.1.2
 

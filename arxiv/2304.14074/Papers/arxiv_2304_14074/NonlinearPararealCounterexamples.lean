@@ -30,18 +30,19 @@ Explicit multi-node (`Nx = 4`, `2 × 2` tridiagonal, `h = 1`) counterexamples fo
 (including `2 ≤ J`) refuting uniform-in-`ΔT` `O(ΔT²)` local truncation error, stability, and
 contraction bounds for the linearized coarse propagators (`P_1`, `P_3^m`, and literal
 `coOpNpa2Lit`), refuting `‖P_3‖`-Lipschitz contraction of the literal `ε²`-omitted operator
-`\eqref{co_op_npa2}`, refuting global nonexpansiveness of the unlinearized coarse scheme
-`npaIIPureCoarseOp`, and refuting the literal binomial product formula in Remark item 4, together
-with a multi-mode `Nx = 4` (`2 × 2`) intended-domain non-vacuity witness for Gobinda Garai and
-Bankim C. Mandal, "Linear and Nonlinear Parareal Methods for the Cahn-Hilliard Equation"
-(`arXiv:2304.14074v1`), proved under standard Lean axioms.
+(Eq. (3.19), `Parareal_for_CH.tex:515`), refuting global nonexpansiveness of the unlinearized
+coarse scheme `npaIIPureCoarseOp`, and refuting the literal binomial product formula in Remark
+item 4, together with a multi-mode `Nx = 4` (`2 × 2`) intended-domain non-vacuity witness for
+Gobinda Garai and Bankim C. Mandal, "Linear and Nonlinear Parareal Methods for the Cahn-Hilliard
+Equation" (`arXiv:2304.14074v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2304_14074.coOpNpa2Lit_ne_coOpNpa2_fin2`,
   `Papers.arxiv_2304_14074.npaIICoarseOpLit_not_lipschitz_P3_fin2`: genuine `Nx = 4` (`2 × 2`)
   counterexamples showing `coOpNpa2Lit` differs from `coOpNpa2` for `ε = 1 / 4 ∈ (0, 1)` and
-  violates Lemma `\ref{Lip_G_npa2}` (`‖G u₁ - G u₂‖ ≤ ‖P_3‖ * ‖u₁ - u₂‖`) at `ε = 2 > 0`.
+  violates Lemma 3.18 (`Parareal_for_CH.tex:525–532`, `‖G u₁ - G u₂‖ ≤ ‖P_3‖ * ‖u₁ - u₂‖`)
+  at `ε = 2 > 0`.
 * `Papers.arxiv_2304_14074.npaI_not_quadratic_lte`,
   `Papers.arxiv_2304_14074.npaII_not_quadratic_lte`,
   `Papers.arxiv_2304_14074.npaII_lit_not_quadratic_lte`: explicit `Nx = 4`, `h = 1`, `ε = 1 / 4`
@@ -63,18 +64,17 @@ Bankim C. Mandal, "Linear and Nonlinear Parareal Methods for the Cahn-Hilliard E
 
 ## Source correspondence
 
-* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3,
-  lines 430–567):
-  * Lemma `\ref{LTE}` (lines 430–446): `npaI_not_quadratic_lte`
-  * Theorem `\ref{thm_stab_npa1}` (lines 449–466): `npaI_not_uniform_quadratic_stab`
-  * Theorem `\ref{thm_npa1}` (lines 467–504): `npaI_not_uniform_quadratic_conv`
-  * Equation `\eqref{co_op_npa2}` & Lemma `\ref{Lip_G_npa2}` (lines 515–532):
+* `Parareal_for_CH.tex` (`arXiv:2304.14074v1`, Section 3, `Parareal_for_CH.tex:430–567`):
+  * Lemma 3.14 (`Parareal_for_CH.tex:430–446`): `npaI_not_quadratic_lte`
+  * Theorem 3.15 (`Parareal_for_CH.tex:449–466`): `npaI_not_uniform_quadratic_stab`
+  * Theorem 3.16 (`Parareal_for_CH.tex:467–504`): `npaI_not_uniform_quadratic_conv`
+  * Eq. (3.19) & Lemma 3.18 (`Parareal_for_CH.tex:514–532`):
     `coOpNpa2Lit_ne_coOpNpa2_fin2`, `npaIICoarseOpLit_not_lipschitz_P3_fin2`
-  * Lemma `\ref{LTE2}` (lines 533–540): `npaII_not_quadratic_lte`, `npaII_lit_not_quadratic_lte`,
-    `not_npaIIPureCoarseOp_nonexpansive`
-  * Stability of `NPA-II` (lines 542–548): `npaII_not_uniform_quadratic_stab`
-  * Theorem `\ref{thm_npa2}` (lines 549–556): `npaII_not_uniform_quadratic_conv`
-  * Remark item 4 (lines 564–566): `not_remark4_binomial_formula`
+  * Lemma 3.19 (`Parareal_for_CH.tex:533–540`): `npaII_not_quadratic_lte`,
+    `npaII_lit_not_quadratic_lte`, `not_npaIIPureCoarseOp_nonexpansive`
+  * Theorem 3.20 (`Parareal_for_CH.tex:542–548`): `npaII_not_uniform_quadratic_stab`
+  * Theorem 3.21 (`Parareal_for_CH.tex:549–556`): `npaII_not_uniform_quadratic_conv`
+  * Remark item 4 (`Parareal_for_CH.tex:564–566`): `not_remark4_binomial_formula`
 
 ## Formalization Notes
 
@@ -84,13 +84,15 @@ Bankim C. Mandal, "Linear and Nonlinear Parareal Methods for the Cahn-Hilliard E
   `npaI_not_uniform_quadratic_stab`, `npaII_not_uniform_quadratic_stab`,
   `npaI_not_uniform_quadratic_conv`, `npaII_not_uniform_quadratic_conv`), while the unlinearized
   `npaIIPureCoarseOp` violates global nonexpansiveness (`not_npaIIPureCoarseOp_nonexpansive`), and
-  omitting `ε²` in `\eqref{co_op_npa2}` alters the operator (`coOpNpa2Lit_ne_coOpNpa2_fin2`) and
-  violates `‖P_3‖`-Lipschitzness when `ε > 1` (`npaIICoarseOpLit_not_lipschitz_P3_fin2`).
-* Remark item 4 prints `\frac{1}{(k+1)!}\prod_{j=0}^{k-1}(N-j)` for `\binom{N-1}{k+1}`, which
-  fails already at `N = 3, k = 1` (`not_remark4_binomial_formula`, `1 ≠ 3 / 2`).
+  omitting `ε²` in Eq. (3.19) (`Parareal_for_CH.tex:515`) alters the operator
+  (`coOpNpa2Lit_ne_coOpNpa2_fin2`) and violates `‖P_3‖`-Lipschitzness when `ε > 1`
+  (`npaIICoarseOpLit_not_lipschitz_P3_fin2`).
+* Remark item 4 (`Parareal_for_CH.tex:564–566`) prints `\frac{1}{(k+1)!}\prod_{j=0}^{k-1}(N-j)`
+  for `\binom{N-1}{k+1}`, which fails already at `N = 3, k = 1` (`not_remark4_binomial_formula`,
+  `1 ≠ 3 / 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_14074
 
@@ -188,9 +190,7 @@ private lemma coarseAmplification_four_one {ΔT ε : ℝ} (hΔT : 0 ≤ ΔT) (i 
       (polyDenomMatrix 4 1 ΔT ε i)⁻¹.toEuclideanLin
         ((1 - ((i : ℝ) * ΔT) • discreteLaplacian 4 1).toEuclideanLin u) := by
     apply WithLp.ofLp_injective 2; simp only [Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
-  change ((polyDenomMatrix 4 1 ΔT ε i)⁻¹ *
-    (1 - ((i : ℝ) * ΔT) • discreteLaplacian 4 1)).toEuclideanLin u = vec2 (gFun ΔT ε i 1 * a)
-  rw [hcomp, hrhs, map_smul, hinv_u, smul_smul]
+  rw [coarseAmplification_def, hcomp, hrhs, map_smul, hinv_u, smul_smul]
   have hscalar : (1 + (i : ℝ) * ΔT) * den⁻¹ = gFun ΔT ε i 1 := by
     rw [gFun_def, div_eq_mul_inv]
     dsimp [den]
@@ -275,7 +275,8 @@ private lemma step_fin2_symm {dt : ℝ} (hdt : 0 < dt) (a : ℝ) :
   have hDc := laplacian_fin2 (entryCube v); have hDu := laplacian_fin2 (vec2 a)
   have hD2v := laplacian_sq_fin2 v
   have hsub : (v 0 - v 1) + 3 * dt * (v 0 ^ 3 - v 1 ^ 3) + (9 / 16) * dt * (v 0 - v 1) = 0 := by
-    have hc0 : entryCube v 0 = v 0 ^ 3 := rfl; have hc1 : entryCube v 1 = v 1 ^ 3 := rfl
+    have hc0 : entryCube v 0 = v 0 ^ 3 := entryCube_apply v 0
+    have hc1 : entryCube v 1 = v 1 ^ 3 := entryCube_apply v 1
     rw [hDc.1, hDu.1, hD2v.1, hc0, hc1, vec2_zero, vec2_one] at h0
     rw [hDc.2, hDu.2, hD2v.2, hc0, hc1, vec2_zero, vec2_one] at h1
     linarith
@@ -317,7 +318,8 @@ private lemma step2_eq {dt : ℝ} (hdt : 0 < dt) (a : ℝ) :
   have hDc := (laplacian_fin2 (entryCube v)).1
   have hDu := (laplacian_fin2 (vec2 a)).1
   have hD2v := (laplacian_sq_fin2 v).1
-  have hc0 : entryCube v 0 = v 0 ^ 3 := rfl; have hc1 : entryCube v 1 = v 1 ^ 3 := rfl
+  have hc0 : entryCube v 0 = v 0 ^ 3 := entryCube_apply v 0
+  have hc1 : entryCube v 1 = v 1 ^ 3 := entryCube_apply v 1
   rw [hDc, hDu, hD2v, hc0, hc1, vec2_zero, vec2_one, hsymm] at h0
   linarith
 
@@ -744,10 +746,12 @@ private lemma fin2_not_uniform_quadratic_conv {J : ℕ} (hJ : 1 ≤ J)
   nlinarith [hE12_le.trans hspec, hcon.2.2.2, mul_lt_mul_of_pos_right h_prod hmax_pos]
 
 private lemma npaIFineOp_eq_fun (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    npaIFineOp Nx h ΔT ε J = nonlinApprox1FineOp Nx h ΔT ε J := rfl
+    npaIFineOp Nx h ΔT ε J = nonlinApprox1FineOp Nx h ΔT ε J := by
+  ext u x; rw [npaIFineOp_def]
 
 private lemma npaIIFineOp_eq_fun (Nx : ℕ) (h ΔT ε : ℝ) (J : ℕ) :
-    npaIIFineOp Nx h ΔT ε J = nonlinApprox1FineOp Nx h ΔT ε J := rfl
+    npaIIFineOp Nx h ΔT ε J = nonlinApprox1FineOp Nx h ΔT ε J := by
+  ext u x; rw [npaIIFineOp_def]
 
 /-- Multi-node (`Nx = 4`, `2 × 2` tridiagonal) counterexample refuting the `O(ΔT²)` local
 truncation error difference bound for `NPA-I` (`h = 1`, `ε = 1 / 4`, for every `1 ≤ J`,
@@ -803,8 +807,9 @@ theorem not_npaIIPureCoarseOp_nonexpansive :
   obtain ⟨hinc, _, _, _⟩ := fine2_multi_step (ΔT := 1 / 32) (J := 1) (by norm_num) le_rfl le_rfl
   let f : ℝ → ℝ := fun x ↦ (nonlinApprox1Step 4 1 (1 / 32) (1 / 4) (vec2 x)) 0
   have hspec := hne (vec2 (1 / 4)) 0
-  have hP0 : npaIIPureCoarseOp 4 1 (1 / 32) (1 / 4) 0 = 0 :=
-    nonlinApprox1Step_zero 4 one_ne_zero (by norm_num) (by norm_num)
+  have hP0 : npaIIPureCoarseOp 4 1 (1 / 32) (1 / 4) 0 = 0 := by
+    rw [npaIIPureCoarseOp_def]
+    exact nonlinApprox1Step_zero 4 one_ne_zero (by norm_num) (by norm_num)
   have hP14 : npaIIPureCoarseOp 4 1 (1 / 32) (1 / 4) (vec2 (1 / 4)) = vec2 (f (1 / 4)) := by
     rw [npaIIPureCoarseOp_def]; exact step_fin2_eq_vec2 (by norm_num) (1 / 4)
   have hf14_lb : 1 / 4 + (1 / 8) * (1 / 32 : ℝ) ≤ f (1 / 4) := by

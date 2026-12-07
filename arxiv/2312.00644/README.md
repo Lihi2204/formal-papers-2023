@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.00644v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** *Neural networks for the approximation of Euler's elastica*
 **Authors:** Elena Celledoni, Ergys Çokaj, Andrea Leone, Sigrid Leyendecker, Davide Murari, Brynjulf Owren, Rodrigo T. Sato Martín de Almagro, and Martina Stavole (2023)
 **Source:** [arXiv:2312.00644](https://arxiv.org/abs/2312.00644) (`arXiv:2312.00644v2`)

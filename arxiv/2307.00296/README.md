@@ -1,16 +1,18 @@
-# Formalization of `arXiv:2307.00296v1`: Accelerated Primal-Dual Methods with Enlarged Step Sizes for Nonsmooth Optimal Control Problems
+# Formalization of `arXiv:2307.00296v2`: Accelerated Primal-Dual Methods with Enlarged Step Sizes for Nonsmooth Optimal Control Problems
 
-This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, closed-form proximal updates, and elliptic PDE optimal control instantiations of `arXiv:2307.00296v1` (*"Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth optimal control problems"*), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, closed-form proximal updates, and elliptic PDE optimal control instantiations of `arXiv:2307.00296v2` (*"Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth optimal control problems"*), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The mathematical arguments and main convergence theorems of Yongcun Song, Xiaoming Yuan, and Hangrui Yue, *"Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth optimal control problems"* (`arXiv:2307.00296v1`, `PDOL_final_1.tex`), are sound. During formalization in Lean 4, four minor typographical or domain-specification points in `arXiv:2307.00296v1` required localized adjustment; none affects the paper's main theorems.
+The mathematical arguments and main convergence theorems of Yongcun Song, Xiaoming Yuan, and Hangrui Yue, *"Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth optimal control problems"* (`arXiv:2307.00296v2`, `PDOL_final_1.tex`), are sound. During formalization in Lean 4, four minor typographical or domain-specification points in `arXiv:2307.00296v2` required localized adjustment; none affects the paper's main theorems.
 
 ---
 
 ### 1. Section 2.3, Eq. `\label{VIorg1}` (`PDOL_final_1.tex`, line 377) — Iterate Index $y^k$ vs. $y^{k+1}$ in the First Subproblem Variational Inequality
 
-- **Source (`arXiv:2307.00296v1`, `PDOL_final_1.tex`, line 377)**: For the linearized ADMM update, the first subproblem variational inequality is printed as
+- **Source (`arXiv:2307.00296v2`, `PDOL_final_1.tex`, line 377)**: For the linearized ADMM update, the first subproblem variational inequality is printed as
   $$\langle y - y^{k+1},\; y^k - y_d - s(S u^k - y^{k+1}) - \lambda^k \rangle \ge 0.$$
 - **Clarification**: Since $y^{k+1}$ minimizes $\frac{1}{2}\|y - y_d\|^2 - \langle \lambda^k, S u^k - y \rangle + \frac{s}{2}\|S u^k - y\|^2$, the exact optimality residual vanishes with $y^{k+1}$ in the leading term:
   $$y^{k+1} - y_d - s(S u^k - y^{k+1}) - \lambda^k = 0,$$
@@ -23,7 +25,7 @@ The mathematical arguments and main convergence theorems of Yongcun Song, Xiaomi
 
 ### 2. Section 2.3, Proof of Theorem 2.7 (`PDOL_final_1.tex`, line 630) — Iterate Index $y^k$ vs. $y^{k+1}$ in the Multiplier Error Norm Identity
 
-- **Source (`arXiv:2307.00296v1`, `PDOL_final_1.tex`, line 630)**: In the final step of the proof of Theorem 2.7, after noting $\lambda^\star = y^\star - y_d$ and $\lambda^k = -s S u^k + y^{k+1} - y_d + s y^{k+1}$ (line 626), line 630 writes
+- **Source (`arXiv:2307.00296v2`, `PDOL_final_1.tex`, line 630)**: In the final step of the proof of Theorem 2.7, after noting $\lambda^\star = y^\star - y_d$ and $\lambda^k = -s S u^k + y^{k+1} - y_d + s y^{k+1}$ (line 626), line 630 writes
   $$\|\lambda^k - \lambda^\star\| = \|-s(S u^k - y^k) + (y^{k+1} - y^\star)\| \le s\|S u^k - y^k\| + \|y^{k+1} - y^\star\|.$$
 - **Clarification**: Subtracting $\lambda^\star = y^\star - y_d$ from line 626 yields $-s(S u^k - y^{k+1}) + (y^{k+1} - y^\star)$ (with $y^{k+1}$ rather than $y^k$ inside $-s(S u^k - y^{k+1})$). Since $\|S u^k - y^{k+1}\| \to 0$ and $\|y^{k+1} - y^\star\| \to 0$, the strong convergence $\lambda^k \to \lambda^\star$ in Theorem 2.7 holds without change.
 - **Lean Declarations**:
@@ -34,7 +36,7 @@ The mathematical arguments and main convergence theorems of Yongcun Song, Xiaomi
 
 ### 3. Section 3, Manufactured Exact Solution (`PDOL_final_1.tex`, line 662) — Clamping Bound Order in $\min(-0.5, \max(0.5, -q/\alpha))$
 
-- **Source (`arXiv:2307.00296v1`, `PDOL_final_1.tex`, line 662)**: For the box-constrained benchmark problem `\label{ex1_Problem}` with $a = -0.5$ and $b = 0.5$, line 662 prints $u = \min(-0.5, \max(0.5, -q/\alpha))$.
+- **Source (`arXiv:2307.00296v2`, `PDOL_final_1.tex`, line 662)**: For the box-constrained benchmark problem `\label{ex1_Problem}` with $a = -0.5$ and $b = 0.5$, line 662 prints $u = \min(-0.5, \max(0.5, -q/\alpha))$.
 - **Clarification**: Because $\max(0.5, x) \ge 0.5 > -0.5$ for every $x \in \mathbb{R}$, $\min(-0.5, \max(0.5, -q/\alpha))$ evaluates identically to the constant $-0.5$. The intended projection onto $[a, b] = [-0.5, 0.5]$ is $\max(-0.5, \min(0.5, -q/\alpha))$, consistent with $P_{U_{\mathrm{ad}}}(v) = \max\{a, \min\{v, b\}\}$ in Section 1.2 (line 210), Section 4.1 (line 883), and Section 5 (line 1208).
 - **Lean Declarations**:
   - Constant collapse of the literal expression (and inequality against `scalarBoxClamp (-1 / 2) (1 / 2) 0` at $v = 0$) and repaired manufactured optimality: `Papers.arxiv_2307_00296.min_neg_half_max_half_eq` and `Papers.arxiv_2307_00296.isMinOn_optimalControlConstrainedObj_affine_of_boxClamp_adjoint`.
@@ -43,7 +45,7 @@ The mathematical arguments and main convergence theorems of Yongcun Song, Xiaomi
 
 ### 4. Sections 4.1 & 5, Admissible Box Set (`PDOL_final_1.tex`, lines 867–869, 883, and 1202–1203) — $L^\infty(\Omega)$ Membership under $L^2(\Omega)$ Box Bounds
 
-- **Source (`arXiv:2307.00296v1`, `PDOL_final_1.tex`, lines 867–869, 883, and 1202–1203)**: Section 4.1 writes $U_{\mathrm{ad}} := \{u \in L^\infty(\Omega) \mid a \le u(x) \le b \text{ a.e. in } \Omega\} \subset L^2(\Omega)$ while assuming only $a, b \in L^2(\Omega)$ with $a < 0 < b$ almost everywhere (and analogously $a, b \in L^2(\Omega)$ in Section 5, lines 1202–1203), and defines $P_{U_{\mathrm{ad}}}(v)(x) := \max\{a(x), \min\{v(x), b(x)\}\}$ for $v \in L^2(\Omega)$ (line 883).
+- **Source (`arXiv:2307.00296v2`, `PDOL_final_1.tex`, lines 867–869, 883, and 1202–1203)**: Section 4.1 writes $U_{\mathrm{ad}} := \{u \in L^\infty(\Omega) \mid a \le u(x) \le b \text{ a.e. in } \Omega\} \subset L^2(\Omega)$ while assuming only $a, b \in L^2(\Omega)$ with $a < 0 < b$ almost everywhere (and analogously $a, b \in L^2(\Omega)$ in Section 5, lines 1202–1203), and defines $P_{U_{\mathrm{ad}}}(v)(x) := \max\{a(x), \min\{v(x), b(x)\}\}$ for $v \in L^2(\Omega)$ (line 883).
 - **Clarification**: When $a, b \in L^2(\Omega)$ satisfy $a < 0 < b$ a.e. but $b \notin L^\infty(\Omega)$, the pointwise clamping $\max\{a, \min\{v, b\}\}$ of $v \in L^2(\Omega)$ need not belong to $L^\infty(\Omega)$ (and $\{u \in L^\infty(\Omega) \mid a \le u \le b \text{ a.e.}\}$ need not be closed in $L^2(\Omega)$). Defining `lpBoxAdmissibleSet` directly in $L^2(\Omega)$ as $\{u \in L^2(\Omega) \mid a \le u \le b \text{ a.e.}\}$ ensures norm closedness, convexity, and well-defined $L^2(\Omega)$ projection `lpBoxClamp` for all $a, b \in L^2(\Omega)$ with $a \le b$ a.e., while coinciding identically with the $L^\infty(\Omega)$-restricted set whenever $a, b \in L^2(\Omega) \cap L^\infty(\Omega)$ (including all constant box bounds).
 - **Lean Declarations**:
   - Equivalence when $a, b \in L^2 \cap L^\infty$: `Papers.arxiv_2307_00296.memLp_top_of_mem_lpBoxAdmissibleSet`, `Papers.arxiv_2307_00296.lpBoxAdmissibleSet_eq_inter_memLp_top`, and `Papers.arxiv_2307_00296.memLp_top_of_mem_lpConstBoxSet`.
@@ -54,14 +56,14 @@ The mathematical arguments and main convergence theorems of Yongcun Song, Xiaomi
 - **Title**: *Accelerated primal-dual methods with enlarged step sizes and operator learning for nonsmooth optimal control problems*
 - **Author(s)**: Yongcun Song, Xiaoming Yuan, Hangrui Yue
 - **Copyright**: Copyright © 2023 Yongcun Song, Xiaoming Yuan, Hangrui Yue (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.00296 (`arXiv:2307.00296v1`, `arXiv:2307.00296v1`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2307.00296 (`arXiv:2307.00296v2`, `arXiv:2307.00296v2`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalized Results
 
-All mathematical definitions, lemmas, propositions, and theorems of `PDOL_final_1.tex` (`arXiv:2307.00296v1`) are formalized inside `namespace Papers.arxiv_2307_00296` under standard Lean axioms. At the PDE level, concrete weak $H^1_0(\Omega)$ Sobolev solution operators are constructed for the Dirichlet Poisson equation (`dirichletLaplacianSolOp`) and the Dirichlet reaction-diffusion equation (`dirichletReactionDiffusionSolOp`, which also governs each backward-Euler elliptic step `\label{ell_step}`–`\label{ell2_step}`), while the time-dependent linear parabolic state and adjoint PDEs in Sections 1.2, 3, and 5.2 Example 4 are represented at the paper's reduced bounded linear control-to-state operator level $S : L^2(\nu) \to_L Y$ (`PDOL_final_1.tex`, lines 182 and 273).
+All mathematical definitions, lemmas, propositions, and theorems of `PDOL_final_1.tex` (`arXiv:2307.00296v2`) are formalized inside `namespace Papers.arxiv_2307_00296` under standard Lean axioms. At the PDE level, concrete weak $H^1_0(\Omega)$ Sobolev solution operators are constructed for the Dirichlet Poisson equation (`dirichletLaplacianSolOp`) and the Dirichlet reaction-diffusion equation (`dirichletReactionDiffusionSolOp`, which also governs each backward-Euler elliptic step `\label{ell_step}`–`\label{ell2_step}`), while the time-dependent linear parabolic state and adjoint PDEs in Sections 1.2, 3, and 5.2 Example 4 are represented at the paper's reduced bounded linear control-to-state operator level $S : L^2(\nu) \to_L Y$ (`PDOL_final_1.tex`, lines 182 and 273).
 
 1. **Abstract Nonsmooth Optimal Control & Saddle-Point Duality (Sections 1.1–1.2 & 2.1)**:
    - Constrained objective $\frac{1}{2}\|y - y_d\|_Y^2 + \frac{\alpha}{2}\|u\|_U^2 + \theta(u)$ subject to $y = S u$ (`optimalControlConstrainedObj`), reduced objective $f(S u) + g(u)$ (`optimalControlReducedObj`), inhomogeneous affine state shift $y = S u + y_0$ (`optimalControlConstrainedObj_affine_eq`), and unique global minimizer existence (`existsUnique_isMinOn_optimalControlReducedObj`, `existsUnique_isMinOn_optimalControlConstrainedObj`) for any bounded linear control-to-state operator $S : U \to_L Y$ between real Hilbert spaces, $\alpha > 0$, and proper convex lower-semicontinuous $\theta : U \to \overline{\mathbb{R}}$.
@@ -99,4 +101,4 @@ All mathematical definitions, lemmas, propositions, and theorems of `PDOL_final_
 ## Upstream Foundations
 
 - **Canonical Upstream Carriers**: Real Hilbert spaces and continuous linear adjoints (`InnerProductSpace ℝ`, `ContinuousLinearMap.adjoint`), extended-real Fenchel–Moreau convex analysis (`TauCeti.fenchelConjugate`, `TauCeti.subdifferential`, `VariationalAnalysis.IsProperPotential`, `VariationalAnalysis.proximalOp`, `MonotoneOperator.indicatorEReal`, `Real.softThreshold`), $L^p$ Bochner spaces (`MeasureTheory.Lp`), and weak $H^1_0(\Omega)$ Dirichlet elliptic solution operators (`TauCeti.W1p0`, `TauCeti.PDE.dirichletSolutionOperator`, `TauCeti.PDE.IsWeakSolutionDirichlet`).
-- **Source Notes**: Minor typographical discrepancies in intermediate equations of `arXiv:2307.00296v1` and their formal repairs are documented in `## Formalization Notes`.
+- **Source Notes**: Minor typographical discrepancies in intermediate equations of `arXiv:2307.00296v2` and their formal repairs are documented in `## Formalization Notes`.

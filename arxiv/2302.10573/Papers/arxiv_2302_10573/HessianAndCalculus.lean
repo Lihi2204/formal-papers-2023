@@ -41,7 +41,7 @@ mean-variance-skewness-kurtosis problem in portfolio selection*, `arXiv:2302.105
 - **Gradient and Hessian**: `Papers.arxiv_2302_10573.mvskGradient`,
   `Papers.arxiv_2302_10573.mvskHessian`, `hasGradientAt_scalarizedMvsk`,
   `dotProduct_mvskHessian_mulVec` (`MVSK.tex:503-513`).
-- **Corollary 5 (`\label{every}`, `MVSK.tex:492-494`)**:
+- **Corollary 5 (`MVSK.tex:492-494`)**:
   `Papers.arxiv_2302_10573.simplexConstraints`, `Papers.arxiv_2302_10573.mvsk_kkt_necessary`,
   `Papers.arxiv_2302_10573.mvsk_kkt_globalMin_of_convex`.
 - **Line calculus and second-derivative convexity criteria**:
@@ -74,7 +74,7 @@ open scoped BigOperators Gradient Matrix RealInnerProductSpace Topology
 section GradientAndHessianDefs
 
 /-- Scalar weight polynomial `\Phi_\lambda(r, w) = 6 \lambda_4 \langle r, w \rangle^2 -
-3 \lambda_3 \langle r, w \rangle + \lambda_2` (`\label{Phi}`, `MVSK.tex:515`), using
+3 \lambda_3 \langle r, w \rangle + \lambda_2` (Eq. (20), `MVSK.tex:515`), using
 0-indexed `lam 1 = \lambda_2`, `lam 2 = \lambda_3`, `lam 3 = \lambda_4`. -/
 @[expose] noncomputable def phiScalar {n : ℕ} (lam : Fin 4 → ℝ)
     (r w : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -85,7 +85,7 @@ theorem phiScalar_def {n : ℕ} (lam : Fin 4 → ℝ) (r w : EuclideanSpace ℝ 
     phiScalar lam r w = 6 * lam 3 * ⟪r, w⟫ ^ 2 - 3 * lam 2 * ⟪r, w⟫ + lam 1 := rfl
 
 /-- Univariate quadratic polynomial `\Psi_\lambda(y) = 6 \lambda_4 y^2 - 3 \lambda_3 y +
-\lambda_2` (`\label{Psi}`, `MVSK.tex:520`). -/
+\lambda_2` (Eq. (21), `MVSK.tex:520`). -/
 @[expose] def psiPoly (lam : Fin 4 → ℝ) (y : ℝ) : ℝ :=
   6 * lam 3 * y ^ 2 - 3 * lam 2 * y + lam 1
 
@@ -132,7 +132,7 @@ theorem mvskGradient_apply {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
         3 * lam 2 * ∫ ω, R ω i * ⟪R ω, w⟫ ^ 2 ∂μ +
         4 * lam 3 * ∫ ω, R ω i * ⟪R ω, w⟫ ^ 3 ∂μ := rfl
 
-/-- Hessian matrix `H(F_\lambda)(w) = E[2 \Phi_\lambda(R, w) R R^T]` (`\label{Hess}`,
+/-- Hessian matrix `H(F_\lambda)(w) = E[2 \Phi_\lambda(R, w) R R^T]` (Eq. (19),
 `MVSK.tex:509-511`). -/
 @[expose] noncomputable def mvskHessian {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (R : Ω → EuclideanSpace ℝ (Fin n)) (μ : Measure Ω) (lam : Fin 4 → ℝ)
@@ -642,13 +642,14 @@ theorem differentiableAt_simplexConstraints (n : ℕ) (w : EuclideanSpace ℝ (F
   · exact (DifferentiableAt.const_sub (DifferentiableAt.fun_sum fun i _ ↦
       (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).differentiableAt) 1)
 
-/-- **Corollary 5 (`\label{every}`, `MVSK.tex:492-494`)**: for every Pareto optimal point `wStar`
+/-- **Corollary 5 (`MVSK.tex:492-494`)**: for every Pareto optimal point `wStar`
 of `MVSK` on `portfolioSimplex n` satisfying the Kuhn-Tucker qualification condition
 `NoImprovingKTDirGe (mvskMinObj M R μ) (simplexConstraints n) wStar`, there exist
 `lam ∈ stdSimplexSet 4` with `∀ i, 0 < lam i` and `eta ≥ 0` making `wStar` a positive KKT point
 of the scalarized problem. -/
 theorem mvsk_kkt_necessary {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Measure Ω}
-    {R : Ω → EuclideanSpace ℝ (Fin n)} {M wStar : EuclideanSpace ℝ (Fin n)}
+    {R : Ω → EuclideanSpace ℝ (Fin n)} (hR2 : MemLp R 2 μ) (hR3 : MemLp R 3 μ)
+    (hR4 : MemLp R 4 μ) {M wStar : EuclideanSpace ℝ (Fin n)}
     (hpareto : MvskParetoOptimal (portfolioSimplex n) M R μ wStar)
     (hkt : NoImprovingKTDirGe (mvskMinObj M R μ) (simplexConstraints n) wStar) :
     ∃ (lam : Fin 4 → ℝ) (eta : Fin (n + 2) → ℝ),
@@ -656,7 +657,8 @@ theorem mvsk_kkt_necessary {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {μ : Mea
   have hpareto' : Multiobjective.IsEfficient (geFeasibleSet (simplexConstraints n))
       (mvskMinObj M R μ) wStar := by
     rwa [geFeasibleSet_simplexConstraints]
-  exact ehrgott_kkt_ge hpareto' hkt
+  exact ehrgott_kkt_ge (differentiableAt_mvskMinObj hR2 hR3 hR4 M wStar)
+    (differentiableAt_simplexConstraints n wStar) hpareto' hkt
 
 /-- **Convex global optimality specialization (`MVSK.tex:324-327,485`)**: if `(wStar, lam, eta)`
 satisfies `IsPositiveKKTGe` for `MVSK` and `scalarizedMvsk M R μ lam` is convex on

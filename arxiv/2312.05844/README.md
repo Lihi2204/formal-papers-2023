@@ -1,20 +1,22 @@
 # Theta Function Identities and *q* Series
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, lemmas, and identities in
 **Hemant Masal, Subhash Kendre, and Hemant Bhate**, *Theta function identities and q series*
-(`arXiv:2312.05844v1`, source file `JRMS.tex`, 2023-12-10).
+(`arXiv:2312.05844v2`, source file `JRMS.tex`, 2023-12-10).
 
 ## Formalization Notes
 
 The following four statement discrepancies were identified in the compiled LaTeX source
 (`JRMS.tex`) of Hemant Masal, Subhash Kendre, and Hemant Bhate,
-*Theta function identities and q series* (`arXiv:2312.05844v1`, 2023-12-10). Each entry cites the
+*Theta function identities and q series* (`arXiv:2312.05844v2`, 2023-12-10). Each entry cites the
 exact location in `JRMS.tex`, provides a formal Lean counterexample satisfying all standing and
 local hypotheses of the paper, and names the amended theorem proved in the formalization.
 
 ### 1. Final Theta-Constant Factor in the Second Fourth-Order Identity
 
-- **Source location**: `arXiv:2312.05844v1`, Section 4, Lemma 4.2, part 2 (second
+- **Source location**: `arXiv:2312.05844v2`, Section 4, Lemma 4.2, part 2 (second
   bullet on line 296), together with Eqs. (13) (line 351), (14) (line 365),
   and Eq. (15) (line 373) of `JRMS.tex`.
 - **Note**: The second fourth-order Jacobi theta identity is stated as
@@ -38,7 +40,7 @@ local hypotheses of the paper, and names the amended theorem proved in the forma
 
 ### 2. Numerator Argument in the First Classical Landen Identity
 
-- **Source location**: `arXiv:2312.05844v1`, Section 4, Eq. (16) (line 383 of `JRMS.tex`).
+- **Source location**: `arXiv:2312.05844v2`, Section 4, Eq. (16) (line 383 of `JRMS.tex`).
 - **Note**: The first classical Landen identity is printed as
   $$\theta_{1/2,1/2}(2x, 2\tau) = \frac{\theta_{1/2,1/2}(0, \tau)\theta_{1/2,0}(x, \tau)}{\theta_{0,1/2}(0, 2\tau)}.$$
   Because $\theta_{1/2,1/2}(-x, \tau) = -\theta_{1/2,1/2}(x, \tau)$ is odd in $x$, the factor
@@ -57,7 +59,7 @@ local hypotheses of the paper, and names the amended theorem proved in the forma
 
 ### 3. Characteristic Indices on the Right-Hand Side of the Even-$n$ Landen Remark
 
-- **Source location**: `arXiv:2312.05844v1`, Section 4, Remark 4.5 following the proof of Lemma
+- **Source location**: `arXiv:2312.05844v2`, Section 4, Remark 4.5 following the proof of Lemma
   4.4 (lines 458–464 of `JRMS.tex`).
 - **Note**: For even $n \ge 6$, Remark 4.5 states
   $$\left(\sum_{k=0}^{n/2-1} \theta_{2k/n,0}\!\left(\frac{nx}{2}, \frac{n^2\tau}{2}\right)\right)^2 - \left(\sum_{k=0}^{n/2-1} \theta_{(2k+1)/n,0}\!\left(\frac{nx}{2}, \frac{n^2\tau}{2}\right)\right)^2 = \theta_{1/2,0}(x, \tau)\theta_{1/2,0}(0, \tau).$$
@@ -78,7 +80,7 @@ local hypotheses of the paper, and names the amended theorem proved in the forma
 
 ### 4. Missing Sign in the Infinite-Product Expansion of $\theta_{-1/2,1/2}(x, \tau)$
 
-- **Source location**: `arXiv:2312.05844v1`, Section 5, Eq. (21) (line 482 of `JRMS.tex`).
+- **Source location**: `arXiv:2312.05844v2`, Section 5, Eq. (21) (line 482 of `JRMS.tex`).
 - **Note**: Eq. (21) prints
   $$\theta_{-1/2,1/2}(x, \tau) = 2 q^{1/4} \sin(\pi x)\,(q^2, q^2 e^{2\pi i x}, q^2 e^{-2\pi i x}; q^2)_\infty$$
   with $q = e^{\pi i \tau}$ ($\|q\| < 1$). Under the paper's characteristic convention (Eq. (2),
@@ -105,7 +107,7 @@ local hypotheses of the paper, and names the amended theorem proved in the forma
 - **Title**: *Theta function identities and q series*
 - **Author(s)**: Hemant Masal, Subhash Kendre, Hemant Bhate
 - **Copyright**: Copyright © 2023 Hemant Masal, Subhash Kendre, Hemant Bhate (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.05844 (`arXiv:2312.05844v1`); arXiv math.NT (2023-12-10)
+- **Source**: https://arxiv.org/abs/2312.05844 (`arXiv:2312.05844v2`); arXiv math.NT (2023-12-10)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -152,7 +154,7 @@ conjecture hypotheses.
 
 All paper-specific declarations live inside `namespace Papers.arxiv_2312_05844`.
 
-| Paper Section (`JRMS.tex`, `arXiv:2312.05844v1`) | Lean Module | Key Declarations |
+| Paper Section (`JRMS.tex`, `arXiv:2312.05844v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv-2312.05844.lean` | Re-exports all five modules below |
 | §1 Eqs. (1)–(2), §3 ($\nu = 1$), §4 $\tau$-shifts | `Papers/arxiv-2312.05844/ThetaDefs.lean` | `genThetaChar`, `genTheta`, `thetaChar`, `theta`, `summable_genThetaCharTerm`, `theta_eq_jacobiTheta₂`, `theta_zero_ne_zero`, `thetaChar_zero_half_zero_ne_zero`, `thetaChar_half_zero_zero_ne_zero` |
@@ -161,4 +163,4 @@ All paper-specific declarations live inside `namespace Papers.arxiv_2312_05844`.
 | §5 (Eq. (21), Lemma 5.1, Eqs. (22)–(24)) | `Papers/arxiv-2312.05844/QSeriesIdentities.lean` | `theta_eq_qPochhammerInf`, `thetaChar_neg_half_half_eq_qPochhammerInf`, `thetaChar_half_zero_eq_qPochhammerInf`, `thetaChar_zero_half_eq_qPochhammerInf`, `rogers_ramanujan_bailey`, `qSeries_squares`, `qSeries_odd_squares`, `qSeries_triangular_denom_ne_zero_theta`, `qSeries_triangular_theta`, `qSeries_triangular_denom_ne_zero`, `qSeries_triangular_of_pow_eight` |
 | Discrepancy witnesses (§4 & §5) | `Papers/arxiv-2312.05844/ErrataCounterexamples.lean` | `erratum_classical_fourth_order_two_counterexample`, `erratum_landen_classical_odd_counterexample`, `erratum_landen_even_remark_counterexample`, `erratum_theta_neg_half_half_product_counterexample` |
 
-See `## Formalization Notes` for the four statement discrepancies noted in `JRMS.tex` (`arXiv:2312.05844v1`), their Lean counterexamples, and the amended theorems.
+See `## Formalization Notes` for the four statement discrepancies noted in `JRMS.tex` (`arXiv:2312.05844v2`), their Lean counterexamples, and the amended theorems.

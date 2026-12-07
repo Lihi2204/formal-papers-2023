@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: L. Angelani and R. Garra,
-"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v1),
+"G-fractional diffusion on bounded domains in $\mathbb{R}^d$", arXiv:2301.12501 (v2),
 https://arxiv.org/abs/2301.12501 (Fractal Fract. 2023, 7, 235). Original paper copyright (c) 2023
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 /-!
 # Fractional Dodson Diffusion, Frozen Stationary States, and Bounded Scales
 
-Formalizes Section 5 of `arXiv:2301.12501v1` (Eqs. (5.1)–(5.9)): the fractional Dodson
+Formalizes Section 5 of `arXiv:2301.12501v2` (Eqs. (5.1)–(5.9)): the fractional Dodson
 time-derivative operator ${}^C(e^{\beta t}\partial_t)^\alpha$ associated with the saturating
 relaxation scale $g(t) = (1 - e^{-\beta t}) / \beta$, its classical Dodson limit as
 $\alpha \to 1^-$, the $d$-dimensional fractional Dodson Dirichlet evolution, convergence to a

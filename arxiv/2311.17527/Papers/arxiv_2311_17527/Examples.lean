@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Mustapha Najmeddine, Nuh
    Aydin, "On $(n,\sigma)-$equivalence relation between skew constacyclic codes",
-   arXiv:2311.17527 (v1), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
+   arXiv:2311.17527 (v2), https://arxiv.org/abs/2311.17527. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -50,11 +50,11 @@ $\theta$ and $\theta^2$ (Section 5, `\label{S5}`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.17527v1`, Section 2, lines 143–144):
+* `main.tex` (`arXiv:2311.17527v2`, Section 2, lines 143–144):
   * Frobenius generation of $\mathrm{Aut}(\mathbb{F}_q)$ and $\sigma(a) = a^{p^s}$ ($0 \le s < r$):
     `galoisFrobenius`, `galoisFrobenius_algebraMap`, `orderOf_galoisFrobenius`,
     `bijective_galoisFrobenius_pow`, `existsUnique_pow_galoisFrobenius`.
-* `main.tex` (`arXiv:2311.17527v1`, Section 5, `\label{S5}`,
+* `main.tex` (`arXiv:2311.17527v2`, Section 5, `\label{S5}`,
   lines 509–545):
   * Example 1 (lines 512–520): `aut_gf4_eq_pair`, `example1_classCount_gf4`, `example1_odd_gf4`,
     `example1_even_gf4`, `example1_concrete_length3_gf4`.

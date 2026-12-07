@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Bijection Between Radial Vielbeins and Normal-Coordinate Metrics
 
-Formalizes Section 7 (`\label{cl3}`, Theorem 3 `\label{th3}`) of `arXiv:2309.09391v1`,
+Formalizes Section 7 (`\label{cl3}`, Theorem 3 `\label{th3}`) of `arXiv:2309.09391v2`,
 establishing the bijection between `C^∞` invertible vielbeins satisfying the radial gauge
 conditions `\eqref{one}`–`\eqref{three}` and `C^∞` positive-definite Riemannian metrics in
 normal coordinates `\eqref{nc}` on any star-convex open neighborhood `U ∋ 0`.
@@ -47,7 +47,7 @@ normal coordinates `\eqref{nc}` on any star-convex open neighborhood `U ∋ 0`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 7 (`\label{cl3}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 7 (`\label{cl3}`,
   Theorem 3 `\label{th3}`, eqs. `\eqref{me}`, `\eqref{egc}`, `\eqref{nc}`, `\eqref{tx}`).
 
 ## Formalization Notes

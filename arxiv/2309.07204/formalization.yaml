@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2309.07204"
-  description: "Lean 4 formalization of \"Bounds for moments of $\\ell$-torsion in class groups\" (arXiv:2309.07204)."
+  description: "Lean 4 formalization of \"Bounds for moments of $\\ell$-torsion in class groups\" (arXiv:2309.07204v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2309.07204"
     source_category: "arxiv"
     arxiv: "2309.07204"
+    arxiv_version: "v1"
     submitted_date: "2023-09-13"
     doi: "10.1007/s00208-024-02839-3"
     venue: "Math. Ann. 390 (2024), no. 2, 3221-3237"

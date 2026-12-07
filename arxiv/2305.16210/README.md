@@ -1,5 +1,7 @@
 # Constrained Radius Estimates Of Certain Analytic Functions (`arXiv:2305.16210v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`,
 with zero `sorry`s and zero external axioms) of Meghna Sharma, Naveen Kumar Jain, and Sushil Kumar,
 *"Constrained Radius Estimates Of Certain Analytic Functions"*
@@ -22,11 +24,11 @@ with zero `sorry`s and zero external axioms) of Meghna Sharma, Naveen Kumar Jain
   (`lemniscateKernel`, `sineKernel`, `nephroidKernel`, `sigmoidKernel`) across real `|b| ≤ 1`
   (Theorem 3.1) and real `|c| ≤ 1`, `|2 * b - c| ≤ 1`, `0 ≤ c * (2 * b - c)` (Theorem 3.3), and
   for the six left-boundary subclasses at `(b, c) = (0, 0)` (Theorem 3.5).
-- **Refuted universal sharpness claims & witness typos**: As documented in `## Refuted Key Results`
-  and `## Formalization Notes`, the `"All estimates are sharp."` claims in Theorem 3.1 and
-  Theorem 3.3 do not hold across all admissible parameters (and non-sharpness is likewise verified
-  at `(b, c) = (1 / 3, 1)` for Theorem 3.5); four explicit printed witness formulas with `i`/sign
-  typos (Eqs. (2.1), (2.3), (3.15), and (3.29)) are also refuted and replaced.
+- **Refuted universal sharpness claims & witness typos**: As documented in `## Formalization Notes`,
+  the `"All estimates are sharp."` claims in Theorem 3.1 and Theorem 3.3 do not hold across all
+  admissible parameters (and non-sharpness is likewise verified at `(b, c) = (1 / 3, 1)` for
+  Theorem 3.5); four explicit printed witness formulas with `i`/sign typos (Eqs. (2.1), (2.3),
+  (3.15), and (3.29)) are also refuted and replaced.
 
 ## Formalization Notes
 
@@ -58,17 +60,17 @@ carriers satisfying all standing and local hypotheses of the preprint.
   strictly inside the half-plane/parabola (`> 0.6` in `K1b_Salpha.pdf`).
 - **Formal disproofs (under standard Lean axioms)**:
   - `Papers.arxiv_2305_16210.thm1RadiusParabolic_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_parabolic_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm1_parabolic_sharp`
   - `Papers.arxiv_2305_16210.thm1RadiusStarlikeOrder_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_starlikeOrder_sharp` (`0 ≤ α < 1`)
+    `Papers.arxiv_2305_16210.not_forall_thm1_starlikeOrder_sharp` (`0 ≤ α < 1`)
   - `Papers.arxiv_2305_16210.thm1RadiusExponential_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_exponential_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm1_exponential_sharp`
   - `Papers.arxiv_2305_16210.thm1RadiusCardioid_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_cardioid_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm1_cardioid_sharp`
   - `Papers.arxiv_2305_16210.thm1RadiusLune_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_lune_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm1_lune_sharp`
   - `Papers.arxiv_2305_16210.thm1RadiusRational_lt_starlikeRadius_neg_one`,
-    `not_forall_thm1_rational_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm1_rational_sharp`
   - `Papers.arxiv_2305_16210.thm1RadiusStarlikeOrder_zero_lt_starlikeRadius_neg_half`
 - **Valid cases formalized**: All ten subclasses are sharp at `b = 0`, and the four right-boundary
   subclasses `(iii)`, `(vi)`, `(ix)`, `(x)` are sharp for all real `|b| ≤ 1` (`Theorem1.lean`).
@@ -86,25 +88,25 @@ carriers satisfying all standing and local hypotheses of the preprint.
   beyond the Theorem 3.3 polynomial roots.
 - **Formal disproofs (under standard Lean axioms, all ten subclasses)**:
   - `Papers.arxiv_2305_16210.thm2RadiusParabolic_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_parabolic_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_parabolic_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusStarlikeOrder_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_starlikeOrder_sharp` (`0 ≤ α < 1`)
+    `Papers.arxiv_2305_16210.not_forall_thm2_starlikeOrder_sharp` (`0 ≤ α < 1`)
   - `Papers.arxiv_2305_16210.thm2RadiusLemniscate_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_lemniscate_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_lemniscate_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusExponential_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_exponential_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_exponential_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusCardioid_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_cardioid_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_cardioid_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusSine_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_sine_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_sine_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusLune_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_lune_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_lune_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusRational_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_rational_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_rational_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusNephroid_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_nephroid_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_nephroid_sharp`
   - `Papers.arxiv_2305_16210.thm2RadiusSigmoid_lt_starlikeRadius_zero_one` &
-    `not_forall_thm2_sigmoid_sharp`
+    `Papers.arxiv_2305_16210.not_forall_thm2_sigmoid_sharp`
 - **Valid cases formalized**: All ten subclasses are sharp at `(b, c) = (0, 0)`, and the four
   right-boundary subclasses `(iii)`, `(vi)`, `(ix)`, `(x)` are sharp when `b, c : ℝ` satisfy
   `|c| ≤ 1`, `|2 * b - c| ≤ 1`, and `0 ≤ c * (2 * b - c)` (`Theorem2Sharpness.lean`).
@@ -162,9 +164,11 @@ corrected `Complex.mccartyExtremal` constructions):
   `inClassK3_nonempty_one_third_one`), every member of `InClassK3 (1 / 3) 1` collapses to
   `z ↦ z / (1 - z)` (`inClassK3_one_third_one_logDerivNormalized_eq`), and all ten Theorem 3.5
   roots are strictly smaller than the actual starlike radii
-  (`thm3RadiusParabolic_lt_starlikeRadius_one_third_one` through
-  `thm3RadiusSigmoid_lt_starlikeRadius_one_third_one` in `Theorem2And3Refutation.lean`), whereas the six
+  (`Papers.arxiv_2305_16210.thm3RadiusParabolic_lt_starlikeRadius_one_third_one` through
+  `Papers.arxiv_2305_16210.thm3RadiusSigmoid_lt_starlikeRadius_one_third_one` in `Theorem2And3Refutation.lean`), whereas the six
   left-boundary estimates are sharp at `(b, c) = (0, 0)` (`Theorem3Sharpness.lean`).
+- **Downstream results not formalized (depend on the Theorem 3.1 and Theorem 3.3 universal sharpness claims)**:
+  Unconditional universal-sharpness claims for the affected subclasses/parameters (and for Theorem 3.5 at general `(b, c)`, corroborated as non-sharp at `(b, c) = (1 / 3, 1)` across all ten subclasses via `Papers.arxiv_2305_16210.thm3RadiusParabolic_lt_starlikeRadius_one_third_one` through `Papers.arxiv_2305_16210.thm3RadiusSigmoid_lt_starlikeRadius_one_third_one`) are omitted rather than wrapped conditionally; all sound lower bounds and all valid sharpness theorems (`b = 0`, `(b, c) = (0, 0)`, and valid real right-boundary regimes) are formally proved.
 - **Coefficient convention (Section 2)**: At the start of Section 2, `A_b` is introduced with
   `|a_2| = 2b` (`0 ≤ b ≤ 1`), whereas Definitions 2.1–2.3 take `a_2 = 2b`, `f_2 = 4b`,
   `f_2 = 3b` for complex `|b| ≤ 1`; the formalization uses the latter definitions faithfully.
@@ -194,65 +198,6 @@ corrected `Complex.mccartyExtremal` constructions):
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes)
   are an AI-generated mathematical formalization adapted from the source preprint. No
   endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two universal sharpness claims in the compiled preprint (`2022-RadiusEstimates-Meghna.tex`,
-`arXiv:2305.16210v1`) are formally refuted under standard Lean axioms (`## Formalization Notes`),
-alongside the negative lune polynomial of Theorem 3.3(vii) (Eq. (3.22)):
-
-- **Theorem 3.1 universal sharpness (`"All estimates are sharp."`; Remark 3.2; Figure 1,
-  `arXiv:2305.16210v1`)**:
-  For the six left-boundary subclasses `(i)`, `(ii)` (`0 ≤ α < 1`), `(iv)`, `(v)`, `(vii)`, and
-  `(viii)`, the class `InClassK1 (-1)` is non-empty (`Papers.arxiv_2305_16210.inClassK1_nonempty_neg_one`),
-  collapses uniquely to `z ↦ z / (1 + z) ^ 2` (`Papers.arxiv_2305_16210.inClassK1_neg_one_logDerivNormalized_eq`),
-  and has strictly larger starlike radii than the Theorem 3.1 roots:
-  `Papers.arxiv_2305_16210.thm1RadiusParabolic_lt_starlikeRadius_neg_one`,
-  `Papers.arxiv_2305_16210.thm1RadiusStarlikeOrder_lt_starlikeRadius_neg_one`,
-  `Papers.arxiv_2305_16210.thm1RadiusExponential_lt_starlikeRadius_neg_one`,
-  `Papers.arxiv_2305_16210.thm1RadiusCardioid_lt_starlikeRadius_neg_one`,
-  `Papers.arxiv_2305_16210.thm1RadiusLune_lt_starlikeRadius_neg_one`,
-  `Papers.arxiv_2305_16210.thm1RadiusRational_lt_starlikeRadius_neg_one`, and negated universal
-  quantifications `Papers.arxiv_2305_16210.not_forall_thm1_parabolic_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm1_starlikeOrder_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm1_exponential_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm1_cardioid_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm1_lune_sharp`, and
-  `Papers.arxiv_2305_16210.not_forall_thm1_rational_sharp`. Even for the strictly interior
-  parameter `b = -1 / 2` (`InClassK1 (-1 / 2)` non-empty via
-  `Papers.arxiv_2305_16210.inClassK1_nonempty_neg_half`) at `α = 0`, Theorem 3.1(ii) is strictly
-  smaller than the true `S*(0)` radius (`Papers.arxiv_2305_16210.thm1RadiusStarlikeOrder_zero_lt_starlikeRadius_neg_half`).
-  See `## Formalization Notes`.
-- **Theorem 3.3 universal sharpness (`"All estimates are sharp."`, `arXiv:2305.16210v1`)**:
-  At the admissible parameter pair `(b, c) = (0, 1)` (`‖0‖ ≤ 1`, `‖1‖ ≤ 1`, `‖4 * 0 - 2 * 1‖ ≤ 2`,
-  non-empty by `Papers.arxiv_2305_16210.inClassK2_nonempty_zero_one`), every member of
-  `InClassK2 0 1` collapses uniquely to `z ↦ z / (1 - z ^ 2)`
-  (`Papers.arxiv_2305_16210.inClassK2_zero_one_logDerivNormalized_eq`), and ALL TEN radius roots
-  are strictly smaller than the actual starlike radii:
-  `Papers.arxiv_2305_16210.thm2RadiusParabolic_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusStarlikeOrder_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusLemniscate_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusExponential_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusCardioid_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusSine_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusLune_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusRational_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusNephroid_lt_starlikeRadius_zero_one`,
-  `Papers.arxiv_2305_16210.thm2RadiusSigmoid_lt_starlikeRadius_zero_one`, together with
-  `Papers.arxiv_2305_16210.not_forall_thm2_parabolic_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_starlikeOrder_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_lemniscate_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_exponential_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_cardioid_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_sine_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_lune_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_rational_sharp`,
-  `Papers.arxiv_2305_16210.not_forall_thm2_nephroid_sharp`, and
-  `Papers.arxiv_2305_16210.not_forall_thm2_sigmoid_sharp`.
-  See `## Formalization Notes`.
-
-**Downstream results not formalized (depend on refuted Theorem 3.1 and Theorem 3.3 universal sharpness claims)**:
-Unconditional universal-sharpness claims for the affected subclasses/parameters (and for Theorem 3.5 at general `(b, c)`, corroborated as non-sharp at `(b, c) = (1 / 3, 1)` across all ten subclasses via `Papers.arxiv_2305_16210.thm3RadiusParabolic_lt_starlikeRadius_one_third_one` through `Papers.arxiv_2305_16210.thm3RadiusSigmoid_lt_starlikeRadius_one_third_one`) are omitted rather than wrapped conditionally; all sound lower bounds and all valid sharpness theorems (`b = 0`, `(b, c) = (0, 0)`, and valid real right-boundary regimes) are formally proved.
 
 ## Module Inventory
 

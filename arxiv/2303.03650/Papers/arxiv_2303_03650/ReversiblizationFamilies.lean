@@ -76,28 +76,27 @@ difference operators:
   `jeffreysDiffRev`, `jeffreysDiffRev_of_ne_of_pos`.
 ## Source correspondence
 Corresponds to `paper.tex` (`arXiv:2303.03650v4`):
-* Section 2 (`\label{def:Pp}`, lines 231–248): `powerMeanRev`, $\pi$-reversibility,
+* Section 2 (Eq. (2.4), lines 231–248): `powerMeanRev`, $\pi$-reversibility,
   specializations at $p \in \{\bot, -1, 0, 1, \top\}$, $\ell^2(\pi)$-adjoint form under
   $\pi L = 0$, and limits as $p \to 0, \pm\infty$.
-* Section 4 introduction (`\label{sec:gmean}`, `\label{eq:Fg}`, lines 1417–1456):
+* Section 4 introduction (Eq. (4.1), lines 1417–1456):
   `quasiArithRev`, `balancingRev`, `isReversibleGenerator_balancingRev`,
   `balancingRev_powerBalancingFun`.
-* Section 4.1 (`\label{subsec:cauchy}`, `\label{thm:cauchymean}`, `\label{def:cauchym}`,
-  `\label{thm:logmean}`, `\label{def:logm}`, `\label{rk:logcauchymean}`,
-  `\label{subsubsec:stolarsky}`, `\label{subsubsec:log}`, lines 1457–1570):
+* Section 4.1 (Definition 4.1, Theorems 4.1–4.3, Eqs. (4.4)–(4.5), Remark 4.1,
+  Sections 4.1.1–4.1.2, lines 1457–1570):
   `cauchyMeanRev`, `logMeanRev`, Stolarsky and logarithmic closed forms, and
   `tendsto_cauchyMeanRev_zero_right`.
-* Section 4.2 (`\label{subsec:dual}`, `\label{thm:dualrev}`, `\label{def:dualm}`, lines 1609–1670):
+* Section 4.2 (Theorem 4.4, Eq. (4.6), lines 1609–1670):
   `dualMeanRev`, `dualPowerMeanRev`, `dualStolarskyRev`,
   `dualLogMeanRev`.
-* Section 4.3 (`\label{sec:third}`, `\label{eq:Fcalg}`, `\label{eq:maxminTV}`, lines 1671–1722):
+* Section 4.3 (Eqs. (4.7) & (4.10), lines 1671–1722):
   `isBalancingFunction_symmStarConjugate`, `zeroDiagBalancingRev`, `tvRev`,
   `powerMeanRev_top_sub_bot_eq_tvRev`, `hellingerDiffRev`,
   `jensenShannonDiffRev`, `vinczeLeCamDiffRev`, `jeffreysDiffRev`.
 ## Formalization notes
 None.
 -/
-@[expose] public section
+public section
 open Filter Set
 open scoped BigOperators Matrix Topology
 /-! ### 1. Symmetrized $*$-Conjugate Balancing Kernels on `[0, ∞)` -/
@@ -188,7 +187,7 @@ noncomputable def powerMeanRev (π : X → ℝ) (p : EReal) (L : Matrix X X ℝ)
 /-- Definitional expansion of `powerMeanRev`. -/
 theorem powerMeanRev_def (π : X → ℝ) (p : EReal) (L : Matrix X X ℝ) :
     powerMeanRev π p L = ProbabilityTheory.jumpRateMatrix
-      (fun x y ↦ binPowerMean p (L x y) (piDual π L x y)) := rfl
+      (fun x y ↦ binPowerMean p (L x y) (piDual π L x y)) := by rfl
 /-- Off-diagonal evaluation of `powerMeanRev`. -/
 @[simp, grind =] theorem powerMeanRev_of_ne (π : X → ℝ) (p : EReal) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -446,7 +445,7 @@ noncomputable def quasiArithRev (π : X → ℝ) (φ φInv : ℝ → ℝ) (L : M
 /-- Definitional expansion of `quasiArithRev`. -/
 theorem quasiArithRev_def (π : X → ℝ) (φ φInv : ℝ → ℝ) (L : Matrix X X ℝ) :
     quasiArithRev π φ φInv L = ProbabilityTheory.jumpRateMatrix
-      (fun x y ↦ quasiArithMean φ φInv (L x y) (piDual π L x y)) := rfl
+      (fun x y ↦ quasiArithMean φ φInv (L x y) (piDual π L x y)) := by rfl
 /-- Off-diagonal evaluation of `quasiArithRev`. -/
 @[simp, grind =] theorem quasiArithRev_of_ne (π : X → ℝ) (φ φInv : ℝ → ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -498,7 +497,7 @@ noncomputable def balancingRev (π : X → ℝ) (g : ℝ → ℝ) (L : Matrix X 
 /-- Definitional expansion of `balancingRev`. -/
 theorem balancingRev_def (π : X → ℝ) (g : ℝ → ℝ) (L : Matrix X X ℝ) :
     balancingRev π g L = ProbabilityTheory.jumpRateMatrix
-      (fun x y ↦ balancedMean g (L x y) (piDual π L x y)) := rfl
+      (fun x y ↦ balancedMean g (L x y) (piDual π L x y)) := by rfl
 /-- Off-diagonal evaluation of `balancingRev`. -/
 @[simp, grind =] theorem balancingRev_of_ne (π : X → ℝ) (g : ℝ → ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -576,7 +575,7 @@ noncomputable def cauchyMeanRev (π : X → ℝ) (p q : ℝ) (L : Matrix X X ℝ
   balancingRev π (cauchyBalancingFun p q) L
 /-- Definitional expansion of `cauchyMeanRev`. -/
 theorem cauchyMeanRev_def (π : X → ℝ) (p q : ℝ) (L : Matrix X X ℝ) :
-    cauchyMeanRev π p q L = balancingRev π (cauchyBalancingFun p q) L := rfl
+    cauchyMeanRev π p q L = balancingRev π (cauchyBalancingFun p q) L := by rfl
 /-- Off-diagonal evaluation of `cauchyMeanRev`. -/
 @[simp, grind =] theorem cauchyMeanRev_of_ne (π : X → ℝ) (p q : ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -669,7 +668,7 @@ noncomputable def logMeanRev (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ) : M
   balancingRev π (logBalancingFun p) L
 /-- Definitional expansion of `logMeanRev`. -/
 theorem logMeanRev_def (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ) :
-    logMeanRev π p L = balancingRev π (logBalancingFun p) L := rfl
+    logMeanRev π p L = balancingRev π (logBalancingFun p) L := by rfl
 /-- Off-diagonal evaluation of `logMeanRev`. -/
 @[simp, grind =] theorem logMeanRev_of_ne (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -810,7 +809,7 @@ noncomputable def dualMeanRev (π : X → ℝ) (M : ℝ → ℝ → ℝ) (L : Ma
   balancingRev π (dualMeanBalancingFun M) L
 /-- Definitional expansion of `dualMeanRev`. -/
 theorem dualMeanRev_def (π : X → ℝ) (M : ℝ → ℝ → ℝ) (L : Matrix X X ℝ) :
-    dualMeanRev π M L = balancingRev π (dualMeanBalancingFun M) L := rfl
+    dualMeanRev π M L = balancingRev π (dualMeanBalancingFun M) L := by rfl
 /-- Off-diagonal evaluation of `dualMeanRev`. -/
 @[simp, grind =] theorem dualMeanRev_of_ne (π : X → ℝ) (M : ℝ → ℝ → ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -868,7 +867,7 @@ noncomputable def dualPowerMeanRev (π : X → ℝ) (p : ℝ) (L : Matrix X X �
   dualMeanRev π (binPowerMean (p : EReal)) L
 /-- Definitional expansion of `dualPowerMeanRev`. -/
 theorem dualPowerMeanRev_def (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ) :
-    dualPowerMeanRev π p L = dualMeanRev π (binPowerMean (p : EReal)) L := rfl
+    dualPowerMeanRev π p L = dualMeanRev π (binPowerMean (p : EReal)) L := by rfl
 /-- For `π > 0` and any Markov generator `L`, `(dualPowerMeanRev π p L)` is `π`-reversible. -/
 theorem isReversibleGenerator_dualPowerMeanRev {π : X → ℝ} (p : ℝ) (hπ : ∀ x, 0 < π x)
     {L : Matrix X X ℝ} (hL : L.IsMarkovGenerator) :
@@ -915,7 +914,7 @@ noncomputable def dualStolarskyRev (π : X → ℝ) (p q : ℝ) (L : Matrix X X 
   dualMeanRev π (stolarskyCauchyMean p q) L
 /-- Definitional expansion of `dualStolarskyRev`. -/
 theorem dualStolarskyRev_def (π : X → ℝ) (p q : ℝ) (L : Matrix X X ℝ) :
-    dualStolarskyRev π p q L = dualMeanRev π (stolarskyCauchyMean p q) L := rfl
+    dualStolarskyRev π p q L = dualMeanRev π (stolarskyCauchyMean p q) L := by rfl
 /-- For `0 < p`, `0 < q`, `p ≠ q`, `π > 0`, and any Markov generator `L`,
 `(dualStolarskyRev π p q L)` is `π`-reversible. -/
 theorem isReversibleGenerator_dualStolarskyRev {π : X → ℝ} {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -955,7 +954,7 @@ noncomputable def dualLogMeanRev (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ)
   dualMeanRev π (genLogarithmicMean p) L
 /-- Definitional expansion of `dualLogMeanRev`. -/
 theorem dualLogMeanRev_def (π : X → ℝ) (p : ℝ) (L : Matrix X X ℝ) :
-    dualLogMeanRev π p L = dualMeanRev π (genLogarithmicMean p) L := rfl
+    dualLogMeanRev π p L = dualMeanRev π (genLogarithmicMean p) L := by rfl
 /-- For `0 < p`, `π > 0`, and any Markov generator `L`, `(dualLogMeanRev π p L)` is
 `π`-reversible. -/
 theorem isReversibleGenerator_dualLogMeanRev {π : X → ℝ} {p : ℝ} (hp : 0 < p) (hπ : ∀ x, 0 < π x)
@@ -1011,7 +1010,7 @@ theorem zeroDiagBalancingRev_def (π : X → ℝ) (g : ℝ → ℝ) (L : Matrix 
     zeroDiagBalancingRev π g L = ProbabilityTheory.jumpRateMatrix (fun x y ↦
       if L x y = piDual π L x y then 0
       else if L x y = 0 then g 0 * piDual π L x y
-      else g (piDual π L x y / L x y) * L x y) := rfl
+      else g (piDual π L x y / L x y) * L x y) := by rfl
 /-- Off-diagonal evaluation of `zeroDiagBalancingRev`. -/
 @[simp, grind =] theorem zeroDiagBalancingRev_of_ne (π : X → ℝ) (g : ℝ → ℝ) (L : Matrix X X ℝ)
     {x y : X} (hxy : x ≠ y) :
@@ -1097,7 +1096,7 @@ noncomputable def tvRev (π : X → ℝ) (L : Matrix X X ℝ) : Matrix X X ℝ :
   zeroDiagBalancingRev π (fun t ↦ |t - 1|) L
 /-- Definitional expansion of `tvRev`. -/
 theorem tvRev_def (π : X → ℝ) (L : Matrix X X ℝ) :
-    tvRev π L = zeroDiagBalancingRev π (fun t ↦ |t - 1|) L := rfl
+    tvRev π L = zeroDiagBalancingRev π (fun t ↦ |t - 1|) L := by rfl
 private lemma isBalancingFunction_abs_sub_one : IsBalancingFunction (fun t : ℝ ↦ |t - 1|) := by
   refine ⟨fun _ _ ↦ abs_nonneg _, fun t ht ↦ ?_⟩
   calc |t - 1| = |1 - t| := abs_sub_comm t 1
@@ -1145,7 +1144,7 @@ noncomputable def hellingerDiffRev (π : X → ℝ) (L : Matrix X X ℝ) : Matri
 /-- Definitional expansion of `hellingerDiffRev`. -/
 theorem hellingerDiffRev_def (π : X → ℝ) (L : Matrix X X ℝ) :
     hellingerDiffRev π L =
-      zeroDiagBalancingRev π (fun t ↦ if 0 ≤ t then (√t - 1) ^ 2 else 0) L := rfl
+      zeroDiagBalancingRev π (fun t ↦ if 0 ≤ t then (√t - 1) ^ 2 else 0) L := by rfl
 private lemma isBalancingFunction_hellinger :
     IsBalancingFunction (fun t : ℝ ↦ if 0 ≤ t then (√t - 1) ^ 2 else 0) := by
   refine ⟨fun _ _ ↦ ?_, fun t ht ↦ ?_⟩
@@ -1205,7 +1204,7 @@ noncomputable def jensenShannonDiffRev (π : X → ℝ) (L : Matrix X X ℝ) : M
 theorem jensenShannonDiffRev_def (π : X → ℝ) (L : Matrix X X ℝ) :
     jensenShannonDiffRev π L = zeroDiagBalancingRev π (fun t ↦
       if 0 < t then t * Real.log t - (1 + t) * Real.log ((1 + t) / 2)
-      else if t = 0 then Real.log 2 else 0) L := rfl
+      else if t = 0 then Real.log 2 else 0) L := by rfl
 private lemma isBalancingFunction_jensenShannon :
     IsBalancingFunction (fun t : ℝ ↦
       if 0 < t then t * Real.log t - (1 + t) * Real.log ((1 + t) / 2)
@@ -1296,7 +1295,7 @@ noncomputable def vinczeLeCamDiffRev (π : X → ℝ) (L : Matrix X X ℝ) : Mat
 /-- Definitional expansion of `vinczeLeCamDiffRev`. -/
 theorem vinczeLeCamDiffRev_def (π : X → ℝ) (L : Matrix X X ℝ) :
     vinczeLeCamDiffRev π L =
-      zeroDiagBalancingRev π (fun t ↦ if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0) L := rfl
+      zeroDiagBalancingRev π (fun t ↦ if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0) L := by rfl
 private lemma isBalancingFunction_vinczeLeCam :
     IsBalancingFunction (fun t : ℝ ↦ if 0 ≤ t then (t - 1) ^ 2 / (1 + t) else 0) := by
   refine ⟨fun t _ ↦ ?_, fun t ht ↦ ?_⟩
@@ -1356,7 +1355,7 @@ noncomputable def jeffreysDiffRev (π : X → ℝ) (L : Matrix X X ℝ) : Matrix
 /-- Definitional expansion of `jeffreysDiffRev`. -/
 theorem jeffreysDiffRev_def (π : X → ℝ) (L : Matrix X X ℝ) :
     jeffreysDiffRev π L =
-      zeroDiagBalancingRev π (fun t ↦ if 0 < t then (t - 1) * Real.log t else 0) L := rfl
+      zeroDiagBalancingRev π (fun t ↦ if 0 < t then (t - 1) * Real.log t else 0) L := by rfl
 private lemma isBalancingFunction_jeffreys :
     IsBalancingFunction (fun t : ℝ ↦ if 0 < t then (t - 1) * Real.log t else 0) := by
   refine ⟨fun t _ ↦ ?_, fun t ht ↦ ?_⟩

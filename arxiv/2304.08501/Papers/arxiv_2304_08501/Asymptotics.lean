@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shamil Asgarli, Michael Hartglass, Daniel
    Ostrov, Byron Walden, "A Fair Shake: How close can the sum of $n$-sided dice be to a uniform
-   distribution?", arXiv:2304.08501 (v1), https://arxiv.org/abs/2304.08501v1. Original paper
+   distribution?", arXiv:2304.08501 (v2), https://arxiv.org/abs/2304.08501v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 # Section 3 Asymptotic Decay and Weak Convergence to the Continuous Limit
 
 This module formalizes Remarks 1 and 2 at the end of Section 3 of
-Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v1`):
+Asgarli, Hartglass, Ostrov, and Walden (`arXiv:2304.08501v2`):
 
 - **Remark 1 ($O(1/n^2)$ convergence to zero)**: `tendsto_optimalTwoDiceDist_atTop` and
   `optimalTwoDiceDist_isBigO`, showing that $D_{\min}(n) = \frac{1}{2(2n-1)(3n-2)} \to 0$ as

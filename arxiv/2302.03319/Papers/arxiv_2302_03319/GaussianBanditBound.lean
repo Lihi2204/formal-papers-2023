@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Botao Hao, Rahul Jain, Tor Lattimore,
    Benjamin Van Roy, Zheng Wen, "Leveraging Demonstrations to Improve Online Learning: Quality
-   Matters", arXiv:2302.03319 (v1), https://arxiv.org/abs/2302.03319. Original paper copyright
+   Matters", arXiv:2302.03319 (v4), https://arxiv.org/abs/2302.03319. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Real
 
 Formalizes Lemma 4.5 (`lemma:lemma1`) of Botao Hao, Rahul Jain, Tor Lattimore, Benjamin Van Roy,
 and Zheng Wen, *"Leveraging Demonstrations to Improve Online Learning: Quality Matters"*
-(`arXiv:2302.03319v1`), building on the Gaussian tail, binomial concentration, and
+(`arXiv:2302.03319v4`), building on the Gaussian tail, binomial concentration, and
 order-statistic disintegration results in `GaussianOrderStatistics.lean`. Theorem 4.6
 (`thm:main-regretbound`, Eq. `eqn:final_bound`) is proved in `InformedTSBound.lean`.
 

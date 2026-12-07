@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Subham De, "A Brief Introduction To
-   Splitting Of Primes Over Number Fields", arXiv:2307.12175 (v1),
-   https://arxiv.org/abs/2307.12175v1, DOI: https://doi.org/10.33140/JMTCM.02.09.02. Original
+   Splitting Of Primes Over Number Fields", arXiv:2307.12175 (v2),
+   https://arxiv.org/abs/2307.12175v2, DOI: https://doi.org/10.33140/JMTCM.02.09.02. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

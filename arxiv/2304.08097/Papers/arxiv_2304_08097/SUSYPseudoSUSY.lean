@@ -28,8 +28,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 6.1 operator-level $\mathcal{T}$-pseudo-Hermiticity (lines 561–570,
 plus magnetic-field $\mathcal{T}$-pseudo-Hermiticity from Section 4 Remark 5, line 357), Section
-6.2.1 Remark 9 on time reversal of generalized Clifford momenta (lines 720–722), and Section 7 on
-SUSY and pseudo-SUSY structure (`\label{sectionsusy}`, lines 778–818) of Arindam Chakraborty,
+6.2.1 Remark 11 on time reversal of generalized Clifford momenta (lines 720–722), and Section 7 on
+SUSY and pseudo-SUSY structure (`main.tex`, lines 778–818) of Arindam Chakraborty,
 *Bi-orthogonal spinors associated to $\mathcal{T}$-pseudo-Hermitian Rashba Hamiltonian :
 Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
 (`arXiv:2304.08097v1`), under standard Lean axioms.
@@ -44,7 +44,7 @@ Time reversal in Clifford Algebra $Cl_3(\mathbb{R})$ and Pseudo-Supersymmetry*
   $\mathcal{T}^{-1} R^\pm_{\pm\gamma} \mathcal{T} = (R^\pm_{\pm\gamma})^\dagger = R^\pm_{\mp\gamma}$
   and magnetic-field $\mathcal{T}$-pseudo-Hermiticity under $\mathbf{A}^v \mapsto -\mathbf{A}^v$.
 - `wpSymbolA`, `wpSymbolB`, `timeRev_cliffordMomentum_rashbaPot`,
-  `wpSymbol_not_hermitian_not_pseudoHermitian`: Section 6.2.1 Remark 9
+  `wpSymbol_not_hermitian_not_pseudoHermitian`: Section 6.2.1 Remark 11
   ($\mathcal{T}^{-1}\wp_\gamma^{A,B}\mathcal{T} = \wp_{-\gamma}^{A,B}$, and non-Hermiticity /
   non-$\mathcal{T}$-pseudo-Hermiticity of $\wp_\gamma^{A,B}$ for $\alpha \neq 0$).
 - `susyThetaPlusSym`, `susyThetaMinusSym`, `susyHamSym`, `susyThetaPlusOp`, `susyThetaMinusOp`,
@@ -215,7 +215,7 @@ private lemma timeRevFieldInv_smul_fn {α : Type*} (c : α → ℂ) (f : α → 
     timeRevFieldInv (fun y ↦ c y • f y) x = conj (c x) • timeRevFieldInv f x := by
   ext i; fin_cases i <;> simp [timeRevFieldInv]
 
-/-- Momentum-symbol `T`-pseudo-Hermiticity (Section 6.1, equation (17), line 569):
+/-- Momentum-symbol `T`-pseudo-Hermiticity (Section 6.1, `main.tex`, line 569):
 `T⁻¹ R^±_γ(-p) T = (R^±_γ(p))† = R^±_{-γ}(p)` for `|γ| < 1`. -/
 theorem rashbaSymbolPlus_timeRev_pseudoHermitian {γ : ℝ} (hγ : |γ| < 1) (β : ℝ)
     (p : Fin 2 → ℝ) :
@@ -300,7 +300,7 @@ theorem rashbaPlus_timeRev_pseudoHermitian {γ : ℝ} (hγ : |γ| < 1) (β : ℝ
     funext (rashbaMinus_def γ β (timeRevField ψ)), rashbaMinus_def]
   exact haux (-β)
 
-/-! ### Section 6.2.1 Remark 9 (lines 720–722): Time reversal of `℘_γ^{A, B}` -/
+/-! ### Section 6.2.1 Remark 11 (lines 720–722): Time reversal of `℘_γ^{A, B}` -/
 
 /-- Section 4 Remark 5 (line 357): under magnetic time reversal `A^v ↦ -A^v*` (so `B ↦ -B*`),
 the magnetic Rashba Hamiltonian satisfies `T⁻¹ H^+_γ(-A^v*) T = H^+_{-γ}(A^v)`. -/
@@ -404,7 +404,7 @@ theorem rashbaMagPlus_timeRev_pseudoHermitian (γ β : ℝ) (Av : Fin 2 → (Fin
   rw [hstep, hcov 1 _ hinner_diff, rashbaMagPlus_def]
   simp [map_ofNat]
 
-/-- Section 6.2.1 Remark 9 (line 721): under fermionic time reversal, the generalized Clifford
+/-- Section 6.2.1 Remark 11 (line 721): under fermionic time reversal, the generalized Clifford
 momenta with `A = -i α` and `B = i α` transform as `T⁻¹ ℘_γ^{A,B} T = ℘_{-γ}^{A,B}` (rather than
 reflecting with a minus sign like ordinary Cartesian momenta). -/
 theorem timeRev_cliffordMomentum_rashbaPot (γ : ℝ) (α : Fin 3 → ℝ)
@@ -468,7 +468,7 @@ theorem wpSymbol_timeRev (γ : ℝ) (α p : Fin 3 → ℝ) :
     rw [timeRevOpConj_smul, timeRevOpConj_eGamma]
     ext a b; simp [Pi.neg_apply]; ring
 
-/-- Section 6.2.1 Remark 9 (line 722): for any nonzero Rashba vector `α ≠ 0` (`|γ| < 1`),
+/-- Section 6.2.1 Remark 11 (line 722): for any nonzero Rashba vector `α ≠ 0` (`|γ| < 1`),
 `℘_γ^A` and `℘_γ^B` are neither Hermitian (even at `γ = 0`) nor `T`-pseudo-Hermitian. -/
 theorem wpSymbol_not_hermitian_not_pseudoHermitian {γ : ℝ} (hγ : |γ| < 1) {α : Fin 3 → ℝ}
     (hα : α ≠ 0) (p : Fin 3 → ℝ) :
@@ -524,20 +524,83 @@ theorem wpSymbol_not_hermitian_not_pseudoHermitian {γ : ℝ} (hγ : |γ| < 1) {
   · rw [(wpSymbol_timeRev γ α p).2, (wpSymbol_conjTranspose γ α p).2]
     exact (hneAB (-γ) hng).symm
 
+/-- Operator-level non-Hermiticity of `℘_γ^A` and `℘_γ^B` for ALL `|γ| < 1` and `α ≠ 0`
+(removing the `γ = 0` restriction): at `p = 0`, neither `wpSymbolA γ α 0` nor `wpSymbolB γ α 0`
+is Hermitian, hence neither operator is Hermitian as a function of momentum `p`. -/
+theorem wpSymbol_op_not_hermitian {γ : ℝ} (hγ : |γ| < 1) {α : Fin 3 → ℝ} (hα : α ≠ 0) :
+    ¬ (wpSymbolA γ α 0).IsHermitian ∧ ¬ (wpSymbolB γ α 0).IsHermitian ∧
+    (¬ ∀ p : Fin 3 → ℝ, (wpSymbolA γ α p).IsHermitian) ∧
+    (¬ ∀ p : Fin 3 → ℝ, (wpSymbolB γ α p).IsHermitian) := by
+  have hω : omega γ ≠ 0 := omega_ne_zero hγ
+  have haux : ∀ (s : ℝ) (hs : s ^ 2 = 1),
+      ¬ (∑ j : Fin 3, ((s : ℂ) * I * (α j : ℂ)) • eGamma γ j).IsHermitian := by
+    intro s hs hH
+    let M : Matrix (Fin 2) (Fin 2) ℂ := ∑ j : Fin 3, ((s : ℂ) * I * (α j : ℂ)) • eGamma γ j
+    have hs_ne : s ≠ 0 := fun h ↦ by simp [h] at hs
+    have h00_im := congrArg Complex.im (congrFun₂ hH.eq 0 0)
+    have h01_re := congrArg Complex.re (congrFun₂ hH.eq 0 1)
+    have h01_im := congrArg Complex.im (congrFun₂ hH.eq 0 1)
+    have ha2 : α 2 = 0 := by
+      have hm00 : (M 0 0).im = s * (α 2) * (omega γ)⁻¹ := by
+        simp [M, Fin.sum_univ_three, eGamma_zero_eq, eGamma_one_eq, eGamma_two_eq,
+          ← Complex.ofReal_inv]
+      have hc00 : ((Mᴴ) 0 0).im = -((M 0 0).im) := by simp
+      rw [hm00] at h00_im hc00
+      have hzero : s * (α 2) * (omega γ)⁻¹ = 0 := by linarith
+      exact (mul_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_right (inv_ne_zero hω))).resolve_left
+        hs_ne
+    have ha1 : α 1 = 0 := by
+      have hm01 : (M 0 1).re = s * (α 1) := by
+        simp [M, Fin.sum_univ_three, eGamma_zero_eq, eGamma_one_eq, eGamma_two_eq,
+          ← Complex.ofReal_inv, ha2]
+      have hm10 : (M 1 0).re = -(s * (α 1)) := by
+        simp [M, Fin.sum_univ_three, eGamma_zero_eq, eGamma_one_eq, eGamma_two_eq,
+          ← Complex.ofReal_inv, ha2]
+      have hc01 : ((Mᴴ) 0 1).re = (M 1 0).re := by simp
+      rw [hm10] at hc01
+      rw [hm01, hc01] at h01_re
+      have hzero : s * (α 1) = 0 := by linarith
+      exact (mul_eq_zero.mp hzero).resolve_left hs_ne
+    have ha0 : α 0 = 0 := by
+      have hm01 : (M 0 1).im = s * (α 0) * (omega γ)⁻¹ := by
+        simp [M, Fin.sum_univ_three, eGamma_zero_eq, eGamma_one_eq, eGamma_two_eq,
+          ← Complex.ofReal_inv]
+      have hm10 : (M 1 0).im = s * (α 0) * (omega γ)⁻¹ := by
+        simp [M, Fin.sum_univ_three, eGamma_zero_eq, eGamma_one_eq, eGamma_two_eq,
+          ← Complex.ofReal_inv]
+      have hc01 : ((Mᴴ) 0 1).im = -(M 1 0).im := by simp
+      rw [hm10] at hc01
+      rw [hm01, hc01] at h01_im
+      have hzero : s * (α 0) * (omega γ)⁻¹ = 0 := by linarith
+      exact (mul_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_right (inv_ne_zero hω))).resolve_left
+        hs_ne
+    exact hα (by
+      ext j
+      have hj : j = 0 ∨ j = 1 ∨ j = 2 := by decide +revert
+      rcases hj with rfl | rfl | rfl <;> [exact ha0; exact ha1; exact ha2])
+  have hA0 : ¬ (wpSymbolA γ α 0).IsHermitian := by
+    have heq : wpSymbolA γ α 0 = ∑ j : Fin 3, (((-1 : ℝ) : ℂ) * I * (α j : ℂ)) • eGamma γ j := by
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp [Complex.ofReal_zero]
+    rw [heq]; exact haux (-1) (by norm_num)
+  have hB0 : ¬ (wpSymbolB γ α 0).IsHermitian := by
+    have heq : wpSymbolB γ α 0 = ∑ j : Fin 3, (((1 : ℝ) : ℂ) * I * (α j : ℂ)) • eGamma γ j := by
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp [Complex.ofReal_zero]
+    rw [heq]; exact haux 1 (by norm_num)
+  exact ⟨hA0, hB0, fun h ↦ hA0 (h 0), fun h ↦ hB0 (h 0)⟩
+
 /-! ### Section 7: SUSY supercharges, Witten parity, and pseudo-SUSY -/
 
-/-- Symbol-level upper supercharge `Θ^+_γ = (1/√2) [[0, ℘_γ^B], [0, 0]]` (equation (23),
-line 781). -/
+/-- Symbol-level upper supercharge `Θ^+_γ = (1/√2) [[0, ℘_γ^B], [0, 0]]` (`main.tex`, line 781). -/
 noncomputable def susyThetaPlusSym (γ : ℝ) (α p : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • blockMat4 0 (wpSymbolB γ α p) 0 0
 
-/-- Symbol-level lower supercharge `Θ^-_γ = (1/√2) [[0, 0], [℘_γ^A, 0]]` (equation (23),
-line 784). -/
+/-- Symbol-level lower supercharge `Θ^-_γ = (1/√2) [[0, 0], [℘_γ^A, 0]]` (`main.tex`, line 784). -/
 noncomputable def susyThetaMinusSym (γ : ℝ) (α p : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • blockMat4 0 0 (wpSymbolA γ α p) 0
 
-/-- Symbol-level SUSY Hamiltonian `H^SUSY_γ = {Θ^+_γ, Θ^-_γ}` (equation `\ref{susyhamil}`,
-line 792). -/
+/-- Symbol-level SUSY Hamiltonian `H^SUSY_γ = {Θ^+_γ, Θ^-_γ}` (`main.tex`, line 792). -/
 noncomputable def susyHamSym (γ : ℝ) (α p : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   susyThetaPlusSym γ α p * susyThetaMinusSym γ α p +
     susyThetaMinusSym γ α p * susyThetaPlusSym γ α p
@@ -639,7 +702,7 @@ private lemma wpSymbol_mul_rashba {γ : ℝ} (hγ : |γ| < 1) (β : ℝ) (p : Fi
 
 /-- Explicit block-diagonal form `H^SUSY_γ = diag((1/2) ℘_γ^B ℘_γ^A, (1/2) ℘_γ^A ℘_γ^B)`,
 specializing to `diag(R^+_γ, R^-_γ)` for the 2D Rashba choice `α = (0, 0, β)`, `p₃ = 0`
-(equation `\ref{susyhamil}`, lines 791–796). -/
+(`main.tex`, lines 791–796). -/
 theorem susyHamSym_eq_block {γ : ℝ} (hγ : |γ| < 1) (β : ℝ) (p : Fin 2 → ℝ) :
     let p3 : Fin 3 → ℝ := ![p 0, p 1, 0]
     susyHamSym γ (rashbaAlpha β) p3 =
@@ -794,11 +857,11 @@ theorem deltaPseudoAdjOp_eq_cliffordMomentumA (γ : ℝ) (α : Fin 3 → ℝ)
     deltaPseudoAdjOp γ α ψ x = cliffordMomentum γ (rashbaPotA α) ψ x := by
   simpa [deltaPseudoAdjOp] using (timeRev_cliffordMomentum_rashbaPot (-γ) α hψ).1
 
-/-- Pseudo-SUSY supercharge `Λ^+_γ = (1/√2) [[0, Δ^B_γ], [0, 0]]` (equation (25), line 806). -/
+/-- Pseudo-SUSY supercharge `Λ^+_γ = (1/√2) [[0, Δ^B_γ], [0, 0]]` (`main.tex`, line 806). -/
 noncomputable def psusyLambdaPlusSym (γ : ℝ) (α p : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • blockMat4 0 (wpSymbolB γ α p) 0 0
 
-/-- Pseudo-SUSY supercharge `Λ^-_γ = (1/√2) [[0, 0], [(Δ^B_γ)^#, 0]]` (equation (25), line 809). -/
+/-- Pseudo-SUSY supercharge `Λ^-_γ = (1/√2) [[0, 0], [(Δ^B_γ)^#, 0]]` (`main.tex`, line 809). -/
 noncomputable def psusyLambdaMinusSym (γ : ℝ) (α p : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • blockMat4 0 0 (deltaPseudoAdjSym γ α p) 0
 

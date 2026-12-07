@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Massimo Marino, Doriano Brogioli,
    "Covariant Lyapunov vectors as global solutions of a partial differential equation on the
-   phase space", arXiv:2301.12543v2, https://arxiv.org/abs/2301.12543, DOI:
+   phase space", arXiv:2301.12543v3, https://arxiv.org/abs/2301.12543, DOI:
    https://doi.org/10.1088/1751-8121/ae1f6d. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,21 +12,23 @@ module
 
 public import Papers.arxiv_2301_12543.FoliationConverse
 
+import Papers.arxiv_2301_12543.NormalizedField
+
 /-!
 # Logarithmic Coefficient Identity and Compact-Manifold Foliation Converse (Proposition 7.3)
 
 This module completes the formalization of Section 7 of Massimo Marino and Doriano Brogioli,
-`arXiv:2301.12543v2` (`lyapunov.tex`), under standard Lean axioms:
+`arXiv:2301.12543v3` (`lyapunov.tex`), under standard Lean axioms:
 
-* **Logarithmic coefficient identity** (`\label{eq:foliation_ci}`, lines 1419–1438 of
-  `arXiv:2301.12543v2`):
+* **Logarithmic coefficient identity** (Eq. (66), lines 1545–1564 of
+  `arXiv:2301.12543v3`):
   `Papers.arxiv_2301_12543.eq_foliation_ci`,
   `Papers.arxiv_2301_12543.eq_foliation_ci_of_hasFlowLieDerivAt`,
   `Papers.arxiv_2301_12543.eq_foliation_ci_of_foliation`.
-* **Nowhere-vanishing vector field as a global `0`-CLF on compact manifolds** (lines 1269–1275 of
-  `arXiv:2301.12543v2`):
+* **Nowhere-vanishing vector field as a global `0`-CLF on compact manifolds** (lines 1395–1401 of
+  `arXiv:2301.12543v3`):
   `Papers.arxiv_2301_12543.isCovariantLyapunovField_self_zero_of_compactSpace_univ`.
-* **Proposition 7.3** (`\label{prop:geo:foliation:CLF2}`, lines 1443–1463 of `arXiv:2301.12543v2`):
+* **Proposition 7.3** (lines 1569–1589 of `arXiv:2301.12543v3`):
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation_of_compactSpace`,
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation_of_compactSpace_of_distinct_le`,
   `Papers.arxiv_2301_12543.prop_foliation_is_clf_foliation_of_compactSpace_univ`,
@@ -34,10 +36,10 @@ This module completes the formalization of Section 7 of Massimo Marino and Doria
 
 ## Source correspondence
 
-* Section 7 (`\label{eq:foliation_ci}`, lines 1419–1438 of `arXiv:2301.12543v2`):
+* Section 7, Eq. (66) (lines 1545–1564 of `arXiv:2301.12543v3`):
   `eq_foliation_ci`, `eq_foliation_ci_of_hasFlowLieDerivAt`, `eq_foliation_ci_of_foliation`.
-* Section 7 (`\label{prop:geo:foliation:CLF2}`, lines 1269–1275 and 1443–1463 of
-  `arXiv:2301.12543v2`): `isCovariantLyapunovField_self_zero_of_compactSpace_univ`,
+* Section 7, Proposition 7.3 (lines 1395–1401 and 1569–1589 of
+  `arXiv:2301.12543v3`): `isCovariantLyapunovField_self_zero_of_compactSpace_univ`,
   `prop_foliation_is_clf_foliation_of_compactSpace`,
   `prop_foliation_is_clf_foliation_of_compactSpace_of_distinct_le`,
   `prop_foliation_is_clf_foliation_of_compactSpace_univ`,
@@ -45,8 +47,8 @@ This module completes the formalization of Section 7 of Massimo Marino and Doria
 
 ## Formalization notes
 
-In `arXiv:2301.12543v2`, deriving `<b> = <c> = λ` and `∫_X 𝓛_F (ln |c|) dμ = 0` in
-`\label{eq:foliation_ci}` requires `𝓛_F (ln ‖v‖)` and `β` (or `b`) to be `μ`-integrable in
+In `arXiv:2301.12543v3`, deriving `<b> = <c> = λ` and `∫_X 𝓛_F (ln |c|) dμ = 0` in
+Eq. (66) requires `𝓛_F (ln ‖v‖)` and `β` (or `b`) to be `μ`-integrable in
 addition to `ln ‖v‖`, and Proposition 7.3 omits `μ.IsOpenPosMeasure` and linear independence of
 `(F, v₀, ..., v_{k-1})`; see `Papers/arxiv_2301_12543/FoliationMeasureCounterexamples.lean` and
 `Papers/arxiv_2301_12543/README.md` (`## Formalization Notes`).

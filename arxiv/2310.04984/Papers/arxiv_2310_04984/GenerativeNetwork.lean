@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aaron Berk, Simone Brugiapaglia, Yaniv
    Plan, Matthew Scott, Xia Sheng, Ozgur Yilmaz, "Model-adapted Fourier sampling for generative
-   compressed sensing", arXiv:2310.04984 (v1), https://arxiv.org/abs/2310.04984. Original paper
+   compressed sensing", arXiv:2310.04984 (v2), https://arxiv.org/abs/2310.04984. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,13 +13,13 @@ module
 
 public import PaperLib.Probability.RandomMatrix.SubspaceSensing
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2310_04984.PiecewiseLinearExpansion
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Papers.arxiv_2310_04984.PiecewiseLinearExpansion
 
 /-!
 # ReLU Generative Networks and Hyperplane-Arrangement Counting
@@ -44,8 +44,8 @@ counting bounds.
 
 ## Source correspondence
 
-- `ms.tex`: Definition `\label{kdn-generative_network}`.
-- `supp.tex`: Lemma `\label{lemma:counting-affine-pieces}`.
+- `ms.tex`: Definition 1.1 (`ms.tex:47-53`).
+- `supp.tex`: Lemma 2 (`supp.tex:74-83`).
 
 ## Formalization Notes
 
@@ -305,8 +305,9 @@ theorem GenerativeNetwork.diffCone_def (G : GenerativeNetwork k d n) :
 @[simp, grind =]
 theorem GenerativeNetwork.mem_diffCone_iff (G : GenerativeNetwork k d n)
     (x : EuclideanSpace ℝ (Fin n)) :
-    x ∈ G.diffCone ↔ ∃ u ∈ G.rangeCone, ∃ v ∈ G.rangeCone, u - v = x :=
-  Set.mem_sub
+    x ∈ G.diffCone ↔ ∃ u ∈ G.rangeCone, ∃ v ∈ G.rangeCone, u - v = x := by
+  rw [G.diffCone_def]
+  exact Set.mem_sub
 
 /-- `0 ∈ G.diffCone`. -/
 theorem GenerativeNetwork.zero_mem_diffCone (G : GenerativeNetwork k d n) :
@@ -351,7 +352,7 @@ theorem GenerativeNetwork.avgHiddenWidth_def (G : GenerativeNetwork k d n) :
 /-- For `d ≤ 1`, `G.avgHiddenWidth = k`. -/
 theorem GenerativeNetwork.avgHiddenWidth_of_le_one (G : GenerativeNetwork k d n) (hd : d ≤ 1) :
     G.avgHiddenWidth = k := by
-  rw [GenerativeNetwork.avgHiddenWidth_def, ite_eq_right_iff]
+  rw [G.avgHiddenWidth_def, ite_eq_right_iff]
   intro h
   omega
 
@@ -360,7 +361,7 @@ theorem GenerativeNetwork.avgHiddenWidth_of_two_le (G : GenerativeNetwork k d n)
     G.avgHiddenWidth =
       (∏ l : Fin (d - 1), (G.dims ⟨l.1 + 1, by omega⟩ : ℝ)) ^
         ((1 : ℝ) / ((d - 1 : ℕ) : ℝ)) := by
-  rw [GenerativeNetwork.avgHiddenWidth_def, ite_eq_left_iff]
+  rw [G.avgHiddenWidth_def, ite_eq_left_iff]
   intro h
   exact absurd hd h
 

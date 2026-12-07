@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dinesh Krishnamoorthy, "An Improved Data
    Augmentation Scheme for Model Predictive Control Policy Approximation", arXiv:2303.05607
-   (v1), https://arxiv.org/abs/2303.05607v1, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
+   (v2), https://arxiv.org/abs/2303.05607v2, DOI: https://doi.org/10.1109/LCSYS.2023.3282383.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Counterexamples Clarifying Regularity, Localization, and Tolerance Hypotheses
 
 Compiling, standard-Lean-axioms counterexamples under full standing hypotheses of
-`arXiv:2303.05607v1`:
+`arXiv:2303.05607v2`:
 1. **Counterexample 1a (`thm:MaxD2`, `Eq:Errorbound`)**: `doubleWellNLP` satisfies all standing
    assumptions (`HasC3Regularity`, `HasC2Regularity`, `IsKKTPoint`, `HasLICQ`,
    `HasStrictComplementarity`, `HasSSOSC`, `IsStrictLocalMinOn`, `IsIsolatedLocalMinOn`) at both

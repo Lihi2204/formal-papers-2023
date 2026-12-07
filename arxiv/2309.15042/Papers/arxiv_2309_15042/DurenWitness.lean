@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Pandis, "Some results of topological
-   genericity", arXiv:2309.15042v1, https://arxiv.org/abs/2309.15042v1, DOI:
+   genericity", arXiv:2309.15042v2, https://arxiv.org/abs/2309.15042v2, DOI:
    https://doi.org/10.1007/s00025-024-02200-9. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 This module constructs Duren's explicit power-series counterexample (cited in C. Pandis,
 *Some results of topological genericity*, `main.tex`,
-lines 658–663, `arXiv:2309.15042v1`) showing that for every $q > 0$ there exists a real-valued
+lines 658–663, `arXiv:2309.15042v2`) showing that for every $q > 0$ there exists a real-valued
 harmonic function $u \in \bigcap_{p < 1} h^p(\mathbb{D})$ whose harmonic conjugate fails
 $\widetilde{u} \in h^q(\mathbb{D})$:
 $$f(z) = u(z) + i v(z) = \sum_{n=1}^{\infty} \varepsilon_n \frac{z^{2^n}}{1 - z^{2^{n+1}}},
@@ -59,7 +59,7 @@ All declarations live in `namespace Papers.arxiv_2309_15042`:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2309.15042v1`), lines 658–663 (proof of
+In `main.tex` (`arXiv:2309.15042v2`), lines 658–663 (proof of
 Proposition 3.1, Duren's explicit counterexample): `durenTerm`, `durenSeriesFun`, `durenReFun`,
 `durenReFun_satisfiesBound`, `durenHardy`, `exists_durenSignSeq`, `durenWitnessSeq`,
 `durenWitnessRe`, `durenWitness`, `durenWitnessRe_satisfiesBound`,

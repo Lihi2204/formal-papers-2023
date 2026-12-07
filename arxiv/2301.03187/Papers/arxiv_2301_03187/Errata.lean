@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Oussama Sifour, Soulaimane Berkane, and Abdelhamid Tayebi, "Modeling of Four-Winged Micro
-Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v1), https://arxiv.org/abs/2301.03187.
+Ornithopters Inspired by Dragonflies", arXiv:2301.03187 (v2), https://arxiv.org/abs/2301.03187.
 Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,11 +15,11 @@ public import Papers.arxiv_2301_03187.LagrangeDAlembert
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 /-!
-# Formalization Notes Counterexamples and Sharp Repairs (`arXiv:2301.03187v1`)
+# Formalization Notes Counterexamples and Sharp Repairs (`arXiv:2301.03187v2`)
 
 Constructs compiling, genuine-carrier counterexamples on dragonfly inertia/geometry parameters and
 non-identity $\mathrm{SO}(3)$ attitudes (`A_B ≠ 1`, `A_i ≠ 1`) refuting the printed errata in
-`main.tex` (`arXiv:2301.03187v1`), together with references to the
+`main.tex` (`arXiv:2301.03187v2`), together with references to the
 sharp algebraic and variational repairs formalized in earlier modules:
 
 1. **Proposition 3 & Appendix C (`main.tex`, lines 339, 344, 863, 876, 885)**:

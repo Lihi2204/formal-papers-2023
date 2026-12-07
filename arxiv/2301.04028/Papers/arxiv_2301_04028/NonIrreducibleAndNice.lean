@@ -12,12 +12,13 @@ module
 
 public import PaperLib.Algebra.Lie.AffineA11.MinimalQHR
 public import Papers.arxiv_2301_04028.QuantumReductionAndParams
+import Papers.arxiv_2301_04028.IntegrableAndAdmissible
 
 /-!
 # Sections 7--9 & Theorem 1.1: Non-Irreducible Sums, QHR Vanishing, Nice Modules, and Main Theorem
 
 Formalizes 100% of Sections 7, 8, 9, and Section 1 (`Theorem 1.1`) of Minoru Wakimoto, *On the
-characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v1`,
+characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v2`,
 `main.tex:144–262, 2657–3935`):
 
 - **Section 7 (`main.tex:2657–3106`)**:
@@ -151,7 +152,7 @@ H^{(\mathrm{tw})}(\Lambda^{(M)[K(m), m_2 + 1](\heartsuit)}_{k_1, k_2}; \bar{1})$
   (qhrReducedModule σ (principalAdmissibleWeight tp M m m₂ k₁ k₂) 0).prod
     (qhrReducedModule σ (principalAdmissibleWeight tp M m (m₂ + 1) k₁ k₂) 1)
 
-/-- **Equation (7.2) (`\label{n4:eqn:2022-1225a}`, `main.tex:2721–2736`)**: untwisted and
+/-- **Equation (7.2) (`main.tex:2721–2736`)**: untwisted and
 $w_0$-twisted `(±)` character decomposition of
 $\ddot{L}(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ for $m_2 + 1 \le m$. -/
 theorem eq_7_2_ddotLAdmissible_char
@@ -199,7 +200,7 @@ theorem eq_7_2_ddotLAdmissible_char
   rw [a11CharTw_def, a11CharTw_def, a11CharTw_def, w0_coord]
   exact huntw ((inTwistedWeylKacCone_iff τ z₁ z₂).mp hcone) (t - (z₁ + z₂) / 2 - τ / 4)
 
-/-- **Equation (7.1) (`\label{n4:eqn:2022-1210d}`, `main.tex:2684–2697`)**: `(±)` character
+/-- **Equation (7.1) (`main.tex:2684–2697`)**: `(±)` character
 decomposition of $\ddot{L}(\Lambda^{[K(m), m_2]})$ for $m_2 + 1 \le m$. -/
 theorem eq_7_1_ddotLIntegrable_char {m m₂ : ℕ} (_hm₂ : m₂ + 1 ≤ m)
     {τ z₁ z₂ : ℂ} (hcone : InWeylKacCone τ z₁ z₂) (t : ℂ) (sign : Bool) :
@@ -234,7 +235,7 @@ theorem qhrReducedModule_char_one (σ : SmallN4Sector) {lam : Cartan} (hlam : la
       (if sign then 1 else -1) * (qhrReducedModule σ lam 0).char sign τ z := by
   rw [qhrReducedModule_one_eq_parityShift σ hlam hcasimir, SmallN4Supermodule.char_parityShift]
 
-/-- **Equation (7.3) (`\label{n4:eqn:2022-1225b}`, `main.tex:2738–2753`)**: untwisted (`.NS`) and
+/-- **Equation (7.3) (`main.tex:2738–2753`)**: untwisted (`.NS`) and
 Ramond-twisted (`.R`) `(±)` character decomposition of
 $\ddot{H}^{(\mathrm{tw})}(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ on `InSmallN4Strip`. -/
 theorem eq_7_3_ddotH_char (σ : SmallN4Sector) (tp : AdmissibleType) {M m : ℕ} (m₂ : ℕ)
@@ -255,7 +256,7 @@ theorem eq_7_3_ddotH_char (σ : SmallN4Sector) (tp : AdmissibleType) {M m : ℕ}
       (qhrReducedModule_summableAt σ hl1 hc1 1 hz sign),
     qhrReducedModule_char_one σ hl1 hc1 sign]
 
-/-- **Lemma 7.1 (Repaired, `\label{n4:lemma:2023-102a}`, `main.tex:2759–2823`)**: conditional on
+/-- **Lemma 7.1 (Repaired, `main.tex:2759–2823`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, untwisted Neveu--Schwarz `(±)` character numerators of
 $\ddot{H}(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ for $m_2 + 1 \le m$ across all four
 types `I`--`IV` (`1)(i)–(iv)` verbatim for `sign = true`; `2)(i)–(iv)` with the repaired `-` sign
@@ -323,7 +324,7 @@ theorem lemma_7_1_repaired
       · cases sign <;> simp
       · push_cast; ring
 
-/-- **Lemma 7.2 (`\label{n4:lemma:2023-102b}`, `main.tex:2944–3002`)**: conditional on
+/-- **Lemma 7.2 (`main.tex:2944–3002`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, Ramond $w_0$-twisted `(±)` character numerators of
 $\ddot{H}^{\mathrm{tw}}(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2})$ for $m_2 + 1 \le m$
 across all four types `I`--`IV` verbatim. -/
@@ -394,7 +395,7 @@ theorem lemma_7_2_twisted_ddotH
 
 /-! ### Section 8: Vanishing of the Quantum Hamiltonian Reduction (`main.tex:3109–3404`) -/
 
-/-- **Lemma 8.1 (`\label{lemma:2022-1220a}`, `main.tex:3113–3135`, proof `main.tex:3148–3180`)**:
+/-- **Lemma 8.1 (`main.tex:3113–3135`, proof `main.tex:3148–3180`)**:
 if a non-critical, Casimir-normalized $\widehat{A}(1,1)$ weight `lam : Cartan`
 (`lam.lam0 ≠ 0` and `bilinearForm (lam + rho) (lam + rho) = 0`, as required by the
 Sugawara-normalized minimal QHR construction `qhrReducedModule`) is integrable with respect to
@@ -418,7 +419,7 @@ theorem lemma_8_1_vanishing {lam : Cartan} (hlam : lam.lam0 ≠ 0)
   ⟨qhrReducedModule_isZero_of_isIntegrableAt_alpha0 .NS hlam hcasimir hα0 p₀,
    qhrReducedModule_isZero_of_isIntegrableAt_alpha0 .R hlam hcasimir hα0 p₀⟩
 
-/-- **Lemma 8.2 (`\label{lemma:2022-1221a}`, `main.tex:3187–3215`)**: explicit value of
+/-- **Lemma 8.2 (`main.tex:3187–3215`)**: explicit value of
 $(\Lambda^{(M)[K(m), m_2](\heartsuit)}_{k_1, k_2} + \rho \mid \alpha_0)$ (`1)`) and exact
 integrability criterion $(\Lambda + \rho \mid \alpha_0) \in \mathbb{Z}_{>0} \iff
 \heartsuit \in \{\mathrm{I}, \mathrm{III}\} \wedge 2k_1 + k_2 + 1 = M \wedge m_2 = m$ (`2)`). -/
@@ -438,7 +439,7 @@ theorem lemma_8_2_alpha0_pairing_and_iff
       (exists_pos_nat_eq_bilinearForm_principalAdmissibleWeight_add_rho_alpha0_iff
         tp hM hm hcop hm₂ hrange)⟩
 
-/-- **Proposition 8.1 (`\label{n4:prop:2022-1231a}`, `main.tex:3307–3325`)**: for
+/-- **Proposition 8.1 (`main.tex:3307–3325`)**: for
 $\heartsuit \in \{\mathrm{I}, \mathrm{III}\}$ and $2k_1 + k_2 = M - 1$,
 `1)` both $H(\Lambda^{(M)[K(m), m](\heartsuit)}_{k_1, k_2})$ and
 $H^{\mathrm{tw}}(\Lambda^{(M)[K(m), m](\heartsuit)}_{k_1, k_2})$ are zero (`IsZero`), and
@@ -499,7 +500,7 @@ theorem prop_8_1_vanishing_and_ddotH_equiv
       (SmallN4Supermodule.isIrreducible_irred σ _ _ _ 0)
   exact ⟨⟨e⟩, hV_irr, (SmallN4Supermodule.isIrreducible_congr e).mpr hV_irr⟩
 
-/-- **Proposition 8.2 (Repaired, `\label{n4:prop:2023-103a}`, `main.tex:3335–3403`)**: conditional
+/-- **Proposition 8.2 (Repaired, `main.tex:3335–3403`)**: conditional
 on `KacWakimotoA11AdmissibleConjecture`, for $\heartsuit \in \{\mathrm{I}, \mathrm{III}\}$ and
 $2k_1 + k_2 = M - 1$, untwisted and Ramond-twisted `(±)` character numerators of the irreducible
 module $H^{(\mathrm{tw})}(\Lambda^{(M)[K(m), m-1](\heartsuit)}_{k_1, k_2})$ (`1)`, `1)^tw`,
@@ -569,7 +570,7 @@ private lemma neg_z_shift_sub_notMem_lat_of_neg_bounds {M : ℕ} (hM : 0 < M) {�
   exact nice_expr_notMem_lat hM hz.im_tau_pos _ (by simp; nlinarith) (by simp; nlinarith)
     (by simp; nlinarith)
 
-/-- **Lemma 9.1 (`\label{lemma:2022-1227a}`, `main.tex:3433–3497`)**: conditional on
+/-- **Lemma 9.1 (`main.tex:3433–3497`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, all 8 untwisted (`1)`, `2)`) and Ramond-twisted
 (`1)^tw`, `2)^tw`) character numerators in the nice case $m = 1, m_2 = 0$, $2k_1 + k_2 = M - 1$,
 holding **100% verbatim** on `InSmallN4Strip τ z`. -/
@@ -708,7 +709,7 @@ theorem lemma_9_1_nice_numerators
     | .R, true => jacobiTheta10 τ z / (jacobiTheta00 τ z * jacobiTheta01 τ z * jacobiTheta11 τ z)
     | .R, false => jacobiTheta11 τ z / (jacobiTheta00 τ z * jacobiTheta01 τ z * jacobiTheta10 τ z)
 
-/-- **Lemma 9.2 (Repaired, `\label{n4:lemma:2022-1219a}`, `main.tex:3528–3601`)**: for $M > 0$,
+/-- **Lemma 9.2 (Repaired, `main.tex:3528–3601`)**: for $M > 0$,
 $(\tau, z) \in \mathcal{S}_{N=4}$, and $z + j\tau + \varepsilon \notin \mathbb{Z}(M\tau) +
 \mathbb{Z}$, dividing $\Psi^{[M, 1; 0; \varepsilon]}_{j, j}(\tau, z, z, 0)$ by
 $\overset{N=4}{R}{}^{(\varepsilon)}_{\varepsilon'}(\tau, z)$ yields `-wakimotoThetaRatio` in all
@@ -765,7 +766,7 @@ theorem lemma_9_2_repaired
     · rw [e1 h00]; field_simp [hw10, h00, h01, h10, h11, I_ne_zero]
     · rw [e3 h10]; field_simp [hw10, h00, h01, h10, h11, I_ne_zero]
 
-/-- **Theorem 9.1 (`\label{thm:2022-1217a}`, `main.tex:3663–3736`)**: conditional on
+/-- **Theorem 9.1 (`main.tex:3663–3736`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, explicit Mumford-theta character and supercharacter formulas
 for the nice Neveu--Schwarz modules $H(\Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2})$
 ($\heartsuit \in \{\mathrm{I}, \mathrm{III}\}$, $2k_1 + k_2 = M - 1$), holding **100% verbatim** on
@@ -799,7 +800,7 @@ theorem theorem_9_1_nice_NS_characters
   rw [hdiv, mul_div_assoc, lemma_9_2_repaired .NS sign hM (niceJNS tp k₁) hz hlat]
   rcases htp with rfl | rfl <;> cases sign <;> simp
 
-/-- **Theorem 9.2 (`\label{thm:2022-1217b}`, `main.tex:3799–3872`)**: conditional on
+/-- **Theorem 9.2 (`main.tex:3799–3872`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, explicit Mumford-theta twisted character and supercharacter
 formulas for the nice Ramond modules
 $H^{\mathrm{tw}}(\Lambda^{(M)[K(1), 0](\heartsuit)}_{k_1, k_2})$ ($\heartsuit \in \{\mathrm{I},
@@ -1034,7 +1035,7 @@ theorem moduleVR_qhr_realization {M : ℕ} (hM : 0 < M) {j : ℤ} (hj : j ∈ in
     rw [hc, hcor.2.1, hcor.2.2, ← hj_eq] at e
     exact ⟨.III, k₁, k₂, Or.inr rfl, hrange, hsum, hj_eq, ⟨e⟩⟩
 
-/-- **Theorem 1.1 1) (`\label{n4:thm:2022-1203a}`, `main.tex:164–210`)**: conditional on
+/-- **Theorem 1.1 1) (`main.tex:164–210`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, for every positive integer $M > 0$, every $j \in I^{[M]}$,
 and every $(\tau, z) \in \mathcal{S}_{N=4}$, the character and supercharacter of the irreducible
 highest-weight Neveu--Schwarz $N=4$ module $V^{[M, j]}$ equal Wakimoto's Mumford-theta formulas
@@ -1071,7 +1072,7 @@ theorem theorem_1_1_1_NS
       Bool.false_eq_true, wakimotoThetaRatio]
     exact ⟨by ring, by ring⟩
 
-/-- **Theorem 1.1 2) (`\label{n4:thm:2022-1203a}`, `main.tex:211–262`)**: conditional on
+/-- **Theorem 1.1 2) (`main.tex:211–262`)**: conditional on
 `KacWakimotoA11AdmissibleConjecture`, for every positive integer $M > 0$, every
 $j \in I^{[M], R}$, and every $(\tau, z) \in \mathcal{S}_{N=4}$, the character and supercharacter
 of the irreducible highest-weight Ramond $N=4$ module $V^{[M, j]R}$ equal Wakimoto's Mumford-theta

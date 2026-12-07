@@ -51,9 +51,14 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
   `Papers.arxiv_2304_08684.eventTriggeredImpulsiveSafety_of_preJump`,
   `Papers.arxiv_2304_08684.eventTriggeredImpulsiveSafety_of_contDiffOn`,
   `Papers.arxiv_2304_08684.greedyImpulsive_nonvacuity_witness`.
+
+## Formalization Notes
+
+None in Sections 3.1–3.2 (Proposition 1 at `main.tex:319-327` is formalized in post-jump buffered,
+pre-jump, and C¹-derivative-bound forms).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -63,11 +68,11 @@ namespace Papers.arxiv_2304_08684
 
 section ImpulsiveMiet
 
-/-- Greedy CBF event-trigger functional (`\eqref{trigger:greedy}`)
+/-- Greedy CBF event-trigger functional (Eqs. (11a)–(11b), `main.tex:305-311`)
 `Ξ(x) = lieDeriv F h x - ‖fderiv ℝ h x‖ * dBar + α (h x)` for an autonomous flow vector field
 `F : E → E`, barrier function `h : E → ℝ`, disturbance bound `dBar : ℝ`, and comparison function
 `α : ℝ → ℝ`. -/
-noncomputable def greedyTriggerFn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] noncomputable def greedyTriggerFn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ) (x : E) : ℝ :=
   Dynamics.lieDeriv F h x - ‖fderiv ℝ h x‖ * dBar + α (h x)
 
@@ -90,11 +95,11 @@ theorem greedyTriggerFn_eq_cbfCondition {E : Type*} [NormedAddCommGroup E] [Norm
     greedyTriggerFn F h dBar α x =
       Dynamics.cbfCondition (fun y (_ : Unit) ↦ F y) h dBar α x () := rfl
 
-/-- Greedy event-triggered impulsive trajectory (`\eqref{sys:impulse}`, `\eqref{trigger:greedy}`):
-an `IsImpulsiveArc` whose jump times `t (i + 1)` are determined iteratively by
+/-- Greedy event-triggered impulsive trajectory (Eq. (7) at `main.tex:274-279`, Eq. (11) at
+`main.tex:305-311`): an `IsImpulsiveArc` whose jump times `t (i + 1)` are determined iteratively by
 `IsEventTrigger (greedyTriggerFn F h dBar α) (x i) (t i) (t (i + 1))`, and whose terminal arc
 (if `N = n` is finite) keeps `greedyTriggerFn F h dBar α` strictly positive on `[t n, ∞)`. -/
-def IsGreedyImpulsiveTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsGreedyImpulsiveTrajectory {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (G : E → U → E) (K : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (d : ℝ → E) (N : ℕ∞) (t : ℕ → ℝ) (x : ℕ → ℝ → E) : Prop :=
   IsImpulsiveArc F G K d N t x ∧
@@ -126,7 +131,7 @@ theorem isGreedyImpulsiveTrajectory_iff {E U : Type*} [NormedAddCommGroup E] [No
 jump map `G`, barrier `h`, disturbance bound `dBar`, and class-$\mathcal{K}$ gain `α` if every
 jump from `Dynamics.safeSet h` lands in `Dynamics.safeSet h` with buffered trigger value
 `c ≤ greedyTriggerFn F h dBar α (G x (K x))`. -/
-def IsSafeguardingController {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsSafeguardingController {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : E → E) (G : E → U → E) (K : E → U) (h : E → ℝ) (dBar : ℝ) (α : ℝ → ℝ)
     (c : ℝ) : Prop :=
   (∀ x ∈ Dynamics.safeSet h, 0 ≤ h (G x (K x))) ∧

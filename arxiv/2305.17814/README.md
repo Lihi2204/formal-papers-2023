@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.17814`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Richard Brewster, Kieka Mynhardt, and Laura Teshima,
 *"The Realizability of Theta Graphs as Reconfiguration Graphs of Minimum Independent Dominating
 Sets"* (`arXiv:2305.17814`).
@@ -12,32 +14,17 @@ graphs and claw-free $i$-graphs (Theorem 4.2 and Corollary 4.3), the sharp repai
 5.1 (missing no-universal-vertex hypothesis), and the $i$-graph half plus sharp repair of Theorem
 7.5. The literal $\alpha$-graph half of Theorem 7.5 is formally **refuted** by an explicit
 14-vertex cubic $3$-connected bipartite planar counterexample (see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *The Realizability of Theta Graphs as Reconfiguration Graphs of Minimum Independent Dominating Sets*
 - **Author(s)**: Richard Brewster, Kieka Mynhardt, Laura Teshima
 - **Copyright**: Copyright © 2023 Richard Brewster, Kieka Mynhardt, Laura Teshima (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.17814 (`arXiv:2305.17814`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2305.17814 (`arXiv:2305.17814v1`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 7.5 ($\alpha$-graph half)** (`thm:c:3con`, `Thetas.tex:4025-4027`, `arXiv:2305.17814`):
-  Formally refuted under standard Lean axioms by
-  `Papers.arxiv_2305_17814.thm_c_3con_alpha_disproof` using the explicit 14-vertex cubic
-  $3$-connected bipartite planar graph `Papers.arxiv_2305_17814.counterexample14Graph`, with
-  standing-hypothesis non-vacuity proved in
-  `Papers.arxiv_2305_17814.thm_c_3con_hypotheses_nonvacuous`. The true $i$-graph half is proved
-  in `Papers.arxiv_2305_17814.thm_c_3con_isIGraph`, and a sharp repair for the $\alpha$-graph
-  half (requiring no separating triangles in the planar dual) is proved in
-  `Papers.arxiv_2305_17814.thm_c_3con_isAlphaGraph_repaired`. See [Formalization Notes](#formalization-notes) for
-  details.
-
-Downstream results not formalized (depend on refuted Theorem 7.5): None.
 
 ## Module Structure
 

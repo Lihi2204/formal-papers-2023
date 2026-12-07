@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Théo Guyard, Gilles Monnoyer, Clément Elvira, Cédric Herzet,
 "Safe Peeling for L0-Regularized Least-Squares with supplementary material",
-arXiv:2302.14471 (v1), https://arxiv.org/abs/2302.14471. Original paper copyright
+arXiv:2302.14471 (v4), https://arxiv.org/abs/2302.14471. Original paper copyright
 (c) 2023 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_14471.Relaxation
 /-!
 # Safe Peeling Theorems and Tree Propagation
 
-Main theoretical results of Guyard, Monnoyer, Elvira, and Herzet (`arXiv:2302.14471v1`):
+Main theoretical results of Guyard, Monnoyer, Elvira, and Herzet (`arXiv:2302.14471v4`):
 pruning invariance of peeled intervals, the ideal peeling test, the dual lower bound on the
 perturbed node subproblem, coordinate-wise safe peeling rules, parallel intersection of peeled
 intervals, and propagation of peeled intervals down the branch-and-bound tree.

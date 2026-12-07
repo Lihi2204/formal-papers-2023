@@ -1,5 +1,7 @@
 # On a Question of Matt Baker Regarding the Dollar Game (`arXiv:2308.12787`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marine Cases-Thomas's paper proving the $M_{\min} \ge M_0 / (n - 1)$
 lower bound comparing optimal lending-and-borrowing strategies against the borrowing binge
 (greedy chip-firing) strategy, together with the tightness and optimality-separation examples.
@@ -10,7 +12,7 @@ lower bound comparing optimal lending-and-borrowing strategies against the borro
 * **Author**: Marine Cases-Thomas (listed as Marine Cases in `Main.tex`)
 * **Copyright**: Copyright © 2023 Marine Cases-Thomas (retained under the license)
 * **Source**: [https://arxiv.org/abs/2308.12787](https://arxiv.org/abs/2308.12787)
-  (`arXiv:2308.12787`, arXiv `math.CO`, staged source 2023-08-24, manuscript dated April 2023;
+  (`arXiv:2308.12787v1`, arXiv `math.CO`, staged source 2023-08-24, manuscript dated April 2023;
   formalizes the compiled manuscript strictly prior to `\end{document}`)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),

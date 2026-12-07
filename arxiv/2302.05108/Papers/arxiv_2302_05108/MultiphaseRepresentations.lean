@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshimasa Matsuno, "Multiphase solutions
    and their reductions for a nonlocal nonlinear Schr\"odinger equation with focusing
-   nonlinearity", arXiv:2302.05108 (v1), https://arxiv.org/abs/2302.05108v1. Original paper
+   nonlinearity", arXiv:2302.05108 (v2), https://arxiv.org/abs/2302.05108v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2302_05108.MultiphaseSpectral
 # N-Phase Eigenvalue Problem and Hilbert Bridge (Section 2.5 & Appendix D)
 
 Formalizes Proposition 2.4 and Appendix D (`(2.32)`–`(2.35)`, `(D.1)`–`(D.19)`) together with
-the algebraic/differential bridge for Theorem 2.1 of Matsuno (`arXiv:2302.05108v1`).
+the algebraic/differential bridge for Theorem 2.1 of Matsuno (`arXiv:2302.05108v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ the algebraic/differential bridge for Theorem 2.1 of Matsuno (`arXiv:2302.05108v
 
 ## Source correspondence
 
-- `preprintR.tex` (`arXiv:2302.05108v1`):
+- `preprintR.tex` (`arXiv:2302.05108v2`):
   Section 2.5 (Proposition 2.4, `(2.32)`–`(2.35)`), Appendix D (`(D.1)`–`(D.19)`), and
   Theorem 2.1 / Proposition 2.1.
 

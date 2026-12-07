@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexey Peregudin, Igor Furtat, "New
    Dualities in Linear Systems and Optimal Output Control under Bounded Disturbances",
-   arXiv:2302.09413 (v1), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
+   arXiv:2302.09413 (v2), https://arxiv.org/abs/2302.09413. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 Formalization of the system interconnections (`\mathcal{S}_1 + \mathcal{S}_2`,
 `\mathcal{S}_2 \mathcal{S}_1`), Appendix Lemmas 2–3, and state-space similarity equivalences for
 output-feedback closed loops from Alexey Peregudin and Igor Furtat, *New Dualities in Linear
-Systems and Optimal Output Control under Bounded Disturbances* (`arXiv:2302.09413v1`,
+Systems and Optimal Output Control under Bounded Disturbances* (`arXiv:2302.09413v2`,
 `main.tex`).
 
 ## Main declarations
@@ -61,7 +61,7 @@ Systems and Optimal Output Control under Bounded Disturbances* (`arXiv:2302.0941
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2302.09413v1`), Appendix
+Corresponds to `main.tex` (`arXiv:2302.09413v2`), Appendix
 Subsection "Proof of Theorem 8":
 - `\label{lemma:sum-norm}`: `Papers.arxiv_2302_09413.epsAlphaNormSq_systemSum_eq_add_cross`,
   `Papers.arxiv_2302_09413.epsAlphaNormSq_systemSum_iff`,

@@ -1,20 +1,22 @@
 # A Bijective Proof of an Identity of Berkovich and Uncu
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aritram Dhar and Avi Mukhopadhyay, *"A bijective proof of an identity of
-Berkovich and Uncu"* (`arXiv:2309.07785v1`, 2023-09-14).
+Berkovich and Uncu"* (`arXiv:2309.07785v3`, 2023-09-14).
 
 ## Formalization Notes
 
 The notes below record a statement discrepancy encountered while formalizing Aritram Dhar and Avi
-Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"*, `arXiv:2309.07785v1`
+Mukhopadhyay, *"A bijective proof of an identity of Berkovich and Uncu"*, `arXiv:2309.07785v3`
 (`BerkovichUncu_Bijective.tex`, 2023-09-14), together with the
 corresponding Lean counterexamples and amended statements.
 
-### 1. Section 3, Lemma 3.2 (, lines 237–255 of `arXiv:2309.07785v1`)
+### 1. Section 3, Lemma 3.2 (, lines 237–255 of `arXiv:2309.07785v3`)
 
 - **Source location**: `BerkovichUncu_Bijective.tex`,
   Section 3, lines 236–255 ( and Case I / Case II setup in the proof of
-  Theorem 3.1, ), in version `arXiv:2309.07785v1`.
+  Theorem 3.1, ), in version `arXiv:2309.07785v3`.
 - **Source statement**: For $\pi_d \in \mathcal{D}_{n, k}^{N, \nu}$ with shifted column-length
   sequence $c(\pi_d) = \{c_1, \dots, c_{\lambda_1}\}$, the proof writes that there exists
   $0 \le a \le r$ with $\sum_{i=1}^a (-1)^i c_i = \sum_{i=1}^{\lambda_1} (-1)^i c_i$ so that
@@ -71,7 +73,7 @@ corresponding Lean counterexamples and amended statements.
 - **Title**: *A bijective proof of an identity of Berkovich and Uncu*
 - **Author(s)**: Aritram Dhar, Avi Mukhopadhyay
 - **Copyright**: Copyright © 2023 Aritram Dhar, Avi Mukhopadhyay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.07785 (`arXiv:2309.07785v1`); arXiv math.CO (2023)
+- **Source**: https://arxiv.org/abs/2309.07785 (`arXiv:2309.07785v3`); arXiv math.CO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,7 +81,7 @@ corresponding Lean counterexamples and amended statements.
 ## Scope
 
 All definitions, lemmas, theorems, worked examples, and $q$-series identities in Sections 1–5 of
-`arXiv:2309.07785v1` are formalized and proved under standard Lean axioms (`propext`,
+`arXiv:2309.07785v3` are formalized and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero imported megatheorems, and zero
 conditional or open-conjecture hypotheses:
 

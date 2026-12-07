@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pierre Marion, Raphaël Berthier,
    "Leveraging the two timescale regime to demonstrate convergence of neural networks",
-   arXiv:2304.09576 (v1), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
+   arXiv:2304.09576 (v2), https://arxiv.org/abs/2304.09576. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Papers.arxiv_2304_09576.HessianSpectrum
 # Heaviside Optimal Projection, Lemmas 5, 7, 9, Section 4.2, and Appendix D.1
 
 Exact characterization of $a_0^*(u)$ and approximation bounds for Marion–Berthier
-(`arXiv:2304.09576v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2304.09576v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`): exact sorted-grid projection (`aStar_zero_*`), Lemma 5
 (`abs_evalNet_aStar_zero_le`), Lemma 7 (`norm_aStar_sub_zero_le`), Section 4.2 (`aStar_zero_*`,
 `loss_aStar_zero_eq`), Lemma 9 (`integral_sq_evalNet_aStar_sub_fStar_le`,
@@ -32,7 +32,7 @@ Exact characterization of $a_0^*(u)$ and approximation bounds for Marion–Berth
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2304.09576v1`): Section 4.2 (`329-346`),
+- `main.tex` (`arXiv:2304.09576v2`): Section 4.2 (`329-346`),
   Lemma 5 (`801-820`), Lemma 7 (`869-893`), Lemma 9 (`935-953`), Appendix D.1 (`1693-1698`).
 
 ## Formalization Notes

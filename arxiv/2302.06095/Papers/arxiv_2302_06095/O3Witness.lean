@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: S. N. Storchak, "On the geometric
    representation of the path integral reduction Jacobian in the path integral for interacting
    systems: The case of dependent coordinates in the description of reduced motion on the orbit
-   space", arXiv:2302.06095 (v1), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
+   space", arXiv:2302.06095 (v2), https://arxiv.org/abs/2302.06095. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,12 +36,12 @@ $\Sigma = \{\chi = 0\}$ passing through $x_0 = (e_1, e_2, e_2)$, proved under st
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2302.06095v1`):
+- `main.tex` (`arXiv:2302.06095v2`):
   Section 2 (lines 96–465), Section 3.3 (line 1332).
 
 ## Formalization notes
 
-- Section 3.3, eq. line 1332 (`arXiv:2302.06095v1`): the uncontracted derivative formula for
+- Section 3.3, eq. line 1332 (`arXiv:2302.06095v2`): the uncontracted derivative formula for
   $\partial_{\tilde A} h^{\tilde D \tilde E}$ omits the slice-projector derivative terms when the
   gauge-fixing surface $\Sigma = \{\chi = 0\}$ is curved; see
   `pderiv_horizMetricInv_eq_1332_counterexample`.
@@ -1427,7 +1427,7 @@ private theorem horizChristoffel_o3_five_eq_zero (B : Idx 6 3) :
       mul_zero]
   · rw [ite_eq_right_iff.mpr (fun h ↦ (hC h).elim), zero_mul]
 
-/-- Compiling counterexample to Section 3.3, eq. line 1332 of `arXiv:2302.06095v1`:
+/-- Compiling counterexample to Section 3.3, eq. line 1332 of `arXiv:2302.06095v2`:
 at `o3BasePoint` on the genuine compact semisimple $O(3)$ curved-slice chart `o3GaugeSlice`,
 $\partial_{u_1} h^{v_3, u_1}(x_0) = 1$, whereas the right-hand side of eq. line 1332 evaluates to
 $0$, leaving an exact discrepancy of $+1$ from the omitted slice-projector derivative term

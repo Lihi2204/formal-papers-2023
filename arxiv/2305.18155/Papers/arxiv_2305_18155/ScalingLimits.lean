@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Dynamical
    symmetries in the non-equilibrium dynamics of the directed spherical model", arXiv:2305.18155
-   (v1), https://arxiv.org/abs/2305.18155v1, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
+   (v2), https://arxiv.org/abs/2305.18155v2, DOI: https://doi.org/10.1016/j.nuclphysb.2023.116379.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Section 3 Scaling Limits & Thermal-Noise Correlator Limit (`arXiv:2305.18155v1`, Sec. 3)
+# Section 3 Scaling Limits & Thermal-Noise Correlator Limit (`arXiv:2305.18155v2`, Sec. 3)
 
 Top-level Section 3 (`sec:reponse-corr`, L432–617) module for Henkel and Stoimenov, *Dynamical
-symmetries in the non-equilibrium dynamics of the directed spherical model* (`arXiv:2305.18155v1`,
+symmetries in the non-equilibrium dynamics of the directed spherical model* (`arXiv:2305.18155v2`,
 *Nucl. Phys. B* **997**, 116379 (2023)), re-exporting `ScalingLimitsResponse`,
 `ResponseFourierInversion`, `CorrelatorFourierTransform`, and `CorrelatorRelevance`, and proving:
 1. Thermal-noise-relevant meta-Schrödinger two-time correlator scaling limit (`gl:C-therm`,

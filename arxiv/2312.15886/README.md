@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2312.15886` — *Factorial Moments of the Geometric Distribution of Order $k$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: S. R. Mane, *Factorial Moments of the Geometric Distribution of Order $k$*
   ([arXiv:2312.15886](https://arxiv.org/abs/2312.15886), initial date `2023-12-26`; compiled
   source includes `Addendum 12/30/2023`)
@@ -85,7 +87,7 @@ Distribution of Order $k$"*, S. R. Mane, `arXiv:2312.15886`, source dated 2023-1
 
 - **Title**: *Factorial Moments of the Geometric Distribution of Order $k$*
 - **Author(s)**: S. R. Mane
-- **Source**: [https://arxiv.org/abs/2312.15886](https://arxiv.org/abs/2312.15886) (`arXiv:2312.15886`, publication date `2023-12-26`, compiled text including `Addendum 12/30/2023`)
+- **Source**: [https://arxiv.org/abs/2312.15886](https://arxiv.org/abs/2312.15886) (`arXiv:2312.15886v2`, publication date `2023-12-26`, compiled text including `Addendum 12/30/2023`)
 - **Copyright**: Copyright © 2023 S. R. Mane (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Li, Yuling Yan, Yuxin Chen, Jianqing
    Fan, "Minimax-Optimal Reward-Agnostic Exploration in Reinforcement Learning",
-   arXiv:2304.07278, https://arxiv.org/abs/2304.07278, DOI:
-   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2026 the author(s),
+   arXiv:2304.07278v2, https://arxiv.org/abs/2304.07278v2, DOI:
+   https://doi.org/10.1287/moor.2024.0538. Original paper copyright (c) 2023–2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2304_07278.OccupancyDecomposition
-public import Papers.arxiv_2304_07278.CategoricalConcentration
 
+import Papers.arxiv_2304_07278.CategoricalConcentration
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -35,8 +35,7 @@ Formalization of Lemma 4 (`lemma:occupancy`, `eq:d-error`, `eq:e-sum-zeta`) from
 
 ## Source correspondence
 
-- `analysis.tex`: Lemma `\label{lemma:occupancy}`,
-  Section `\label{sec:proof-lemma-occupancy}` (ll. 446–949).
+- `analysis.tex`: Lemma 4, Section 6.3 (ll. 446–949).
 
 ## Formalization Notes
 
@@ -254,13 +253,13 @@ private def GoodInit {N : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
 private def GoodRound {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (K : ℕ) (ξ : ℝ)
-    (data : StageOneOneData H N S A) (j : Fin H) : Prop :=
+    (data : StageOneOneData H N S A) (j : Fin H) (hjH : j.val < H - 1) : Prop :=
   (∀ s_j : S, ∀ a_j : A,
-    ((visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) ≤ ξ →
+    ((visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) ≤ ξ →
       stageOneOneEmpMeanOcc K ξ data j s_j a_j ≤ (6.5 : ℝ) * ξ / (N : ℝ)) ∧
-    (ξ < (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ) →
+    (ξ < (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) →
       (1 / 8 : ℝ) * ((N : ℝ) * stageOneOneEmpMeanOcc K ξ data j s_j a_j + 1) ≤
-        (visitCount (data.2 j).1 (data.2 j).2.1 s_j a_j : ℝ))) ∧
+        (visitCount (data.2 ⟨j.val, hjH⟩).1 (data.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ))) ∧
   (∀ (h : Fin H), j.val < h.val → ∀ (π : Fin H → S → A) (s : S) (a : A),
     |betaStepTerm P ξ data π j h s a| ≤
       (1 / (4 * (H : ℝ))) * detOcc P ρ π h s a + (3 / (32 * (H : ℝ))) * ξ / (N : ℝ))
@@ -270,8 +269,8 @@ private def GoodPrefix {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) (K : ℕ) (ξ : ℝ)
     (sFill : S) (aFill : A) (k : ℕ) (τ : StageOneOnePrefix N S A k) : Prop :=
   GoodInit ρ ξ τ.1 ∧
-    ∀ j : Fin H, j.val < k →
-      GoodRound P ρ K ξ (extendPrefixData (H := H) τ sFill aFill) j
+    ∀ (j : Fin H) (hjH : j.val < H - 1), j.val < k →
+      GoodRound P ρ K ξ (extendPrefixData (H := H) τ sFill aFill) j hjH
 
 private lemma abs_initPropErr_le_of_goodInit {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] (P : Fin H → S → A → PMF S) (ρ : PMF S)
@@ -323,7 +322,8 @@ private lemma goodPrefix_implies_dError {H K N : ℕ} {S A : Type*} [Fintype S] 
               (3 / (32 * (H : ℝ))) * ξ / (N : ℝ)) := by
             refine Finset.sum_le_sum fun j hj ↦ ?_
             have hjh : j.val < h.val := (Finset.mem_filter.mp hj).2
-            exact (hgood.2 j (lt_of_lt_of_le hjh hh)).2 h hjh π s a
+            have hjH : j.val < H - 1 := Nat.lt_of_lt_of_le hjh (Nat.le_sub_one_of_lt h.isLt)
+            exact (hgood.2 j hjH (lt_of_lt_of_le hjh hh)).2 h hjh π s a
         _ = (flt.card : ℝ) * ((1 / (4 * (H : ℝ))) * detOcc P ρ π h s a +
               (3 / (32 * (H : ℝ))) * ξ / (N : ℝ)) := by
             rw [Finset.sum_const, nsmul_eq_mul]
@@ -351,8 +351,8 @@ private lemma goodPrefix_implies_dError {H K N : ℕ} {S A : Type*} [Fintype S] 
     rw [show ξ / (8 * (N : ℝ)) = (1 / 8 : ℝ) * (ξ / (N : ℝ)) by ring] at hle1 hle2
     rw [show ξ / (4 * (N : ℝ)) = (1 / 4 : ℝ) * (ξ / (N : ℝ)) by ring]
     constructor <;> linarith
-  · refine sum_stageOneOneLowVisitErr_le hK hH hN hξ P data π h fun j hj s_j a_j hle ↦ ?_
-    exact ((hgood.2 j (lt_of_lt_of_le hj hh)).1 s_j a_j).1 hle
+  · refine sum_stageOneOneLowVisitErr_le hK hH hN hξ P data π h fun j hjH hj s_j a_j hle ↦ ?_
+    exact ((hgood.2 j hjH (lt_of_lt_of_le hj hh)).1 s_j a_j).1 hle
 
 private lemma base_goodInit_prob_le {H N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
@@ -363,7 +363,7 @@ private lemma base_goodInit_prob_le {H N : ℕ} {S A : Type*} [Fintype S] [Finty
     (hHSA : 2 ≤ H * Fintype.card S * Fintype.card A) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hξ : ξ = c_xi * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 3 * (Fintype.card A : ℝ) ^ 3 *
       Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ))
-    (sFill : S) (aFill : A) (h0 : 0 ≤ H) :
+    (sFill : S) (aFill : A) (h0 : 0 ≤ H - 1) :
     ((stageOneOnePrefixPMF P ρ 1 N ξ 0 h0).toMeasure).real
       {τ | ¬ GoodPrefix P ρ 1 ξ sFill aFill 0 τ} ≤ δ / (2 * ((H : ℝ) + 1)) := by
   have hS : 1 ≤ Fintype.card S := Nat.pos_of_ne_zero fun h0' ↦ by simp [h0'] at hHSA
@@ -724,7 +724,7 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
     (hHSA : 2 ≤ H * Fintype.card S * Fintype.card A) (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hξ : ξ = c_xi * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 3 * (Fintype.card A : ℝ) ^ 3 *
       Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ))
-    (sFill : S) (aFill : A) (k : ℕ) (hk1 : k + 1 ≤ H)
+    (sFill : S) (aFill : A) (k : ℕ) (hk1 : k + 1 ≤ H - 1)
     (hk_prob : ((stageOneOnePrefixPMF P ρ K N ξ k (Nat.le_of_succ_le hk1)).toMeasure).real
       {τ | ¬ GoodPrefix P ρ K ξ sFill aFill k τ} ≤
       ((k : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1)))) :
@@ -743,17 +743,19 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
   have hξ_nn : 0 ≤ ξ := by
     rw [hξ]
     exact mul_nonneg (by positivity) hL0_nn
-  let j : Fin H := ⟨k, hk1⟩
+  have hkH : k < H := Nat.lt_of_lt_of_le hk1 (Nat.sub_le H 1)
+  let j : Fin H := ⟨k, hkH⟩
+  have hjH : j.val < H - 1 := hk1
   have hμ_eq (τ : StageOneOnePrefix N S A k) :
-      algSubroutineStep K H
-        (fun π s a ↦ empOcc (initEmpStateDist τ.1) (prefixPKernel ξ τ.2) π j s a) =
+      algSubroutineStepDP K (initEmpStateDist τ.1) (prefixPKernel ξ τ.2)
+        (prefixPKernel_nonneg ξ τ.2) (sum_prefixPKernel_le_one_all ξ τ.2) j =
         stageOneOneExplorePolicy K ξ (extendPrefixData (H := H) τ sFill aFill) j := by
-    rw [stageOneOneExplorePolicy_def]
-    congr 1; funext π s a
-    rw [stageOneOneEmpOcc_apply, extendPrefixData_fst]
-    refine congr_fun (congr_fun (empOcc_congr_le fun i hi ↦ ?_) s) a
+    rw [stageOneOneExplorePolicy_def, extendPrefixData_fst]
+    refine algSubroutineStepDP_congr_lt K (initEmpStateDist τ.1) fun i hi ↦ ?_
     have hik : i.val < k := hi
-    rw [prefixPKernel_lt ξ τ.2 hik, stageOneOnePKernel_extendPrefixData_lt ξ τ sFill aFill hik]
+    have hiH : i.val < H - 1 := Nat.lt_of_lt_of_le hik (Nat.le_of_succ_le hk1)
+    rw [prefixPKernel_lt ξ τ.2 hik,
+      stageOneOnePKernel_extendPrefixData_lt ξ τ sFill aFill hiH hik]
   have hstep :
       stageOneOnePrefixPMF P ρ K N ξ (k + 1) hk1 =
         (stageOneOnePrefixPMF P ρ K N ξ k (Nat.le_of_succ_le hk1)).bind (fun τ ↦
@@ -870,14 +872,14 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
       have heq : (⟨i.val, Nat.lt_succ_of_lt hi⟩ : Fin (k + 1)) = (⟨i.val, hi⟩ : Fin k).castSucc :=
         Fin.ext rfl
       rw [heq]; dsimp only; rw [Fin.snoc_castSucc]
-    have hdata0_j : data0.2 j = (sVec, aVec, fun _ _ _ ↦ sFill) := by
-      rw [extendPrefixData_snd_lt _ _ _ (Nat.lt_succ_self k)]
+    have hdata0_j : data0.2 ⟨j.val, hjH⟩ = (sVec, aVec, fun _ _ _ ↦ sFill) := by
+      rw [extendPrefixData_snd_lt _ _ _ (i := ⟨j.val, hjH⟩) (Nat.lt_succ_self k)]
       have heq : (⟨k, Nat.lt_succ_self k⟩ : Fin (k + 1)) = Fin.last k := Fin.ext rfl
       rw [heq]; dsimp only; rw [Fin.snoc_last]
     have hpre_Z (Z : S → A → Fin N → S) :
         let data' := extendPrefixData (H := H) (τ.1, Fin.snoc τ.2 (sVec, aVec, Z)) sFill aFill
         prefixRoundEq data' data k ∧ prefixRoundEq data' data0 k ∧
-          data'.2 j = (sVec, aVec, Z) := by
+          data'.2 ⟨j.val, hjH⟩ = (sVec, aVec, Z) := by
       intro data'
       have h1 : prefixRoundEq data' data k := by
         rw [prefixRoundEq_iff]
@@ -890,14 +892,15 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
       have h2 : prefixRoundEq data' data0 k := by
         rw [prefixRoundEq_iff] at h1 hpre0 ⊢
         exact ⟨h1.1.trans hpre0.1.symm, fun i hi ↦ (h1.2 i hi).trans (hpre0.2 i hi).symm⟩
-      have h3 : data'.2 j = (sVec, aVec, Z) := by
-        rw [extendPrefixData_snd_lt _ _ _ (Nat.lt_succ_self k)]
+      have h3 : data'.2 ⟨j.val, hjH⟩ = (sVec, aVec, Z) := by
+        rw [extendPrefixData_snd_lt _ _ _ (i := ⟨j.val, hjH⟩) (Nat.lt_succ_self k)]
         have heq : (⟨k, Nat.lt_succ_self k⟩ : Fin (k + 1)) = Fin.last k := Fin.ext rfl
         rw [heq]; dsimp only; rw [Fin.snoc_last]
       exact ⟨h1, h2, h3⟩
-    have hvisit0 : ∀ s_j a_j, ξ < (visitCount (data0.2 j).1 (data0.2 j).2.1 s_j a_j : ℝ) →
+    have hvisit0 : ∀ s_j a_j,
+        ξ < (visitCount (data0.2 ⟨j.val, hjH⟩).1 (data0.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) →
         (1 / 8 : ℝ) * ((N : ℝ) * stageOneOneEmpMeanOcc K ξ data0 j s_j a_j + 1) ≤
-          (visitCount (data0.2 j).1 (data0.2 j).2.1 s_j a_j : ℝ) := by
+          (visitCount (data0.2 ⟨j.val, hjH⟩).1 (data0.2 ⟨j.val, hjH⟩).2.1 s_j a_j : ℝ) := by
       intro s_j a_j hgt
       have hm_eq : stageOneOneEmpMeanOcc K ξ data0 j = stageOneOneEmpMeanOcc K ξ data j :=
         stageOneOneEmpMeanOcc_congr K ξ hpre0
@@ -928,16 +931,17 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
         ⋃ x ∈ (Finset.univ : Finset (Fin H × (Fin H → S → A) × S × A)), BadTuple x := by
       intro Z hZ
       by_contra hnot
-      refine hZ ⟨hτ.1, fun i hi ↦ ?_⟩
+      refine hZ ⟨hτ.1, fun i hiH hi ↦ ?_⟩
       obtain ⟨h1, _, h3⟩ := hpre_Z Z
       let data' := extendPrefixData (H := H) (τ.1, Fin.snoc τ.2 (sVec, aVec, Z)) sFill aFill
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hik | hik
       · have hij : i.val < k := hik
-        have hgi := hτ.2 i hij
+        have hgi := hτ.2 i hiH hij
         refine ⟨fun s_i a_i ↦ ?_, fun h hij_lt π s a ↦ ?_⟩
         · have heq_mean : stageOneOneEmpMeanOcc K ξ data' i = stageOneOneEmpMeanOcc K ξ data i :=
             stageOneOneEmpMeanOcc_congr K ξ (prefixRoundEq_mono hij.le h1)
-          have heq_r : data'.2 i = data.2 i := ((prefixRoundEq_iff _ _ _).mp h1).2 i hij
+          have heq_r : data'.2 ⟨i.val, hiH⟩ = data.2 ⟨i.val, hiH⟩ :=
+            ((prefixRoundEq_iff _ _ _).mp h1).2 ⟨i.val, hiH⟩ hij
           rw [heq_mean, heq_r]; exact hgi.1 s_i a_i
         · have heq_b : betaStepTerm P ξ data' π i h s a = betaStepTerm P ξ data π i h s a :=
             betaStepTerm_congr P ξ π (prefixRoundEq_mono hij h1) s a
@@ -958,17 +962,14 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
             ∑ n : Fin N, betaStepSummand P ξ data0 π j h s a n (W Z n) := by
         let data' := extendPrefixData (H := H) (τ.1, Fin.snoc τ.2 (sVec, aVec, Z)) sFill aFill
         obtain ⟨_, h2, h3⟩ := hpre_Z Z
-        rw [betaStepTerm_eq_sum_betaStepSummand]
+        rw [betaStepTerm_eq_sum_betaStepSummand P ξ data' π hjH]
         refine Finset.sum_congr rfl fun n _ ↦ ?_
-        change betaStepSummand P ξ data' π j h s a n
-            ((data'.2 j).2.2 ((data'.2 j).1 n) ((data'.2 j).2.1 n) n) =
-          betaStepSummand P ξ data0 π j h s a n (W Z n)
         rw [h3]; dsimp only
         have hocc_eq : stageOneOneEmpOcc ξ data' π j = stageOneOneEmpOcc ξ data0 π j :=
           stageOneOneEmpOcc_congr ξ π h2
         by_cases hjh : j.val < h.val
         · simp only [betaStepSummand_apply, dite_eq_left hjh, hdata0_j, hocc_eq]
-          rw [show data'.2 j = (sVec, aVec, Z) from h3]
+          rw [show data'.2 ⟨j.val, hjH⟩ = (sVec, aVec, Z) from h3]
         · simp only [betaStepSummand_apply, dite_eq_right hjh]
       let BadW : Set (Fin N → S) :=
         {y | (1 / (4 * (H : ℝ))) * detOcc P ρ π h s a + (3 / (32 * (H : ℝ))) * ξ / (N : ℝ) <
@@ -987,17 +988,17 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
       obtain ⟨_, hindep, hmeas, hint⟩ := pmfPi_eval_indep_and_integral
         (fun n : Fin N ↦ P j (sVec n) (aVec n))
         (fun n sNext ↦ betaStepSummand P ξ data0 π j h s a n sNext)
-      have hsVec0 : (data0.2 j).1 = sVec := congr_arg Prod.fst hdata0_j
-      have haVec0 : (data0.2 j).2.1 = aVec := congr_arg (fun r ↦ r.2.1) hdata0_j
+      have hsVec0 : (data0.2 ⟨j.val, hjH⟩).1 = sVec := congr_arg Prod.fst hdata0_j
+      have haVec0 : (data0.2 ⟨j.val, hjH⟩).2.1 = aVec := congr_arg (fun r ↦ r.2.1) hdata0_j
       have hmean : ∀ n ∈ (Finset.univ : Finset (Fin N)), μW[X n] = 0 := fun n _ ↦ by
         rw [hint n, ← hsVec0, ← haVec0]
-        exact sum_P_mul_betaStepSummand_eq_zero P ξ data0 π j h s a n
+        exact sum_P_mul_betaStepSummand_eq_zero P ξ data0 π hjH h s a n
       let b : ℝ := 16 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (N : ℝ)
       let v : ℝ := b * (2 * detOcc P ρ π h s a +
         (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * ξ / (2 * (N : ℝ)))
       have hb : ∀ n ∈ (Finset.univ : Finset (Fin N)), ∀ᵐ y ∂μW, |X n y| ≤ b := fun n _ ↦
-        ae_of_all _ fun y ↦ abs_betaStepSummand_le hK hH hN hNKH hξ_nn P data0 π j h s a n (y n)
-          hvisit0
+        ae_of_all _ fun y ↦ abs_betaStepSummand_le hK hH hN hNKH hξ_nn P data0 π hjH h s a n
+          (y n) hvisit0
       have hv : ∑ n ∈ (Finset.univ : Finset (Fin N)), ∫ y, X n y ^ 2 ∂μW ≤ v := by
         have hsq_int (n : Fin N) : ∫ y, X n y ^ 2 ∂μW =
             ∑ sNext : S, (P j (sVec n) (aVec n) sNext).toReal *
@@ -1005,7 +1006,7 @@ private lemma step_goodPrefix_prob_le {H K N : ℕ} {S A : Type*} [Fintype S] [F
           exact (pmfPi_eval_indep_and_integral (fun n : Fin N ↦ P j (sVec n) (aVec n))
             (fun n sNext ↦ (betaStepSummand P ξ data0 π j h s a n sNext) ^ 2)).2.2.2 n
         simp_rw [hsq_int, ← hsVec0, ← haVec0]
-        exact sum_P_mul_betaStepSummand_sq_le hK hH hN hNKH hξ_nn P ρ data0 π j h s a
+        exact sum_P_mul_betaStepSummand_sq_le hK hH hN hNKH hξ_nn P ρ data0 π hjH h s a
           hvisit0 (hocc0 π)
       have hdet_nn : 0 ≤ detOcc P ρ π h s a := by rw [detOcc_def]; exact occ_nonneg P ρ _ h s a
       have hbern := iIndepFun.measureReal_abs_sum_gt_bernstein_le hindep (s := Finset.univ)
@@ -1060,14 +1061,14 @@ section MainTheorems
 
 /-- Explicit high-probability Stage 1.1 occupancy estimation guarantee (`lemma:occupancy`,
 `eq:d-error`, `eq:e-sum-zeta`) for `200000 ≤ c_xi`, `1 ≤ H`, `1 ≤ K`, `1 ≤ N`, `N ≤ K * H`,
-`2 ≤ H * |S| * |A|`, and `0 < δ < 1`. -/
+and `0 < δ < 1`. -/
 theorem lemma_occupancy_explicit {H K N : ℕ} {S A : Type*} [Fintype S] [Fintype A]
     [DecidableEq S] [DecidableEq A] [Nonempty A]
     [MeasurableSpace S] [MeasurableSingletonClass S]
     [MeasurableSpace A] [MeasurableSingletonClass A]
     (P : Fin H → S → A → PMF S) (ρ : PMF S) {ξ δ c_xi : ℝ}
     (hc_xi : 200000 ≤ c_xi) (hH : 1 ≤ H) (hK : 1 ≤ K) (hN : 1 ≤ N) (hNKH : N ≤ K * H)
-    (hHSA : 2 ≤ H * Fintype.card S * Fintype.card A) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hξ : ξ = c_xi * (H : ℝ) ^ 3 * (Fintype.card S : ℝ) ^ 3 * (Fintype.card A : ℝ) ^ 3 *
       Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ)) :
     ((stageOneOnePMF P ρ K N ξ).toMeasure).real {data | ¬ (
@@ -1081,64 +1082,143 @@ theorem lemma_occupancy_explicit {H K N : ℕ} {S A : Type*} [Fintype S] [Fintyp
         ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
           2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
             13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ)))} ≤ δ := by
-  have hS : 1 ≤ Fintype.card S := Nat.pos_of_ne_zero fun h0' ↦ by simp [h0'] at hHSA
-  let _ : Nonempty S := Fintype.card_pos_iff.mp hS
-  obtain ⟨sFill⟩ := (inferInstance : Nonempty S)
-  obtain ⟨aFill⟩ := (inferInstance : Nonempty A)
-  have hL0 : 0 < Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ) :=
-    (by linarith [Real.log_two_gt_d9] : 0 < Real.log 2).trans
-      (log_two_lt_log_HSA_div hHSA hδ0 hδ1)
-  have hξ_nn : 0 ≤ ξ := by rw [hξ]; positivity
-  have hind : ∀ (k : ℕ) (hk : k ≤ H),
-      ((stageOneOnePrefixPMF P ρ K N ξ k hk).toMeasure).real
-        {τ | ¬ GoodPrefix P ρ K ξ sFill aFill k τ} ≤
-        ((k : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) := by
-    intro k
-    induction k with
-    | zero =>
-      intro h0
-      have h0eq : stageOneOnePrefixPMF P ρ K N ξ 0 h0 =
-          stageOneOnePrefixPMF P ρ 1 N ξ 0 h0 := by
-        rw [stageOneOnePrefixPMF_zero, stageOneOnePrefixPMF_zero]
-      have hgood0 : {τ : StageOneOnePrefix N S A 0 | ¬ GoodPrefix P ρ K ξ sFill aFill 0 τ} =
-          {τ : StageOneOnePrefix N S A 0 | ¬ GoodPrefix P ρ 1 ξ sFill aFill 0 τ} := by
-        ext τ; simp [GoodPrefix]
-      rw [h0eq, hgood0]
-      simpa using base_goodInit_prob_le P ρ hc_xi hH hN hHSA hδ0 hδ1 hξ sFill aFill h0
-    | succ k ih =>
-      intro hk1
-      have hpush := step_goodPrefix_prob_le P ρ hc_xi hH hK hN hNKH hHSA hδ0 hδ1 hξ sFill aFill
-        k hk1 (ih (Nat.le_of_succ_le hk1))
-      simpa [Nat.cast_add, Nat.cast_one] using hpush
-  have hH_prob := hind H le_rfl
-  have hhalf : ((H : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) ≤ δ := by
-    have hpos : (0 : ℝ) < (H : ℝ) + 1 := by positivity
-    calc ((H : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) = δ / 2 := by
-          field_simp [hpos.ne']
-      _ ≤ δ := half_le_self hδ0.le
-  have hext_eq (data : StageOneOneData H N S A) :
-      extendPrefixData (H := H) data sFill aFill = data :=
-    Prod.ext (extendPrefixData_fst data sFill aFill)
-      (funext fun i ↦ extendPrefixData_snd_lt data sFill aFill i.isLt)
-  have hsub : {data : StageOneOneData H N S A | ¬ (
-      (∀ (h : Fin H) (π : Fin H → S → A) (s : S) (a : A),
-        (1 / 2 : ℝ) * stageOneOneEmpOcc ξ data π h s a - ξ / (4 * (N : ℝ)) ≤
-          detOcc P ρ π h s a ∧
-        detOcc P ρ π h s a ≤
-          2 * stageOneOneEmpOcc ξ data π h s a +
-            2 * stageOneOneLowVisitErr P ξ data π h s a + ξ / (4 * (N : ℝ))) ∧
-      (∀ (h : Fin H) (π : Fin H → S → A),
-        ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
-          2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
-            13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ)))} ⊆
-      {data | ¬ GoodPrefix P ρ K ξ sFill aFill H data} := by
-    intro data hbad hgood
-    apply hbad
-    have hdet := goodPrefix_implies_dError hK hH hN hξ_nn P ρ sFill aFill data hgood
-    simp_rw [hext_eq data] at hdet
-    exact ⟨fun h π s a ↦ (hdet h h.isLt.le π).1 s a, fun h π ↦ (hdet h h.isLt.le π).2⟩
-  rw [stageOneOnePMF_def]
-  exact ((measureReal_mono hsub (measure_ne_top _ _)).trans hH_prob).trans hhalf
+  let _ : Nonempty S := by
+    by_contra h_empty
+    let _ : IsEmpty S := not_nonempty_iff.mp h_empty
+    have hts := ρ.tsum_coe
+    simp at hts
+  have hS : 1 ≤ Fintype.card S := Fintype.card_pos
+  have hA : 1 ≤ Fintype.card A := Fintype.card_pos
+  by_cases hHSA : 2 ≤ H * Fintype.card S * Fintype.card A
+  · obtain ⟨sFill⟩ := (inferInstance : Nonempty S)
+    obtain ⟨aFill⟩ := (inferInstance : Nonempty A)
+    have hL0 : 0 < Real.log ((H * Fintype.card S * Fintype.card A : ℝ) / δ) :=
+      (by linarith [Real.log_two_gt_d9] : 0 < Real.log 2).trans
+        (log_two_lt_log_HSA_div hHSA hδ0 hδ1)
+    have hξ_nn : 0 ≤ ξ := by rw [hξ]; positivity
+    have hind : ∀ (k : ℕ) (hk : k ≤ H - 1),
+        ((stageOneOnePrefixPMF P ρ K N ξ k hk).toMeasure).real
+          {τ | ¬ GoodPrefix P ρ K ξ sFill aFill k τ} ≤
+          ((k : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) := by
+      intro k
+      induction k with
+      | zero =>
+        intro h0
+        have h0eq : stageOneOnePrefixPMF P ρ K N ξ 0 h0 =
+            stageOneOnePrefixPMF P ρ 1 N ξ 0 h0 := by
+          rw [stageOneOnePrefixPMF_zero, stageOneOnePrefixPMF_zero]
+        have hgood0 : {τ : StageOneOnePrefix N S A 0 | ¬ GoodPrefix P ρ K ξ sFill aFill 0 τ} =
+            {τ : StageOneOnePrefix N S A 0 | ¬ GoodPrefix P ρ 1 ξ sFill aFill 0 τ} := by
+          ext τ; simp [GoodPrefix]
+        rw [h0eq, hgood0]
+        simpa using base_goodInit_prob_le P ρ hc_xi hH hN hHSA hδ0 hδ1 hξ sFill aFill h0
+      | succ k ih =>
+        intro hk1
+        have hpush := step_goodPrefix_prob_le P ρ hc_xi hH hK hN hNKH hHSA hδ0 hδ1 hξ sFill aFill
+          k hk1 (ih (Nat.le_of_succ_le hk1))
+        simpa [Nat.cast_add, Nat.cast_one] using hpush
+    have hH_prob : ((stageOneOnePrefixPMF P ρ K N ξ (H - 1) le_rfl).toMeasure).real
+        {τ | ¬ GoodPrefix P ρ K ξ sFill aFill (H - 1) τ} ≤
+        ((H : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) := by
+      refine (hind (H - 1) le_rfl).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+      have hle : H - 1 ≤ H := Nat.sub_le H 1
+      have hle_r : ((H - 1 : ℕ) : ℝ) ≤ (H : ℝ) := Nat.cast_le.mpr hle
+      linarith
+    have hhalf : ((H : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) ≤ δ := by
+      have hpos : (0 : ℝ) < (H : ℝ) + 1 := by positivity
+      calc ((H : ℝ) + 1) * (δ / (2 * ((H : ℝ) + 1))) = δ / 2 := by
+            field_simp [hpos.ne']
+        _ ≤ δ := half_le_self hδ0.le
+    have hext_eq (data : StageOneOneData H N S A) :
+        extendPrefixData (H := H) data sFill aFill = data :=
+      Prod.ext (extendPrefixData_fst data sFill aFill)
+        (funext fun i ↦ extendPrefixData_snd_lt data sFill aFill i.isLt)
+    have hsub : {data : StageOneOneData H N S A | ¬ (
+        (∀ (h : Fin H) (π : Fin H → S → A) (s : S) (a : A),
+          (1 / 2 : ℝ) * stageOneOneEmpOcc ξ data π h s a - ξ / (4 * (N : ℝ)) ≤
+            detOcc P ρ π h s a ∧
+          detOcc P ρ π h s a ≤
+            2 * stageOneOneEmpOcc ξ data π h s a +
+              2 * stageOneOneLowVisitErr P ξ data π h s a + ξ / (4 * (N : ℝ))) ∧
+        (∀ (h : Fin H) (π : Fin H → S → A),
+          ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
+            2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
+              13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ)))} ⊆
+        {data | ¬ GoodPrefix P ρ K ξ sFill aFill (H - 1) data} := by
+      intro data hbad hgood
+      apply hbad
+      have hdet := goodPrefix_implies_dError hK hH hN hξ_nn P ρ sFill aFill data hgood
+      simp_rw [hext_eq data] at hdet
+      exact ⟨fun h π s a ↦ (hdet h (Nat.le_sub_one_of_lt h.isLt) π).1 s a,
+        fun h π ↦ (hdet h (Nat.le_sub_one_of_lt h.isLt) π).2⟩
+    rw [stageOneOnePMF_def]
+    exact ((measureReal_mono hsub (measure_ne_top _ _)).trans hH_prob).trans hhalf
+  · have hprod1 : H * Fintype.card S * Fintype.card A = 1 := by
+      have hpos : 1 ≤ H * Fintype.card S * Fintype.card A :=
+        Nat.mul_pos (Nat.mul_pos hH hS) hA
+      omega
+    have hHS1 : H * Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_right hprod1
+    have hH1 : H = 1 := Nat.eq_one_of_mul_eq_one_right hHS1
+    have hS1 : Fintype.card S = 1 := Nat.eq_one_of_mul_eq_one_left hHS1
+    have hA1 : Fintype.card A = 1 := Nat.eq_one_of_mul_eq_one_left hprod1
+    let _ : Subsingleton S := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    let _ : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+    have hKpos : (0 : ℝ) < K := Nat.cast_pos.mpr hK
+    have hHpos : (0 : ℝ) < H := Nat.cast_pos.mpr hH
+    have hξ_nn : 0 ≤ ξ := by
+      rw [hξ, show (H * Fintype.card S * Fintype.card A : ℝ) = 1 by exact_mod_cast hprod1]
+      have hlog_nn : 0 ≤ Real.log ((1 : ℝ) / δ) :=
+        Real.log_nonneg ((one_le_div hδ0).mpr hδ1.le)
+      positivity
+    have hempty : {data : StageOneOneData H N S A | ¬ (
+        (∀ (h : Fin H) (π : Fin H → S → A) (s : S) (a : A),
+          (1 / 2 : ℝ) * stageOneOneEmpOcc ξ data π h s a - ξ / (4 * (N : ℝ)) ≤
+            detOcc P ρ π h s a ∧
+          detOcc P ρ π h s a ≤
+            2 * stageOneOneEmpOcc ξ data π h s a +
+              2 * stageOneOneLowVisitErr P ξ data π h s a + ξ / (4 * (N : ℝ))) ∧
+        (∀ (h : Fin H) (π : Fin H → S → A),
+          ∑ s : S, ∑ a : A, stageOneOneLowVisitErr P ξ data π h s a ≤
+            2 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) / (K : ℝ) +
+              13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ)))} = ∅ := by
+      ext data
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
+      have hlow_zero (h : Fin H) (π : Fin H → S → A) (s : S) (a : A) :
+          stageOneOneLowVisitErr P ξ data π h s a = 0 := by
+        have hh0 : h.val = 0 := by have := h.isLt; omega
+        rw [stageOneOneLowVisitErr_def]
+        refine Finset.sum_eq_zero fun j hj ↦ ?_
+        exfalso; have := (Finset.mem_filter.mp hj).2; omega
+      have heq_one (h : Fin H) (π : Fin H → S → A) (s : S) (a : A) :
+          stageOneOneEmpOcc ξ data π h s a = 1 ∧ detOcc P ρ π h s a = 1 := by
+        have hh0 : h.val = 0 := by have := h.isLt; omega
+        obtain rfl : h = ⟨0, hH⟩ := Fin.ext hh0
+        have hinit : initEmpStateDist data.1 s = 1 := by
+          rw [initEmpStateDist_apply]
+          have hcnt : (Finset.univ.filter fun n : Fin N ↦ data.1 n = s) = Finset.univ := by
+            ext n; simp [Subsingleton.elim (data.1 n) s]
+          rw [hcnt, Finset.card_univ, Fintype.card_fin, div_self hNpos.ne']
+        have hρ1 : (ρ s).toReal = 1 := by
+          have hsum := PMF.sum_toReal_eq_one ρ
+          rwa [Fintype.sum_subsingleton _ s] at hsum
+        have h0eq : Fin.castSucc (⟨0, hH⟩ : Fin H) = 0 := Fin.ext rfl
+        constructor
+        · rw [stageOneOneEmpOcc_apply, empOcc_apply,
+            ite_eq_left_iff.mpr fun h ↦ absurd (Subsingleton.elim _ _) h,
+            h0eq, empStateOcc_zero, hinit]
+        · rw [detOcc_apply,
+            ite_eq_left_iff.mpr fun h ↦ absurd (Subsingleton.elim _ _) h,
+            h0eq, detStateOcc_zero, hρ1]
+      refine ⟨fun h π s a ↦ ?_, fun h π ↦ ?_⟩
+      · obtain ⟨hemp, hdet⟩ := heq_one h π s a
+        rw [hemp, hdet, hlow_zero]
+        have hξN : 0 ≤ ξ / (4 * (N : ℝ)) := by positivity
+        constructor <;> linarith
+      · simp_rw [hlow_zero, Finset.sum_const_zero]
+        positivity
+    rw [hempty, measureReal_empty]
+    exact hδ0.le
 
 /-- Stage 1.1 high-probability occupancy estimation lemma (`lemma:occupancy`, `eq:d-error`,
 `eq:e-sum-zeta`): for sufficiently large universal constants `c_xi, C_K, C_N`, outside an event of
@@ -1153,7 +1233,7 @@ theorem lemma_occupancy :
         [MeasurableSpace A] [MeasurableSingletonClass A]
         (P : Fin H → S → A → PMF S) (ρ : PMF S) {δ : ℝ},
         1 ≤ H → 1 ≤ K → 1 ≤ N → N ≤ K * H →
-        2 ≤ H * Fintype.card S * Fintype.card A → 0 < δ → δ < 1 →
+        0 < δ → δ < 1 →
         C_K * (H : ℝ) * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) ≤ (K : ℝ) →
         C_N * √((H : ℝ) ^ 9 * (Fintype.card S : ℝ) ^ 7 * (Fintype.card A : ℝ) ^ 7 *
             (K : ℝ)) *
@@ -1176,9 +1256,14 @@ theorem lemma_occupancy :
                 13 * (Fintype.card S : ℝ) * (Fintype.card A : ℝ) * (H : ℝ) * ξ / (N : ℝ) ≤
               √((Fintype.card S : ℝ) * (Fintype.card A : ℝ) / ((H : ℝ) * (K : ℝ)))))} ≤ δ := by
   refine ⟨200000, 16, 26 * 200000, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro H K N S A _ _ _ _ _ _ _ _ _ P ρ δ hH hK hN hNKH hHSA hδ0 hδ1 hK_lb hN_lb ξ
-  have hS : 1 ≤ Fintype.card S := Nat.pos_of_ne_zero fun h0' ↦ by simp [h0'] at hHSA
-  have hA : 1 ≤ Fintype.card A := Nat.pos_of_ne_zero fun h0' ↦ by simp [h0'] at hHSA
+  intro H K N S A _ _ _ _ _ _ _ _ _ P ρ δ hH hK hN hNKH hδ0 hδ1 hK_lb hN_lb ξ
+  have hS_ne : Nonempty S := by
+    by_contra h_empty
+    let _ : IsEmpty S := not_nonempty_iff.mp h_empty
+    have hts := ρ.tsum_coe
+    simp at hts
+  have hS : 1 ≤ Fintype.card S := Fintype.card_pos
+  have hA : 1 ≤ Fintype.card A := Fintype.card_pos
   have hHpos : (0 : ℝ) < H := Nat.cast_pos.mpr hH
   have hKpos : (0 : ℝ) < K := Nat.cast_pos.mpr hK
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
@@ -1224,7 +1309,7 @@ theorem lemma_occupancy :
       _ = (1 / 2 : ℝ) * √(Sr * Ar / (Hr * Kr)) * Nr := by ring
   have hE_le : 2 * Sr * Ar / Kr + 13 * Sr * Ar * Hr * ξ / Nr ≤ √(Sr * Ar / (Hr * Kr)) := by
     linarith
-  have hexp := lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hHSA hδ0 hδ1 rfl
+  have hexp := lemma_occupancy_explicit P ρ (le_refl 200000) hH hK hN hNKH hδ0 hδ1 rfl
   refine (measureReal_mono (fun data hbad ↦ ?_) (measure_ne_top _ _)).trans hexp
   intro ⟨hd, he⟩
   apply hbad
@@ -1290,7 +1375,7 @@ theorem exists_nontrivial_occupancyConcentration_witness :
         rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)] <;> norm_num)
   have hprob1 := lemma_occupancy_explicit (H := 2) (K := 100) (N := 200) (S := Fin 2) (A := Fin 2)
     P ρ (δ := 1 / 2) (c_xi := 200000) (le_refl 200000) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by norm_num) (by norm_num)
+    (by decide) (by norm_num) (by norm_num)
     (ξ := (200000 : ℝ) * ((2 : ℕ) : ℝ) ^ 3 * (Fintype.card (Fin 2) : ℝ) ^ 3 *
       (Fintype.card (Fin 2) : ℝ) ^ 3 *
       Real.log ((2 * Fintype.card (Fin 2) * Fintype.card (Fin 2) : ℝ) / (1 / 2 : ℝ)))
@@ -1347,7 +1432,7 @@ theorem exists_nontrivial_occupancyConcentration_witness :
       _ ≤ (K₂ : ℝ) := hK_le
       _ ≤ (N₂ : ℝ) := by dsimp only [N₂]; push_cast; linarith
   have hprob2 := hocc (H := 2) (K := K₂) (N := N₂) (S := Fin 2) (A := Fin 2) P ρ (δ := 1 / 2)
-    (by decide) hK2_pos hN2_pos hN2_le (by decide) (by norm_num) (by norm_num) hK2_ge
+    (by decide) hK2_pos hN2_pos hN2_le (by norm_num) (by norm_num) hK2_ge
     (by simpa only [Nat.cast_ofNat] using hN2_ge)
   refine ⟨Fin 2, Fin 2, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,

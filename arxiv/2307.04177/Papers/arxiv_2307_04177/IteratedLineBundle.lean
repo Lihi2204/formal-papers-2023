@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Bravetti, S. Grillo, J. C. Marrero, E.
    Padron, "Kirillov structures and reduction of Hamiltonian systems by scaling and standard
-   symmetries", arXiv:2307.04177 (v1), https://arxiv.org/abs/2307.04177. Original paper copyright
+   symmetries", arXiv:2307.04177 (v3), https://arxiv.org/abs/2307.04177. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2307_04177.ScalingReduction
 This module constructs the intrinsic primal and dual smooth real line bundles over the iterated
 quotient `K₂ = (S / S_grp) / G` together with their canonical fiberwise duality pairing and the
 `EquivariantLineBundleQuotient` structure connecting `q_S.AssociatedDualLine χ → C` to
-`IterQuotientDualLine → K₂` (Sections 5.1–5.3 and Section 6 of `arXiv:2307.04177v1`).
+`IterQuotientDualLine → K₂` (Sections 5.1–5.3 and Section 6 of `arXiv:2307.04177v3`).
 
 ## Main declarations
 
@@ -39,8 +39,7 @@ quotient `K₂ = (S / S_grp) / G` together with their canonical fiberwise dualit
 
 ## Source correspondence
 
-- `arXiv:2307.04177v1`, Sections 5.1–5.3 (Theorem 5.4 `\label{p2}`) and Section 6 (Theorem 6.1
-  `\label{equiv}`).
+- `arXiv:2307.04177v3`, Sections 5.1–5.3 (Theorem 5.4) and Section 6 (Theorem 6.1).
 -/
 
 public section
@@ -97,6 +96,13 @@ def iterLocalSection
     (q_S : SmoothPrincipalQuotient IS S_grp IM S IC C)
     (q_C : SmoothPrincipalQuotient IG G IC C IK₂ K₂) (i k : K₂) : S :=
   q_S.localSection (q_C.localSection i i) (q_C.localSection i k)
+
+@[simp] theorem iterLocalSection_eq
+    (q_S : SmoothPrincipalQuotient IS S_grp IM S IC C)
+    (q_C : SmoothPrincipalQuotient IG G IC C IK₂ K₂) (i k : K₂) :
+    iterLocalSection q_S q_C i k =
+      q_S.localSection (q_C.localSection i i) (q_C.localSection i k) := by
+  rfl
 
 theorem proj_S_iterLocalSection
     (q_S : SmoothPrincipalQuotient IS S_grp IM S IC C)

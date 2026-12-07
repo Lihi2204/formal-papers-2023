@@ -1,5 +1,7 @@
 # NPHardEval: Dynamic Benchmark on Reasoning Ability of Large Language Models via Complexity Classes (`arXiv:2312.14890`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the computational-complexity foundations, the nine benchmark
 decision and optimization problems across `P`, `NP-complete`, and `NP-hard`, the graph-synthesis
 progression schedule, and the benchmark evaluation metrics from Lizhou Fan, Wenyue Hua, Lingyao Li,
@@ -11,7 +13,7 @@ Language Models via Complexity Classes* (`arXiv:2312.14890`).
 - **Title**: *NPHardEval: Dynamic Benchmark on Reasoning Ability of Large Language Models via Complexity Classes*
 - **Author(s)**: Lizhou Fan, Wenyue Hua, Lingyao Li, Haoyang Ling, Yongfeng Zhang
 - **Copyright**: Copyright © 2023 Lizhou Fan, Wenyue Hua, Lingyao Li, Haoyang Ling, Yongfeng Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.14890 (`arXiv:2312.14890`)
+- **Source**: https://arxiv.org/abs/2312.14890 (`arXiv:2312.14890v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache License 2.0 (`Apache-2.0`).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

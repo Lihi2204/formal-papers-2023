@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anuj Jakhar and Srinivas Kotyada,
    "A short note on number fields defined by exponential Taylor polynomials",
-   arXiv:2303.08100 (v1), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
+   arXiv:2303.08100 (v2), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
    Anuj Jakhar and Srinivas Kotyada, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -72,7 +72,7 @@ algebraic integers `ℤ_K`, this module establishes:
 
 ## Source correspondence
 
-* `arXiv:2303.08100v1`, Abstract and Section 1 (`\label{intro}`): algebraic number fields
+* `arXiv:2303.08100v2`, Abstract and Section 1 (`\label{intro}`): algebraic number fields
   `K = ℚ(θ)` defined by roots `θ` of `f_n(x) = ∑_{k=0}^n x^k / k!`, realized canonically for every
   `n ≥ 1` by `Papers.«arxiv-2303.08100».ExpTaylorField` and
   `Papers.«arxiv-2303.08100».exists_numberField_aeval_expTaylor`, together with integrality and
@@ -81,13 +81,13 @@ algebraic integers `ℤ_K`, this module establishes:
   `Papers.«arxiv-2303.08100».minpoly_rat_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».finrank_of_adjoin_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».finrank_ringOfIntegers_of_adjoin_of_aeval_expTaylor`).
-* `arXiv:2303.08100v1`, Section 1 (`\label{cor}`): equivalence between `[ℤ_K : ℤ[θ]] = 1` and
+* `arXiv:2303.08100v2`, Section 1 (`\label{cor}`): equivalence between `[ℤ_K : ℤ[θ]] = 1` and
   `{1, θ, ..., θ^{n-1}}` forming an integral basis of `K`
   (`Papers.«arxiv-2303.08100».span_pow_eq_adjoin_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».span_pow_coe_eq_adjoin_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».relIndex_adjoin_eq_one_iff_span_pow_eq_top`,
   `Papers.«arxiv-2303.08100».relIndex_adjoin_eq_one_iff_exists_integralBasis_pow`).
-* `arXiv:2303.08100v1`, Section 2 (`\label{eq1}`, `\label{eq2}`, and the `p ∤ n!` case in the proof
+* `arXiv:2303.08100v2`, Section 2 (`\label{eq1}`, `\label{eq2}`, and the `p ∤ n!` case in the proof
   of `\label{main}`): `Papers.«arxiv-2303.08100».relIndex_adjoin_sq_mul_discr_of_aeval_expTaylor`,
   `Papers.«arxiv-2303.08100».relIndex_adjoin_sq_mul_natAbs_discr_of_aeval_expTaylor`, and
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_of_not_dvd_factorial`.

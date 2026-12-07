@@ -1,5 +1,7 @@
 # Some Generalized Jordan Maps on Triangular Rings Force Additivity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sk Aziz, Arindam Ghosh, and Om Prakash, *"Some generalized Jordan maps on triangular rings force additivity"*, `arXiv:2301.08093v1` (`main.tex`). All definitions, intermediate lemmas, examples, and main theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the canonical shared triangular-ring carrier `FormalTriangular A B M` (`PaperLib.RingTheory.Noetherian.FormalTriangular`, `PaperLib.RingTheory.TriangularRing.Defs`).
 
 ## Formalization Notes

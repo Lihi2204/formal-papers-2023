@@ -14,9 +14,10 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2302_09643.Defs
-public import Papers.arxiv_2302_09643.DoubleBirthdays
-public import Papers.arxiv_2302_09643.Independence
-public import Papers.arxiv_2302_09643.TripleBonferroni
+import Papers.arxiv_2302_09643.DoubleBirthdays
+import Papers.arxiv_2302_09643.Independence
+import Papers.arxiv_2302_09643.TripleBonferroni
+import TauCeti.Probability.UniformSampling
 
 /-!
 # Concrete Birthday Witnesses and Exact Rational Evaluations
@@ -30,45 +31,48 @@ verified under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2302.09643».witness_senate_triple_and_double`: explicit Senate birthday assignment
+- `Papers.arxiv_2302_09643.witness_senate_triple_and_double`: explicit Senate birthday assignment
   `f : Fin 100 → Fin 365` with `exactMatchCount 3 f = 1` and `exactMatchCount 2 f = 10` (and
   hence `1 ≤ exactMatchCount 3 f`), matching the 2018 Senate configuration in Section 1.
-- `Papers.«arxiv-2302.09643».witness_pairwise_vs_three_way_pairMatch`: concrete instantiation on
+- `Papers.arxiv_2302_09643.witness_pairwise_vs_three_way_pairMatch`: concrete instantiation on
   `Fin 100 → Fin 365` showing pairwise independence (`IndepSet`) of distinct pair-coincidence
   events alongside failure of mutual independence (`¬ iIndepSet`) on a 3-cycle.
-- `Papers.«arxiv-2302.09643».witness_senate_no_collision`: exact Senate no-collision probability
+- `Papers.arxiv_2302_09643.witness_senate_no_collision`: exact Senate no-collision probability
   `365.descFactorial 100 / 365 ^ 100` and strict positivity on `Fin 100 → Fin 365`.
-- `Papers.«arxiv-2302.09643».witness_tripleMatch_positive_correlation`: overlapping triple
+- `Papers.arxiv_2302_09643.witness_tripleMatch_positive_correlation`: overlapping triple
   coincidence probability `1 / 365 ^ 3 > 1 / 365 ^ 4` on `Fin 100 → Fin 365`.
-- `Papers.«arxiv-2302.09643».witness_senate_day_multiplicity_dependence`: exact rational formulas
+- `Papers.arxiv_2302_09643.witness_senate_day_multiplicity_dependence`: exact rational formulas
   and strict conditional decreases `P(B^r_{b₂} | B^r_{b₁}) < P(B^r_{b₁})` for `r = 2, 3` on
   distinct days `b₁ ≠ b₂` in `Fin 365`.
-- `Papers.«arxiv-2302.09643».exact_tripleIncExc_fin6_fin3`: exact rational checks of
+- `Papers.arxiv_2302_09643.exact_tripleIncExc_fin6_fin3`: exact rational checks of
   `tripleIncExcTerm 6 3 1 = 160 / 243`, `tripleIncExcTerm 6 3 2 = 20 / 243`,
   `bonferroniLower 6 3 1 = 140 / 243`, and `ℙ(T ≥ 1) = 140 / 243` on `Fin 6 → Fin 3`.
-- `Papers.«arxiv-2302.09643».exact_hockingSchwetman_fin4_fin6`: exact rational checks of
+- `Papers.arxiv_2302_09643.exact_hockingSchwetman_fin4_fin6`: exact rational checks of
   `hockingSchwetmanProb 4 6 0 = 5 / 18`, `hockingSchwetmanProb 4 6 1 = 5 / 9`,
   `hockingSchwetmanProb 4 6 2 = 5 / 72`, and their partition sum `65 / 72` on `Fin 4 → Fin 6`.
-- `Papers.«arxiv-2302.09643».exact_mckinney_fin4_fin6`: exact rational verification that
+- `Papers.arxiv_2302_09643.exact_mckinney_fin4_fin6`: exact rational verification that
   `mckinneyProfileProb 4 6 3` on `(c 1 = 2, c 2 = 1)` equals `5 / 9 = hockingSchwetmanProb 4 6 1`.
-- `Papers.«arxiv-2302.09643».exact_tripleProb_zero_checks`: exact rational evaluations
+- `Papers.arxiv_2302_09643.exact_tripleProb_zero_checks`: exact rational evaluations
   `τ_0(6, 3) = 103 / 243` and `τ_0(4, 6) = 49 / 54` (contrasting with
   `∑_{k=0}^2 p_k(4, 6) = 65 / 72`).
-- `Papers.«arxiv-2302.09643».senate_bonferroni_first_bounds_pos`,
-  `Papers.«arxiv-2302.09643».senate_bonferroni_bracket`: positivity and full monotone bracketing
+- `Papers.arxiv_2302_09643.senate_bonferroni_first_bounds_pos`,
+  `Papers.arxiv_2302_09643.senate_bonferroni_bracket`: positivity and full monotone bracketing
   `v_1(100, 365) ≤ v_m(100, 365) ≤ ℙ(T ≥ 1) ≤ u_m(100, 365) ≤ u_1(100, 365)` for every `m ≥ 1`.
-- `Papers.«arxiv-2302.09643».senate_double_underdispersion`: strict underdispersion
+- `Papers.arxiv_2302_09643.senate_double_underdispersion`: strict underdispersion
   `Var(D) < 𝔼[D]` for the Senate double-birthday count on `Fin 100 → Fin 365`.
-- `Papers.«arxiv-2302.09643».counterexample_double_underdispersion_fin4_fin2`: boundary
+- `Papers.arxiv_2302_09643.counterexample_double_underdispersion_fin4_fin2`: boundary
   counterexample at `(n = 4, d = 2)` where `(𝔼[D])^2 = 9 / 16 < 3 / 4 = 𝔼[D(D - 1)]`, showing
   sharpness of the `(d, n) ≠ (2, 4)` side condition.
-- `Papers.«arxiv-2302.09643».witness_senate_hockingSchwetman_non_poisson`: proof that the Senate
+- `Papers.arxiv_2302_09643.witness_senate_hockingSchwetman_non_poisson`: proof that the Senate
   Hocking–Schwetman sequence `hockingSchwetmanProb 100 365 k` is not proportional to any Poisson
   distribution.
-- `Papers.«arxiv-2302.09643».witness_quadruple_match_no_triple_fin4_fin6`: witness `fun _ ↦ 0`
-  on `Fin 4 → Fin 6` with `exactMatchCount 3 f = 0` and a quadruple match, showing why
-  `∑_k p_k = P(∀ b, |f⁻¹(b)| ≤ 2)` differs from `P(T = 0)` for `n ≥ 4`.
-- `Papers.«arxiv-2302.09643».senate_exactTripleProb_zero_enclosure`: Senate (`n = 100, d = 365`)
+- `Papers.arxiv_2302_09643.witness_quadruple_match_no_triple_fin4_fin6`,
+  `Papers.arxiv_2302_09643.sum_hockingSchwetmanProb_le_exactTripleProb_zero`,
+  `Papers.arxiv_2302_09643.sum_hockingSchwetmanProb_eq_exactTripleProb_zero_of_le_three`,
+  `Papers.arxiv_2302_09643.sum_hockingSchwetmanProb_lt_exactTripleProb_zero`: sharp comparison
+  showing `∑_k p_k(n, d) = τ_0(n, d)` when `n ≤ 3` and `∑_k p_k(n, d) < τ_0(n, d)` for all
+  `4 ≤ n` and `0 < d`.
+- `Papers.arxiv_2302_09643.senate_exactTripleProb_zero_enclosure`: Senate (`n = 100, d = 365`)
   Bonferroni enclosure `1 - u_m(100 - 3k, 365 - k) ≤ τ_0(100 - 3k, 365 - k) ≤
   1 - v_m(100 - 3k, 365 - k)` for all `k ≤ 33` and `m ≥ 1`.
 
@@ -84,7 +88,10 @@ verified under standard Lean axioms.
     `senate_bonferroni_first_bounds_pos`, `senate_bonferroni_bracket`.
   - Section 2.2 (lines 251–295): `senate_double_underdispersion`,
     `counterexample_double_underdispersion_fin4_fin2`, `exact_hockingSchwetman_fin4_fin6`,
-    `witness_senate_hockingSchwetman_non_poisson`, `witness_quadruple_match_no_triple_fin4_fin6`.
+    `witness_senate_hockingSchwetman_non_poisson`, `witness_quadruple_match_no_triple_fin4_fin6`,
+    `sum_hockingSchwetmanProb_le_exactTripleProb_zero`,
+    `sum_hockingSchwetmanProb_eq_exactTripleProb_zero_of_le_three`,
+    `sum_hockingSchwetmanProb_lt_exactTripleProb_zero`.
   - Section 2.3 (lines 307–370): `exact_mckinney_fin4_fin6`,
     `exact_tripleProb_zero_checks`, `senate_exactTripleProb_zero_enclosure`.
 -/
@@ -378,7 +385,7 @@ theorem exact_tripleIncExc_fin6_fin3 :
       (uniformOn (Set.univ : Set (Fin 6 → Fin 3))).real {f | 1 ≤ exactMatchCount 3 f} =
         140 / 243 := by
     rw [prob_pos_exactMatchCount_three_eq_alternating_sum (by decide : 0 < 3)]
-    exact hv1
+    simpa [bonferroniLower_def] using hv1
   exact ⟨hq1, hq2, hv1, hprob⟩
 
 /-- Exact rational evaluation of the Hocking–Schwetman probabilities `p_0(4, 6) = 5 / 18`,
@@ -638,5 +645,115 @@ theorem senate_exactTripleProb_zero_enclosure :
   exact ⟨by linarith, by linarith⟩
 
 end SenateGuarantees
+
+/-! ### Sharp Comparison Between `∑ p_k(n, d)` and `τ_0(n, d)` -/
+
+section HockingSchwetmanVsNoTriple
+
+private lemma exactMatchCount_three_eq_zero_of_le_two {n d : ℕ} {f : Fin n → Fin d}
+    (hf : ∀ b : Fin d, {i : Fin n | f i = b}.ncard ≤ 2) :
+    exactMatchCount 3 f = 0 := by
+  rw [exactMatchCount_def]
+  have hempty : {b : Fin d | {i : Fin n | f i = b}.ncard = 3} = ∅ := by
+    ext b
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    have hle := hf b
+    omega
+  rw [hempty, Set.ncard_empty]
+
+/-- Every configuration with all birthday fiber sizes at most `2` has zero exact triple
+birthdays, so `∑_{k=0}^{⌊n/2⌋} p_k(n, d) ≤ τ_0(n, d)` for all `0 < d`. -/
+theorem sum_hockingSchwetmanProb_le_exactTripleProb_zero {n d : ℕ} (hd : 0 < d) :
+    ∑ k ∈ Finset.range (n / 2 + 1), hockingSchwetmanProb n d k ≤ exactTripleProb n d 0 := by
+  let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  rw [sum_hockingSchwetmanProb_eq_prob_max_mult_le_two hd, exactTripleProb_def]
+  refine measureReal_mono ?_
+  intro f hf
+  simp only [Set.mem_ofPred_eq] at hf ⊢
+  exact exactMatchCount_three_eq_zero_of_le_two hf
+
+/-- For `n ≤ 3` and `0 < d`, no day can have multiplicity `≥ 4`, so `∑_{k=0}^{⌊n/2⌋} p_k(n, d)`
+equals `τ_0(n, d)`. -/
+theorem sum_hockingSchwetmanProb_eq_exactTripleProb_zero_of_le_three {n d : ℕ}
+    (hd : 0 < d) (hn : n ≤ 3) :
+    ∑ k ∈ Finset.range (n / 2 + 1), hockingSchwetmanProb n d k = exactTripleProb n d 0 := by
+  let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  rw [sum_hockingSchwetmanProb_eq_prob_max_mult_le_two hd, exactTripleProb_def]
+  congr 1
+  ext f
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · intro hf
+    exact exactMatchCount_three_eq_zero_of_le_two hf
+  · intro hf b
+    have hle3 : {i : Fin n | f i = b}.ncard ≤ 3 := by
+      calc
+        {i : Fin n | f i = b}.ncard ≤ (Set.univ : Set (Fin n)).ncard :=
+          Set.ncard_le_ncard (Set.subset_univ _) (Set.toFinite _)
+        _ = n := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+        _ ≤ 3 := hn
+    have hne3 : {i : Fin n | f i = b}.ncard ≠ 3 := by
+      intro h3
+      have hpos : 0 < exactMatchCount 3 f := by
+        rw [exactMatchCount_def]
+        exact (Set.ncard_pos (Set.toFinite _)).mpr ⟨b, h3⟩
+      omega
+    omega
+
+/-- For all `4 ≤ n` and `0 < d`, quadruple (or higher) coincidences have zero exact triple
+birthdays, making `∑_{k=0}^{⌊n/2⌋} p_k(n, d) < τ_0(n, d)` strictly smaller than `P(T = 0)`
+(`SenateBD.tex`, Section 2.2, lines 289–295). -/
+theorem sum_hockingSchwetmanProb_lt_exactTripleProb_zero {n d : ℕ} (hd : 0 < d) (hn : 4 ≤ n) :
+    ∑ k ∈ Finset.range (n / 2 + 1), hockingSchwetmanProb n d k < exactTripleProb n d 0 := by
+  classical
+  let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  rw [sum_hockingSchwetmanProb_eq_prob_max_mult_le_two hd, exactTripleProb_def]
+  let A : Set (Fin n → Fin d) := {f | ∀ b : Fin d, {i : Fin n | f i = b}.ncard ≤ 2}
+  let B : Set (Fin n → Fin d) := {f | exactMatchCount 3 f = 0}
+  have hsub : A ⊆ B := by
+    intro f hf
+    simp only [A, B, Set.mem_ofPred_eq] at hf ⊢
+    exact exactMatchCount_three_eq_zero_of_le_two hf
+  let f₀ : Fin n → Fin d := fun _ ↦ ⟨0, hd⟩
+  have hf₀_mem : f₀ ∈ B := by
+    simp only [B, Set.mem_ofPred_eq, exactMatchCount_def]
+    have hempty : {b : Fin d | {i : Fin n | f₀ i = b}.ncard = 3} = ∅ := by
+      ext b
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      by_cases hb : b = ⟨0, hd⟩
+      · subst hb
+        have huniv : {i : Fin n | f₀ i = ⟨0, hd⟩} = Set.univ := by ext i; simp [f₀]
+        rw [huniv, Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+        omega
+      · have hnone : {i : Fin n | f₀ i = b} = ∅ := by
+          ext i; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, f₀]
+          exact fun h ↦ hb h.symm
+        rw [hnone, Set.ncard_empty]
+        omega
+    rw [hempty, Set.ncard_empty]
+  have hf₀_not : f₀ ∉ A := by
+    intro hmem
+    have hle := hmem ⟨0, hd⟩
+    have huniv : {i : Fin n | f₀ i = ⟨0, hd⟩} = Set.univ := by ext i; simp [f₀]
+    rw [huniv, Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin] at hle
+    omega
+  have hssub : A ⊂ B := Set.ssubset_iff_subset_ne.mpr ⟨hsub, fun hEq ↦ hf₀_not (hEq ▸ hf₀_mem)⟩
+  have hncard_lt : A.ncard < B.ncard := Set.ncard_lt_ncard hssub (Set.toFinite B)
+  have hreal_eq : ∀ S : Set (Fin n → Fin d),
+      (uniformOn (Set.univ : Set (Fin n → Fin d))).real S =
+        (S.ncard : ℝ) / ((d ^ n : ℕ) : ℝ) := by
+    intro S
+    rw [measureReal_def, TauCeti.Probability.uniformOn_toReal]
+    have hinter : {f : Fin n → Fin d // f ∈ Set.univ ∩ S} ≃ {f : Fin n → Fin d // f ∈ S} :=
+      Equiv.subtypeEquivRight (fun f ↦ by simp)
+    have huniv : Nat.card {f : Fin n → Fin d // f ∈ (Set.univ : Set (Fin n → Fin d))} = d ^ n := by
+      rw [Nat.card_congr (Equiv.Set.univ _), Nat.card_fun,
+        Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_fin]
+    rw [Nat.card_congr hinter, Nat.card_coe_set_eq, huniv]
+  rw [hreal_eq A, hreal_eq B]
+  have hden : (0 : ℝ) < ((d ^ n : ℕ) : ℝ) := by positivity
+  exact div_lt_div_of_pos_right (Nat.cast_lt.mpr hncard_lt) hden
+
+end HockingSchwetmanVsNoTriple
 
 end Papers.arxiv_2302_09643

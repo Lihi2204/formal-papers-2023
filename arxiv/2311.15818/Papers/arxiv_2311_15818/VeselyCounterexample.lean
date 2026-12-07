@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Syamantak Das, Tanmoy Paul, "A study on various generalizations of Generalized centers $(GC)$ in
-   Banach spaces", arXiv:2311.15818 (v1), https://arxiv.org/abs/2311.15818, DOI:
+   Banach spaces", arXiv:2311.15818 (v2), https://arxiv.org/abs/2311.15818, DOI:
    https://doi.org/10.1080/02331934.2024.2410253#d1e328. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Veselý's $c_0$-Hyperplane Criterion and Erratum on `main.tex` Line 227
 
 This module formalizes Subsection 1.3 (`main.tex` lines 227–228) of Das and Paul
-(`arXiv:2311.15818v1`) directly on the canonical carrier `C₀(ℕ, ℝ)` (`ZeroAtInftyContinuousMap ℕ ℝ`)
+(`arXiv:2311.15818v2`) directly on the canonical carrier `C₀(ℕ, ℝ)` (`ZeroAtInftyContinuousMap ℕ ℝ`)
 and its dual pairing `ZeroAtInftyContinuousMap.dualEquiv ℝ ℕ : ℓ₁(ℕ) ≃ₗᵢ[ℝ] StrongDual ℝ C₀(ℕ, ℝ)`,
 establishing both the refutation of the literal hypothesis stated at `main.tex` line 227 and the
 corrected Veselý (2002) theorem:
@@ -54,7 +54,7 @@ corrected Veselý (2002) theorem:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2311.15818v1`), Subsection 1.3:
+* `main.tex` (`arXiv:2311.15818v2`), Subsection 1.3:
   - Lines 227–228: `not_hasClassGC_ker_dualEquiv_of_two_mul_lt`,
     `not_hasClassGC_lp_one_ker_dualEquiv_of_two_mul_lt`,
     `exists_infiniteSupport_two_mul_norm_sup_lt_and_not_hasClassGC_lp_one`.

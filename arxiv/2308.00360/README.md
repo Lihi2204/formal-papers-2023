@@ -1,16 +1,18 @@
 # An Efficient Algorithm for Computational Protein Design Problem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in:
 
 - **Title**: An Efficient Algorithm for Computational Protein Design Problem
 - **Authors**: Yukai Zheng, Weikun Chen, Qingna Li
-- **Source**: [https://arxiv.org/abs/2308.00360](https://arxiv.org/abs/2308.00360) (`arXiv:2308.00360v1`, 2023-08-01)
+- **Source**: [https://arxiv.org/abs/2308.00360](https://arxiv.org/abs/2308.00360) (`arXiv:2308.00360v2`, 2023-08-01)
 
 ## Formalization Notes
 
 Statement discrepancies identified during the formalization of Yukai Zheng, Weikun Chen, and
 Qingna Li, *An Efficient Algorithm for Computational Protein Design Problem*
-(`arXiv:2308.00360v1`, `interactnlmsample.tex`).
+(`arXiv:2308.00360v2`, `interactnlmsample.tex`).
 
 ### 1. Theorem 4.3(iii) — Tied blockwise argmax does not force strict argmax equality along a subsequence
 
@@ -59,7 +61,7 @@ Qingna Li, *An Efficient Algorithm for Computational Protein Design Problem*
 - **Title**: *An Efficient Algorithm for Computational Protein Design Problem*
 - **Author(s)**: Yukai Zheng, Weikun Chen, Qingna Li
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: [https://arxiv.org/abs/2308.00360](https://arxiv.org/abs/2308.00360) (`arXiv:2308.00360v1`); arXiv math.OC (2023-08-01)
+- **Source**: [https://arxiv.org/abs/2308.00360](https://arxiv.org/abs/2308.00360) (`arXiv:2308.00360v2`); arXiv math.OC (2023-08-01)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication ([https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/), legal code: [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2308_00360.lean` and `Papers/arxiv_2308_00360/**/*.lean`), and `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -67,7 +69,7 @@ Qingna Li, *An Efficient Algorithm for Computational Protein Design Problem*
 ## Scope
 
 The formalization proves all mathematical results from Sections 2–4 and Appendix A of
-`arXiv:2308.00360v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+`arXiv:2308.00360v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 using no external axioms or custom assumptions.
 
 - **Covered**:

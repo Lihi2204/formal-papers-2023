@@ -21,7 +21,7 @@ maps on nilmanifolds* (`arXiv:2304.04438v1`), in standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2304_04438
 
 open ContinuousMap Set Topology PaperLib.Topology
@@ -163,7 +163,7 @@ variable (hp : IsQuotientCoveringMap p π) {n : ℕ} (f : nValuedMap X n)
   (F : C(E, orbitConfigSpace p n)) (hF : proj ∘ F = f ∘ p)
 
 /-- Fixed-point class $p\mathrm{Fix}(\alpha \bar{f}^*_i)$ of a lift-factor class. -/
-noncomputable def fixedPointClass (c : Quotient (liftFactorSetoid hp f F hF)) : Set X :=
+@[expose] noncomputable def fixedPointClass (c : Quotient (liftFactorSetoid hp f F hF)) : Set X :=
   Dynamics.fixedPointClass hp f F hF c
 theorem fixedPointClass_def (c : Quotient (liftFactorSetoid hp f F hF)) :
     fixedPointClass hp f F hF c = Dynamics.fixedPointClass hp f F hF c := rfl
@@ -186,16 +186,18 @@ theorem existsUnique_liftFactor_eq_basic (F' : C(E, orbitConfigSpace p n))
   rw [hEq]; exact Dynamics.existsUnique_liftFactorMap_eq hp f F F' hF hF' (1 : π) j
 
 /-- Deck-lifting homomorphism $\psi_f : \pi \to \pi^n \rtimes \Sigma_n$ (`main.tex`, line 155). -/
-noncomputable def deckLiftHom : π →* TauCeti.WreathProduct π (Fin n) := liftDeckHom hp f F hF
+@[expose] noncomputable def deckLiftHom : π →* TauCeti.WreathProduct π (Fin n) :=
+  liftDeckHom hp f F hF
 /-- Induced permutation homomorphism $\sigma : \pi \to \Sigma_n$ (`main.tex`, line 159). -/
-noncomputable def deckPermHom : π →* Equiv.Perm (Fin n) := liftPermHom hp f F hF
+@[expose] noncomputable def deckPermHom : π →* Equiv.Perm (Fin n) := liftPermHom hp f F hF
 /-- Component maps $\phi_i : \pi \to \pi$ of $\psi_f(\gamma)$ (`main.tex`, line 158). -/
-noncomputable def deckFactorMap (i : Fin n) (γ : π) : π := (deckLiftHom hp f F hF γ).left i
+@[expose] noncomputable def deckFactorMap (i : Fin n) (γ : π) : π :=
+  (deckLiftHom hp f F hF γ).left i
 theorem deckLiftHom_apply (γ : π) :
     deckLiftHom hp f F hF γ = ⟨fun i ↦ deckFactorMap hp f F hF i γ, deckPermHom hp f F hF γ⟩ :=
   SemidirectProduct.ext rfl rfl
 
-/-- **Equation (1)** (`arXiv:2304.04438v1`, `\eqref{f* na gamma}`, p. 4):
+/-- **Equation (1)** (`arXiv:2304.04438v1`, p. 4):
 $\bar{f}^*_i \circ \gamma = \phi_i(\gamma) \circ \bar{f}^*_{\sigma_\gamma^{-1}(i)}$. -/
 theorem liftFactor_comp_deck (i : Fin n) (γ : π) (e : E) :
     liftFactorMap F (1 : π) i (γ • e) = deckFactorMap hp f F hF i γ •
@@ -212,7 +214,8 @@ theorem liftFactorActionRel_iff (α β : π) (i j : Fin n) :
     liftFactorSetoid_iff]; rfl
 
 /-- Stabilizer subgroup $S_i = \{\gamma \in \pi \mid \sigma_\gamma(i) = i\}$ (`line 195`). -/
-noncomputable def sigmaStabilizer (i : Fin n) : Subgroup π := liftPermStabilizer hp f F hF i
+@[expose] noncomputable def sigmaStabilizer (i : Fin n) : Subgroup π :=
+  liftPermStabilizer hp f F hF i
 @[simp] theorem mem_sigmaStabilizer_iff (i : Fin n) (γ : π) :
     γ ∈ sigmaStabilizer hp f F hF i ↔ deckPermHom hp f F hF γ i = i := Iff.rfl
 theorem finiteIndex_sigmaStabilizer (i : Fin n) : (sigmaStabilizer hp f F hF i).FiniteIndex :=
@@ -226,10 +229,10 @@ theorem index_sigmaStabilizer_eq_card_orbit (i : Fin n) :
   rw [MulAction.mem_orbit_iff, permOrbitSetoid_iff]
   rfl
 /-- Restriction $\phi_i|_{S_i} : S_i \to \pi$ as a group homomorphism (`lines 196–198`). -/
-noncomputable def deckFactorHom (i : Fin n) : sigmaStabilizer hp f F hF i →* π :=
+@[expose] noncomputable def deckFactorHom (i : Fin n) : sigmaStabilizer hp f F hF i →* π :=
   liftFactorHom hp f F hF i
 @[simp] theorem deckFactorHom_apply (i : Fin n) (γ : sigmaStabilizer hp f F hF i) :
-    deckFactorHom hp f F hF i γ = deckFactorMap hp f F hF i γ.1 := rfl
+    deckFactorHom hp f F hF i γ = deckFactorMap hp f F hF i γ.1 := by rfl
 
 /-- Equivalence between twisted-conjugacy classes of $\phi_i|_{S_i}$ and lift-factor classes. -/
 noncomputable def sigmaOrbitLiftFactorEquiv {O : Quotient (permOrbitSetoid hp f F hF)}
@@ -264,14 +267,15 @@ theorem reidemeisterNumber_sigmaStabilizer_congr {i j : Fin n}
     (ENat.card_congr (sigmaOrbitLiftFactorEquiv hp f F hF hj)).symm
 
 /-- Fixed-point class $p\mathrm{Fix}(\gamma \bar{f}^*_i)$ indexed by $[\gamma]_i$. -/
-noncomputable def sigmaClassFixedPointClass (i : Fin n)
+@[expose] noncomputable def sigmaClassFixedPointClass (i : Fin n)
     (c : Group.TwistedConj.Quotient (deckFactorHom hp f F hF i)) : Set X :=
   fixedPointClass hp f F hF (Quotient.liftOn c
     (fun γ ↦ Quotient.mk (liftFactorSetoid hp f F hF) (γ, i))
     fun _ _ ⟨δ, hδ⟩ ↦ Quotient.sound ((liftFactorSetoid_iff hp f F hF _ _).mpr
       ⟨δ.1, (mem_sigmaStabilizer_iff hp f F hF i δ.1).mp δ.2, hδ⟩))
 @[simp] theorem sigmaClassFixedPointClass_mk (i : Fin n) (γ : π) :
-    sigmaClassFixedPointClass hp f F hF i (Quotient.mk _ γ) = p '' {e : E | γ • F e i = e} := rfl
+    sigmaClassFixedPointClass hp f F hF i (Quotient.mk _ γ) = p '' {e : E | γ • F e i = e} := by
+  rfl
 
 /-- Disjoint $\sigma$-class fixed-point decomposition (`main.tex`, lines 200–204). -/
 theorem fixSet_eq_biUnion_sigmaClasses {r : ℕ} (t : Fin r → Fin n)
@@ -365,7 +369,7 @@ private lemma enatCard_stabilizerTwistedSetoid_eq (hp : IsQuotientCoveringMap p 
   exact ENat.card_congr <| Quotient.congrRight fun α β ↦
     stabilizerTwistedSetoid_iff hp f F hF i α β
 
-/-- **Equation (2)** (`arXiv:2304.04438v1`, `\eqref{Som Reidemeister Getallen}`, p. 5):
+/-- **Equation (2)** (`arXiv:2304.04438v1`, p. 5):
 representative-choice form $R(f) = \sum_{[i_k]} R_{i_k}(f)$. -/
 theorem reidemeisterNumber_eq_sum_sigmaClasses_of_rep (hp : IsQuotientCoveringMap p π) {n : ℕ}
     (f : nValuedMap X n) (F : C(E, orbitConfigSpace p n)) (hF : proj ∘ F = f ∘ p)
@@ -379,7 +383,7 @@ theorem reidemeisterNumber_eq_sum_sigmaClasses_of_rep (hp : IsQuotientCoveringMa
   rw [enatCard_stabilizerTwistedSetoid_eq]
   exact reidemeisterNumber_sigmaStabilizer_congr hp f F hF
     (Quotient.exact ((Quotient.out_eq O).trans (hrep O).symm))
-/-- **Equation (2)** (`arXiv:2304.04438v1`, `\eqref{Som Reidemeister Getallen}`, p. 5). -/
+/-- **Equation (2)** (`arXiv:2304.04438v1`, p. 5). -/
 theorem reidemeisterNumber_eq_sum_sigmaClasses (hp : IsQuotientCoveringMap p π) {n : ℕ}
     (f : nValuedMap X n) (F : C(E, orbitConfigSpace p n)) (hF : proj ∘ F = f ∘ p) :
     reidemeisterNumber hp f = ∑ᶠ O : Quotient (permOrbitSetoid hp f F hF),
@@ -398,7 +402,7 @@ theorem reidemeisterNumber_eq_sum_transversal (hp : IsQuotientCoveringMap p π) 
 
 variable [CompactSpace X]
 /-- Multivalued Nielsen number $N(f) \in \mathbb{N}$ of essential fixed-point classes. -/
-noncomputable def nielsenNumber (hp : IsQuotientCoveringMap p π) {n : ℕ}
+@[expose] noncomputable def nielsenNumber (hp : IsQuotientCoveringMap p π) {n : ℕ}
     (f : nValuedMap X n) : ℕ := Dynamics.nielsenNumberOfCover hp f
 theorem nielsenNumber_def (hp : IsQuotientCoveringMap p π) {n : ℕ} (f : nValuedMap X n) :
     nielsenNumber hp f = Dynamics.nielsenNumberOfCover hp f := rfl
@@ -446,7 +450,7 @@ end ReidemeisterAndNielsen
 
 section SubmapsAndIrreducibility
 /-- `g` is a submap of `f` if $g(x) \subseteq f(x)$ for all $x \in X$ (`main.tex`, line 1204). -/
-def IsSubmap {X : Type u} [TopologicalSpace X] {m n : ℕ} (g : nValuedMap X m)
+@[expose] def IsSubmap {X : Type u} [TopologicalSpace X] {m n : ℕ} (g : nValuedMap X m)
     (f : nValuedMap X n) : Prop := UnorderedConfigurationSpace.IsSubmap g f
 theorem isSubmap_iff {X : Type u} [TopologicalSpace X] {m n : ℕ} {g : nValuedMap X m}
     {f : nValuedMap X n} : IsSubmap g f ↔ ∀ x : X, (g x).support ⊆ (f x).support := Iff.rfl
@@ -455,7 +459,7 @@ theorem IsSubmap.card_le {X : Type u} [TopologicalSpace X] [Nonempty X] {m n : �
   obtain ⟨x⟩ := ‹Nonempty X›; rw [← ncard_nValuedMap_support g x, ← ncard_nValuedMap_support f x]
   exact Set.ncard_le_ncard (h x) (UnorderedConfigurationSpace.finite_support (f x))
 /-- An $n$-valued map `f` is irreducible when `n > 0` and admits no $m$-valued submap ($m < n$). -/
-def IsIrreducible {X : Type u} [TopologicalSpace X] {n : ℕ} (f : nValuedMap X n) : Prop :=
+@[expose] def IsIrreducible {X : Type u} [TopologicalSpace X] {n : ℕ} (f : nValuedMap X n) : Prop :=
   UnorderedConfigurationSpace.IsIrreducibleMap f
 theorem IsIrreducible.pos {X : Type u} [TopologicalSpace X] {n : ℕ} {f : nValuedMap X n}
     (hf : IsIrreducible f) : 0 < n := Fintype.card_fin n ▸ Fintype.card_pos_iff.mpr hf.1
@@ -488,7 +492,7 @@ variable {E : Type u} {X : Type v} [TopologicalSpace E] [PreconnectedSpace E] [N
   (F : C(E, orbitConfigSpace p n)) (hF : proj ∘ F = f ∘ p)
 
 /-- Size $n_O$ of a $\sigma$-orbit `O : Quotient (permOrbitSetoid hp f F hF)`. -/
-noncomputable def orbitSize (O : Quotient (permOrbitSetoid hp f F hF)) : ℕ :=
+@[expose] noncomputable def orbitSize (O : Quotient (permOrbitSetoid hp f F hF)) : ℕ :=
   Nat.card (orbitIndex hp f F hF O)
 theorem orbitSize_eq_card_subtype (O : Quotient (permOrbitSetoid hp f F hF)) :
     orbitSize hp f F hF O =

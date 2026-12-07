@@ -1,20 +1,10 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaiez, Chuanju Xu, "An
-   efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-   arXiv:2310.10506, https://arxiv.org/abs/2310.10506. Original paper copyright (c) 2023 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yayu Guo, Mejdi Azaïez, and Chuanju Xu,
 "An efficient numerical method for the anisotropic phase field dendritic crystal growth model",
-arXiv:2310.10506 (v11), https://arxiv.org/abs/2310.10506.
+arXiv:2310.10506 (v1), https://arxiv.org/abs/2310.10506.
 Original paper copyright (c) 2023 Yayu Guo, Mejdi Azaïez, and Chuanju Xu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Algebraic and analytical time-discretization core for the stabilized BDF-$k$ ($k = 1, 2, 3$) and
 relaxed generalized scalar auxiliary variable (SAV) scheme of Yayu Guo, Mejdi Azaïez, and Chuanju
 Xu, *"An efficient numerical method for the anisotropic phase field dendritic crystal growth
-model"* (`arXiv:2310.10506v11`, Section 3.1):
+model"* (`arXiv:2310.10506v1`, Section 3.1):
 
 - BDF-$k$ leading coefficients $\alpha_k$, step-history linear operators $A_k$, and explicit
   $k$-th order extrapolation operators $B_k$ ($k = 1, 2, 3$) on $\mathbb{Z}$-indexed trajectories
@@ -97,21 +87,21 @@ model"* (`arXiv:2310.10506v11`, Section 3.1):
 ## Source correspondence
 
 - `v11.tex`, Section 3.1 (lines 339–560):
-  - `\label{2.4}`, `\label{2.4b}` (lines 350–375): `bdfAlpha`, `bdfA`, `bdfB`,
+  - Eqs. `(3.1a)`–`(3.1b)` (lines 350–375): `bdfAlpha`, `bdfA`, `bdfB`,
     `bdf1_multistepDefect_eq`, `bdf2_multistepDefect_eq`, `bdf3_multistepDefect_eq`,
     `norm_bdf1_truncation_le`, `norm_bdf2_truncation_le`, `norm_bdf3_truncation_le`,
     `bdfB_poly_exact`, `norm_sub_bdfB_one_le`, `norm_sub_bdfB_two_le`, `norm_sub_bdfB_three_le`.
-  - `\label{2.4c}`, `\label{2.12}` (lines 355, 405–417): `predictorBarQ`,
+  - Eqs. `(3.1c)`, `(3.6)` (lines 355, 405–417): `predictorBarQ`,
     `predictor_eq_iff_barQ`, `predictorBarQ_nonneg`, `predictorBarQ_pos`, `predictorBarQ_le`,
     `abs_one_sub_savEta`.
-  - `\label{2.4d}`, `\label{2.14}` (lines 377–383,
-    489–516): `savXi`, `savEta`, `savEtaPoly`, `savPolyBound`, `savEta_eq_mul_savEtaPoly`,
-    `savEta_two_pos_of_pos`, `abs_savEtaPoly_le`, `abs_savXi_le_div`, `abs_savXi_le`,
-    `abs_savEta_savXi_le`, `savEta_savXi_sq_mul_le_div_four`, `savEta_savXi_sq_mul_le`.
-  - `\label{2.5}`, `\label{2.9}`
-    (lines 385–392, 434–487, 535–548): `relaxedQ`, `relaxedQ_sub_div_le_iff_opt3`, `selectZeta`,
-    `selectZeta_of_le`, `selectZeta_of_lt_of_nonneg`, `selectZeta_of_lt_of_neg`,
-    `selectZeta_mem_Icc`, `relaxedQ_selectZeta_satisfies`, `selectZeta_le_of_satisfies`,
+  - Eqs. `(3.2)`, `(3.11)` (lines 377–383, 489–516): `savXi`, `savEta`, `savEtaPoly`,
+    `savPolyBound`, `savEta_eq_mul_savEtaPoly`, `savEta_two_pos_of_pos`, `abs_savEtaPoly_le`,
+    `abs_savXi_le_div`, `abs_savXi_le`, `abs_savEta_savXi_le`,
+    `savEta_savXi_sq_mul_le_div_four`, `savEta_savXi_sq_mul_le`.
+  - Eqs. `(3.4)`–`(3.5)`, `(3.7)`–`(3.8)` (lines 385–392, 434–487, 535–548):
+    `relaxedQ`, `relaxedQ_sub_div_le_iff_opt3`, `selectZeta`, `selectZeta_of_le`,
+    `selectZeta_of_lt_of_nonneg`, `selectZeta_of_lt_of_neg`, `selectZeta_mem_Icc`,
+    `relaxedQ_selectZeta_satisfies`, `selectZeta_le_of_satisfies`,
     `abs_relaxedQ_selectZeta_sub_le`, `relaxedQ_selectZeta_of_le`,
     `relaxedQ_selectZeta_of_lt_of_nonneg`, `selectZeta_pos_of_lt_of_neg`,
     `relaxedQ_le_of_predictor`, `relaxedQ_nonneg_of_predictor`, `relaxedQ_pos_of_predictor`,
@@ -122,7 +112,7 @@ model"* (`arXiv:2310.10506v11`, Section 3.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 
@@ -133,6 +123,7 @@ namespace Papers.arxiv_2310_10506
 /-- Leading coefficient $\alpha_k$ of the $k$-step Backward Differentiation Formula for
 $k = 1, 2, 3$ ($\alpha_1 = 1$, $\alpha_2 = 3/2$, $\alpha_3 = 11/6$, defaulting to $1$ outside
 $\{1, 2, 3\}$). -/
+@[expose]
 noncomputable def bdfAlpha : ℕ → ℝ | 1 => 1 | 2 => 3 / 2 | 3 => 11 / 6 | _ => 1
 lemma bdfAlpha_def (k : ℕ) : bdfAlpha k = match k with
   | 1 => 1 | 2 => 3 / 2 | 3 => 11 / 6 | _ => 1 := rfl
@@ -150,6 +141,7 @@ theorem bdfAlpha_pos (k : ℕ) : 0 < bdfAlpha k := lt_of_lt_of_le zero_lt_one (o
 /-- Historical state combination $A_k(\varphi^n)$ of the $k$-step Backward Differentiation Formula
 on a $\mathbb{Z}$-indexed trajectory $\varphi : \mathbb{Z} \to V$ for $k = 1, 2, 3$ (defaulting to
 $\varphi^n$ outside $\{1, 2, 3\}$). -/
+@[expose]
 noncomputable def bdfA (k : ℕ) {V : Type*} [AddCommGroup V] [Module ℝ V]
     (φ : ℤ → V) (n : ℤ) : V := match k with
   | 1 => φ n | 2 => (2 : ℝ) • φ n - (1 / 2 : ℝ) • φ (n - 1)
@@ -158,6 +150,7 @@ noncomputable def bdfA (k : ℕ) {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- Explicit $k$-th order extrapolation operator $B_k(\varphi^n)$ on a $\mathbb{Z}$-indexed
 trajectory $\varphi : \mathbb{Z} \to V$ for $k = 1, 2, 3$ (defaulting to $\varphi^n$ outside
 $\{1, 2, 3\}$). -/
+@[expose]
 noncomputable def bdfB (k : ℕ) {V : Type*} [AddCommGroup V] [Module ℝ V]
     (φ : ℤ → V) (n : ℤ) : V := match k with
   | 1 => φ n | 2 => (2 : ℝ) • φ n - φ (n - 1)
@@ -616,7 +609,9 @@ end BDFNormedBounds
 /-- Closed-form auxiliary predictor $\bar{q}^{n+1} = q^n / (1 + \delta t\,(\bar{H} / \bar{E}))$
 solving the implicit scalar predictor step
 $(\bar{q}^{n+1} - q^n) / \delta t = -(\bar{q}^{n+1} / \bar{E})\,\bar{H}$. -/
-noncomputable def predictorBarQ (δt qn Ebar Hbar : ℝ) : ℝ := qn / (1 + δt * (Hbar / Ebar))
+@[expose]
+noncomputable def predictorBarQ (δt qn Ebar Hbar : ℝ) : ℝ :=
+  qn / (1 + δt * (Hbar / Ebar))
 lemma predictorBarQ_def (δt qn Ebar Hbar : ℝ) :
     predictorBarQ δt qn Ebar Hbar = qn / (1 + δt * (Hbar / Ebar)) := rfl
 
@@ -664,15 +659,21 @@ theorem predictorBarQ_le {δt qn Ebar Hbar : ℝ} (hδt : 0 < δt) (hE : 0 < Eba
 /-! ### SAV Scaling Factors, Polynomial Factorization, and Rational Bounds -/
 
 /-- SAV energy ratio $\xi = \bar{q} / \bar{E}$. -/
+@[expose]
 noncomputable def savXi (qbar Ebar : ℝ) : ℝ := qbar / Ebar
 /-- Generalized $(k + 1)$-th order SAV scaling factor $\eta_k(\xi) = 1 - (1 - \xi)^{k + 1}$. -/
+@[expose]
 noncomputable def savEta (k : ℕ) (ξ : ℝ) : ℝ := 1 - (1 - ξ) ^ (k + 1)
 /-- Degree-$k$ quotient polynomial $P_k(\xi) = \sum_{j=0}^k (1 - \xi)^j$ satisfying
 $\eta_k(\xi) = \xi\,P_k(\xi)$. -/
-noncomputable def savEtaPoly (k : ℕ) (ξ : ℝ) : ℝ := ∑ j ∈ Finset.range (k + 1), (1 - ξ) ^ j
+@[expose]
+noncomputable def savEtaPoly (k : ℕ) (ξ : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range (k + 1), (1 - ξ) ^ j
 /-- Explicit majorant $M_k(q_0) = \sum_{j=0}^k (1 + |q_0|)^j$ bounding $|P_k(\xi)|$ whenever
 $|\xi| \le |q_0|$. -/
-noncomputable def savPolyBound (k : ℕ) (q0 : ℝ) : ℝ := ∑ j ∈ Finset.range (k + 1), (1 + |q0|) ^ j
+@[expose]
+noncomputable def savPolyBound (k : ℕ) (q0 : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range (k + 1), (1 + |q0|) ^ j
 
 lemma savXi_def (qbar Ebar : ℝ) : savXi qbar Ebar = qbar / Ebar := rfl
 lemma savEta_def (k : ℕ) (ξ : ℝ) : savEta k ξ = 1 - (1 - ξ) ^ (k + 1) := rfl
@@ -779,6 +780,7 @@ theorem savEta_savXi_sq_mul_le (k : ℕ) {qbar q0 I Ebar : ℝ} (hq_nonneg : 0 �
 /-! ### Relaxation Step, Optimal Parameter Selection, and Discrete Energy Dissipation -/
 
 /-- Convex relaxation update $q^{n+1} = \zeta\,\bar{q}^{n+1} + (1 - \zeta)\,E_{\mathrm{new}}$. -/
+@[expose]
 noncomputable def relaxedQ (ζ qbar Enew : ℝ) : ℝ := ζ * qbar + (1 - ζ) * Enew
 lemma relaxedQ_def (ζ qbar Enew : ℝ) : relaxedQ ζ qbar Enew = ζ * qbar + (1 - ζ) * Enew := rfl
 @[simp, grind =] lemma relaxedQ_zero (qbar Enew : ℝ) : relaxedQ 0 qbar Enew = Enew := by
@@ -804,6 +806,7 @@ theorem relaxedQ_sub_div_le_iff_opt3 {δt ζ qbar Ebar Hbar Enew : ℝ} (hδt : 
 
 /-- Optimal relaxation parameter selection $\zeta^{n+1} \in [0, 1]$ choosing $\zeta^{n+1}$ minimal
 (closest to $0$) subject to the discrete energy-dissipation constraint. -/
+@[expose]
 noncomputable def selectZeta (δt qbar Ebar Hbar Enew : ℝ) : ℝ :=
   if Enew ≤ qbar then 0
   else if 0 ≤ qbar - Enew + δt * (qbar / Ebar) * Hbar then 0

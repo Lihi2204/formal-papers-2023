@@ -10,8 +10,6 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import PaperLib.RingTheory.Submodule.Primary
-public import Mathlib.RingTheory.Ideal.IsPrimary
-public import Papers.arxiv_2307_16175.MultiplicationModule
 
 /-!
 # Ideal Expansions, Submodule Reductions, and $\phi$-$\delta$-$S$-Primary Submodules
@@ -64,7 +62,7 @@ $\phi$-$\delta$-$S$-primary submodules (`arXiv:2307.16175v1`, Sections 1--2) str
     `SubmoduleReduction.id`, `SubmoduleReduction.powColon`, `SubmoduleReduction.colonTop`.
   - Definition 2.5 (`main.tex:199-203`) and ideal notion (`main.tex:146`):
     `IsDeltaSPrimary`, `IsPhiDeltaSPrimary`, `IsDeltaSPrimaryIdeal`, `IsPhiDeltaSPrimaryIdeal`.
-  - Example  (`main.tex:205-209`): `isPrime_iff_isPhiDeltaSPrimary`,
+  - Example 2.6 (`main.tex:205-209`): `isPrime_iff_isPhiDeltaSPrimary`,
     `isPrimary_iff_isPhiDeltaSPrimary`, `isPhiPrime_iff_isPhiDeltaSPrimary`,
     `isPhiDeltaPrimary_iff_isPhiDeltaSPrimary`, `isSPrime_iff_isPhiDeltaSPrimary`,
     `isSPrimary_iff_isPhiDeltaSPrimary`.
@@ -74,12 +72,12 @@ $\phi$-$\delta$-$S$-primary submodules (`arXiv:2307.16175v1`, Sections 1--2) str
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for `Example \ref{example}(4)` (requiring
+See `README.md#formalization-notes` for `Example 2.6(4)` (requiring
 $\delta(N :_R M) \ne R$) and monotonicity in $\delta$ (requiring $\delta_2(N :_R M) \cap S =
 \emptyset$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16175
 
@@ -144,7 +142,7 @@ theorem le_def {δ₁ δ₂ : IdealExpansion R} : δ₁ ≤ δ₂ ↔ ∀ I : Id
 
 /-- An ideal expansion `δ` has the *intersection property* if `δ(I ⊓ J) = δ I ⊓ δ J` for all
 ideals `I, J`. -/
-def HasInterProp (δ : IdealExpansion R) : Prop :=
+@[expose] def HasInterProp (δ : IdealExpansion R) : Prop :=
   ∀ I J : Ideal R, δ (I ⊓ J) = δ I ⊓ δ J
 
 /-- Definitional unfolding of `IdealExpansion.HasInterProp`. -/
@@ -169,7 +167,7 @@ section Examples
 variable (R : Type*) [CommSemiring R]
 
 /-- The identity ideal expansion $\delta_{\mathrm{id}}(I) = I$. -/
-def id : IdealExpansion R where
+@[expose] def id : IdealExpansion R where
   toFun I := I
   mono' h := h
   le_apply' _ := le_rfl
@@ -179,7 +177,7 @@ theorem id_apply (I : Ideal R) : IdealExpansion.id R I = I :=
   rfl
 
 /-- The radical ideal expansion $\delta_{\mathrm{rad}}(I) = \sqrt{I}$. -/
-def radical : IdealExpansion R where
+@[expose] def radical : IdealExpansion R where
   toFun I := I.radical
   mono' h := Ideal.radical_mono h
   le_apply' _ := Ideal.le_radical
@@ -189,7 +187,7 @@ theorem radical_apply (I : Ideal R) : IdealExpansion.radical R I = I.radical :=
   rfl
 
 /-- The residual ideal expansion $\delta_{\mathrm{res}}(I) = (I :_R J)$ for a fixed ideal $J$. -/
-def colon (J : Ideal R) : IdealExpansion R where
+@[expose] def colon (J : Ideal R) : IdealExpansion R where
   toFun I := I.colon (J : Set R)
   mono' h := Submodule.colon_mono h Set.Subset.rfl
   le_apply' I _ hr := mem_colon.mpr fun j _ ↦ I.mul_mem_right j hr
@@ -201,7 +199,7 @@ theorem colon_apply (J I : Ideal R) :
 
 /-- The double-annihilator ideal expansion
 $\delta_{\mathrm{ann}}(I) = \mathrm{ann}(\mathrm{ann}(I))$. -/
-def annAnn : IdealExpansion R where
+@[expose] def annAnn : IdealExpansion R where
   toFun I :=
     (⊥ : Ideal R).colon (((⊥ : Ideal R).colon (I : Set R) : Ideal R) : Set R)
   mono' h := Submodule.colon_mono le_rfl (Submodule.colon_mono le_rfl h)
@@ -218,7 +216,7 @@ theorem annAnn_apply (I : Ideal R) :
   rfl
 
 /-- The translation ideal expansion $\delta_J(I) = I \sqcup J$ for a fixed ideal $J$. -/
-def sup (J : Ideal R) : IdealExpansion R where
+@[expose] def sup (J : Ideal R) : IdealExpansion R where
   toFun I := I ⊔ J
   mono' h := sup_le_sup_right h J
   le_apply' _ := le_sup_left
@@ -276,7 +274,7 @@ theorem le_apply (δ : SubmoduleExpansion R M) (N : Submodule R M) : N ≤ δ N 
 end
 
 /-- The identity submodule expansion $\delta(N) = N$. -/
-def id (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M] :
+@[expose] def id (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M] :
     SubmoduleExpansion R M where
   toFun N := N
   mono' h := h
@@ -295,7 +293,7 @@ namespace SubmoduleReduction
 
 /-- Coercion of `Option (Submodule R M)` to `Set M`, sending `none` to `∅` and `some K` to
 `(K : Set M)`. -/
-def optToSet {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+@[expose] def optToSet {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     (o : Option (Submodule R M)) : Set M :=
   o.elim ∅ SetLike.coe
 
@@ -355,7 +353,7 @@ theorem ext {φ₁ φ₂ : SubmoduleReduction R M} (h : ∀ N : Submodule R M, �
   cases φ₁; cases φ₂; congr 1; exact funext h
 
 /-- Evaluates a submodule reduction at `N` as a `Set M`. -/
-def evalSet (φ : SubmoduleReduction R M) (N : Submodule R M) : Set M :=
+@[expose] def evalSet (φ : SubmoduleReduction R M) (N : Submodule R M) : Set M :=
   optToSet (φ N)
 
 /-- Definitional unfolding of `SubmoduleReduction.evalSet`. -/
@@ -418,7 +416,7 @@ theorem le_def {φ₁ φ₂ : SubmoduleReduction R M} :
 
 /-- A submodule reduction `φ` has the *intersection property* if
 `φ(N ⊓ K) = φ(N) ∩ φ(K)` for all submodules `N, K`. -/
-def HasInterProp (φ : SubmoduleReduction R M) : Prop :=
+@[expose] def HasInterProp (φ : SubmoduleReduction R M) : Prop :=
   ∀ N K : Submodule R M, φ.evalSet (N ⊓ K) = φ.evalSet N ∩ φ.evalSet K
 
 /-- Definitional unfolding of `SubmoduleReduction.HasInterProp`. -/
@@ -445,7 +443,7 @@ section Examples
 variable (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- The empty submodule reduction $\phi_\emptyset(N) = \emptyset$. -/
-def empty : SubmoduleReduction R M where
+@[expose] def empty : SubmoduleReduction R M where
   toFun _ := none
   mono' _ := Set.Subset.rfl
   le_apply' _ := Set.empty_subset _
@@ -460,7 +458,7 @@ theorem evalSet_empty (N : Submodule R M) :
   rfl
 
 /-- The zero submodule reduction $\phi_0(N) = \{0\}$. -/
-def zero : SubmoduleReduction R M where
+@[expose] def zero : SubmoduleReduction R M where
   toFun _ := some ⊥
   mono' _ := Set.Subset.rfl
   le_apply' _ := SetLike.coe_subset_coe.mpr bot_le
@@ -475,7 +473,7 @@ theorem evalSet_zero (N : Submodule R M) :
   simp [evalSet]
 
 /-- The identity submodule reduction $\phi_{\mathrm{id}}(N) = N$. -/
-def id : SubmoduleReduction R M where
+@[expose] def id : SubmoduleReduction R M where
   toFun N := some N
   mono' h := h
   le_apply' _ := Set.Subset.rfl
@@ -491,7 +489,7 @@ theorem evalSet_id (N : Submodule R M) :
 
 /-- The colon-power submodule reduction $\phi_k(N) = (N :_R M)^{k - 1} N$ for $k \ge 1$ (totalized
 at $k = 0$ via `0 - 1 = 0` to $(N :_R M)^0 N = N$). -/
-def powColon (k : ℕ) : SubmoduleReduction R M where
+@[expose] def powColon (k : ℕ) : SubmoduleReduction R M where
   toFun N := some (N.colon Set.univ ^ (k - 1) • N)
   mono' h :=
     Submodule.smul_mono (pow_le_pow_left' (Submodule.colon_mono h Set.Subset.rfl) _) h
@@ -509,10 +507,10 @@ theorem evalSet_powColon (k : ℕ) (N : Submodule R M) :
   rfl
 
 /-- The colon-top submodule reduction $\phi_M(N) = (N :_R M) M$. -/
-def colonTop : SubmoduleReduction R M where
+@[expose] def colonTop : SubmoduleReduction R M where
   toFun N := some (N.colon Set.univ • (⊤ : Submodule R M))
   mono' h := Submodule.smul_mono (Submodule.colon_mono h Set.Subset.rfl) le_rfl
-  le_apply' N := colon_univ_smul_top_le N
+  le_apply' _ := smul_le.mpr fun _ hr m _ ↦ mem_colon_univ_iff.mp hr m
 
 @[simp]
 theorem colonTop_apply (N : Submodule R M) :
@@ -538,7 +536,7 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 /-- A proper submodule $N \le M$ with $\delta(N :_R M) \cap S = \emptyset$ is
 $\delta$-$S$-primary associated to $s \in S$ if whenever $a m \in N$ ($a \in R, m \in M$),
 either $s a \in \delta(N :_R M)$ or $s m \in N$. -/
-def IsDeltaSPrimary (δ : IdealExpansion R) (S : Submonoid R)
+@[expose] def IsDeltaSPrimary (δ : IdealExpansion R) (S : Submonoid R)
     (N : Submodule R M) (s : S) : Prop :=
   N ≠ ⊤ ∧ Disjoint (δ (N.colon Set.univ) : Set R) (S : Set R) ∧
     ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → (s : R) * a ∈ δ (N.colon Set.univ) ∨ (s : R) • m ∈ N
@@ -555,7 +553,7 @@ theorem isDeltaSPrimary_def (δ : IdealExpansion R) (S : Submonoid R)
 $\phi$-$\delta$-$S$-primary associated to $s \in S$ if whenever
 $a m \in N \setminus \phi(N)$ ($a \in R, m \in M$), either $s a \in \delta(N :_R M)$ or
 $s m \in N$. -/
-def IsPhiDeltaSPrimary (φ : SubmoduleReduction R M) (δ : IdealExpansion R)
+@[expose] def IsPhiDeltaSPrimary (φ : SubmoduleReduction R M) (δ : IdealExpansion R)
     (S : Submonoid R) (N : Submodule R M) (s : S) : Prop :=
   N ≠ ⊤ ∧ Disjoint (δ (N.colon Set.univ) : Set R) (S : Set R) ∧
     ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → a • m ∉ φ.evalSet N →
@@ -572,7 +570,7 @@ theorem isPhiDeltaSPrimary_def (φ : SubmoduleReduction R M) (δ : IdealExpansio
 
 /-- A proper submodule $N \le M$ is $\phi$-prime if whenever $a m \in N \setminus \phi(N)$,
 either $m \in N$ or $a \in (N :_R M)$. -/
-def IsPhiPrime (φ : SubmoduleReduction R M) (N : Submodule R M) : Prop :=
+@[expose] def IsPhiPrime (φ : SubmoduleReduction R M) (N : Submodule R M) : Prop :=
   N ≠ ⊤ ∧ ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → a • m ∉ φ.evalSet N →
     m ∈ N ∨ a ∈ N.colon Set.univ
 
@@ -585,7 +583,7 @@ theorem isPhiPrime_def (φ : SubmoduleReduction R M) (N : Submodule R M) :
 
 /-- A proper submodule $N \le M$ is $\delta$-primary if whenever $a m \in N$,
 either $m \in N$ or $a \in \delta(N :_R M)$. -/
-def IsDeltaPrimary (δ : IdealExpansion R) (N : Submodule R M) : Prop :=
+@[expose] def IsDeltaPrimary (δ : IdealExpansion R) (N : Submodule R M) : Prop :=
   N ≠ ⊤ ∧ ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → m ∈ N ∨ a ∈ δ (N.colon Set.univ)
 
 /-- Definitional unfolding of `IsDeltaPrimary`. -/
@@ -596,7 +594,7 @@ theorem isDeltaPrimary_def (δ : IdealExpansion R) (N : Submodule R M) :
 
 /-- A proper submodule $N \le M$ is $\phi$-$\delta$-primary if whenever
 $a m \in N \setminus \phi(N)$, either $m \in N$ or $a \in \delta(N :_R M)$. -/
-def IsPhiDeltaPrimary (φ : SubmoduleReduction R M) (δ : IdealExpansion R)
+@[expose] def IsPhiDeltaPrimary (φ : SubmoduleReduction R M) (δ : IdealExpansion R)
     (N : Submodule R M) : Prop :=
   N ≠ ⊤ ∧ ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → a • m ∉ φ.evalSet N →
     m ∈ N ∨ a ∈ δ (N.colon Set.univ)
@@ -611,29 +609,32 @@ theorem isPhiDeltaPrimary_def (φ : SubmoduleReduction R M) (δ : IdealExpansion
 
 /-- A proper submodule $N \le M$ with $(N :_R M) \cap S = \emptyset$ is $S$-prime associated
 to $s \in S$ if whenever $a m \in N$, either $s m \in N$ or $s a \in (N :_R M)$. -/
-def IsSPrime (S : Submonoid R) (N : Submodule R M) (s : S) : Prop :=
-  IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.id R) S N s
+@[expose] def IsSPrime (S : Submonoid R) (N : Submodule R M) (s : S) : Prop :=
+  N ≠ ⊤ ∧ Disjoint (N.colon Set.univ : Set R) (S : Set R) ∧
+    ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → (s : R) * a ∈ N.colon Set.univ ∨ (s : R) • m ∈ N
 
 /-- Definitional unfolding of `IsSPrime`. -/
 theorem isSPrime_def (S : Submonoid R) (N : Submodule R M) (s : S) :
     IsSPrime S N s ↔
       N ≠ ⊤ ∧ Disjoint (N.colon Set.univ : Set R) (S : Set R) ∧
-        ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → (s : R) * a ∈ N.colon Set.univ ∨ (s : R) • m ∈ N := by
-  simp [IsSPrime, isPhiDeltaSPrimary_def]
+        ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N → (s : R) * a ∈ N.colon Set.univ ∨ (s : R) • m ∈ N :=
+  Iff.rfl
 
 /-- A proper submodule $N \le M$ with $\sqrt{(N :_R M)} \cap S = \emptyset$ is $S$-primary
 associated to $s \in S$ if whenever $a m \in N$, either $s m \in N$ or
 $s a \in \sqrt{(N :_R M)}$. -/
-def IsSPrimary (S : Submonoid R) (N : Submodule R M) (s : S) : Prop :=
-  IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.radical R) S N s
+@[expose] def IsSPrimary (S : Submonoid R) (N : Submodule R M) (s : S) : Prop :=
+  N ≠ ⊤ ∧ Disjoint ((N.colon Set.univ).radical : Set R) (S : Set R) ∧
+    ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N →
+      (s : R) * a ∈ (N.colon Set.univ).radical ∨ (s : R) • m ∈ N
 
 /-- Definitional unfolding of `IsSPrimary`. -/
 theorem isSPrimary_def (S : Submonoid R) (N : Submodule R M) (s : S) :
     IsSPrimary S N s ↔
       N ≠ ⊤ ∧ Disjoint ((N.colon Set.univ).radical : Set R) (S : Set R) ∧
         ∀ ⦃a : R⦄ ⦃m : M⦄, a • m ∈ N →
-          (s : R) * a ∈ (N.colon Set.univ).radical ∨ (s : R) • m ∈ N := by
-  simp [IsSPrimary, isPhiDeltaSPrimary_def]
+          (s : R) * a ∈ (N.colon Set.univ).radical ∨ (s : R) • m ∈ N :=
+  Iff.rfl
 
 end PrimaryDefs
 
@@ -652,7 +653,7 @@ private theorem colon_univ_disjoint_bot_of_ne_top {N : Submodule R M} (hN : N �
     Disjoint (N.colon Set.univ : Set R) ((⊥ : Submonoid R) : Set R) :=
   (disjoint_bot_submonoid_iff (N.colon Set.univ)).mpr (colon_univ_ne_top_iff.mpr hN)
 
-/-- Example  (1): $N$ is a prime submodule iff $N$ is
+/-- Example 2.6 (1): $N$ is a prime submodule iff $N$ is
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$\{1\}$-primary. -/
 theorem isPrime_iff_isPhiDeltaSPrimary {N : Submodule R M} :
     N.IsPrime ↔
@@ -664,7 +665,7 @@ theorem isPrime_iff_isPhiDeltaSPrimary {N : Submodule R M} :
   · have h' := h ham (SubmoduleReduction.mem_optToSet_none _)
     simpa [or_comm] using h'
 
-/-- Example  (2): $N$ is a primary submodule iff $N$ is
+/-- Example 2.6 (2): $N$ is a primary submodule iff $N$ is
 $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$\{1\}$-primary. -/
 theorem isPrimary_iff_isPhiDeltaSPrimary {N : Submodule R M} :
     N.IsPrimary ↔
@@ -678,7 +679,7 @@ theorem isPrimary_iff_isPhiDeltaSPrimary {N : Submodule R M} :
   · have h' := h ham (SubmoduleReduction.mem_optToSet_none _)
     simpa [or_comm] using h'
 
-/-- Example  (3): $N$ is a $\phi$-prime submodule iff $N$ is
+/-- Example 2.6 (3): $N$ is a $\phi$-prime submodule iff $N$ is
 $\phi$-$\delta_{\mathrm{id}}$-$\{1\}$-primary. -/
 theorem isPhiPrime_iff_isPhiDeltaSPrimary {φ : SubmoduleReduction R M} {N : Submodule R M} :
     IsPhiPrime φ N ↔ IsPhiDeltaSPrimary φ (IdealExpansion.id R) ⊥ N 1 := by
@@ -688,7 +689,7 @@ theorem isPhiPrime_iff_isPhiDeltaSPrimary {φ : SubmoduleReduction R M} {N : Sub
   · simpa [or_comm] using h ham hn
   · simpa [or_comm] using h ham hn
 
-/-- Example  (4) (with properness guard $\delta(N :_R M) \ne R$): $N$ is a
+/-- Example 2.6 (4) (with properness guard $\delta(N :_R M) \ne R$): $N$ is a
 $\phi$-$\delta$-primary submodule iff $N$ is $\phi$-$\delta$-$\{1\}$-primary. -/
 theorem isPhiDeltaPrimary_iff_isPhiDeltaSPrimary {φ : SubmoduleReduction R M}
     {δ : IdealExpansion R} {N : Submodule R M} (hδ : δ (N.colon Set.univ) ≠ ⊤) :
@@ -699,19 +700,25 @@ theorem isPhiDeltaPrimary_iff_isPhiDeltaSPrimary {φ : SubmoduleReduction R M}
   · simpa [or_comm] using h ham hn
   · simpa [or_comm] using h ham hn
 
-/-- Example  (5): $N$ is $S$-prime associated to $s \in S$ iff $N$ is
+/-- Example 2.6 (5): $N$ is $S$-prime associated to $s \in S$ iff $N$ is
 $\phi_\emptyset$-$\delta_{\mathrm{id}}$-$S$-primary associated to $s$. -/
 theorem isSPrime_iff_isPhiDeltaSPrimary {S : Submonoid R} {N : Submodule R M} {s : S} :
     IsSPrime S N s ↔
-      IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.id R) S N s :=
-  Iff.rfl
+      IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.id R) S N s := by
+  rw [isSPrime_def, isPhiDeltaSPrimary_def]
+  refine ⟨fun ⟨hne, hdisj, h⟩ ↦ ⟨hne, hdisj, fun {a m} ham _ ↦ h ham⟩,
+    fun ⟨hne, hdisj, h⟩ ↦
+      ⟨hne, hdisj, fun {a m} ham ↦ h ham (SubmoduleReduction.mem_optToSet_none _)⟩⟩
 
-/-- Example  (6): $N$ is $S$-primary associated to $s \in S$ iff $N$ is
+/-- Example 2.6 (6): $N$ is $S$-primary associated to $s \in S$ iff $N$ is
 $\phi_\emptyset$-$\delta_{\mathrm{rad}}$-$S$-primary associated to $s$. -/
 theorem isSPrimary_iff_isPhiDeltaSPrimary {S : Submonoid R} {N : Submodule R M} {s : S} :
     IsSPrimary S N s ↔
-      IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.radical R) S N s :=
-  Iff.rfl
+      IsPhiDeltaSPrimary (SubmoduleReduction.empty R M) (IdealExpansion.radical R) S N s := by
+  rw [isSPrimary_def, isPhiDeltaSPrimary_def]
+  refine ⟨fun ⟨hne, hdisj, h⟩ ↦ ⟨hne, hdisj, fun {a m} ham _ ↦ h ham⟩,
+    fun ⟨hne, hdisj, h⟩ ↦
+      ⟨hne, hdisj, fun {a m} ham ↦ h ham (SubmoduleReduction.mem_optToSet_none _)⟩⟩
 
 /-- Monotonicity in $\delta$: if $\delta_1 \le \delta_2$ and $\delta_2(N :_R M) \cap S = \emptyset$,
 every $\phi$-$\delta_1$-$S$-primary submodule is $\phi$-$\delta_2$-$S$-primary. -/
@@ -773,13 +780,14 @@ variable {R : Type*} [CommSemiring R]
 
 /-- A proper ideal $I$ of $R$ with $I \cap S = \emptyset$ is $\delta$-$S$-primary associated to
 $s \in S$ if $a b \in I \implies s a \in I \vee s b \in \delta(I)$. -/
-def IsDeltaSPrimaryIdeal (δ : IdealExpansion R) (S : Submonoid R) (I : Ideal R) (s : S) : Prop :=
+@[expose] def IsDeltaSPrimaryIdeal (δ : IdealExpansion R) (S : Submonoid R) (I : Ideal R)
+    (s : S) : Prop :=
   I ≠ ⊤ ∧ Disjoint (I : Set R) (S : Set R) ∧
     ∀ ⦃a b : R⦄, a * b ∈ I → (s : R) * a ∈ I ∨ (s : R) * b ∈ δ I
 
 /-- A proper ideal $I$ of $R$ with $I \cap S = \emptyset$ is $\phi$-$\delta$-$S$-primary associated
 to $s \in S$ if $a b \in I \setminus \phi(I) \implies s a \in I \vee s b \in \delta(I)$. -/
-def IsPhiDeltaSPrimaryIdeal (φ : SubmoduleReduction R R) (δ : IdealExpansion R)
+@[expose] def IsPhiDeltaSPrimaryIdeal (φ : SubmoduleReduction R R) (δ : IdealExpansion R)
     (S : Submonoid R) (I : Ideal R) (s : S) : Prop :=
   I ≠ ⊤ ∧ Disjoint (I : Set R) (S : Set R) ∧
     ∀ ⦃a b : R⦄, a * b ∈ I → a * b ∉ φ.evalSet I → (s : R) * a ∈ I ∨ (s : R) * b ∈ δ I

@@ -16,11 +16,11 @@ import Mathlib.Data.ZMod.Basic
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# Chromatic Number Bound for `(2K₂, gem)`-Free Graphs (`arXiv:2303.18003`, `\label{thm:2k2gem}`)
+# Chromatic Number Bound for `(2K₂, gem)`-Free Graphs (`arXiv:2303.18003`, Theorem 6)
 
-Formalization of Brause–Randerath–Schiermeyer–Vumar's theorem (Theorem 6, `\label{thm:2k2gem}` in
+Formalization of Brause–Randerath–Schiermeyer–Vumar's theorem (Theorem 6 in
 `main.tex`, line 235): every finite `(2K₂, gem)`-free graph `G` satisfies `χ(G) ≤ max(3, ω(G))`,
-which serves as the `n = 1` base case of Theorem 8 (`\label{thm:c5}`).
+which serves as the `n = 1` base case of Theorem 8.
 
 ## Main declarations
 
@@ -29,17 +29,17 @@ which serves as the `n = 1` base case of Theorem 8 (`\label{thm:c5}`).
 ## Source correspondence
 
 All references are to `main.tex` (`arXiv:2303.18003v2`):
-- Theorem 6 (`\label{thm:2k2gem}`, line 235, cited from Brause–Randerath–Schiermeyer–Vumar 2019
+- Theorem 6 (line 235, cited from Brause–Randerath–Schiermeyer–Vumar 2019
   and used as the `n = 1` base case at line 364):
   `chromaticNumber_le_max_three_cliqueNum_of_twoK2_gem_free`.
 
 ## Formalization notes
 
 Invokes the Strong Perfect Graph Theorem (`PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite`,
-Theorem 4 `\label{thm:SPGT}`) in the `C₅`-free, `≥ 6`-antihole-free branch.
+Theorem 4) in the `C₅`-free, `≥ 6`-antihole-free branch.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_18003
 
@@ -878,7 +878,7 @@ private lemma colorable_of_cycleFive.{u} {V : Type u} {G : SimpleGraph V} [Finit
         · rw [SimpleGraph.isAntiCompleteBetween_def] at hA24; push Not at hA24
           exact h24_case hA24
 
-/-- **Theorem 6 (`\label{thm:2k2gem}`, Brause–Randerath–Schiermeyer–Vumar 2019)**: Every finite
+/-- **Theorem 6 (Brause–Randerath–Schiermeyer–Vumar 2019)**: Every finite
 `(2K₂, gem)`-free graph `G` satisfies `χ(G) ≤ max(3, ω(G))`. -/
 theorem chromaticNumber_le_max_three_cliqueNum_of_twoK2_gem_free.{u} {V : Type u} [Finite V]
     (G : SimpleGraph V) (h2k2 : G.IsInducedSubgraphFree twoK2Graph)

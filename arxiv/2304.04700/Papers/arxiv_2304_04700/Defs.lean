@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaojie Tang, Jing Yuan, Twumasi
    Mensah-Boateng, "Achieving Long-term Fairness in Submodular Maximization through
-   Randomization", arXiv:2304.04700, https://arxiv.org/abs/2304.04700. Original paper copyright
+   Randomization", arXiv:2304.04700v1, https://arxiv.org/abs/2304.04700. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Core Definitions for Long-Term Fair Submodular Maximization (`arXiv:2304.04700`)
+# Core Definitions for Long-Term Fair Submodular Maximization (`arXiv:2304.04700v1`)
 
 This module defines the optimization problems, feasible regions, objectives, and multilinear
 extension studied in Shaojie Tang, Jing Yuan, and Twumasi Mensah-Boateng,
 *"Achieving Long-term Fairness in Submodular Maximization through Randomization"*
-(`arXiv:2304.04700`), using `Cslib.Algorithms.Lean.Submodular.IsSubmodular` and
+(`arXiv:2304.04700v1`), using `Cslib.Algorithms.Lean.Submodular.IsSubmodular` and
 `Cslib.Algorithms.Lean.Submodular.marginalGain` from `CslibFrontier`.
 
 ## Main definitions
@@ -37,7 +37,7 @@ extension studied in Shaojie Tang, Jing Yuan, and Twumasi Mensah-Boateng,
 - `p0Objective`, `IsFeasibleP0`, `IsOptimalP0`: the randomized fair submodular maximization
   problem **P.0** (Section 2, `main.tex:121-129`).
 - `IsOptimalCCMSM`: cardinality-constrained monotone submodular maximization
-  (Section 2 Definition, `main.tex:141-142`).
+  (**Definition 1**, `main.tex:141-142`).
 - `multilinearExt`, `multilinearMarginal`, `polytopeB`, `IsOptimalP1`: the multilinear extension
   `F(y)`, marginal utility `F(i | y) = F(e_i ∨ y) - F(y)`, polytope `B`, and relaxation **P.1**
   (Section 3, `main.tex:149-184`).
@@ -45,7 +45,7 @@ extension studied in Shaojie Tang, Jing Yuan, and Twumasi Mensah-Boateng,
   problem **P.2** and its matroid relaxation **P.3** (Section 3.3, `main.tex:295-325`).
 - `dualP0Objective`, `IsFeasibleDualP0`, `subMaxObjective`, `IsFeasiblePolyDualP0`,
   `IsFeasiblePolyP0`: the dual LP **Dual of P.0**, the separation problem `SubMax`
-  (`\label{def:min}`, `main.tex:395-401`), and the polynomial-sized dual and primal LPs
+  (**Definition 2**, `main.tex:395-401`), and the polynomial-sized dual and primal LPs
   (Section 4, `main.tex:378-489`).
 
 ## Main results
@@ -394,7 +394,7 @@ structure IsFeasibleP2 (groups : ι → Finset V) (α β : ι → ℝ) (b : ℕ)
   /-- Near-feasible lower group bound `⌊α_t⌋ ≤ |S ∩ V_t|`. -/
   group_lower : ∀ t, ⌊α t⌋₊ ≤ (S ∩ groups t).card
   /-- Near-feasible upper group bound `|S ∩ V_t| ≤ ⌈β_t⌉`. -/
-  group_upper : ∀ t, (S ∩ groups t).card ≤ ⌈β t⌉₊
+  group_upper : ∀ t, ((S ∩ groups t).card : ℤ) ≤ ⌈β t⌉
 
 /-- Optimality of a deterministic set `S` for problem **P.2** (`main.tex:295-298`). -/
 structure IsOptimalP2 (f : Finset V → ℝ) (groups : ι → Finset V) (α β : ι → ℝ) (b : ℕ)
@@ -409,7 +409,7 @@ structure IsOptimalP2 (f : Finset V → ℝ) (groups : ι → Finset V) (α β :
 structure IsFeasibleP3 [Fintype ι] (groups : ι → Finset V) (α β : ι → ℝ) (b : ℕ)
     (S : Finset V) : Prop where
   /-- Upper group bound `|S ∩ V_t| ≤ ⌈β_t⌉`. -/
-  group_upper : ∀ t, (S ∩ groups t).card ≤ ⌈β t⌉₊
+  group_upper : ∀ t, ((S ∩ groups t).card : ℤ) ≤ ⌈β t⌉
   /-- Combined lower-quota and cardinality budget `\sum_t max(⌊α_t⌋, |S ∩ V_t|) ≤ b`. -/
   sum_max_le : ∑ t : ι, max ⌊α t⌋₊ (S ∩ groups t).card ≤ b
 
@@ -431,7 +431,7 @@ theorem dualP0Objective_eq [Fintype ι] (α β : ι → ℝ) (z u : ι → ℝ) 
   rfl
 
 /-- The `SubMax(z, u, b)` objective `f(S) + \sum_t |S \cap V_t| (z_t - u_t)`
-(`\label{def:min}`, `main.tex:395-401`). -/
+(**Definition 2**, `main.tex:395-401`). -/
 def subMaxObjective [Fintype ι] (f : Finset V → ℝ) (groups : ι → Finset V)
     (z u : ι → ℝ) (S : Finset V) : ℝ :=
   f S + ∑ t : ι, ((S ∩ groups t).card : ℝ) * (z t - u t)

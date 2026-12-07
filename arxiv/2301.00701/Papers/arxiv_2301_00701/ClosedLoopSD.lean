@@ -29,7 +29,7 @@ import Papers.arxiv_2301_00701.SteepestDescent
 Asymptotic convergence analysis of the time-rescaled continuous steepest descent equation
 $\dot{y}(t) + \dot{\tau}(t) \nabla f(y(t)) = 0$ on $[t_0, +\infty)$ in a real Hilbert space $H$
 under the standing assumption $(\mathcal{A})$ (`IsAdmissibleObjective`), together with its
-closed-loop velocity and gradient feedback specializations (`arXiv:2301.00701v1`, Section 2 and
+closed-loop velocity and gradient feedback specializations (`arXiv:2301.00701v2`, Section 2 and
 Section 3.4(b)).
 
 To avoid circularity when deducing $\lim_{t \to +\infty} \tau(t) = +\infty$ from energy integral
@@ -79,7 +79,7 @@ trajectory convergence.
 ## Source correspondence
 
 Anchored to `ABN-closed-loop-january-2-2023.tex`
-(`arXiv:2301.00701v1`):
+(`arXiv:2301.00701v2`):
 
 - `\label{defi lambda-vel_b_general}`, `\label{change var2-b}`: `IsRescaledSteepestDescent`.
 - `\label{prop equiv}`: `rescaledSteepestDescent_equiv_steepestDescent`,

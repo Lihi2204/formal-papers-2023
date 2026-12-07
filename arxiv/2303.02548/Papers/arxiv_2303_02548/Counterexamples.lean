@@ -47,7 +47,7 @@ is complete `k_u`-partite (`2 ≤ k_u` or `3 ≤ k_u`) and `G` is loopless, fini
   path/cycle theorems.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Graph
@@ -60,6 +60,7 @@ section SharedHelpers
 
 /-- Complete loopless multigraph on `Fin n` with two parallel edges between every pair of distinct
 vertices, indexed by ordered pairs `p.1 < p.2` and a lane `Fin 2`. -/
+@[expose]
 def completeBiparallelGraph (n : ℕ) :
     Graph (Fin n) ({p : Fin n × Fin n // p.1 < p.2} × Fin 2) where
   vertexSet := Set.univ
@@ -98,6 +99,7 @@ instance instLooplessCompleteBiparallelGraph (n : ℕ) :
     · exact absurd (h₁.symm.trans h₂) (ne_of_gt e.1.2)
 
 /-- Ordered vertex-pair key associated with distinct vertices `u ≠ v : Fin n`. -/
+@[expose]
 def biparallelPair {n : ℕ} {u v : Fin n} (huv : u ≠ v) :
     {p : Fin n × Fin n // p.1 < p.2} :=
   if h : u < v then ⟨(u, v), h⟩ else ⟨(v, u), lt_of_le_of_ne (not_lt.mp h) huv.symm⟩
@@ -321,6 +323,7 @@ end SharedHelpers
 section Counterexample1
 
 /-- Two-vertex looped graph with `0 ~ 1` and a self-loop at `0` (`0 ~ 0`), but no loop at `1`. -/
+@[expose]
 def ceObs1LoopH : LoopedGraph (Fin 2) where
   Adj x y := ¬ (x = 1 ∧ y = 1)
   symm := ⟨fun _ _ h ⟨hy, hx⟩ ↦ h ⟨hx, hy⟩⟩
@@ -336,6 +339,7 @@ theorem ceObs1LoopH_adj_01 : ceObs1LoopH.Adj 0 1 := by simp
 theorem ceObs1LoopH_not_adj_11 : ¬ ceObs1LoopH.Adj 1 1 := by simp
 
 /-- Banana multigraph on `Fin 2` with two parallel edges `0, 1` both linking `0` and `1`. -/
+@[expose]
 def ceObs1LoopG : Graph (Fin 2) (Fin 2) where
   vertexSet := Set.univ
   edgeSet := Set.univ
@@ -358,12 +362,15 @@ instance instLooplessCeObs1LoopG : ceObs1LoopG.Loopless where
 theorem ceObs1LoopG_vertexSet_nonempty : V(ceObs1LoopG).Nonempty := ⟨0, Set.mem_univ 0⟩
 
 /-- Edge coloring of `ceObs1LoopG` mapping edge `0 ↦ 0` and edge `1 ↦ 1`. -/
+@[expose]
 def ceObs1LoopC : E(ceObs1LoopG) → Fin 2 := fun e ↦ e.1
 
 /-- First parallel edge of `ceObs1LoopG` (color `0`). -/
+@[expose]
 def ceObs1LoopE0 : E(ceObs1LoopG) := ⟨0, Set.mem_univ _⟩
 
 /-- Second parallel edge of `ceObs1LoopG` (color `1`). -/
+@[expose]
 def ceObs1LoopE1 : E(ceObs1LoopG) := ⟨1, Set.mem_univ _⟩
 
 theorem ceObs1LoopE0_isLink : ceObs1LoopG.IsLink ceObs1LoopE0.1 0 1 := Or.inl ⟨rfl, rfl⟩
@@ -434,7 +441,7 @@ end Counterexample1
 section Counterexample2
 
 /-- Decidable adjacency function for `ceH6` (`{0-2, 1-3, 0-4, 1-4, 2-4, 0-5, 1-5, 3-5}`). -/
-def ceH6Adj (x y : Fin 6) : Bool :=
+@[expose] def ceH6Adj (x y : Fin 6) : Bool :=
   (x == 0 && (y == 2 || y == 4 || y == 5)) ||
   (x == 1 && (y == 3 || y == 4 || y == 5)) ||
   (x == 2 && (y == 0 || y == 4)) ||
@@ -445,7 +452,7 @@ def ceH6Adj (x y : Fin 6) : Bool :=
 /-- Loopless `6`-vertex color graph with symmetric edges `{0-2, 1-3, 0-4, 1-4, 2-4, 0-5, 1-5,
 3-5}`: `{0, 1}` and `{4, 5}` form a `K_{2,2}` core whose pairs have incomparable neighborhoods
 via degree-2 vertices `2` and `3`. -/
-def ceH6 : LoopedGraph (Fin 6) where
+@[expose] def ceH6 : LoopedGraph (Fin 6) where
   Adj x y := ceH6Adj x y = true
   symm := ⟨fun x y h ↦ by revert x y h; decide⟩
 
@@ -464,11 +471,11 @@ abbrev ceG7 : Graph (Fin 7) ({p : Fin 7 × Fin 7 // p.1 < p.2} × Fin 2) :=
 theorem ceG7_vertexSet_nonempty : V(ceG7).Nonempty := ⟨0, Set.mem_univ 0⟩
 
 /-- Partition predicate `x < 5` separating `A = {0..4}` (`true`) from `B = {5, 6}` (`false`). -/
-def side7 (x : Fin 7) : Bool := decide (x.val < 5)
+@[expose] def side7 (x : Fin 7) : Bool := decide (x.val < 5)
 
 /-- `ceH6`-coloring of `ceG7`: intra-side (`S`) edges receive `{0, 1}` and cross (`X`) edges
 receive `{4, 5}`. -/
-def ceC7 : E(ceG7) → Fin 6 := fun e ↦
+@[expose] def ceC7 : E(ceG7) → Fin 6 := fun e ↦
   if side7 e.1.1.1.1 = side7 e.1.1.1.2 then
     if e.1.2 = 0 then 0 else 1
   else
@@ -612,7 +619,7 @@ theorem ceG7_refutes_obs1_mp :
 
 /-- Witness path `(0, 1, 2)` in `dynamicGraph ceG7 ceH6 ceC7`, refuting the walk and path
 realization claims when paired with `ceG7_not_exists_isHWalk_012`. -/
-def ceG7_dynPath012 :
+@[expose] def ceG7DynPath012 :
     (dynamicGraph ceG7 ceH6 ceC7).Walk ⟨0, Set.mem_univ 0⟩ ⟨2, Set.mem_univ 2⟩ :=
   .cons (v := ⟨1, Set.mem_univ 1⟩)
     ((dynamicGraph_adj ceG7 ceH6 ceC7 _ _).mpr
@@ -622,12 +629,12 @@ def ceG7_dynPath012 :
         ⟨by decide, ceG7_isDynamicEdgeSet 1 2 (by decide)⟩)
       .nil)
 
-theorem ceG7_dynPath012_isPath : ceG7_dynPath012.IsPath := by
+theorem ceG7_dynPath012_isPath : ceG7DynPath012.IsPath := by
   rw [SimpleGraph.Walk.isPath_def]
   decide
 
 theorem ceG7_dynPath012_support :
-    ceG7_dynPath012.support =
+    ceG7DynPath012.support =
       [⟨0, Set.mem_univ 0⟩, ⟨1, Set.mem_univ 1⟩, ⟨2, Set.mem_univ 2⟩] := rfl
 
 private lemma ceH6_adj_ceC7_iff (e₁ e₂ : E(ceG7))
@@ -1017,7 +1024,7 @@ end Counterexample2
 section Counterexample3
 
 /-- Decidable adjacency predicate for `ceH12`. -/
-def ceH12Adj (x y : Fin 12) : Bool :=
+@[expose] def ceH12Adj (x y : Fin 12) : Bool :=
   (x.val < 6 && y.val < 6 && x.val / 2 != y.val / 2) ||
   (x.val < 6 && y.val == x.val + 6) ||
   (y.val < 6 && x.val == y.val + 6)
@@ -1025,7 +1032,7 @@ def ceH12Adj (x y : Fin 12) : Bool :=
 /-- Loopless `12`-vertex color graph consisting of a complete `3`-partite core `{0,1} ⊔ {2,3}
 ⊔ {4,5}` together with six private degree-1 leaves `{0~6, 1~7, 2~8, 3~9, 4~10, 5~11}` making
 every pair `(2i, 2i+1)` have incomparable neighborhoods. -/
-def ceH12 : LoopedGraph (Fin 12) where
+@[expose] def ceH12 : LoopedGraph (Fin 12) where
   Adj x y := ceH12Adj x y = true
   symm := ⟨fun x y h ↦ by
     simp only [ceH12Adj, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
@@ -1051,7 +1058,7 @@ theorem ceG10_vertexSet_nonempty : V(ceG10).Nonempty := ⟨0, Set.mem_univ 0⟩
 
 /-- Part assignment (`Fin 3`) for pairs of vertices in `ceG10`: `0` on `A × A`, `A × {9}`, and
 `{7, 8}`; `1` on `A × {7}` and `{8, 9}`; `2` on `A × {8}` and `{7, 9}`. -/
-def cePart10 (x y : Fin 10) : Fin 3 :=
+@[expose] def cePart10 (x y : Fin 10) : Fin 3 :=
   if x.val < 7 ∧ y.val < 7 then 0
   else if (x.val < 7 ∧ y = 7) ∨ (y.val < 7 ∧ x = 7) then 1
   else if (x.val < 7 ∧ y = 8) ∨ (y.val < 7 ∧ x = 8) then 2
@@ -1073,7 +1080,7 @@ theorem cePart10_symm (x y : Fin 10) : cePart10 x y = cePart10 y x := by
       rcases fin10_ge_seven y hy with rfl | rfl | rfl <;> decide
 
 /-- `ceH12`-coloring of `ceG10`: edges of part `i : Fin 3` receive colors `2*i` and `2*i + 1`. -/
-def ceC10 : E(ceG10) → Fin 12 := fun e ↦
+@[expose] def ceC10 : E(ceG10) → Fin 12 := fun e ↦
   ⟨2 * (cePart10 e.1.1.1.1 e.1.1.1.2).val + e.1.2.val, by
     have h1 : (cePart10 e.1.1.1.1 e.1.1.1.2).val < 3 := Fin.isLt _
     have h2 : e.1.2.val < 2 := Fin.isLt _

@@ -169,7 +169,7 @@ theorem hasFDerivAt_auxFunction {NBar N K : ℕ} (Φ : Fin K → Fin NBar → �
     (Filter.Eventually.of_forall fun x ↦ (auxFunctionCLM_apply Φ j i x).symm)
 
 /-- Coordinate partial derivative of $v_i^{(j)}$ with respect to $\alpha_{uv}$ (Appendix A, eq.
-(26)): $\partial v_i^{(j)} / \partial \alpha_{uv} = \phi_i^{(v)} \delta_{ju}$. -/
+(20)): $\partial v_i^{(j)} / \partial \alpha_{uv} = \phi_i^{(v)} \delta_{ju}$. -/
 theorem hasDerivAt_auxFunction_coord {NBar N K : ℕ} (Φ : Fin K → Fin NBar → ℝ)
     (α : Fin N → Fin K → ℝ) (u : Fin N) (v : Fin K) (j : Fin N) (i : Fin NBar) (t₀ : ℝ) :
     HasDerivAt (fun t : ℝ ↦ auxFunction Φ (α + t • basisMatrix u v) j i)
@@ -259,7 +259,7 @@ theorem influenceFunctionDerivCLM_basisMatrix {NBar N K : ℕ}
   by_cases hju : j = u <;> simp only [hju, ↓reduceIte] <;> ring
 
 /-- Coordinate partial derivative of $\psi_i^{(j)}$ with respect to $\alpha_{uv}$ (Appendix A,
-eq. (25)): $\partial \psi_i^{(j)} / \partial \alpha_{uv} = \phi_i^{(v)} \psi_i^{(j)}
+eq. (19)): $\partial \psi_i^{(j)} / \partial \alpha_{uv} = \phi_i^{(v)} \psi_i^{(j)}
 (\delta_{ju} - \psi_i^{(u)})$. -/
 theorem hasDerivAt_influenceFunction_coord {NBar N K : ℕ} [NeZero N]
     (Φ : Fin K → Fin NBar → ℝ) (α : Fin N → Fin K → ℝ)
@@ -352,7 +352,7 @@ theorem hasDerivAt_biFidelityPoint_coord {NBar N K D : ℕ} [NeZero N]
 /-! ### 3. Data Misfit Loss Gradient (`eq:grad_data`) -/
 
 /-- Exact $(u, v)$-entry of the gradient of $\mathsf{J}_{\mathrm{data}}$ (Appendix A, eq.
-(24)): $\frac{2}{N} \sum_{i,j=1}^N (\bm{w}^i - \bm{u}^i)\cdot(\bm{u}^j - \bar{\bm{u}}^j)
+(18)): $\frac{2}{N} \sum_{i,j=1}^N (\bm{w}^i - \bm{u}^i)\cdot(\bm{u}^j - \bar{\bm{u}}^j)
 \phi_i^{(v)} \psi_i^{(j)}(\delta_{ju} - \psi_i^{(u)})$. -/
 noncomputable def dataMisfitGradEntry {NBar N K D : ℕ}
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
@@ -470,7 +470,7 @@ theorem dataMisfitDerivCLM_eq_sum {NBar N K D : ℕ}
     rw [dataMisfitDerivCLM_basisMatrix]
 
 /-- For $N \ge 1$, coordinate partial derivative of $\mathsf{J}_{\mathrm{data}}$ with respect to
-$\alpha_{uv}$ (Appendix A, eq. (24)). -/
+$\alpha_{uv}$ (Appendix A, eq. (18)). -/
 theorem hasDerivAt_dataMisfitLoss_coord {NBar N K D : ℕ} [NeZero N]
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) (Φ : Fin K → Fin NBar → ℝ) (α : Fin N → Fin K → ℝ)
@@ -482,7 +482,7 @@ theorem hasDerivAt_dataMisfitLoss_coord {NBar N K D : ℕ} [NeZero N]
     (dataMisfitDerivCLM_basisMatrix uBar uHigh hN Φ (α + t₀ • basisMatrix u v) u v)
 
 /-- Explicit `deriv` formula for the coordinate partial derivative of
-$\mathsf{J}_{\mathrm{data}}$ (Appendix A, eq. (24)). -/
+$\mathsf{J}_{\mathrm{data}}$ (Appendix A, eq. (18)). -/
 theorem deriv_dataMisfitLoss_coord {NBar N K D : ℕ} [NeZero N]
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) (Φ : Fin K → Fin NBar → ℝ) (α : Fin N → Fin K → ℝ)
@@ -493,7 +493,7 @@ theorem deriv_dataMisfitLoss_coord {NBar N K D : ℕ} [NeZero N]
 
 /-! ### 4. Spectral and Laplacian Regularization Gradients (`eq:grad_reg`) -/
 
-/-- Exact $(u, v)$-entry of the gradient of $\mathsf{J}_{\mathrm{reg}}$ (Appendix A, eq. (27)):
+/-- Exact $(u, v)$-entry of the gradient of $\mathsf{J}_{\mathrm{reg}}$ (Appendix A, eq. (21)):
 $\frac{2 \alpha_{uv}}{K N} \left(1 + \frac{\lambda_v}{\tau}\right)^2$. -/
 noncomputable def regGradEntry {N K : ℕ} (τ : ℝ) (lam : Fin K → ℝ)
     (α : Fin N → Fin K → ℝ) (u : Fin N) (v : Fin K) : ℝ :=
@@ -624,7 +624,7 @@ theorem hasFDerivAt_regLoss {NBar N K : ℕ}
 
 /-- Under orthonormal eigenbasis assumptions for a symmetric Laplacian `L` and $\tau \ne 0$,
 coordinate partial derivative of $\mathsf{J}_{\mathrm{reg}}$ with respect to $\alpha_{uv}$
-(Appendix A, eq. (27)). -/
+(Appendix A, eq. (21)). -/
 theorem hasDerivAt_regLoss_coord {NBar N K : ℕ}
     {L : Matrix (Fin NBar) (Fin NBar) ℝ} (hsymm : L.IsSymm) {τ : ℝ} (hτ : τ ≠ 0)
     {Φ : Fin K → Fin NBar → ℝ} {lam : Fin K → ℝ}
@@ -639,7 +639,7 @@ theorem hasDerivAt_regLoss_coord {NBar N K : ℕ}
   simp_rw [heq]; exact hasDerivAt_spectralRegLoss_coord τ lam α u v t₀
 
 /-- Explicit `deriv` formula for the coordinate partial derivative of `regLoss` (Appendix A,
-eq. (27)). -/
+eq. (21)). -/
 theorem deriv_regLoss_coord {NBar N K : ℕ}
     {L : Matrix (Fin NBar) (Fin NBar) ℝ} (hsymm : L.IsSymm) {τ : ℝ} (hτ : τ ≠ 0)
     {Φ : Fin K → Fin NBar → ℝ} {lam : Fin K → ℝ}
@@ -654,7 +654,7 @@ theorem deriv_regLoss_coord {NBar N K : ℕ}
 /-! ### 5. Total Objective Gradient (Property 1 and `eq:grad_tot`) -/
 
 /-- Exact $(u, v)$-entry of the total gradient $\partial \mathsf{J} / \partial \alpha_{uv}$
-(Property 1, Appendix A, eq. (28)): $\frac{\partial \mathsf{J}_{\mathrm{data}}}{\partial
+(Property 1, Appendix A, eq. (22)): $\frac{\partial \mathsf{J}_{\mathrm{data}}}{\partial
 \alpha_{uv}} + \omega \frac{\partial \mathsf{J}_{\mathrm{reg}}}{\partial \alpha_{uv}}$. -/
 noncomputable def totalObjectiveGradEntry {NBar N K D : ℕ}
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
@@ -762,7 +762,7 @@ theorem totalObjectiveDerivCLM_eq_sum {NBar N K D : ℕ}
   exact Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ by
     rw [totalObjectiveDerivCLM_basisMatrix]
 
-/-- Property 1 (coordinate partial derivative, Appendix A, eq. (28)): for $N \ge 1$, symmetric
+/-- Property 1 (coordinate partial derivative, Appendix A, eq. (22)): for $N \ge 1$, symmetric
 graph Laplacian `L`, $\tau \ne 0$, and orthonormal eigenbasis $(\Phi, \lambda)$,
 $$\frac{\partial \mathsf{J}}{\partial \alpha_{uv}} =
   \frac{2}{N}\sum_{i,j=1}^{N}(\bm{w}^i - \bm{u}^i)\cdot(\bm{u}^j - \bar{\bm{u}}^j)
@@ -782,7 +782,7 @@ theorem hasDerivAt_totalObjective_coord {NBar N K D : ℕ} [NeZero N]
     hnorm (α + t₀ • basisMatrix u v)) (totalObjectiveDerivCLM_basisMatrix uBar uHigh hN τ ω lam
     Φ (α + t₀ • basisMatrix u v) u v)
 
-/-- Explicit `deriv` formula for Property 1 (Appendix A, eq. (28)). -/
+/-- Explicit `deriv` formula for Property 1 (Appendix A, eq. (22)). -/
 theorem deriv_totalObjective_coord {NBar N K D : ℕ} [NeZero N]
     (uBar : Fin NBar → EuclideanSpace ℝ (Fin D)) (uHigh : Fin N → EuclideanSpace ℝ (Fin D))
     (hN : N ≤ NBar) {L : Matrix (Fin NBar) (Fin NBar) ℝ} (hsymm : L.IsSymm)

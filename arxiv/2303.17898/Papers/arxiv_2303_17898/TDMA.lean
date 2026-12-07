@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 François Rottenberg, "Information-Theoretic Study of Time-Domain Energy-Saving Techniques in
-Radio Access", arXiv:2303.17898 (v1), https://arxiv.org/abs/2303.17898v1. Original paper
+Radio Access", arXiv:2303.17898 (v2), https://arxiv.org/abs/2303.17898v2. Original paper
 copyright (c) 2023 François Rottenberg, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 
 Formalization of `Section/TDMA.tex` and the TDMA proof in `Section/Appendix.tex` of François
 Rottenberg, *Information-Theoretic Study of Time-Domain Energy-Saving Techniques in Radio Access*
-(`arXiv:2303.17898v1`), under standard Lean axioms. Main declarations cover the multi-user TDMA
+(`arXiv:2303.17898v2`), under standard Lean axioms. Main declarations cover the multi-user TDMA
 model (`eq:tdma_problem`, `(As6)`), universal linear lower bound, rounded allocation asymptotics,
 and exact-feasible asymptotic optimality (`theor:TDMA_not_binding`).
 -/

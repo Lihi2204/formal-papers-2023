@@ -65,16 +65,24 @@ the alternating proximity mapping method (APMM).
 Formalizes two Section 2 items of
 `ccspp_proximity_stronglyconvex.tex` (`arXiv:2310.20156v1`):
 
-- `Fact 2.1` (`\label{fact:fxkykx*y*}`, lines 833–861): `ergodic_ereal_convexConcave_sub_le`
+- `Fact 2.1` (`ccspp_proximity_stronglyconvex.tex:833-861`): `ergodic_ereal_convexConcave_sub_le`
   (general extended-real convex–concave objective) and `ergodic_convexConcave_sub_le`
   (real-valued specialization), complementing the structured `saddleFun` version
   `ergodic_saddleFun_sub_le` in `Preliminaries.lean`.
-- `Remark 2.1` (`\label{remark:ineqaulities}`, lines 1587–1674): all 21 Cauchy–Schwarz / Young
+- `Remark 2.1` (`ccspp_proximity_stronglyconvex.tex:1587-1674`): all 21 Cauchy–Schwarz / Young
   bilinear lower bounds (7 for each of the three cross terms, yielding the $7^3$ combined lower
   bounds noted in the remark).
+
+## Formalization Notes
+
+- **Extended-real non-indeterminacy guards (`Fact 2.1`,
+  `ccspp_proximity_stronglyconvex.tex:833-861`)**: `ergodic_ereal_convexConcave_sub_le` adds
+  explicit `EReal` finiteness/non-indeterminacy guards (`hsp_bot`, `hsp_top`, `hyHat_bot`,
+  `hxHat_top`) to avoid `(+∞) - (+∞)` and `(-∞) - (-∞)` in `EReal`; the real-valued
+  specialization `ergodic_convexConcave_sub_le` requires no such guards.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_20156
 

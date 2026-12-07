@@ -16,7 +16,7 @@ public import Papers.arxiv_2303_06515.AssumptionsAndLemmas
 /-!
 # Space and Time Complexity and Covering-Number Dictionary Analysis
 
-Formalizes the sound components of Section 6 (`\label{sec:complexity}`, lines 430–440) of Dimitris
+Formalizes the sound components of Section 6 (lines 430–440) of Dimitris
 Bertsimas and Kimberly Villalobos Carballo, *"Multistage Stochastic Optimization via Kernels"*
 (`arXiv:2303.06515v1`): the multistage kernel feature map into
 $\mathcal{H}_1 \times \dots \times \mathcal{H}_T$, compactness and finiteness/monotonicity of its
@@ -68,7 +68,7 @@ accordingly omitted.
 
 ## Source correspondence
 
-* Section 6 (`\label{sec:complexity}`, lines 430–440):
+* Section 6 (lines 430–440):
   - Per-iteration space and time complexity (lines 433–435): `smokIterSpace`,
     `card_smokStateEntries_eq_smokIterSpace`, `smokIterTimeScratch`, `smokIterTimeWorstCase`,
     `smokIterTime_of_removals_le_worstCase`, `smokIterSpace_le_mul_sq`,

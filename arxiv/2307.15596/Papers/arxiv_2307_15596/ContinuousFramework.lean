@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Section 3.1 Continuous Zero-Finding Framework and Inexact Reduced Gradient Convergence
 
 Formalization of Section 3.1 (`A General Framework for Finding Zeros of Continuous Mappings`) of
-`arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
+`arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by Pham Duy Khanh,
 Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), together with the discrete tail
 power-law rate lemma used in Kurdyka–Łojasiewicz rate analysis.
 
@@ -57,7 +57,7 @@ power-law rate lemma used in Kurdyka–Łojasiewicz rate analysis.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.15596v1`):
+Anchored to `main.tex` (`arXiv:2307.15596v2`):
 
 - Remark `null remark 2` (`main.tex:490-512`): basic null-iteration properties.
 - Proposition `goes to 0` (`main.tex:516-525`): `tendsto_eps_zero_iff_exists_infinite_g_tendsto`,

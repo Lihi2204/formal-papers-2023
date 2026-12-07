@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2309.06044v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Y. C. Acar, L. Acevedo, and Ş. Kuru, *"Unusual isospectral factorizations of shape
 invariant Hamiltonians with Scarf II potential"*, `arXiv:2309.06044v2` (`quant-ph`, 2023;
 *Phys. Scr.* **98** (2023) 125229).

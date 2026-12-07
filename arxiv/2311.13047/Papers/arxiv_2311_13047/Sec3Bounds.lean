@@ -25,33 +25,33 @@ import Papers.arxiv_2311_13047.UpperBoundN
 /-!
 # Section 3 Prime-Factor Lower Bounds and Theorem 1.1 for $P(L_n^{(k)}) \ge 8$
 
-This module formalizes Section 3 (`\eqref{eq3.6}`–`\eqref{eq3.16}`) of Batte and Luca
-(`arXiv:2311.13047v1`) and establishes Theorem `\label{1.1}` whenever $P(L_n^{(k)}) \ge 8$
+This module formalizes Section 3 (Eq. (3.7)–(3.17)) of Batte and Luca
+(`arXiv:2311.13047v1`) and establishes Theorem 1.1 whenever $P(L_n^{(k)}) \ge 8$
 (so $L_n^{(k)}$ has $s \ge 2$ primes up to $p_s = P(L_n^{(k)})$), combining Matveev's linear
-forms in logarithms bound (`MatveevLaurent`), Lemma `\label{lem3.1}` (`UpperBoundN`), the
-small-$n$ approximation `\eqref{eq3.14}` (`SmallNApprox`), and Rosser–Schoenfeld prime bounds
+forms in logarithms bound (`MatveevLaurent`), Lemma 3.1 (`UpperBoundN`), the
+small-$n$ approximation Eq. (3.15) (`SmallNApprox`), and Rosser–Schoenfeld prime bounds
 (`HeightsAndAnalytic`).
 
 ## Main declarations
 
 - `Papers.arxiv_2311_13047.section3_1_le`: lower bound $(1/46)\log n < p_s$ for $k \le s$.
-- `Papers.arxiv_2311_13047.eq3_6`: upper bound `\eqref{eq3.6}` ($\log n < 46 s \log k$) for
+- `Papers.arxiv_2311_13047.eq3_6`: upper bound Eq. (3.7) ($\log n < 46 s \log k$) for
   $s < k$.
-- `Papers.arxiv_2311_13047.section3_2_large_n`: Section 3.2 bounds (`\eqref{eq3.7}`,
-  `\eqref{eq3.8}`, and $(1/86)\log n < p_s$) when $n \ge 2^{k/2}$.
-- `Papers.arxiv_2311_13047.section3_3_small_n`: Section 3.3 bounds (`\eqref{eq3.16}` and
+- `Papers.arxiv_2311_13047.section3_2_large_n`: Section 3.2 bounds (Eq. (3.8),
+  Eq. (3.9), and $(1/86)\log n < p_s$) when $n \ge 2^{k/2}$.
+- `Papers.arxiv_2311_13047.section3_3_small_n`: Section 3.3 bounds (Eq. (3.17) and
   $(1/26)\log\log n < p_s$) when $n < 2^{k/2}$.
 - `Papers.arxiv_2311_13047.theorem1_1_of_two_le_s`: unified lower bound
   $(1/86)\log\log n < p_s$ for all $s \ge 2$.
-- `Papers.arxiv_2311_13047.theorem1_1_of_eight_le_lpf`: Theorem `\label{1.1}` whenever
+- `Papers.arxiv_2311_13047.theorem1_1_of_eight_le_lpf`: Theorem 1.1 whenever
   $P(L_n^{(k)}) \ge 8$.
 
 ## Source correspondence
 
 - Section 3.1 (`main.tex:370–386`): `section3_1_le`, `eq3_6`.
-- Section 3.2 (`main.tex:387–411`), `\eqref{eq3.7}`, `\eqref{eq3.8}`: `section3_2_large_n`.
-- Section 3.3 (`main.tex:412–520`), `\eqref{eq3.14}`–`\eqref{eq3.16}`: `section3_3_small_n`.
-- Main Theorem `\label{1.1}` (`main.tex:58–64`) for $P(L_n^{(k)}) \ge 8$:
+- Section 3.2 (`main.tex:387–411`), Eq. (3.8), Eq. (3.9): `section3_2_large_n`.
+- Section 3.3 (`main.tex:412–520`), Eq. (3.15)–(3.17): `section3_3_small_n`.
+- Main Theorem 1.1 (`main.tex:58–64`) for $P(L_n^{(k)}) \ge 8$:
   `theorem1_1_of_two_le_s`, `theorem1_1_of_eight_le_lpf`.
 
 ## Formalization notes
@@ -60,7 +60,7 @@ small-$n$ approximation `\eqref{eq3.14}` (`SmallNApprox`), and Rosser–Schoenfe
   the factor of $3$ on $\log 2155$), and even the unshortened `lemma3_1_of_two_le` estimate does
   not clear $86 s \log s$ at $s = 2$. Proving $\log n < 86 s \log s$ directly at $s = 2$ from
   `add_one_lt_matveev_bound_of_prime_prod` with $k \le 2971$, and for $s \ge 3$ from
-  `lemma3_1_of_two_le`, yields `\eqref{eq3.7}`, `\eqref{eq3.8}`, and $(1/86)\log n < p_s$ for all
+  `lemma3_1_of_two_le`, yields Eq. (3.8), Eq. (3.9), and $(1/86)\log n < p_s$ for all
   $s \ge 2$.
 -/
 
@@ -138,7 +138,7 @@ private lemma log_n_lt_46_mul_of_le {n s : ℕ} {u : ℝ} (hs : 2 ≤ s) (hu : 2
   have hslogu_pos : 0 < (s : ℝ) * Real.log u := by positivity
   linarith
 
-/-! ### 2. Section 3.1: `k ≤ s` and Equation `\eqref{eq3.6}` -/
+/-! ### 2. Section 3.1: `k ≤ s` and Eq. (3.7) -/
 
 /-- Section 3.1 (`main.tex:370–379`): when $k \ge 2$, $n \ge k + 1$, $2 \le s$, $k \le s$, and
 $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have $(1/46)\log n < p_s$. -/
@@ -161,7 +161,7 @@ theorem section3_1_le {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs : 2 �
   have hros := mul_log_lt_nth_prime_sub_one (by omega : 1 ≤ s)
   linarith
 
-/-- Equation `\eqref{eq3.6}` (`main.tex:380–385`): when $k \ge 2$, $n \ge k + 1$, $2 \le s < k$,
+/-- Eq. (3.7) (`main.tex:380–385`): when $k \ge 2$, $n \ge k + 1$, $2 \le s < k$,
 and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have $\log n < 46 s \log k$. -/
 theorem eq3_6 {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs : 2 ≤ s) (hsk : s < k)
     (β : Fin s → ℕ) (hfact : genLucasNat k n = ∏ i : Fin s, Nat.nth Nat.Prime i.1 ^ β i) :
@@ -331,8 +331,8 @@ private lemma section3_2_s_eq_two_logn_lt {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1
   linarith [Real.log_two_gt_d9]
 
 /-- Section 3.2 (`main.tex:387–411`): when $k \ge 2$, $n \ge k + 1$, $2 \le s < k$,
-$n \ge 2^{k/2}$, and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have `\eqref{eq3.7}`
-($k < 2143 s \log s$), `\eqref{eq3.8}` ($\log k < 14 \log s$), and $(1/86)\log n < p_s$. -/
+$n \ge 2^{k/2}$, and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have Eq. (3.8)
+($k < 2143 s \log s$), Eq. (3.9) ($\log k < 14 \log s$), and $(1/86)\log n < p_s$. -/
 theorem section3_2_large_n {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs : 2 ≤ s) (hsk : s < k)
     (hn_ge : (2 : ℝ) ^ ((k : ℝ) / 2) ≤ (n : ℝ)) (β : Fin s → ℕ)
     (hfact : genLucasNat k n = ∏ i : Fin s, Nat.nth Nat.Prime i.1 ^ β i) :
@@ -692,7 +692,7 @@ private lemma section3_3_logk_lt {k s : ℕ} (hk : 2 ≤ k) (hs : 2 ≤ s)
   linarith only [hlogk_lt, h28_lt, hs_sum, hloglogT, h22, h65, h42, h037]
 
 /-- Section 3.3 (`main.tex:412–520`): when $k \ge 2$, $n \ge k + 1$, $2 \le s < k$,
-$n < 2^{k/2}$, and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have `\eqref{eq3.16}`
+$n < 2^{k/2}$, and $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have Eq. (3.17)
 ($\log k < 26 s \log s$) and $(1/26)\log\log n < p_s$. -/
 theorem section3_3_small_n {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs : 2 ≤ s) (hsk : s < k)
     (hn_lt : (n : ℝ) < (2 : ℝ) ^ ((k : ℝ) / 2)) (β : Fin s → ℕ)
@@ -791,7 +791,7 @@ theorem section3_3_small_n {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (hs :
   have hros := mul_log_lt_nth_prime_sub_one (by omega : 1 ≤ s)
   linarith
 
-/-! ### 5. Main Theorem `\label{1.1}` for $s \ge 2$ and $P(L_n^{(k)}) \ge 8$ -/
+/-! ### 5. Main Theorem 1.1 for $s \ge 2$ and $P(L_n^{(k)}) \ge 8$ -/
 
 /-- Unified Section 3 lower bound: for all $k \ge 2$, $n \ge k + 1$, $s \ge 2$, and
 $L_n^{(k)} = \prod_{i=1}^s p_i^{\beta_i}$, we have $(1/86)\log\log n < p_s$. -/
@@ -816,7 +816,7 @@ theorem theorem1_1_of_two_le_s {k n s : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n) (
     · have h33 := (section3_3_small_n hk hn hs hsk hn_lt β hfact).2
       linarith
 
-/-- Theorem `\label{1.1}` (`main.tex:58–64`) whenever $P(L_n^{(k)}) \ge 8$: for all $k \ge 2$ and
+/-- Theorem 1.1 (`main.tex:58–64`) whenever $P(L_n^{(k)}) \ge 8$: for all $k \ge 2$ and
 $n \ge k + 1$ with $8 \le P(L_n^{(k)})$, we have
 $\frac{1}{86} \log \log n < P(L_n^{(k)})$. -/
 theorem theorem1_1_of_eight_le_lpf {k n : ℕ} (hk : 2 ≤ k) (hn : k + 1 ≤ n)

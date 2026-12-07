@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ineke van der Berg, Andrea De Domenico,
    Giuseppe Greco, Krishna B. Manoorkar, Alessandra Palmigiano, Mattia Panettiere,
-   "Non-distributive description logic", arXiv:2307.09561 (v1), https://arxiv.org/abs/2307.09561v1.
+   "Non-distributive description logic", arXiv:2307.09561 (v3), https://arxiv.org/abs/2307.09561v3.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,17 +44,15 @@ TBoxes with ABox substitution.
 
 ## Source correspondence
 
-- `samplepaper.tex` (`arXiv:2307.09561v1`), Section 2.2
-  (`\label{ssec:LE-logic}`, lines 138–279), Section 3 (`\label{Sec: LE-DL}`, lines 280–351),
-  Section 4 opening (`\label{Sec: tableau}`, lines 353–369), and closing Remark on acyclic TBoxes
-  (lines 1160–1162).
+- `samplepaper.tex` (`arXiv:2307.09561v3`), Section 2.2 (lines 138–279), Section 3 (lines 280–351),
+  Section 4 opening (lines 353–369), and closing Remark 1 on acyclic TBoxes (lines 1160–1162).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09561
 
@@ -186,7 +184,7 @@ section ConceptOccurrences
 variable [DecidableEq RBox] [DecidableEq RDia] [DecidableEq ConceptName]
 
 /-- Subformulas of the concept appearing in an ABox assertion (or `∅` for relational terms). -/
-def LEAssertion.concepts :
+@[expose] def LEAssertion.concepts :
     LEAssertion OBJ FEAT RBox RDia ConceptName → Finset (LEConcept RBox RDia ConceptName)
   | .pos (.objMem _ C) | .pos (.featMem _ C)
   | .neg (.objMem _ C) | .neg (.featMem _ C) => C.subformulas
@@ -203,7 +201,7 @@ def LEAssertion.concepts :
     (LEAssertion.neg α).concepts = (LEAssertion.pos α).concepts := by cases α <;> rfl
 
 /-- The finite set of concepts occurring in an ABox `A`. -/
-def LEABox.occurringConcepts (A : LEABox OBJ FEAT RBox RDia ConceptName) :
+@[expose] def LEABox.occurringConcepts (A : LEABox OBJ FEAT RBox RDia ConceptName) :
     Finset (LEConcept RBox RDia ConceptName) := A.biUnion LEAssertion.concepts
 /-- A concept `C'` occurs in `A` iff `C' ∈ sub(C)` for some `C` such that `a : C`, `x :: C`,
 `¬ (a : C)`, or `¬ (x :: C)` belongs to `A`. -/
@@ -229,7 +227,7 @@ end ConceptOccurrences
 
 namespace LEAssertion
 /-- Object individual names appearing in an ABox assertion. -/
-def objs : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset OBJ
+@[expose] def objs : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset OBJ
   | .pos (.rel (.boxRel a _ _)) | .pos (.rel (.diaRel _ _ a)) | .pos (.rel (.incRel a _))
   | .neg (.rel (.boxRel a _ _)) | .neg (.rel (.diaRel _ _ a)) | .neg (.rel (.incRel a _))
   | .pos (.objMem a _) | .neg (.objMem a _) => {a}
@@ -249,7 +247,7 @@ def objs : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset OBJ
   cases α with | rel β => cases β <;> rfl | objMem _ _ | featMem _ _ => rfl
 
 /-- Feature individual names appearing in an ABox assertion. -/
-def feats : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset FEAT
+@[expose] def feats : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset FEAT
   | .pos (.rel (.boxRel _ _ x)) | .pos (.rel (.diaRel x _ _)) | .pos (.rel (.incRel _ x))
   | .neg (.rel (.boxRel _ _ x)) | .neg (.rel (.diaRel x _ _)) | .neg (.rel (.incRel _ x))
   | .pos (.featMem x _) | .neg (.featMem x _) => {x}
@@ -270,7 +268,7 @@ def feats : LEAssertion OBJ FEAT RBox RDia ConceptName → Finset FEAT
 end LEAssertion
 
 /-- The finite set of object constants occurring in an ABox `A`. -/
-def LEABox.occurringObjs [DecidableEq OBJ]
+@[expose] def LEABox.occurringObjs [DecidableEq OBJ]
     (A : LEABox OBJ FEAT RBox RDia ConceptName) : Finset OBJ := A.biUnion LEAssertion.objs
 @[simp] theorem LEABox.mem_occurringObjs_iff [DecidableEq OBJ]
     {A : LEABox OBJ FEAT RBox RDia ConceptName} {b : OBJ} :
@@ -280,7 +278,7 @@ theorem LEABox.occurringObjs_mono [DecidableEq OBJ]
     A.occurringObjs ⊆ A'.occurringObjs :=
   Finset.biUnion_subset_biUnion_of_subset_left LEAssertion.objs h
 /-- The finite set of feature constants occurring in an ABox `A`. -/
-def LEABox.occurringFeats [DecidableEq FEAT]
+@[expose] def LEABox.occurringFeats [DecidableEq FEAT]
     (A : LEABox OBJ FEAT RBox RDia ConceptName) : Finset FEAT := A.biUnion LEAssertion.feats
 @[simp] theorem LEABox.mem_occurringFeats_iff [DecidableEq FEAT]
     {A : LEABox OBJ FEAT RBox RDia ConceptName} {y : FEAT} :
@@ -317,7 +315,7 @@ variable {OBJ : Type u₁} {FEAT : Type u₂} {RBox : Type u₃} {RDia : Type u�
 
 /-- Evaluation `C.eval I` of an $\mathrm{LE}$-$\mathcal{ALC}$ concept `C` in
 `I.frame.ComplexAlgebra`. -/
-def LEConcept.eval
+@[expose] def LEConcept.eval
     (I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName) :
     LEConcept RBox RDia ConceptName → I.frame.ComplexAlgebra
   | .atom D => I.conceptVal D
@@ -343,22 +341,22 @@ namespace LEInterpretation
 variable (I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
 
 /-- Replace the atomic concept valuation of `I` while preserving its frame and individual maps. -/
-@[reducible] def withConceptVal (cVal : ConceptName → I.frame.ComplexAlgebra) :
+@[reducible, expose] def withConceptVal (cVal : ConceptName → I.frame.ComplexAlgebra) :
     LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName :=
   ⟨I.Obj, I.Feat, I.frame, I.objVal, I.featVal, cVal⟩
 /-- Satisfaction of a TBox axiom `C₁ ≡ C₂` in `I`: `C₁.eval I = C₂.eval I`. -/
-def SatisfiesTBoxAxiom (ax : LETBoxAxiom RBox RDia ConceptName) : Prop :=
+@[expose] def SatisfiesTBoxAxiom (ax : LETBoxAxiom RBox RDia ConceptName) : Prop :=
   ax.lhs.eval I = ax.rhs.eval I
 @[simp] theorem satisfiesTBoxAxiom_iff (C₁ C₂ : LEConcept RBox RDia ConceptName) :
     I.SatisfiesTBoxAxiom ⟨C₁, C₂⟩ ↔ C₁.eval I = C₂.eval I := Iff.rfl
 theorem satisfiesTBoxAxiom_iff_extent_eq (ax : LETBoxAxiom RBox RDia ConceptName) :
-    I.SatisfiesTBoxAxiom ax ↔ (ax.lhs.eval I).extent = (ax.rhs.eval I).extent :=
-  Concept.extent_injective.eq_iff.symm
+    I.SatisfiesTBoxAxiom ax ↔ (ax.lhs.eval I).extent = (ax.rhs.eval I).extent := by
+  cases ax; exact Concept.extent_injective.eq_iff.symm
 theorem satisfiesTBoxAxiom_iff_intent_eq (ax : LETBoxAxiom RBox RDia ConceptName) :
-    I.SatisfiesTBoxAxiom ax ↔ (ax.rhs.eval I).intent = (ax.lhs.eval I).intent :=
-  (Concept.intent_injective.eq_iff.trans eq_comm).symm
+    I.SatisfiesTBoxAxiom ax ↔ (ax.rhs.eval I).intent = (ax.lhs.eval I).intent := by
+  cases ax; exact (Concept.intent_injective.eq_iff.trans eq_comm).symm
 /-- Satisfaction of a relational term in `I`. -/
-def SatisfiesRelTerm : LERelTerm OBJ FEAT RBox RDia → Prop
+@[expose] def SatisfiesRelTerm : LERelTerm OBJ FEAT RBox RDia → Prop
   | .boxRel a r x => I.frame.rBox r (I.objVal a) (I.featVal x)
   | .diaRel x r a => I.frame.rDia r (I.featVal x) (I.objVal a)
   | .incRel a x => I.frame.I (I.objVal a) (I.featVal x)
@@ -369,7 +367,7 @@ def SatisfiesRelTerm : LERelTerm OBJ FEAT RBox RDia → Prop
 @[simp] theorem satisfiesRelTerm_incRel (a : OBJ) (x : FEAT) :
     I.SatisfiesRelTerm (.incRel a x) ↔ I.frame.I (I.objVal a) (I.featVal x) := Iff.rfl
 /-- Satisfaction of a positive ABox assertion in `I`. -/
-def SatisfiesPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName → Prop
+@[expose] def SatisfiesPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName → Prop
   | .rel β => I.SatisfiesRelTerm β
   | .objMem a C => I.objVal a ∈ (C.eval I).extent
   | .featMem x C => I.featVal x ∈ (C.eval I).intent
@@ -380,7 +378,7 @@ def SatisfiesPosAssertion : LEPosAssertion OBJ FEAT RBox RDia ConceptName → Pr
 @[simp] theorem satisfiesPosAssertion_featMem (x : FEAT) (C : LEConcept RBox RDia ConceptName) :
     I.SatisfiesPosAssertion (.featMem x C) ↔ I.featVal x ∈ (C.eval I).intent := Iff.rfl
 /-- Satisfaction of an ABox assertion in `I`. -/
-def SatisfiesAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName → Prop
+@[expose] def SatisfiesAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName → Prop
   | .pos α => I.SatisfiesPosAssertion α
   | .neg α => ¬ I.SatisfiesPosAssertion α
 @[simp] theorem satisfiesAssertion_pos (α : LEPosAssertion OBJ FEAT RBox RDia ConceptName) :
@@ -388,7 +386,7 @@ def SatisfiesAssertion : LEAssertion OBJ FEAT RBox RDia ConceptName → Prop
 @[simp] theorem satisfiesAssertion_neg (α : LEPosAssertion OBJ FEAT RBox RDia ConceptName) :
     I.SatisfiesAssertion (.neg α) ↔ ¬ I.SatisfiesPosAssertion α := Iff.rfl
 /-- Satisfaction of an ABox `A` in `I`. -/
-def SatisfiesABox (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def SatisfiesABox (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∀ φ ∈ A, I.SatisfiesAssertion φ
 @[simp] theorem satisfiesABox_iff (A : LEABox OBJ FEAT RBox RDia ConceptName) :
     I.SatisfiesABox A ↔ ∀ φ ∈ A, I.SatisfiesAssertion φ := Iff.rfl
@@ -397,7 +395,7 @@ theorem satisfiesABox_empty :
 theorem satisfiesABox_mono {A A' : LEABox OBJ FEAT RBox RDia ConceptName}
     (h : A ⊆ A') (hA' : I.SatisfiesABox A') : I.SatisfiesABox A := fun φ hφ ↦ hA' φ (h hφ)
 /-- Satisfaction of a TBox `T` in `I`. -/
-def SatisfiesTBox (T : LETBox RBox RDia ConceptName) : Prop :=
+@[expose] def SatisfiesTBox (T : LETBox RBox RDia ConceptName) : Prop :=
   ∀ ax ∈ T, I.SatisfiesTBoxAxiom ax
 @[simp] theorem satisfiesTBox_iff (T : LETBox RBox RDia ConceptName) :
     I.SatisfiesTBox T ↔ ∀ ax ∈ T, I.SatisfiesTBoxAxiom ax := Iff.rfl
@@ -406,26 +404,28 @@ theorem satisfiesTBox_empty :
 theorem satisfiesTBox_mono {T T' : LETBox RBox RDia ConceptName}
     (h : T ⊆ T') (hT' : I.SatisfiesTBox T') : I.SatisfiesTBox T := fun ax hax ↦ hT' ax (h hax)
 /-- `I` is a model of a knowledge base `kb = (A, T)` iff `I` satisfies both `A` and `T`. -/
-def IsModel (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def IsModel (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) : Prop :=
   I.SatisfiesABox kb.abox ∧ I.SatisfiesTBox kb.tbox
-@[simp] theorem isModel_iff (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) :
-    I.IsModel kb ↔ I.SatisfiesABox kb.abox ∧ I.SatisfiesTBox kb.tbox := Iff.rfl
+theorem isModel_iff (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) :
+    I.IsModel kb ↔ I.SatisfiesABox kb.abox ∧ I.SatisfiesTBox kb.tbox := by
+  cases kb; rfl
 end LEInterpretation
 
 section Consistency
 
 /-- A knowledge base `kb = (A, T)` is consistent iff it has an $\mathrm{LE}$-$\mathcal{ALC}$
 model. -/
-def IsConsistentKB (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def IsConsistentKB (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∃ I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, max u₁ u₂ u₃ u₄ u₅, max u₁ u₂ u₃ u₄ u₅}
     OBJ FEAT RBox RDia ConceptName, I.IsModel kb
 @[simp] theorem isConsistentKB_iff (kb : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) :
     IsConsistentKB kb ↔
       ∃ I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, max u₁ u₂ u₃ u₄ u₅, max u₁ u₂ u₃ u₄ u₅}
-        OBJ FEAT RBox RDia ConceptName, I.IsModel kb := Iff.rfl
+        OBJ FEAT RBox RDia ConceptName, I.IsModel kb := by
+  cases kb; rfl
 /-- An ABox `A` is consistent iff it is satisfied by some $\mathrm{LE}$-$\mathcal{ALC}$
 interpretation. -/
-def IsConsistentABox (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
+@[expose] def IsConsistentABox (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
   ∃ I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, max u₁ u₂ u₃ u₄ u₅, max u₁ u₂ u₃ u₄ u₅}
     OBJ FEAT RBox RDia ConceptName, I.SatisfiesABox A
 @[simp] theorem isConsistentABox_iff (A : LEABox OBJ FEAT RBox RDia ConceptName) :
@@ -434,7 +434,7 @@ def IsConsistentABox (A : LEABox OBJ FEAT RBox RDia ConceptName) : Prop :=
         OBJ FEAT RBox RDia ConceptName, I.SatisfiesABox A := Iff.rfl
 /-- A TBox `T` is consistent iff it is satisfied by some $\mathrm{LE}$-$\mathcal{ALC}$
 interpretation. -/
-def IsConsistentTBox (T : LETBox RBox RDia ConceptName) : Prop :=
+@[expose] def IsConsistentTBox (T : LETBox RBox RDia ConceptName) : Prop :=
   ∃ I : LEInterpretation.{0, 0, u₃, u₄, u₅, max u₃ u₄ u₅, max u₃ u₄ u₅}
     PUnit PUnit RBox RDia ConceptName, I.SatisfiesTBox T
 @[simp] theorem isConsistentTBox_iff (T : LETBox RBox RDia ConceptName) :
@@ -451,7 +451,8 @@ theorem isConsistentTBox_mono {T T' : LETBox RBox RDia ConceptName}
 theorem isConsistentABox_iff_isConsistentKB_empty
     (A : LEABox OBJ FEAT RBox RDia ConceptName) :
     IsConsistentABox A ↔
-      IsConsistentKB (⟨A, ∅⟩ : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) := by simp
+      IsConsistentKB (⟨A, ∅⟩ : LEKnowledgeBase OBJ FEAT RBox RDia ConceptName) := by
+  simp [LEInterpretation.isModel_iff]
 /-- Every `LETBox` is satisfiable in a 1-object, 1-feature full-incidence enriched formal context
 whose complex concept algebra is a subsingleton (`⊤ = ⊥`), across arbitrary carrier universes. -/
 private lemma exists_trivial_frame_model {A : Type u₁} {X : Type u₂}
@@ -491,11 +492,20 @@ end Consistency
 
 section NonDistributiveWitness
 
+/-- Non-distributive enriched formal context over `Fin 3` objects/features and `Bool` modal role
+indices, sharing the incidence relation of `EnrichedConceptFrame.diamondContext`. -/
+@[expose] noncomputable def diamondFrame : EnrichedConceptFrame (Fin 3) (Fin 3) Bool Bool where
+  I := EnrichedConceptFrame.diamondContext.I
+  rBox _ := EnrichedConceptFrame.diamondContext.rBox ()
+  rDia _ := EnrichedConceptFrame.diamondContext.rDia ()
+  compatBox _ := EnrichedConceptFrame.diamondContext.compatBox ()
+  compatDia _ := EnrichedConceptFrame.diamondContext.compatDia ()
+
 /-- Non-distributive $\mathrm{LE}$-$\mathcal{ALC}$ interpretation built on
-`EnrichedConceptFrame.diamondContext`. -/
-noncomputable def diamondInterpretation :
-    LEInterpretation (Fin 3) (Fin 3) Unit Unit (Fin 3) where
-  Obj := Fin 3; Feat := Fin 3; frame := EnrichedConceptFrame.diamondContext
+`diamondFrame` (`EnrichedConceptFrame.diamondContext`). -/
+@[expose] noncomputable def diamondInterpretation :
+    LEInterpretation (Fin 3) (Fin 3) Bool Bool (Fin 3) where
+  Obj := Fin 3; Feat := Fin 3; frame := diamondFrame
   objVal := id; featVal := id
   conceptVal
     | 0 => EnrichedConceptFrame.diamondContext_not_distrib.choose
@@ -505,9 +515,9 @@ noncomputable def diamondInterpretation :
 /-- The complex concept algebra of `diamondInterpretation` violates lattice distributivity:
 `C₀ ∧ (C₁ ∨ C₂) ≠ (C₀ ∧ C₁) ∨ (C₀ ∧ C₂)`. -/
 theorem diamondInterpretation_not_distrib :
-    let C₀ : LEConcept Unit Unit (Fin 3) := .atom 0
-    let C₁ : LEConcept Unit Unit (Fin 3) := .atom 1
-    let C₂ : LEConcept Unit Unit (Fin 3) := .atom 2
+    let C₀ : LEConcept Bool Bool (Fin 3) := .atom 0
+    let C₁ : LEConcept Bool Bool (Fin 3) := .atom 1
+    let C₂ : LEConcept Bool Bool (Fin 3) := .atom 2
     (C₀.and (C₁.or C₂)).eval diamondInterpretation ≠
       ((C₀.and C₁).or (C₀.and C₂)).eval diamondInterpretation :=
   EnrichedConceptFrame.diamondContext_not_distrib.choose_spec.choose_spec.choose_spec
@@ -516,13 +526,13 @@ theorem diamondInterpretation_not_distrib :
 `{a : C₀ ∧ (C₁ ∨ C₂), ¬ (a : (C₀ ∧ C₁) ∨ (C₀ ∧ C₂))}`, which is classically unsatisfiable under
 distributivity, is consistent in $\mathrm{LE}$-$\mathcal{ALC}$. -/
 theorem isConsistentABox_nonDistribWitness :
-    let C₀ : LEConcept Unit Unit (Fin 3) := .atom 0
-    let C₁ : LEConcept Unit Unit (Fin 3) := .atom 1
-    let C₂ : LEConcept Unit Unit (Fin 3) := .atom 2
+    let C₀ : LEConcept Bool Bool (Fin 3) := .atom 0
+    let C₁ : LEConcept Bool Bool (Fin 3) := .atom 1
+    let C₂ : LEConcept Bool Bool (Fin 3) := .atom 2
     ∃ a : Fin 3, IsConsistentABox ({
       LEAssertion.pos (.objMem a (C₀.and (C₁.or C₂))),
       LEAssertion.neg (.objMem a ((C₀.and C₁).or (C₀.and C₂)))
-    } : LEABox (Fin 3) (Fin 3) Unit Unit (Fin 3)) := by
+    } : LEABox (Fin 3) (Fin 3) Bool Bool (Fin 3)) := by
   let c₀ := EnrichedConceptFrame.diamondContext_not_distrib.choose
   let c₁ := EnrichedConceptFrame.diamondContext_not_distrib.choose_spec.choose
   let c₂ := EnrichedConceptFrame.diamondContext_not_distrib.choose_spec.choose_spec.choose
@@ -572,7 +582,7 @@ namespace LEConcept
 variable {RBox : Type u₃} {RDia : Type u₄} {ConceptName : Type u₅}
 
 /-- `C.Mentions B` holds when atomic concept `B` occurs in `C`. -/
-def Mentions : LEConcept RBox RDia ConceptName → ConceptName → Prop
+@[expose] def Mentions : LEConcept RBox RDia ConceptName → ConceptName → Prop
   | .atom A, B => A = B
   | .and C₁ C₂, B | .or C₁ C₂, B => C₁.Mentions B ∨ C₂.Mentions B
   | .dia _ C₁, B | .box _ C₁, B => C₁.Mentions B
@@ -595,7 +605,7 @@ instance instDecidableMentions [DecidableEq ConceptName]
   | .dia _ C₁ | .box _ C₁ => instDecidableMentions C₁ B
 
 /-- Simultaneous substitution of concepts for atomic concept names in `LEConcept`. -/
-def subst (σ : ConceptName → LEConcept RBox RDia ConceptName) :
+@[expose] def subst (σ : ConceptName → LEConcept RBox RDia ConceptName) :
     LEConcept RBox RDia ConceptName → LEConcept RBox RDia ConceptName
   | .atom A => σ A
   | .and C₁ C₂ => .and (C₁.subst σ) (C₂.subst σ)
@@ -624,7 +634,12 @@ theorem eval_subst {OBJ : Type u₁} {FEAT : Type u₂}
     (I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
     (σ : ConceptName → LEConcept RBox RDia ConceptName) (C : LEConcept RBox RDia ConceptName) :
     (C.subst σ).eval I = C.eval (I.withConceptVal fun A ↦ (σ A).eval I) := by
-  induction C <;> simp [*]
+  induction C with
+  | atom A => simp only [subst_atom, eval_atom (I.withConceptVal _)]
+  | and _ _ ih₁ ih₂ => simp only [subst_and, eval_and, ih₁, ih₂]
+  | or _ _ ih₁ ih₂ => simp only [subst_or, eval_or, ih₁, ih₂]
+  | dia _ _ ih => simp only [subst_dia, eval_dia, ih]
+  | box _ _ ih => simp only [subst_box, eval_box, ih]
 
 theorem eval_eq_of_forall_mentions {OBJ : Type u₁} {FEAT : Type u₂}
     (I : LEInterpretation.{u₁, u₂, u₃, u₄, u₅, w₁, w₂} OBJ FEAT RBox RDia ConceptName)
@@ -635,9 +650,10 @@ theorem eval_eq_of_forall_mentions {OBJ : Type u₁} {FEAT : Type u₂}
   induction C with
   | atom A => exact hagree A rfl
   | and _ _ ih₁ ih₂ | or _ _ ih₁ ih₂ =>
-    simp only [eval_and, eval_or]
+    simp only [eval_and (I.withConceptVal _), eval_or (I.withConceptVal _)]
     rw [ih₁ fun _ h ↦ hagree _ (.inl h), ih₂ fun _ h ↦ hagree _ (.inr h)]
-  | dia _ _ ih | box _ _ ih => simp [ih hagree]
+  | dia _ _ ih | box _ _ ih =>
+    simp [eval_dia (I.withConceptVal _), eval_box (I.withConceptVal _), ih hagree]
 
 /-- Dependency-guarded concept substitution used inside well-founded unravelling recursion. -/
 def substDep (P : ConceptName → Prop) (σ : ∀ A, P A → LEConcept RBox RDia ConceptName) :
@@ -711,12 +727,12 @@ section TBoxAcyclicity
 
 /-- `A` directly uses `B` in `T` iff there is a concept definition `A ≡ C` in `T` such that `B`
 occurs in `C`. -/
-def LEDirectlyUses (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) : Prop :=
+@[expose] def LEDirectlyUses (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) : Prop :=
   ∃ d ∈ T, d.lhs = A ∧ d.rhs.Mentions B
 @[simp] theorem leDirectlyUses_iff (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) :
     LEDirectlyUses T A B ↔ ∃ d ∈ T, d.lhs = A ∧ d.rhs.Mentions B := Iff.rfl
 /-- `A` uses `B` in `T` (`Relation.TransGen (LEDirectlyUses T) A B`). -/
-def LEUses (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) : Prop :=
+@[expose] def LEUses (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) : Prop :=
   Relation.TransGen (LEDirectlyUses T) A B
 @[simp] theorem leUses_iff (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) :
     LEUses T A B ↔ Relation.TransGen (LEDirectlyUses T) A B := Iff.rfl
@@ -724,18 +740,18 @@ def LEUses (T : LETBoxOfDefs RBox RDia ConceptName) (A B : ConceptName) : Prop :
 /-- A finite set `T` of concept definitions is an *acyclic* $\mathrm{LE}$-$\mathcal{ALC}$ TBox
 if no atomic concept uses itself and no atomic concept occurs on the left-hand side of two
 distinct definitions in `T`. -/
-def LEIsAcyclicTBox (T : LETBoxOfDefs RBox RDia ConceptName) : Prop :=
+@[expose] def LEIsAcyclicTBox (T : LETBoxOfDefs RBox RDia ConceptName) : Prop :=
   (∀ A : ConceptName, ¬ LEUses T A A) ∧ (∀ d₁ ∈ T, ∀ d₂ ∈ T, d₁.lhs = d₂.lhs → d₁ = d₂)
-@[simp] theorem leIsAcyclicTBox_iff (T : LETBoxOfDefs RBox RDia ConceptName) :
+theorem leIsAcyclicTBox_iff (T : LETBoxOfDefs RBox RDia ConceptName) :
     LEIsAcyclicTBox T ↔
       (∀ A : ConceptName, ¬ LEUses T A A) ∧
         (∀ d₁ ∈ T, ∀ d₂ ∈ T, d₁.lhs = d₂.lhs → d₁ = d₂) := Iff.rfl
 /-- A finite set `T` of concept definitions is a *completely unravelled*
 $\mathrm{LE}$-$\mathcal{ALC}$ TBox if it is acyclic and no left-hand side concept of `T` occurs
 on the right-hand side of any definition in `T`. -/
-def LEIsCompletelyUnravelledTBox (T : LETBoxOfDefs RBox RDia ConceptName) : Prop :=
+@[expose] def LEIsCompletelyUnravelledTBox (T : LETBoxOfDefs RBox RDia ConceptName) : Prop :=
   LEIsAcyclicTBox T ∧ ∀ d₁ ∈ T, ∀ d₂ ∈ T, ¬ d₂.rhs.Mentions d₁.lhs
-@[simp] theorem leIsCompletelyUnravelledTBox_iff (T : LETBoxOfDefs RBox RDia ConceptName) :
+theorem leIsCompletelyUnravelledTBox_iff (T : LETBoxOfDefs RBox RDia ConceptName) :
     LEIsCompletelyUnravelledTBox T ↔
       LEIsAcyclicTBox T ∧ ∀ d₁ ∈ T, ∀ d₂ ∈ T, ¬ d₂.rhs.Mentions d₁.lhs := Iff.rfl
 theorem LEIsCompletelyUnravelledTBox.leIsAcyclicTBox {T : LETBoxOfDefs RBox RDia ConceptName}

@@ -1,20 +1,22 @@
 # Tensor BM-Decomposition for Compression and Analysis of Video Data
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Tensor BM-Decomposition for Compression and Analysis of Video Data*
-(`arXiv:2306.09201v1`) by Fan Tian, Misha E. Kilmer, Eric Miller, and Abani Patra.
+(`arXiv:2306.09201v3`) by Fan Tian, Misha E. Kilmer, Eric Miller, and Abani Patra.
 
 ## Formalization Notes
 
 The notes below record four mathematical hypothesis clarifications identified while formalizing
 Fan Tian, Misha E. Kilmer, Eric Miller, and Abani Patra, *Tensor BM-Decomposition for Compression
-and Analysis of Video Data*, `arXiv:2306.09201v1` (`https://arxiv.org/abs/2306.09201`, submitted
+and Analysis of Video Data*, `arXiv:2306.09201v3` (`https://arxiv.org/abs/2306.09201`, submitted
 June 15, 2023).
 
 ---
 
 ### 1. Strict Positivity of Tikhonov Regularization Weights in Supplement Section 1.1 (Appendix A.1)
 
-- **Source location**: `arXiv:2306.09201v1`, Supplementary Material Section 1.1 / Appendix
+- **Source location**: `arXiv:2306.09201v3`, Supplementary Material Section 1.1 / Appendix
   A.1 (`rals_convergence.tex`, lines 8 and 33–55, included via `\input{rals_convergence}` at
   `Supplement.tex` line 68 and `\input{Supplement}` at `bmp_paper.tex` line 832; see also
   `bmp_paper.tex` Section 7, lines 489–498, and Section 8, line 538).
@@ -83,7 +85,7 @@ June 15, 2023).
 
 ### 2. Boundedness and Cluster-Point Coercivity for Unregularized BMD-ALS Sequence Convergence
 
-- **Source location**: `arXiv:2306.09201v1`, Section 6.3 (`bmp_paper.tex`, line 468) and
+- **Source location**: `arXiv:2306.09201v3`, Section 6.3 (`bmp_paper.tex`, line 468) and
   Supplementary Material Section 1 / Appendix A (`Supplement.tex`, lines 60–65, included via
   `\input{Supplement}` at `bmp_paper.tex` line 832).
 - **Statement in the preprint**: Citing Proposition 2.1 and Theorem 3.1 of Yuning Yang, *"On global
@@ -149,7 +151,7 @@ June 15, 2023).
 
 ### 3. Column-Space Hypothesis for Exact DMD Mode Expansion in Supplement Section 3 (Appendix C)
 
-- **Source location**: `arXiv:2306.09201v1`, Supplementary Material Section 3 / Appendix C
+- **Source location**: `arXiv:2306.09201v3`, Supplementary Material Section 3 / Appendix C
   (`Supplement.tex`, lines 123–128, Eq. `\label{eq:dmd_mode_matrix}`, numbered `(C.1)`, and lines
   176–187, including Eq. `\label{eq:dmd_bg_sum}`, numbered `(C.7)`).
 - **Statement in the preprint**: Defining the DMD mode matrix in Eq. `\label{eq:dmd_mode_matrix}`
@@ -205,7 +207,7 @@ June 15, 2023).
 
 ### 4. Non-Strict Inequality in the Supplement Section 4.2 (Appendix D.2) SS-SVD Error Hierarchy
 
-- **Source location**: `arXiv:2306.09201v1`, Supplementary Material Section 4.2 / Appendix
+- **Source location**: `arXiv:2306.09201v3`, Supplementary Material Section 4.2 / Appendix
   D.2 (`Supplement.tex`, line 259).
 - **Statement in the preprint**: Comparing the $k$-step BMD-ALS approximation initialized from
   spatiotemporal slice-based SVD (SS-SVD), the $\ell$-term identity-transform
@@ -240,14 +242,14 @@ June 15, 2023).
 - **Title**: *Tensor BM-Decomposition for Compression and Analysis of Video Data*
 - **Author(s)**: Fan Tian, Misha E. Kilmer, Eric Miller, Abani Patra
 - **Copyright**: Copyright © 2023 Fan Tian, Misha E. Kilmer, Eric Miller, Abani Patra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.09201 (`arXiv:2306.09201v1`, version `arXiv:2306.09201v1`, submitted June 15, 2023); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2306.09201 (`arXiv:2306.09201v3`, version `arXiv:2306.09201v3`, submitted June 15, 2023); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2306.09201v1` (`bmp_paper.tex`, `video_surveillance.tex`,
+- **Formalized version**: `arXiv:2306.09201v3` (`bmp_paper.tex`, `video_surveillance.tex`,
   `generative_model.tex`, `table.tex`, `Supplement.tex`, and `rals_convergence.tex`).
 - **Coverage**: All formalizable definitions, algebraic identities, rank bounds, SVD/DMD/CP/t-SVD
   comparisons, generative surveillance video models, unregularized and Tikhonov-regularized

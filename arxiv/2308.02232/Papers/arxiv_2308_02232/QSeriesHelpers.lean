@@ -35,7 +35,7 @@ over finite fields.
   - Section 1.1, Section 1.3, Section 3 (lines 576--588), and Section 4.1 (lines 745--748):
     `etaFin`, `etaInf`, `thetaM`, `piUniform`, `hasSum_piUniform`.
   - Section 3 (lines 635--668): `eulerB`, `hasSum_eulerB_one`, `hasSum_eulerB_mul_pow`.
-  - Section 4.1 (`\label{rmk:comparetoFG15}`, lines 812--826): `etaInf_two_gt_quarter`.
+  - Section 4.1 (`rmk:comparetoFG15`, lines 812--826): `etaInf_two_gt_quarter`.
   - Section 4.3 (lines 955--958): `alphaQ`, `piSym`, `hasSum_piSym`.
   - Section 4.4 (lines 1098--1101): `piAlt`, `piAltEven`, `hasSum_piAlt`, `hasSum_piAltEven`.
   - Section 4.5 (lines 1209--1248): `betaQ`, `piHer`, `hasSum_piHer`, `eulerBAlt`,
@@ -46,7 +46,7 @@ over finite fields.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_02232
 
@@ -215,7 +215,7 @@ end Helpers
 section EulerProducts
 
 /-- The finite $q$-Euler product $\eta_k(q) = \prod_{i=1}^k (1 - q^{-i})$. -/
-noncomputable def etaFin (k : ℕ) (q : ℝ) : ℝ :=
+@[expose] noncomputable def etaFin (k : ℕ) (q : ℝ) : ℝ :=
   ∏ i ∈ Finset.range k, (1 - q ^ (-(i + 1 : ℤ)))
 
 theorem etaFin_def (k : ℕ) (q : ℝ) :
@@ -269,7 +269,7 @@ theorem etaFin_le_one {q : ℝ} (hq : 1 < q) (k : ℕ) : etaFin k q ≤ 1 :=
   (etaFin_antitone hq (Nat.zero_le k)).trans_eq (etaFin_zero q)
 
 /-- The infinite $q$-Euler product $\eta_\infty(q) = (q^{-1}; q^{-1})_\infty$. -/
-noncomputable def etaInf (q : ℝ) : ℝ := TauCeti.qPochhammerInf q⁻¹ q⁻¹
+@[expose] noncomputable def etaInf (q : ℝ) : ℝ := TauCeti.qPochhammerInf q⁻¹ q⁻¹
 
 theorem etaInf_def (q : ℝ) : etaInf q = TauCeti.qPochhammerInf q⁻¹ q⁻¹ := rfl
 
@@ -343,7 +343,7 @@ theorem etaInf_two_gt_quarter : (1 / 4 : ℝ) < etaInf 2 := by
   rw [hsplit, hpref]; linarith
 
 /-- The normalizing constant $\theta_m(q) = (q^{-m - 1}; q^{-1})_\infty$. -/
-noncomputable def thetaM (q m : ℝ) : ℝ := TauCeti.qPochhammerInf (q ^ (-m - 1)) q⁻¹
+@[expose] noncomputable def thetaM (q m : ℝ) : ℝ := TauCeti.qPochhammerInf (q ^ (-m - 1)) q⁻¹
 
 theorem thetaM_def (q m : ℝ) : thetaM q m = TauCeti.qPochhammerInf (q ^ (-m - 1)) q⁻¹ := rfl
 
@@ -375,7 +375,7 @@ theorem thetaM_natCast {q : ℝ} (hq : 1 < q) (m : ℕ) :
   exact eq_div_of_mul_eq (etaFin_ne_zero hq m) (by linarith)
 
 /-- The odd-index product $\alpha(q) = (q^{-1}; q^{-2})_\infty$. -/
-noncomputable def alphaQ (q : ℝ) : ℝ := TauCeti.qPochhammerInf q⁻¹ (q⁻¹ ^ 2)
+@[expose] noncomputable def alphaQ (q : ℝ) : ℝ := TauCeti.qPochhammerInf q⁻¹ (q⁻¹ ^ 2)
 
 theorem alphaQ_def (q : ℝ) : alphaQ q = TauCeti.qPochhammerInf q⁻¹ (q⁻¹ ^ 2) := rfl
 
@@ -401,7 +401,7 @@ theorem qPochhammerInf_neg_eq_inv_alphaQ {q : ℝ} (hq : 1 < q) :
   QCalculus.qPochhammerInf_neg_eq_inv_odd (norm_inv_lt_one hq)
 
 /-- The Hermitian product $\beta(q) = (-q^{-1}; q^{-2})_\infty^{-1}$. -/
-noncomputable def betaQ (q : ℝ) : ℝ := (TauCeti.qPochhammerInf (-q⁻¹) (q⁻¹ ^ 2))⁻¹
+@[expose] noncomputable def betaQ (q : ℝ) : ℝ := (TauCeti.qPochhammerInf (-q⁻¹) (q⁻¹ ^ 2))⁻¹
 
 theorem betaQ_def (q : ℝ) : betaQ q = (TauCeti.qPochhammerInf (-q⁻¹) (q⁻¹ ^ 2))⁻¹ := rfl
 
@@ -425,7 +425,7 @@ end EulerProducts
 section StationaryDistributions
 
 /-- Stationary distribution $\pi_m$ for the uniform random matrix Markov chain. -/
-noncomputable def piUniform (q m : ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def piUniform (q m : ℝ) (i : ℕ) : ℝ :=
   thetaM q m /
     (q ^ ((i : ℝ) * ((i : ℝ) + m)) * etaFin i q *
       ∏ j ∈ Finset.range i, (1 - q ^ (-m - ((j + 1 : ℕ) : ℝ))))
@@ -549,7 +549,7 @@ theorem tsum_piUniform {q m : ℝ} (hq : 1 < q) (hm : -1 < m) : ∑' i : ℕ, pi
   (hasSum_piUniform hq hm).tsum_eq
 
 /-- Stationary distribution $\pi_{\mathrm{sym}}$ for symmetric random matrices. -/
-noncomputable def piSym (q : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def piSym (q : ℝ) (k : ℕ) : ℝ :=
   alphaQ q / ∏ i ∈ Finset.range k, (q ^ (i + 1) - 1)
 
 theorem piSym_def (q : ℝ) (k : ℕ) :
@@ -607,7 +607,7 @@ theorem summable_piSym {q : ℝ} (hq : 1 < q) : Summable (piSym q) := (hasSum_pi
 theorem tsum_piSym {q : ℝ} (hq : 1 < q) : ∑' k : ℕ, piSym q k = 1 := (hasSum_piSym hq).tsum_eq
 
 /-- Stationary distribution $\pi_{\mathrm{alt}}$ for odd-size alternating random matrices. -/
-noncomputable def piAlt (q : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def piAlt (q : ℝ) (j : ℕ) : ℝ :=
   alphaQ q / (q ^ (2 * j ^ 2 + j) * etaFin (2 * j + 1) q)
 
 theorem piAlt_def (q : ℝ) (j : ℕ) :
@@ -637,7 +637,7 @@ theorem piAlt_le {q : ℝ} (hq : 1 < q) (j : ℕ) :
       (pow_nonneg (zero_lt_one.trans hq).le _))
 
 /-- Stationary distribution $\pi'_{\mathrm{alt}}$ for even-size alternating random matrices. -/
-noncomputable def piAltEven (q : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def piAltEven (q : ℝ) (j : ℕ) : ℝ :=
   alphaQ q / (q ^ (2 * j ^ 2 - j) * etaFin (2 * j) q)
 
 theorem piAltEven_def (q : ℝ) (j : ℕ) :
@@ -754,7 +754,7 @@ theorem summable_piAlt {q : ℝ} (hq : 1 < q) : Summable (piAlt q) := (hasSum_pi
 theorem tsum_piAlt {q : ℝ} (hq : 1 < q) : ∑' j : ℕ, piAlt q j = 1 := (hasSum_piAlt hq).tsum_eq
 
 /-- Stationary distribution $\pi_{\mathrm{Her}}$ for Hermitian random matrices. -/
-noncomputable def piHer (q : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def piHer (q : ℝ) (j : ℕ) : ℝ :=
   betaQ q / (q ^ (j ^ 2) * etaFin j (q ^ 2))
 
 theorem piHer_def (q : ℝ) (j : ℕ) :
@@ -817,7 +817,7 @@ end StationaryDistributions
 section EulerCoefficients
 
 /-- Euler $q$-product expansion coefficient $b_k = (-1)^k / \prod_{j=1}^k (q^j - 1)$. -/
-noncomputable def eulerB (q : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def eulerB (q : ℝ) (k : ℕ) : ℝ :=
   (-1 : ℝ) ^ k / ∏ j ∈ Finset.range k, (q ^ (j + 1) - 1)
 
 theorem eulerB_def (q : ℝ) (k : ℕ) :
@@ -897,7 +897,7 @@ theorem tsum_eulerB_mul_pow {q : ℝ} (hq : 1 < q) {i : ℕ} (hi : 1 ≤ i) :
 
 /-- Alternating Euler coefficients $b'_k = (-1)^k / \prod_{j=1}^k ((-q)^j - 1)$ for the
 Hermitian random matrix model. -/
-noncomputable def eulerBAlt (q : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def eulerBAlt (q : ℝ) (k : ℕ) : ℝ :=
   (-1 : ℝ) ^ k / ∏ j ∈ Finset.range k, ((-q) ^ (j + 1) - 1)
 
 theorem eulerBAlt_def (q : ℝ) (k : ℕ) :

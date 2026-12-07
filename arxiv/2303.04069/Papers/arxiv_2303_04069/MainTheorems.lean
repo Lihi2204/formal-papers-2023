@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 /-!
 # Main Theorems, Section 5 Corollaries, Lemma A.3 Bridge, and Source Discrepancy Disproofs
 
-This module establishes the headline results of Bonnet & Leman (`arXiv:2303.04069v1`,
+This module establishes the headline results of Bonnet & Leman (`arXiv:2303.04069v2`,
 `2023-03-07`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean
 axioms:
 

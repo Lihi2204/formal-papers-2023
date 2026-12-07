@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fritz Grimpen, Anastasios Stefanou,
    "Cofiltrations of spanning trees in multiparameter persistent homology", arXiv:2312.00235,
-   https://arxiv.org/abs/2312.00235v1. Original paper copyright (c) 2023 the author(s), licensed
+   https://arxiv.org/abs/2312.00235v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_00235.SpanningTrees
 
 This module formalizes Section 7 (`\label{sect:n-span}`, lines 1063–1136) and Section 1.5
 (lines 143–145) of Fritz Grimpen and Anastasios Stefanou, *Cofiltrations of spanning trees in
-multiparameter persistent homology* (`arXiv:2312.00235v1`, <https://arxiv.org/abs/2312.00235v1>).
+multiparameter persistent homology* (`arXiv:2312.00235v2`, <https://arxiv.org/abs/2312.00235v2>).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`, <https://arxiv.org/ab
 
 ## Source correspondence
 
-* `arXiv:2312.00235v1` (`stp.tex`, Section 1.5, lines 143–145, and
+* `arXiv:2312.00235v2` (`stp.tex`, Section 1.5, lines 143–145, and
   Section 7 `\label{sect:n-span}`, lines 1063–1136):
   - Definition 7.1 (`\label{def:n-span}`, lines 1070–1079): `IsNSpanningComplex`.
   - Remark 7.2 (lines 1083–1085): `isHomologicalSpanningTree_iff_isNSpanningComplex_one`.
@@ -55,7 +55,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`, <https://arxiv.org/ab
 ## Formalization Notes
 
 * **Misstated domain `Z_n(A)` vs. `Z_n(X)` in Proposition 7.3 (`\label{prop:n-span-main}`,
-  lines 1087–1101 of `stp.tex`, `arXiv:2312.00235v1`)**: Proposition 7.3 writes the quotient map
+  lines 1087–1101 of `stp.tex`, `arXiv:2312.00235v2`)**: Proposition 7.3 writes the quotient map
   as `j : Z_n(A) → C_n(X, A)`, `z ↦ z + C_n(A)`. By Definition 7.1(ii),
   `∂_n : C_n(A) → C_{n-1}(A)` is injective so `Z_n(A) = 0` (and every `z ∈ Z_n(A) ⊆ C_n(A)` maps
   to `0` in `C_n(X, A)`), as witnessed by `not_nSpanningComplex_subcomplex_cycle_iso`. On the
@@ -63,7 +63,7 @@ multiparameter persistent homology* (`arXiv:2312.00235v1`, <https://arxiv.org/ab
   `k`-linear isomorphism `Z_n(X; k) ≃ₗ[k] C_n(X; k) ⧸ C_n(A; k)` for every `n ≥ 1`.
 * **Existence of `n`-spanning complexes over PIDs vs. fields in Theorem 7.4
   (`\label{thm:exist-n-span}`, lines 1103–1135, and Section 1.5, lines 143–145 of `stp.tex`,
-  `arXiv:2312.00235v1`)**: Line 1130 of the proof claims that a nonzero `n`-cycle `z = μ σ + c`
+  `arXiv:2312.00235v2`)**: Line 1130 of the proof claims that a nonzero `n`-cycle `z = μ σ + c`
   in `A ∪ {σ}` has `μ ∈ {1, -1}` over the standing principal ideal domain `k` (line 163). Over
   `k = ℤ` and in dimension `n = 2`, torsion in `H_1` obstructs unit leading coefficients:
   `not_exists_twoSpanningComplex_over_int` on `rp2MooreComplex` (in

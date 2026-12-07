@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2307_03919.KPellTheory
+public import PaperLib.Data.Int.KPell
 public import Papers.arxiv_2307_03919.Narayana
 
 import Mathlib.Tactic
+import Papers.arxiv_2307_03919.KPellTheory
 
 /-!
 # Small-Index Classification and Finite Search for $P_n^{(k)} = N_m$
@@ -46,7 +47,7 @@ $m \le 329$.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2307.03919v1`):
-  - Section 1 (, lines 67–73) and Section 3 (line 235): small-index solutions for
+  - Section 1 (Theorem 1.1, lines 67–73) and Section 3 (line 235): small-index solutions for
     $n \le 4$ and exceptional solution $P_6^{(4)} = N_{13}$.
   - Section 3.3 (lines 371–376): brute-force comparison of $P_n^{(k)}$ and $N_m$ for
     $2 \le k \le 360$, $n \ge k + 2$, and $m \le 329$.

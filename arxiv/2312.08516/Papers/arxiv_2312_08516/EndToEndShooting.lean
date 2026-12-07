@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Connects the nonlinear Volterra flow `ivpFlow`, state-dependent variational matrix
 `variationalMatrix`, callback-free Caputo regularity, shooting-Newton and simplified
 shooting-Newton convergence theorems, nodal stopping error bounds, and Mittag-Leffler semilinear
-propagators into end-to-end theorems for `arXiv:2312.08516v1` under standard Lean axioms:
+propagators into end-to-end theorems for `arXiv:2312.08516v5` under standard Lean axioms:
 
 - End-to-end local exponential, arbitrary-rate linear, and quadratic convergence of the
   shooting-Newton iteration directly on `ivpFlow` and `variationalMatrix`, plus a callback-free
@@ -61,7 +61,7 @@ propagators into end-to-end theorems for `arXiv:2312.08516v1` under standard Lea
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - Section 2, Algorithm 1 (`\label{alg1}`), Theorem 2 (`\label{perron}`, lines 302–315), and
     Theorem 3 (`\label{quadratic}`, lines 331–350):
     `shootingNewtonSeq_ivpFlow_converges`, `shootingNewtonSeq_contraction_ivpFlow`,

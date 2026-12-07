@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 # Extended Tensor Global Krylov Method for Discrete-Time Lyapunov Equations
 
 This module formalizes the projection framework, Galerkin equivalence, exact residual expansion,
-and SVD factored approximation of Section 5.1 (`\label{disclyap}`, lines 798–891) of Hamadi,
+and SVD factored approximation of Section 5.1 (Section 5, lines 798–891) of Hamadi,
 Jbilou, and Ratnani, *A model reduction method for large-scale linear multidimensional dynamical
 systems* (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_09361`:
 
@@ -33,7 +33,7 @@ systems* (`arXiv:2305.09361`), inside `namespace Papers.arxiv_2305_09361`:
      `K₁ = K₂ = 1`.
    - Block-matrix constructor `extBlockMatrix` and exact residual identity `extGlobalLyap_res_eq`
      (lines 853–858 repaired) valid for all `K₁, K₂`.
-3. **SVD factored approximation** (Remark `\label{keyten_facto}`, Algorithm 3 `\label{TLETGAA}`):
+3. **SVD factored approximation** (Remark 3, Eq. (57), Algorithm 3):
    - Low-rank factors `extGlobalLyapLeftFactor` and `extGlobalLyapRightFactor`, product identity
      `extGlobalLyapLeftFactor_mul_transpose`, and constructive truncated SVD existence
      `exists_extGlobalLyap_svd_factors`.
@@ -65,7 +65,7 @@ Corresponds to `ML_MOR_arxiv_ver.tex`, Section 5.1 (lines
   with `𝒵_1 * 𝒵_2ᵀ`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_09361
 
@@ -144,7 +144,7 @@ theorem tegaTSubBlock_one_row_eq_zero {J₁ J₂ K₁ K₂ : ℕ}
     simp only [hdiv1, hdiv2, hmod1, hmod2]
     split_ifs with hle _
     · omega
-    · rfl
+    · rw [tegaHSubBlock_def]; exact globalQR2R_one_zero _
     · omega
   refine ⟨h10, ?_⟩
   have ht11 := tegaTBar_tail_eq_tegaTSubBlock A B hm 1 1
@@ -286,7 +286,7 @@ theorem extGlobalLyapApprox_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
     (Y : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) :
     extGlobalLyapApprox A B m Y =
-      tegaBasis A B m * circledast Y (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) * (tegaBasis A B m)ᵀ := rfl
+      tegaBasis A B m * circledast Y (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) * (tegaBasis A B m)ᵀ := by rfl
 
 /-- Residual tensor `ℛ_m = 𝒳_m - 𝒜 * 𝒳_m * 𝒜ᵀ - ℬ * ℬᵀ` of the extended global Krylov
 Lyapunov approximation. -/
@@ -299,7 +299,7 @@ theorem extGlobalLyapRes_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
     (Y : Matrix (Fin (2 * m)) (Fin (2 * m)) ℝ) :
     extGlobalLyapRes A B m Y =
-      extGlobalLyapApprox A B m Y - A * extGlobalLyapApprox A B m Y * Aᵀ - B * Bᵀ := rfl
+      extGlobalLyapApprox A B m Y - A * extGlobalLyapApprox A B m Y * Aᵀ - B * Bᵀ := by rfl
 
 /-- Projected low-dimensional right-hand factor `B_m = 𝒱̃_{2m}ᵀ ⋄ |ℬ|` in `ℝ^{2m × 1}`. -/
 noncomputable def extGlobalLyapRHS {J₁ J₂ K₁ K₂ : ℕ}
@@ -309,7 +309,7 @@ noncomputable def extGlobalLyapRHS {J₁ J₂ K₁ K₂ : ℕ}
 
 theorem extGlobalLyapRHS_def {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ) :
-    extGlobalLyapRHS A B m = diamondProd (tegaBasis A B m) (rowBlockSeq ![B]) := rfl
+    extGlobalLyapRHS A B m = diamondProd (tegaBasis A B m) (rowBlockSeq ![B]) := by rfl
 
 /-- Under `0 < m` and TEGA non-breakdown up to `m - 1`, `B_m = ω₀₀ e₀` and
 `|ℬ| = 𝒱̃_{2m} * (B_m ⊛ ℐ_K)`. -/
@@ -325,7 +325,8 @@ theorem extGlobalLyapRHS_eq {J₁ J₂ K₁ K₂ : ℕ}
       tegaBasis A B m * circledast (extGlobalLyapRHS A B m) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by
   have hqr0 : rowBlock2 B (A⁻¹ * B) =
       tegaPair A B 0 * circledast (tegaOmega A B) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by
-    have h := globalQR2_mul hω.1 hω.2
+    have h := globalQR2_mul (W := rowBlock2 B (A⁻¹ * B))
+      (by rw [← tegaOmega_def]; exact hω.1) (by rw [← tegaOmega_def]; exact hω.2)
     rwa [← tegaPair_zero_eq A B, ← tegaOmega_def A B] at h
   have hB_slice := congrArg (rowBlockSlice · 0) hqr0
   have hs0 : rowBlockSlice (rowBlock2 B (A⁻¹ * B)) 0 = B := rowBlockSlice_rowBlock2_zero _ _
@@ -440,7 +441,7 @@ theorem extGlobalLyap_galerkin_iff_of_dim_one {J₁ J₂ : ℕ}
     have hassoc : (A * extGlobalLyapApprox A B m Y * Aᵀ) * V =
         (A * V) * circledast Y I1 * ((A * V)ᵀ * V) := by
       simp only [extGlobalLyapApprox, V, I1, Matrix.mul_assoc, Matrix.transpose_mul]
-    rw [hassoc, hAVtV, diamondProd_mul_circledast, diamondProd_mul_circledast]; rfl
+    rw [hassoc, hAVtV, diamondProd_mul_circledast, diamondProd_mul_circledast, ← tegaT_def]
   have hB_eq : rowBlockSeq ![B] = V * circledast (extGlobalLyapRHS A B m) I1 :=
     (extGlobalLyapRHS_eq A B hm hω (fun r hr ↦ hh r (by omega))).2
   have hBBtV : (B * Bᵀ) * V =
@@ -457,10 +458,12 @@ theorem extGlobalLyap_galerkin_iff_of_dim_one {J₁ J₂ : ℕ}
       simp only [Matrix.mul_apply, Matrix.transpose_apply, extGlobalLyapRHS, diamondProd_apply,
         tensor4Inner_def, Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Fin.sum_univ_one,
         rowBlockSlice_apply, V]
-      exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ mul_comm _ _
+      refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+      rw [rowBlockSeq_apply, Matrix.cons_val_zero, mul_comm]
     have hB0 : B j ((0 : Fin 1), (0 : Fin 1)) =
         (V * circledast (extGlobalLyapRHS A B m) I1) j
-          ((0 : Fin 1), finProdFinEquiv ((0 : Fin 1), (0 : Fin 1))) := by rw [← hB_eq]; rfl
+          ((0 : Fin 1), finProdFinEquiv ((0 : Fin 1), (0 : Fin 1))) := by
+      rw [← hB_eq, rowBlockSeq_apply, Matrix.cons_val_zero]
     have hRHS_entry :
         (V * circledast (extGlobalLyapRHS A B m * (extGlobalLyapRHS A B m)ᵀ) I1) j
           ((0 : Fin 1), finProdFinEquiv (s, (0 : Fin 1))) =
@@ -517,7 +520,7 @@ theorem extBlockMatrix_def {m : ℕ}
         else B₀₁ ⟨i.1, hi⟩ ⟨j.1 - 2 * m, by omega⟩
       else
         if hj : j.1 < 2 * m then B₁₀ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1, hj⟩
-        else B₁₁ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1 - 2 * m, by omega⟩ := rfl
+        else B₁₁ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1 - 2 * m, by omega⟩ := by rfl
 
 @[simp]
 theorem extBlockMatrix_apply {m : ℕ}
@@ -532,7 +535,7 @@ theorem extBlockMatrix_apply {m : ℕ}
         else B₀₁ ⟨i.1, hi⟩ ⟨j.1 - 2 * m, by omega⟩
       else
         if hj : j.1 < 2 * m then B₁₀ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1, hj⟩
-        else B₁₁ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1 - 2 * m, by omega⟩ := rfl
+        else B₁₁ ⟨i.1 - 2 * m, by omega⟩ ⟨j.1 - 2 * m, by omega⟩ := by rfl
 
 private lemma tegaBasis_succ_mul_circledast_extBlockMatrix_mul_transpose {J₁ J₂ K₁ K₂ : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
@@ -679,10 +682,10 @@ theorem extGlobalLyap_res_eq {J₁ J₂ K₁ K₂ : ℕ}
           (tegaTSubBlock A B m)ᵀ) I * Wᵀ) := by abel
     _ = _ := by rw [hcancel, zero_add]
 
-/-! ### 3. SVD Factored Form (Remark `\label{keyten_facto}`, Algorithm 3 `\label{TLETGAA}`) -/
+/-! ### 3. SVD Factored Form (Remark 3 / Eq. (57), Algorithm 3) -/
 
-/-- Left SVD-truncated factor `𝒵_1 = 𝒱̃_{2m} * (P_r Σ_r^{1/2} ⊛ ℐ_K)` in Remark
-`\label{keyten_facto}` and Algorithm 3. -/
+/-- Left SVD-truncated factor `𝒵_1 = 𝒱̃_{2m} * (P_r Σ_r^{1/2} ⊛ ℐ_K)` in Remark 3 and
+Algorithm 3. -/
 noncomputable def extGlobalLyapLeftFactor {J₁ J₂ K₁ K₂ r : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
     (P_r : Matrix (Fin (2 * m)) (Fin r) ℝ) (S_half : Matrix (Fin r) (Fin r) ℝ) :
@@ -693,7 +696,7 @@ theorem extGlobalLyapLeftFactor_def {J₁ J₂ K₁ K₂ r : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
     (P_r : Matrix (Fin (2 * m)) (Fin r) ℝ) (S_half : Matrix (Fin r) (Fin r) ℝ) :
     extGlobalLyapLeftFactor A B m P_r S_half =
-      tegaBasis A B m * circledast (P_r * S_half) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+      tegaBasis A B m * circledast (P_r * S_half) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 /-- Right SVD-truncated factor `𝒵_2 = 𝒱̃_{2m} * (Q_r (Σ_r^{1/2})ᵀ ⊛ ℐ_K)` paired with
 `extGlobalLyapLeftFactor` so that `𝒵_1 * 𝒵_2ᵀ = 𝒱̃_{2m} * ((P_r Σ_r Q_rᵀ) ⊛ ℐ_K) * 𝒱̃_{2m}ᵀ`
@@ -708,7 +711,7 @@ theorem extGlobalLyapRightFactor_def {J₁ J₂ K₁ K₂ r : ℕ}
     (A : Tensor4 J₁ J₂ J₁ J₂ ℝ) (B : Tensor4 J₁ J₂ K₁ K₂ ℝ) (m : ℕ)
     (Q_r : Matrix (Fin (2 * m)) (Fin r) ℝ) (S_half : Matrix (Fin r) (Fin r) ℝ) :
     extGlobalLyapRightFactor A B m Q_r S_half =
-      tegaBasis A B m * circledast (Q_r * S_halfᵀ) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := rfl
+      tegaBasis A B m * circledast (Q_r * S_halfᵀ) (1 : Tensor4 K₁ K₂ K₁ K₂ ℝ) := by rfl
 
 /-- Product of truncated SVD factors equals the rank-`r` projected approximation:
 `𝒵_1 * 𝒵_2ᵀ = extGlobalLyapApprox A B m (P_r * (S_half * S_half) * Q_rᵀ)`. -/
@@ -735,7 +738,7 @@ theorem extGlobalLyapLeftFactor_mul_transpose {J₁ J₂ K₁ K₂ r : ℕ}
             (tegaBasis A B m)ᵀ := by simp only [Matrix.mul_assoc]
 
 /-- **Constructive SVD factorization of `Y` and `dtol`-cutoff rank `r`** (Algorithm 3
-`\label{TLETGAA}` lines 884–885): every `Y ∈ ℝ^{2m × 2m}` admits an SVD `Y = P * diag(σ) * Qᵀ`
+lines 884–885): every `Y ∈ ℝ^{2m × 2m}` admits an SVD `Y = P * diag(σ) * Qᵀ`
 with nonincreasing singular values `0 ≤ σ₀ ≥ σ₁ ≥ …` and cutoff rank `r ≤ 2m` selecting
 `i < r ↔ dtol ≤ σ i`, yielding factored approximation
 `𝒵_1 * 𝒵_2ᵀ = extGlobalLyapApprox A B m (P_r * Σ_r * Q_rᵀ)`. -/

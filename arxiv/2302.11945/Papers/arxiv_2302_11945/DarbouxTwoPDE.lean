@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the differential-operator realization on `SmoothSection (darbouxTwoDomain a₁ a₂)`,
 the symmetry commutators, the Casimir identity, `\eqref{eq:19}`, and the Bessel ODE separation
-`\eqref{eq:23}` from Section 3.2 (lines 406–428) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`).
+`\eqref{eq:23}` from Section 3.2 (lines 406–428) of Marquette–Zhang–Zhang (`arXiv:2302.11945v2`).
 -/
 
 public section
@@ -620,7 +620,7 @@ private lemma partialY_one {U : Set (ℝ × ℝ)} (hU : IsOpen U) :
     Module.End ℝ (SmoothSection (darbouxTwoDomain a₁ a₂)) :=
   SmoothSection.partialY _ (isOpen_darbouxTwoDomain a₁ a₂)
 
-/-- Literal misprinted `\hat{X}_1 = ∂_x` on line 409 of `arXiv:2302.11945v1`. -/
+/-- Literal misprinted `\hat{X}_1 = ∂_x` on line 409 of `arXiv:2302.11945v2`. -/
 @[expose] noncomputable def pdeX₁Paper (a₁ a₂ : ℝ) :
     Module.End ℝ (SmoothSection (darbouxTwoDomain a₁ a₂)) :=
   SmoothSection.partialX _ (isOpen_darbouxTwoDomain a₁ a₂)

@@ -1,15 +1,17 @@
 # Formalization of `arXiv:2307.00587`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tamar Friedmann, Phil Hanlon, and Michelle L. Wachs, *A New Presentation for Specht Modules with Distinct Parts*, *The Electronic Journal of Combinatorics* (2024), DOI `10.37236/12554`, `arXiv:2307.00587`.
 
-> **Note on refuted claims**: Two claims in Section 2 of `arXiv:2307.00587` — the converse direction of Theorem 2.1 (`main.tex:392`) and the adjacent-column direct-sum equivalence (`main.tex:396`) — are false over every characteristic-zero field (witnessed by $\lambda = (3, 2) \vdash 5$) and have been formally disproved under standard Lean axioms; see [Refuted Key Results](#refuted-key-results) below and [Formalization Notes](#formalization-notes). All sound theorems, lemmas, corollaries, and remarks of the paper (including Theorem 1.1, the forward direction of Theorem 2.1, Lemma 2.2, Theorem 2.3, Lemma 2.4, Theorem 2.5, Remark 2.6, Corollaries 2.7–2.8, and the Final Remarks) are formally proved under standard Lean axioms.
+> **Note on refuted claims**: Two claims in Section 2 of `arXiv:2307.00587` — the converse direction of Theorem 2.1 (`main.tex:392`) and the adjacent-column direct-sum equivalence (`main.tex:396`) — are false over every characteristic-zero field (witnessed by $\lambda = (3, 2) \vdash 5$) and have been formally disproved under standard Lean axioms; see [Formalization Notes](#formalization-notes). All sound theorems, lemmas, corollaries, and remarks of the paper (including Theorem 1.1, the forward direction of Theorem 2.1, Lemma 2.2, Theorem 2.3, Lemma 2.4, Theorem 2.5, Remark 2.6, Corollaries 2.7–2.8, and the Final Remarks) are formally proved under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *A New Presentation for Specht Modules with Distinct Parts*
 - **Author(s)**: Tamar Friedmann, Phil Hanlon, Michelle L. Wachs
 - **Copyright**: Copyright © 2023 Tamar Friedmann, Phil Hanlon, Michelle L. Wachs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.00587 (`arXiv:2307.00587`); DOI: https://doi.org/10.37236/12554; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2307.00587 (`arXiv:2307.00587v3`); DOI: https://doi.org/10.37236/12554; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the [Formalization Notes](#formalization-notes) below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,11 +19,6 @@ Lean 4 formalization of Tamar Friedmann, Phil Hanlon, and Michelle L. Wachs, *A 
 ## Scope
 
 - **Scope**: All definitions, lemmas, propositions, theorems, corollaries, and remarks of `main.tex` are formalized over arbitrary characteristic-zero fields `k` (specializing to $\mathbb{C}$), with the two false Section 2 claims formally refuted as described below.
-
-## Refuted Key Results
-
-- **Converse of Theorem 2.1 (`main.tex:392`, `arXiv:2307.00587`)**: disproved by `Papers.arxiv_2307_00587.not_converse_mainth2` (row-difference formula) and `Papers.arxiv_2307_00587.not_converse_mainth2_distinctPartsGtOne` (prose condition on $\lambda^*$), witnessed by $\lambda = (3, 2) \vdash 5$ (`Papers.arxiv_2307_00587.garnirMaxQuotientModule_iso_spechtModule_partitionThreeTwo`), whose conjugate $(2, 2, 1)$ has a repeated part $2 > 1$. The $\ell = 1$ equivalence note at `main.tex:387` also fails at $\lambda = (2) \vdash 2$ (`Papers.arxiv_2307_00587.not_hasMainth2RowCondition_iff_hasDistinctConjugatePartsGtOne`), and non-vacuity of the standing hypotheses is verified by `Papers.arxiv_2307_00587.mainth_nonvacuous` ($\lambda = (2, 1) \vdash 3$). See [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted converse of Theorem 2.1): None.
-- **Adjacent-column direct-sum equivalence (Section 2, Eq. (2.2), `main.tex:396`, `arXiv:2307.00587`)**: disproved by `Papers.arxiv_2307_00587.not_garnirMax_eq_garnir_iff_forall_col`, witnessed by $\lambda = (3, 2) \vdash 5$, where $G^{(3,2),\max}_k = G^{(3,2)}_k$ over every characteristic-zero field yet $G^{(3,2),\max}_{k,0} \ne G^{(3,2)}_{k,0}$ over every nontrivial commutative ring (`Papers.arxiv_2307_00587.garnirMaxColSubmodule_partitionThreeTwo_zero_ne_garnirColSubmodule`); the reverse implication (`∀ c, G^{\lambda,\max}_c = G^\lambda_c → G^{\lambda,\max} = G^\lambda`) holds and is formalized in `Papers.arxiv_2307_00587.garnirMaxSubmodule_eq_garnirSubmodule_of_forall_twoColumn`. See [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted Section 2 direct-sum claim): Only the converse of Theorem 2.1 (`main.tex:392`, listed above).
 
 ## Module Map
 

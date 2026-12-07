@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Duality Between $q$-Shuffle and $q$-Stuffle Products
 
-Formalization of the first part of Section 3.3 (`\label{dual:stuffle}`, lines 1202–1279) and the
+Formalization of the first part of Section 3.3 (lines 1202–1279) and the
 Introduction $q$-stuffle expansion of $\zeta_q(2)\zeta_q(3)$ (line 197) of Masataka Satoh,
 *Generalized quasi-shuffle products* (`arXiv:2303.12386v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -29,15 +29,15 @@ Introduction $q$-stuffle expansion of $\zeta_q(2)\zeta_q(3)$ (line 197) of Masat
   `qSigma_mem_qHatZero`:
   the $\mathcal{C}$-linear anti-automorphism $\sigma : \widehat{\mathfrak{H}} \to
   \widehat{\mathfrak{H}}$ sending $a \mapsto \hbar b$, $b \mapsto \hbar^{-1} a$, and
-  $\mathbf{1} \mapsto \mathbf{1}$ (Definition `def:sigma`).
+  $\mathbf{1} \mapsto \mathbf{1}$ (Definition 3.19).
 - `qSigmaClassical`, `qSigmaClassical_qGenA`, `qSigmaClassical_qGenB`, `qSigmaClassical_one`,
   `qSigmaClassical_mul`, `qSigmaClassical_involutive`:
-  the $\hbar = 1$ variant ($a \mapsto b$, $b \mapsto a$) from [EMS] noted in Remark (i).
+  the $\hbar = 1$ variant ($a \mapsto b$, $b \mapsto a$) from [EMS] noted in Remark 3.21(i).
 - `qIndexAlgToQAlgebra`, `qOneToIndexAlg`, `qSigma_genQuasiShuffle_eq`:
-  Proposition `generalized_dual`, proving $\sigma(\sigma(w)\hat{\shuffle}_E \sigma(v)) =
+  Proposition 3.18, proving $\sigma(\sigma(w)\hat{\shuffle}_E \sigma(v)) =
   w \hat{\shuffle}_L v$ for all $w, v \in \widehat{\mathfrak{H}}^0$.
 - `qShuffle_eq_qSigma_qStuffle`:
-  Corollary `q_dual`, proving $w \shuffle_q v = \sigma(\sigma(w) \ast_q \sigma(v))$ for all
+  Corollary 3.20, proving $w \shuffle_q v = \sigma(\sigma(w) \ast_q \sigma(v))$ for all
   $w, v \in \widehat{\mathfrak{H}}^0$.
 - `qStuffle_qGenE_two_three`, `qMzv_two_mul_three_qStuffle`:
   $q$-stuffle expansion $\zeta_q(2)\zeta_q(3) = \zeta_q(2, 3) + \zeta_q(3, 2) + \zeta_q(5)$
@@ -46,10 +46,10 @@ Introduction $q$-stuffle expansion of $\zeta_q(2)\zeta_q(3)$ (line 197) of Masat
 ## Source correspondence
 
 - Introduction (line 197): `qStuffle_qGenE_two_three`, `qMzv_two_mul_three_qStuffle`.
-- Proposition `\label{generalized_dual}` (lines 1205–1222): `qSigma_genQuasiShuffle_eq`.
-- Definition `\label{def:sigma}` (lines 1244–1254): `qSigma`, `qSigma_qGenA`, `qSigma_qGenB`,
+- Proposition 3.18 (lines 1205–1222): `qSigma_genQuasiShuffle_eq`.
+- Definition 3.19 (lines 1244–1254): `qSigma`, `qSigma_qGenA`, `qSigma_qGenB`,
   `qSigma_one`, `qSigma_mul`, `qSigma_involutive`.
-- Corollary `\label{q_dual}` (lines 1256–1261): `qShuffle_eq_qSigma_qStuffle`.
+- Corollary 3.20 (lines 1256–1261): `qShuffle_eq_qSigma_qStuffle`.
 - Remark (i) (lines 1265–1273): `qSigmaClassical`, `qSigmaClassical_qGenA`,
   `qSigmaClassical_qGenB`, `qSigmaClassical_one`, `qSigmaClassical_mul`,
   `qSigmaClassical_involutive`.
@@ -59,13 +59,13 @@ Introduction $q$-stuffle expansion of $\zeta_q(2)\zeta_q(3)$ (line 197) of Masat
 None in Section 3.3 (lines 1202–1279) or Introduction line 197.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_12386
 
 open scoped Papers.arxiv_2303_12386
 
-/-! ### Section 1: Anti-Automorphism $\sigma$ on $\widehat{\mathfrak{H}}$ (`def:sigma`) -/
+/-! ### Section 1: Anti-Automorphism $\sigma$ on $\widehat{\mathfrak{H}}$ (Definition 3.19) -/
 
 section QSigmaDefinition
 
@@ -85,7 +85,7 @@ $\sigma(\mathbf{1}) = \mathbf{1}$. -/
 noncomputable def qSigma : QAlgebra →ₗ[LaurentPolynomial ℚ] QAlgebra :=
   qLinearLift qSigmaWord
 
-lemma qSigma_def : qSigma = qLinearLift qSigmaWord := rfl
+lemma qSigma_def : qSigma = qLinearLift qSigmaWord := by rfl
 
 @[simp] theorem qSigma_one : qSigma 1 = 1 := by
   change qSigma (MonoidAlgebra.single 1 1) = 1
@@ -255,7 +255,7 @@ theorem qSigmaClassical_mul (u v : QAlgebra) :
 
 lemma qSigmaClassical_def :
     qSigmaClassical =
-      qLinearLift fun w ↦ MonoidAlgebra.single (qSigmaClassicalWordList w.toList) 1 :=
+      qLinearLift fun w ↦ MonoidAlgebra.single (qSigmaClassicalWordList w.toList) 1 := by
   rfl
 
 /-- $\sigma_{\mathrm{cl}}(\mathbf{1}) = \mathbf{1}$. -/
@@ -300,7 +300,7 @@ $\sigma_{\mathrm{cl}}(\sigma_{\mathrm{cl}}(w)) = w$. -/
 
 end QSigmaDefinition
 
-/-! ### Section 2: General Duality (`generalized_dual`) and $q$-Duality (`q_dual`) -/
+/-! ### Section 2: General Duality (Proposition 3.18) and $q$-Duality (Corollary 3.20) -/
 
 section GeneralizedDualAndQDual
 
@@ -311,7 +311,7 @@ noncomputable def qIndexAlgToQAlgebra :
   liftWordMap fun ks ↦ MonoidAlgebra.single (qWordOfIndex ks.toList) 1
 
 lemma qIndexAlgToQAlgebra_def :
-    qIndexAlgToQAlgebra = liftWordMap fun ks ↦ MonoidAlgebra.single (qWordOfIndex ks.toList) 1 :=
+    qIndexAlgToQAlgebra = liftWordMap fun ks ↦ MonoidAlgebra.single (qWordOfIndex ks.toList) 1 := by
   rfl
 
 @[simp] lemma qIndexAlgToQAlgebra_one : qIndexAlgToQAlgebra 1 = 1 := by
@@ -361,15 +361,17 @@ noncomputable def qOneToIndexAlg :
     if h : IsQOneWord w then wordSingle (FreeMonoid.ofList (qOneIndexEquiv.symm ⟨w, h⟩)) else 0
 
 lemma qOneToIndexAlg_def : qOneToIndexAlg = qLinearLift fun w ↦
-    if h : IsQOneWord w then wordSingle (FreeMonoid.ofList (qOneIndexEquiv.symm ⟨w, h⟩)) else 0 :=
-  rfl
+    if h : IsQOneWord w then
+      wordSingle (FreeMonoid.ofList (qOneIndexEquiv.symm ⟨w, h⟩))
+    else 0 := by rfl
 
 @[simp] lemma qOneToIndexAlg_one : qOneToIndexAlg 1 = 1 := by
   change qOneToIndexAlg (MonoidAlgebra.single 1 1) = 1
   rw [qOneToIndexAlg_def, qLinearLift_single, one_smul]
   simp only [isQOneWord_one, ↓reduceDIte]
   have h1 :
-      (⟨(1 : QWord), isQOneWord_one⟩ : {w : QWord // IsQOneWord w}) = qOneIndexEquiv [] := rfl
+      (⟨(1 : QWord), isQOneWord_one⟩ : {w : QWord // IsQOneWord w}) = qOneIndexEquiv [] :=
+    Subtype.ext (by simp)
   rw [h1, Equiv.symm_apply_apply]; rfl
 
 lemma qOneToIndexAlg_qIndexAlgToQAlgebra (x : WordAlgebra (LaurentPolynomial ℚ) ℕ) :
@@ -379,7 +381,8 @@ lemma qOneToIndexAlg_qIndexAlgToQAlgebra (x : WordAlgebra (LaurentPolynomial ℚ
   rw [qIndexAlgToQAlgebra_def, liftWordMap_single, map_smul, qOneToIndexAlg_def, qLinearLift_single]
   simp only [isQOneWord_qWordOfIndex u.toList, ↓reduceDIte]
   have h1 : (⟨qWordOfIndex u.toList, isQOneWord_qWordOfIndex u.toList⟩ :
-      {w : QWord // IsQOneWord w}) = qOneIndexEquiv u.toList := rfl
+      {w : QWord // IsQOneWord w}) = qOneIndexEquiv u.toList :=
+    Subtype.ext (by simp [qOneIndexEquiv_apply])
   rw [h1, Equiv.symm_apply_apply, FreeMonoid.ofList_toList, wordSingle_def,
     one_smul, MonoidAlgebra.smul_single', mul_one]
 
@@ -390,8 +393,9 @@ lemma qIndexAlgToQAlgebra_qOneToIndexAlg {w : QAlgebra} (hw : w ∈ QHatOne) :
   have hu1 : IsQOneWord u := mem_qHatOne_iff.mp hw u (Finsupp.mem_support_iff.mp hu)
   rw [qOneToIndexAlg_def, qLinearLift_single]
   simp only [hu1, ↓reduceDIte, map_smul, qIndexAlgToQAlgebra_def, liftWordMap_single]
-  have heq : qWordOfIndex (qOneIndexEquiv.symm ⟨u, hu1⟩) = u :=
-    congrArg Subtype.val (qOneIndexEquiv.apply_symm_apply ⟨u, hu1⟩)
+  have heq : qWordOfIndex (qOneIndexEquiv.symm ⟨u, hu1⟩) = u := by
+    rw [← qOneIndexEquiv_apply]
+    exact congrArg Subtype.val (qOneIndexEquiv.apply_symm_apply ⟨u, hu1⟩)
   rw [heq, one_smul, MonoidAlgebra.smul_single', mul_one]
 
 private lemma isQZeroWord_of_b_mul :
@@ -461,7 +465,7 @@ private lemma genQuasiShuffle_b_mul_left_list
       have h1 : FreeMonoid.ofList (c :: cs) = FreeMonoid.of c * z' := by ext; simp [z']
       rw [h1, letterSingle_def, wordSingle_def, wordSingle_def,
         MonoidAlgebra.single_mul_single, one_mul]
-    have hb_let : qGenB = letterSingle QLetter.b := rfl
+    have hb_let : qGenB = letterSingle QLetter.b := by rw [qGenB_def, letterSingle_def]
     rw [hz_eq]
     cases cs with
     | nil =>
@@ -545,7 +549,7 @@ private lemma genQuasiShuffle_b_pow_both
     rw [pow_zero, one_mul, add_zero]
     exact genQuasiShuffle_b_pow_left_of_isQZeroWord hdiaL_ba hdiaL_bb (m + 1) _ hv'
   | s + 1, m + 1, n + 1, w', v', hs, hw', hv' => by
-    have hb_let : qGenB = letterSingle QLetter.b := rfl
+    have hb_let : qGenB = letterSingle QLetter.b := by rw [qGenB_def, letterSingle_def]
     have hbb_eq : wordSingle (R := LaurentPolynomial ℚ) (FreeMonoid.of .b * FreeMonoid.of .b) =
         qGenB * qGenB := by
       rw [qGenB_def, wordSingle_def, MonoidAlgebra.single_mul_single, one_mul]
@@ -802,7 +806,7 @@ private theorem qSigma_genQuasiShuffle_word_aux
         change r • qSigma (qIndexAlgToQAlgebra _) = _
         rw [hrev_step, map_add, map_add, map_add, map_add, smul_add, smul_add,
           hterm1, hterm2, hterm3]
-        have hga_let : qGenA = letterSingle QLetter.a := rfl
+        have hga_let : qGenA = letterSingle QLetter.a := by rw [qGenA_def, letterSingle_def]
         have hwa_let : wordSingle (R := LaurentPolynomial ℚ)
             (FreeMonoid.of QLetter.a * FreeMonoid.of QLetter.b ^ m * w') =
             letterSingle QLetter.a * (qGenB ^ m * wordSingle w') := by
@@ -902,10 +906,10 @@ private lemma qIndexAlgToQAlgebra_genQuasiShuffle_qStuffleIndexDia
       have has : as = [] := List.eq_nil_of_length_eq_zero (by omega)
       have hbs : bs = [] := List.eq_nil_of_length_eq_zero (by omega)
       subst has; subst hbs
-      change qIndexAlgToQAlgebra (genQuasiShuffleWord qStuffleIndexDia 1 1) =
-        qStuffle 1 1
-      rw [genQuasiShuffleWord_one_left, wordSingle_def, ← MonoidAlgebra.one_def,
-        qIndexAlgToQAlgebra_one, qStuffle_one_left one_mem_qHatOne]
+      rw [show (FreeMonoid.ofList ([] : List ℕ)) = 1 from rfl,
+        genQuasiShuffleWord_one_left, wordSingle_def, ← MonoidAlgebra.one_def,
+        qIndexAlgToQAlgebra_one, qOneIndexEquiv_nil, ← MonoidAlgebra.one_def,
+        qStuffle_one_left one_mem_qHatOne]
     | succ m ih =>
       intro as bs hn
       cases as with
@@ -913,22 +917,20 @@ private lemma qIndexAlgToQAlgebra_genQuasiShuffle_qStuffleIndexDia
         have hmem :
             MonoidAlgebra.single (qOneIndexEquiv bs).1 (1 : LaurentPolynomial ℚ) ∈ QHatOne :=
           single_mem_qHatOne (qOneIndexEquiv bs).2 1
-        change qIndexAlgToQAlgebra
-            (genQuasiShuffleWord qStuffleIndexDia 1 (FreeMonoid.ofList bs)) =
-          qStuffle 1 (MonoidAlgebra.single (qOneIndexEquiv bs).1 1)
-        rw [genQuasiShuffleWord_one_left, wordSingle_def, qIndexAlgToQAlgebra_def,
-          liftWordMap_single, one_smul, FreeMonoid.toList_ofList, qStuffle_one_left hmem]; rfl
+        rw [show (FreeMonoid.ofList ([] : List ℕ)) = 1 from rfl,
+          genQuasiShuffleWord_one_left, wordSingle_def, qIndexAlgToQAlgebra_def,
+          liftWordMap_single, one_smul, FreeMonoid.toList_ofList, qOneIndexEquiv_nil,
+          ← MonoidAlgebra.one_def, qStuffle_one_left hmem, qOneIndexEquiv_apply]
       | cons k as' =>
         cases bs with
         | nil =>
           have hmem : MonoidAlgebra.single (qOneIndexEquiv (k :: as')).1
               (1 : LaurentPolynomial ℚ) ∈ QHatOne :=
             single_mem_qHatOne (qOneIndexEquiv (k :: as')).2 1
-          change qIndexAlgToQAlgebra
-              (genQuasiShuffleWord qStuffleIndexDia (FreeMonoid.ofList (k :: as')) 1) =
-            qStuffle (MonoidAlgebra.single (qOneIndexEquiv (k :: as')).1 1) 1
-          rw [genQuasiShuffleWord_one_right, wordSingle_def, qIndexAlgToQAlgebra_def,
-            liftWordMap_single, one_smul, FreeMonoid.toList_ofList, qStuffle_one_right hmem]; rfl
+          rw [show (FreeMonoid.ofList ([] : List ℕ)) = 1 from rfl,
+            genQuasiShuffleWord_one_right, wordSingle_def, qIndexAlgToQAlgebra_def,
+            liftWordMap_single, one_smul, FreeMonoid.toList_ofList, qOneIndexEquiv_nil,
+            ← MonoidAlgebra.one_def, qStuffle_one_right hmem, qOneIndexEquiv_apply]
         | cons l bs' =>
           have hka : FreeMonoid.ofList (k :: as') = FreeMonoid.of k * FreeMonoid.ofList as' := by
             ext; simp
@@ -945,7 +947,7 @@ private lemma qIndexAlgToQAlgebra_genQuasiShuffle_qStuffleIndexDia
   have hsingle (z : FreeMonoid ℕ) (d : LaurentPolynomial ℚ) :
       qIndexAlgToQAlgebra (MonoidAlgebra.single z d) =
         d • MonoidAlgebra.single (qOneIndexEquiv z.toList).1 1 := by
-    rw [qIndexAlgToQAlgebra_def, liftWordMap_single]; rfl
+    rw [qIndexAlgToQAlgebra_def, liftWordMap_single, qOneIndexEquiv_apply]
   have hleft (u : FreeMonoid ℕ) (c : LaurentPolynomial ℚ) :
       qIndexAlgToQAlgebra (genQuasiShuffle qStuffleIndexDia (MonoidAlgebra.single u c) y) =
         qStuffle (qIndexAlgToQAlgebra (MonoidAlgebra.single u c)) (qIndexAlgToQAlgebra y) := by
@@ -979,6 +981,7 @@ theorem qShuffle_eq_qSigma_qStuffle {w v : QAlgebra} (hw : w ∈ QHatZero) (hv :
   rw [qIndexAlgToQAlgebra_genQuasiShuffle_qStuffleIndexDia,
     qIndexAlgToQAlgebra_qOneToIndexAlg (qHatZero_le_qHatOne (qSigma_mem_qHatZero hw)),
     qIndexAlgToQAlgebra_qOneToIndexAlg (qHatZero_le_qHatOne (qSigma_mem_qHatZero hv))] at hmain
+  rw [← qShuffle_def] at hmain
   exact hmain.symm
 
 end GeneralizedDualAndQDual
@@ -1009,7 +1012,8 @@ private lemma qGenE_three_mem_zero : qGenE 3 ∈ QHatZero := by
 /-- Explicit $q$-stuffle product $e_2 \ast_q e_3 = e_2 e_3 + e_3 e_2 + e_5$. -/
 theorem qStuffle_qGenE_two_three :
     qStuffle (qGenE 2) (qGenE 3) = qGenE 2 * qGenE 3 + qGenE 3 * qGenE 2 + qGenE 5 := by
-  have h1 : MonoidAlgebra.single (qOneIndexEquiv []).1 (1 : LaurentPolynomial ℚ) = 1 := rfl
+  have h1 : MonoidAlgebra.single (qOneIndexEquiv []).1 (1 : LaurentPolynomial ℚ) = 1 := by
+    rw [qOneIndexEquiv_nil, ← MonoidAlgebra.one_def]
   rw [qGenE_single_word 2, qGenE_single_word 3, qStuffle_qGenE_cons_cons 2 3 [] [], h1,
     ← qGenE_single_word 2, ← qGenE_single_word 3,
     qStuffle_one_left (qHatZero_le_qHatOne qGenE_three_mem_zero),

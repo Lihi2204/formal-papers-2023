@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anuj Jakhar and Srinivas Kotyada,
    "A short note on number fields defined by exponential Taylor polynomials",
-   arXiv:2303.08100 (v1), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
+   arXiv:2303.08100 (v2), https://arxiv.org/abs/2303.08100. Original paper copyright (c) 2023
    Anuj Jakhar and Srinivas Kotyada, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -72,15 +72,15 @@ Dedekind's criterion for minimal polynomials congruent to `X ^ m * A(X)` modulo 
 
 ## Source correspondence
 
-* `arXiv:2303.08100v1`, Section 1 (`\label{dd}`): `Papers.«arxiv-2303.08100».dedekindQuotient`,
+* `arXiv:2303.08100v2`, Section 1 (`\label{dd}`): `Papers.«arxiv-2303.08100».dedekindQuotient`,
   `Papers.«arxiv-2303.08100».C_mul_dedekindQuotient`,
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_iff_dedekind_criterion`,
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_iff_dedekind_criterion_of_map_rat`, and
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_iff_of_C_mul_eq`.
-* `arXiv:2303.08100v1`, Section 2 (`\label{eq1}`):
+* `arXiv:2303.08100v2`, Section 2 (`\label{eq1}`):
   `Papers.«arxiv-2303.08100».discr_minpoly_eq_relIndex_adjoin_sq_mul_discr` and
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_of_not_dvd_discr_minpoly`.
-* `arXiv:2303.08100v1`, Section 2 (Dedekind reduction step in the proof of `\label{main}`):
+* `arXiv:2303.08100v2`, Section 2 (Dedekind reduction step in the proof of `\label{main}`):
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_iff_of_minpoly_eq_X_pow_mul_add_C_mul`,
   `Papers.«arxiv-2303.08100».X_dvd_map_intCastRingHom_zmod_iff`, and
   `Papers.«arxiv-2303.08100».not_dvd_relIndex_adjoin_iff_coeff_zero_of_minpoly_eq_X_pow_mul`.

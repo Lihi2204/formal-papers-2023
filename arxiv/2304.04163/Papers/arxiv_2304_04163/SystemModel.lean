@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Puguang An, Peng Yang, Xianbin Cao, Kun Guo,
 Yue Gao, and Tony Q. S. Quek, "Energy-Efficient URLLC Service Provision via a Near-Space
-Information Network", arXiv:2304.04163 (v1), https://arxiv.org/abs/2304.04163. Original paper
+Information Network", arXiv:2304.04163 (v6), https://arxiv.org/abs/2304.04163. Original paper
 copyright (c) 2023-2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # System Model and Problem Formulation for RIS-Integrated Near-Space URLLC
 
 This module formalizes Section II of *Energy-Efficient URLLC Service Provision via a Near-Space
-Information Network* (`arXiv:2304.04163v1`), covering uniform linear array (ULA) steering vectors,
+Information Network* (`arXiv:2304.04163v6`), covering uniform linear array (ULA) steering vectors,
 the reconfigurable intelligent surface (RIS) diagonal phase shift matrix, the BS-HAP line-of-sight
 channel matrix, the HAP-UAV multipath channel vector, received signal and instantaneous SNR models,
 the finite-blocklength URLLC maximum achievable coding rate (MAR) and decoding error probability

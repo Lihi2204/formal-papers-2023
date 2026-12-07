@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Eiras, Adel Bibi, Rudy Bunel,
    Krishnamurthy Dj Dvijotham, Philip Torr, M. Pawan Kumar, "Efficient Error Certification for
-   Physics-Informed Neural Networks", arXiv:2305.10157 (v1), https://arxiv.org/abs/2305.10157.
+   Physics-Informed Neural Networks", arXiv:2305.10157 (v2), https://arxiv.org/abs/2305.10157.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_10157.Defs
 import Mathlib.Tactic.Linarith
 
 /-!
-# Hybrid Back-Substitution Engine for `∂`-CROWN (`arXiv:2305.10157v1`)
+# Hybrid Back-Substitution Engine for `∂`-CROWN (`arXiv:2305.10157v2`)
 
 This module formalizes the general hybrid back-substitution and box-concretization engine shared
 by **Theorem 1** (Appendix B.3, `main.tex:889-1135`), **Theorem 2** (Appendix B.4,

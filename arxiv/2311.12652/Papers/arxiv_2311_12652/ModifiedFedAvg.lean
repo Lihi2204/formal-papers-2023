@@ -22,8 +22,8 @@ $y_k^t = \bar{y}^t$ is shared at every iteration $t \in \{0, \ldots, T - 1\}$ wi
 establishes an exact deterministic bridge to the `fedDROIterates` process at momentum parameter
 $\beta^t = 1$ and minibatch sizes $b_h = b_g = 1$ on Dirac product spaces, and proves finite-$T$
 and asymptotic convergence to stationarity for $1 \le I \le \mathcal{O}(T^{1/4})$ and fixed
-$I \ge 1$ (Section 4.1, Theorem 4.2 and Appendix F, Theorem F.1 of arXiv:2311.12652v1) under
-standard Lean axioms, instantiating the result on the two-client counterexample of Appendix E.
+$I \ge 1$ (Section 4.1, Theorem 4.2 and Appendix E, Theorem E.1 of arXiv:2311.12652v1) under
+standard Lean axioms, instantiating the result on the two-client counterexample of Appendix D.
 
 ## Main declarations
 
@@ -38,12 +38,12 @@ standard Lean axioms, instantiating the result on the two-client counterexample 
   trajectory-averaged squared gradient bound under constant step size.
 * `Papers.arxiv_2311_12652.modifiedFedAvg_convergence`,
   `modifiedFedAvg_convergence_fixed_I`, `modifiedFedAvg_converges_on_counterexample`: Theorem 4.2
-  and Theorem F.1 convergence results for $1 \le I \le C_I T^{1/4}$ and fixed $I \ge 1$, together
-  with convergence on the Appendix E two-client instance.
+  and Theorem E.1 convergence results for $1 \le I \le C_I T^{1/4}$ and fixed $I \ge 1$, together
+  with convergence on the Appendix D two-client instance.
 
 ## Source correspondence
 
-* Section 4.1, Theorem 4.2 & Appendix F, Theorem F.1: `modifiedFedAvgStep`, `modifiedFedAvgIter`,
+* Section 4.1, Theorem 4.2 & Appendix E, Theorem E.1: `modifiedFedAvgStep`, `modifiedFedAvgIter`,
   `modifiedFedAvg_stationarity_bound`, `modifiedFedAvg_convergence`,
   `modifiedFedAvg_convergence_fixed_I`, `modifiedFedAvg_converges_on_counterexample`.
 
@@ -533,9 +533,9 @@ theorem modifiedFedAvg_stationarity_bound {K d d_g : ℕ} (hK : 0 < K)
     rw [hσ_sq, div_mul_eq_mul_div, div_le_iff₀ (by linarith)]; nlinarith
   linarith
 
-/-! ## Section 4: Convergence of Modified FedAvg (Theorem 4.2 / Theorem F.1) -/
+/-! ## Section 4: Convergence of Modified FedAvg (Theorem 4.2 / Theorem E.1) -/
 
-/-- Theorem 4.2 & Theorem F.1 (Modified FedAvg: Convergence for CO): under `LipAssump` and
+/-- Theorem 4.2 & Theorem E.1 (Modified FedAvg: Convergence for CO): under `LipAssump` and
 `BoundedHeteroAssump` with $h = 0$ and $\Phi$ bounded below, for any $K > 0$, any local update
 schedule $1 \le I \le C_I T^{1/4}$, and step size $\eta^t = \sqrt{K / T}$, the trajectory of
 Modified FedAvg achieves arbitrarily small trajectory-averaged and minimum squared gradient norm
@@ -713,7 +713,7 @@ theorem modifiedFedAvg_convergence_fixed_I {K d d_g : ℕ} (hK : 0 < K)
   exact hConv T ((le_max_left T₀ 1).trans hT) I hI hI_bd
 
 /-- Instantiation on the two-client counterexample `(counterexampleF, counterexampleG)` of
-Appendix E: whereas Vanilla FedAvg fails to converge for all $I > 1$ and $0 < \eta < 1 / 22$
+Appendix D: whereas Vanilla FedAvg fails to converge for all $I > 1$ and $0 < \eta < 1 / 22$
 (`vanillaFedAvg_nonconvergence`), Modified FedAvg converges to arbitrary accuracy
 $\varepsilon > 0$ from any initialization $x_0$ with step size $\eta^t = \sqrt{2 / T} < 1 / 22$.
 -/

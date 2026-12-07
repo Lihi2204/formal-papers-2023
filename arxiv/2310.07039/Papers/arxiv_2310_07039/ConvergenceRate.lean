@@ -42,19 +42,19 @@ regular subsets of `PiLp p (fun _ : Fin d ↦ ℝ)` endowed with the `α`-snowfl
 
 - `Papers.arxiv_2310_07039.lipschitzInterp_convergence_rate`,
   `Papers.arxiv_2310_07039.limsup_iSup_lipschitzInterp_convergence_rate`: uniform convergence rate
-  `O((n⁻¹ log n)^(α / (d + η α)))` for `lipschitzInterp` (`Theorem \ref{thm:conv rate}`).
+  `O((n⁻¹ log n)^(α / (d + η α)))` for `lipschitzInterp` (Theorem 3.5).
 - `Papers.arxiv_2310_07039.altLipschitzCeiling_convergence_rate`,
   `Papers.arxiv_2310_07039.altLipschitzFloor_convergence_rate`: uniform convergence rates for the
-  feasible systems set upper and lower bounds (`Corollary \ref{cor:FSS}`).
+  feasible systems set upper and lower bounds (Corollary 3.6).
 - `Papers.arxiv_2310_07039.asymLipschitzCeiling_convergence_rate`,
   `Papers.arxiv_2310_07039.asymLipschitzFloor_convergence_rate`: uniform convergence rates for
   asymmetric boundary-regression predictors (`Section 3`, asymmetric remark).
 
 ## Source correspondence
 
-- `\label{thm:conv rate}` and Appendix B (`autosam.tex`): `lipschitzInterp_convergence_rate`,
+- Theorem 3.5 (`autosam.tex:390-396`) and Appendix B: `lipschitzInterp_convergence_rate`,
   `limsup_iSup_lipschitzInterp_convergence_rate`.
-- `\label{cor:FSS}` (`autosam.tex`): `altLipschitzCeiling_convergence_rate`,
+- Corollary 3.6 (`autosam.tex:455-458`): `altLipschitzCeiling_convergence_rate`,
   `altLipschitzFloor_convergence_rate`.
 - Asymmetric boundary regression remark (`autosam.tex`, Section 3):
   `asymLipschitzCeiling_convergence_rate`, `asymLipschitzFloor_convergence_rate`.
@@ -67,7 +67,7 @@ independent-block concentration inequality `prob_goodHit_badNoise_le` and multip
 lower-tail bound `prob_badHit_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open Metric.Snowflaking (toSnowflaking ofSnowflaking dist_toSnowflaking_toSnowflaking
@@ -631,7 +631,7 @@ private lemma uniform_rate_of_predictor {Ω : Type*} [MeasurableSpace Ω] {P : M
 
 end UnifiedRate
 
-/-! ### Main Rate Theorems (`Theorem \ref{thm:conv rate}`, `Corollary \ref{cor:FSS}`) -/
+/-! ### Main Rate Theorems (Theorem 3.5, Corollary 3.6) -/
 
 section RateTheorems
 
@@ -644,14 +644,25 @@ private lemma limsup_iSup_of_eventually_uniform_rate {d : ℕ} {α η C : ℝ} {
       LipschitzOnWith Lstar (f ∘ ofSnowflaking)
         (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁)) →
       (convRateSeq d α η n)⁻¹ * eval n f ≤ C) :
-    Filter.limsup (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
-        LipschitzOnWith Lstar (f ∘ ofSnowflaking)
-          (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
-        (convRateSeq d α η n)⁻¹ * eval n f.1) atTop ≤ C := by
+    Filter.IsBoundedUnder (· ≤ ·) atTop
+        (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+            LipschitzOnWith Lstar (f ∘ ofSnowflaking)
+              (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+            (convRateSeq d α η n)⁻¹ * eval n f.1) ∧
+      Filter.limsup (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+          LipschitzOnWith Lstar (f ∘ ofSnowflaking)
+            (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+          (convRateSeq d α η n)⁻¹ * eval n f.1) atTop ≤ C := by
   let _ : Nonempty {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
       LipschitzOnWith Lstar (f ∘ ofSnowflaking)
         (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))} :=
     ⟨⟨fun _ ↦ 0, fun _ _ _ _ ↦ by simp⟩⟩
+  have hev_sup : ∀ᶠ n in atTop,
+      ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+          LipschitzOnWith Lstar (f ∘ ofSnowflaking)
+            (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+          (convRateSeq d α η n)⁻¹ * eval n f.1 ≤ C :=
+    heval_ev.mono fun n hn ↦ ciSup_le fun f ↦ hn f.1 f.2
   have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
       LipschitzOnWith Lstar (f ∘ ofSnowflaking)
         (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
@@ -665,8 +676,7 @@ private lemma limsup_iSup_of_eventually_uniform_rate {d : ℕ} {α η C : ℝ} {
       ⟨C, by rintro _ ⟨f, rfl⟩; exact hn f.1 f.2⟩
     exact le_ciSup_of_le hbdd ⟨fun _ ↦ 0, fun _ _ _ _ ↦ by simp⟩
       (mul_nonneg (inv_nonneg.mpr (convRateSeq_nonneg d α η n)) (heval_nn n _))
-  refine Filter.limsup_le_of_le hcobdd ?_
-  exact heval_ev.mono fun n hn ↦ ciSup_le fun f ↦ hn f.1 f.2
+  exact ⟨⟨C, hev_sup⟩, Filter.limsup_le_of_le hcobdd hev_sup⟩
 
 private lemma snowflaked_inf'_ball_le {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {α : ℝ}
     (hα₀ : 0 < α) (hα₁ : α ≤ 1) {J : Finset ℕ} (hJ : J.Nonempty)
@@ -928,30 +938,32 @@ theorem limsup_iSup_lipschitzInterp_convergence_rate {Ω : Type*} [MeasurableSpa
     {ebar η : ℝ} (hnoise : IsBoundaryNoise e P ebar η)
     {Lstar : ℝ≥0} {L : ℝ} (hL : (Lstar : ℝ) ≤ L) :
     ∃ C : ℝ, 0 ≤ C ∧
-      Filter.limsup (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
-          LipschitzOnWith Lstar (f ∘ ofSnowflaking)
-            (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
-          (convRateSeq d α η n)⁻¹ * ∫ ω, sSup ((fun x ↦
-            |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
-              (Finset.range (n + 1)) (rangeSucc_nonempty n)
-              (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ f.1 (s i ω) + e i ω) L
-              (toSnowflaking x) - f.1 x|) '' 𝓧) ∂P) atTop ≤ C := by
+      Filter.IsBoundedUnder (· ≤ ·) atTop
+          (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+              LipschitzOnWith Lstar (f ∘ ofSnowflaking)
+                (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+              (convRateSeq d α η n)⁻¹ * ∫ ω, sSup ((fun x ↦
+                |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+                  (Finset.range (n + 1)) (rangeSucc_nonempty n)
+                  (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ f.1 (s i ω) + e i ω) L
+                  (toSnowflaking x) - f.1 x|) '' 𝓧) ∂P) ∧
+        Filter.limsup (fun n ↦ ⨆ f : {f : PiLp p (fun _ : Fin d ↦ ℝ) → ℝ //
+            LipschitzOnWith Lstar (f ∘ ofSnowflaking)
+              (toSnowflaking '' 𝓧 : Set (Metric.Snowflaking _ α hα₀ hα₁))},
+            (convRateSeq d α η n)⁻¹ * ∫ ω, sSup ((fun x ↦
+              |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
+                (Finset.range (n + 1)) (rangeSucc_nonempty n)
+                (fun i ↦ toSnowflaking (s i ω)) (fun i ↦ f.1 (s i ω) + e i ω) L
+                (toSnowflaking x) - f.1 x|) '' 𝓧) ∂P) atTop ≤ C := by
   obtain ⟨C, hC_nn, hev⟩ :=
     lipschitzInterp_convergence_rate hα₀ hα₁ h𝓧 hs hindep_se hnoise hL
-  have h𝓧_ne : 𝓧.Nonempty := nonempty_of_hasBoundedBelowDensity hs
   let eval : ℕ → (PiLp p (fun _ : Fin d ↦ ℝ) → ℝ) → ℝ := fun n f ↦ ∫ ω, sSup ((fun x ↦
     |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
       (Finset.range (n + 1)) (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (s i ω))
       (fun i ↦ f (s i ω) + e i ω) L (toSnowflaking x) - f x|) '' 𝓧) ∂P
-  have heval_nn : ∀ n f, 0 ≤ eval n f := fun n f ↦ by
-    refine integral_nonneg fun ω ↦ ?_
-    by_cases hbdd : BddAbove ((fun x ↦
-        |lipschitzInterp (X := Metric.Snowflaking _ α hα₀ hα₁)
-          (Finset.range (n + 1)) (rangeSucc_nonempty n) (fun i ↦ toSnowflaking (s i ω))
-          (fun i ↦ f (s i ω) + e i ω) L (toSnowflaking x) - f x|) '' 𝓧)
-    · obtain ⟨x₀, hx₀⟩ := h𝓧_ne
-      exact (abs_nonneg _).trans (le_csSup hbdd ⟨x₀, hx₀, rfl⟩)
-    · simp [Real.sSup_of_not_bddAbove hbdd]
+  have heval_nn : ∀ n f, 0 ≤ eval n f := fun n f ↦
+    integral_nonneg fun ω ↦ Real.sSup_nonneg fun _ hy ↦ by
+      rcases hy with ⟨x, _, rfl⟩; exact abs_nonneg _
   exact ⟨C, hC_nn, limsup_iSup_of_eventually_uniform_rate (Lstar := Lstar) (hα₀ := hα₀)
     (hα₁ := hα₁) (𝓧 := 𝓧) (eval := eval) heval_nn hev⟩
 

@@ -1,5 +1,7 @@
 # An Alternative Approach to Computing $\beta(2k+1)$ (`arXiv:2309.13134v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the mathematical discrepancies encountered while formalizing Naomi Tanabe and Nawapan Wattanawanichkul, *"An Alternative Approach to Computing $\beta(2k+1)$"*, `arXiv:2309.13134v1` (`main.tex`). Each discrepancy is amended in the main Lean 4 formalization and accompanied by a formal counterexample on canonical carriers in [Counterexamples.lean](Papers/arxiv_2309_13134/Counterexamples.lean).

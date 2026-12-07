@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sjors Heefer, Christian Pfeifer, Antonio
    Reggio, Andrea Fuster, "A Cosmological Unicorn Solution to Finsler Gravity", arXiv:2306.00722
-   (v1), https://arxiv.org/abs/2306.00722v1, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
+   (v2), https://arxiv.org/abs/2306.00722v2, DOI: https://doi.org/10.1103/PhysRevD.108.064051.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 Explicit fiber calculus of the fundamental tensor $g_{\mu\nu}$, its inverse $g^{\mu\nu}$, the
 geodesic spray $G^\mu$ (Eqs. (24)--(26)), and the Cartan nonlinear connection coefficients
 $N^\mu_\nu$ for the modified unicorn spacetime metrics $F(x, y)$ from Heefer, Pfeifer, Reggio,
-and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v1`),
+and Fuster, *A Cosmological Unicorn Solution to Finsler Gravity* (`arXiv:2306.00722v2`),
 Sec. 4.2.2--4.3 and Appendix A, proved under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ Sec. 4.2.2--4.3 and Appendix A, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v1`), Sec. 4.2.2--4.3, Eqs.
+- `Revision4__journal_proofs_corrections_.tex` (`arXiv:2306.00722v2`), Sec. 4.2.2--4.3, Eqs.
   (24)--(26), Proposition 5 proof & Appendix A: `spatialQuadMatrix`, `unicornReducedMetric`,
   `fundamentalMatrix_modifiedUnicornMetric`, `unicornReducedMetricInv`,
   `fundamentalMatrix_modifiedUnicornMetric_inv`, `geodesicSpray_modifiedUnicornMetric_zero`,

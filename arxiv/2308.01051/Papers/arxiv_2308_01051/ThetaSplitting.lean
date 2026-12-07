@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jobst Ziebell, "$\theta$-splitting
-   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v1,
+   Densities and Reflection Positivity", arXiv:2308.01051, https://arxiv.org/abs/2308.01051v2,
    DOI: https://doi.org/10.1007/s11005-024-01799-8. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Definition 3.4 (`def:ThetaSplitting`) and the main theorem Theorem 3.5
 (`thm:ReflectionPositivity`) of Ziebell (*$\theta$-splitting Densities and Reflection Positivity*,
-`arXiv:2308.01051v1`).
+`arXiv:2308.01051v2`).
 
 Given a $\theta$-invariant reflection positive centered Gaussian measure $\mu$ on
 $\mathcal{D}^*_\beta$, we construct the Minlos disintegration $\nu = (P \times P) * (\Delta_* Q)$

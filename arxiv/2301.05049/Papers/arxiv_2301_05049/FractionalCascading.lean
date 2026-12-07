@@ -97,12 +97,14 @@ def FCCatalog.vals (C : FCCatalog) : Array ℝ :=
 
 @[simp]
 theorem FCCatalog.vals_size (C : FCCatalog) : C.vals.size = C.entries.size := by
-  simp [FCCatalog.vals]
+  rw [show C.vals = C.entries.map FCEntry.val from rfl]
+  simp
 
 @[simp]
 theorem FCCatalog.vals_getElem (C : FCCatalog) (i : ℕ) (hi : i < C.vals.size) :
     C.vals[i] = (C.entries[i]'(by simpa using hi)).val := by
-  simp [FCCatalog.vals]
+  have hi' : i < (C.entries.map FCEntry.val).size := by simpa [FCCatalog.vals] using hi
+  exact Array.getElem_map (f := FCEntry.val) hi'
 
 /-- Predicate that an array of reals is sorted in non-increasing order. -/
 @[expose]

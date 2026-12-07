@@ -13,7 +13,11 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Papers.arxiv_2305_04604.JacobianMatrix
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Topology.Order.IsLUB
 
@@ -22,7 +26,10 @@ import Mathlib.Topology.Order.IsLUB
 
 Section IV (Theorems 6–7) of Serra, Stavrou, and Kountouris, *"Computation of
 Rate-Distortion-Perception Function under $f$-Divergence Perception Constraints"*
-(`arXiv:2305.04604v1`), under standard Lean axioms.
+(`arXiv:2305.04604v1`), under standard Lean axioms, including Implicit Function Theorem construction
+of the local fixed-point update map (`jacobian_local_exponential_convergence_ift`,
+`jacobian_local_exponential_convergence_ift_pmf`) and continuous-family interval existence
+(`exists_approx_exponential_interval_of_continuous`).
 -/
 
 public section
@@ -708,6 +715,332 @@ theorem jacobian_local_exponential_convergence_pmf [Fintype X] [DecidableEq X] [
     (fun i ↦ by rw [← scalingFactor_eq_cFactor, hc i]) hs₂
     (fun i ↦ fDivSecondPartial_nonneg d2f _ _ i (hq.toReal_pos i) (hf'' i))
 
+private lemma hasStrictDerivAt_const_div (c : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    HasStrictDerivAt (fun t : ℝ ↦ c / t) (-c / x ^ 2) x :=
+  (show (0 * x - c * 1) / x ^ 2 = -c / x ^ 2 by ring) ▸
+    HasStrictDerivAt.div (hasStrictDerivAt_const x c) (hasStrictDerivAt_id x) hx
+
+private lemma hasStrictDerivAt_gTerm_coord (p q : X → ℝ) (f df d2f : ℝ → ℝ) (i : X)
+    (hq : q i ≠ 0)
+    (hf : HasStrictDerivAt f (df (p i / q i)) (p i / q i))
+    (hdf : HasStrictDerivAt df (d2f (p i / q i)) (p i / q i)) :
+    HasStrictDerivAt (fun t : ℝ ↦ f (p i / t) - (p i / t) * df (p i / t))
+      (fDivSecondPartial d2f p q i) (q i) := by
+  have hdiv := hasStrictDerivAt_const_div (p i) hq
+  exact (show df (p i / q i) * (-p i / (q i) ^ 2) - ((-p i / (q i) ^ 2) * df (p i / q i) +
+      (p i / q i) * (d2f (p i / q i) * (-p i / (q i) ^ 2))) = fDivSecondPartial d2f p q i by
+    rw [fDivSecondPartial_apply]; field_simp [hq]; ring) ▸
+    (hf.comp (q i) hdiv).sub (hdiv.mul (hdf.comp (q i) hdiv))
+
+private lemma hasStrictFDerivAt_updateMap_prod [Fintype X] [DecidableEq X]
+    (p qStar : X → ℝ) (d : X → X → ℝ) (s₁ s₂ : ℝ) (f df : ℝ → ℝ) (secDeriv : X → ℝ)
+    (hg : ∀ k, HasStrictDerivAt (fun r : ℝ ↦ f (p k / r) - (p k / r) * df (p k / r))
+      (secDeriv k) (qStar k))
+    (hZ : ∀ x, denomZ p qStar qStar d s₁ s₂ f df x ≠ 0)
+    (hc : ∀ i, cFactor p qStar qStar d s₁ s₂ f df i = 1) :
+    let M : Matrix X X ℝ := matrixM p qStar d s₁ s₂ f df
+    let Γ : Matrix X X ℝ := matrixGamma s₂ secDeriv qStar
+    let T₁ : (X → ℝ) →L[ℝ] (X → ℝ) := (1 - M).mulVecLin.toContinuousLinearMap
+    let T₂ : (X → ℝ) →L[ℝ] (X → ℝ) := (1 + (1 - M) * Γ).mulVecLin.toContinuousLinearMap
+    let G' : (X → ℝ) × (X → ℝ) →L[ℝ] (X → ℝ) :=
+      T₂.comp (.snd ℝ (X → ℝ) (X → ℝ)) - T₁.comp (.fst ℝ (X → ℝ) (X → ℝ))
+    HasStrictFDerivAt (fun qu : (X → ℝ) × (X → ℝ) ↦ qu.2 - updateMap p qu.1 qu.2 d s₁ s₂ f df)
+      G' (qStar, qStar) := by
+  intro M Γ T₁ T₂ G'
+  let π₁ : X → (X → ℝ) × (X → ℝ) →L[ℝ] ℝ :=
+    fun k ↦ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : X ↦ ℝ) k).comp
+      (.fst ℝ (X → ℝ) (X → ℝ))
+  let π₂ : X → (X → ℝ) × (X → ℝ) →L[ℝ] ℝ :=
+    fun k ↦ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : X ↦ ℝ) k).comp
+      (.snd ℝ (X → ℝ) (X → ℝ))
+  have hπ₁ : ∀ k, HasStrictFDerivAt (fun qu : (X → ℝ) × (X → ℝ) ↦ qu.1 k)
+      (π₁ k) (qStar, qStar) := fun k ↦
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : X ↦ ℝ) k).hasStrictFDerivAt.comp
+      (qStar, qStar) hasStrictFDerivAt_fst
+  have hπ₂ : ∀ k, HasStrictFDerivAt (fun qu : (X → ℝ) × (X → ℝ) ↦ qu.2 k)
+      (π₂ k) (qStar, qStar) := fun k ↦
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : X ↦ ℝ) k).hasStrictFDerivAt.comp
+      (qStar, qStar) hasStrictFDerivAt_snd
+  have hg_prod : ∀ k, HasStrictFDerivAt (fun qu : (X → ℝ) × (X → ℝ) ↦ gTerm p qu.2 f df k)
+      (secDeriv k • π₂ k) (qStar, qStar) := fun k ↦ by
+    have hg_eq : (fun qu : (X → ℝ) × (X → ℝ) ↦ gTerm p qu.2 f df k) =
+        (fun r : ℝ ↦ f (p k / r) - (p k / r) * df (p k / r)) ∘ fun qu ↦ qu.2 k :=
+      funext fun qu ↦ gTerm_apply p qu.2 f df k
+    rw [hg_eq]
+    exact (hg k).comp_hasStrictFDerivAt (qStar, qStar) (hπ₂ k)
+  let A := boltzmannFactor p qStar d s₁ s₂ f df
+  let Z := denomZ p qStar qStar d s₁ s₂ f df
+  have hA_prod : ∀ x k, HasStrictFDerivAt
+      (fun qu : (X → ℝ) × (X → ℝ) ↦ boltzmannFactor p qu.2 d s₁ s₂ f df x k)
+      ((-s₂ * secDeriv k * A x k) • π₂ k) (qStar, qStar) := fun x k ↦ by
+    have hexp := ((hasStrictFDerivAt_const (-s₁ * d x k) (qStar, qStar)).sub
+      ((hg_prod k).const_mul s₂)).exp
+    convert hexp using 1
+    · funext qu; simp [boltzmannFactor_apply]
+    · refine ContinuousLinearMap.ext fun v ↦ ?_
+      simp only [boltzmannFactor_apply, A, FunLike.coe_smul, FunLike.coe_neg,
+        Pi.smul_apply, Pi.neg_apply, Pi.sub_apply, zero_sub, smul_eq_mul]
+      ring
+  let vL : X → (X → ℝ) × (X → ℝ) →L[ℝ] ℝ :=
+    fun k ↦ π₁ k - (s₂ * qStar k * secDeriv k) • π₂ k
+  have hZ_prod : ∀ x, HasStrictFDerivAt
+      (fun qu : (X → ℝ) × (X → ℝ) ↦ denomZ p qu.1 qu.2 d s₁ s₂ f df x)
+      (∑ k : X, A x k • vL k) (qStar, qStar) := fun x ↦ by
+    have hterm : ∀ k : X, HasStrictFDerivAt
+        (fun qu : (X → ℝ) × (X → ℝ) ↦ qu.1 k * boltzmannFactor p qu.2 d s₁ s₂ f df x k)
+        (A x k • vL k) (qStar, qStar) := fun k ↦ by
+      have hm := (hπ₁ k).mul (hA_prod x k)
+      convert hm using 1
+      refine ContinuousLinearMap.ext fun v ↦ ?_
+      simp only [vL, A, FunLike.coe_smul, FunLike.coe_sub, FunLike.coe_add,
+        Pi.smul_apply, Pi.sub_apply, Pi.add_apply, smul_eq_mul]
+      ring
+    convert HasStrictFDerivAt.sum (u := Finset.univ) fun k _ ↦ hterm k using 1
+    funext qu
+    simp [denomZ_apply]
+  refine hasStrictFDerivAt_pi'.mpr fun i ↦ ?_
+  have hquot : ∀ x : X, HasStrictFDerivAt
+      (fun qu : (X → ℝ) × (X → ℝ) ↦
+        p x * boltzmannFactor p qu.2 d s₁ s₂ f df x i / denomZ p qu.1 qu.2 d s₁ s₂ f df x)
+      ((-s₂ * secDeriv i * (p x * A x i / Z x)) • π₂ i -
+        ∑ k : X, (p x * (A x i * A x k) / (Z x) ^ 2) • vL k) (qStar, qStar) := fun x ↦ by
+    have hZ_inv : HasStrictFDerivAt
+        (fun qu : (X → ℝ) × (X → ℝ) ↦ (denomZ p qu.1 qu.2 d s₁ s₂ f df x)⁻¹)
+        ((-(Z x ^ 2)⁻¹) • ∑ k : X, A x k • vL k) (qStar, qStar) :=
+      (hasStrictDerivAt_inv (hZ x)).comp_hasStrictFDerivAt (qStar, qStar) (hZ_prod x)
+    have hmul := ((hA_prod x i).const_mul (p x)).mul hZ_inv
+    convert hmul using 1
+    · funext qu; simp [div_eq_mul_inv]
+    · refine ContinuousLinearMap.ext fun v ↦ ?_
+      have hZx : Z x ≠ 0 := hZ x
+      simp only [FunLike.coe_sub, FunLike.coe_add, FunLike.coe_smul, FunLike.coe_sum,
+        Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul, A, Z]
+      change -s₂ * secDeriv i * (p x * A x i / Z x) * π₂ i v -
+          ∑ k : X, p x * (A x i * A x k) / Z x ^ 2 * vL k v =
+        p x * A x i * (-(Z x ^ 2)⁻¹ * ∑ k : X, A x k * vL k v) +
+          (Z x)⁻¹ * (p x * (-s₂ * secDeriv i * A x i * π₂ i v))
+      have hsum : ∑ k : X, p x * (A x i * A x k) / Z x ^ 2 * vL k v =
+          (p x * A x i * ∑ k : X, A x k * vL k v) / Z x ^ 2 := by
+        rw [Finset.mul_sum, Finset.sum_div]
+        exact Finset.sum_congr rfl fun k _ ↦ by ring
+      rw [hsum]
+      field_simp [hZx]
+      ring
+  have hc_prod : HasStrictFDerivAt
+      (fun qu : (X → ℝ) × (X → ℝ) ↦ cFactor p qu.1 qu.2 d s₁ s₂ f df i)
+      ((-s₂ * secDeriv i) • π₂ i -
+        ∑ k : X, (∑ x : X, p x * (A x i * A x k) / (Z x) ^ 2) • vL k) (qStar, qStar) := by
+    have hs := HasStrictFDerivAt.sum (u := Finset.univ) fun x _ ↦ hquot x
+    convert hs using 1
+    · funext qu; simp [cFactor_apply]
+    · refine ContinuousLinearMap.ext fun v ↦ ?_
+      simp only [FunLike.coe_sum, FunLike.coe_sub, FunLike.coe_smul,
+        Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      rw [Finset.sum_sub_distrib, ← Finset.sum_mul]
+      have hci : ∑ x : X, p x * A x i / Z x = 1 := by
+        simpa only [cFactor_apply] using hc i
+      rw [show ∑ x : X, -s₂ * secDeriv i * (p x * A x i / Z x) = -s₂ * secDeriv i by
+        rw [← Finset.mul_sum, hci, mul_one]]
+      congr 1
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [Finset.sum_mul]
+  have hupd_prod : HasStrictFDerivAt
+      (fun qu : (X → ℝ) × (X → ℝ) ↦ updateMap p qu.1 qu.2 d s₁ s₂ f df i)
+      (vL i - ∑ k : X, M i k • vL k) (qStar, qStar) := by
+    have hm := (hπ₁ i).mul hc_prod
+    convert hm using 1
+    · funext qu; simp [updateMap_apply]
+    · refine ContinuousLinearMap.ext fun v ↦ ?_
+      simp only [FunLike.coe_add, FunLike.coe_smul, FunLike.coe_sub, FunLike.coe_sum,
+        Pi.add_apply, Pi.smul_apply, Pi.sub_apply, Finset.sum_apply, smul_eq_mul, M]
+      rw [hc i]
+      have hM_sum : ∑ k : X, matrixM p qStar d s₁ s₂ f df i k * vL k v =
+          qStar i * ∑ k : X, (∑ x : X, p x * (A x i * A x k) / (Z x) ^ 2) * vL k v := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        rw [matrixM_apply]
+        change qStar i * (∑ x : X, p x * (A x i * A x k) / (Z x) ^ 2) * vL k v = _
+        ring
+      rw [hM_sum]
+      simp only [vL, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+  have hsub := (hπ₂ i).sub hupd_prod
+  convert hsub using 1
+  refine ContinuousLinearMap.ext fun ⟨dq, du⟩ ↦ ?_
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
+    FunLike.coe_sub, FunLike.coe_sum, FunLike.coe_smul,
+    Pi.sub_apply, Finset.sum_apply, Pi.smul_apply,
+    LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply, G', T₁, T₂, vL, π₁, π₂,
+    smul_eq_mul]
+  change ((1 + (1 - M) * Γ).mulVec du) i - ((1 - M).mulVec dq) i =
+    du i - (dq i - s₂ * qStar i * secDeriv i * du i -
+      ∑ k : X, M i k * (dq k - s₂ * qStar k * secDeriv k * du k))
+  rw [Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec,
+    Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec]
+  dsimp only [Γ]
+  have hdiag : (matrixGamma s₂ secDeriv qStar).mulVec du =
+      fun k ↦ s₂ * (qStar k * secDeriv k) * du k := by
+    rw [matrixGamma_def]
+    exact funext (Matrix.mulVec_diagonal _ _)
+  rw [hdiag]
+  simp only [Pi.add_apply, Pi.sub_apply, Matrix.mulVec, dotProduct]
+  have hsum_eq : ∑ k : X, M i k * (dq k - s₂ * qStar k * secDeriv k * du k) =
+      ∑ k : X, M i k * dq k - ∑ k : X, M i k * (s₂ * (qStar k * secDeriv k) * du k) := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun k _ ↦ by ring
+  rw [hsum_eq]
+  ring
+
+/-- **Theorem 6 (IFT-derived local exponential convergence)**: under $C^2$-type strict
+differentiability of `f` and `df` at `p_k / q^*_k` and full-rank distortion matrix `D`, the
+Implicit Function Theorem yields a unique local implicit map $S$ solving $S[q] = F(q, S[q])$ near
+$q^*$ with $S[q^*] = q^*$, whose Jacobian $J$ satisfies $J = (I - M)(I - \Gamma J)$ and has real
+spectrum in $[0, \theta_{\max}] \subset [0, 1)$, guaranteeing local exponential convergence of
+$S^n(q_0)$ to $q^*$ for every $\gamma \in (\theta_{\max}, 1)$. -/
+theorem jacobian_local_exponential_convergence_ift [Fintype X] [DecidableEq X] [Nonempty X]
+    (p qStar : X → ℝ) (d : X → X → ℝ) (s₁ s₂ : ℝ) (f df : ℝ → ℝ) (secDeriv : X → ℝ)
+    (hp : ∀ x, 0 < p x) (hq : ∀ i, 0 < qStar i) (hD : IsUnit (distMatrix d s₁).det)
+    (hc : ∀ i, cFactor p qStar qStar d s₁ s₂ f df i = 1)
+    (hs₂ : 0 ≤ s₂) (hsec : ∀ i, 0 ≤ secDeriv i)
+    (hg : ∀ k, HasStrictDerivAt (fun r : ℝ ↦ f (p k / r) - (p k / r) * df (p k / r))
+      (secDeriv k) (qStar k)) :
+    ∃ (S : (X → ℝ) → (X → ℝ)) (L : (X → ℝ) →L[ℝ] (X → ℝ)) (J : Matrix X X ℝ),
+      S qStar = qStar ∧
+      (∀ᶠ q in 𝓝 qStar, ∀ i, S q i = updateMap p q (S q) d s₁ s₂ f df i) ∧
+      HasStrictFDerivAt S L qStar ∧
+      (∀ v, L v = J.mulVec v) ∧
+      J = (1 - matrixM p qStar d s₁ s₂ f df) * (1 - matrixGamma s₂ secDeriv qStar * J) ∧
+      ∃ θMax : ℝ, 0 ≤ θMax ∧ θMax < 1 ∧ (∃ v ≠ 0, J.mulVec v = θMax • v) ∧
+        (∀ θ : ℝ, (∃ v ≠ 0, J.mulVec v = θ • v) → θ ≤ θMax) ∧
+        (∀ γ ∈ Set.Ioo θMax 1,
+          ∃ δ > 0, ∃ K > 0, ∀ q₀ : X → ℝ, ‖q₀ - qStar‖ ≤ δ → ∀ n : ℕ,
+            ‖S^[n] q₀ - qStar‖ ≤ K * ‖q₀ - qStar‖ * γ ^ n ∧
+            (q₀ ≠ qStar → ‖S^[n] q₀ - qStar‖ < K * ‖q₀ - qStar‖ * γ ^ n)) := by
+  have hZ : ∀ x, denomZ p qStar qStar d s₁ s₂ f df x ≠ 0 :=
+    fun x ↦ (denomZ_pos p qStar qStar d s₁ s₂ f df hq x).ne'
+  let M : Matrix X X ℝ := matrixM p qStar d s₁ s₂ f df
+  let Γ : Matrix X X ℝ := matrixGamma s₂ secDeriv qStar
+  let T₁ : (X → ℝ) →L[ℝ] (X → ℝ) := (1 - M).mulVecLin.toContinuousLinearMap
+  let T₂ : (X → ℝ) →L[ℝ] (X → ℝ) := (1 + (1 - M) * Γ).mulVecLin.toContinuousLinearMap
+  let G : (X → ℝ) × (X → ℝ) → (X → ℝ) := fun qu ↦ qu.2 - updateMap p qu.1 qu.2 d s₁ s₂ f df
+  let G' : (X → ℝ) × (X → ℝ) →L[ℝ] (X → ℝ) :=
+    T₂.comp (.snd ℝ (X → ℝ) (X → ℝ)) - T₁.comp (.fst ℝ (X → ℝ) (X → ℝ))
+  have hG_deriv : HasStrictFDerivAt G G' (qStar, qStar) :=
+    hasStrictFDerivAt_updateMap_prod p qStar d s₁ s₂ f df secDeriv hg hZ hc
+  have hG2_eq : G' ∘L .inr ℝ (X → ℝ) (X → ℝ) = T₂ := by
+    ext v i; simp [G', T₂, T₁]
+  have hG2_ker : LinearMap.ker (G' ∘L .inr ℝ (X → ℝ) (X → ℝ) : (X → ℝ) →ₗ[ℝ] (X → ℝ)) = ⊥ := by
+    rw [LinearMap.ker_eq_bot, injective_iff_map_eq_zero]
+    intro v hv
+    rw [hG2_eq] at hv
+    exact jacobian_lhs_ker_trivial p qStar d s₁ s₂ f df secDeriv
+      (fun x ↦ (hp x).le) hq (fun i ↦ (hc i).le) hs₂ hsec hv
+  have hG2_range : LinearMap.range
+      (G' ∘L .inr ℝ (X → ℝ) (X → ℝ) : (X → ℝ) →ₗ[ℝ] (X → ℝ)) = ⊤ :=
+    LinearMap.range_eq_top.mpr
+      (LinearMap.injective_iff_surjective.mp (LinearMap.ker_eq_bot.mp hG2_ker))
+  let e₂ : (X → ℝ) ≃L[ℝ] (X → ℝ) :=
+    ContinuousLinearEquiv.ofBijective (G' ∘L .inr ℝ (X → ℝ) (X → ℝ)) hG2_ker hG2_range
+  have if₂ : (G' ∘L .inr ℝ (X → ℝ) (X → ℝ)).IsInvertible := ⟨e₂, rfl⟩
+  let S : (X → ℝ) → (X → ℝ) := hG_deriv.implicitFunctionOfProdDomain if₂
+  let L : (X → ℝ) →L[ℝ] (X → ℝ) :=
+    -(G' ∘L .inr ℝ (X → ℝ) (X → ℝ)).inverse ∘L (G' ∘L .inl ℝ (X → ℝ) (X → ℝ))
+  let J : Matrix X X ℝ := Matrix.of fun i j ↦ L (Pi.single j (1 : ℝ)) i
+  have hS_fix : S qStar = qStar :=
+    eq_of_tendsto_nhds (hG_deriv.tendsto_implicitFunctionOfProdDomain if₂)
+  have hG_self : G (qStar, qStar) = 0 := by
+    ext i
+    simp only [G, Pi.sub_apply, Pi.zero_apply, updateMap_apply, hc i, mul_one, sub_self]
+  have hS_eq : ∀ᶠ q in 𝓝 qStar, ∀ i, S q i = updateMap p q (S q) d s₁ s₂ f df i := by
+    refine (hG_deriv.eventually_apply_implicitFunctionOfProdDomain if₂).mono fun q hq_ev i ↦ ?_
+    rw [hG_self] at hq_ev
+    have hi := congr_fun hq_ev i
+    simp only [G, Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at hi
+    exact hi
+  have hS_sderiv : HasStrictFDerivAt S L qStar :=
+    hG_deriv.hasStrictFDerivAt_implicitFunctionOfProdDomain if₂
+  have hS_fderiv : HasFDerivAt S L qStar := hS_sderiv.hasFDerivAt
+  have hL : ∀ v, L v = J.mulVec v := fun v ↦ by
+    ext i
+    have hv_sum : v = ∑ j : X, v j • Pi.single j (1 : ℝ) := by
+      ext k; simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [hv_sum, map_sum]
+    simp only [Finset.sum_apply, map_smul, smul_eq_mul,
+      Pi.smul_apply, Matrix.mulVec, dotProduct, J, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+  have hJ_part : ∀ i j, HasDerivAt (fun t : ℝ ↦ S (Function.update qStar j t) i)
+      (J i j) (qStar j) := fun i j ↦ by
+    have hu_eq : (fun t : ℝ ↦ Function.update qStar j t) =
+        fun t ↦ qStar + (t - qStar j) • Pi.single j (1 : ℝ) := by
+      funext t k; by_cases h : k = j
+      · subst h; simp [Function.update_self, Pi.single_eq_same]
+      · simp [Function.update_of_ne h, Pi.single_eq_of_ne h]
+    have hu : HasDerivAt (fun t : ℝ ↦ Function.update qStar j t)
+        (Pi.single j (1 : ℝ)) (qStar j) := by
+      rw [hu_eq]
+      simpa using (((hasDerivAt_id (qStar j)).sub_const (qStar j)).smul_const
+        (Pi.single j (1 : ℝ))).const_add qStar
+    have hS_fd : HasFDerivAt S L (Function.update qStar j (qStar j)) := by
+      simpa [Function.update_eq_self] using hS_fderiv
+    have hSu : HasDerivAt (fun t : ℝ ↦ S (Function.update qStar j t))
+        (L (Pi.single j (1 : ℝ))) (qStar j) :=
+      hS_fd.comp_hasDerivAt (qStar j) hu
+    have hSui : HasDerivAt (fun t : ℝ ↦ S (Function.update qStar j t) i)
+        (L (Pi.single j (1 : ℝ)) i) (qStar j) :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : X ↦ ℝ) i).hasFDerivAt.comp_hasDerivAt
+        (qStar j) hSu
+    have hval : L (Pi.single j (1 : ℝ)) i = J i j := by
+      rw [hL, Matrix.mulVec, dotProduct]
+      simp [Pi.single_apply]
+    rwa [hval] at hSui
+  have hJ_eq : J = (1 - M) * (1 - Γ * J) :=
+    jacobian_fixedPoint_eq p qStar d s₁ s₂ f df secDeriv S J hS_fix hS_eq hJ_part
+      (fun k ↦ (hg k).hasDerivAt) hZ hc
+  obtain ⟨θMax, hθMax⟩ :=
+    jacobian_local_exponential_convergence p qStar d s₁ s₂ f df secDeriv S L J hS_fix hS_fderiv
+      hL hJ_eq hp hq hD (fun i ↦ (hc i).le) hs₂ hsec
+  exact ⟨S, L, J, hS_fix, hS_eq, hS_sderiv, hL, hJ_eq, θMax, hθMax⟩
+
+/-- Canonical `PMF`-typed IFT Theorem 6: derives the local implicit map `S`, its fixed-point
+equation, and its strict Fréchet derivative `L = J.mulVec` directly from Mathlib's Implicit
+Function Theorem without taking `S`, `L`, or `HasFDerivAt S L` as hypotheses. -/
+theorem jacobian_local_exponential_convergence_ift_pmf [Fintype X] [DecidableEq X] [Nonempty X]
+    (p qStar : PMF X) (d : X → X → ℝ) (s₁ s₂ : ℝ) (f df d2f : ℝ → ℝ)
+    (hp : IsStrictlyPositive p) (hq : IsStrictlyPositive qStar) (hD : IsUnit (distMatrix d s₁).det)
+    (hs₂ : 0 ≤ s₂)
+    (hf : ∀ k, HasStrictDerivAt f (df ((p k).toReal / (qStar k).toReal))
+      ((p k).toReal / (qStar k).toReal))
+    (hdf : ∀ k, HasStrictDerivAt df (d2f ((p k).toReal / (qStar k).toReal))
+      ((p k).toReal / (qStar k).toReal))
+    (hf'' : ∀ k, 0 ≤ d2f ((p k).toReal / (qStar k).toReal))
+    (hc : ∀ i, scalingFactor f df p qStar qStar d s₁ s₂ i = 1) :
+    ∃ (S : (X → ℝ) → (X → ℝ)) (L : (X → ℝ) →L[ℝ] (X → ℝ)) (J : Matrix X X ℝ),
+      S (fun k ↦ (qStar k).toReal) = (fun k ↦ (qStar k).toReal) ∧
+      (∀ᶠ q in 𝓝 (fun k ↦ (qStar k).toReal),
+        ∀ i, S q i = updateMap (fun x ↦ (p x).toReal) q (S q) d s₁ s₂ f df i) ∧
+      HasStrictFDerivAt S L (fun k ↦ (qStar k).toReal) ∧
+      (∀ v, L v = J.mulVec v) ∧
+      J = (1 - matrixM (fun x ↦ (p x).toReal) (fun i ↦ (qStar i).toReal) d s₁ s₂ f df) *
+        (1 - matrixGamma s₂
+          (fDivSecondPartial d2f (fun x ↦ (p x).toReal) (fun i ↦ (qStar i).toReal))
+          (fun i ↦ (qStar i).toReal) * J) ∧
+      ∃ θMax : ℝ, 0 ≤ θMax ∧ θMax < 1 ∧ (∃ v ≠ 0, J.mulVec v = θMax • v) ∧
+        (∀ θ : ℝ, (∃ v ≠ 0, J.mulVec v = θ • v) → θ ≤ θMax) ∧
+        (∀ γ ∈ Set.Ioo θMax 1,
+          ∃ δ > 0, ∃ K > 0, ∀ q₀ : X → ℝ, ‖q₀ - fun k ↦ (qStar k).toReal‖ ≤ δ → ∀ n : ℕ,
+            ‖S^[n] q₀ - fun k ↦ (qStar k).toReal‖ ≤ K * ‖q₀ - fun k ↦ (qStar k).toReal‖ * γ ^ n ∧
+            (q₀ ≠ (fun k ↦ (qStar k).toReal) →
+              ‖S^[n] q₀ - fun k ↦ (qStar k).toReal‖ <
+                K * ‖q₀ - fun k ↦ (qStar k).toReal‖ * γ ^ n)) :=
+  jacobian_local_exponential_convergence_ift (fun x ↦ (p x).toReal) (fun i ↦ (qStar i).toReal)
+    d s₁ s₂ f df (fDivSecondPartial d2f (fun x ↦ (p x).toReal) (fun i ↦ (qStar i).toReal))
+    hp.toReal_pos hq.toReal_pos hD
+    (fun i ↦ by rw [← scalingFactor_eq_cFactor, hc i]) hs₂
+    (fun i ↦ fDivSecondPartial_nonneg d2f _ _ i (hq.toReal_pos i) (hf'' i))
+    (fun k ↦ hasStrictDerivAt_gTerm_coord (fun x ↦ (p x).toReal) (fun i ↦ (qStar i).toReal)
+      f df d2f k (hq.toReal_ne_zero k) (hf k) (hdf k))
+
 /-! ### Section 5: Theorem 7 — Spectral Bounds for $J_a(q^*)$ over $\mathbb{R}, \mathbb{C}$ &
   $I_{s_2}^{\epsilon'}$ -/
 
@@ -920,6 +1253,37 @@ theorem exists_approx_exponential_interval [Fintype X] [DecidableEq X] [Nonempty
     hp.toReal_pos hq_pos hD hc hs₂.1
     (fun i ↦ fDivSecondPartial_nonneg f'' _ _ i (hq_pos i)
       (hf''_nonneg _ (div_pos (hp.toReal_pos i) (hq_pos i)))) hΓ_le hθa
+
+/-- Theorem 7 (continuous strictly positive family corollary): if `qStar : ℝ → PMF X` has
+continuous coordinates and is strictly positive on $[0, s_{2,\max}]$, compactness automatically
+supplies a uniform positive lower bound `qMin > 0`, yielding the interval $I_{s_2}^{\epsilon'}$. -/
+theorem exists_approx_exponential_interval_of_continuous [Fintype X] [DecidableEq X] [Nonempty X]
+    (p : PMF X) (qStar : ℝ → PMF X) (d : X → X → ℝ) (s₁ s₂Max : ℝ) (f df f'' : ℝ → ℝ)
+    (hs₂Max : 0 < s₂Max) (hp : IsStrictlyPositive p)
+    (hqCont : ∀ i : X, ContinuousOn (fun s₂ ↦ (qStar s₂ i).toReal) (Set.Icc 0 s₂Max))
+    (hqPos : ∀ s₂ ∈ Set.Icc 0 s₂Max, IsStrictlyPositive (qStar s₂))
+    (hD : IsUnit (distMatrix d s₁).det)
+    (hf''_cont : ContinuousOn f'' (Set.Ioi 0)) (hf''_nonneg : ∀ t > 0, 0 ≤ f'' t) :
+    ∃ ε' ∈ Set.Ioo 0 s₂Max, ∀ s₂ ∈ Set.Icc 0 (s₂Max - ε'),
+      (∀ i, cFactor (fun x ↦ (p x).toReal) (fun i ↦ (qStar s₂ i).toReal)
+        (fun i ↦ (qStar s₂ i).toReal) d s₁ s₂ f df i ≤ 1) →
+      ∀ θa : ℂ,
+        (∃ v ≠ 0,
+          (jacobianApprox (fun x ↦ (p x).toReal) (fun i ↦ (qStar s₂ i).toReal) d s₁ s₂ f df
+            (fDivSecondPartial f'' (fun x ↦ (p x).toReal) (fun i ↦ (qStar s₂ i).toReal))).map
+            Complex.ofReal *ᵥ v = θa • v) →
+        θa.im = 0 ∧ 0 ≤ θa.re ∧ θa.re < 1 := by
+  have hne : (Set.Icc (0 : ℝ) s₂Max).Nonempty := ⟨0, le_rfl, hs₂Max.le⟩
+  have hmin_ex : ∀ i : X, ∃ m > 0, ∀ s₂ ∈ Set.Icc 0 s₂Max, m ≤ (qStar s₂ i).toReal := fun i ↦ by
+    obtain ⟨s₀, hs₀_mem, hs₀_min⟩ := isCompact_Icc.exists_isMinOn hne (hqCont i)
+    exact ⟨(qStar s₀ i).toReal, (hqPos s₀ hs₀_mem).toReal_pos i, fun s₂ hs₂ ↦ hs₀_min hs₂⟩
+  choose m hm_pos hm_le using hmin_ex
+  let qMin : ℝ := Finset.univ.inf' Finset.univ_nonempty m
+  have hqMin_pos : 0 < qMin := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦ hm_pos i
+  have hqMin_le : ∀ s₂ ∈ Set.Icc 0 s₂Max, ∀ i : X, qMin ≤ (qStar s₂ i).toReal :=
+    fun s₂ hs₂ i ↦ (Finset.inf'_le m (Finset.mem_univ i)).trans (hm_le i s₂ hs₂)
+  exact exists_approx_exponential_interval p qStar d s₁ s₂Max qMin f df f'' hs₂Max hp hqMin_pos
+    hqMin_le hD hf''_cont hf''_nonneg
 
 end Papers.arxiv_2305_04604
 end

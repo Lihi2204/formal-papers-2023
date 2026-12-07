@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xi Chen, Cassandra Marcussen, "Uniformity
-   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v1),
+   Testing over Hypergrids with Subcube Conditioning", arXiv:2302.09013 (v2),
    https://arxiv.org/abs/2302.09013. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import all Papers.arxiv_2302_09013.ProjectedMeanTesting
 
 Formal counterexamples on genuine `PMF (Hypergrid ...)` and `SampleAlg` carriers disproving the
 two unscaled soundness claims in Xi Chen and Cassandra Marcussen, *"Uniformity Testing over
-Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v1`), under standard Lean axioms
+Hypergrids with Subcube Conditioning"* (`arXiv:2302.09013v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `erratum_mainfromprevious_false` (`main.tex:1446`): shows that for

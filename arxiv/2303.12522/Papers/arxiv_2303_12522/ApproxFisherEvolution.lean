@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 This module develops the Sobolev Fisher information functional `fisherFun`, its Euler--Lagrange
 first variation `fisherEL`, convexity subgradient inequality, and Steklov-averaged inner product
-convergence used in Section 4.2 (`\label{twosz}`) of Bies and Cieślak (`arXiv:2303.12522`).
+convergence used in Section 4.2 (Theorem 4.3) of Bies and Cieślak (`arXiv:2303.12522`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ convergence used in Section 4.2 (`\label{twosz}`) of Bies and Cieślak (`arXiv:2
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.2, proof of Theorem 4.3 (`\label{twosz}`, inequality `\label{minin1}` and
+  * Section 4.2, proof of Theorem 4.3 (Eq. (24) and
     initial data bound on `‖θ₀^{1/2}‖_{H¹(a,b)}`): supporting Sobolev Fisher evolution lemmas.
 
 -/
@@ -211,7 +211,7 @@ theorem fisherFun_def {a b : ℝ} (hab : a < b)
   rfl
 
 /-- Initial Fisher information bound `∫_a^b (θ₀_x)² / θ₀ dx ≤ (1 / θ̃) ‖θ₀_x‖_{L²}²` when
-`θ₀ ≥ θ̃ > 0` on `[a, b]` (Section 4.2, end of proof of Theorem 4.3 `\label{twosz}`). -/
+`θ₀ ≥ θ̃ > 0` on `[a, b]` (Section 4.2, end of proof of Theorem 4.3). -/
 theorem fisherFun_init_le {a b θ_tilde : ℝ} (hab : a < b) (hθ : 0 < θ_tilde)
     {θ₀ : W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2}
     (hpos : ∀ x : Icc a b, θ_tilde ≤ W1p.intervalRepresentativeL hab θ₀ x) :

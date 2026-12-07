@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ricardo Gutiérrez, Adrián Canella-Ortiz,
    Carlos Pérez-Espigares, "Finding the effective dynamics to make rare events typical in
-   chaotic maps", arXiv:2304.13754 (v1), https://arxiv.org/abs/2304.13754v1, DOI:
+   chaotic maps", arXiv:2304.13754 (v3), https://arxiv.org/abs/2304.13754v3, DOI:
    https://doi.org/10.1103/PhysRevLett.131.227201. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 Formalizes the Frobenius–Perron and tilted transfer-operator foundations of Ricardo Gutiérrez,
 Adrián Canella-Ortiz, and Carlos Pérez-Espigares, *Finding the effective dynamics to make rare
-events typical in chaotic maps* (`arXiv:2304.13754v1`), under standard Lean axioms:
+events typical in chaotic maps* (`arXiv:2304.13754v3`), under standard Lean axioms:
 
 1. **Frobenius–Perron and Koopman operators**: Radon–Nikodym pushforward density operator `fpOp`,
    pullback Koopman observable operator `koopmanOp`, $L^1$–$L^\infty$ duality under
@@ -58,12 +58,12 @@ events typical in chaotic maps* (`arXiv:2304.13754v1`), under standard Lean axio
 
 ## Source correspondence
 
-* Main text lines 55–58 and SM §S1.1 `\label{L}`, `\label{dag2}`
+* Main text lines 55–58 and SM §S1.1 Eqs. (S1), (S4)
   (lines 831–852, 918–923): `fpOp`, `koopmanOp`, `isTransferOperator_fpOp_of_qmp`,
   `integral_mul_fpOp`, `koopmanOp_one`, `integral_fpOp_eq`, `IsInvariantDensity`,
   `IsInvariantDensity.measurePreserving`, `integral_mul_intervalTransferOp_log_deriv`,
   `quasiMeasurePreserving_of_isPiecewiseMonotoneWith`, `fpOp_ae_eq_intervalTransferOp`.
-* Main text lines 60–74 and SM §S1.2 `\label{Ls}` (lines 856–871, 949):
+* Main text lines 60–74 and SM §S1.2 Eq. (S5) (lines 856–871, 949):
   `timeAvgObservable`, `integral_timeAvgObservable_eq`, `tiltedPathWeight`, `tiltedFPOp`,
   `tiltedKoopmanOp`, `tiltedFPOp_zero`, `tiltedKoopmanOp_zero`, `tiltedKoopmanOp_one`,
   `tiltedFPOp_ae_eq_intervalTransferOp`, `integral_mul_tiltedFPOp`, `tiltedKoopmanOp_iterate`,
@@ -79,10 +79,10 @@ and `Papers.arxiv_2304_13754.LogisticLyapunovDPT` for formal errata analyses.
 
 public section
 
-namespace MeasureTheory
+namespace Papers.arxiv_2304_13754
 
-open Filter Function Set
-open scoped ENNReal
+open Filter Function MeasureTheory Set
+open scoped ENNReal Topology
 
 /-- Radon–Nikodym transfer (Frobenius–Perron) operator pushing forward signed densities along `f`
 with respect to a reference measure `μ`. -/
@@ -91,7 +91,7 @@ noncomputable def transferOperator {X : Type*} [MeasurableSpace X] (f : X → X)
   (((μ.withDensity (fun y ↦ ENNReal.ofReal (max (α y) 0))).map f).rnDeriv μ x).toReal -
     (((μ.withDensity (fun y ↦ ENNReal.ofReal (max (-α y) 0))).map f).rnDeriv μ x).toReal
 
-/-- Pointwise definitional equation for `MeasureTheory.transferOperator`. -/
+/-- Pointwise definitional equation for `transferOperator`. -/
 theorem transferOperator_def {X : Type*} [MeasurableSpace X] (f : X → X) (μ : Measure X)
     (α : X → ℝ) (x : X) :
     transferOperator f μ α x =
@@ -206,29 +206,22 @@ theorem IsTransferOperator.ae_smul {X : Type*} [MeasurableSpace X] {f : X → X}
       simp only [Pi.smul_apply, smul_eq_mul]; ring)
   rw [h1, h2, hL.integral_mul hα hβ]
 
-end MeasureTheory
-
-namespace Papers.arxiv_2304_13754
-
-open Filter Function MeasureTheory Set
-open scoped ENNReal Topology
-
 /-! ### Section 1: Frobenius–Perron and Koopman operators -/
 
 /-- The Frobenius–Perron operator pushing forward signed densities along a map $f$ with respect to
-a reference measure $\mu$, realized via `MeasureTheory.transferOperator`. -/
+a reference measure $\mu$, realized via `transferOperator`. -/
 noncomputable def fpOp {X : Type*} [MeasurableSpace X] (f : X → X) (μ : Measure X)
     (α : X → ℝ) : X → ℝ :=
-  MeasureTheory.transferOperator f μ α
+  transferOperator f μ α
 
 /-- Unapplied definitional equation for `fpOp`. -/
 theorem fpOp_def {X : Type*} [MeasurableSpace X] (f : X → X) (μ : Measure X) (α : X → ℝ) :
-    fpOp f μ α = MeasureTheory.transferOperator f μ α := by rfl
+    fpOp f μ α = transferOperator f μ α := by rfl
 
 /-- Pointwise evaluation of `fpOp`. -/
 theorem fpOp_apply {X : Type*} [MeasurableSpace X] (f : X → X) (μ : Measure X)
     (α : X → ℝ) (x : X) :
-    fpOp f μ α x = MeasureTheory.transferOperator f μ α x := by rfl
+    fpOp f μ α x = transferOperator f μ α x := by rfl
 
 /-- The adjoint Frobenius–Perron (Koopman) operator pulling back observables along $f$. -/
 def koopmanOp {X : Type*} (f : X → X) (β : X → ℝ) (x : X) : ℝ := β (f x)
@@ -296,11 +289,11 @@ private lemma rnDeriv_pushforward_duality_of_qmp {X : Type*} [MeasurableSpace X]
   exact h1.trans (h2.trans h3)
 
 /-- Under any quasi-measure-preserving transformation $f$ on a finite measure space $(X, \mu)$,
-`fpOp f μ` satisfies `MeasureTheory.IsTransferOperator`, generalizing the measure-preserving case
+`fpOp f μ` satisfies `IsTransferOperator`, generalizing the measure-preserving case
 to non-singular maps. -/
 theorem isTransferOperator_fpOp_of_qmp {X : Type*} [MeasurableSpace X] {f : X → X}
     {μ : Measure X} [IsFiniteMeasure μ] (hqmp : QuasiMeasurePreserving f μ μ) :
-    MeasureTheory.IsTransferOperator f μ (fpOp f μ) := by
+    IsTransferOperator f μ (fpOp f μ) := by
   intro α hα
   let αp : X → ℝ := fun y ↦ max (α y) 0
   let αm : X → ℝ := fun y ↦ max (-α y) 0
@@ -326,7 +319,7 @@ theorem isTransferOperator_fpOp_of_qmp {X : Type*} [MeasurableSpace X] {f : X �
         (((μ.withDensity (fun y ↦ ENNReal.ofReal (αm y))).map f).rnDeriv μ x).toReal ∂μ := by
     rw [← integral_sub hmul_p hmul_m]
     exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
-      simp only [fpOp_apply, MeasureTheory.transferOperator_def, mul_sub]; rfl)
+      simp only [fpOp_apply, transferOperator_def, mul_sub]; rfl)
   have hrhs_eq : ∫ y, β (f y) * α y ∂μ =
       ∫ y, β (f y) * αp y ∂μ - ∫ y, β (f y) * αm y ∂μ := by
     rw [← integral_sub hrhs_p hrhs_m]

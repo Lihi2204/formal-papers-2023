@@ -28,14 +28,16 @@ standing paper assumptions for the mathematical discrepancies documented in
 ## Main declarations
 
 - `Papers.arxiv_2311_02993.paperDef2LeftDeriv`,
-  `Papers.arxiv_2311_02993.erratum_def2_prefactor`: counterexample to the $\Gamma(1-\alpha)$
-  prefactor in Definition 2.
+  `Papers.arxiv_2311_02993.erratum_def2_prefactor`,
+  `Papers.arxiv_2311_02993.paperDef2RightDeriv`,
+  `Papers.arxiv_2311_02993.erratum_def2_right_prefactor`: counterexamples to the
+  $\Gamma(1-\alpha)$ prefactor in Definition 2 (Eqs. (3)–(4)).
 - `Papers.arxiv_2311_02993.erratum_esol2_unsubscripted_lambda`,
   `Papers.arxiv_2311_02993.erratum_esol2_negative_lambda`: counterexamples to unsubscripted
-  $\lambda$ in `\label{esol2}` and $\lambda \neq 0$ without positivity.
+  $\lambda$ in Eq. (12) and $\lambda \neq 0$ without positivity.
 - `Papers.arxiv_2311_02993.PrintedHomogKirchhoffCompat`,
   `Papers.arxiv_2311_02993.erratum_streq2_missing_alpha`: counterexample showing the missing
-  $-\alpha$ in the $L_j$ exponent of `\label{streq2}`.
+  $-\alpha$ in the $L_j$ exponent of Eq. (14).
 - `Papers.arxiv_2311_02993.erratum_theorem1_unconditional`,
   `Papers.arxiv_2311_02993.erratum_theorem1_kirchhoff_necessity`: counterexamples showing
   Theorem 1 requires both `HomogLengthCompat` and `HomogKirchhoffCompat`.
@@ -44,12 +46,12 @@ standing paper assumptions for the mathematical discrepancies documented in
   `Papers.arxiv_2311_02993.erratum_theorem2_amplitude_unsolvable`,
   `Papers.arxiv_2311_02993.erratum_theorem2_unconditional`,
   `Papers.arxiv_2311_02993.erratum_symmetric_inhomog_requires_weight`: counterexamples showing
-  the `\label{streq4}` order discrepancy, Theorem 2 amplitude and vertex compatibility necessity,
+  the Eq. (21) order discrepancy, Theorem 2 amplitude and vertex compatibility necessity,
   and weighted-amplitude equality necessity in the symmetric inhomogeneous case.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2311.02993`): `\label{rlfd1}`, Theorem 1, line 131,
+- `main.tex` (`arXiv:2311.02993`): Eq. (3), Theorem 1, line 131,
   Theorem 2.
 
 ## Formalization Notes
@@ -57,16 +59,16 @@ standing paper assumptions for the mathematical discrepancies documented in
 See `README.md#formalization-notes` for full mathematical exposition.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
 
 namespace Papers.arxiv_2311_02993
 
-/-- Literal Definition 2 left-sided derivative expression from `\label{rlfd1}` with the printed
+/-- Literal Definition 2 left-sided derivative expression from Eq. (3) with the printed
 prefactor $1 / \Gamma(1 - \alpha)$ for $n = [\alpha] + 1 = 2$. -/
-noncomputable def paperDef2LeftDeriv (α a : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def paperDef2LeftDeriv (α a : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   (Real.Gamma (1 - α))⁻¹ *
     iteratedDeriv 2 (fun u : ℝ ↦ ∫ t in a..u, y t / (u - t) ^ (α - 2 + 1)) x
 
@@ -122,8 +124,48 @@ theorem erratum_def2_prefactor :
   rw [paperDef2LeftDeriv_def, hderiv, ← mul_assoc, hG_rel]
   linarith
 
+/-- Literal Definition 2 right-sided derivative expression from Eq. (4) with the printed
+prefactor $1 / \Gamma(1 - \alpha)$ for $n = [\alpha] + 1 = 2$. -/
+@[expose] noncomputable def paperDef2RightDeriv (α b : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
+  (Real.Gamma (1 - α))⁻¹ * (-1 : ℝ) ^ 2 *
+    iteratedDeriv 2 (fun u : ℝ ↦ ∫ t in u..b, y t / (t - u) ^ (α - 2 + 1)) x
+
+lemma paperDef2RightDeriv_def (α b : ℝ) (y : ℝ → ℝ) (x : ℝ) :
+    paperDef2RightDeriv α b y x =
+      (Real.Gamma (1 - α))⁻¹ * (-1 : ℝ) ^ 2 *
+        iteratedDeriv 2 (fun u : ℝ ↦ ∫ t in u..b, y t / (t - u) ^ (α - 2 + 1)) x := rfl
+
+/-- **Erratum 1b counterexample (right-sided Eq. (4)):** for $\alpha = 3/2$ ($n = 2$), $b = 0$,
+$y(t) = t^2$, and $x = -1 < 0$, the printed prefactor $1/\Gamma(1-\alpha)$ disagrees with the
+true right-sided Riemann–Liouville derivative $D_{x,0}^{3/2}(t^2)(-1)$ (and its complex-order
+form `complexRLDerivRight`). -/
+theorem erratum_def2_right_prefactor :
+    let α : ℝ := 3 / 2
+    let y : ℝ → ℝ := fun t ↦ t ^ 2
+    paperDef2RightDeriv α 0 y (-1) ≠ riemannLiouvilleDerivRightOrder 2 α 0 y (-1) := by
+  intro α y
+  have hfun : (fun u : ℝ ↦ ∫ t in u..(0 : ℝ), y t / (t - u) ^ (α - 2 + 1)) =
+      fun u : ℝ ↦ ∫ s in (0 : ℝ)..(-u), y s / ((-u) - s) ^ (α - 2 + 1) := by
+    ext u
+    have h := intervalIntegral.integral_comp_neg (a := u) (b := 0)
+      (f := fun s : ℝ ↦ y s / ((-u) - s) ^ (α - 2 + 1))
+    simp only [neg_zero] at h
+    rw [← h]
+    refine intervalIntegral.integral_congr fun t _ ↦ ?_
+    simp [y, add_comm, sub_eq_add_neg]
+  have hpaper : paperDef2RightDeriv α 0 y (-1) = paperDef2LeftDeriv α 0 y 1 := by
+    rw [paperDef2RightDeriv_def, paperDef2LeftDeriv_def, hfun,
+      iteratedDeriv_comp_neg 2 (fun v : ℝ ↦ ∫ s in (0 : ℝ)..v, y s / (v - s) ^ (α - 2 + 1)) (-1)]
+    norm_num
+  have htrue : riemannLiouvilleDerivRightOrder 2 α 0 y (-1) =
+      riemannLiouvilleDerivOrder 2 α 0 y 1 := by
+    rw [riemannLiouvilleDerivRightOrder_eq_left_comp_sub 2 α 0 0 y (-1)]
+    simp [y]
+  rw [hpaper, htrue]
+  exact erratum_def2_prefactor
+
 /-- **Erratum 2a counterexample:** with $\lambda = (3, 1, 2)$, a single shared
-unsubscripted parameter $\lambda_{\mathrm{shared}} \neq 0$ in `\label{esol2}` cannot satisfy the
+unsubscripted parameter $\lambda_{\mathrm{shared}} \neq 0$ in Eq. (12) cannot satisfy the
 fractional ODE simultaneously on all three bonds. -/
 theorem erratum_esol2_unsubscripted_lambda :
     let α : ℝ := 3 / 2
@@ -218,9 +260,9 @@ theorem erratum_esol2_negative_lambda :
     exact sq_nonneg A
   exact not_lt_of_ge hsq (hA ▸ hrad)
 
-/-- Literally printed form of `\label{streq2}` in Section 4 (`L_j` exponent `γ_j`,
+/-- Literally printed form of Eq. (14) in Section 4 (`L_j` exponent `γ_j`,
 missing `- α`). -/
-def PrintedHomogKirchhoffCompat (α : ℝ) (β m L lam : Fin 3 → ℝ) : Prop :=
+@[expose] def PrintedHomogKirchhoffCompat (α : ℝ) (β m L lam : Fin 3 → ℝ) : Prop :=
   (lam 0 / (gammaStar α (β 0) (m 0) + 1)) *
       (Real.Gamma (gammaExp α (β 0) (m 0)) /
         Real.Gamma (gammaStar α (β 0) (m 0) + 1)) ^ (1 / (m 0 - 1) + 1) *
@@ -251,9 +293,9 @@ def PrintedHomogKirchhoffCompat (α : ℝ) (β m L lam : Fin 3 → ℝ) : Prop :
             (L 2) ^ (gammaExp α (β 2) (m 2)) := Iff.rfl
 
 /-- **Erratum 3 counterexample:** with $\alpha = 3/2$, $m = (2, 3, 3)$,
-$\beta = (-5, -17/2, -17/2)$, and $L_1 = L_2 = 1$, choosing $L_0 < 1$ to satisfy `\label{streq1}`
+$\beta = (-5, -17/2, -17/2)$, and $L_1 = L_2 = 1$, choosing $L_0 < 1$ to satisfy Eq. (13)
 and $\lambda_0$ to satisfy the repaired Kirchhoff condition yields a genuine homogeneous solution
-that violates the printed `\label{streq2}` equation. -/
+that violates the printed Eq. (14) equation. -/
 theorem erratum_streq2_missing_alpha :
     let α : ℝ := 3 / 2
     let β : Fin 3 → ℝ := ![-5, -17 / 2, -17 / 2]
@@ -465,10 +507,10 @@ theorem erratum_theorem1_kirchhoff_necessity :
   exact (homogExactSol_hasGeneralizedKirchhoffFlux_iff (0 : Fin 3) hadm).mp
     ((hasGeneralizedKirchhoffFlux_fin3_iff α m L lam _).mpr hsol.hasGeneralizedKirchhoffFluxThree)
 
-/-- Literally printed form of `\label{streq4}` in Section 5 (using $\Gamma(\gamma_j - \alpha)$ and
+/-- Literally printed form of Eq. (21) in Section 5 (using $\Gamma(\gamma_j - \alpha)$ and
 $L_j^{\gamma_j - \alpha - 1}$ instead of $\Gamma(\gamma_j - \alpha + 1)$ and $L_j^{\gamma_j -
 \alpha}$). -/
-def PrintedInhomogKirchhoffCompat (α : ℝ) (β m L lam A : Fin 3 → ℝ) : Prop :=
+@[expose] def PrintedInhomogKirchhoffCompat (α : ℝ) (β m L lam A : Fin 3 → ℝ) : Prop :=
   (lam 0) ^ (m 0 / (m 0 - 1)) * A 0 *
       (Real.Gamma (gammaExp α (β 0) (m 0)) /
         Real.Gamma (gammaExp α (β 0) (m 0) - α)) *

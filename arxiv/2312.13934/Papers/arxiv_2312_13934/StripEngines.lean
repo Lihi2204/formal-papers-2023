@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Baranov, Andrei Lishanskii, Dimitris
-   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v1,
-   https://arxiv.org/abs/2312.13934v1. Original paper copyright (c) 2023 the author(s), licensed
+   Papathanasiou, "Hypercyclic shifts on lattice graphs", arXiv:2312.13934v2,
+   https://arxiv.org/abs/2312.13934v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.PowerSeries.WellKnown
 This module develops the combinatorial right-inverse construction (`\eqref{sonn}`), binomial
 elimination estimates, diagonal subsequence extraction, and space-uniform Banach-space engines
 underlying the hypercyclicity and weak mixing characterizations on the rooted strip $G_m$ and
-unrooted strip $\tilde{G}_m$ (`arXiv:2312.13934v1`, Sections 3–4), proved under standard Lean
+unrooted strip $\tilde{G}_m$ (`arXiv:2312.13934v2`, Sections 3–4), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2312.13934v1`, Sections 3–4):
+Corresponds to `main.tex` (`arXiv:2312.13934v2`, Sections 3–4):
 `\eqref{sonn}`, `\eqref{sonn1}`, `\eqref{sonn2}`, `\eqref{gop}`, `\eqref{gop5}`, `\eqref{ung}`,
 and `\eqref{tve}`.
 

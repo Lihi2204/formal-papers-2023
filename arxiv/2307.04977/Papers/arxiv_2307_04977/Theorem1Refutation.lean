@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Xie, Hengtao He, Shenghui Song, Yonina
    C. Eldar, "Model-Driven Sensing-Node Selection and Power Allocation for Tracking Maneuvering
-   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v1),
+   Targets in Perceptive Mobile Networks", arXiv:2307.04977 (v2),
    https://arxiv.org/abs/2307.04977. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,14 +16,14 @@ public import Papers.arxiv_2307_04977.DANDefs
 import Mathlib.Analysis.Matrix.Order
 
 /-!
-# Case-2 Refutation of Theorem 1 and Appendix A Fallacies (`arXiv:2307.04977v1`)
+# Case-2 Refutation of Theorem 1 and Appendix A Fallacies (`arXiv:2307.04977v2`)
 
 Formalizes the non-vacuity witness and Case-2 disproof of Theorem 1
 for the penalized Majorization-Minimization (MM) objective `mmCost`, the missing-hypothesis
 counterexample in the convex regime (`ρ = 0`), and the four Appendix A proof fallacy
 counterexamples from Section III-B and Appendix A of Lei Xie,
 Hengtao He, Shenghui Song, and Yonina C. Eldar, *Model-Driven Sensing-Node Selection and Power
-Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*, `arXiv:2307.04977v1`.
+Allocation for Tracking Maneuvering Targets in Perceptive Mobile Networks*, `arXiv:2307.04977v2`.
 
 All results are proved under standard Lean axioms.
 
@@ -37,7 +37,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `main.tex` (`arXiv:2307.04977v1`):
+Compiled `main.tex` (`arXiv:2307.04977v2`):
 - Section III-B (`main.tex:1161-1257`): DAN regret `R_L`, Theorem 1,
   and claimed constants `C_1`, `C_2`.
 - Appendix A (`main.tex:1725-2095`): regret proof steps.

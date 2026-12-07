@@ -29,7 +29,7 @@ import TauCeti.Algebra.Lie.Solvable.Derived
 
 Formalization of the second part of Section 2 (`\label{section2}`, lines 190--225) of Zhiqi Chen,
 Saiyu Wang, and Hui Zhang, *The moment map for the variety of Leibniz algebras*
-(`arXiv:2301.13203v1`), proved in Lean with standard axioms.
+(`arXiv:2301.13203v3`), proved in Lean with standard axioms.
 
 ## Main declarations
 

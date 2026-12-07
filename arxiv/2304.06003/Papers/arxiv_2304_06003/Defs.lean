@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: István Blahota, "Approximation by a special
    de la Vallée Poussin type matrix transform mean of Walsh-Fourier series", arXiv:2304.06003
-   (v1), https://arxiv.org/abs/2304.06003v1. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2304.06003v2. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
-# Definitions and Convolution API for Walsh–Fourier Matrix Means (`arXiv:2304.06003v1`)
+# Definitions and Convolution API for Walsh–Fourier Matrix Means (`arXiv:2304.06003v2`)
 
 This module formalizes Section 2 of István Blahota, *"Approximation by a special de la Vallée
-Poussin type matrix transform mean of Walsh-Fourier series"* (`arXiv:2304.06003v1`), on the
+Poussin type matrix transform mean of Walsh-Fourier series"* (`arXiv:2304.06003v2`), on the
 canonical Cantor dyadic group `CantorDyadicGroup` equipped with its normalized Haar probability
 measure `CantorDyadicGroup.haar` and Paley–Walsh character system `CantorDyadicGroup.walsh`.
 
@@ -43,7 +43,7 @@ measure `CantorDyadicGroup.haar` and Paley–Walsh character system `CantorDyadi
 
 ## Source correspondence
 
-* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v1`), Section 2
+* `B_dLVP2n_2023.06.13_arxiv.tex` (`arXiv:2304.06003v2`), Section 2
   ("Definitions and notation"): complex Walsh–Fourier coefficients, partial sums $S_n(f)$,
   Walsh polynomials $\mathcal{P}_n$, $L_p(G)$ and $C(G)$ norms, modulus of continuity
   $\omega_p(f, \delta)$, Lipschitz class $\mathrm{Lip}(\alpha, p, G)$, matrix means

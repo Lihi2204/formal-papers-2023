@@ -17,11 +17,11 @@ public import Papers.arxiv_2304_14748.AverageCaseEquiv
 public import Papers.arxiv_2304_14748.ProductTractability
 
 /-!
-# Weighted Korobov Space Tractability Theorems (Theorems 5.1–5.2 and Remark 5.4)
+# Weighted Korobov Space Tractability Theorems (Theorems 5.1–5.2 and Remark 5.3)
 
 Instantiates the abstract product-weight tractability engine on the weighted Korobov spaces
 $H(K_{d, \mathbf{r}, \mathbf{g}})$ (`KorobovSpace`) and Kuo–Wasilkowski–Woźniakowski Korobov
-spaces `KwwKorobovSpace` from Section 5 (`Subsection 5.1`) of Geng and Wang (`arXiv:2304.14748`,
+spaces `KwwKorobovSpace` from Section 5 (`Subsection 5.1`) of Geng and Wang (`arXiv:2304.14748v1`,
 `main.tex:1426-1524`).
 
 ## Main declarations
@@ -30,9 +30,9 @@ spaces `KwwKorobovSpace` from Section 5 (`Subsection 5.1`) of Geng and Wang (`ar
   and trace summability of `korobovWeight`.
 * `Papers.arxiv_2304_14748.korobovParams_productHyp`: verification of the abstract product-weight
   hypotheses for `korobovWeight` under `IsKorobovParams`.
-* `Papers.arxiv_2304_14748.thm5_1_korobov_avg`: Theorem 5.1 (`\label{thm5.1-0}`, Parts 1, 2, 4,
-  5, 6, 7; item 3 is omitted in `main.tex`), characterizing average-case $L_2$ tractability for
-  $\Lambda^{\mathrm{all}}$.
+* `Papers.arxiv_2304_14748.thm5_1_korobov_avg`: Theorem 5.1 (Parts 1, 2, 4, 5, 6, 7; item 3 is
+  omitted in `main.tex`), characterizing average-case $L_2$ tractability on $C([0,1]^d, \mathbb{R})$
+  for $\Lambda^{\mathrm{all}}$.
 * `Papers.arxiv_2304_14748.thm5_2_korobov_worst`: Theorem 5.2 (Parts 1, 2, 4, 5, 6, 7; item 3
   is omitted in `main.tex`), characterizing worst-case $L_\infty$ tractability on `KorobovSpace`
   for both $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$, with the sharp $\ge 1$ condition
@@ -40,17 +40,17 @@ spaces `KwwKorobovSpace` from Section 5 (`Subsection 5.1`) of Geng and Wang (`ar
 * `Papers.arxiv_2304_14748.kwwKorobovWeight_eq_korobovWeight`,
   `summable_kwwKorobovWeight_inv_sq`, `factKwwKorobovPos`, `factKwwKorobovSum`,
   `remark5_4_kwwKorobov_algSPT_pt_iff`, `remark5_4_kwwKorobov_tractability_all_iff_std`:
-  Remark 5.4 (`main.tex:1503-1524`) equating KWW Korobov weights with constant-smoothness
+  Remark 5.3 (`main.tex:1503-1524`) equating KWW Korobov weights with constant-smoothness
   product Korobov weights and equating $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ for
   general dimension-dependent KWW weights.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2304.14748`, Section 5, Subsection 5.1):
-* Theorem 5.1 (`\label{thm5.1-0}`, `main.tex:1426-1456`): `thm5_1_korobov_avg` (note item 3 is
-  omitted in the numbering of `main.tex`).
+From `main.tex` (`arXiv:2304.14748v1`, Section 5, Subsection 5.1):
+* Theorem 5.1 (`main.tex:1426-1456`): `thm5_1_korobov_avg` (note item 3 is omitted in the
+  numbering of `main.tex`).
 * Theorem 5.2 (`main.tex:1472-1500`): `thm5_2_korobov_worst`.
-* Remark 5.4 (`main.tex:1503-1524`): `remark5_4_kwwKorobov_algSPT_pt_iff`,
+* Remark 5.3 (`main.tex:1503-1524`): `remark5_4_kwwKorobov_algSPT_pt_iff`,
   `remark5_4_kwwKorobov_tractability_all_iff_std`.
 -/
 
@@ -212,8 +212,8 @@ end KorobovProductSetup
 
 section Theorems51And52
 
-/-- **Theorem 5.1 (`\label{thm5.1-0}`, `main.tex:1426-1456`)**: for the average-case $L_2$
-approximation problem $\tilde I = \{\tilde I_d\}_{d \ge 1}$ with covariance kernel
+/-- **Theorem 5.1 (`main.tex:1426-1456`)**: for the average-case $L_2$ approximation problem
+$\tilde I = \{\tilde I_d\}_{d \ge 1}$ on $C([0,1]^d, \mathbb{R})$ with covariance kernel
 $K_{d, \mathbf{r}, \mathbf{g}}$ (`IsKorobovParams r g`) and $\Lambda^{\mathrm{all}}$ (noting that
 item 3 is omitted in the numbering of `main.tex`):
 1. `ALG-SPT` iff `ALG-PT` iff `1 < liminf_{j → ∞} ln(1 / g_j) / ln j` (`abs` or `nor`).
@@ -225,10 +225,12 @@ item 3 is omitted in the numbering of `main.tex`):
    (`abs` or `nor`). -/
 theorem thm5_1_korobov_avg {r g : ℕ → ℝ} (hp : IsKorobovParams r g) :
     let nAvg : ErrorCriterion → ℕ → ℝ → ℕ := fun star d ε ↦
-      if hd : 1 ≤ d then
-        let _ := factKorobovPos hp d
+      if 1 ≤ d then
         let _ := factKorobovSum hp d
-        avgInfoComplexity d hd (korobovWeight d r g) star ε
+        avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε
       else 0
     (∀ star : ErrorCriterion,
       (IsAlgSPT (nAvg star) ↔
@@ -274,6 +276,7 @@ theorem thm5_1_korobov_avg {r g : ℕ → ℝ} (hp : IsKorobovParams r g) :
       funext₂ fun d ε ↦ prodWorstAll_def ω star d ε
     rw [hprod_eq]
     have h := avgCase_tractability_iff_worstCase_all star ω
+      (fun d ↦ korobovWeight_symm d r g) (fun d ↦ korobovWeight_holder_summable hp d)
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
   have h1 := product_algSPT_pt_iff ω w g τ₀ C₀ hp.g_zero_le_one hp.g_anti hp.g_pos
     hw_nn hw0 hw1 hwm1 hw_le hτ0 hτ1 hw_tau hw_prod
@@ -381,24 +384,36 @@ theorem thm5_2_korobov_worst {r g : ℕ → ℝ} (hp : IsKorobovParams r g) :
         fun s t hs ht ↦ (h.2.2.2.2.1 s t hs ht).symm, h.2.2.2.2.2.1.symm⟩
   have heq_avg : ∀ star : ErrorCriterion,
       (IsAlgSPT (prodWorstAll ω star) ↔
-        IsAlgSPT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (korobovWeight d r g) star ε else 0)) ∧
+        IsAlgSPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε else 0)) ∧
       (IsAlgPT (prodWorstAll ω star) ↔
-        IsAlgPT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (korobovWeight d r g) star ε else 0)) ∧
+        IsAlgPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε else 0)) ∧
       (IsAlgQPT (prodWorstAll ω star) ↔
-        IsAlgQPT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (korobovWeight d r g) star ε else 0)) ∧
+        IsAlgQPT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε else 0)) ∧
       (IsAlgWT (prodWorstAll ω star) ↔
-        IsAlgWT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (korobovWeight d r g) star ε else 0)) ∧
+        IsAlgWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε else 0)) ∧
       (∀ s t : ℝ, 0 < s → 0 < t →
         (IsAlgSTWT (prodWorstAll ω star) s t ↔
-          IsAlgSTWT (fun d ε ↦ if hd : 1 ≤ d then
-            avgInfoComplexity d hd (korobovWeight d r g) star ε else 0) s t)) ∧
+          IsAlgSTWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+            (periodicGaussianMeasure d (korobovWeight d r g)
+              (korobovWeight_holder_summable hp d))
+            star ε else 0) s t)) ∧
       (IsAlgUWT (prodWorstAll ω star) ↔
-        IsAlgUWT (fun d ε ↦ if hd : 1 ≤ d then
-          avgInfoComplexity d hd (korobovWeight d r g) star ε else 0)) := fun star ↦ by
+        IsAlgUWT (fun d ε ↦ if 1 ≤ d then avgInfoComplexity d
+          (periodicGaussianMeasure d (korobovWeight d r g)
+            (korobovWeight_holder_summable hp d))
+          star ε else 0)) := fun star ↦ by
     have hprod_eq : prodWorstAll ω star = fun d ε ↦
         infoComplexity
           (fun n ↦ minWorstCaseErr ℂ (PeriodicSobolevSpace d (ω d)) (UnitAddTorus (Fin d))
@@ -407,6 +422,7 @@ theorem thm5_2_korobov_worst {r g : ℕ → ℝ} (hp : IsKorobovParams r g) :
       funext₂ fun d ε ↦ prodWorstAll_def ω star d ε
     rw [hprod_eq]
     have h := avgCase_tractability_iff_worstCase_all star ω
+      (fun d ↦ korobovWeight_symm d r g) (fun d ↦ korobovWeight_holder_summable hp d)
     exact ⟨h.1.symm, h.2.1.symm, h.2.2.1.symm, h.2.2.2.1.symm,
       fun s t hs ht ↦ (h.2.2.2.2.1 s t hs ht).symm, h.2.2.2.2.2.1.symm⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -431,7 +447,7 @@ theorem thm5_2_korobov_worst {r g : ℕ → ℝ} (hp : IsKorobovParams r g) :
 
 end Theorems51And52
 
-/-! ### 3. Remark 5.4: Kuo–Wasilkowski–Woźniakowski Korobov Spaces -/
+/-! ### 3. Remark 5.3: Kuo–Wasilkowski–Woźniakowski Korobov Spaces -/
 
 section Remark54
 
@@ -492,7 +508,7 @@ theorem factKwwKorobovSum {d : ℕ} {α : ℝ} (hα : 1 < α) {γ : Fin d → �
     Fact (Summable fun h : Fin d → ℤ ↦ (kwwKorobovWeight d α γ h ^ 2)⁻¹) :=
   ⟨summable_kwwKorobovWeight_inv_sq hα hγ⟩
 
-/-- **Remark 5.4 (`main.tex:1503-1524`, product weights)**: for `α > 1` and product weight sequence
+/-- **Remark 5.3 (`main.tex:1503-1524`, product weights)**: for `α > 1` and product weight sequence
 `1 ≥ g 0 ≥ g 1 ≥ ... > 0`, the KWW Korobov space `KwwKorobovSpace d α (fun j ↦ g j.1)` satisfies
 the exact `ALG-SPT` and `ALG-PT` equivalences under both `Λ^all` and `Λ^std` and both `abs` and
 `nor`. -/
@@ -546,7 +562,7 @@ theorem remark5_4_kwwKorobov_algSPT_pt_iff {α : ℝ} (hα : 1 < α) {g : ℕ �
   | all => exact h_all
   | std => exact ⟨h24.1.symm.trans h_all.1, h24.2.1.symm.trans h_all.2⟩
 
-/-- **Remark 5.4 (`main.tex:1503-1524`, general dimension-dependent weights)**: for `1 < α` and
+/-- **Remark 5.3 (`main.tex:1503-1524`, general dimension-dependent weights)**: for `1 < α` and
 any dimension-dependent positive KWW weights `γ : (d : ℕ) → Fin d → ℝ`, Theorem 2.4 equates all
 twelve algebraic and exponential tractability notions and both `SPT` exponents between
 $\Lambda^{\mathrm{all}}$ and $\Lambda^{\mathrm{std}}$ on `KwwKorobovSpace d α (γ d)`. -/

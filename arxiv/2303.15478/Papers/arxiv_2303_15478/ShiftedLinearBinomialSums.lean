@@ -8,13 +8,15 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2303_15478.LinearBinomialSums
+public import Papers.arxiv_2303_15478.FloorGenerating
+
+import Papers.arxiv_2303_15478.LinearBinomialSums
 
 /-!
 # Shifted-Index Linear Floor Binomial Sums and $\mathbb{Q}(\sqrt{5})$ Evaluations
 
 This module formalizes the second part of Section 3 of Adegoke, Frontczak, and Goy
-(`arXiv:2303.15478v1`, lines 833–907): shifted-index linear floor-binomial sums, unweighted and
+(`arXiv:2303.15478v1`, lines 847–907): shifted-index linear floor-binomial sums, unweighted and
 alternating specializations, parity-split `j`-weighted binomial sums, rational-irrational
 splitting over `ℚ(√5)`, and powers-of-`5` shifted binomial evaluations in terms of Fibonacci and
 Lucas numbers.
@@ -23,6 +25,7 @@ Lucas numbers.
 
 * `add_mul_sqrt_five_eq_iff`: linear independence of `1` and `√5` over `ℚ`.
 * `sum_Icc_intChoose_mul_div_two_mul_zpow`, `sum_Icc_intChoose_mul_div_two_mul_zpow_of_eq`,
+  `sum_Icc_intChoose_mul_div_two_mul_zpow_boundary_ne`,
   `sum_Icc_intChoose_mul_div_two`, `sum_Icc_neg_one_pow_mul_intChoose_mul_div_two`,
   `sum_Icc_div_two_sub_intChoose_two_mul_sub_mul`,
   `sum_Icc_div_two_sub_intChoose_two_mul_sub_add_one_mul`: shifted-index linear floor-binomial
@@ -35,11 +38,17 @@ Lucas numbers.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2303.15478v1`), Section 3 (lines 833–907).
+* `main.tex` (`arXiv:2303.15478v1`), Section 3 (lines 847–907).
 
 ## Formalization Notes
 
-None.
+* Section 3, Corollary 21 (Equation (28), `main.tex` lines 847–855): the statement assumes
+  `n ≥ r + s` and nonzero `b, c`, with right-hand side containing `(b + c)^{n - r - s - 1}`.
+  At the boundary `n = r + s` with `b + c = 0`, the factor `(b + c)^{-1}` is undefined (`0⁻¹`),
+  so `sum_Icc_intChoose_mul_div_two_mul_zpow` includes the guard `b + c ≠ 0 ∨ r + s < n`, while
+  `sum_Icc_intChoose_mul_div_two_mul_zpow_of_eq` evaluates the `n = r + s` boundary case
+  unconditionally to `⌊s / 2⌋` (`sum_Icc_intChoose_mul_div_two_mul_zpow_boundary_ne` witnesses
+  that the literal unguarded formula fails at `n = 2, r = 0, s = 2, b = 1, c = -1`).
 -/
 
 public section
@@ -165,6 +174,26 @@ theorem sum_Icc_intChoose_mul_div_two_mul_zpow_of_eq {𝕜 : Type*} [Field 𝕜]
   rw [show (((r + s : ℕ) : ℤ) - (s : ℤ) - (r : ℤ)) = 0 by omega, zpow_zero, mul_one, mul_one]
     at hreindex
   simpa only [mul_assoc] using hreindex
+
+/-- Boundary counterexample at `n = 2, r = 0, s = 2, b = 1, c = -1`: the left-hand side equals `1`,
+whereas the literal unguarded right-hand side of Corollary 21 (`(b + c)^{-1}` totalized to `0` at
+`b + c = 0`) evaluates to `0`. -/
+theorem sum_Icc_intChoose_mul_div_two_mul_zpow_boundary_ne :
+    (∑ j ∈ Finset.Icc (0 : ℕ) 2,
+        (intChoose (2 - 2 - 0) ((j : ℤ) - (2 : ℤ)) : ℝ) * ((j / 2 : ℕ) : ℝ) *
+          (1 : ℝ) ^ ((2 : ℤ) - (j : ℤ) - (0 : ℤ)) * (-1 : ℝ) ^ ((j : ℤ) - (2 : ℤ))) ≠
+      (((2 : ℝ) - (0 : ℝ)) * (-1 : ℝ) + (1 : ℝ) * (2 : ℝ)) / 2 *
+          ((1 : ℝ) + (-1 : ℝ)) ^ ((2 : ℤ) - (0 : ℤ) - (2 : ℤ) - 1) -
+        1 / 4 * (((1 : ℝ) + (-1 : ℝ)) ^ (2 - 0 - 2) -
+          (-1 : ℝ) ^ 2 * ((1 : ℝ) - (-1 : ℝ)) ^ (2 - 0 - 2)) := by
+  have hlhs := sum_Icc_intChoose_mul_div_two_mul_zpow_of_eq (𝕜 := ℝ) 0 2 1 (-1)
+  have hlhs' :
+      ∑ j ∈ Finset.Icc (0 : ℕ) 2,
+          (intChoose (2 - 2 - 0) ((j : ℤ) - (2 : ℤ)) : ℝ) * ((j / 2 : ℕ) : ℝ) *
+            (1 : ℝ) ^ ((2 : ℤ) - (j : ℤ) - (0 : ℤ)) * (-1 : ℝ) ^ ((j : ℤ) - (2 : ℤ)) = 1 := by
+    simpa using hlhs
+  rw [hlhs']
+  norm_num
 
 /-- Unweighted shifted-index linear floor-binomial sum for `r + s < n`. -/
 theorem sum_Icc_intChoose_mul_div_two {𝕜 : Type*} [Field 𝕜] [CharZero 𝕜] {n r s : ℕ}

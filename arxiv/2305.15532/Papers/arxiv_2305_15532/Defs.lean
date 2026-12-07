@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto de A. Capistrano-Filho, Boumediène
    Chentouf, Victor H. Gonzalez Martinez, Juan Ricardo Muñoz, "On the boundary stabilization of
-   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v1),
+   the KdV-KdV system with time-dependent delay", arXiv:2305.15532 (arXiv:2305.15532v3),
    https://arxiv.org/abs/2305.15532, DOI: https://doi.org/10.1016/j.nonrwa2024.104122. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 This module formalizes the standing delay and feedback-gain conditions, the boundary dissipation
 matrices $\Phi_{\alpha,\beta}$ and $\Psi_{\mu_1,\mu_2}$, the dissipative shift rate $\kappa(t)$,
 and the unbounded spatial-delay operators $A(t)$ and $\hat{A}$ from Capistrano-Filho, Chentouf,
-Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`). The underlying function and Sobolev spaces are
+Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v3`). The underlying function and Sobolev spaces are
 imported and re-exported from `Papers.«arxiv-2305.15532».Spaces`.
 
 ## Main declarations
@@ -58,7 +58,7 @@ imported and re-exported from `Papers.«arxiv-2305.15532».Spaces`.
 
 ## Source correspondence
 
-* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
+* `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v3`):
   * Delay conditions (Eq. (1.5)): `IsAdmissibleDelay`.
   * Feedback gain condition (Eq. (1.6)): `IsFeedbackGain`, `isFeedbackGain_iff_alpha_gt`.
   * Operator $A(t)$ and domain $D(A(t))$ (Eqs. (2.4)--(2.5)): `kdvDelayOp`,

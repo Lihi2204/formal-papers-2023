@@ -1,5 +1,7 @@
 # Approximation Algorithms for the Graph Burning on Cactus and Directed Trees (`arXiv:2307.08505`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Rahul Kumar Gautam, Anjeneya Swami Kare, and S. Durga Bhavani,
 *Approximation Algorithms for the Graph Burning on Cactus and Directed Trees* (`arXiv:2307.08505`).
 
@@ -18,20 +20,10 @@ $2$-approximation ($2 b(G) - 1 \le 2.75\, b(G)$).
 - **Title**: *Approximation Algorithms for the Graph Burning on Cactus and Directed Trees*
 - **Author(s)**: Rahul Kumar Gautam, Anjeneya Swami Kare, S. Durga Bhavani
 - **Copyright**: Copyright © 2023 Rahul Kumar Gautam, Anjeneya Swami Kare, S. Durga Bhavani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.08505 (`arXiv:2307.08505`)
+- **Source**: https://arxiv.org/abs/2307.08505 (`arXiv:2307.08505v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Lemma 6 (`\label{lemma6}`, `main.tex:351–366`, `arXiv:2307.08505`)**: Disproved by `Papers.arxiv_2307_08505.not_lemma6_burnGuessCactus` (`CactusRefutation.lean`) under all standing and local hypotheses on the finite connected cactus `roseGraph` (`Papers.arxiv_2307_08505.rose_isCactus`, `Papers.arxiv_2307_08505.rose_connected`, `Papers.arxiv_2307_08505.burningNumber_roseGraph_le` showing `b(roseGraph) ≤ 224`), paired with the Algorithm 1 non-vacuity sanity witness `Papers.arxiv_2307_08505.exists_burnGuessCactus_success`.
-
-Downstream results not formalized (depend on refuted Lemma 6): None. **Theorem 1**
-(`main.tex:369–371`, polynomial-time $2.75$-approximation for graph burning on cactus graphs) is
-proved unconditionally and in polynomial time via an independent exact cactus $r$-dominating-set
-dynamic program (`Papers.arxiv_2307_08505.exists_polyTime_cactus_approx_275`,
-`Papers.arxiv_2307_08505.exists_cactus_burningSeq_approx_275`).
 
 ## Formalization Notes
 
@@ -55,13 +47,17 @@ dynamic program (`Papers.arxiv_2307_08505.exists_polyTime_cactus_approx_275`,
    `burnGuessCactus`), selecting cut vertices $v_k$ at distance $b$ from the farthest unmarked
    vertex $f$ and adding them to $C$ while marking radius-$(\lfloor 2.75\, b \rfloor - 1)$ balls
    can exceed the threshold $|C| \le 0.75\, b$ even when $b(G) \le b$. On the finite connected
-   cactus `roseGraph` with $b = 224$, we prove `roseGraph.burningNumber ≤ 224`
+   cactus `roseGraph` (`Papers.arxiv_2307_08505.rose_isCactus`,
+   `Papers.arxiv_2307_08505.rose_connected`) with $b = 224$, we prove `b(roseGraph) ≤ 224`
    (`Papers.arxiv_2307_08505.burningNumber_roseGraph_le`) while Algorithm 1 returns `none`
-   (`Papers.arxiv_2307_08505.not_lemma6_burnGuessCactus`). To establish **Theorem 1**
-   (`main.tex:369–371`), we formalize an exact ear-peeling dynamic program for minimum
-   $r$-dominating sets on connected cacti (`Papers.arxiv_2307_08505.cactusRDomList_exact`),
-   giving a polynomial-time $(2 b(G) - 1)$-step burning algorithm
-   (`Papers.arxiv_2307_08505.exists_polyTime_cactus_approx_275`) that satisfies
+   (`Papers.arxiv_2307_08505.not_lemma6_burnGuessCactus`, `CactusRefutation.lean`), paired with
+   the Algorithm 1 non-vacuity sanity witness
+   `Papers.arxiv_2307_08505.exists_burnGuessCactus_success`. No downstream results are left
+   unformalized: to establish **Theorem 1** (`main.tex:369–371`), we formalize an independent
+   exact ear-peeling dynamic program for minimum $r$-dominating sets on connected cacti
+   (`Papers.arxiv_2307_08505.cactusRDomList_exact`), giving a polynomial-time $(2 b(G) - 1)$-step
+   burning algorithm (`Papers.arxiv_2307_08505.exists_polyTime_cactus_approx_275`,
+   `Papers.arxiv_2307_08505.exists_cactus_burningSeq_approx_275`) that satisfies
    $2 b(G) - 1 \le \lfloor 11 b(G) / 4 \rfloor \le 2.75\, b(G)$.
 4. **Algorithm 3 (`\label{algo:lb3}`, `main.tex:498–541`, `arXiv:2307.08505`)**: The pseudocode
    initializes $i \leftarrow b$ and loops `while i > 0` (`main.tex:513`), which halts after $b$

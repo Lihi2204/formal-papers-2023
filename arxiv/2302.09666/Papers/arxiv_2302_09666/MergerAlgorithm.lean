@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elod P. Csirmaz, Laszlo Csirmaz,
-   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v1),
+   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v2),
    https://arxiv.org/abs/2302.09666. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_09666.OperationalSync
 /-!
 # Greedy Merger Generation, Non-Universality, and Extending a Canonical Subset
 
-Section 4.4 (`synchronizing-v2.tex`, lines 1467–1567) of `arXiv:2302.09666v1`, under standard
+Section 4.4 (`synchronizing-v2.tex`, lines 1467–1567) of `arXiv:2302.09666v2`, under standard
 Lean axioms: Algorithm 5 (`algMerger`, `isMerger_of_algMerger`), non-universality on `ex3A`
 (`AlgMergerWithChoice`, `eq_ex3M₁_of_algMergerWithChoice`, `algMergerWithChoice_ex3A_ne`), and the
 two-pass `C`-extending variant (`algMarkUp`, `algConflictsUp`, `algConflictsUpSteps_le`,

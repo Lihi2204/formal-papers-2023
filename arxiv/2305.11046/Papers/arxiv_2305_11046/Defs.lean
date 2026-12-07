@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marwa El Halabi, George Orfanides, Tim
-   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v1),
+   Hoheisel, "Difference of Submodular Minimization via DC Programming", arXiv:2305.11046 (v2),
    https://arxiv.org/abs/2305.11046. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Preliminaries on DS Minimization, Lovász Extensions, and DC Programming
 
 Formalization of Section 2 (`preliminaries.tex`) of El Halabi, Orfanides, and Hoheisel
-(`arXiv:2305.11046v1`): approximate discrete local and strong local minima of set functions,
+(`arXiv:2305.11046v2`): approximate discrete local and strong local minima of set functions,
 the Euclidean unit hypercube `[0, 1]^E`, `{0, 1}`-indicators and level-set rounding, all seven
 properties of the Lovász extension, approximate Fenchel–Young subdifferential duality,
 well-definedness of approximate DCA, and local optimality bounds from approximate criticality
@@ -45,7 +45,7 @@ and strong criticality under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section 2 (`preliminaries.tex`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v1`):
+Formalizes Section 2 (`preliminaries.tex`) of El Halabi–Orfanides–Hoheisel (`arXiv:2305.11046v2`):
 
 * `preliminaries.tex`: `IsEpsLocalMin`, `IsEpsStrongLocalMin`,
   `IsEpsStrongLocalMin.isEpsLocalMin`.

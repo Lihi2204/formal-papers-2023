@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eben Blaisdell, Max I. Kanovich, Stepan L.
    Kuznetsov, Elaine Pimentel, Andre Scedrov, "Explorations in Subexponential non-associative
-   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v1),
-   https://arxiv.org/abs/2307.03059v1. Original paper copyright (c) 2023 the author(s), licensed
+   non-commutative Linear Logic (extended version)", arXiv:2307.03059 (v2),
+   https://arxiv.org/abs/2307.03059v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ $\mathsf{CacLL}_\Sigma$ and the six-rule intuitionistic system $\mathsf{acLL}^+_
 with the syntactic and proof-theoretic bridge from $\mathsf{IntForm}$ into $\mathsf{IntFormZero}$,
 from Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine Pimentel, and Andre Scedrov,
 *"Explorations in Subexponential non-associative non-commutative Linear Logic (extended version)"*
-(`arXiv:2307.03059v1`). Proven under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2307.03059v2`). Proven under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -77,7 +77,7 @@ from Eben Blaisdell, Max I. Kanovich, Stepan L. Kuznetsov, Elaine Pimentel, and 
 
 ## Formalization Notes
 
-- In Section 3.1 (`classical-AMSLO23-arxiv.tex`, lines 1335–1351, `arXiv:2307.03059v1`), line 1336
+- In Section 3.1 (`classical-AMSLO23-arxiv.tex`, lines 1335–1351, `arXiv:2307.03059v2`), line 1336
   displays $((a \otimes b) \otimes {!^a c}) \to (a \otimes (b \otimes {!^a c}))$ as encoding the
   converse to rule $(\mathsf{A2})$ of $\mathsf{acLL}$, and line 1343 labels the inference from
   $\Rightarrow ((\bar{b}, (\bar{a}, G)), {?^a \bar{c}})$ to

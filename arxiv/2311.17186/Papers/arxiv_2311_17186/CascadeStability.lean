@@ -29,7 +29,7 @@ stability criteria on `Fin n → ℝ`, one-dimensional derivative stability and 
 with concrete sharpness benchmarks on `ℝ`, and the nonlinear decoupled fiber cascade stability
 equivalence (`ODE.isAsympStableEquilibrium_decoupledCascade_iff`) together with its response
 sign-flip dichotomy for Sections 2, 4, and 5 of Sören von der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`).
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`).
 
 ## Main declarations
 

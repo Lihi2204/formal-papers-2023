@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Type I Equivalences, 3d Reduction Matches, and Exceptional Recovery
 
 Formalization of Sections 3.1, 3.3.3, and 3.4 of Beem--Martone--Sacchi--Singh--Stedman
-(`arXiv:2311.12123v1`):
+(`arXiv:2311.12123v2`):
 
 1. **Unconditional box-complementation (`eq:iso2`, `eq:isoconj`)**: gcd invariance,
    `boxesUpToCol_complementPartition`, Coulomb branch spectrum equality, $(c, a)$ central charge
@@ -39,7 +39,7 @@ Formalization of Sections 3.1, 3.3.3, and 3.4 of Beem--Martone--Sacchi--Singh--S
    non-coprime column addition `gauging_addFullCols`, and `m = 2` gauging duality
    `gauging_m2_ones_vs_complement`.
 
-## Source correspondence (`main.tex`, `arXiv:2311.12123v1`)
+## Source correspondence (`main.tex`, `arXiv:2311.12123v2`)
 
 - `subsec:typeIisowoEMD` (`eq:iso1`, `eq:isoql`, `eq:zeroflavcc`, `eq:iso2`, `eq:iso2full`,
   `eq:isospecialcaseXie`, L1046--1404): `coulombSpectrum_complementPartition`,

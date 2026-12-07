@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marta Zagorowska, Paola Falugi, Edward
    O'Dwyer, Eric C. Kerrigan, "Automatic scenario generation for efficient solution of robust
-   optimal control problems", arXiv:2303.08540 (v1), https://arxiv.org/abs/2303.08540, DOI:
+   optimal control problems", arXiv:2303.08540 (v3), https://arxiv.org/abs/2303.08540, DOI:
    https://doi.org/10.1002/rnc.7038. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 This module formalizes Sections 2.3.2 and 2.3.3 of Marta Zagorowska, Paola Falugi, Edward
 O'Dwyer, and Eric C. Kerrigan, *Automatic scenario generation for efficient solution of robust
 optimal control problems*, International Journal of Robust and Nonlinear Control
-(`arXiv:2303.08540v1`, DOI `10.1002/rnc.7038`), in Lean with standard axioms:
+(`arXiv:2303.08540v3`, DOI `10.1002/rnc.7038`), in Lean with standard axioms:
 
 - Lifted minimax formulation (`IsLiftedFeasible`, `liftedObjectiveOn`, `worstCaseCostOn`,
   `IsLiftedOptimal`), epigraph formulation (`IsEpigraphFeasible`, `IsEpigraphOptimal`),

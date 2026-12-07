@@ -1,12 +1,14 @@
 # Uplifting Edges in Higher Order Networks: Spectral Centralities for Non-Uniform Hypergraphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified during the formalization of:
 
 - **Title:** *Uplifting edges in higher order networks: spectral centralities for non-uniform hypergraphs*
 - **Authors:** Gonzalo Contreras-Aso, Cristian Pérez-Corral, and Miguel Romance
-- **Source:** `arXiv:2310.20335` (staged arXiv LaTeX source; published in *AIMS Mathematics*, DOI `10.3934/math.20241539`)
+- **Source:** `arXiv:2310.20335v2` (staged arXiv LaTeX source; published in *AIMS Mathematics*, DOI `10.3934/math.20241539`)
 
 Each item cites the exact compiled source location, explains the discrepancy, points to a compiling
 Lean counterexample on genuine mathematical carriers satisfying the paper's standing assumptions, and

@@ -1,8 +1,10 @@
 # Random Generation of Subgroups of the Modular Group with a Fixed Isomorphism Type
 
-Lean 4 formalization of Frédérique Bassino, Cyril Nicaud, and Pascal Weil, *Random Generation of Subgroups of the Modular Group with a Fixed Isomorphism Type*, The Electronic Journal of Combinatorics (2024), [`arXiv:2310.18923v1`](https://arxiv.org/abs/2310.18923), [DOI:10.37236/12559](https://doi.org/10.37236/12559).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All definitions, constructions, lemmas, propositions, theorems, algorithms, examples, and source-note counterexamples in the compiled paper (`main.tex`, `arXiv:2310.18923v1`) are formalized in `namespace Papers.arxiv_2310_18923` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms.
+Lean 4 formalization of Frédérique Bassino, Cyril Nicaud, and Pascal Weil, *Random Generation of Subgroups of the Modular Group with a Fixed Isomorphism Type*, The Electronic Journal of Combinatorics (2024), [`arXiv:2310.18923v2`](https://arxiv.org/abs/2310.18923), [DOI:10.37236/12559](https://doi.org/10.37236/12559).
+
+All definitions, constructions, lemmas, propositions, theorems, algorithms, examples, and source-note counterexamples in the compiled paper (`main.tex`, `arXiv:2310.18923v2`) are formalized in `namespace Papers.arxiv_2310_18923` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms.
 
 ## Module Structure
 
@@ -57,7 +59,7 @@ All declarations live in `namespace Papers.arxiv_2310_18923` across the followin
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2310.18923v1`), we identified and resolved the following minor discrepancies between the compiled text and the exact mathematical statements (each proved alongside an explicit counterexample theorem under standard Lean axioms):
+During formalization of `main.tex` (`arXiv:2310.18923v2`), we identified and resolved the following minor discrepancies between the compiled text and the exact mathematical statements (each proved alongside an explicit counterexample theorem under standard Lean axioms):
 
 1. **Example 2.1 (`ex: Stallings graphs`, `main.tex:404`)**: For the subgroup $L$ shown in the bottom diagram of Figure 1, the caption lists the third generator as $a^{(ab)^3}$ under the stated convention $g^h = h^{-1}gh$. With $g^h = h^{-1}gh$, $a^{(ab)^3} = ((ab)^3)^{-1} a (ab)^3$ walks from root `1` to vertex `6 ≠ 1` in the bottom graph of Figure 1 (`exampleLPaper_gen3_not_mem`, `exampleLPaper_ne_subgroupOfLabeled` in [`Examples.lean`](Papers/arxiv_2310_18923/Examples.lean)), whereas the generator accepted by that cycle is $a^{(ab)^{-3}} = (ab)^3 a ((ab)^3)^{-1}$ (`subgroupOfLabeled_exampleL`).
 2. **Example 4.1 (`ex: S coefficients small n`, `main.tex:1011, 1017`)**:
@@ -81,7 +83,7 @@ During formalization of `main.tex` (`arXiv:2310.18923v1`), we identified and res
 - **Title**: *Random Generation of Subgroups of the Modular Group with a Fixed Isomorphism Type*
 - **Author(s)**: Frédérique Bassino, Cyril Nicaud, Pascal Weil
 - **Copyright**: Copyright © 2023 Frédérique Bassino, Cyril Nicaud, Pascal Weil (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.18923 (`arXiv:2310.18923v1`); DOI: https://doi.org/10.37236/12559; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2310.18923 (`arXiv:2310.18923v2`); DOI: https://doi.org/10.37236/12559; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

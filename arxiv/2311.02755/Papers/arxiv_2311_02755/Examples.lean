@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nourredine Houari and Faouzi Haddouchi,
    "Solvability of a sixth-order boundary value problem with multi-point and multi-term
-   integral boundary conditions", arXiv:2311.02755 (v1), https://arxiv.org/abs/2311.02755.
+   integral boundary conditions", arXiv:2311.02755 (v2), https://arxiv.org/abs/2311.02755.
    Original paper copyright (c) 2023 Nourredine Houari and Faouzi Haddouchi, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-!
 # Illustrative Examples for the Sixth-Order Boundary Value Problem
 
-Formalizes both examples from Section 4 of Houari and Haddouchi (`arXiv:2311.02755v1`):
+Formalizes both examples from Section 4 of Houari and Haddouchi (`arXiv:2311.02755v2`):
 
 1. **Example 4.1 (`\label{exp1}`, `\eqref{exmple1/3eq001}`)**: the problem with $m = 2$,
    $\alpha_1 = 1$, $\beta = (3, 4)$, $\eta = (1/4, 1/3)$, $\mu = -73/12$, and forcing
@@ -64,7 +64,7 @@ Formalizes both examples from Section 4 of Houari and Haddouchi (`arXiv:2311.027
 
 ## Source correspondence
 
-All labels refer to `main.tex` (`arXiv:2311.02755v1`):
+All labels refer to `main.tex` (`arXiv:2311.02755v2`):
 - Section 4, Example 4.1 (`\label{exp1}`, `\eqref{exmple1/3eq001}`, lines 477–511):
   `Papers.arxiv_2311_02755.example1BVP`, `Papers.arxiv_2311_02755.example1BVP_mu`,
   `Papers.arxiv_2311_02755.example1Forcing`,

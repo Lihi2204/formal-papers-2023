@@ -49,15 +49,14 @@ single-pendulum adaptive control system and a joint closed-loop stochastic non-v
 ## Source correspondence
 
 - `Papers.arxiv_2310_07039.online_tracking_contraction`: general causal closed-loop contraction
-  tracking convergence on pseudometric state spaces (`Theorem \ref{thm: online theorem}`,
-  `autosam.tex:765-816`).
+  tracking convergence on pseudometric state spaces (Theorem 6.4, `autosam.tex:765-816`).
 - `Papers.arxiv_2310_07039.thm_online_theorem`: closed-loop multi-dimensional recursive plant
-  tracking convergence (`Theorem \ref{thm: online theorem}`, `autosam.tex:765-773`).
+  tracking convergence (Theorem 6.4, `autosam.tex:765-773`).
 - `Papers.arxiv_2310_07039.online_tracking_spectral_lt_one`: general causal Schur-stable linear
-  closed-loop tracking convergence (`Corollary \ref{cor: online theorem}`, `autosam.tex:831-894`).
+  closed-loop tracking convergence (Corollary 6.6, `autosam.tex:831-894`).
 - `Papers.arxiv_2310_07039.cor_online_theorem`: closed-loop multi-dimensional recursive plant
   tracking convergence under Schur-stable linear error dynamics
-  (`Corollary \ref{cor: online theorem}`, `autosam.tex:831-839`).
+  (Corollary 6.6, `autosam.tex:831-839`).
 - `Papers.arxiv_2310_07039.pendulumAccel`,
   `Papers.arxiv_2310_07039.lipschitzWith_pendulumAccel`,
   `Papers.arxiv_2310_07039.pendulumEulerStep_sub_setpoint`,
@@ -568,7 +567,7 @@ theorem online_tracking_spectral_lt_one {Ω X : Type*} [PseudoMetricSpace X]
       exact ⟨hm_succ, hae_succ, hint_succ⟩
   have hζ'_lim : Tendsto (fun n ↦ ∫ ω, (∑ j : Fin l_ζ, |ζ' n ω j|) ∂P) atTop (𝓝 0) :=
     tendsto_l1_expectation_zero_of_matrixSpectralRadius_lt_one
-      (fun _ _ ↦ rfl) hM (hind 0).2.2 hd_int hd_lim
+      (fun _ _ ↦ rfl) hM (hind 0).1 (hind 0).2.2 hd_meas hd_int hd_lim
   have heq : (fun n ↦ ∫ ω, (∑ j : Fin l_ζ, |ζ n ω j|) ∂P) =
       fun n ↦ ∫ ω, (∑ j : Fin l_ζ, |ζ' n ω j|) ∂P := by
     ext n

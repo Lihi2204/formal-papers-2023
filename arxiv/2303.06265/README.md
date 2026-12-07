@@ -1,14 +1,16 @@
-# A Geometric Approach to Second-Order Differentiability of Convex Functions (`arXiv:2303.06265v1`)
+# A Geometric Approach to Second-Order Differentiability of Convex Functions (`arXiv:2303.06265v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A geometric approach to second-order differentiability of convex functions*
 - **Authors**: Daniel Azagra, Anthony Cappello, and Piotr Hajłasz
-- **Source**: `arXiv:2303.06265v1` (<https://arxiv.org/abs/2303.06265>)
+- **Source**: `arXiv:2303.06265v2` (<https://arxiv.org/abs/2303.06265>)
 - **Journal Publication**: *Proceedings of the American Mathematical Society, Series B* **10** (2023), 382–397, DOI: [10.1090/bproc/190](https://doi.org/10.1090/bproc/190)
 - **Copyright**: Copyright © 2023 Daniel Azagra, Anthony Cappello, Piotr Hajłasz (retained under CC BY 4.0).
 - **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>). Provided without warranties of any kind (see Section 5 of the CC BY 4.0 legal code for the disclaimer of warranties and limitation of liability).
-- **Adaptation & Modification Notice**: The Lean 4 modules under `Papers/arxiv_2303_06265/`, the umbrella file `Papers/arxiv_2303_06265.lean`, and the companion `README.md` constitute an AI-generated formalization adapted from the source preprint `arXiv:2303.06265v1`.
+- **Adaptation & Modification Notice**: The Lean 4 modules under `Papers/arxiv_2303_06265/`, the umbrella file `Papers/arxiv_2303_06265.lean`, and the companion `README.md` constitute an AI-generated formalization adapted from the source preprint `arXiv:2303.06265v2`.
 - **Non-Endorsement**: Nothing in this formalization implies endorsement by Daniel Azagra, Anthony Cappello, Piotr Hajłasz, or the American Mathematical Society.
 
 ## Formalization Notes
@@ -17,7 +19,7 @@ None.
 
 ## Mathematical Scope
 
-This directory contains a complete, unconditional Lean 4 formalization of `arXiv:2303.06265v1` in `namespace Papers.arxiv_2303_06265` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems and zero open-conjecture hypotheses.
+This directory contains a complete, unconditional Lean 4 formalization of `arXiv:2303.06265v2` in `namespace Papers.arxiv_2303_06265` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom megatheorems and zero open-conjecture hypotheses.
 
 All sections of the paper (Sections 1–7), including every theorem, proposition, lemma, corollary, and formalizable remark, are proved directly on Euclidean spaces `EuclideanSpace ℝ (Fin n)` equipped with Lebesgue `volume`, normalized Euclidean Hausdorff measure `μHE[d]`, canonical Hilbert metric projection `Optimization.metricProj`, canonical convex-body predicate `Convex.IsConvexBody`, and canonical subdifferential `TauCeti.subdifferential`:
 

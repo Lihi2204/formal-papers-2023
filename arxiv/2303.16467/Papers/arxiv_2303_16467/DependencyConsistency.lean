@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Daniel McGinnis,
 "A complex analogue of the Goodman-Pollack-Wenger theorem",
-arXiv:2303.16467 (arXiv:2303.16467v1), https://arxiv.org/abs/2303.16467.
+arXiv:2303.16467 (arXiv:2303.16467v2), https://arxiv.org/abs/2303.16467.
 Original paper copyright (c) 2023 Daniel McGinnis, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ This module formalizes the definition of complex *dependency-consistency* betwee
 (`EuclideanSpace ℂ (Fin k)`), together with its bounded-cardinality variant and the Carathéodory
 reduction showing that for families of nonempty sets it suffices to test subfamilies of cardinality
 at most `2 * k + 3`, following Section 3 of Daniel McGinnis,
-*A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v1`).
+*A complex analogue of the Goodman-Pollack-Wenger theorem* (`arXiv:2303.16467v2`).
 
 ## Main declarations
 
@@ -61,8 +61,8 @@ at most `2 * k + 3`, following Section 3 of Daniel McGinnis,
 ## Source correspondence
 
 - Definition 3.1 (`main.tex`, lines 168–178,
-  `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.IsDependencyConsistent`.
-- Remark 3.2 (`main.tex`, lines 180–187, `arXiv:2303.16467v1`):
+  `arXiv:2303.16467v2`): `Papers.arxiv_2303_16467.IsDependencyConsistent`.
+- Remark 3.2 (`main.tex`, lines 180–187, `arXiv:2303.16467v2`):
   `Papers.arxiv_2303_16467.IsBoundedDependencyConsistent`,
   `Papers.arxiv_2303_16467.isDependencyConsistent_iff_card_le_two_mul_add_three`.
 

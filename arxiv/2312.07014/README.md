@@ -1,5 +1,7 @@
 # Swarmalators on a Ring with Uncorrelated Pinning (`arXiv:2312.07014v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gourab Kumar Sar, Kevin O'Keeffe, and Dibakar Ghosh, *"Swarmalators on a
 ring with uncorrelated pinning"*, `arXiv:2312.07014v1` (*Chaos* 33, 111103 (2023), DOI
 `10.1063/5.0177024`), compiled against `revision-clean.tex`.

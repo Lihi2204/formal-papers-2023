@@ -1,10 +1,12 @@
-# Computational Dualism and Objective Superintelligence (`arXiv:2302.00843v1`)
+# Computational Dualism and Objective Superintelligence (`arXiv:2302.00843v7`)
 
-Lean 4 formalization of all definitions, structural properties, and theorems in Sections 2 and 3 of Michael Timothy Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of all definitions, structural properties, and theorems in Sections 2 and 3 of Michael Timothy Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v7`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All references below refer to the compiled source `main.tex` of Michael Timothy Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v1`). Every item is accompanied by a compiling Lean counterexample on finite carriers satisfying the paper's standing assumptions (`[Nonempty Φ]`, `v.Finite`) and a sharp amended theorem in `namespace Papers.arxiv_2302_00843`.
+All references below refer to the compiled source `main.tex` of Michael Timothy Bennett, *Computational Dualism and Objective Superintelligence* (`arXiv:2302.00843v7`). Every item is accompanied by a compiling Lean counterexample on finite carriers satisfying the paper's standing assumptions (`[Nonempty Φ]`, `v.Finite`) and a sharp amended theorem in `namespace Papers.arxiv_2302_00843`.
 
 ### 1. Section 2, Definition 3 (`v`-task, `main.tex` lines 207–208) — Generational Level Direction
 
@@ -56,17 +58,17 @@ All references below refer to the compiled source `main.tex` of Michael Timothy 
 - **Title**: *Computational Dualism and Objective Superintelligence*
 - **Author(s)**: Michael Timothy Bennett
 - **Copyright**: Copyright © 2023 Michael Timothy Bennett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.00843 (`arXiv:2302.00843v1`); DOI: https://doi.org/10.1007/978-3-031-65572-2_3; Proceedings of the 17th International Conference on Artificial General Intelligence. 2024. Lecture Notes in Computer Science, vol 14951. Springer. pp. 22–32.
+- **Source**: https://arxiv.org/abs/2302.00843 (`arXiv:2302.00843v7`); DOI: https://doi.org/10.1007/978-3-031-65572-2_3; Proceedings of the 17th International Conference on Artificial General Intelligence. 2024. Lecture Notes in Computer Science, vol 14951. Springer. pp. 22–32.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-- **Formalized source**: `main.tex` (`arXiv:2302.00843v1`, all 7 definitions and Proposition 1 across Sections 2–3; uncompiled auxiliary TeX files are excluded).
+- **Formalized source**: `main.tex` (`arXiv:2302.00843v7`, all 7 definitions and Proposition 1 across Sections 2–3; uncompiled auxiliary TeX files are excluded).
 - **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero external axioms or `sorry`s.
 - **Namespace**: All declarations live strictly inside `namespace Papers.arxiv_2302_00843`.
-- **Statement discrepancies & repairs**: Five mathematical discrepancies in `arXiv:2302.00843v1` (generational level direction in Definition 3, sample-efficiency orientation of `<_w` vs `dualWeaknessProxy` in Definition 5, policy weakness span vs `utility` in Definition 6, total existence of uninstantiated-task maps in Definition 7, and boundary conditions for utility maximisation and policy selection in Proposition 1) are documented with compiling finite counterexamples on `Bool` / `Fin 3` and sharp amended theorems in `## Formalization Notes`.
+- **Statement discrepancies & repairs**: Five mathematical discrepancies in `arXiv:2302.00843v7` (generational level direction in Definition 3, sample-efficiency orientation of `<_w` vs `dualWeaknessProxy` in Definition 5, policy weakness span vs `utility` in Definition 6, total existence of uninstantiated-task maps in Definition 7, and boundary conditions for utility maximisation and policy selection in Proposition 1) are documented with compiling finite counterexamples on `Bool` / `Fin 3` and sharp amended theorems in `## Formalization Notes`.
 
 ## Module Map
 

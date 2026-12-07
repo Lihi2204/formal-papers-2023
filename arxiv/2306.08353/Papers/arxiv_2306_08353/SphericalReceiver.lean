@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yen-Chi Lee, Yun-Feng Lo, Jen-Ming Wu,
    Min-Hsiu Hsieh, "Characterizing First Arrival Position Channels: Noise Distribution and
-   Capacity Analysis", arXiv:2306.08353 (v1), https://arxiv.org/abs/2306.08353. Original paper
+   Capacity Analysis", arXiv:2306.08353 (v3), https://arxiv.org/abs/2306.08353. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import TauCeti.Analysis.InnerProductSpace.Harmonic.Isometry
 import TauCeti.Analysis.InnerProductSpace.NormPow
 
 /-!
-# 3D Exterior Spherical Receiver Green and Poisson Kernels (`arXiv:2306.08353v1`, Appendix D)
+# 3D Exterior Spherical Receiver Green and Poisson Kernels (`arXiv:2306.08353v3`, Appendix D)
 
 This module formalizes the zero-drift 3D exterior spherical receiver analysis from Appendix D
-(`Appendix0.tex`, lines 319–364) of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v1`) under standard
+(`Appendix0.tex`, lines 319–364) of Lee, Lo, Wu, and Hsieh (`arXiv:2306.08353v3`) under standard
 Lean axioms:
 
 - Spherical cosine angle `sphericalCosAngle` and unit-sphere parameterization `sphericalUnitVec`,

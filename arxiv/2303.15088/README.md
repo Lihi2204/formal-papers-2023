@@ -1,5 +1,7 @@
 # Finite-Dimensional Nilpotent Lie Superalgebras of Class Two and Skew-Supersymmetric Bilinear Maps (`arXiv:2303.15088v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Finite-dimensional nilpotent Lie superalgebras of class two and skew-supersymmetric bilinear maps"* by Ibrahem Yakzan Hasan and Rudra Narayan Padhan (`arXiv:2303.15088v1`).
 
 ## Source & Attribution

@@ -26,7 +26,7 @@ import Mathlib.Tactic.Zify
 
 This module formalizes Section 5 (`main.tex:308-413`) and the Denniston Negative Latin Square
 remark of Section 1 (`main.tex:65, 72, 74`) of Davis, Huczynska, Johnson, and Polhill
-(`arXiv:2311.00512v1`), proved entirely under standard Lean axioms:
+(`arXiv:2311.00512v3`), proved entirely under standard Lean axioms:
 
 1. **Denniston set `dennistonSet` (`main.tex:310`)**:
    definition as the union of cyclotomic products

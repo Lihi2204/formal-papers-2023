@@ -1,5 +1,7 @@
 # Sharp threshold for embedding balanced spanning trees in random geometric graphs (`arXiv:2303.14229`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Sharp threshold for embedding balanced spanning trees in random geometric
 graphs* by Alberto Espuny Díaz, Lyuben Lichev, Dieter Mitsche, and Alexandra Wesolek.
 
@@ -13,7 +15,7 @@ tree corollary is proved completely (`0` `sorry`s) under **standard Lean axioms*
 - **Title**: *Sharp threshold for embedding balanced spanning trees in random geometric graphs*
 - **Author(s)**: Alberto Espuny Díaz, Lyuben Lichev, Dieter Mitsche, Alexandra Wesolek
 - **Copyright**: Copyright © 2024 Alberto Espuny Díaz, Lyuben Lichev, Dieter Mitsche, Alexandra Wesolek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.14229 (`arXiv:2303.14229`); DOI: https://doi.org/10.1002/jgt.23106; Journal of Graph Theory (Rank #106)
+- **Source**: https://arxiv.org/abs/2303.14229 (`arXiv:2303.14229v1`); DOI: https://doi.org/10.1002/jgt.23106; Journal of Graph Theory (Rank #106)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

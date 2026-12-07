@@ -50,8 +50,9 @@ Ankit Chaudhary, *"Secure Information Embedding in Images with Hybrid Firefly Al
 
 - `literalSSE_ne_imageMSE_counterexample`: exhibits a 2×2 image pair where literal Eq. (8) differs
   from the prose mean squared error.
-- `psnrRatio_eq_psnrDiffSqrt`, `psnrDiffSqrt_eq_psnr`, `psnrRatio_eq_psnr`, `psnr_strictAnti_mse`:
-  exact algebraic equivalence and monotonicity of Eq. (9).
+- `psnrRatio_eq_psnrDiffSqrt`, `psnrDiffSqrt_eq_psnr`, `psnrRatio_eq_psnr`, `psnr_strictAnti_mse`,
+  `psnr_zero_mse_lt_of_pos_lt_one`: exact algebraic equivalence, monotonicity, and `mse = 0`
+  totalization behavior of Eq. (9).
 - `uqiCorrLit_exceeds_one_counterexample`, `uqiContrastLit_le_half`: refutes the literal Eq. (11)
   component-range claims (`main.tex:597, 601`).
 - `uqi_eq_std_prod`, `uqiCorr_mem_Icc`, `uqiLum_mem_Icc_of_nonneg`, `uqiContrast_mem_Icc`,
@@ -282,9 +283,11 @@ theorem imageMSE_eq_zero_iff {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
 error (`main.tex:554`) whenever `m * n > 1` and the images differ. -/
 theorem literalSSE_ne_imageMSE_counterexample :
     ∃ cover stego : Fin 2 × Fin 2 → ℝ,
+      (∀ p, 0 ≤ cover p ∧ cover p ≤ 255) ∧ (∀ p, 0 ≤ stego p ∧ stego p ≤ 255) ∧
       literalSSE cover stego = 4 ∧ imageMSE cover stego = 1 ∧
       literalSSE cover stego ≠ imageMSE cover stego := by
-  refine ⟨fun _ ↦ 0, fun _ ↦ 1, ?_, ?_, ?_⟩
+  refine ⟨fun _ ↦ 0, fun _ ↦ 1, fun _ ↦ ⟨by norm_num, by norm_num⟩,
+    fun _ ↦ ⟨by norm_num, by norm_num⟩, ?_, ?_, ?_⟩
   · unfold literalSSE
     norm_num
   · unfold imageMSE literalSSE
@@ -307,7 +310,8 @@ noncomputable def psnrDiffSqrt (maxC mse : ℝ) : ℝ :=
   20 * (Real.logb 10 maxC - Real.logb 10 (Real.sqrt mse))
 
 /-- Expanded form of PSNR from Eq. (9) (`main.tex:573`):
-`20 * log₁₀(MAX_C) - 10 * log₁₀(MSE)`. -/
+`20 * log₁₀(MAX_C) - 10 * log₁₀(MSE)`. Only physically meaningful for `0 < mse`, as Mathlib
+totalizes `Real.logb 10 0 = 0` (mapping `mse = 0` to `20 * log₁₀(MAX_C) = psnr maxC 1`). -/
 noncomputable def psnr (maxC mse : ℝ) : ℝ :=
   20 * Real.logb 10 maxC - 10 * Real.logb 10 mse
 
@@ -382,6 +386,18 @@ theorem psnrRatio_ne_psnr_at_zero_mse {maxC : ℝ} (h1 : 1 < maxC) :
   have hpos : 0 < Real.logb 10 maxC := Real.logb_pos (by norm_num) h1
   linarith
 
+/-- Totalization inversion at `mse = 0`: because Mathlib sets `Real.logb 10 0 = 0`, the totalized
+`psnr maxC 0` equals `psnr maxC 1` and is strictly smaller than `psnr maxC mse` for every
+`0 < mse < 1` (whereas the true extended-real PSNR at `mse = 0` is `+∞`). -/
+theorem psnr_zero_mse_lt_of_pos_lt_one {maxC mse : ℝ} (hpos : 0 < mse) (hlt : mse < 1) :
+    psnr maxC 0 < psnr maxC mse := by
+  rw [psnr_zero_mse]
+  unfold psnr
+  have hlog : Real.logb 10 mse < Real.logb 10 1 :=
+    Real.logb_lt_logb (by norm_num) hpos hlt
+  rw [Real.logb_one] at hlog
+  linarith
+
 end PSNR
 
 section UQI
@@ -436,7 +452,9 @@ theorem uqi_eq_std_prod {u v : ι → ℝ} (hu : windowStd u ≠ 0) (hv : window
 Eq. (11) (`2 σ_{uv} / (σ_u σ_v)`) ranges in `[-1, 1]`: on `u = v = ![0, 2]` it equals `2`. -/
 theorem uqiCorrLit_exceeds_one_counterexample :
     ∃ u v : Fin 2 → ℝ,
+      (∀ i, 0 ≤ u i) ∧ (∀ i, 0 ≤ v i) ∧
       windowStd u ≠ 0 ∧ windowStd v ≠ 0 ∧
+      (windowMean u ^ 2 + windowMean v ^ 2) * (windowVar u + windowVar v) ≠ 0 ∧
       uqiCorrLit u v = 2 ∧ 1 < uqiCorrLit u v := by
   let u : Fin 2 → ℝ := ![0, 2]
   have hmean : windowMean u = 1 := by
@@ -451,7 +469,11 @@ theorem uqiCorrLit_exceeds_one_counterexample :
     rw [hvar, Real.sqrt_one]
   have hcov : windowCov u u = 1 := by
     rw [windowCov_self, hvar]
-  refine ⟨u, u, by rw [hstd]; norm_num, by rw [hstd]; norm_num, ?_, ?_⟩
+  have hnonneg : ∀ i, 0 ≤ u i := by
+    intro i
+    fin_cases i <;> simp [u]
+  refine ⟨u, u, hnonneg, hnonneg, by rw [hstd]; norm_num, by rw [hstd]; norm_num,
+    by rw [hmean, hvar]; norm_num, ?_, ?_⟩
   · unfold uqiCorrLit
     rw [hcov, hstd]
     norm_num
@@ -463,16 +485,9 @@ theorem uqiCorrLit_exceeds_one_counterexample :
 so its upper endpoint is `1/2` rather than `1` (`main.tex:597, 601`). -/
 theorem uqiContrastLit_le_half (u v : ι → ℝ) : uqiContrastLit u v ≤ 1 / 2 := by
   unfold uqiContrastLit
-  by_cases hden : windowVar u + windowVar v = 0
-  · rw [hden, div_zero]
-    norm_num
-  · have hpos : 0 < windowVar u + windowVar v :=
-      lt_of_le_of_ne (add_nonneg (windowVar_nonneg u) (windowVar_nonneg v)) (Ne.symm hden)
-    rw [div_le_div_iff₀ hpos (by norm_num : (0 : ℝ) < 2)]
-    have hsq : 0 ≤ (windowStd u - windowStd v) ^ 2 := sq_nonneg _
-    have hs1 := windowStd_sq u
-    have hs2 := windowStd_sq v
-    nlinarith
+  refine div_le_of_le_mul₀ (add_nonneg (windowVar_nonneg u) (windowVar_nonneg v)) (by norm_num) ?_
+  have hsq : 0 ≤ (windowStd u - windowStd v) ^ 2 := sq_nonneg _
+  nlinarith [windowStd_sq u, windowStd_sq v]
 
 /-- Repaired first factor `uqiCorr` lies in `[-1, 1]` (`main.tex:601`). -/
 theorem uqiCorr_mem_Icc {u v : ι → ℝ} (hu : windowStd u ≠ 0) (hv : windowStd v ≠ 0) :
@@ -488,14 +503,13 @@ theorem uqiCorr_mem_Icc {u v : ι → ℝ} (hu : windowStd u ≠ 0) (hv : window
 /-- Luminance factor `uqiLum` satisfies `|uqiLum u v| ≤ 1` for arbitrary real windows. -/
 theorem abs_uqiLum_le_one (u v : ι → ℝ) : |uqiLum u v| ≤ 1 := by
   unfold uqiLum
-  by_cases hden : windowMean u ^ 2 + windowMean v ^ 2 = 0
-  · rw [hden, div_zero, abs_zero]
-    norm_num
-  · have hpos : 0 < windowMean u ^ 2 + windowMean v ^ 2 :=
-      lt_of_le_of_ne (add_nonneg (sq_nonneg _) (sq_nonneg _)) (Ne.symm hden)
-    rw [abs_div, abs_of_pos hpos, div_le_one hpos, abs_le]
-    constructor <;> nlinarith [sq_nonneg (windowMean u + windowMean v),
-      sq_nonneg (windowMean u - windowMean v)]
+  rw [abs_div]
+  refine div_le_of_le_mul₀ (abs_nonneg _) zero_le_one ?_
+  have hden : |windowMean u ^ 2 + windowMean v ^ 2| = windowMean u ^ 2 + windowMean v ^ 2 :=
+    abs_of_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _))
+  rw [one_mul, hden, abs_le]
+  constructor <;> nlinarith [sq_nonneg (windowMean u + windowMean v),
+    sq_nonneg (windowMean u - windowMean v)]
 
 /-- For non-negative pixel intensities, `uqiLum` lies in `[0, 1]` (`main.tex:601`). -/
 theorem uqiLum_mem_Icc_of_nonneg {u v : ι → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i) :
@@ -513,13 +527,8 @@ theorem uqiContrast_mem_Icc (u v : ι → ℝ) : 0 ≤ uqiContrast u v ∧ uqiCo
   · exact div_nonneg
       (mul_nonneg (mul_nonneg (by norm_num) (windowStd_nonneg u)) (windowStd_nonneg v))
       (add_nonneg (windowVar_nonneg u) (windowVar_nonneg v))
-  · by_cases hden : windowVar u + windowVar v = 0
-    · rw [hden, div_zero]
-      norm_num
-    · have hpos : 0 < windowVar u + windowVar v :=
-        lt_of_le_of_ne (add_nonneg (windowVar_nonneg u) (windowVar_nonneg v)) (Ne.symm hden)
-      rw [div_le_one hpos]
-      nlinarith [sq_nonneg (windowStd u - windowStd v), windowStd_sq u, windowStd_sq v]
+  · refine div_le_of_le_mul₀ (add_nonneg (windowVar_nonneg u) (windowVar_nonneg v)) zero_le_one ?_
+    nlinarith [sq_nonneg (windowStd u - windowStd v), windowStd_sq u, windowStd_sq v]
 
 /-- `uqi` is symmetric in its two window arguments. -/
 theorem uqi_symm (u v : ι → ℝ) : uqi u v = uqi v u := by
@@ -749,7 +758,9 @@ noncomputable def defaultFitness (ssimVal psnrVal : ℝ) : ℝ :=
   combinedFitness (1 / 2) ssimVal psnrVal
 
 /-- End-to-end image fitness `Z(S, C)` evaluating repaired SSIM and normalized PSNR on 2D images
-(`main.tex:582`). -/
+(`main.tex:582`). Physically meaningful on positive-MSE pairs `0 < imageMSE cover stego`, where
+`psnr` avoids the `Real.logb 10 0 = 0` totalization inversion (`psnr_zero_mse_lt_of_pos_lt_one`).
+-/
 noncomputable def imageFitness {m n : ℕ} (η c₁ c₂ maxC : ℝ)
     (cover stego : Fin m × Fin n → ℝ) : ℝ :=
   combinedFitness η (ssim c₁ c₂ stego cover) (psnr maxC (imageMSE cover stego))

@@ -30,7 +30,7 @@ distribution under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `umekawa-lee-hatano.tex` (`arXiv:2309.06836v1`),
-Section 4, Subsections 4.1–4.2 (`\label{取り得る値　３次元}`, lines 1133–1375):
+Section 4, Subsections 4.1–4.2 (lines 1133–1375):
 Propositions 4.1–4.3 and Equations (111)–(144).
 
 ## Formalization notes

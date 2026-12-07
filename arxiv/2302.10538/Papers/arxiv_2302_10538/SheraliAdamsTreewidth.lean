@@ -35,38 +35,39 @@ import Mathlib.Tactic.TFAE
 import TauCeti.Combinatorics.SimpleGraph.Counting
 
 /-!
-# Bounded Treewidth Homomorphism Indistinguishability and Full Theorem `thm:sa`
+# Bounded Treewidth Homomorphism Indistinguishability and Full Theorem 2.8 (`thm:sa`)
 
 Formalizes Dvořák's characterization of counting-logic equivalence via homomorphism
-indistinguishability over graphs of bounded treewidth and completes Theorem `thm:sa` of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`) under standard Lean
+indistinguishability over graphs of bounded treewidth and completes Theorem 2.8 (`thm:sa`) of
+Section 2.4 of `final-theoretics.tex` (`arXiv:2302.10538v3`) under standard Lean
 axioms: for all `t ≥ 1` and finite graphs `G` and `H`,
 $$G \simeq_t^{\textup{SA}} H \iff G \equiv_{\mathsf{C}^t} H \iff
   G \equiv_{\mathcal{TW}_{t-1}} H \iff G \equiv_{(t-1)\text{-WL}} H.$$
 
 ## Main declarations
 
-* `Papers.«arxiv-2302.10538».countingEquiv_implies_homIndistSimple_treewidth`: $\mathsf{C}^t$
+* `Papers.arxiv_2302_10538.countingEquiv_implies_homIndistSimple_treewidth`: $\mathsf{C}^t$
   equivalence implies homomorphism indistinguishability over treewidth `≤ t - 1` via nice tree
   decompositions and bottom-up counting formulas.
-* `Papers.«arxiv-2302.10538».homIndistSimple_treewidth_implies_wlEquiv`: homomorphism
+* `Papers.arxiv_2302_10538.homIndistSimple_treewidth_implies_wlEquiv`: homomorphism
   indistinguishability over treewidth `≤ t - 1` implies `(t - 1)`-WL equivalence via root-bagged
   `t`-labelled quantum graphs and Lagrange polynomial interpolation.
-* `Papers.«arxiv-2302.10538».countingEquiv_iff_homIndistSimple_treewidth`: Dvořák's theorem
+* `Papers.arxiv_2302_10538.countingEquiv_iff_homIndistSimple_treewidth`: Dvořák's theorem
   `CountingEquiv t G H ↔ HomIndistSimple (fun F ↦ F.HasTreewidthLe (t - 1)) G H`.
-* `Papers.«arxiv-2302.10538».sheraliAdamsEquiv_tfae`: full four-way equivalence `thm:sa`.
+* `Papers.arxiv_2302_10538.sheraliAdamsEquiv_tfae`: full four-way equivalence (Theorem 2.8 /
+  `thm:sa`).
 
 ## Source correspondence
 
-Corresponds to Theorem `thm:sa` (`(2) ↔ (3)` and full `(1) ↔ (2) ↔ (3) ↔ (4)`) of
-`lasserre-arxiv.tex` (`arXiv:2302.10538`), following Dvořák (2010).
+Corresponds to Section 2.4 (Theorem 2.8 / `thm:sa`, `(2) ↔ (3)` and full `(1) ↔ (2) ↔ (3) ↔ (4)`)
+of `final-theoretics.tex` (`arXiv:2302.10538v3`), following Dvořák (2010).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10538
 

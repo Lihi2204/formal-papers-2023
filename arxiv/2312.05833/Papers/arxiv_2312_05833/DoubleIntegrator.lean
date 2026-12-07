@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Pilipovsky, Panagiotis Tsiotras,
-   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v1),
+   "Data-Driven Robust Covariance Control for Uncertain Linear Systems", arXiv:2312.05833 (v2),
    https://arxiv.org/abs/2312.05833. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_05833.RobustCounterpart
 
 This module formalizes Section 6 of Joshua Pilipovsky and Panagiotis
 Tsiotras, *Data-Driven Robust Covariance Control for Uncertain Linear Systems*
-(`arXiv:2312.05833v1`), proved under standard Lean axioms:
+(`arXiv:2312.05833v2`), proved under standard Lean axioms:
 
 1. **Discrete-Time Double Integrator Model and Reported Terminal Covariance**:
    - Ground-truth discrete-time double integrator dynamics

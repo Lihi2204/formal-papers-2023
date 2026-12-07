@@ -1,10 +1,12 @@
 # Faster identification of faster Formula 1 drivers via time-rank duality
 
-Lean 4 formalization of **arXiv:2312.14637v1** (`Papers.arxiv_2312_14637`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2312.14637v2** (`Papers.arxiv_2312_14637`).
 
 ## Formalization Notes
 
-Source: John Fry, Tom Brighton, and Silvio Fanzon, *Faster identification of faster Formula 1 drivers via time-rank duality*, [arXiv:2312.14637v1](https://arxiv.org/abs/2312.14637) (*Economics Letters*, 237, 111671, 2024, [https://doi.org/10.1016/j.econlet.2024.111671](https://doi.org/10.1016/j.econlet.2024.111671)).
+Source: John Fry, Tom Brighton, and Silvio Fanzon, *Faster identification of faster Formula 1 drivers via time-rank duality*, [arXiv:2312.14637v2](https://arxiv.org/abs/2312.14637) (*Economics Letters*, 237, 111671, 2024, [https://doi.org/10.1016/j.econlet.2024.111671](https://doi.org/10.1016/j.econlet.2024.111671)).
 
 None. In the source paper, propositions and equations use separate compiled numbering: **Proposition 1** (Section 2) and **Proposition 2** (Appendix), alongside **Equation (1)** (Section 2 RSS objective), **Equations (2)–(4)** (Section 3 Gaussian rank model), and **Equation (5)** (Section 5 second-driver confidence interval).
 
@@ -13,10 +15,10 @@ None. In the source paper, propositions and equations use separate compiled numb
 - **Title**: *Faster identification of faster Formula 1 drivers via time-rank duality*
 - **Author(s)**: John Fry, Tom Brighton, and Silvio Fanzon (Centre for Mathematical Sciences, School of Natural Sciences, University of Hull)
 - **Copyright**: Copyright © 2023–2024 John Fry, Tom Brighton, and Silvio Fanzon, retained under Creative Commons Attribution 4.0 International.
-- **Source**: [arXiv:2312.14637v1](https://arxiv.org/abs/2312.14637) (`https://arxiv.org/abs/2312.14637`), submitted 2023-12-22, updated 2024-03-25 (`stat.AP`, `math.PR`); published in *Economics Letters*, 237, 111671, 2024 ([https://doi.org/10.1016/j.econlet.2024.111671](https://doi.org/10.1016/j.econlet.2024.111671)).
+- **Source**: [arXiv:2312.14637v2](https://arxiv.org/abs/2312.14637) (`https://arxiv.org/abs/2312.14637`), submitted 2023-12-22, updated 2024-03-25 (`stat.AP`, `math.PR`); published in *Economics Letters*, 237, 111671, 2024 ([https://doi.org/10.1016/j.econlet.2024.111671](https://doi.org/10.1016/j.econlet.2024.111671)).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Both the original paper and this adaptation are provided on an "as-is" basis without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2312_14637/`, `Papers/arxiv_2312_14637.lean`, and `README.md` are an AI-generated formalization adapted from `arXiv:2312.14637v1`, translating and proving the mathematical statements in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2312_14637/`, `Papers/arxiv_2312_14637.lean`, and `README.md` are an AI-generated formalization adapted from `arXiv:2312.14637v2`, translating and proving the mathematical statements in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 

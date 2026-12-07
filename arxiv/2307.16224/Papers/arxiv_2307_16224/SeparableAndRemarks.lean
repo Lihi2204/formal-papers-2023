@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrey R. Chekhlov, Peter V. Danchev, "On
-   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224,
+   Abelian Groups Having Isomorphic Proper Strongly Invariant Subgroups", arXiv:2307.16224v1,
    https://arxiv.org/abs/2307.16224. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 # Separable Homogeneous Torsion-Free Groups and Non-IFI Counterexamples
 
 This module formalizes the remaining separable-group statements and counterexample remarks from
-Subsections 2.1, 2.2, and Section 3 of Chekhlov and Danchev (`arXiv:2307.16224`):
+Subsections 2.1, 2.2, and Section 3 of Chekhlov and Danchev (`arXiv:2307.16224v1`):
 
 - **Separable homogeneous groups (`main.tex:657`)**: defines `IsSeparable`, proves closure under
   rank-$1$ rational subgroups (`IsSeparable.of_addSubgroup_rat`) and binary products
@@ -42,16 +42,16 @@ Subsections 2.1, 2.2, and Section 3 of Chekhlov and Danchev (`arXiv:2307.16224`)
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2307.16224`):
-  - Subsection 2.2 (2) (L657): `IsSeparable`, `isSeparable_def`,
+- `main.tex` (`arXiv:2307.16224v1`):
+  - Subsection 2.2 (2) (`main.tex:657`): `IsSeparable`, `isSeparable_def`,
     `IsSISimple.of_isSeparable_of_isHomogeneous`
-  - Subsection 2.1 (L627) & Section 3 (L733): `IsSeparable.of_addSubgroup_rat`,
+  - Subsection 2.1 (`main.tex:627`) & Section 3 (`main.tex:733`): `IsSeparable.of_addSubgroup_rat`,
     `IsSeparable.prod`, `baerType_prod_eq`, `IsHomogeneous.prod`,
     `isSISimple_isISI_not_isIFI_of_isSeparable_of_isHomogeneous_of_not_isIdempotentType`,
     `isSISimple_isISI_not_isIFI_prod_of_isSeparable_of_isHomogeneous_of_not_isIdempotentType`,
     `exists_isSeparable_isSISimple_isISI_not_isIFI_of_not_isIdempotentType`,
     `exists_isSeparable_isSISimple_isISI_not_isIFI`
-  - Section 3 (L709): `exists_isHomogeneous_isIdempotentType_ratRank_gt_one_not_isIFI`
+  - Section 3 (`main.tex:709`): `exists_isHomogeneous_isIdempotentType_ratRank_gt_one_not_isIFI`
 
 ## Formalization Notes
 

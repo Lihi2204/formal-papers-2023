@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nomvelo Karabo Sibisi, "Stable Densities, Fractional Integrals and the Mittag-Leffler Function",
-arXiv:2304.00526v1 (2023), https://arxiv.org/abs/2304.00526v1. Original paper copyright (c) 2023
+arXiv:2304.00526v3 (2023), https://arxiv.org/abs/2304.00526v3. Original paper copyright (c) 2023
 Nomvelo Karabo Sibisi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 This module formalizes Section 3 (Main Contribution, Part 1: fractional integrals of conditional
 stable densities, Proposition 1, and Proposition 2) of Nomvelo Karabo Sibisi,
-*Stable Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v1`).
+*Stable Densities, Fractional Integrals and the Mittag-Leffler Function* (`arXiv:2304.00526v3`).
 For $\alpha = 1$ and $\nu > 0$, the fractional integral $\{I_+^\nu f_{\alpha=1}(\cdot \mid t)\}(x)$
 is defined using the open-endpoint convention $t < x$ (agreeing almost everywhere and in all
 integrals with $t \le x$ while avoiding the singularity of $(x - t)^{\nu - 1}$ at $x = t$ when

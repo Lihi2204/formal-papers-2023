@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2307.03680`: *Ill-Posed Linear Inverse Problems with Box Constraints: A New Convex Optimization Approach*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four mathematical statement discrepancies in `main.tex` (`arXiv:2307.03680v1`, submitted 2023-07-05), together with compiling counterexamples on canonical carriers satisfying all standing assumptions of the preprint and the repaired Lean 4 statements, followed by two minor typographical clarifications in Section 1.

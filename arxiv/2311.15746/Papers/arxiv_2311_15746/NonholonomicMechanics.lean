@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2311_15746.NoncanonicalPoisson
+public import PaperLib.Dynamics.Hamiltonian.NoncanonicalPoisson.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -44,28 +44,30 @@ on $\mathbb{R}^n$ (`Fin n → ℝ`) and $\mathbb{R}^{m+k}$ (`Fin (m + k) → ℝ
 ## Source correspondence
 
 From `heisenberg-motion.tex` (`arXiv:2311.15746`,
-Section `\label{SecToHamilton}`):
-- `\eqref{EqConstraintsGeneral}`: `IsConstrainedVelocityGeneral`.
-- `\eqref{EqConstraints}`: `IsConstrainedVelocity`, `isConstrainedVelocity_iff_general`.
-- `\eqref{EqDalembertPrinciple}`: `IsLagrangeDalembertCurveOn`, `IsLagrangeDalembertSolvedOn`.
-- `\eqref{EqVectorFields}`: `frameVector`, `isConstrainedVelocity_iff_eq_sum_frameVector`,
+Section 2):
+- Eq. (2.1): `IsConstrainedVelocityGeneral`.
+- Eq. (2.2): `IsConstrainedVelocity`, `isConstrainedVelocity_iff_general`.
+- Eq. (2.3): `IsLagrangeDalembertCurveOn`, `IsLagrangeDalembertSolvedOn`.
+- Eq. (2.4): `frameVector`, `isConstrainedVelocity_iff_eq_sum_frameVector`,
   `nonholonomicDist`.
-- `\eqref{EqMomentumForm}`: `momentumForm`.
-- `\eqref{EqConstraintsForms}`: `constraintForm`, `constraintForm_frameVector`,
+- Eq. (2.5): `momentumForm`.
+- Eq. (2.7): `constraintForm`, `constraintForm_frameVector`,
   `constraintForm_single_natAdd`, `nonholonomicDist_eq_iInf_ker`.
-- Energy identity (`\label{SecToHamilton}`, $dE/dt = -\partial L/\partial t$):
+- Energy identity (Section 2, $dE/dt = -\partial L/\partial t$):
   `lagrangianEnergy`, `hasDerivAt_lagrangianEnergy_of_lagrangeDalembert`,
   `lagrangianEnergy_const_of_autonomous`.
 
 ## Formalization Notes
 
 None (see `NonholonomicEulerLagrange` and `NonholonomicHamiltonian` for the omitted
-velocity-independence condition in `\eqref{EqEulerLagrange}` and `\label{PropHamiltonian}`).
+velocity-independence condition in Proposition 2.1 (Eq. (2.6)) and Proposition 2.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_15746
+
+open PaperLib
 
 namespace Nonholonomic
 
@@ -98,11 +100,11 @@ def IsConstrainedVelocityGeneral {n k : ℕ} (a : (Fin n → ℝ) → Fin k → 
 
 theorem isConstrainedVelocityGeneral_def {n k : ℕ} (a : (Fin n → ℝ) → Fin k → Fin n → ℝ)
     (q v : Fin n → ℝ) :
-    IsConstrainedVelocityGeneral a q v = (∀ j : Fin k, ∑ i : Fin n, a q j i * v i = 0) := rfl
+    IsConstrainedVelocityGeneral a q v = (∀ j : Fin k, ∑ i : Fin n, a q j i * v i = 0) := by rfl
 
-@[simp, grind =] theorem isConstrainedVelocityGeneral_iff {n k : ℕ}
+@[grind =] theorem isConstrainedVelocityGeneral_iff {n k : ℕ}
     (a : (Fin n → ℝ) → Fin k → Fin n → ℝ) (q v : Fin n → ℝ) :
-    IsConstrainedVelocityGeneral a q v ↔ ∀ j : Fin k, ∑ i : Fin n, a q j i * v i = 0 := Iff.rfl
+    IsConstrainedVelocityGeneral a q v ↔ ∀ j : Fin k, ∑ i : Fin n, a q j i * v i = 0 := by rfl
 
 /-- Solved linear velocity constraint $v^{m+j} = \sum_{i=1}^m f^j_i(q) v^i$. -/
 def IsConstrainedVelocity {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
@@ -111,12 +113,12 @@ def IsConstrainedVelocity {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → F
 
 theorem isConstrainedVelocity_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (q v : Fin (m + k) → ℝ) : IsConstrainedVelocity f q v =
-      (∀ j : Fin k, v (Fin.natAdd m j) = ∑ i : Fin m, f q j i * v (Fin.castAdd k i)) := rfl
+      (∀ j : Fin k, v (Fin.natAdd m j) = ∑ i : Fin m, f q j i * v (Fin.castAdd k i)) := by rfl
 
-@[simp, grind =] theorem isConstrainedVelocity_iff {m k : ℕ}
+@[grind =] theorem isConstrainedVelocity_iff {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q v : Fin (m + k) → ℝ) :
     IsConstrainedVelocity f q v ↔
-      ∀ j : Fin k, v (Fin.natAdd m j) = ∑ i : Fin m, f q j i * v (Fin.castAdd k i) := Iff.rfl
+      ∀ j : Fin k, v (Fin.natAdd m j) = ∑ i : Fin m, f q j i * v (Fin.castAdd k i) := by rfl
 
 /-- Coefficient vector in `Fin (m + k)` representing $\tau^j(q) = dq^{m+j} - \sum_i f^j_i dq^i$. -/
 def solvedConstraintCoeff {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
@@ -125,13 +127,13 @@ def solvedConstraintCoeff {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → F
 
 theorem solvedConstraintCoeff_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) (j : Fin k) : solvedConstraintCoeff f q j =
-      Fin.addCases (fun i ↦ -f q j i) (fun l ↦ if j = l then 1 else 0) := rfl
+      Fin.addCases (fun i ↦ -f q j i) (fun l ↦ if j = l then 1 else 0) := by rfl
 
 @[simp, grind =] theorem solvedConstraintCoeff_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (j : Fin k)
     (r : Fin (m + k)) : solvedConstraintCoeff f q j r =
       Fin.addCases (motive := fun _ ↦ ℝ) (fun i ↦ -f q j i) (fun l ↦ if j = l then 1 else 0) r :=
-  rfl
+  by rfl
 
 theorem solvedConstraintCoeff_castAdd {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) (j : Fin k) (i : Fin m) :
@@ -157,12 +159,12 @@ def frameVector {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → �
 
 theorem frameVector_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (i : Fin m)
     (q : Fin (m + k) → ℝ) :
-    frameVector f i q = Fin.addCases (fun i' ↦ if i = i' then 1 else 0) (fun j ↦ f q j i) := rfl
+    frameVector f i q = Fin.addCases (fun i' ↦ if i = i' then 1 else 0) (fun j ↦ f q j i) := by rfl
 
 @[simp, grind =] theorem frameVector_apply {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (i : Fin m) (q : Fin (m + k) → ℝ) (r : Fin (m + k)) : frameVector f i q r =
       Fin.addCases (motive := fun _ ↦ ℝ) (fun i' ↦ if i = i' then 1 else 0) (fun j ↦ f q j i) r :=
-  rfl
+  by rfl
 
 theorem frameVector_castAdd {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (i i' : Fin m) (q : Fin (m + k) → ℝ) :
@@ -195,7 +197,7 @@ noncomputable def constraintForm {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin 
 theorem constraintForm_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (j : Fin k) (q : Fin (m + k) → ℝ) : constraintForm f j q =
       ContinuousLinearMap.proj (R := ℝ) (Fin.natAdd m j) -
-        ∑ i : Fin m, f q j i • ContinuousLinearMap.proj (R := ℝ) (Fin.castAdd k i) := rfl
+        ∑ i : Fin m, f q j i • ContinuousLinearMap.proj (R := ℝ) (Fin.castAdd k i) := by rfl
 
 @[simp, grind =] theorem constraintForm_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (j : Fin k) (q v : Fin (m + k) → ℝ) :
@@ -234,7 +236,7 @@ def nonholonomicDist {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m 
 
 theorem nonholonomicDist_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) :
-    nonholonomicDist f q = Submodule.span ℝ (Set.range fun i : Fin m ↦ frameVector f i q) := rfl
+    nonholonomicDist f q = Submodule.span ℝ (Set.range fun i : Fin m ↦ frameVector f i q) := by rfl
 
 /-- Each frame vector $X_i(q)$ lies in $\mathcal{D}_q$. -/
 theorem frameVector_mem_nonholonomicDist {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
@@ -308,7 +310,7 @@ def distVelocity {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → 
 
 theorem distVelocity_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ) :
-    distVelocity f q vD = ∑ i : Fin m, vD i • frameVector f i q := rfl
+    distVelocity f q vD = ∑ i : Fin m, vD i • frameVector f i q := by rfl
 
 @[simp, grind =] theorem distVelocity_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (q : Fin (m + k) → ℝ) (vD : Fin m → ℝ)
@@ -345,12 +347,12 @@ noncomputable def frameDeriv {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k �
 
 theorem frameDeriv_def {m k : ℕ} (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ)
     (g : (Fin (m + k) → ℝ) → ℝ) (q : Fin (m + k) → ℝ) (i : Fin m) :
-    frameDeriv f g q i = fderiv ℝ g q (frameVector f i q) := rfl
+    frameDeriv f g q i = fderiv ℝ g q (frameVector f i q) := by rfl
 
 @[simp, grind =] theorem frameDeriv_apply {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (g : (Fin (m + k) → ℝ) → ℝ)
     (q : Fin (m + k) → ℝ) (i : Fin m) :
-    frameDeriv f g q i = fderiv ℝ g q (frameVector f i q) := rfl
+    frameDeriv f g q i = fderiv ℝ g q (frameVector f i q) := by rfl
 
 /-- Coordinate formula $X_i g(q) = \frac{\partial g}{\partial q^i} +
 \sum_{j=1}^k f^j_i(q) \frac{\partial g}{\partial q^{m+j}}$. -/
@@ -387,7 +389,7 @@ noncomputable def momentumForm {n : ℕ} (L : (Fin n → ℝ) → (Fin n → ℝ
 theorem momentumForm_def {n : ℕ} (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
     (q v : Fin n → ℝ) (t : ℝ) : momentumForm L q v t =
       ∑ i : Fin n, Dynamics.partialDeriv i (fun u ↦ L q u t) v •
-        ContinuousLinearMap.proj (R := ℝ) i := rfl
+        ContinuousLinearMap.proj (R := ℝ) i := by rfl
 
 @[simp, grind =] theorem momentumForm_apply {n : ℕ} (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
     (q v : Fin n → ℝ) (t : ℝ) (w : Fin n → ℝ) :
@@ -421,7 +423,8 @@ noncomputable def lagrangianEnergy {n : ℕ} (L : (Fin n → ℝ) → (Fin n →
     (q v : Fin n → ℝ) (t : ℝ) : ℝ := momentumForm L q v t v - L q v t
 
 theorem lagrangianEnergy_def {n : ℕ} (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
-    (q v : Fin n → ℝ) (t : ℝ) : lagrangianEnergy L q v t = momentumForm L q v t v - L q v t := rfl
+    (q v : Fin n → ℝ) (t : ℝ) : lagrangianEnergy L q v t = momentumForm L q v t v - L q v t :=
+  by rfl
 
 @[simp, grind =] theorem lagrangianEnergy_apply {n : ℕ}
     (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ) (q v : Fin n → ℝ) (t : ℝ) : lagrangianEnergy L q v t =
@@ -444,16 +447,16 @@ theorem isLagrangeDalembertCurveOn_def {n k : ℕ} (L : (Fin n → ℝ) → (Fin
       (∀ t ∈ s, DifferentiableAt ℝ q t ∧ IsConstrainedVelocityGeneral a (q t) (deriv q t) ∧
         ∀ r : Fin n, HasDerivAt (fun τ ↦ Dynamics.partialDeriv r (fun u ↦ L (q τ) u τ) (deriv q τ))
           (Dynamics.partialDeriv r (fun x ↦ L x (deriv q t) t) (q t) +
-            ∑ j : Fin k, lam t j * a (q t) j r) t) := rfl
+            ∑ j : Fin k, lam t j * a (q t) j r) t) := by rfl
 
-@[simp, grind =] theorem isLagrangeDalembertCurveOn_iff {n k : ℕ}
+@[grind =] theorem isLagrangeDalembertCurveOn_iff {n k : ℕ}
     (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ) (a : (Fin n → ℝ) → Fin k → Fin n → ℝ)
     (lam : ℝ → Fin k → ℝ) (q : ℝ → Fin n → ℝ) (s : Set ℝ) :
     IsLagrangeDalembertCurveOn L a lam q s ↔
       ∀ t ∈ s, DifferentiableAt ℝ q t ∧ IsConstrainedVelocityGeneral a (q t) (deriv q t) ∧
         ∀ r : Fin n, HasDerivAt (fun τ ↦ Dynamics.partialDeriv r (fun u ↦ L (q τ) u τ) (deriv q τ))
           (Dynamics.partialDeriv r (fun x ↦ L x (deriv q t) t) (q t) +
-            ∑ j : Fin k, lam t j * a (q t) j r) t := Iff.rfl
+            ∑ j : Fin k, lam t j * a (q t) j r) t := by rfl
 
 /-- Solved-constraint Lagrange--d'Alembert equations of motion on `s : Set ℝ`. -/
 def IsLagrangeDalembertSolvedOn {m k : ℕ}
@@ -467,7 +470,7 @@ theorem isLagrangeDalembertSolvedOn_def {m k : ℕ}
     (f : (Fin (m + k) → ℝ) → Fin k → Fin m → ℝ) (lam : ℝ → Fin k → ℝ)
     (q : ℝ → Fin (m + k) → ℝ) (s : Set ℝ) :
     IsLagrangeDalembertSolvedOn L f lam q s =
-      IsLagrangeDalembertCurveOn L (solvedConstraintCoeff f) lam q s := rfl
+      IsLagrangeDalembertCurveOn L (solvedConstraintCoeff f) lam q s := by rfl
 
 /-- Coordinate characterization of `IsLagrangeDalembertSolvedOn`. -/
 theorem isLagrangeDalembertSolvedOn_iff {m k : ℕ}

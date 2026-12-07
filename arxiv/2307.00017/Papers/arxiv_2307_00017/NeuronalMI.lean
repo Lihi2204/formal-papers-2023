@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurycy Chwiłka, Jan Karbowski, "Explicit
    mutual information for simple networks and neurons with lognormal activities",
-   arXiv:2307.00017 (v1), https://arxiv.org/abs/2307.00017, DOI:
+   arXiv:2307.00017 (v2), https://arxiv.org/abs/2307.00017, DOI:
    https://doi.org/10.1103/PhysRevE.109.014117. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Information Transfer for Neurons: Asymptotic Regimes and Comparison (Section IV)
 
 This module completes the formalization of Section IV of Chwiłka and Karbowski
-(`arXiv:2307.00017v1`, Eqs. (23)–(39) and Fig. 4), re-exporting `NeuronalLognormal`,
+(`arXiv:2307.00017v2`, Eqs. (23)–(39) and Fig. 4), re-exporting `NeuronalLognormal`,
 `NeuronalLognormalExpansion`, and `NeuronalGaussian`, and establishing:
 
 - Positivity of the Wilkinson Schur-complement denominator `L_{fw} - (n / σ_f^2) L_f^2` for small

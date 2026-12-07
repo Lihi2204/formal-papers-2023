@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2305.00722`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records two minor local discrepancies in Emmanuel Breuillard's *"An exposition of Jordan's original proof of his theorem on finite subgroups of $\mathrm{GL}_n(\mathbb{C})$"* (`arXiv:2305.00722`, `main.tex`), together with Lean 4 counterexample witnesses on genuine $\mathrm{GL}_n(\mathbb{C})$ subgroups and the sharp amended statements formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Neither item affects the truth of the main theorems (Theorem 1.1, Theorem 2.3) or the overall proof architecture.
@@ -30,7 +32,7 @@ This document records two minor local discrepancies in Emmanuel Breuillard's *"A
 - **Title**: *An exposition of Jordan's original proof of his theorem on finite subgroups of $\mathrm{GL}_n(\mathbb{C})$*
 - **Author(s)**: Emmanuel Breuillard
 - **Copyright**: Copyright © 2023 Emmanuel Breuillard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.00722 (`arXiv:2305.00722`); arXiv math.GR (2023)
+- **Source**: https://arxiv.org/abs/2305.00722 (`arXiv:2305.00722v1`); arXiv math.GR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

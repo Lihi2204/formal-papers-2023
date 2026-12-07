@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sergio Palomo and Jamol Pender,
-"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v1),
+"The Maximum Overlap Time in the M/M/1 Queue", arXiv:2311.04387 (v2),
 https://arxiv.org/abs/2311.04387v1. Original paper copyright (c) 2023 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2311_04387.MinOverlap
 
 Lean 4 formalization under standard Lean axioms comparing the steady-state overlap Laplace
 transforms with the displayed expressions in Sergio Palomo and Jamol Pender, *The Maximum Overlap
-Time in the M/M/1 Queue* (`arXiv:2311.04387v1`, <https://arxiv.org/abs/2311.04387v1>), together with
+Time in the M/M/1 Queue* (`arXiv:2311.04387v2`, <https://arxiv.org/abs/2311.04387v2>), together with
 counterexamples on canonical stationary $M/M/1$ path spaces and a joint stationary witness.
 
 ## Mathematical scope
@@ -48,7 +48,7 @@ counterexamples on canonical stationary $M/M/1$ path spaces and a joint stationa
 
 ## Source correspondence
 
-All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v1`):
+All line references below refer to `Maximum_Overlap.tex` (`arXiv:2311.04387v2`):
 - Section 3 (`\label{Max_overlap}`, lines 271–285, displayed formula at line 274;
   `\label{fig:max_1}` parameters at line 240): `printedMaxOverlapLaplace`,
   `laplace_mm1MaxOverlap_eq_printed_iff`, `laplace_mm1MaxOverlap_ne_printed_of_sub_ne_one`,

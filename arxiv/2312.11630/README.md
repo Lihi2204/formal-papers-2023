@@ -1,20 +1,22 @@
-# Pseudospectrum of de Sitter Black Holes (`arXiv:2312.11630v1`)
+# Pseudospectrum of de Sitter Black Holes (`arXiv:2312.11630v2`)
 
-Lean 4 formalization of Kyriakos Destounis, Valentin Boyanov, and Rodrigo Panosso Macedo, *Pseudospectrum of de Sitter black holes* (`arXiv:2312.11630v1`, Phys. Rev. D 109, 044023 (2024)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kyriakos Destounis, Valentin Boyanov, and Rodrigo Panosso Macedo, *Pseudospectrum of de Sitter black holes* (`arXiv:2312.11630v2`, Phys. Rev. D 109, 044023 (2024)).
 
 ## Source & Attribution
 
 - **Title**: *Pseudospectrum of de Sitter black holes*
 - **Author(s)**: Kyriakos Destounis, Valentin Boyanov, Rodrigo Panosso Macedo
 - **Copyright**: Copyright © 2023 Kyriakos Destounis, Valentin Boyanov, Rodrigo Panosso Macedo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.11630 (`arXiv:2312.11630v1`); DOI: https://doi.org/10.1103/PhysRevD.109.044023; Phys. Rev. D 109, 044023 (2024)
+- **Source**: https://arxiv.org/abs/2312.11630 (`arXiv:2312.11630v2`); DOI: https://doi.org/10.1103/PhysRevD.109.044023; Phys. Rev. D 109, 044023 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Deductive scope**: Every theorem in `Papers.arxiv_2312_11630` compiles with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), formalizing the analytical framework and mathematical propositions in Sections 2 and 3 of `dS_pseudospectrum.tex` (`arXiv:2312.11630v1`):
+- **Deductive scope**: Every theorem in `Papers.arxiv_2312_11630` compiles with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), formalizing the analytical framework and mathematical propositions in Sections 2 and 3 of `dS_pseudospectrum.tex` (`arXiv:2312.11630v2`):
   - Sub-extremal Reissner–Nordström–de Sitter (RNdS) and Schwarzschild–de Sitter (SdS) spacetime parameterizations, extremal limits, and minimal-gauge hyperboloidal geometry (`w > 0`, `|γ| ≤ 1` on `[χ_Λ, 1]`).
   - Spherical harmonic angular separation, Klein–Gordon wave-equation transformation to the first-order hyperboloidal evolution system `u_{,τ} = i L u`, and ingoing/outgoing horizon boundary conditions.
   - Abstract operator `ε`-pseudospectrum, eigenvalue condition number `κ`, normal-operator stability (`κ = 1` and concentric `ε`-ball characterization), sharp first-order eigenvalue derivative bound, discrete `H`-adjoint, and induced energy norm.
@@ -22,7 +24,7 @@ Lean 4 formalization of Kyriakos Destounis, Valentin Boyanov, and Rodrigo Panoss
   - Complete `ℓ = 0` zero-mode analysis: sign change of `q₀` in SdS, `φ₀(χ) = 1/χ` lying in `ker L`, Picone weighted-square factorization showing positive-semidefiniteness with zero-energy radical `ℂ · (1/χ, 0)`, singularity of the `ℓ = 0` Gram matrix vs. positive definiteness for `ℓ ≥ 1`, unboundedness of `δL₁` on the zero mode, and grid-refinement blowup `‖δL₁‖_E⁻¹ → 0` as `λ₀ → 0⁺`.
   - Near-extremal RNdS charge bounds and existence, parameter existence for the RNdS configurations in Fig. 8, fundamental mode gap stability, and overtaking instability mechanisms with a concrete `2 × 2` complex matrix witness.
 - **Outside deductive scope**: Empirical Chebyshev spectral discretization computations and numerical plots (Figs. 1–8 of `dS_pseudospectrum.tex` at grid sizes `N = 100..250`), together with heuristic remarks about limiting numerical values as `ℓ → 0` (`dS_pseudospectrum.tex:373, 399`) and empirical random/cosine QNM eigenvalue sweeps (`dS_pseudospectrum.tex:447-453, 475-477`), lie outside deductive scope. The analytical mechanisms underlying these experiments (Gram matrix singularity, discrete perturbation norm blowup, exact spacetime parameter existence for Figs. 6–8, and overtaking instability) are formalized rigorously.
-- **Source discrepancies**: Nine minor formulation/typographical discrepancies in `arXiv:2312.11630v1` (`dS_pseudospectrum.tex`) are logged with compiling counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
+- **Source discrepancies**: Nine minor formulation/typographical discrepancies in `arXiv:2312.11630v2` (`dS_pseudospectrum.tex`) are logged with compiling counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -51,7 +53,7 @@ lake exe axioms --module 'Papers.arxiv_2312_11630'
 
 ## Formalization Notes
 
-This file logs minor typographical and formulation discrepancies found while formalizing Kyriakos Destounis, Valentin Boyanov, and Rodrigo Panosso Macedo, *Pseudospectrum of de Sitter black holes* (`arXiv:2312.11630v1`, `dS_pseudospectrum.tex`). Each item below includes a compiling counterexample theorem in `Papers.arxiv_2312_11630` under the paper's standing assumptions alongside the sharp repaired theorem.
+This file logs minor typographical and formulation discrepancies found while formalizing Kyriakos Destounis, Valentin Boyanov, and Rodrigo Panosso Macedo, *Pseudospectrum of de Sitter black holes* (`arXiv:2312.11630v2`, `dS_pseudospectrum.tex`). Each item below includes a compiling counterexample theorem in `Papers.arxiv_2312_11630` under the paper's standing assumptions alongside the sharp repaired theorem.
 
 ---
 

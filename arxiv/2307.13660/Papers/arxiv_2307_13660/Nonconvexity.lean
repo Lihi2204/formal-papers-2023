@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the subtraction-Kronecker product $\mathbf{B} \ominus \ma
 symmetrized exponential $\mathrm{ch}_c(a) = c^a + c^{-a}$, the Frobenius norm bound on
 $\mathbf{H} = \nabla^2\sigma_c$, and Theorem 4 from Section 3.3 and
 Appendix A of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradient methods*
-(`arXiv:2307.13660v1`), together with nonnegativity of the doubled radicand and existence and
+(`arXiv:2307.13660v4`), together with nonnegativity of the doubled radicand and existence and
 uniqueness of the parameter $\alpha \in [0, 1/2)$ for nonempty finite pseudometric spaces with
 $d_{\max} > 0$ and $c \ge 1$.
 

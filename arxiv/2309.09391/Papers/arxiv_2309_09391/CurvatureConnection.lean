@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Praveen Dennis Xavier, "Towards a dual
-   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v1),
-   https://arxiv.org/abs/2309.09391v1. Original paper copyright (c) 2023 the author(s), licensed
+   formulation of quantum gravity via metric-curvature bijections", arXiv:2309.09391 (v2),
+   https://arxiv.org/abs/2309.09391v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Module.Alternating.Wedge
 
 Formalizes Section 4.2 (`\label{ccb}`, eqs. `\eqref{2nd}` and `\eqref{rm}`) and Section 5
 (`\label{cl1}`, Theorem 1 `\label{th1}`, eqs. `\eqref{1st}` and `\eqref{tsc}`) of
-`arXiv:2309.09391v1`, under standard Lean axioms.
+`arXiv:2309.09391v2`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Formalizes Section 4.2 (`\label{ccb}`, eqs. `\eqref{2nd}` and `\eqref{rm}`) and 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2309.09391v1`), Section 4.2 (`\label{ccb}`,
+* `main.tex` (`arXiv:2309.09391v2`), Section 4.2 (`\label{ccb}`,
   eqs. `\eqref{2nd}`, `\eqref{rm}`) and Section 5 (`\label{cl1}`, Theorem 1 `\label{th1}`,
   eqs. `\eqref{1st}`, `\eqref{tsc}`).
 

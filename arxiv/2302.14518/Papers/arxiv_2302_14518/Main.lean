@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ibrahim Issa, Amedeo Roberto Esposito,
    Michael Gastpar, "Generalization Error Bounds for Noisy, Iterative Algorithms via Maximal
-   Leakage", arXiv:2302.14518 (v1), https://arxiv.org/abs/2302.14518. Original paper copyright
+   Leakage", arXiv:2302.14518 (v2), https://arxiv.org/abs/2302.14518. Original paper copyright
    (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2302_14518.L1Bounds
 import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
-# Headline Generalization & Maximal Leakage Theorems (`arXiv:2302.14518v1`)
+# Headline Generalization & Maximal Leakage Theorems (`arXiv:2302.14518v2`)
 
 This module assembles the main theorems of Issa, Esposito, and Gastpar (2023),
 *Generalization Error Bounds for Noisy, Iterative Algorithms via Maximal Leakage*,
@@ -79,7 +79,7 @@ confirming the Laplace parameterization repair in Theorem 8.
 
 See `README.md#formalization-notes` for full details:
 1. In Theorem 8 (`main.tex:526`) and Appendix E (`main.tex:820-831`),
-   `arXiv:2302.14518v1` writes $\mathrm{Lap}(0, \sqrt{2}/\sigma_t)$ (which has variance
+   `arXiv:2302.14518v2` writes $\mathrm{Lap}(0, \sqrt{2}/\sigma_t)$ (which has variance
    $4/\sigma_t^2$), inverting the scale parameter $b = \sigma_t / \sqrt{2}$ required for variance
    $\sigma_t^2$. `thm_l1_laplace` uses the variance-$\sigma_t^2$ parameterization
    `TauCeti.Probability.laplacePDFReal 0 (σ t / Real.sqrt 2)`, while
@@ -87,7 +87,7 @@ See `README.md#formalization-notes` for full details:
    prove that `b = Real.sqrt 2 / σ` violates both the single-step bound and the headline
    `maximalLeakage` inequality.
 2. In Theorem 9 (`main.tex:553`) and Appendix F (`main.tex:876`),
-   `arXiv:2302.14518v1` prints $R_t$ for $\eta_t L$ and omits the subscript $t$ in
+   `arXiv:2302.14518v2` prints $R_t$ for $\eta_t L$ and omits the subscript $t$ in
    $(2\pi\sigma^2)^{d/2}$.
 -/
 
@@ -209,7 +209,7 @@ private lemma integrable_ballSup_gaussian_l1 {d : ℕ} (hd : 1 ≤ d) {σ R : �
 
 end Bridges
 
-/-! ### 2. Headline Theorems of `arXiv:2302.14518v1` -/
+/-! ### 2. Headline Theorems of `arXiv:2302.14518v2` -/
 
 /-- **Theorem 7 (`main.tex:453-461`)**:
 The symmetric uniform distribution $\mathcal{U}(-\sigma\sqrt{3}, \sigma\sqrt{3})$ ($\sigma > 0$)

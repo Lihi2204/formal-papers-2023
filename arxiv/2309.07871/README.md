@@ -1,4 +1,6 @@
-# Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity and Population Fluctuation (`arXiv:2309.07871v1`)
+# Gradient Dynamics in Linear Quadratic Network Games with Time-Varying Connectivity and Population Fluctuation (`arXiv:2309.07871v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Feras Al Taha, Kiran Rokade, and Francesca Parise, *"Gradient Dynamics in
 Linear Quadratic Network Games with Time-Varying Connectivity and Population Fluctuation"*,
@@ -7,7 +9,7 @@ zero `sorry`s.
 
 ## Formalization Notes
 
-### 1. Strong Monotonicity Constant in Lemma 2.2 (`arXiv:2309.07871v1`)
+### 1. Strong Monotonicity Constant in Lemma 2.2 (`arXiv:2309.07871v2`)
 
 - **Source location**: `ms.tex`, Section II.B (*Learning dynamics in
   repeated games*), Lemma 2.2 (lines 219–223).
@@ -54,7 +56,7 @@ zero `sorry`s.
 - **Authors**: Feras Al Taha, Kiran Rokade, and Francesca Parise
 - **Copyright**: Copyright © 2023 Feras Al Taha, Kiran Rokade, and Francesca Parise (retained
   under the Creative Commons Attribution 4.0 International license).
-- **Source**: `arXiv:2309.07871v1` (<https://arxiv.org/abs/2309.07871>); staged LaTeX source in
+- **Source**: `arXiv:2309.07871v2` (<https://arxiv.org/abs/2309.07871>); staged LaTeX source in
   `ms.tex`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal text:
@@ -71,7 +73,7 @@ zero `sorry`s.
 ## Scope & Mathematical Summary
 
 This formalization covers all definitions, standing assumptions, lemmas, propositions, corollaries,
-and analytical models in Sections 1–5 and the Appendix (Section 7) of `arXiv:2309.07871v1`:
+and analytical models in Sections 1–5 and the Appendix (Section 7) of `arXiv:2309.07871v2`:
 
 1. **Stage Linear Quadratic (LQ) Network Games & Online Market Example (`Defs.lean`)**:
    - Defines $N$-player LQ network games $\mathcal{G}(Q, \theta, \alpha, \tilde{A})$ on

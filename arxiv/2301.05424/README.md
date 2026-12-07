@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2301.05424v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Heinrich Freistühler, *"A Causal Formulation of Dissipative Relativistic Fluid Dynamics with or without Diffusion"* (`arXiv:2301.05424v1`), proving first-order equivalence with the Eckart and Landau formulations (with and without diffusion), symmetric hyperbolicity in Godunov–Boillat variables, exact HKM definiteness, causality and sharp causality thresholds, characteristic-speed bounds, Proposition 1 on $\mathcal{O}(\epsilon^2)$ entropy-production invariance for general $C^2$ equations of state, and Theorem 1 together with non-vacuous boosted and general-EOS witnesses.
 
 All formalized declarations in `Papers.arxiv_2301_05424` are proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor source discrepancies (an omitted $\sigma > 0$ / $\chi < \chi_{\max}^{\mathrm{HKM}}$ condition for HKM definiteness in Theorem 1 / (4.1) and a sign/$\mu$-factor typo in the Section 3 Step 5 matrix at `main.tex:383`) are accompanied by formal counterexamples, sharp repairs, and full downstream proofs under [`## Formalization Notes`](#formalization-notes).

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ayan Banerjee, Rimika Jaiswal, Madhusudan
    Manjunath, Awadhesh Narayan, "A Tropical Geometric Approach To Exceptional Points",
-   arXiv:2301.13485 (v1), https://arxiv.org/abs/2301.13485v1, DOI:
+   arXiv:2301.13485 (v3), https://arxiv.org/abs/2301.13485v3, DOI:
    https://doi.org/10.1073/pnas.2302572120. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Papers.arxiv_2301_13485.AmoebaVacuole
 public import Papers.arxiv_2301_13485.TropicalCharacterization
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -22,15 +23,15 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 # Two-Site and Three-Site Gain-and-Loss Non-Hermitian Models
 
 This module formalizes the two-site dimer and three-site trimer gain-and-loss Hamiltonians of
-`arXiv:2301.13485v1` under standard Lean axioms:
+`arXiv:2301.13485v3` under standard Lean axioms:
 
 1. **Two-site dimer (`twoSiteHamiltonian`)**: characteristic polynomial, balanced tropicalization
    `min 1 (2 * ω)`, bend locus `ω₀ = 1 / 2`, valuation-`1 / 2` Puiseux root, `EP-2` order,
    coalescence at `α = 0` (`twoSiteMatrixAtZero_coalescence`), and off-EP `IsDegeneratePoint`.
 2. **Three-site trimer (`threeSiteHamiltonian`, `threeSiteAtBalanced`)**: characteristic
    polynomial, `EP-2` and boundary Newton carrier at `φ = -π / 4`, `EP-3` for all `tan φ ≠ -1`
-   (including `φ = -π / 6` and `φ = π / 4`), the `EP-2` to `EP-3` transition, and the interior
-   lattice point `![1, 1] ∈ interior Δ` at `φ = -π / 6`.
+   (including `φ = -π / 6` and `φ = π / 4`), the `EP-2` to `EP-3` transition, the interior
+   lattice point `![1, 1] ∈ interior Δ`, and the bounded complex amoeba vacuole at `φ = -π / 6`.
 
 ## Main declarations
 
@@ -42,14 +43,15 @@ This module formalizes the two-site dimer and three-site trimer gain-and-loss Ha
   `Papers.arxiv_2301_13485.threeSiteAtBalanced`,
   `Papers.arxiv_2301_13485.exceptionalPointOrder_threeSite_of_tan_ne_neg_one`,
   `Papers.arxiv_2301_13485.threeSite_ep_order_transition`,
-  `Papers.arxiv_2301_13485.interior_lattice_point_threeSite_neg_pi_div_six`
+  `Papers.arxiv_2301_13485.interior_lattice_point_threeSite_neg_pi_div_six`,
+  `Papers.arxiv_2301_13485.amoeba_vacuole_threeSite_neg_pi_div_six`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2301.13485v1`), lines 75–79 (Fig. 1) and
-  138–156 (Eqs. (2)–(4)): two-site dimer declarations (`twoSiteHamiltonian` section).
-* `main.tex` (`arXiv:2301.13485v1`), lines 158–163 (Fig. 2) and
-  183–194 (Eq. (5)): three-site trimer declarations (`threeSiteHamiltonian` section).
+* `main.tex` (`arXiv:2301.13485v3`), lines 75–79 (Fig. 1) and
+  138–156 (Eqs. (3)–(5)): two-site dimer declarations (`twoSiteHamiltonian` section).
+* `main.tex` (`arXiv:2301.13485v3`), lines 158–163 (Fig. 2) and
+  183–194 (Eq. (6)): three-site trimer declarations (`threeSiteHamiltonian` section).
 
 ## Formalization Notes
 
@@ -745,4 +747,109 @@ theorem interior_lattice_point_threeSite_neg_pi_div_six {κ : ℂ} (hκ : κ ≠
     (by simpa using hmem 0 3 (by rw [hcarrier]; simp)) (by linarith) (by linarith) (by linarith)
     (by ring)
 
+/-- **Fig. 2a Amoeba Vacuole (`φ = -π / 6`, `κ ≠ 0`)**: the complementary component `C` of
+`Complex.amoeba (mvCharpoly (threeSiteAtBalanced κ (-Real.pi / 6))).polyZeroLocus` containing the
+shifted basepoint `p₀ := ![Real.log ‖κ‖, Real.log ‖κ‖ - Real.log 2]` is nonempty, open,
+connected, and bounded (a genuine bounded amoeba vacuole). -/
+theorem amoeba_vacuole_threeSite_neg_pi_div_six {κ : ℂ} (hκ : κ ≠ 0) :
+    let F := mvCharpoly (threeSiteAtBalanced κ (-Real.pi / 6))
+    let p₀ : Fin 2 → ℝ := ![Real.log ‖κ‖, Real.log ‖κ‖ - Real.log 2]
+    let C := connectedComponentIn (Complex.amoeba F.polyZeroLocus)ᶜ p₀
+    p₀ ∈ C ∧ IsOpen C ∧ IsConnected C ∧ Bornology.IsBounded C ∧
+      C ⊆ (Complex.amoeba F.polyZeroLocus)ᶜ := by
+  intro F p₀ C
+  have hF_scale : ∀ α lam : ℂ, F.eval ![κ * α, κ * lam] = κ ^ 3 * trimerF1.eval ![α, lam] := by
+    intro α lam
+    dsimp only [F]
+    rw [mvCharpoly_def, charpoly_threeSiteAtBalanced, tan_neg_pi_div_six,
+      ← sTrimer_def, trimerF1_def]
+    simp only [map_add, map_sub, map_neg, map_mul, map_pow, bivarToMvPoly_X, bivarToMvPoly_C,
+      Polynomial.aeval_X, Polynomial.aeval_C, MvPolynomial.algebraMap_eq,
+      MvPolynomial.eval_X, MvPolynomial.eval_C, Matrix.cons_val_zero, Matrix.cons_val_one]
+    push_cast
+    ring
+  let v₀ : Fin 2 → ℝ := ![Real.log ‖κ‖, Real.log ‖κ‖]
+  let e : (Fin 2 → ℝ) ≃ₜ (Fin 2 → ℝ) := Homeomorph.addRight v₀
+  have hp₀_eq : p₀ = e ![0, -Real.log 2] := by
+    ext i; fin_cases i <;> simp [p₀, e, v₀]; ring
+  have hamoeba_iff : ∀ y : Fin 2 → ℝ,
+      e y ∈ Complex.amoeba F.polyZeroLocus ↔ y ∈ Complex.amoeba trimerF1.polyZeroLocus := by
+    intro y
+    constructor
+    · intro hy
+      rcases Complex.mem_amoeba_iff.mp hy with ⟨w, hw_loc, hw_tor, hw_log⟩
+      let z : Fin 2 → ℂ := ![w 0 / κ, w 1 / κ]
+      refine Complex.mem_amoeba_iff.mpr ⟨z, ?_, ?_, ?_⟩
+      · rw [MvPolynomial.mem_polyZeroLocus_iff] at hw_loc ⊢
+        have hw_eq : ![κ * z 0, κ * z 1] = w := by
+          ext i; fin_cases i <;> simp [z, mul_div_cancel₀ _ hκ]
+        have hmul : κ ^ 3 * MvPolynomial.eval z trimerF1 = 0 := by
+          have hz_eq : ![z 0, z 1] = z := by ext i; fin_cases i <;> rfl
+          rw [← hz_eq, ← hF_scale, hw_eq, hw_loc]
+        exact (mul_eq_zero.mp hmul).resolve_left (pow_ne_zero 3 hκ)
+      · intro i; fin_cases i <;> exact div_ne_zero (hw_tor _) hκ
+      · ext i
+        have hi := congrFun hw_log i
+        rw [Complex.torusLog_apply] at hi ⊢
+        have hv₀ : v₀ i = Real.log ‖κ‖ := by fin_cases i <;> rfl
+        have hwi : ‖w i‖ / ‖κ‖ = Real.exp (y i) := by
+          have hlog : Real.log ‖w i‖ = y i + Real.log ‖κ‖ := by
+            simpa [e, hv₀] using hi
+          rw [← Real.exp_log (norm_pos_iff.mpr (hw_tor i)), hlog, Real.exp_add, Real.exp_log
+            (norm_pos_iff.mpr hκ), mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hκ)]
+        have hzi : z i = w i / κ := by fin_cases i <;> rfl
+        rw [hzi, norm_div, hwi, Real.log_exp]
+    · intro hy
+      rcases Complex.mem_amoeba_iff.mp hy with ⟨z, hz_loc, hz_tor, hz_log⟩
+      let w : Fin 2 → ℂ := ![κ * z 0, κ * z 1]
+      refine Complex.mem_amoeba_iff.mpr ⟨w, ?_, ?_, ?_⟩
+      · rw [MvPolynomial.mem_polyZeroLocus_iff] at hz_loc ⊢
+        have hw_eq : w = ![κ * z 0, κ * z 1] := rfl
+        have hz_eq : ![z 0, z 1] = z := by ext i; fin_cases i <;> rfl
+        rw [hw_eq, hF_scale, hz_eq, hz_loc, mul_zero]
+      · intro i; fin_cases i <;> exact mul_ne_zero hκ (hz_tor _)
+      · ext i
+        have hi := congrFun hz_log i
+        rw [Complex.torusLog_apply] at hi ⊢
+        have hv₀ : v₀ i = Real.log ‖κ‖ := by fin_cases i <;> rfl
+        have hwi : w i = κ * z i := by fin_cases i <;> rfl
+        rw [hwi, norm_mul, Real.log_mul (norm_ne_zero_iff.mpr hκ)
+          (norm_ne_zero_iff.mpr (hz_tor i)), hi]
+        simp [e, hv₀, add_comm]
+  obtain ⟨h1_mem, _, h1_conn, h1_bdd, h1_sub⟩ := trimerF1_vacuole_bounded
+  let C₁ := connectedComponentIn (Complex.amoeba trimerF1.polyZeroLocus)ᶜ ![0, -Real.log 2]
+  have hp₀_not : p₀ ∈ (Complex.amoeba F.polyZeroLocus)ᶜ := by
+    rw [Set.mem_compl_iff, hp₀_eq, hamoeba_iff]
+    exact h1_sub h1_mem
+  have hmem0 : p₀ ∈ C := mem_connectedComponentIn hp₀_not
+  have hopen : IsOpen C := (isClosed_amoeba_polyZeroLocus F).isOpen_compl.connectedComponentIn
+  have hconn : IsConnected C := isConnected_connectedComponentIn_iff.mpr hp₀_not
+  have hC_eq : C = e '' C₁ := by
+    refine le_antisymm ?_ ?_
+    · have himg : e.symm '' C ⊆ C₁ := by
+        refine (hconn.isPreconnected.image e.symm
+          e.symm.continuous.continuousOn).subset_connectedComponentIn
+          ⟨p₀, hmem0, by simp [hp₀_eq]⟩ ?_
+        rintro _ ⟨x, hx, rfl⟩
+        rw [Set.mem_compl_iff, ← hamoeba_iff, e.apply_symm_apply]
+        exact connectedComponentIn_subset _ _ hx
+      intro x hx
+      refine ⟨e.symm x, himg ⟨x, hx, rfl⟩, e.apply_symm_apply x⟩
+    · refine (h1_conn.isPreconnected.image e e.continuous.continuousOn).subset_connectedComponentIn
+        ⟨![0, -Real.log 2], h1_mem, hp₀_eq.symm⟩ ?_
+      rintro _ ⟨y, hy, rfl⟩
+      rw [Set.mem_compl_iff, hamoeba_iff]
+      exact h1_sub hy
+  obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall (0 : Fin 2 → ℝ)).mp h1_bdd
+  have hC_sub : C ⊆ Metric.closedBall (0 : Fin 2 → ℝ) (R + dist v₀ 0) := by
+    rw [hC_eq]
+    rintro _ ⟨y, hy, rfl⟩
+    rw [Metric.mem_closedBall]
+    calc dist (e y) 0 ≤ dist (e y) (e 0) + dist (e 0) 0 := dist_triangle _ _ _
+      _ = dist y 0 + dist v₀ 0 := by simp [e]
+      _ ≤ R + dist v₀ 0 := add_le_add (Metric.mem_closedBall.mp (hR hy)) le_rfl
+  exact ⟨hmem0, hopen, hconn, Metric.isBounded_closedBall.subset hC_sub,
+    connectedComponentIn_subset _ _⟩
+
 end Papers.arxiv_2301_13485
+

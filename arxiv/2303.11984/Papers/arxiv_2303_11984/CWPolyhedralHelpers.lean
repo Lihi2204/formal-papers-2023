@@ -31,9 +31,11 @@ recombination, and disjoint-union subcomplex homeomorphisms used in Sections 1 a
 - `Papers.arxiv_2303_11984.joinPowCW`, `Papers.arxiv_2303_11984.unreducedSuspensionCW`,
   `Papers.arxiv_2303_11984.iterSuspensionCW`: finite CW structures on iterated joins and
   suspensions.
+- `Papers.arxiv_2303_11984.hep_inl_pj`: homotopy extension property for a `0`-cell mapped via
+  `TopJoin.inl`.
 - `Papers.arxiv_2303_11984.wedgeThree_combine_homotopyEquiv`: combining three homotopy
   equivalences over a ternary wedge sum.
-- `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplex_sup_homeomorph`: disjoint union of
+- `Papers.arxiv_2303_11984.polyhedralJoinEmptySubcomplexSupHomeomorph`: disjoint union of
   vertex-disjoint subcomplex polyhedral joins.
 
 ## Source correspondence
@@ -339,7 +341,7 @@ lemma nonempty_polyhedralJoinEmptySubcomplex_of_ne_bot {ι : Type w} [Finite ι]
 
 /-- Disjoint union decomposition of `polyhedralJoinEmptySubcomplex (L₁ ⊔ L₂) X` for
 vertex-disjoint subcomplexes `L₁` and `L₂`. -/
-def polyhedralJoinEmptySubcomplex_sup_homeomorph {ι : Type w} [Finite ι]
+def polyhedralJoinEmptySubcomplexSupHomeomorph {ι : Type w} [Finite ι]
     {X : ι → Type u} [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
     [hCW : ∀ i, CWComplex (univ : Set (X i))] [hFin : ∀ i, RelCWComplex.Finite (univ : Set (X i))]
     {L₁ L₂ : PreAbstractSimplicialComplex ι} (hdis : Disjoint L₁.vertices L₂.vertices) :

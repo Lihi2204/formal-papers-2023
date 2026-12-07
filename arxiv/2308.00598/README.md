@@ -1,12 +1,14 @@
 # On the Properties of the Linear Conjugate Gradient Method (`arXiv:2308.00598`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zexian Liu and Qiao Li, *On the properties of the linear conjugate gradient method* (`arXiv:2308.00598`, dated `2023-08-01`, compiled source `NewCGQM.tex`).
 
 ## Source & Attribution
 
 - **Title**: On the properties of the linear conjugate gradient method
 - **Authors / Creators**: Zexian Liu and Qiao Li (School of Mathematics and Statistics, Guizhou University, Guiyang, 550025, China)
-- **Source**: [`arXiv:2308.00598`](https://arxiv.org/abs/2308.00598) (`arXiv math.OC (2023)`, publication date `2023-08-01`, compiled source `NewCGQM.tex`)
+- **Source**: [`arXiv:2308.00598v1`](https://arxiv.org/abs/2308.00598) (`arXiv math.OC (2023)`, publication date `2023-08-01`, compiled source `NewCGQM.tex`)
 - **Copyright**: Copyright © 2023 Zexian Liu and Qiao Li (retained by the authors under the license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0).

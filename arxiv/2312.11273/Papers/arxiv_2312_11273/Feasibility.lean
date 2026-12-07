@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lotte van Hezewijk, Nico Dellaert, Willem
    van Jaarsveld, "On non-negative auto-correlated integer demand processes", arXiv:2312.11273
-   (v1), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
+   (v2), https://arxiv.org/abs/2312.11273. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ Formalizes the two-moment feasibility characterization on `ℕ`, preservation of
 two-moment feasibility under simple exponential smoothing (SES) updates with matching smoothing
 constants, and counterexamples and sharp parameter boundaries for mismatched smoothing constants
 from van Hezewijk, Dellaert, and van Jaarsveld (2023), *On non-negative auto-correlated integer
-demand processes* (`arXiv:2312.11273v1`), under standard Lean axioms.
+demand processes* (`arXiv:2312.11273v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -80,14 +80,14 @@ demand processes* (`arXiv:2312.11273v1`), under standard Lean axioms.
 ## Formalization Notes
 
 1. **Lemma 3.1 (`input/3-DemandModel.tex` `\label{lemma:simple}`, `\eqref{eq:lemma-equations}`,
-   `arXiv:2312.11273v1`)**: At `μ = 0`, `natMomentLowerBound 0 = 0 ≤ σSq` holds for every
+   `arXiv:2312.11273v2`)**: At `μ = 0`, `natMomentLowerBound 0 = 0 ≤ σSq` holds for every
    `σSq > 0` (for example `σSq = 1`), although no `ℕ`-valued random variable has mean `0` and
    positive variance (`not_exists_nat_rv_zero_one`, `lemma_simple_counterexample_zero_one`).
    Adding the zero-mean boundary condition `μ = 0 → σSq = 0` (`IsNatMomentFeasible`) yields exact
    equivalence (`exists_nat_rv_mean_var_iff`), while `\eqref{eq:lemma-equations}` alone is
    necessary and sufficient for `μ > 0` (`exists_nat_rv_mean_var_iff_of_pos`).
 2. **Theorem 3.2 (`input/3-DemandModel.tex` `\label{theorem:feasible}` and `input/Proof.tex`
-   `\label{proof:feasible}`, `arXiv:2312.11273v1`)**:
+   `\label{proof:feasible}`, `arXiv:2312.11273v2`)**:
    - The variance lower-bound inequality `\eqref{eq:lemma-equations}` is preserved for all
      `α ∈ [0, 1]` (`ses_step_natMomentLowerBound_le`, `ses_natMomentLowerBound_le`), whereas at
      `α = 1` the feasible pair `(1 / 2, 1 / 4)` (`Bin(1, 1 / 2)`) with realization `d = 0` updates
@@ -101,7 +101,7 @@ demand processes* (`arXiv:2312.11273v1`), under standard Lean axioms.
      nonnegative expression `α (n - 1)(n - 2) + 2 (1 - α)(1 - δ_t) + α ^ 2 (n - δ_t) ^ 2`
      (`ses_above_case2c_identity`).
 3. **Theorem 3.3 (`input/3-DemandModel.tex` `\label{theorem:infeasible}`,
-   `\eqref{eq:counterexample-rewritten}`, `arXiv:2312.11273v1`)**: In
+   `\eqref{eq:counterexample-rewritten}`, `arXiv:2312.11273v2`)**: In
    `\eqref{eq:counterexample-rewritten}`, the `Bin(1, p)` zero-draw moment gap
    `(α p) ^ 2 + (α - β) (p - 2 p ^ 2)` becomes negative for some `p ∈ (0, 1)` if and only if
    `α < β` or `β < α (1 - α)`. Whenever `0 ≤ α < 1` and `α (1 - α) ≤ β ≤ α` (for example

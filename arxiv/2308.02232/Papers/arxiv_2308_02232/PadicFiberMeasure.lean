@@ -50,8 +50,8 @@ Section 4.1 of Xu and Zhu (*Error term in the Cohen-Lenstra heuristic via random
 ## Source correspondence
 
 * `Error_term.tex`:
-  - Section 1.2 (`\label{thm:main_thm0}`, lines 230--234) and Section 4.1 (proof of
-    `\label{thm:main_thm0}`, lines 833--860): `padicColModule`, `padicCoker`,
+  - Section 1.2 (`thm:main_thm0`, lines 230--234) and Section 4.1 (proof of
+    `thm:main_thm0`, lines 833--860): `padicColModule`, `padicCoker`,
     `haarMatrixMeasure`, `addHaarProbabilityMeasure_unique`, `measureReal_corank_toZMod_eq`,
     `measureReal_padicColModule_eq`.
 

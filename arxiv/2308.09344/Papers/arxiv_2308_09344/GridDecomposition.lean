@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Bao, Giulio Cerbai, Yunseo
    Choi, Katelyn Gan, Owen Zhang, "On a conjecture on pattern-avoiding machines",
-   arXiv:2308.09344 (v1), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
+   arXiv:2308.09344 (v2), https://arxiv.org/abs/2308.09344. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Data.Finset.Sort
 Constructs the left-to-right minima grid decomposition of a permutation and proves its cell-size
 and northeast-emptiness properties for `123`- and `132*`-avoiding permutations, following
 Section 3.1 of Bao, Cerbai, Choi, Gan, and Zhang, *On a conjecture on pattern-avoiding machines*
-(`arXiv:2308.09344v1`), under standard Lean axioms.
+(`arXiv:2308.09344v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Section 3.1 of Bao, Cerbai, Choi, Gan, and Zhang, *On a conjecture on pattern-av
 ## Source correspondence
 
 Corresponds to the grid-decomposition part of Section 3.1 (`\label{Dyck}`, lines 629–655) of
-`arXiv:2308.09344v1`:
+`arXiv:2308.09344v2`:
 
 - Grid decomposition definitions and sub-anti-diagonal emptiness (`\label{Dyck}`, lines 629–637):
   `lrMinList`, `horizontalStrip`, `verticalStrip`, `gridCell`, `gridCell_eq_empty_of_gt`.

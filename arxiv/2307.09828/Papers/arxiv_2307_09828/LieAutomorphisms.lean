@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Meljanac, S. Mignemi, "Realizations of
-   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v1),
+   the Yang-Poisson model on canonical phase space", arXiv:2307.09828 (v2),
    https://arxiv.org/abs/2307.09828. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Lie-Series vs. Algebraic Family Counterexample and Automorphism Group Realizations
 
 Formalization of the end of Section 3 of Meljanac and Mignemi, *Realizations of the Yang-Poisson
-model on canonical phase space* (`arXiv:2307.09828v1`), comprising:
+model on canonical phase space* (`arXiv:2307.09828v2`), comprising:
 1. An explicit phase-space counterexample disproving the claim after eqs. (30) and (33) that the
    Lie-series realization matches eqs. (17)-(18) for general `c₁ ∉ {0, 1/2, 1}`.
 2. Radial automorphism invariance `{G̃(x², p², z), M_{μν}} = 0` and general transport of `(1, 0)`

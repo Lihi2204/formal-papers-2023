@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Zhanhong Ye, Xiang Huang, Hongsheng Liu,
    Bin Dong, "Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving
    Parametric Partial Differential Equations", arXiv:2302.08263,
-   https://arxiv.org/abs/2302.08263v1, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
+   https://arxiv.org/abs/2302.08263v2, DOI: https://doi.org/10.1007/s42967-023-00293-7. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.TietzeExtension
 
 This module formalizes two components of Zhanhong Ye, Xiang Huang, Hongsheng Liu, and Bin Dong,
 *Meta-Auto-Decoder: A Meta-Learning Based Reduced Order Model for Solving Parametric Partial
-Differential Equations* (`arXiv:2302.08263v1`):
+Differential Equations* (`arXiv:2302.08263v2`):
 
 1. **Exact visualization ODE solution manifold in `C([-π, π], ℝ)`**: the parametric boundary-value
    problem `u'(x) = 2 (x - η) cos ((x - η) ^ 2)` on `(-π, π)` with boundary conditions
@@ -82,7 +82,7 @@ Differential Equations* (`arXiv:2302.08263v1`):
 
 ## Source correspondence
 
-* `sn-article.tex` (`arXiv:2302.08263v1`):
+* `sn-article.tex` (`arXiv:2302.08263v2`):
   - `sec:MAD_L`, `as:lowdim`, `fig:MADtr`, `fig:MADinfL`:
     `Papers.arxiv_2302_08263.visOdeDomain`, `Papers.arxiv_2302_08263.visOdeParamSet`,
     `Papers.arxiv_2302_08263.visOdeFun`, `Papers.arxiv_2302_08263.visOdeSol`,

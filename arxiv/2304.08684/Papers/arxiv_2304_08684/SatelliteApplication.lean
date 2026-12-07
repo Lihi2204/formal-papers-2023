@@ -47,10 +47,18 @@ Application to Satellite Orbit Transfers"*, `arXiv:2304.08684v1` (2023).
 
 ## Formalization Notes
 
-None in Section 3.3.
+* **`arXiv:2304.08684v1` Section 3.3 (`main.tex:341-362`)**:
+  Section 3.3 sketches an orbit-transfer safeguarding controller in prose while omitting its
+  analytical formula (`main.tex:360`) and reports numerical simulation results (`main.tex:362`),
+  and `satelliteBarrier` (`main.tex:358`) constrains only orbital radius `1.6 * R ≤ ‖r‖ ≤ 2.4 * R`
+  while leaving velocity `v` unconstrained so `satelliteFlow` is unbounded on
+  `Dynamics.safeSet (satelliteBarrier R)`. Accordingly, this module supplies the explicit analytic
+  radial velocity-resetting safeguarding controller `satelliteRadialController` and establishes
+  `satellite_orbital_safety_and_miet` on `satelliteBoundedSafeSet R Vmax` under an active-arc
+  velocity bound `‖(x i s).2‖ ≤ Vmax`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 
@@ -62,7 +70,7 @@ section SatelliteApplication
 
 /-- Orbital annulus barrier function `h(r, v) = (0.4 * R)^2 - (‖r‖ - 2 * R)^2` for a satellite
 orbiting a central body of mean radius `R > 0`. -/
-noncomputable def satelliteBarrier (R : ℝ)
+@[expose] noncomputable def satelliteBarrier (R : ℝ)
     (x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (2 / 5 * R) ^ 2 - (‖x.1‖ - 2 * R) ^ 2
 
@@ -72,7 +80,7 @@ theorem satelliteBarrier_apply (R : ℝ) (r v : EuclideanSpace ℝ (Fin 3)) :
     satelliteBarrier R (r, v) = (2 / 5 * R) ^ 2 - (‖r‖ - 2 * R) ^ 2 := rfl
 
 /-- Newton two-body orbital flow vector field `(r, v) ↦ (v, -(μ / ‖r‖^3) • r)`. -/
-noncomputable def satelliteFlow (μ : ℝ)
+@[expose] noncomputable def satelliteFlow (μ : ℝ)
     (x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   (x.2, (-(μ / ‖x.1‖ ^ 3)) • x.1)
@@ -84,7 +92,7 @@ theorem satelliteFlow_apply (μ : ℝ) (r v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Impulsive thruster reset map `((r, v), Δv) ↦ (r, v + Δv)` applying instantaneous velocity
 change `Δv`. -/
-def satelliteJump
+@[expose] def satelliteJump
     (x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
     (dv : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
@@ -97,7 +105,7 @@ theorem satelliteJump_apply (r v dv : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Safeguarding radial velocity-resetting impulsive thruster controller
 `K(r, v) = -κ * ((‖r‖ - 2 * R) / ‖r‖) • r - v` with `κ = 5 * (dBar + η) / R`. -/
-noncomputable def satelliteRadialController (R dBar η : ℝ)
+@[expose] noncomputable def satelliteRadialController (R dBar η : ℝ)
     (x : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   (-((5 * (dBar + η) / R) * ((‖x.1‖ - 2 * R) / ‖x.1‖))) • x.1 - x.2
@@ -330,7 +338,7 @@ theorem satelliteRadialController_isSafeguarding
 
 /-- Velocity-bounded safe annulus `{x ∈ Dynamics.safeSet (satelliteBarrier R) | ‖x.2‖ ≤ Vmax}`
 for the 3D satellite system. -/
-def satelliteBoundedSafeSet (R Vmax : ℝ) :
+@[expose] def satelliteBoundedSafeSet (R Vmax : ℝ) :
     Set (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :=
   {x ∈ Dynamics.safeSet (satelliteBarrier R) | ‖x.2‖ ≤ Vmax}
 

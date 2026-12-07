@@ -1,16 +1,18 @@
 # `arxiv-2303.14719`: Dense forests constructed from grids
 
-Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero megatheorems and zero open-conjecture hypotheses) of Victor Shirandami, *Dense forests constructed from grids* (`arXiv:2303.14719v1`, published in *Mathematische Zeitschrift*).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero megatheorems and zero open-conjecture hypotheses) of Victor Shirandami, *Dense forests constructed from grids* (`arXiv:2303.14719v2`, published in *Mathematische Zeitschrift*).
 
 ## Formalization Notes
 
-The notes below record four statement discrepancies encountered while formalizing Victor Shirandami, *Dense forests constructed from grids* (`arXiv:2303.14719v1`, `main.tex`). Each entry cites the exact compiled location in `arXiv:2303.14719v1`, explains the mathematical discrepancy, points to a compiling Lean 4 counterexample on genuine carriers satisfying all remaining hypotheses, and points to the sharp amended theorem(s). All paper declarations below are in `namespace Papers.arxiv_2303_14719`.
+The notes below record four statement discrepancies encountered while formalizing Victor Shirandami, *Dense forests constructed from grids* (`arXiv:2303.14719v2`, `main.tex`). Each entry cites the exact compiled location in `arXiv:2303.14719v2`, explains the mathematical discrepancy, points to a compiling Lean 4 counterexample on genuine carriers satisfying all remaining hypotheses, and points to the sharp amended theorem(s). All paper declarations below are in `namespace Papers.arxiv_2303_14719`.
 
 ---
 
 ### 1. Non-zero hypothesis `vᵢ ≠ 0` in Theorem 1.1(1)
 
-1. **Source location**: `main.tex` (`arXiv:2303.14719v1`), lines 109–122 (Theorem 1.1), item (1):
+1. **Source location**: `main.tex` (`arXiv:2303.14719v2`), lines 109–122 (Theorem 1.1), item (1):
    > "There do not exist vectors $\mathbf{v}_1, \dots, \mathbf{v}_k \in \mathbb{R}^n$ each with rationally dependent components such that $M_1 \mathbf{v}_1 = \dots = M_k \mathbf{v}_k$."
 2. **Explanation**: The zero vector $\mathbf{0} \in \mathbb{R}^n$ has rationally dependent components and satisfies $M_1 \mathbf{0} = \dots = M_k \mathbf{0} = \mathbf{0}$ for every tuple $(M_1, \dots, M_k) \in \mathrm{GL}_n(\mathbb{R})^k$. Consequently, item (1) as literally written never holds, whereas item (2) holds for generic pairs of matrices — in particular for $n = 2, k = 2$, $M_1 = I_2$, and $M_2 = \begin{pmatrix} 1 & \sqrt{2} \\ \sqrt{3} & 2 \end{pmatrix}$, since $\{1, \sqrt{2}, \sqrt{3}\}$ is $\mathbb{Q}$-linearly independent. In Section 2 (lines 242–246), the proof normalizes onto $\mathbb{S}^{n-1}$ by dividing by $\|M_1 \mathbf{v}_1\|_2$, which requires $M_1 \mathbf{v}_1 \neq \mathbf{0}$ (equivalently $\mathbf{v}_i \neq \mathbf{0}$ for all $i$).
 3. **Compiling Lean counterexample**: `gridsTheorem_literal_item1_counterexample` in `Papers/arxiv_2303_14719/DenseForest.lean`.
@@ -20,7 +22,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 2. Half-period endpoint shift in Lemma 3.1
 
-1. **Source location**: `main.tex` (`arXiv:2303.14719v1`), lines 313–324 (Lemma 3.1):
+1. **Source location**: `main.tex` (`arXiv:2303.14719v2`), lines 313–324 (Lemma 3.1):
    > "Let $\delta > 0$, $S \in \mathbb{N}$, and let $\mathbf{u} \in \mathbb{S}^d$ such that $\|\mathbf{u}\|_\infty = |u_{d+1}|$. If $\Sigma_S(\mathbf{u})$ is $\delta$-dense in $[0,1)^d$, then $\Delta_{\sqrt{d+1} S}(\mathbf{u})$ is $\delta$-dense in $[0,1)^{d+1}$."
 2. **Explanation**: In the proof (line 321), shifting from slice $F_0$ to an interior slice $F_\sigma$ ($\sigma \in (0, 1)$) misses one endpoint segment unless $T$ is enlarged by $|u_{d+1}|^{-1}/2$ to accommodate a centered shift $\tilde{\sigma} \in [-1/2, 1/2]$. Explicitly, for $d = 1$, $S = 1$, $\delta = \frac{19}{100}$, and $\mathbf{u} = (\frac{2}{\sqrt{13}}, \frac{3}{\sqrt{13}}) \in \mathbb{S}^1$ (with $\|\mathbf{u}\|_\infty = |u_2| = \frac{3}{\sqrt{13}}$):
    - $\Sigma_1(\mathbf{u}) = \{0, \frac{1}{3}, \frac{2}{3}\} \bmod 1$ has covering radius $\frac{1}{6} < \frac{19}{100}$, so $\Sigma_1(\mathbf{u})$ is $\delta$-dense in $[0,1)$.
@@ -34,7 +36,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 3. Monotonicity direction and reverse doubling in Proposition 4.2
 
-1. **Source location**: `main.tex` (`arXiv:2303.14719v1`), lines 467–482 (Proposition 4.2):
+1. **Source location**: `main.tex` (`arXiv:2303.14719v2`), lines 467–482 (Proposition 4.2):
    > "Let $f: \mathbb{R}_{>0} \to \mathbb{R}_{>0}$ be a monotonic increasing function such that $f(2\varepsilon)/f(\varepsilon) \ll 1$ as $\varepsilon \to 0^+$."
 2. **Explanation**: Visibility envelopes $V(\varepsilon)$ grow as $\varepsilon \to 0^+$: in the proof of Theorem 1.2 (line 577), the specialization $f(\varepsilon) = \varepsilon^{-d-\lambda}$ is *decreasing* on $(0, \infty)$ and satisfies the *reverse* doubling bound $f(\varepsilon/2)/f(\varepsilon) = 2^{d+\lambda} \ll 1$ (whereas $f(2\varepsilon)/f(\varepsilon) \le 1$ is automatic for any decreasing positive function). Under the literal hypotheses ("monotonic increasing" and $f(2\varepsilon)/f(\varepsilon) \ll 1$), taking $d = 2$, any $k \ge 1$ (in particular $k = 5 > d^2$), $M_i = I_3$, $R_i = I_3$, $\mathbf{g}_i = \mathbf{0}$, and $f(\varepsilon) = \varepsilon^{10}$ satisfies `StrictMonoOn f (Set.Ioi 0)` and $f(2\varepsilon)/f(\varepsilon) = 2^{10}$, while $F = \mathbb{Z}^3$ is not a dense forest (hence admits no visibility function $V(\varepsilon) \ll f(\varepsilon)$). Yet $2^l f(2^{-l})^{1 - 1/2} = 2^{-4l} \to 0$, so for every constant $C > 0$, the inequality $\|\mathbf{q}_i\|_\infty \le C \cdot 2^{-4l}$ has no nonzero integer solutions $\mathbf{q}_i \in \mathbb{Z}^3 \setminus \{\mathbf{0}\}$ for sufficiently large $l$.
 3. **Compiling Lean counterexample**: `complicatedProp_literal_monotone_counterexample` in `Papers/arxiv_2303_14719/MetricalObstruction.lean` (valid for all $k \ge 1$).
@@ -44,7 +46,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ### 4. Right-multiplication shear alignment in Theorem 1.3
 
-1. **Source location**: `main.tex` (`arXiv:2303.14719v1`), lines 149–178 (Equation (1.2) and Theorem 1.3):
+1. **Source location**: `main.tex` (`arXiv:2303.14719v2`), lines 149–178 (Equation (1.2) and Theorem 1.3):
    > "Assume $k > d^2$. Given $M_1, \dots, M_k \in \mathrm{GL}_{d+1}(\mathbb{R})$ and $\delta > 0$, for $\lambda_k$-almost all $(\mathbf{x}_1, \dots, \mathbf{x}_k) \in \mathbb{R}^{d \times k}$, and all $\mathbf{g}_1, \dots, \mathbf{g}_k \in \mathbb{R}^{d+1}$, the set $\bigcup_{j=1}^{d+1} Y_j F$ (where $Y_j \mathbf{e}_{d+1} = \mathbf{e}_j$) with $F = \bigcup_{i=1}^k (M_i T(\mathbf{x}_i) \cdot \mathbb{Z}^{d+1} + \mathbf{g}_i)$ is a dense forest admitting a visibility function $V(\varepsilon) \ll_{d,\delta} \varepsilon^{-d-\sigma_d(k)-\delta}$."
 2. **Explanation**: Right-multiplying by the upper-triangular shear $T(\mathbf{x})$ fixes the hyperplane $H_0 := \mathbb{R}^d \times \{0\}$ pointwise: $(M_i T(\mathbf{x}_i))^{-1} \mathbf{v} = T(-\mathbf{x}_i) M_i^{-1} \mathbf{v} = M_i^{-1} \mathbf{v}$ whenever $(M_i^{-1} \mathbf{v})_{d+1} = 0$. Consequently, the directions unaffected by $T(\mathbf{x}_i)$ are the transformed hyperplanes $Y_j M_i H_0$ rather than $Y_j H_0$. For general $M_i \in \mathrm{GL}_{d+1}(\mathbb{R})$ when $d \ge 2$, the intersection $\bigcap_{j=1}^{d+1} Y_j M_i H_0$ can contain a nonzero direction $\mathbf{w}$:
    - **Concrete counterexample ($d = 2, n = 3$, any $k$)**: With cyclic rotations $Y_0, Y_1, Y_2 \in \mathrm{SO}(3)$ satisfying $Y_j \mathbf{e}_3 = \mathbf{e}_{j+1}$ ($Y_2 = I_3$, $Y_0(x,y,z) = (z,x,y)$, $Y_1(x,y,z) = (y,z,x)$) and $M_i = M := \begin{pmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix} \in \mathrm{GL}_3(\mathbb{R})$, the vector $\mathbf{w} = (1, 1, 1)$ is fixed by every $Y_j$, and $(Y_j M T(\mathbf{x}_i))^{-1} \mathbf{w} = T(-\mathbf{x}_i) M^{-1} \mathbf{w} = T(-\mathbf{x}_i) \mathbf{e}_1 = \mathbf{e}_1 = (1, 0, 0)$ has rationally dependent components for every $\mathbf{x}_i \in \mathbb{R}^2$, every $j$, and every $i$. By Theorem 1.1 (`tfae_isDenseForest_gridUnion`), $\bigcup_j Y_j F$ is not a dense forest for *any* $(\mathbf{x}_1, \dots, \mathbf{x}_k)$ and *any* $(\mathbf{g}_1, \dots, \mathbf{g}_k)$ (so the conclusion fails on a set of full Lebesgue measure).
@@ -62,10 +64,10 @@ The notes below record four statement discrepancies encountered while formalizin
 - **Title**: *Dense forests constructed from grids*
 - **Author(s)**: Victor Shirandami
 - **Copyright**: Copyright © 2023 Victor Shirandami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.14719 (`arXiv:2303.14719v1`); DOI: https://doi.org/10.1007/s00209-023-03331-5; *Mathematische Zeitschrift*
+- **Source**: https://arxiv.org/abs/2303.14719 (`arXiv:2303.14719v2`); DOI: https://doi.org/10.1007/s00209-023-03331-5; *Mathematische Zeitschrift*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2303.14719v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2303.14719v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Architecture & Module Layout
 
@@ -88,7 +90,7 @@ The notes below record four statement discrepancies encountered while formalizin
 
 ## Source Correspondence
 
-| Paper Item (`arXiv:2303.14719v1`, `main.tex`) | Lean Declaration(s) (`Papers.arxiv_2303_14719`) | Status |
+| Paper Item (`arXiv:2303.14719v2`, `main.tex`) | Lean Declaration(s) (`Papers.arxiv_2303_14719`) | Status |
 |:--- |:--- |:--- |
 | Problem 1.1 (lines 92–98, 124) | `not_isDenseForest_single_honeycomb`, `exists_two_rotations_honeycomb_isDenseForest` | Faithful ($k = 2$ optimal) |
 | Theorem 1.1 (lines 109–122) | `tfae_isDenseForest_gridUnion`, `isDenseForest_gridUnion_iff`, `gridsTheorem_literal_item1_counterexample` | Repaired (Note 1: `v i ≠ 0`) |

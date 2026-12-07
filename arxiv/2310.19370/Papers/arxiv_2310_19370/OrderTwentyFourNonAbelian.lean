@@ -31,7 +31,7 @@ canonical representatives under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Q. Liao, W. Liu, and P.-L. Zhang, *Some properties of generalized Cayley graphs*,
-`arXiv:2310.19370v1`, Section 4, Case 6 (`|G| = 24`, lines 711–805).
+`arXiv:2310.19370v2`, Section 4, Case 6 (`|G| = 24`, lines 711–805).
 -/
 
 public section

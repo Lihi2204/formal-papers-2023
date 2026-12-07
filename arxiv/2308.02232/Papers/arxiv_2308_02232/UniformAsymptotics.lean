@@ -50,10 +50,10 @@ standard Lean axioms.
 ## Source correspondence
 
 * `Error_term.tex`:
-  - Section 1.3 (lines 305--342) and Section 4.1 (`\label{cor:uniform}`, lines 738--809):
+  - Section 1.3 (lines 305--342) and Section 4.1 (`cor:uniform`, lines 738--809):
     `markovDist_eq_markovPow`, `uniformMoment`, `uniformLeadVec`, `proj_delta_zero_uniform`,
     `abs_markovDist_transUniform_sub_approx_le`, `uniform_tv_convergence`, `cor_uniform`.
-  - Section 4.1 (`\label{rmk:comparetoFG15}`, lines 812--826): `compare_to_FG15`.
+  - Section 4.1 (`rmk:comparetoFG15`, lines 812--826): `compare_to_FG15`.
   - Section 4.2 (lines 915--930): `skewCentrosym_even_tv_asymptotic`,
     `skewCentrosym_even_full_tv_asymptotic`, `skewCentrosym_odd_tv_asymptotic`,
     `skewCentrosym_odd_full_tv_asymptotic`.
@@ -66,7 +66,7 @@ standard Lean axioms.
   with `(π_m(0)^{-2} - 1)^{1/2}` remains strictly valid.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_02232
 
@@ -95,7 +95,7 @@ theorem markovOp_pow_delta_zero_eq_markovDist {π : ℕ → ℝ} (hπ : ∀ i, 0
     {P : ℕ → ℕ → ℝ} (hP : IsMarkovMatrix P) (hrev : IsReversible P π)
     (hP_up : ∀ i j, i + 1 < j → P i j = 0) (n k : ℕ) :
     ((markovOp hπ hP hrev ^ n) (delta hπ 0)) k = (markovDist P n k : ℂ) := by
-  rw [markovOp_pow_delta, markovDist_eq_markovPow P hP_up]
+  rw [markovOp_pow_delta hπ hP hrev, markovDist_eq_markovPow P hP_up]
 
 /-- Modified total variation distance between `(markovOp hπ hP hrev ^ n) (delta hπ 0)` and
 `piVec hπ hπ_sum` expressed directly as `∑' k : ℕ, |markovDist P n k - π k|`. -/
@@ -133,7 +133,7 @@ theorem thetaM_lt_one {q m : ℝ} (hq : 1 < q) (hm : -1 < m) : thetaM q m < 1 :=
   linarith [piUniform_pos hq hm 1]
 
 /-- The `k`-th `q`-power moment `∑' i : ℕ, piUniform q m i * q ^ (k * i)` of `piUniform q m`. -/
-def uniformMoment (q m : ℝ) (k : ℕ) : ℝ :=
+@[expose] def uniformMoment (q m : ℝ) (k : ℕ) : ℝ :=
   ∑' i : ℕ, piUniform q m i * q ^ (k * i)
 
 theorem uniformMoment_def (q m : ℝ) (k : ℕ) :
@@ -262,7 +262,7 @@ theorem uniformMoment_two {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
 
 /-- Leading $q^{-1}$-eigenvector `ν = π_m - (1 + q^{-m})⁻¹ • (π_m ∘ q)` in
 `WeightedL2 (piUniform_pos hq hm)`. -/
-def uniformLeadVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
+@[expose] def uniformLeadVec {q m : ℝ} (hq : 1 < q) (hm : -1 < m) :
     WeightedL2 (piUniform_pos hq hm) :=
   uniformScaleVec hq hm 0 - (((1 + q ^ (-m))⁻¹ : ℝ) : ℂ) • uniformScaleVec hq hm 1
 

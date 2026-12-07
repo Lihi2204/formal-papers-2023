@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elod P. Csirmaz, Laszlo Csirmaz,
-   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v1),
+   "Synchronizing Many Filesystems in Near Linear Time", arXiv:2302.09666 (v2),
    https://arxiv.org/abs/2302.09666. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.SetTheory.Cardinal.Order
 
 Formalization of universal existence of parent-consistent lexicographic node orders, set-execution
 characterization of initial segments, concrete initial segments of the four-command example,
-stable-sort sequence canonization, and near-linear refluence checking from `arXiv:2302.09666v1`,
+stable-sort sequence canonization, and near-linear refluence checking from `arXiv:2302.09666v2`,
 proved under standard Lean axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brooks A. Butler, Philip E. Paré,
    "Collaborative Safety-Critical Control for Dynamically Coupled Networked Systems",
-   arXiv:2310.03289 (v1), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
+   arXiv:2310.03289 (v3), https://arxiv.org/abs/2310.03289. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,11 +16,11 @@ import PaperLib.Analysis.ODE.PiecewiseSmooth
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# High-Order Barrier Functions and Node-Level Viability (`arXiv:2310.03289v1`, Section 3)
+# High-Order Barrier Functions and Node-Level Viability (`arXiv:2310.03289v3`, Section 3)
 
 Formalization of scalar class-$\mathcal{K}$ differential comparison principles, high-order barrier
 functions (HOBFs), $k$-th order node-level barrier functions (NBFs), and forward invariance of the
-intersection of superlevel viability sets from Section 3 of Butler and Paré (`arXiv:2310.03289v1`),
+intersection of superlevel viability sets from Section 3 of Butler and Paré (`arXiv:2310.03289v3`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -50,7 +50,8 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `mem_hobfViabilitySet_of_isLocalForwardODESol_of_strict_boundary`,
   `hobfViabilitySet_isForwardInvariantOn_of_strict_boundary`,
   `hobfViabilitySet_isForwardInvariant_of_strict_boundary`,
-  `hobfViabilitySet_isForwardInvariant_of_pos`, `safeSet_mem_of_isNthOrderNBFWith_of_nhds`.
+  `hobfViabilitySet_isForwardInvariant_of_pos`, `safeSet_mem_of_isNthOrderNBFWith_of_nhds`,
+  `safeSet_mem_of_isNthOrderNBFWith_of_strict_boundary`.
 * Concrete $k = 2$ double-integrator active witness on `EuclideanSpace ℝ (Fin 2)`:
   `doubleIntDrift`, `doubleIntBarrier`, `doubleIntAlpha`, `doubleIntSol`,
   `doubleInt_nbf_witness`.
@@ -58,20 +59,21 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 - Source file: `main.tex` (lines 279–312).
-- `\label{eq:HO_funcs}`: `hobfPsi`, `hobfPsi_zero`, `hobfPsi_succ`.
-- `\label{eq:HO_sets}`: `hobfSet`, `hobfViabilitySet`.
+- Eq. (10): `hobfPsi`, `hobfPsi_zero`, `hobfPsi_succ`.
+- Eq. (11): `hobfSet`, `hobfViabilitySet`.
 - Definition 3 ($k$-th order NBF): `IsNthOrderNBFWith`, `IsNthOrderNBF`.
-- `\label{lem:NBF}`: `counterexample_unqualified_lemma1` (counterexample to the boundary-only
+- Lemma 1: `counterexample_unqualified_lemma1` (counterexample to the boundary-only
   statement), `hobfViabilitySet_isForwardInvariantOn_of_nhds`,
   `hobfViabilitySet_isForwardInvariant_of_nhds`,
   `hobfViabilitySet_isForwardInvariantOn_of_strict_boundary`,
   `hobfViabilitySet_isForwardInvariant_of_strict_boundary`.
-- `\label{eq:node_lvl_viab}`: `hobfViabilitySet_subset_safeSet`,
-  `safeSet_mem_of_isNthOrderNBFWith_of_nhds`.
+- Eq. (12): `hobfViabilitySet_subset_safeSet`,
+  `safeSet_mem_of_isNthOrderNBFWith_of_nhds`,
+  `safeSet_mem_of_isNthOrderNBFWith_of_strict_boundary`.
 
 ## Formalization Notes
 
-In `arXiv:2310.03289v1` (Section 3, Definition 3 and Lemma 1 `\label{lem:NBF}`), requiring only
+In `arXiv:2310.03289v3` (Section 3, Definition 3 and Lemma 1), requiring only
 $\psi_i^k(x) \ge 0$ on $\bigcap_{r=1}^k \mathcal{C}_i^r$ without a boundary nondegeneracy or
 open-neighborhood condition does not guarantee forward invariance of $\bigcap_{r=1}^k
 \mathcal{C}_i^r$: `counterexample_unqualified_lemma1` gives for every order $k \ge 1$ a constant
@@ -84,7 +86,7 @@ $\psi_i^{k-1}(x) = 0 \implies \psi_i^k(x) > 0$
 $C^{k-r}$ regularity of $f$ and $\alpha_i^r$ so higher-order Lie derivatives are well defined.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped ContDiff
@@ -330,7 +332,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Recursive sequence of high-order barrier functions $\psi^r$ ($0 \le r \le k$) associated to a
 vector field `f : E → E`, base barrier `h : E → ℝ`, and gain functions `α : Fin k → ℝ → ℝ`:
 $\psi^0 = h$ and $\psi^{r+1}(x) = \mathcal{L}_f \psi^r(x) + \alpha_r(\psi^r(x))$. -/
-noncomputable def hobfPsi {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) :
+@[expose] noncomputable def hobfPsi {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) :
     Fin (k + 1) → E → ℝ :=
   Fin.induction h (fun r prev x ↦ Dynamics.lieDeriv f prev x + α r (prev x))
 
@@ -373,7 +375,7 @@ theorem hobfPsi_two {k : ℕ} (hk : 2 ≤ k) (f : E → E) (h : E → ℝ) (α :
 
 /-- Individual $r$-th superlevel set $\mathcal{C}^{r+1} := \{x : \psi^r(x) \ge 0\}$ for
 `r : Fin k`. -/
-def hobfSet {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) (r : Fin k) : Set E :=
+@[expose] def hobfSet {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) (r : Fin k) : Set E :=
   {x : E | 0 ≤ hobfPsi f h α r.castSucc x}
 
 /-- Defining equation for `hobfSet`. -/
@@ -386,7 +388,7 @@ theorem mem_hobfSet_iff {k : ℕ} {f : E → E} {h : E → ℝ} {α : Fin k → 
     {x : E} : x ∈ hobfSet f h α r ↔ 0 ≤ hobfPsi f h α r.castSucc x := Iff.rfl
 
 /-- Intersection of superlevel sets $\bigcap_{r=0}^{k-1} \mathcal{C}^{r+1}$. -/
-def hobfViabilitySet {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) : Set E :=
+@[expose] def hobfViabilitySet {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) : Set E :=
   ⋂ r : Fin k, hobfSet f h α r
 
 /-- Defining equation for `hobfViabilitySet`. -/
@@ -394,7 +396,7 @@ theorem hobfViabilitySet_def {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k
     hobfViabilitySet f h α = ⋂ r : Fin k, hobfSet f h α r := rfl
 
 /-- Membership characterization for `hobfViabilitySet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_hobfViabilitySet_iff {k : ℕ} {f : E → E} {h : E → ℝ} {α : Fin k → ℝ → ℝ} {x : E} :
     x ∈ hobfViabilitySet f h α ↔ ∀ r : Fin k, 0 ≤ hobfPsi f h α r.castSucc x := by
   simp [hobfViabilitySet_def]
@@ -410,7 +412,7 @@ theorem hobfViabilitySet_subset_safeSet {k : ℕ} (hk : 0 < k) (f : E → E) (h 
 /-- Fixed-gain $k$-th order node-level barrier function (NBF) predicate: `h` is $C^k$, each `α r`
 is a differentiable class-$\mathcal{K}$ function, and `0 ≤ hobfPsi f h α (Fin.last k) x` on
 `hobfViabilitySet f h α`. -/
-def IsNthOrderNBFWith {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) : Prop :=
+@[expose] def IsNthOrderNBFWith {k : ℕ} (f : E → E) (h : E → ℝ) (α : Fin k → ℝ → ℝ) : Prop :=
   ContDiff ℝ (k : ℕ∞ω) h ∧
     (∀ r : Fin k, ODE.IsClassK (α r) ∧ Differentiable ℝ (α r)) ∧
     ∀ x ∈ hobfViabilitySet f h α, 0 ≤ hobfPsi f h α (Fin.last k) x
@@ -433,7 +435,7 @@ theorem isNthOrderNBFWith_iff {k : ℕ} {f : E → E} {h : E → ℝ} {α : Fin 
 /-- $k$-th order node-level barrier function (NBF) predicate: `h` is $C^k$ and there exist
 differentiable class-$\mathcal{K}$ functions `α : Fin k → ℝ → ℝ` witnessing
 `IsNthOrderNBFWith f h α`. -/
-def IsNthOrderNBF (f : E → E) (h : E → ℝ) (k : ℕ) : Prop :=
+@[expose] def IsNthOrderNBF (f : E → E) (h : E → ℝ) (k : ℕ) : Prop :=
   ∃ α : Fin k → ℝ → ℝ, IsNthOrderNBFWith f h α
 
 /-- Defining equation for `IsNthOrderNBF`. -/
@@ -1025,6 +1027,26 @@ theorem hobfViabilitySet_isForwardInvariant_of_strict_boundary {E : Type*} [Norm
   hobfViabilitySet_isForwardInvariantOn_of_strict_boundary hk isOpen_univ hf.contDiffOn
     hh.contDiffOn hα hα0 hα_diff0 fun x hx ↦ hstrict x hx.1
 
+/-- **Node-level viability corollary (strict boundary form)**: under `IsNthOrderNBFWith f h α`
+with `0 < k`, $C^{k-1}$ drift `f`, $C^{k-1-r}$ gains `α r`, and the strict boundary condition
+`hobfPsi f h α ⟨k - 1, _⟩ x = 0 → 0 < hobfPsi f h α (Fin.last k) x` on `hobfViabilitySet f h α`,
+any global trajectory starting in `hobfViabilitySet f h α` satisfies `0 ≤ h (x t)` for all
+`t ≥ 0`. -/
+theorem safeSet_mem_of_isNthOrderNBFWith_of_strict_boundary {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {k : ℕ} (hk : 0 < k) {f : E → E} {h : E → ℝ} {α : Fin k → ℝ → ℝ}
+    (hnbf : IsNthOrderNBFWith f h α) (hf : ContDiff ℝ ((k - 1 : ℕ) : ℕ∞ω) f)
+    (hα : ∀ r : Fin k, ContDiff ℝ ((k - 1 - r.1 : ℕ) : ℕ∞ω) (α r))
+    (hstrict : ∀ x ∈ hobfViabilitySet f h α,
+      hobfPsi f h α (⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ : Fin k).castSucc x = 0 →
+        0 < hobfPsi f h α (Fin.last k) x)
+    {x₀ : E} (hx₀ : x₀ ∈ hobfViabilitySet f h α) {x : ℝ → E}
+    (hx : ODE.IsGlobalForwardODESol f Set.univ x₀ x) {t : ℝ} (ht : 0 ≤ t) :
+    x t ∈ {z : E | 0 ≤ h z} :=
+  hobfViabilitySet_subset_safeSet hk f h α
+    (hobfViabilitySet_isForwardInvariant_of_strict_boundary hk hf hnbf.1 hα
+      (fun r ↦ (hnbf.2.1 r).1.map_zero) (fun r ↦ (hnbf.2.1 r).2 (0 : ℝ)) hstrict x₀ hx₀ x hx t
+      ht)
+
 /-- **High-order NBF forward invariance (strict positivity on the viability set)**: if
 `0 < hobfPsi f h α (Fin.last k) x` for all `x ∈ hobfViabilitySet f h α`, then
 `hobfViabilitySet f h α` is globally forward invariant (with no open-neighborhood assumption). -/
@@ -1055,19 +1077,20 @@ private noncomputable def p21 : E2 →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin
 
 /-- Critically damped planar double-integrator vector field on `EuclideanSpace ℝ (Fin 2)`:
 $\dot{x}_0 = x_1$, $\dot{x}_1 = -x_0 - 2 x_1$. -/
-noncomputable def doubleIntDrift (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def doubleIntDrift (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
   (x 1) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
     (-x 0 - 2 * x 1) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-- Linear barrier function $h(x) = 1 - x_0$ on `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def doubleIntBarrier (x : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 - x 0
+@[expose] noncomputable def doubleIntBarrier (x : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 - x 0
 
 /-- Linear class-$\mathcal{K}$ gains $\alpha_0 = \alpha_1 = \mathrm{id}$ for `doubleIntBarrier`. -/
-def doubleIntAlpha : Fin 2 → ℝ → ℝ := fun _ ↦ id
+@[expose] def doubleIntAlpha : Fin 2 → ℝ → ℝ := fun _ ↦ id
 
 /-- Explicit boundary-originating solution $x(t) = (t e^{-t}, (1 - t) e^{-t})$ of
 `doubleIntDrift` starting at $x(0) = (0, 1) \in \partial \mathcal{C}^2$. -/
-noncomputable def doubleIntSol (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def doubleIntSol (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (t * Real.exp (-t)) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
     ((1 - t) * Real.exp (-t)) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 

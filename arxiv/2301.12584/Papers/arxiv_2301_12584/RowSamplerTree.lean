@@ -32,8 +32,8 @@ Grigori, Buluc, and Demmel (`arXiv:2301.12584`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `neurips_2023.tex`, Section 3.1 (`\eqref{eq:partial_gram}`)
-  and Appendix A.5 (`\label{appendix:efficient_lemma_proof}`, Algorithm 3 `BuildSampler`).
+- `neurips_2023.tex`, Section 3.1 (Eq. (7), line 575)
+  and Appendix A.5 (lines 1247–1300, Algorithm 3 `BuildSampler`).
 
 ## Formalization Notes
 

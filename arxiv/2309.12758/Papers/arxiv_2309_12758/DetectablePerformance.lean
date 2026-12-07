@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert D. McAllister, Peyman Mohajerin
    Esfahani, "Distributionally Robust Model Predictive Control: Closed-loop Guarantees and
-   Scalable Algorithms", arXiv:2309.12758v1, https://arxiv.org/abs/2309.12758v1. Original paper
+   Scalable Algorithms", arXiv:2309.12758v2, https://arxiv.org/abs/2309.12758v2. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 Formalization of the Remark 3.1 (`\label{rem:detectable}`, `paper.tex:516-518`) extensions of
 Theorem 3.2 (`\label{thm:resie}`) and Corollary 3.3 (`\label{cor:mss}`) of Robert D. McAllister
 and Peyman Mohajerin Esfahani, *Distributionally Robust Model Predictive Control: Closed-loop
-Guarantees and Scalable Algorithms*, `arXiv:2309.12758v1`, under `DetectableStageCost`, $R \succ 0$,
+Guarantees and Scalable Algorithms*, `arXiv:2309.12758v2`, under `DetectableStageCost`, $R \succ 0$,
 and $P \succ 0$, all under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ and $P \succ 0$, all under standard Lean axioms.
 
 ## Source correspondence
 
-In `paper.tex` (`arXiv:2309.12758v1`):
+In `paper.tex` (`arXiv:2309.12758v2`):
 - Section 3.3, Remark 3.1 (`516-518`): `theorem_resie_of_detectable`,
   `corollary_mss_of_detectable`.
 

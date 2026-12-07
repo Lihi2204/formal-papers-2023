@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinpeng Li, Yue Liu, Jiaquan Lu, "Maximum
    Likelihood Estimation for Maximal Distribution under Sublinear Expectation",
-   arXiv:2301.05354, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
+   arXiv:2301.05354v1, https://arxiv.org/abs/2301.05354. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.Compactness.Compact
 # Maximum Likelihood Estimation for Independent Maximal Samples
 
 This module formalizes Section 3 of Xinpeng Li, Yue Liu, and Jiaquan Lu, *Maximum Likelihood
-Estimation for Maximal Distribution under Sublinear Expectation* (`arXiv:2301.05354`), proved
+Estimation for Maximal Distribution under Sublinear Expectation* (`arXiv:2301.05354v1`), proved
 entirely under standard Lean axioms.
 
 ## Main results
@@ -619,29 +619,58 @@ theorem singleCapacity_maximal {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpa
     [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
     {ℳ : Set (ProbabilityMeasure Ω)} {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Ω → ℝ} (hX : X ∈ 𝓗) (hX_cont : Continuous X)
-    (hmax : IsMaximal1D E μ_lo μ_hi X) (x_star : ℝ) :
+    {X : Ω → ℝ} (hX : X ∈ 𝓗) (hmax : IsMaximal1D E μ_lo μ_hi X) (x_star : ℝ) :
     singleCapacity ℳ X x_star = if x_star ∈ Set.Icc μ_lo μ_hi then 1 else 0 := by
+  rw [credalRepresented_def] at hrep
+  obtain ⟨hℳ_ne, _, hrep_eq⟩ := hrep
   obtain ⟨hμ_le, hmax_eq⟩ := isMaximal1D_iff.mp hmax
-  have hlim := tendsto_singleCapacity hE hrep hX hX_cont x_star
-  have heval : ∀ k, E (fun ω ↦ pointApprox x_star k (X ω)) =
-      sSup (pointApprox x_star k '' Set.Icc μ_lo μ_hi) := fun k ↦
-    hmax_eq _ (isBoundedLipFun_pointApprox x_star k).isLipFun
-  simp_rw [heval] at hlim
   have hne : (Set.Icc μ_lo μ_hi).Nonempty := Set.nonempty_Icc.mpr hμ_le
   by_cases hx : x_star ∈ Set.Icc μ_lo μ_hi
   · rw [ite_eq_left_iff.mpr (fun h ↦ (h hx).elim)]
-    have hconst : ∀ k, sSup (pointApprox x_star k '' Set.Icc μ_lo μ_hi) = 1 := fun k ↦ by
+    let φ : ℝ → ℝ := fun t ↦ -|t - x_star|
+    have hφ_lip : IsLipFun φ := ((isLipFun_id.sub (isLipFun_const x_star)).abs).neg
+    have hf_mem : (fun ω ↦ φ (X ω)) ∈ 𝓗 := hE.isLipClosed.comp_one hX hφ_lip
+    have hE_zero : E (fun ω ↦ φ (X ω)) = 0 := by
+      rw [hmax_eq φ hφ_lip]
       refine le_antisymm ?_ ?_
-      · refine csSup_le (hne.image _) ?_
-        rintro _ ⟨y, _, rfl⟩
-        exact pointApprox_le_one x_star k y
-      · have hbdd : BddAbove (pointApprox x_star k '' Set.Icc μ_lo μ_hi) :=
-          ⟨1, by rintro _ ⟨y, _, rfl⟩; exact pointApprox_le_one x_star k y⟩
-        rw [← pointApprox_self x_star k]
+      · refine csSup_le (hne.image φ) ?_
+        rintro _ ⟨t, _, rfl⟩
+        exact neg_nonpos.mpr (abs_nonneg _)
+      · have hbdd : BddAbove (φ '' Set.Icc μ_lo μ_hi) := ⟨0, by rintro _ ⟨_, _, rfl⟩; simp [φ]⟩
+        have h0 : φ x_star = 0 := by simp [φ]
+        rw [← h0]
         exact le_csSup hbdd ⟨x_star, hx, rfl⟩
-    simp_rw [hconst] at hlim
-    exact tendsto_nhds_unique hlim tendsto_const_nhds
+    obtain ⟨P, hP, hP_eq⟩ := (hrep_eq _ hf_mem).2.1
+    have hP_int : Integrable (fun ω ↦ |X ω - x_star|) (P : Measure Ω) := by
+      have heq : (fun ω ↦ |X ω - x_star|) = fun ω ↦ -φ (X ω) := by ext ω; simp [φ]
+      rw [heq]; exact ((hrep_eq _ hf_mem).1 P hP).neg
+    have hP_abs_zero : ∫ ω, |X ω - x_star| ∂(P : Measure Ω) = 0 := by
+      have heq : (fun ω ↦ |X ω - x_star|) = fun ω ↦ -φ (X ω) := by ext ω; simp [φ]
+      rw [heq, integral_neg, ← hP_eq, hE_zero, neg_zero]
+    have hae : ∀ᵐ ω ∂(P : Measure Ω), X ω = x_star := by
+      have h := (integral_eq_zero_iff_of_nonneg (fun _ ↦ abs_nonneg _) hP_int).mp hP_abs_zero
+      filter_upwards [h] with ω hω
+      exact sub_eq_zero.mp (abs_eq_zero.mp hω)
+    have hcompl_zero : (P : Measure Ω) {ω | X ω = x_star}ᶜ = 0 := ae_iff.mp hae
+    have hP_real_one : (P : Measure Ω).real {ω | X ω = x_star} = 1 := by
+      have h_eq_one : (P : Measure Ω) {ω | X ω = x_star} = 1 := by
+        refine le_antisymm (measure_mono (Set.subset_univ _) |>.trans_eq measure_univ) ?_
+        have h1 : (1 : ENNReal) = (P : Measure Ω) ({ω | X ω = x_star} ∪ {ω | X ω = x_star}ᶜ) := by
+          rw [Set.union_compl_self, measure_univ]
+        exact h1.le.trans ((measure_union_le _ _).trans_eq (by rw [hcompl_zero, add_zero]))
+      simp [Measure.real, h_eq_one]
+    rw [singleCapacity_apply, upperProb_apply]
+    have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | X ω = x_star}) ''
+        (ProbabilityMeasure.toMeasure '' ℳ)) := by
+      refine ⟨1, ?_⟩
+      rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+      exact measureReal_le_one
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨_, ⟨(P : Measure Ω), ⟨P, hP, rfl⟩, rfl⟩⟩ ?_
+      rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+      exact measureReal_le_one
+    · rw [← hP_real_one]
+      exact le_csSup hbdd ⟨(P : Measure Ω), ⟨P, hP, rfl⟩, rfl⟩
   · rw [ite_eq_right_iff.mpr (fun h ↦ (hx h).elim)]
     have hsep : ∃ δ : ℝ, 0 < δ ∧ ∀ y ∈ Set.Icc μ_lo μ_hi, δ ≤ |y - x_star| := by
       rw [Set.mem_Icc, not_and_or, not_le, not_le] at hx
@@ -670,7 +699,60 @@ theorem singleCapacity_maximal {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpa
           have hle : 1 + (k : ℝ) * δ ≤ 1 + (k : ℝ) * |y - x_star| := by
             gcongr; exact hδ y hy
           exact one_div_le_one_div_of_le hpos hle)
-    exact tendsto_nhds_unique hlim hzero
+    have hle_k : ∀ k : ℕ, singleCapacity ℳ X x_star ≤
+        sSup (pointApprox x_star k '' Set.Icc μ_lo μ_hi) := fun k ↦ by
+      let g : Ω → ℝ := fun ω ↦ pointApprox x_star k (X ω)
+      have hg_mem : g ∈ 𝓗 :=
+        hE.isLipClosed.comp_one hX (isBoundedLipFun_pointApprox x_star k).isLipFun
+      have hbdd_g : BddAbove ((fun μ : Measure Ω ↦ ∫ ω, g ω ∂μ) ''
+          (ProbabilityMeasure.toMeasure '' ℳ)) := by
+        refine ⟨1, ?_⟩
+        rintro _ ⟨μ, ⟨Q, hQ, rfl⟩, rfl⟩
+        have h1 : ∫ ω, g ω ∂(Q : Measure Ω) ≤ ∫ _ω, (1 : ℝ) ∂(Q : Measure Ω) :=
+          integral_mono ((hrep_eq g hg_mem).1 Q hQ) (integrable_const _) fun ω ↦
+            pointApprox_le_one x_star k (X ω)
+        simpa using h1
+      rw [singleCapacity_apply, upperProb_apply]
+      obtain ⟨P₀, hP₀⟩ := hℳ_ne
+      refine csSup_le ⟨_, ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩⟩ ?_
+      rintro _ ⟨μ, ⟨P, hP, rfl⟩, rfl⟩
+      have hg_int : Integrable g (P : Measure Ω) := (hrep_eq g hg_mem).1 P hP
+      have hmeas_le : (P : Measure Ω) {ω | X ω = x_star} ≤
+          ∫⁻ ω, ENNReal.ofReal (g ω) ∂(P : Measure Ω) := by
+        have hsub : {ω | X ω = x_star} ⊆ {ω | (1 : ENNReal) ≤ ENNReal.ofReal (g ω)} := fun ω hω ↦ by
+          change X ω = x_star at hω
+          change (1 : ENNReal) ≤ ENNReal.ofReal (g ω)
+          simp [g, hω]
+        have h1 := (measure_mono hsub).trans (by
+          simpa using mul_meas_ge_le_lintegral₀
+            (hg_int.aestronglyMeasurable.aemeasurable.ennreal_ofReal) 1)
+        exact h1
+      have hreal_le : (P : Measure Ω).real {ω | X ω = x_star} ≤ ∫ ω, g ω ∂(P : Measure Ω) := by
+        have hint_eq : ∫⁻ ω, ENNReal.ofReal (g ω) ∂(P : Measure Ω) =
+            ENNReal.ofReal (∫ ω, g ω ∂(P : Measure Ω)) :=
+          (ofReal_integral_eq_lintegral_ofReal hg_int
+            (ae_of_all _ fun ω ↦ pointApprox_nonneg x_star k (X ω))).symm
+        rw [hint_eq] at hmeas_le
+        have h2 := ENNReal.toReal_mono ENNReal.ofReal_lt_top.ne hmeas_le
+        rwa [ENNReal.toReal_ofReal
+          (integral_nonneg fun ω ↦ pointApprox_nonneg x_star k (X ω))] at h2
+      have hP_le_E : ∫ ω, g ω ∂(P : Measure Ω) ≤ E g := by
+        rw [(hrep_eq g hg_mem).2.2, upperExpectation_apply]
+        exact le_csSup hbdd_g ⟨(P : Measure Ω), ⟨P, hP, rfl⟩, rfl⟩
+      rw [hmax_eq _ (isBoundedLipFun_pointApprox x_star k).isLipFun] at hP_le_E
+      exact hreal_le.trans hP_le_E
+    have hnonneg : 0 ≤ singleCapacity ℳ X x_star := by
+      rw [singleCapacity_apply, upperProb_apply]
+      obtain ⟨P₀, hP₀⟩ := hℳ_ne
+      have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | X ω = x_star}) ''
+          (ProbabilityMeasure.toMeasure '' ℳ)) := by
+        refine ⟨1, ?_⟩
+        rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+        exact measureReal_le_one
+      exact ENNReal.toReal_nonneg.trans
+        (le_csSup hbdd ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩)
+    exact le_antisymm
+      (le_of_tendsto_of_tendsto tendsto_const_nhds hzero (Eventually.of_forall hle_k)) hnonneg
 
 /-- Dirac-measure supremum representation of the marginal point capacity for a 1D maximal random
 variable. -/
@@ -678,12 +760,12 @@ theorem singleCapacity_eq_dirac_max {Ω : Type*} [TopologicalSpace Ω] [Measurab
     [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
     {ℳ : Set (ProbabilityMeasure Ω)} {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Ω → ℝ} (hX : X ∈ 𝓗) (hX_cont : Continuous X)
+    {X : Ω → ℝ} (hX : X ∈ 𝓗)
     (hmax : IsMaximal1D E μ_lo μ_hi X) (x_star : ℝ) :
     singleCapacity ℳ X x_star =
       sSup ((fun μ ↦ (Measure.dirac μ).real {x_star}) '' Set.Icc μ_lo μ_hi) := by
   have hμ_le : μ_lo ≤ μ_hi := (isMaximal1D_iff.mp hmax).1
-  rw [singleCapacity_maximal hE hrep hX hX_cont hmax x_star]
+  rw [singleCapacity_maximal hE hrep hX hmax x_star]
   have hdirac_real : ∀ μ : ℝ,
       (Measure.dirac μ).real {x_star} = if μ = x_star then 1 else 0 := fun μ ↦ by
     rw [Measure.real, Measure.dirac_apply' μ (measurableSet_singleton x_star)]
@@ -780,28 +862,174 @@ theorem sampleCapacity_eq_maximalLikelihood {Ω : Type*} [TopologicalSpace Ω] [
     [OpensMeasurableSpace Ω] {𝓗 : Submodule ℝ (Ω → ℝ)} {E : (Ω → ℝ) → ℝ}
     {ℳ : Set (ProbabilityMeasure Ω)} {n : ℕ} (hn : 0 < n) {μ_lo μ_hi : ℝ}
     (hE : SublinearExpSpace 𝓗 E) (hrep : CredalRepresented 𝓗 E ℳ)
-    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    {X : Fin n → Ω → ℝ} (hX : ∀ i, X i ∈ 𝓗)
     (hiid : IsIIDFinSeq E X) (hmax : IsMaximal1D E μ_lo μ_hi (X ⟨0, hn⟩))
     (x : Fin n → ℝ) :
     sampleCapacity ℳ X x = maximalLikelihood x μ_lo μ_hi := by
+  have hrep' := hrep
+  rw [credalRepresented_def] at hrep'
+  obtain ⟨hℳ_ne, _, hrep_eq⟩ := hrep'
   obtain ⟨hind, hid⟩ := isIIDFinSeq_iff.mp hiid
   obtain ⟨hμ_le, hmax_eq⟩ := isMaximal1D_iff.mp hmax
-  rw [sampleCapacity_eq_prod_of_indep hE hrep hX hX_cont hind x]
   have hmax_all : ∀ i : Fin n, IsMaximal1D E μ_lo μ_hi (X i) := fun i ↦
     isMaximal1D_iff.mpr
       ⟨hμ_le, fun φ hφ ↦ (identicallyDistributed_iff.mp (hid i ⟨0, hn⟩) φ hφ).trans (hmax_eq φ hφ)⟩
-  have hsingle : ∀ i : Fin n,
-      singleCapacity ℳ (X i) (x i) = if x i ∈ Set.Icc μ_lo μ_hi then 1 else 0 := fun i ↦
-    singleCapacity_maximal hE hrep (hX i) (hX_cont i) (hmax_all i) (x i)
-  simp_rw [hsingle, maximalLikelihood_apply]
+  rw [maximalLikelihood_apply]
   by_cases hall : ∀ i, x i ∈ Set.Icc μ_lo μ_hi
   · rw [ite_eq_left_iff.mpr (fun h ↦ (h ⟨hμ_le, hall⟩).elim)]
-    exact Finset.prod_eq_one fun i _ ↦ ite_eq_left_iff.mpr fun h ↦ (h (hall i)).elim
+    have hE_prefix : ∀ (m : ℕ) (hm : m ≤ n),
+        E (fun ω ↦ -∑ i : Fin m, |X ⟨i.1, i.2.trans_le hm⟩ ω - x ⟨i.1, i.2.trans_le hm⟩|) = 0 := by
+      intro m
+      induction m with
+      | zero =>
+        intro hm
+        have heq : (fun ω ↦ -∑ i : Fin 0,
+              |X ⟨i.1, i.2.trans_le hm⟩ ω - x ⟨i.1, i.2.trans_le hm⟩|) = 0 := by
+          ext ω; simp
+        rw [heq]; exact hE.map_zero
+      | succ m ih =>
+        intro hm
+        have hm_le : m ≤ n := Nat.le_of_succ_le hm
+        have hm_lt : m < n := hm
+        have hsingle_m :
+            E (fun ω' ↦ -|X ⟨m, hm_lt⟩ ω' - x ⟨m, hm_lt⟩|) = 0 := by
+          let φ : ℝ → ℝ := fun t ↦ -|t - x ⟨m, hm_lt⟩|
+          have hφ_lip : IsLipFun φ := ((isLipFun_id.sub (isLipFun_const _)).abs).neg
+          rw [(isMaximal1D_iff.mp (hmax_all ⟨m, hm_lt⟩)).2 φ hφ_lip]
+          refine le_antisymm ?_ ?_
+          · refine csSup_le ((Set.nonempty_Icc.mpr hμ_le).image φ) ?_
+            rintro _ ⟨t, _, rfl⟩
+            exact neg_nonpos.mpr (abs_nonneg _)
+          · have hbdd : BddAbove (φ '' Set.Icc μ_lo μ_hi) :=
+              ⟨0, by rintro _ ⟨_, _, rfl⟩; simp [φ]⟩
+            have h0 : φ (x ⟨m, hm_lt⟩) = 0 := by simp [φ]
+            rw [← h0]
+            exact le_csSup hbdd ⟨x ⟨m, hm_lt⟩, hall ⟨m, hm_lt⟩, rfl⟩
+        by_cases hm0 : m = 0
+        · subst hm0
+          have heq : (fun ω ↦ -∑ i : Fin 1, |X ⟨i.1, i.2.trans_le hm⟩ ω -
+                x ⟨i.1, i.2.trans_le hm⟩|) =
+              fun ω ↦ -|X ⟨0, hm_lt⟩ ω - x ⟨0, hm_lt⟩| := by
+            ext ω; simp
+          rw [heq]; exact hsingle_m
+        · have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
+          let ψ : (Fin m → ℝ) × (Fin 1 → ℝ) → ℝ := fun p ↦
+            (-∑ i : Fin m, |p.1 i - x ⟨i.1, i.2.trans_le hm_le⟩|) +
+              (-|p.2 0 - x ⟨m, hm_lt⟩|)
+          have hfst : LipschitzWith 1 (Prod.fst : (Fin m → ℝ) × (Fin 1 → ℝ) → Fin m → ℝ) :=
+            LipschitzWith.of_dist_le_mul fun p q ↦ by simp [Prod.dist_eq]
+          have hsnd : LipschitzWith 1 (Prod.snd : (Fin m → ℝ) × (Fin 1 → ℝ) → Fin 1 → ℝ) :=
+            LipschitzWith.of_dist_le_mul fun p q ↦ by simp [Prod.dist_eq]
+          have hψ_lip : IsLipFun ψ := by
+            have h1 : IsLipFun (fun p : (Fin m → ℝ) × (Fin 1 → ℝ) ↦
+                -∑ i : Fin m, |p.1 i - x ⟨i.1, i.2.trans_le hm_le⟩|) :=
+              (isLipFun_sum Finset.univ fun i _ ↦
+                ((isLipFun_iff.mpr ⟨_, (LipschitzWith.eval i).comp hfst⟩).sub
+                  (isLipFun_const _)).abs).neg
+            have h2 : IsLipFun (fun p : (Fin m → ℝ) × (Fin 1 → ℝ) ↦
+                -|p.2 0 - x ⟨m, hm_lt⟩|) :=
+              ((isLipFun_iff.mpr ⟨_, (LipschitzWith.eval 0).comp hsnd⟩).sub
+                (isLipFun_const _)).abs.neg
+            exact h1.add h2
+          have heq_sum : (fun ω ↦ -∑ i : Fin (m + 1),
+                |X ⟨i.1, i.2.trans_le hm⟩ ω - x ⟨i.1, i.2.trans_le hm⟩|) =
+              fun ω ↦ ψ (fun i : Fin m ↦ X ⟨i.1, i.2.trans hm_lt⟩ ω,
+                fun _ ↦ X ⟨m, hm_lt⟩ ω) := by
+            ext ω
+            dsimp only [ψ]
+            rw [Fin.sum_univ_castSucc, neg_add_rev, add_comm]
+            rfl
+          rw [heq_sum,
+            isIndependentVec_iff.mp (isIndependentFinSeq_iff.mp hind m hm_lt hm1) ψ hψ_lip]
+          have hinner_eq : (fun ω ↦ E (fun ω' ↦ ψ (fun i : Fin m ↦ X ⟨i.1, i.2.trans hm_lt⟩ ω,
+                fun _ ↦ X ⟨m, hm_lt⟩ ω'))) =
+              fun ω ↦ -∑ i : Fin m,
+                |X ⟨i.1, i.2.trans_le hm_le⟩ ω - x ⟨i.1, i.2.trans_le hm_le⟩| := by
+            ext ω
+            let f_m : Ω → ℝ := fun ω' ↦ -|X ⟨m, hm_lt⟩ ω' - x ⟨m, hm_lt⟩|
+            have hf_m_mem : f_m ∈ 𝓗 :=
+              hE.isLipClosed.comp_one (hX ⟨m, hm_lt⟩)
+                (((isLipFun_id.sub (isLipFun_const _)).abs).neg)
+            have hrew : (fun ω' ↦ ψ (fun i : Fin m ↦ X ⟨i.1, i.2.trans hm_lt⟩ ω,
+                  fun _ ↦ X ⟨m, hm_lt⟩ ω')) =
+                fun ω' ↦ f_m ω' + (-∑ i : Fin m,
+                  |X ⟨i.1, i.2.trans_le hm_le⟩ ω - x ⟨i.1, i.2.trans_le hm_le⟩|) := by
+              ext ω'; dsimp only [ψ, f_m]; rw [add_comm]
+            rw [hrew, hE.map_add_const hf_m_mem, hsingle_m, zero_add]
+          rw [hinner_eq]
+          exact ih hm_le
+    let f : Ω → ℝ := fun ω ↦ -∑ i : Fin n, |X i ω - x i|
+    have hf_lip : IsLipFun (fun v : Fin n → ℝ ↦ -∑ i : Fin n, |v i - x i|) :=
+      (isLipFun_sum Finset.univ fun i _ ↦ ((isLipFun_coord i).sub (isLipFun_const _)).abs).neg
+    have hf_mem : f ∈ 𝓗 := isLipClosed_iff.mp hE.isLipClosed n X _ hX hf_lip
+    have hf_zero : E f = 0 := by
+      simpa [f] using hE_prefix n le_rfl
+    obtain ⟨P, hP, hP_eq⟩ := (hrep_eq f hf_mem).2.1
+    have hP_int : Integrable (fun ω ↦ ∑ i : Fin n, |X i ω - x i|) (P : Measure Ω) := by
+      have heq : (fun ω ↦ ∑ i : Fin n, |X i ω - x i|) = fun ω ↦ -f ω := by ext ω; simp [f]
+      rw [heq]; exact ((hrep_eq f hf_mem).1 P hP).neg
+    have hP_sum_zero : ∫ ω, (∑ i : Fin n, |X i ω - x i|) ∂(P : Measure Ω) = 0 := by
+      have heq : (fun ω ↦ ∑ i : Fin n, |X i ω - x i|) = fun ω ↦ -f ω := by ext ω; simp [f]
+      rw [heq, integral_neg, ← hP_eq, hf_zero, neg_zero]
+    have hae : ∀ᵐ ω ∂(P : Measure Ω), ∀ i : Fin n, X i ω = x i := by
+      have h := (integral_eq_zero_iff_of_nonneg
+        (fun _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hP_int).mp hP_sum_zero
+      filter_upwards [h] with ω hω i
+      have hterm := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ abs_nonneg (X j ω - x j)).mp hω i
+        (Finset.mem_univ i)
+      exact sub_eq_zero.mp (abs_eq_zero.mp hterm)
+    have hcompl_zero : (P : Measure Ω) {ω | ∀ i, X i ω = x i}ᶜ = 0 := ae_iff.mp hae
+    have hP_real_one : (P : Measure Ω).real {ω | ∀ i, X i ω = x i} = 1 := by
+      have h_eq_one : (P : Measure Ω) {ω | ∀ i, X i ω = x i} = 1 := by
+        refine le_antisymm (measure_mono (Set.subset_univ _) |>.trans_eq measure_univ) ?_
+        have h1 : (1 : ENNReal) =
+            (P : Measure Ω) ({ω | ∀ i, X i ω = x i} ∪ {ω | ∀ i, X i ω = x i}ᶜ) := by
+          rw [Set.union_compl_self, measure_univ]
+        exact h1.le.trans ((measure_union_le _ _).trans_eq (by rw [hcompl_zero, add_zero]))
+      simp [Measure.real, h_eq_one]
+    rw [sampleCapacity_apply, upperProb_apply]
+    have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | ∀ i, X i ω = x i}) ''
+        (ProbabilityMeasure.toMeasure '' ℳ)) := by
+      refine ⟨1, ?_⟩
+      rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+      exact measureReal_le_one
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨_, ⟨(P : Measure Ω), ⟨P, hP, rfl⟩, rfl⟩⟩ ?_
+      rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+      exact measureReal_le_one
+    · rw [← hP_real_one]
+      exact le_csSup hbdd ⟨(P : Measure Ω), ⟨P, hP, rfl⟩, rfl⟩
   · rw [ite_eq_right_iff.mpr (fun h ↦ (hall h.2).elim)]
     push Not at hall
     obtain ⟨i₀, hi₀⟩ := hall
-    exact Finset.prod_eq_zero (Finset.mem_univ i₀)
-      (ite_eq_right_iff.mpr fun h ↦ (hi₀ h).elim)
+    have hle_single : sampleCapacity ℳ X x ≤ singleCapacity ℳ (X i₀) (x i₀) := by
+      rw [sampleCapacity_apply, singleCapacity_apply, upperProb_apply, upperProb_apply]
+      obtain ⟨P₀, hP₀⟩ := hℳ_ne
+      have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | X i₀ ω = x i₀}) ''
+          (ProbabilityMeasure.toMeasure '' ℳ)) := by
+        refine ⟨1, ?_⟩
+        rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+        exact measureReal_le_one
+      refine csSup_le ⟨_, ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩⟩ ?_
+      rintro _ ⟨μ, ⟨Q, hQ, rfl⟩, rfl⟩
+      have hmono : (Q : Measure Ω).real {ω | ∀ i, X i ω = x i} ≤
+          (Q : Measure Ω).real {ω | X i₀ ω = x i₀} :=
+        measureReal_mono (fun _ hω ↦ hω i₀)
+      exact hmono.trans (le_csSup hbdd ⟨(Q : Measure Ω), ⟨Q, hQ, rfl⟩, rfl⟩)
+    have hsingle0 : singleCapacity ℳ (X i₀) (x i₀) = 0 := by
+      rw [singleCapacity_maximal hE hrep (hX i₀) (hmax_all i₀) (x i₀)]
+      exact ite_eq_right_iff.mpr fun h ↦ (hi₀ h).elim
+    have hnonneg : 0 ≤ sampleCapacity ℳ X x := by
+      rw [sampleCapacity_apply, upperProb_apply]
+      obtain ⟨P₀, hP₀⟩ := hℳ_ne
+      have hbdd : BddAbove ((fun μ : Measure Ω ↦ μ.real {ω | ∀ i, X i ω = x i}) ''
+          (ProbabilityMeasure.toMeasure '' ℳ)) := by
+        refine ⟨1, ?_⟩
+        rintro _ ⟨μ, ⟨Q, _, rfl⟩, rfl⟩
+        exact measureReal_le_one
+      exact ENNReal.toReal_nonneg.trans
+        (le_csSup hbdd ⟨(P₀ : Measure Ω), ⟨P₀, hP₀, rfl⟩, rfl⟩)
+    exact le_antisymm (hle_single.trans hsingle0.le) hnonneg
 
 /-- `(sampleMin hn x, sampleMax hn x)` is a minimax MLE for `maximalLikelihood x`. -/
 theorem isMinimaxMLE_maximalLikelihood {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
@@ -863,7 +1091,7 @@ theorem thmle_parametric {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpace Ω]
     {E : ℝ → ℝ → (Ω → ℝ) → ℝ}
     {ℳ : ℝ → ℝ → Set (ProbabilityMeasure Ω)}
     {X : Fin n → Ω → ℝ}
-    (hX : ∀ i, X i ∈ 𝓗) (hX_cont : ∀ i, Continuous (X i))
+    (hX : ∀ i, X i ∈ 𝓗)
     (hfam : ∀ μ_lo μ_hi, μ_lo ≤ μ_hi →
       SublinearExpSpace 𝓗 (E μ_lo μ_hi) ∧
       CredalRepresented 𝓗 (E μ_lo μ_hi) (ℳ μ_lo μ_hi) ∧
@@ -878,7 +1106,7 @@ theorem thmle_parametric {Ω : Type*} [TopologicalSpace Ω] [MeasurableSpace Ω]
   have heq : ∀ μ_lo μ_hi, μ_lo ≤ μ_hi →
       sampleCapacity (ℳ μ_lo μ_hi) X x = maximalLikelihood x μ_lo μ_hi := fun μ_lo μ_hi hle ↦ by
     obtain ⟨hE, hrep, hiid, hmax⟩ := hfam μ_lo μ_hi hle
-    exact sampleCapacity_eq_maximalLikelihood hn hE hrep hX hX_cont hiid hmax x
+    exact sampleCapacity_eq_maximalLikelihood hn hE hrep hX hiid hmax x
   have hiff : ∀ a b,
       IsMinimaxMLE (fun μ_lo μ_hi ↦ sampleCapacity (ℳ μ_lo μ_hi) X x) a b ↔
         IsMinimaxMLE (maximalLikelihood x) a b := fun a b ↦ by

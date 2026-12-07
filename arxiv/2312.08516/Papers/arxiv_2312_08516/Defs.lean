@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luigi Brugnano, Gianmarco Gurioli, Felice
    Iavernaro, "A shooting-Newton procedure for solving fractional terminal value problems",
-   arXiv:2312.08516v1, https://arxiv.org/abs/2312.08516, DOI:
+   arXiv:2312.08516v5, https://arxiv.org/abs/2312.08516, DOI:
    https://doi.org/10.1016/j.amc.2024.129164. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Continuous Formulations for Shooting-Newton Fractional Terminal Value Problems
 
-Defines the canonical continuous-time mathematical objects for `arXiv:2312.08516v1` under standard
+Defines the canonical continuous-time mathematical objects for `arXiv:2312.08516v5` under standard
 Lean axioms:
 
 - Jacobian matrix bridges between `EuclideanSpace ℝ (Fin m)` and `Matrix (Fin m) (Fin m) ℝ`, plus
@@ -48,7 +48,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `ShootingNewton5.tex` (`arXiv:2312.08516v1`):
+- `ShootingNewton5.tex` (`arXiv:2312.08516v5`):
   - `\label{tvp}`, `\label{Dalfa}`, `\label{Ialfa}`, `\label{ivp}`, `\label{sol0}`:
     `IsCaputoTVPSolution`, `IsNonautoCaputoTVPSolution`, `IsCaputoIVPSolution`,
     `IsNonautoCaputoIVPSolution`, `IsVolterraIVPSolution`, `IsNonautoVolterraIVPSolution`.

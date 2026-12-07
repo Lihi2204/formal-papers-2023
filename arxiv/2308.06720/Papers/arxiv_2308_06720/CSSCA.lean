@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xintai Chen, Biqian Feng, Yongpeng Wu,
    Derrick Wing Kwan Ng, Robert Schober, "Joint Beamforming and Antenna Movement Design for
-   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v1),
-   https://arxiv.org/abs/2308.06720v1. Original paper copyright (c) 2023 the author(s), licensed
+   Moveable Antenna Systems Based on Statistical CSI", arXiv:2308.06720 (v2),
+   https://arxiv.org/abs/2308.06720v2. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_06720.ChannelModel
 # CSSCA Recursive Quadratic Surrogates and Separable Subproblem Decomposition
 
 This module formalizes Section III-A and Section III-B (eqs. (12)–(18) and (20)–(22)) of
-`arXiv:2308.06720v1`: recursive quadratic objective surrogates, concave quadratic separation
+`arXiv:2308.06720v2`: recursive quadratic objective surrogates, concave quadratic separation
 constraint minorants, convex iterate updates, two-timescale Robbins–Monro step-size rules, and
 separable parallel decomposition of Problems (13) and (14).
 

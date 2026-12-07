@@ -27,7 +27,7 @@ import Papers.arxiv_2307_15596.TameClosure
 
 Formalization of the power-law KL theorem in arbitrary polynomially bounded o-minimal
 structures (underlying `Remarks 2.14–2.15` and `Remark 3.23` for globally subanalytic `ℝ_an`
-functionals) for `arXiv:2307.15596v1` ("Inexact Proximal Methods for Weakly Convex Functions" by
+functionals) for `arXiv:2307.15596v2` ("Inexact Proximal Methods for Weakly Convex Functions" by
 Pham Duy Khanh, Boris S. Mordukhovich, Vo Thanh Phat, and Dat Ba Tran), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

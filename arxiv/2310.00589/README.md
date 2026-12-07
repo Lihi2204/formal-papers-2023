@@ -1,5 +1,7 @@
 # Structural Controllability of Bilinear Systems on $\mathrm{SE}(n)$
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. Sanand Amita Dilip and Chirayu D. Athalye, *Structural Controllability
 of Bilinear Systems on $\mathrm{SE}(n)$* (`arXiv:2310.00589`), proved unconditionally under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -80,7 +82,7 @@ standard Lean axioms.
 - **Title**: *Structural Controllability of Bilinear Systems on $\mathbb{SE(n)}$*
 - **Author(s)**: A. Sanand Amita Dilip, Chirayu D. Athalye
 - **Copyright**: Copyright © 2026 A. Sanand Amita Dilip, Chirayu D. Athalye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.00589 (`arXiv:2310.00589`); DOI: https://doi.org/10.1007/s00498-026-00442-2; Mathematics of Control, Signals, and Systems
+- **Source**: https://arxiv.org/abs/2310.00589 (`arXiv:2310.00589v3`); DOI: https://doi.org/10.1007/s00498-026-00442-2; Mathematics of Control, Signals, and Systems
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

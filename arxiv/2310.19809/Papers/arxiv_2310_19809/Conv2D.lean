@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juncai He, Xinliang Liu, Jinchao Xu, "MgNO:
-   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v1),
-   https://arxiv.org/abs/2310.19809v1. Original paper copyright (c) 2023 the author(s), licensed
+   Efficient Parameterization of Linear Operators via Multigrid", arXiv:2310.19809 (v3),
+   https://arxiv.org/abs/2310.19809v3. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,11 +14,11 @@ public import PaperLib.Analysis.Fourier.CircularConvolution2D
 public import PaperLib.NumericalAnalysis.CircularConvolution
 
 /-!
-# Boundary Conditions, Multi-Channel 2D Convolutions, and LayerNorm (`arXiv:2310.19809v1`)
+# Boundary Conditions, Multi-Channel 2D Convolutions, and LayerNorm (`arXiv:2310.19809v3`)
 
 This module formalizes the discrete 2D multi-channel grid and convolution primitives for
 Juncai He, Xinliang Liu, and Jinchao Xu,
-*MgNO: Efficient Parameterization of Linear Operators via Multigrid* (`arXiv:2310.19809v1`):
+*MgNO: Efficient Parameterization of Linear Operators via Multigrid* (`arXiv:2310.19809v3`):
 
 ## Main declarations
 

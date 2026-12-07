@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahdi Esmaily, Dongjie Jia,
    "Stabilized finite element methods for the time-spectral convection-diffusion equation",
-   arXiv:2305.12038 (v1), https://arxiv.org/abs/2305.12038v1. Original paper copyright (c) 2023
+   arXiv:2305.12038 (v4), https://arxiv.org/abs/2305.12038v4. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ non-vacuity witness on `[0, L]` with `N ≥ 1` elements (`L > 0`), building on
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.12038v1`, Section 2.3):
+* `main.tex` (`arXiv:2305.12038v4`, Section 2.3):
   * : `re_galerkinWeakForm1D_star_self`, `galerkinWeakForm1D_unique`.
   * : `galerkinRootPlus_pow_ne_galerkinRootMinus_pow`,
     `galerkinWeakForm1D_unique_eq_galerkinNodalSol`.

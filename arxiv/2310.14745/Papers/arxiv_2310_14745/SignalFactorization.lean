@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evangelos Vlachos, Aryan Kaushik, Yonina C.
    Eldar, George C. Alexandropoulos, "Time-Domain Channel Estimation for Extremely Large MIMO
-   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v1),
+   THz Communication Systems Under Dual-Wideband Fading Conditions", arXiv:2310.14745 (v2),
    https://arxiv.org/abs/2310.14745. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Time-Domain Matrix Factorization and Beamspace Decomposition (Propositions 1 and 2)
 
-This module formalizes Proposition 1 and Proposition 2 of `arXiv:2310.14745v1`, establishing:
+This module formalizes Proposition 1 and Proposition 2 of `arXiv:2310.14745v2`, establishing:
 1. The Kronecker and block-diagonal input-output factorization
    $\mathbf{Y} = \mathbf{H}\mathbf{\Phi}\mathbf{E} + \mathbf{N}$ separating the effective
    multipath channel matrix $\mathbf{H}$ from the binary delay-shift matrix $\mathbf{E}$

@@ -1,5 +1,7 @@
 # Common Terms of Generalized Pell and Narayana's Cows Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bibhu Prasad Tripathy and Bijan Kumar Patel, *"Common terms of generalized Pell and Narayana's cows sequences"* (`arXiv:2307.03919v1`), solving the exponential Diophantine equation
 
 $$P_n^{(k)} = N_m$$

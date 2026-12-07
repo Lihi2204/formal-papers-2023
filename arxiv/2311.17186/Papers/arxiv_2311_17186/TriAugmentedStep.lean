@@ -27,7 +27,7 @@ consistency, admissible vector fields, and decoupled fiber cascade stability equ
 with the implicit-function-theorem slope-propagation and $p \mapsto p + 2$ order-of-asynchrony
 increment mechanism under standard Lean axioms from Section 5 (Remark 6) of Sören von der Gracht,
 Eddie Nijholt, and Bob Rink, *Higher order interactions lead to "reluctant" synchrony breaking*
-(`arXiv:2311.17186v2`).
+(`arXiv:2311.17186v3`).
 
 ## Main declarations
 

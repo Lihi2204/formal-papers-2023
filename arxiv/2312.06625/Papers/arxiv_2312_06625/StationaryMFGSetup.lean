@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ operator factorization (`Assumption \ref{hyp_pb}`), the equivalent compact and f
 reformulations, the penalty relaxation, and the block-diagonal nugget Cholesky regularization
 (`Remark \ref{rmk1dnugget}`) from Sections 3.1–3.2 of Guo, Mou, Yang, and Zhou, "Decoding Mean
 Field Games from Population and Environment Observations By Gaussian Processes"
-(`arXiv:2312.06625v1`), under standard Lean axioms.
+(`arXiv:2312.06625v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Field Games from Population and Environment Observations By Gaussian Processes"
 
 ## Source correspondence
 
-* Subsections `\ref{sub:ProbSMFG}` and `\ref{sub:OptProb}` (`arXiv:2312.06625v1`,
+* Subsections `\ref{sub:ProbSMFG}` and `\ref{sub:OptProb}` (`arXiv:2312.06625v2`,
   `\eqref{gsmfgs}`, `Problem \ref{st_prob}`, `\eqref{OptGPProb}`, `Assumption \ref{hyp_pb}`,
   `\eqref{OptGPProb_Cpt}`, `\eqref{OptGPProb_Cpttl}`, `\eqref{1drepre}`,
   `\eqref{OptGPProb_Cpttl_fin}`, `\eqref{OptGPProb_Cpttl_f_relax}`, and `Remark \ref{rmk1dnugget}`).

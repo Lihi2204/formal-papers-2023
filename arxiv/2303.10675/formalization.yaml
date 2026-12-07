@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2303.10675"
     source_category: "arxiv"
     arxiv: "2303.10675"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2023-03-19"
     updated_date: "2023-06-15"
     doi: "10.1109/LCSYS.2023.3285655"

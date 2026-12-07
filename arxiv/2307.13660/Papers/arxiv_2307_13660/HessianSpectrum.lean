@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladyslav Oles, "Computing the
-   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v1),
+   Gromov--Hausdorff distance using gradient methods", arXiv:2307.13660 (v4),
    https://arxiv.org/abs/2307.13660. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ spectral decomposition, the normalized nuclear-norm non-convexity measure $\math
 = \frac{\lambda^-}{\lambda^+ + \lambda^-}$, convexity at $c = 1$, Courant--Fischer lower bound,
 and asymptotic convergence $\mathrm{nconv}(\sigma_c) \to 1/2$ as $c \to \infty$ from Section 3.3
 of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradient
-methods* (`arXiv:2307.13660v1`).
+methods* (`arXiv:2307.13660v4`).
 
 ## Main declarations
 

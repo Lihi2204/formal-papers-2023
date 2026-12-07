@@ -27,10 +27,10 @@ Lopuhaä-Zwakenberg and Stoelinga (*Cost-damage analysis of attack trees*, `arXi
   inequalities `y v ≤ y w` for `AND`-gates and `y v ≤ ∑ w ∈ children v, y w` for `OR`-gates).
 - **Exact structure-function soundness (`structureFun_ge_of_bilpConstraints`)**: every feasible
   binary vector `y` satisfies `y v ≤ (if T.structureFun x v then 1 else 0)` where `x b = (y b = 1)`.
-- **Biobjective Pareto equivalence (Theorem 6 / `\label{thm:bilp}`)**: exact equivalence
+- **Biobjective Pareto equivalence (Theorem 6, `camready_heavy.tex:666`)**: exact equivalence
   `detDagBILP_eq_cdpf` between negated-damage/cost pairs `(-d, c)` from `C.cdpf` and the Pareto
   minima over feasible BILP vectors `y ∈ {0, 1}^V`.
-- **Single-objective ILP reductions for DgC and CgD (Theorem 7 / `\label{thm:ilp}`)**:
+- **Single-objective ILP reductions for DgC and CgD (Theorem 7, `camready_heavy.tex:704`)**:
   `dgc_eq_ilp` (`minimize -∑ d(v) y_v` subject to gate constraints and `∑ c(v) y_v ≤ U`) and
   `cgd_eq_ilp` (`minimize ∑ c(v) y_v` subject to gate constraints and `-∑ d(v) y_v ≤ -L`).
 - **Concrete factory BILP verification**: explicit instantiation of Theorem 6 on `factoryCD`.
@@ -49,11 +49,11 @@ Lopuhaä-Zwakenberg and Stoelinga (*Cost-damage analysis of attack trees*, `arXi
 ## Source correspondence
 
 - `camready_heavy.tex` (`arXiv:2304.05812v1`, Section 7, Appendix D):
-  - `\label{eq:bilp}`, `\label{eq:detdag}`: `CdAttackTree.detDagConstraints`,
+  - Eqs. (6)–(7) (`camready_heavy.tex:652–678`): `CdAttackTree.detDagConstraints`,
     `CdAttackTree.detDagCostProgram`, `CdAttackTree.detDagNegDamageProgram`, `CdAttackTree.bilpObj`
-  - `\label{thm:bilp}`, `\label{eq:bilppf}`: `CdAttackTree.detDagBILP_eq_cdpf`
+  - Theorem 6 & Eq. (16) (`camready_heavy.tex:666, 1316`): `CdAttackTree.detDagBILP_eq_cdpf`
   - Section 7.1 factory example (Example 7, L680–688): `CdAttackTree.factoryCD_bilp_minima`
-  - `\label{thm:ilp}`: `CdAttackTree.dgc_eq_ilp`, `CdAttackTree.cgd_eq_ilp`
+  - Theorem 7 (`camready_heavy.tex:704`): `CdAttackTree.dgc_eq_ilp`, `CdAttackTree.cgd_eq_ilp`
 
 ## Formalization Notes
 
@@ -64,7 +64,7 @@ the formalization matches Theorem 6 and verifies the factory example
 accordingly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_05812
 
@@ -92,7 +92,7 @@ instance instPartialOrder : PartialOrder BilpObjPair where
 
 /-- Characterization of coordinatewise `≤` on `BilpObjPair`. -/
 @[simp, grind =]
-theorem le_iff (p q : BilpObjPair) : p ≤ q ↔ p.fst ≤ q.fst ∧ p.snd ≤ q.snd := Iff.rfl
+theorem le_iff (p q : BilpObjPair) : p ≤ q ↔ p.fst ≤ q.fst ∧ p.snd ≤ q.snd := by rfl
 
 /-- Characterization of `<` on `BilpObjPair`. -/
 theorem lt_iff (p q : BilpObjPair) :
@@ -152,7 +152,7 @@ lemma detDagConstraints_def (C : CdAttackTree V) :
     C.detDagConstraints =
       {y : V → ℝ |
         (∀ v : V, C.tree.nodeType v = .and → ∀ w ∈ C.tree.children v, y v ≤ y w) ∧
-        (∀ v : V, C.tree.nodeType v = .or → y v ≤ ∑ w ∈ C.tree.children v, y w)} := rfl
+        (∀ v : V, C.tree.nodeType v = .or → y v ≤ ∑ w ∈ C.tree.children v, y w)} := by rfl
 
 /-- Cost-minimizing mixed-binary program backing the BILP / CgD formulation on canonical
 `Optimization.MixedBinaryProgram V Unit`. -/
@@ -189,7 +189,7 @@ def detDagFeasibleSet (C : CdAttackTree V) : Set (V → ℝ) :=
 @[simp, grind =]
 theorem mem_detDagFeasibleSet_iff {C : CdAttackTree V} {y : V → ℝ} :
     y ∈ C.detDagFeasibleSet ↔ Optimization.IsBinaryVec y ∧ y ∈ C.detDagConstraints :=
-  Iff.rfl
+  by rfl
 
 /-- Real indicator vector `y_v = 1` iff `S(x, v) = true` associated with attack `x`. -/
 noncomputable def attackToNodeVec (T : AttackTree V) (x : T.Attack) : V → ℝ :=
@@ -242,7 +242,7 @@ theorem bilpCostObj_attackToNodeVec (C : CdAttackTree V) (x : C.tree.Attack) :
     C.bilpCostObj (attackToNodeVec C.tree x) = (C.totalCost x : ℝ) := by
   rw [bilpCostObj, detDagCostProgram]
   dsimp only
-  rw [CdAttackTree.totalCost_def, NNReal.coe_sum]
+  rw [C.totalCost_def, NNReal.coe_sum]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   unfold attackToNodeVec
   rw [AttackTree.structureFun_bas x b.2]
@@ -261,6 +261,7 @@ theorem bilpNegDamageObj_attackToNodeVec (C : CdAttackTree V) (x : C.tree.Attack
 /-- Combined equivalence `bilpObj (attackToNodeVec x) = BilpObjPair.ofAttrPair (evalAttr x)`. -/
 theorem bilpObj_attackToNodeVec (C : CdAttackTree V) (x : C.tree.Attack) :
     C.bilpObj (attackToNodeVec C.tree x) = BilpObjPair.ofAttrPair (C.evalAttr x) := by
+  rw [bilpObj, BilpObjPair.ofAttrPair, CdAttackTree.evalAttr_def]
   ext
   · exact bilpNegDamageObj_attackToNodeVec C x
   · exact bilpCostObj_attackToNodeVec C x
@@ -276,7 +277,7 @@ theorem le_attackToNodeVec_of_feasible {C : CdAttackTree V} {y : V → ℝ}
     cases hvt : C.tree.nodeType v with
     | bas =>
       have hx : nodeVecToAttack C.tree y ⟨v, hvt⟩ = @decide (y v = 1) (Classical.propDecidable _) :=
-        rfl
+        by rfl
       unfold attackToNodeVec
       rw [AttackTree.structureFun_bas _ hvt, hx]
       rcases hy.1 v with hv0 | hv1

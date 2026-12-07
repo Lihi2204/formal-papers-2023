@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurycy Chwiłka, Jan Karbowski, "Explicit
    mutual information for simple networks and neurons with lognormal activities",
-   arXiv:2307.00017 (v1), https://arxiv.org/abs/2307.00017, DOI:
+   arXiv:2307.00017 (v2), https://arxiv.org/abs/2307.00017, DOI:
    https://doi.org/10.1103/PhysRevE.109.014117. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Preliminaries: Multivariate Lognormal Laws and Mutual Information
 
 This module formalizes Section II (Preliminaries, Eqs. (1)–(8)) of Chwiłka and Karbowski
-(`arXiv:2307.00017v1`) on top of canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2307.00017v2`) on top of canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Lognormal probability density (Eq. (1))**: `lognormalDensity`, its identification with
   `TauCeti.Probability.multivariateLogNormalPDFReal`, and its one-dimensional specialization.

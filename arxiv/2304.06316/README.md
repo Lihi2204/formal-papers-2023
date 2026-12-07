@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2304.06316`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Helen W.J. Zhang and Ying Zhong,
 *Asymptotics for $k$-crank of $k$-colored partitions* (`arXiv:2304.06316v1`, 2023 preprint;
 published in *Journal of Mathematical Analysis and Applications*, 2025,
@@ -20,16 +22,16 @@ repairs documented in [Formalization Notes](#formalization-notes).
 - **Source**: https://arxiv.org/abs/2304.06316 (`arXiv:2304.06316v1`, 2023); DOI: https://doi.org/10.1016/j.jmaa.2025.129447 (*Journal of Mathematical Analysis and Applications*, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Statement Coverage
 
-All declarations live in `namespace Papers.arxiv_2304_06316` and are re-exported by
-`Papers/arxiv-2304.06316.lean`.
+All declarations live in `namespace Papers.arxiv_2304_06316` across the modules under
+`Papers/arxiv_2304_06316/`.
 
 | Paper Result (`main.tex`) | Lean 4 Declaration(s) | Module |
 |---|---|---|
-| Theorem 1.1 (`L224`) | `kCrankModCount_asymp_reduced`, `kCrankModCount_asymp_prime` | `MainAsymptotics.lean` |
+| Theorem 1.1 (`L224`) | `kCrankModCount_asymp_reduced`, `kCrankModCount_asymp_prime` (disproof: `not_kCrankModCount_asymp_literal`) | `MainAsymptotics.lean`, `MainAsymptoticsCounterexample.lean` |
 | Theorem 1.2 (`L243`) | `kCrankModCount_isEquivalent_coloredPartitionCount`, `kCrankModCount_isEquivalent_asymp` | `MainAsymptotics.lean` |
 | Theorem 1.3 (`L253`) | `thresholdInequalityN`, `kCrankModCount_gt_of_lt`, `kCrankModCount_gt_of_lt_general` | `RankUnimodality.lean` |
 | Theorem 1.4 (`L261`) | `kCrankModCount_eventually_log_subadd` | `MainAsymptotics.lean` |
@@ -75,6 +77,8 @@ All declarations live in `namespace Papers.arxiv_2304_06316` and are re-exported
   `CircleMethodAsympBounds.lean`: circle-method decomposition, Lemmas 4.2--4.4, $O(n^\varepsilon)$
   bounds for all $1 \le k \le 12$, and Proposition 3.2.
 - `MainAsymptotics.lean`: Theorems 1.1, 1.2, 1.4, 1.5, and Corollary 1.6.
+- `MainAsymptoticsCounterexample.lean`: literal unreduced Eq. (1.4) (`literalAsympM`) and
+  composite-modulus counterexample (`not_kCrankModCount_asymp_literal`) for Theorem 1.1.
 - `RankInequalities.lean`, `RankUnimodality.lean`: literal disproofs of Lemma 4.1, repaired
   Lemma 4.1, and Theorem 1.3 with constructive threshold `thresholdInequalityN`.
 - `ThreeColorPartitionBounds.lean`, `ThreeColorCrankBounds.lean`, `ThreeColorBounds.lean`,
@@ -94,7 +98,7 @@ lake exe module-system 'Papers.arxiv_2304_06316'
 ## Formalization Notes
 
 Source paper: Helen W.J. Zhang and Ying Zhong, *Asymptotics for $k$-crank of $k$-colored
-partitions*, `arXiv:2304.06316` (`main.tex`,
+partitions*, `arXiv:2304.06316v1` (`main.tex`,
 DOI: `10.1016/j.jmaa.2025.129447`).
 
 All discrepancies below are local/repairable: every counterexample is proved under standard
@@ -169,7 +173,7 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
 
 ### 4. GCD reduction for composite odd moduli $c$ in Theorem 1.1 and Lemma 5.1
 
-- **Location**: `main.tex:227--238` (Eq. (1.2)), `main.tex:1219--1239`
+- **Location**: `main.tex:227--238` (Eq. (1.4)), `main.tex:1219--1239`
   (Eq. (5.1), Lemma 5.1).
 - **Discrepancy**: Theorem 1.1 and Eq. (5.1) substitute Proposition 3.2 (which
   assumes $\gcd(a, c) = 1$) at $(\beta, c)$ for every $1 \le \beta \le c - 1$. When $c$ is a
@@ -178,14 +182,19 @@ Lean axioms, every affected statement is repaired sharply, and all downstream ma
   $\beta_1 = \beta / g$. In particular, for $c = 9$, the $\beta = 3, 6$ terms enter with
   modulus $c_1 = 3$ and Bessel argument $\mu(n) / 3 > \mu(n) / 9$, exceeding the literal $G_1$
   exponent $\mu(n)/c$ in Lemma 5.1.
-- **Counterexample**: `Papers.arxiv_2304_06316.not_lem_bound_G1_composite`
-  (`ThreeColorPartitionBounds.lean`) refutes the literal $|G_1|$ bound of Lemma 5.1 at composite
-  odd modulus $c = 9$, $a = 1$, $n = 75$ (see also `not_b_main_literal_T0_composite` above for
-  the analogous composite-$c$ discrepancy in Lemma 4.1).
+- **Counterexamples**:
+  - For Theorem 1.1, `Papers.arxiv_2304_06316.not_kCrankModCount_asymp_literal`
+    (`MainAsymptoticsCounterexample.lean`) refutes the literal unreduced Eq. (1.4)
+    (`literalAsympM`) at composite odd modulus $c = 9$, $k = 3$, $a = 1$, $\varepsilon = 1/4$
+    (where the $\beta = 3, 6$ terms combine to produce a $-e^{\mu(n)/3}/9$ discrepancy).
+  - For Lemma 5.1, `Papers.arxiv_2304_06316.not_lem_bound_G1_composite`
+    (`ThreeColorPartitionBounds.lean`) refutes the literal $|G_1|$ bound at composite odd
+    modulus $c = 9$, $a = 1$, $n = 75$ (see also `not_b_main_literal_T0_composite` above for
+    the analogous composite-$c$ discrepancy in Lemma 4.1).
 - **Repair**:
   - For Theorem 1.1, `Papers.arxiv_2304_06316.kCrankModCount_asymp_reduced`
     (`MainAsymptotics.lean`) proves the exact expansion with reduced $(\beta_1, c_1)$ for all
-    odd $c$, while `Papers.arxiv_2304_06316.kCrankModCount_asymp_prime` recovers Eq. (1.2)
+    odd $c$, while `Papers.arxiv_2304_06316.kCrankModCount_asymp_prime` recovers Eq. (1.4)
     verbatim for odd prime $c$.
   - For Lemma 5.1, `Papers.arxiv_2304_06316.norm_crankThreeG1_le_of_prime`
     (`ThreeColorCrankBounds.lean`) proves the literal $|G_1|$ bound for prime $c$,

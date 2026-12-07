@@ -1,15 +1,17 @@
-# Many Hamiltonian Subsets in Large Graphs with Given Density (`arXiv:2301.07467v2`)
+# Many Hamiltonian Subsets in Large Graphs with Given Density (`arXiv:2301.07467v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Stijn Cambie, Jun Gao, and Hong Liu, *Many Hamiltonian subsets in large
-graphs with given density*, `arXiv:2301.07467` (`arXiv:2301.07467v2`, published in *Combinatorics,
+graphs with given density*, `arXiv:2301.07467` (`arXiv:2301.07467v1`, published in *Combinatorics,
 Probability and Computing*, 2023, DOI: https://doi.org/10.1017/s0963548323000317).
 
 ## Formalization Notes
 
 Source: Stijn Cambie, Jun Gao, and Hong Liu, *Many Hamiltonian subsets in large graphs with given
-density*, `arXiv:2301.07467` (`arXiv:2301.07467v2`, `main.tex`).
+density*, `arXiv:2301.07467` (`arXiv:2301.07467v1`, `main.tex`).
 
-Four intermediate or concluding statements in `main.tex` (`arXiv:2301.07467v2`) omit minor
+Four intermediate or concluding statements in `main.tex` (`arXiv:2301.07467v1`) omit minor
 parameter/minimum-order threshold hypotheses or state "perfect matching" on an odd-order clique. All
 main results of the paper (Theorem 1.1, Theorem 1.2, and Proposition 1.3) hold as stated without
 additional hypotheses. Each entry below records the exact compiled location in `main.tex`, a
@@ -118,7 +120,7 @@ machine-checked counterexample or disproof on `SimpleGraph`, and the sharp amend
 - **Title**: *Many Hamiltonian subsets in large graphs with given density*
 - **Author(s)**: Stijn Cambie, Jun Gao, Hong Liu
 - **Copyright**: Copyright © 2023 Stijn Cambie, Jun Gao, Hong Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2301.07467 (`arXiv:2301.07467`, `arXiv:2301.07467v2`); DOI: https://doi.org/10.1017/s0963548323000317; Combinatorics, Probability and Computing
+- **Source**: https://arxiv.org/abs/2301.07467 (`arXiv:2301.07467`, `arXiv:2301.07467v1`); DOI: https://doi.org/10.1017/s0963548323000317; Combinatorics, Probability and Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

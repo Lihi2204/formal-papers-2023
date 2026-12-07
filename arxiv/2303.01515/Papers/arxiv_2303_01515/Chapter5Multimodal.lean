@@ -11,35 +11,37 @@ module
 -/
 
 public import Papers.arxiv_2303_01515.Chapter5Smoothness
+public import Papers.arxiv_2303_01515.DescentAndCoercivity
 
 import Mathlib.Topology.Bases
 
 /-!
 # Chapter 5: Joint Multimodal MRI Reconstruction and Synthesis LOA Convergence
 
-Formalization of Algorithm 2 (`alg:lda_chp5`), fixed-`ε` inner convergence (`lem:inner_chp5`),
-smoothed objective decay (repaired `lem:phi_decay_chp5` with `+ 3 m ε`), and Clarke stationary
-subsequence convergence (`theorem`) for the Chapter 5 joint multimodal MRI reconstruction and
-synthesis model from Wanyu Bian's dissertation *Optimization-Based Deep learning methods for
-Magnetic Resonance Imaging Reconstruction and Synthesis* (`arXiv:2303.01515v1`), proved under
-standard Lean axioms.
+Formalization of Chapter 5 Algorithm 1 (`alg:lda_chp5`), fixed-`ε` inner convergence
+(`lem:inner_chp5`), smoothed objective decay (repaired `lem:phi_decay_chp5` with `+ 3 m ε`), and
+Clarke stationary subsequence convergence (Theorem 3, `theorem`) for the Chapter 5 joint
+multimodal MRI reconstruction and synthesis model from Wanyu Bian's dissertation
+*Optimization-Based Deep learning methods for Magnetic Resonance Imaging Reconstruction and
+Synthesis* (`arXiv:2303.01515v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- Algorithm 2 (`alg:lda_chp5`): `multimodalStep`, `multimodalFixedSeq`, `multimodalIter`,
+- Chapter 5 Algorithm 1 (`alg:lda_chp5`): `multimodalStep`, `multimodalFixedSeq`, `multimodalIter`,
   `multimodalState`, `multimodalEps`, `multimodalReducesAt`.
 - Convergence lemmas and main theorem: `multimodalFixedSeq_grad_tendsto_zero`,
   `multimodalFixedSeq_exists_grad_lt`, `multimodalFixedSeq_exceedance_le` (`lem:inner_chp5`),
   `multimodalIter_psi_add_eps_antitone_step`, `multimodalIter_psi_add_eps_le`
   (`lem:phi_decay_chp5`), `multimodalIter_exists_next_reduction`,
-  `multimodalIter_subseq_clarke_stationary` (`theorem`),
+  `multimodalIter_subseq_clarke_stationary` (Theorem 3, `theorem`),
   `chapter5_multimodal_nonvacuous_witness`.
 
 ## Source correspondence
 
-- `tex/chapter5.tex` (lines 107–113): Main Theorem (`theorem`) and coercivity assumption.
-- `tex/chapter5.tex` (lines 133–197): Lemma `lem:inner_chp5`, Lemma `lem:phi_decay_chp5`, proof of
-  Theorem 1, and Algorithm 2 (`alg:lda_chp5`).
+- `tex/chapter5.tex` (lines 107–113): Main Theorem (Theorem 3, `theorem`) and coercivity
+  assumption.
+- `tex/chapter5.tex` (lines 133–197): Lemma 6 (`lem:inner_chp5`), Lemma 7 (`lem:phi_decay_chp5`),
+  proof of Theorem 3, and Chapter 5 Algorithm 1 (`alg:lda_chp5`).
 
 ## Formalization Notes
 
@@ -56,7 +58,7 @@ public section
 
 namespace Papers.arxiv_2303_01515
 
-/-! ### Part 2: Algorithm 2 (`alg:lda_chp5`) -/
+/-! ### Part 2: Chapter 5 Algorithm 1 (`alg:lda_chp5`) -/
 
 section Algorithm2
 
@@ -70,7 +72,7 @@ variable (h : Fin 3 → Fin m → E → F)
 variable (gSyn : WithLp 2 (FeatureTensor m F × FeatureTensor m F) → E) (γ : ℝ)
 
 /-- One backtracking gradient descent update for the Chapter 5 smoothed objective `Ψ^ε`
-(Algorithm 2, Lines 3–8). -/
+(Chapter 5 Algorithm 1, Lines 3–8). -/
 noncomputable def multimodalStep (ε : ℝ) (X : MultimodalState E)
     (αInit ρ a : ℝ) : MultimodalState E :=
   X - gdBacktrackStep (multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε)
@@ -92,6 +94,13 @@ noncomputable def multimodalFixedSeq (ε : ℝ) (X₀ : MultimodalState E)
   | t + 1 => multimodalStep A₁ A₂ f₁ f₂ h gSyn γ ε
       (multimodalFixedSeq ε X₀ αInit ρ a t) (αInit t) ρ a
 
+/-- Definitional equation for `multimodalFixedSeq`. -/
+theorem multimodalFixedSeq_def (ε : ℝ) (X₀ : MultimodalState E) (αInit : ℕ → ℝ) (ρ a : ℝ) :
+    multimodalFixedSeq A₁ A₂ f₁ f₂ h gSyn γ ε X₀ αInit ρ a =
+      Nat.rec X₀ (fun t xt ↦
+        multimodalStep A₁ A₂ f₁ f₂ h gSyn γ ε xt (αInit t) ρ a) := by
+  funext t; induction t with | zero => rfl | succ t ih => simp [multimodalFixedSeq, ih]
+
 /-- Initial iterate of `multimodalFixedSeq`. -/
 @[simp]
 theorem multimodalFixedSeq_zero (ε : ℝ) (X₀ : MultimodalState E) (αInit : ℕ → ℝ) (ρ a : ℝ) :
@@ -111,7 +120,7 @@ section IterSeq
 
 variable (X₀ : MultimodalState E) (ε₀ : ℝ) (αInit : ℕ → ℝ) (ρ η a σ : ℝ)
 
-/-- Full Algorithm 2 (`alg:lda_chp5`) state-and-smoothing trajectory `(X_t, ε_t)`. -/
+/-- Full Chapter 5 Algorithm 1 (`alg:lda_chp5`) state-and-smoothing trajectory `(X_t, ε_t)`. -/
 noncomputable def multimodalIter : ℕ → MultimodalState E × ℝ
   | 0 => (X₀, ε₀)
   | t + 1 =>
@@ -121,7 +130,7 @@ noncomputable def multimodalIter : ℕ → MultimodalState E × ℝ
       then η * cur.2 else cur.2
     (XNext, εNext)
 
-/-- State iterate `X_t` produced by Algorithm 2. -/
+/-- State iterate `X_t` produced by Chapter 5 Algorithm 1. -/
 noncomputable def multimodalState (t : ℕ) : MultimodalState E :=
   (multimodalIter A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t).1
 
@@ -146,7 +155,7 @@ theorem multimodalState_succ (t : ℕ) :
         (multimodalIter A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t).1 (αInit t) ρ a := by
   rfl
 
-/-- Smoothing parameter `ε_t` produced by Algorithm 2. -/
+/-- Smoothing parameter `ε_t` produced by Chapter 5 Algorithm 1. -/
 noncomputable def multimodalEps (t : ℕ) : ℝ :=
   (multimodalIter A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t).2
 
@@ -162,7 +171,7 @@ theorem multimodalEps_zero :
     multimodalEps A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ 0 = ε₀ := by
   rfl
 
-/-- Line 9 reduction criterion of Algorithm 2 (`alg:lda_chp5`, line 192). -/
+/-- Line 9 reduction criterion of Chapter 5 Algorithm 1 (`alg:lda_chp5`, line 192). -/
 def multimodalReducesAt (t : ℕ) : Prop :=
   ‖multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ
       (multimodalEps A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t)
@@ -285,30 +294,27 @@ variable (hg_lip : ∀ z₁ z₂, ‖fderiv ℝ gSyn z₁ - fderiv ℝ gSyn z₂
 include hMh hLh hMg hLg hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip
 
 private theorem multimodalStep_descent_of_mem
-    {ε R₀ αInit αMax ρ a : ℝ} (hε : 0 < ε) (hR₀ : 0 ≤ R₀)
-    (hα0 : 0 < αInit) (hαMax : αInit ≤ αMax) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
+    {ε R₀ αInit ρ a : ℝ} (hε : 0 < ε) (hR₀ : 0 ≤ R₀)
+    (hα0 : 0 < αInit) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a)
     {X : MultimodalState E} (hX : X ∈ Metric.closedBall (0 : MultimodalState E) R₀) :
     let G₀ := multimodalGradBound A₁ A₂ f₁ f₂ h gSyn γ Mh Mg R₀
-    let R := R₀ + αMax * G₀
+    let R := R₀ + 1
     let LR := multimodalSmoothedLipConst A₁ A₂ h gSyn γ Mh Lh Mg Lg ε R
     let XNext := multimodalStep A₁ A₂ f₁ f₂ h gSyn γ ε X αInit ρ a
     multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε XNext -
         multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε X ≤
       -(1 / a) * ‖XNext - X‖ ^ 2 ∧
-    min αInit (ρ / (LR / 2 + 1 / a)) ≤ gdBacktrackStep
+    min αInit (min (ρ / (G₀ + 1)) (ρ / (LR / 2 + 1 / a))) ≤ gdBacktrackStep
       (multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε)
       (multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε) X αInit ρ a := by
   intro G₀ R LR XNext
   have hG₀ := multimodalGradBound_nonneg A₁ A₂ f₁ f₂ h gSyn (γ := γ) hMh hMg hR₀
-  have hαMax0 : 0 ≤ αMax := hα0.le.trans hαMax
   have hLip := isLipschitzGradOn_multimodalSmoothedObjective_closedBall A₁ A₂ f₁ f₂ γ
     hMh hLh hMg hLg hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip hε (by positivity : 0 ≤ R)
   have hg_bd_X := norm_multimodalSmoothedGrad_le_closedBall A₁ A₂ f₁ f₂ γ
     hMh hLh hMg hLg hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip hε hX
-  have hRt : R₀ + αInit * ‖multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε X‖ ≤ R :=
-    add_le_add le_rfl (mul_le_mul hαMax hg_bd_X (norm_nonneg _) hαMax0)
-  exact ⟨gdBacktrackStep_decrease_of_isLipschitzGradOn hLip hX hα0 hρ0 hρ1 ha hRt,
-    le_gdBacktrackStep_of_isLipschitzGradOn hLip hX hα0 hρ0 hρ1 ha hRt⟩
+  exact ⟨gdBacktrackStep_decrease_of_isLipschitzGradOn_add_one hLip hX hG₀ hg_bd_X hα0 hρ0 hρ1 ha,
+    le_gdBacktrackStep_of_isLipschitzGradOn_add_one hLip hX hG₀ hg_bd_X hα0 hρ0 hρ1 ha⟩
 
 section WithCoercivity
 
@@ -317,9 +323,9 @@ variable (hcoer : VariationalAnalysis.IsCoercive
 include hcoer
 
 private theorem multimodalFixedSeq_descent_data {ε : ℝ} (hε : 0 < ε)
-    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin αMax ρ a : ℝ}
+    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin ρ a : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) (hαMin : 0 < αMin)
-    (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) :
+    (hαInit : ∀ t : ℕ, αMin ≤ αInit t) :
     let X := multimodalFixedSeq A₁ A₂ f₁ f₂ h gSyn γ ε X₀ αInit ρ a
     let Ψe := multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε
     let gΨe := multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε
@@ -327,10 +333,9 @@ private theorem multimodalFixedSeq_descent_data {ε : ℝ} (hε : 0 < ε)
   intro X Ψe gΨe
   obtain ⟨R₀, hR₀, hsub⟩ := exists_bound_of_isCoercive hcoer (Ψe X₀ + 3 * (m : ℝ) * ε)
   set G₀ := multimodalGradBound A₁ A₂ f₁ f₂ h gSyn γ Mh Mg R₀
-  set R := R₀ + αMax * G₀
+  set R := R₀ + 1
   set LR := multimodalSmoothedLipConst A₁ A₂ h gSyn γ Mh Lh Mg Lg ε R
   have hG₀ := multimodalGradBound_nonneg A₁ A₂ f₁ f₂ h gSyn (γ := γ) hMh hMg hR₀
-  have hαMax : 0 ≤ αMax := (hαMin.le.trans (hαInit 0).1).trans (hαInit 0).2
   have hLR0 := multimodalSmoothedLipConst_nonneg A₁ A₂ h gSyn (γ := γ)
     hMh hLh hMg hLg hε (by positivity : 0 ≤ R)
   have hInv : ∀ t : ℕ, X t ∈ Metric.closedBall (0 : MultimodalState E) R₀ ∧ Ψe (X t) ≤ Ψe X₀ := by
@@ -341,7 +346,7 @@ private theorem multimodalFixedSeq_descent_data {ε : ℝ} (hε : 0 < ε)
         A₁ A₂ f₁ f₂ h gSyn γ ε X₀), le_rfl⟩
     | succ t ih =>
       have hdesc := (multimodalStep_descent_of_mem A₁ A₂ f₁ f₂ γ hMh hLh hMg hLg hh_diff hh_bd
-        hh_lip hg_diff hg_bd hg_lip hε hR₀ (hαMin.trans_le (hαInit t).1) (hαInit t).2
+        hh_lip hg_diff hg_bd hg_lip hε hR₀ (hαMin.trans_le (hαInit t))
         hρ0 hρ1 ha ih.1).1
       have hnonpos : -(1 / a) * ‖X (t + 1) - X t‖ ^ 2 ≤ 0 := by
         have : 0 ≤ (1 / a) * ‖X (t + 1) - X t‖ ^ 2 := by positivity
@@ -353,15 +358,16 @@ private theorem multimodalFixedSeq_descent_data {ε : ℝ} (hε : 0 < ε)
         (multimodalObjective_le_multimodalSmoothedObjective_add
           A₁ A₂ f₁ f₂ h gSyn γ ε (X (t + 1))).trans (add_le_add hle0 le_rfl)
       exact ⟨hsub (X (t + 1)) hobj, hle0⟩
-  set c₀ := min αMin (ρ / (LR / 2 + 1 / a))
-  have hc₀ : 0 < c₀ := lt_min hαMin (div_pos hρ0 (by positivity))
+  set c₀ := min αMin (min (ρ / (G₀ + 1)) (ρ / (LR / 2 + 1 / a)))
+  have hc₀ : 0 < c₀ :=
+    lt_min hαMin (lt_min (div_pos hρ0 (by positivity)) (div_pos hρ0 (by positivity)))
   refine ⟨a / c₀ ^ 2, div_pos ha (sq_pos_of_pos hc₀), fun t ↦ ?_⟩
   obtain ⟨hdesc, hstep_lb⟩ := multimodalStep_descent_of_mem A₁ A₂ f₁ f₂ γ hMh hLh hMg hLg
-    hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip hε hR₀ (hαMin.trans_le (hαInit t).1)
-    (hαInit t).2 hρ0 hρ1 ha (hInv t).1
+    hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip hε hR₀ (hαMin.trans_le (hαInit t))
+    hρ0 hρ1 ha (hInv t).1
   set αt := gdBacktrackStep Ψe gΨe (X t) (αInit t) ρ a
   have hc₀_le : c₀ ≤ αt :=
-    (min_le_min_right (ρ / (LR / 2 + 1 / a)) (hαInit t).1).trans hstep_lb
+    (min_le_min_right (min (ρ / (G₀ + 1)) (ρ / (LR / 2 + 1 / a))) (hαInit t)).trans hstep_lb
   have hαt_pos : 0 < αt := hc₀.trans_le hc₀_le
   have hnorm_sq : ‖X (t + 1) - X t‖ ^ 2 = αt ^ 2 * ‖gΨe (X t)‖ ^ 2 := by
     have hdiff : X (t + 1) - X t = -(αt • gΨe (X t)) := by
@@ -382,9 +388,9 @@ private theorem multimodalFixedSeq_descent_data {ε : ℝ} (hε : 0 < ε)
 /-- **Chapter 5, Lemma `lem:inner_chp5` Part 1 (`tex/chapter5.tex:136`)**: for fixed `ε > 0`,
 the smoothed gradient norms along `multimodalFixedSeq` converge to `0`. -/
 theorem multimodalFixedSeq_grad_tendsto_zero [FiniteDimensional ℝ E] {ε : ℝ} (hε : 0 < ε)
-    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin αMax ρ a : ℝ}
+    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin ρ a : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) (hαMin : 0 < αMin)
-    (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) :
+    (hαInit : ∀ t : ℕ, αMin ≤ αInit t) :
     Tendsto (fun t : ℕ ↦ ‖multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε
       (multimodalFixedSeq A₁ A₂ f₁ f₂ h gSyn γ ε X₀ αInit ρ a t)‖) atTop (𝓝 0) := by
   obtain ⟨C, hC, hstep⟩ := multimodalFixedSeq_descent_data A₁ A₂ f₁ f₂ γ hMh hLh hMg hLg
@@ -406,9 +412,9 @@ theorem multimodalFixedSeq_grad_tendsto_zero [FiniteDimensional ℝ E] {ε : ℝ
 /-- **Chapter 5, Lemma `lem:inner_chp5` Part 2 (`tex/chapter5.tex:137`)**: for any threshold
 `thresh > 0`, `multimodalFixedSeq` meets `‖∇Ψ^ε(X_{t+1})‖ < thresh` in finitely many steps. -/
 theorem multimodalFixedSeq_exists_grad_lt [FiniteDimensional ℝ E] {ε : ℝ} (hε : 0 < ε)
-    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin αMax ρ a : ℝ}
+    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin ρ a : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) (hαMin : 0 < αMin)
-    (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax)
+    (hαInit : ∀ t : ℕ, αMin ≤ αInit t)
     {thresh : ℝ} (hthresh : 0 < thresh) :
     ∃ t : ℕ, ‖multimodalSmoothedGrad A₁ A₂ f₁ f₂ h gSyn γ ε
       (multimodalFixedSeq A₁ A₂ f₁ f₂ h gSyn γ ε X₀ αInit ρ a (t + 1))‖ < thresh :=
@@ -419,9 +425,9 @@ theorem multimodalFixedSeq_exists_grad_lt [FiniteDimensional ℝ E] {ε : ℝ} (
 /-- Quantitative exceedance cardinality bound for `multimodalFixedSeq`: for every `thresh > 0`,
 the set of indices `t` with `thresh ≤ ‖∇Ψ^ε(X_{t+1})‖` is finite with `O(1 / thresh²)` bound. -/
 theorem multimodalFixedSeq_exceedance_le [FiniteDimensional ℝ E] {ε : ℝ} (hε : 0 < ε)
-    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin αMax ρ a : ℝ}
+    (X₀ : MultimodalState E) {αInit : ℕ → ℝ} {αMin ρ a : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (ha : 0 < a) (hαMin : 0 < αMin)
-    (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) :
+    (hαInit : ∀ t : ℕ, αMin ≤ αInit t) :
     ∃ C Φ_lb : ℝ, 0 ≤ C ∧
       (∀ t : ℕ, Φ_lb ≤ multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ ε
         (multimodalFixedSeq A₁ A₂ f₁ f₂ h gSyn γ ε X₀ αInit ρ a t)) ∧
@@ -456,9 +462,9 @@ theorem multimodalFixedSeq_exceedance_le [FiniteDimensional ℝ E] {ε : ℝ} (h
 
 private theorem multimodalIter_decay_invariant
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hη1 : η ≤ 1) (ha : 0 < a)
-    (hαInit : ∀ t : ℕ, 0 < αInit t ∧ αInit t ≤ αMax) :
+    (hαInit : ∀ t : ℕ, 0 < αInit t) :
     let X := multimodalState A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ
     let eps := multimodalEps A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ
     let Ψe := multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ
@@ -476,7 +482,7 @@ private theorem multimodalIter_decay_invariant
     have hε_next := multimodalEps_pos A₁ A₂ f₁ f₂ h gSyn γ X₀ hε₀ αInit ρ η a σ hη0 (t + 1)
     have hε_le := multimodalEps_succ_le A₁ A₂ f₁ f₂ h gSyn γ X₀ hε₀ αInit ρ η a σ hη0 hη1 t
     have hdesc := (multimodalStep_descent_of_mem A₁ A₂ f₁ f₂ γ hMh hLh hMg hLg hh_diff hh_bd
-      hh_lip hg_diff hg_bd hg_lip hεt hR₀ (hαInit t).1 (hαInit t).2 hρ0 hρ1 ha hXt).1
+      hh_lip hg_diff hg_bd hg_lip hεt hR₀ (hαInit t) hρ0 hρ1 ha hXt).1
     have hnonpos : -(1 / a) * ‖X (t + 1) - X t‖ ^ 2 ≤ 0 := by
       have : 0 ≤ (1 / a) * ‖X (t + 1) - X t‖ ^ 2 := by positivity
       linarith
@@ -505,13 +511,13 @@ private theorem multimodalIter_decay_invariant
   exact ⟨R₀, hR₀, fun t ↦ (hInv t).1, fun t ↦ (hInv t).2⟩
 
 /-- **Repaired Chapter 5, Lemma `lem:phi_decay_chp5` (`tex/chapter5.tex:141–150`)**: along
-Algorithm 2 (`alg:lda_chp5`), `Ψ^{ε_{t+1}}(X_{t+1}) + 3 m ε_{t+1} ≤ Ψ^{ε_t}(X_t) + 3 m ε_t`
-for every `t : ℕ`. -/
+Chapter 5 Algorithm 1 (`alg:lda_chp5`),
+`Ψ^{ε_{t+1}}(X_{t+1}) + 3 m ε_{t+1} ≤ Ψ^{ε_t}(X_t) + 3 m ε_t` for every `t : ℕ`. -/
 theorem multimodalIter_psi_add_eps_antitone_step
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hη1 : η ≤ 1) (ha : 0 < a)
-    (hαInit : ∀ t : ℕ, 0 < αInit t ∧ αInit t ≤ αMax) (t : ℕ) :
+    (hαInit : ∀ t : ℕ, 0 < αInit t) (t : ℕ) :
     multimodalSmoothedObjective A₁ A₂ f₁ f₂ h gSyn γ
         (multimodalEps A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ (t + 1))
         (multimodalState A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ (t + 1)) +
@@ -529,9 +535,9 @@ theorem multimodalIter_psi_add_eps_antitone_step
 a bounded coercive sublevel ball `Metric.closedBall 0 R₀`. -/
 theorem multimodalIter_psi_add_eps_le
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hη1 : η ≤ 1) (ha : 0 < a)
-    (hαInit : ∀ t : ℕ, 0 < αInit t ∧ αInit t ≤ αMax) :
+    (hαInit : ∀ t : ℕ, 0 < αInit t) :
     (∀ t : ℕ,
       multimodalObjective A₁ A₂ f₁ f₂ h gSyn γ
           (multimodalState A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t) ≤
@@ -552,13 +558,13 @@ theorem multimodalIter_psi_add_eps_le
   exact ⟨fun t ↦ ⟨multimodalObjective_le_multimodalSmoothedObjective_add
       A₁ A₂ f₁ f₂ h gSyn γ _ _, (hinv t).2⟩, R₀, hR₀, fun t ↦ (hinv t).1⟩
 
-/-- Starting from any iteration `t₀ : ℕ`, Algorithm 2 satisfies the Line 9 reduction criterion
-at some finite future step `t ≥ t₀`. -/
+/-- Starting from any iteration `t₀ : ℕ`, Chapter 5 Algorithm 1 satisfies the Line 9 reduction
+criterion at some finite future step `t ≥ t₀`. -/
 theorem multimodalIter_exists_next_reduction [FiniteDimensional ℝ E]
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMin αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {αMin ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hσ : 0 < σ) (ha : 0 < a)
-    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) (t₀ : ℕ) :
+    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t) (t₀ : ℕ) :
     ∃ t ≥ t₀, multimodalReducesAt A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t := by
   by_contra hnone
   push Not at hnone
@@ -579,9 +585,9 @@ theorem multimodalIter_exists_next_reduction [FiniteDimensional ℝ E]
 
 private noncomputable def multimodalReductionSubseq [FiniteDimensional ℝ E]
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMin αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {αMin ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hσ : 0 < σ) (ha : 0 < a)
-    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) : ℕ → ℕ
+    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t) : ℕ → ℕ
   | 0 => by
     classical
     exact Nat.find (p := fun t ↦ multimodalReducesAt A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ t)
@@ -599,15 +605,15 @@ private noncomputable def multimodalReductionSubseq [FiniteDimensional ℝ E]
             hαMin hαInit (prev + 1)
           exact ⟨t - (prev + 1), by rwa [Nat.add_sub_of_le ht_ge]⟩)
 
-/-- **Chapter 5, Main Theorem (`theorem`, `tex/chapter5.tex:107–110, 152–177`)**: Algorithm 2
-admits a strictly monotone subsequence of reduction steps `sub l` with `ε_{sub l} = η ^ l * ε₀`
-such that `{X_{sub l + 1}}` has at least one accumulation point and every accumulation point `Xhat`
-of `{X_{sub l + 1}}` is Clarke stationary (`0 ∈ ∂ Ψ(Xhat)`). -/
+/-- **Chapter 5, Main Theorem (Theorem 3, `theorem`, `tex/chapter5.tex:107–110, 152–177`)**:
+Chapter 5 Algorithm 1 admits a strictly monotone subsequence of reduction steps `sub l` with
+`ε_{sub l} = η ^ l * ε₀` such that `{X_{sub l + 1}}` has at least one accumulation point and every
+accumulation point `Xhat` of `{X_{sub l + 1}}` is Clarke stationary (`0 ∈ ∂ Ψ(Xhat)`). -/
 theorem multimodalIter_subseq_clarke_stationary [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
     (X₀ : MultimodalState E) {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    {αInit : ℕ → ℝ} {αMin αMax ρ η a σ : ℝ}
+    {αInit : ℕ → ℝ} {αMin ρ η a σ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hη0 : 0 < η) (hη1 : η < 1) (hσ : 0 < σ) (ha : 0 < a)
-    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t ∧ αInit t ≤ αMax) :
+    (hαMin : 0 < αMin) (hαInit : ∀ t : ℕ, αMin ≤ αInit t) :
     ∃ sub : ℕ → ℕ, StrictMono sub ∧
       (∀ l : ℕ, multimodalReducesAt A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ (sub l)) ∧
       (∀ l : ℕ, multimodalEps A₁ A₂ f₁ f₂ h gSyn γ X₀ ε₀ αInit ρ η a σ (sub l) =
@@ -657,7 +663,7 @@ theorem multimodalIter_subseq_clarke_stationary [FiniteDimensional ℝ E] [Finit
       rw [hsubS l, heq_sub, multimodalEps_succ_of_reduces (hred l), ih, pow_succ', mul_assoc]
   obtain ⟨_, R₀, _, hball⟩ := multimodalIter_psi_add_eps_le A₁ A₂ f₁ f₂ γ hMh hLh hMg hLg
     hh_diff hh_bd hh_lip hg_diff hg_bd hg_lip hcoer X₀ hε₀ hρ0 hρ1 hη0 hη1.le ha
-    (fun t ↦ ⟨hαMin.trans_le (hαInit t).1, (hαInit t).2⟩)
+    (fun t ↦ hαMin.trans_le (hαInit t))
   obtain ⟨Xhat₀, _, hcluster₀⟩ := exists_mapClusterPt_of_closedBall (fun l ↦ hball (sub l + 1))
   refine ⟨sub, hstrict, hred, heps, ⟨Xhat₀, hcluster₀⟩, fun Xhat hcluster ↦ ?_⟩
   obtain ⟨ψ, hψ_lim, hψ_atTop⟩ := hcluster.exists_seq_tendsto
@@ -727,7 +733,7 @@ theorem chapter5_multimodal_nonvacuous_witness :
       (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 1 ↦ ℝ)).symm.toContinuousLinearMap.comp
         (ContinuousLinearMap.pi fun _ ↦ ContinuousLinearMap.id ℝ ℝ)
     let W_out_h : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0
-    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h [] W_out_h
+    let h : Fin 3 → Fin 1 → ℝ → ℝ := fun _ _ ↦ vanillaCnn 1 W_in_h .nil W_out_h
     let W_in_g : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) →L[ℝ]
         EuclideanSpace ℝ (Fin 1) :=
       LinearMap.toContinuousLinearMap
@@ -736,7 +742,7 @@ theorem chapter5_multimodal_nonvacuous_witness :
           map_smul' := fun c p ↦ by ext i; simp; ring }
     let W_out_g : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0
     let gSyn : WithLp 2 (FeatureTensor 1 ℝ × FeatureTensor 1 ℝ) → ℝ :=
-      vanillaCnn 1 W_in_g [] W_out_g
+      vanillaCnn 1 W_in_g .nil W_out_g
     let γ : ℝ := 1
     let X₀ : MultimodalState ℝ := 0
     let ε₀ : ℝ := 1
@@ -805,14 +811,14 @@ theorem chapter5_multimodal_nonvacuous_witness :
       ((Real.sq_sqrt (le_max_left _ _)).symm.le).trans (pow_le_pow_left₀ (Real.sqrt_nonneg _) hX 2)
     nlinarith [le_max_right (0 : ℝ) (28 * M + 82), sq_nonneg (s - X 2)]
   obtain ⟨Mh, Lh, hMh, hLh, hh_diff, hh_bd, hh_lip⟩ :=
-    vanillaCnn_regularity (zero_lt_one' ℝ) W_in_h [] W_out_h
+    vanillaCnn_regularity (zero_lt_one' ℝ) W_in_h .nil W_out_h
   obtain ⟨Mg, Lg, hMg, hLg, hg_diff, hg_bd, hg_lip⟩ :=
-    vanillaCnn_regularity (zero_lt_one' ℝ) W_in_g [] W_out_g
+    vanillaCnn_regularity (zero_lt_one' ℝ) W_in_g .nil W_out_g
   refine ⟨hA₁, hA₂, hcoer, multimodalIter_subseq_clarke_stationary A₁ A₂ f₁ f₂ γ
     hMh.le hLh hMg.le hLg (fun _ _ ↦ hh_diff) (fun _ _ ↦ hh_bd) (fun _ _ ↦ hh_lip)
-    hg_diff hg_bd hg_lip hcoer X₀ (zero_lt_one' ℝ) (αMin := 1) (αMax := 1)
+    hg_diff hg_bd hg_lip hcoer X₀ (zero_lt_one' ℝ) (αMin := 1)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (fun _ ↦ ⟨le_rfl, le_rfl⟩)⟩
+    (by norm_num) (fun _ ↦ le_rfl)⟩
 
 end NonVacuityWitness
 

@@ -1,5 +1,7 @@
 # Formalization of *Discrete Rubio de Francia extrapolation theorem via factorization of weights and iterated algorithms* (`arXiv:2304.14250v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of S. H. Saker, A. I. Saied, and R. P. Agarwal,
 *"Discrete Rubio de Francia extrapolation theorem via factorization of weights and iterated
 algorithms"* (`arXiv:2304.14250v1`), inside `namespace Papers.arxiv_2304_14250` and exported via

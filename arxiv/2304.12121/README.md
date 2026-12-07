@@ -1,5 +1,7 @@
 # Sweet Division Problems: From Chocolate Bars to Honeycomb Strips and Back (`arxiv-2304.12121`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Tomislav Došlić and Luka Podrug, *Sweet division problems: from chocolate bars to honeycomb strips and back* (`arXiv:2304.12121v1`), in Lean 4 (`v4.36.0`). Every formalizable definition, construction, recurrence, generating function, asymptotic limit, and transfer-matrix identity in the compiled source (`main.tex`) is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using shared graph-composition and singularity-transfer carriers.
 
 ## Formalization Notes

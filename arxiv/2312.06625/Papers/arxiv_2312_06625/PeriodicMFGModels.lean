@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinyan Guo, Chenchen Mou, Xianjin Yang,
    Chao Zhou, "Decoding Mean Field Games from Population and Environment Observations By
-   Gaussian Processes", arXiv:2312.06625 (v1), https://arxiv.org/abs/2312.06625. Original paper
+   Gaussian Processes", arXiv:2312.06625 (v2), https://arxiv.org/abs/2312.06625. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 This module formalizes all concrete periodic mean field game (MFG) systems from Section 5 of
 Guo, Mou, Yang, and Zhou, "Decoding Mean Field Games from Population and Environment Observations
-By Gaussian Processes" (`arXiv:2312.06625v1`), together with `UnitAddTorus (Fin 2)` equivalences,
+By Gaussian Processes" (`arXiv:2312.06625v2`), together with `UnitAddTorus (Fin 2)` equivalences,
 potential shift invariance `(V, Hbar) ↦ (V + C, Hbar + C)`, and concrete non-trivial solution
 witnesses, under standard Lean axioms.
 
@@ -52,7 +52,7 @@ witnesses, under standard Lean axioms.
 
 ## Source correspondence
 
-* Sections 5.1–5.5 (`arXiv:2312.06625v1`, `\eqref{exp:smfg}`, `\eqref{exp:smfguk}`, nonlocal
+* Sections 5.1–5.5 (`arXiv:2312.06625v2`, `\eqref{exp:smfg}`, `\eqref{exp:smfguk}`, nonlocal
   coupling, misspecified recovery, and time-dependent periodic MFG).
 
 ## Formalization Notes

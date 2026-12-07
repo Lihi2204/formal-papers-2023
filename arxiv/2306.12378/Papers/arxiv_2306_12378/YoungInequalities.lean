@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convolution.Young
 # Young-Type Inequalities for Hartley–Fourier and Hartley Convolutions
 
 This module formalizes Subsections 3.1 and 3.2 of Trinh Tuan, *"Boundedness in $L_p$ spaces for
-the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v2`, under
+the Hartley-Fourier convolutions operator and their applications"*, `arXiv:2306.12378v3`, under
 standard Lean axioms:
 
 - Four-term $L_q$ convexity bounds for shifted linear combinations of $f \in L_q(\mathbb{R})$.

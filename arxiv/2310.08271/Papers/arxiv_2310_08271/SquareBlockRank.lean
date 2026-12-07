@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leilei Yu, Yunghsiang S. Han, Jiasheng
    Yuan, Zhongpei Zhang, "Variant Codes Based on A Special Polynomial Ring and Their Fast
-   Computations", arXiv:2310.08271 (v1), https://arxiv.org/abs/2310.08271v1, DOI:
+   Computations", arXiv:2310.08271 (v2), https://arxiv.org/abs/2310.08271v2, DOI:
    https://doi.org/10.1109/TCOMM.2024.3383849. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Square Block Rank Criteria for Truncated Circulant Matrices
 
-This module formalizes Section IV.A of Yu, Han, Yuan, and Zhang (`arXiv:2310.08271v1`,
+This module formalizes Section IV.A of Yu, Han, Yuan, and Zhang (`arXiv:2310.08271v2`,
 lines 547–738): the polynomial bridge for row-vector multiplication on truncated circulants
 $\mathcal{A}_{\tau,0}$ and $\mathcal{A}_{\tau,\tau}$, the periodicity and vanishing lemmas for
 multiples of $x^\tau + 1$, the row-block matrices
@@ -51,7 +51,7 @@ $\gcd$-based full row-rank criterion for single and paired truncated circulants.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2310.08271v1`):
+* `main_arxiv.tex` (`arXiv:2310.08271v2`):
   `\label{lemma:3}`, `\label{le:4}`.
 
 ## Formalization Notes

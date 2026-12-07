@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bodo Manthey, Jesse van Rhijn,
-   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v1),
+   "Approximation Ineffectiveness of a Tour-Untangling Heuristic", arXiv:2302.11264 (v3),
    https://arxiv.org/abs/2302.11264. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import PaperLib.Geometry.Euclidean.AnnulusTrilateration
 # Worst-Case Approximation Ratio Bounds for X-Opt
 
 This module formalizes Section 2 (`Worst Case`, lines 280–354) of Bodo Manthey and Jesse van
-Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"* (`arXiv:2302.11264v1`),
+Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"* (`arXiv:2302.11264v3`),
 in Lean with standard axioms:
 
 * **Worst-case $\Omega(n)$ lower bound for even $n$** (`theorem_worstcase`): for every even
@@ -53,7 +53,7 @@ in Lean with standard axioms:
 ## Source correspondence
 
 * `main.tex`, Section 2 (`Worst Case`, lines 280–354,
-  `arXiv:2302.11264v1`):
+  `arXiv:2302.11264v3`):
   - Theorem 2.1 (lines 286–339): `theorem_worstcase`.
   - Unnumbered remark on odd $n$ (lines 341–345): `remark_worstcase_odd`.
   - Metric TSP $n / 2$ upper bound (lines 347–353): `cycleTourLengthGeneric`,

@@ -1,12 +1,14 @@
-# Decentralized Projected Riemannian Gradient Method for Smooth Optimization on Compact Submanifolds (`arXiv:2304.08241v1`)
+# Decentralized Projected Riemannian Gradient Method for Smooth Optimization on Compact Submanifolds (`arXiv:2304.08241v4`)
 
-This folder contains a complete Lean 4 formalization of every compiled assumption, definition, proposition, lemma, algorithm, and theorem in **arXiv:2304.08241v1** (`math.OC`, compiled from `arXiv-article.tex`), built on `Mathlib`, `TauCeti`, and the paper-independent geometry leaf `PaperLib.Geometry.Euclidean.SubmanifoldReach` inside `namespace Papers.arxiv_2304_08241`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This folder contains a complete Lean 4 formalization of every compiled assumption, definition, proposition, lemma, algorithm, and theorem in **arXiv:2304.08241v4** (`math.OC`, compiled from `arXiv-article.tex`), built on `Mathlib`, `TauCeti`, and the paper-independent geometry leaf `PaperLib.Geometry.Euclidean.SubmanifoldReach` inside `namespace Papers.arxiv_2304_08241`.
 
 ## Source & Attribution
 
 - **Title:** Decentralized projected Riemannian gradient method for smooth optimization on compact submanifolds
 - **Authors:** Kangkang Deng, Jiang Hu
-- **Source:** [arXiv:2304.08241v1](https://arxiv.org/abs/2304.08241) (`arXiv:2304.08241v1`, `math.OC`, 2023-04-17)
+- **Source:** [arXiv:2304.08241v4](https://arxiv.org/abs/2304.08241) (`arXiv:2304.08241v4`, `math.OC`, 2023-04-17)
 - **Copyright & License:** Original paper copyright © 2023 Kangkang Deng and Jiang Hu, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Warranty Disclaimer (CC BY 4.0 §5):** The adapted material is provided as-is without warranties of any kind.
 - **Adaptation Note:** This directory is an AI-generated Lean 4 formalization and translation of the mathematical definitions, statements, and proofs from the source paper, including the domain and step-size repairs and compiling counterexamples documented under `## Formalization Notes`. No endorsement by the original authors is implied.
@@ -58,7 +60,7 @@ The reusable smooth-submanifold Federer-reach and projection regularity theory (
 
 ## Formalization Notes
 
-Every discrepancy observed in `arXiv-article.tex` (`arXiv:2304.08241v1`) is minor and repairable, with explicit real-carrier counterexamples and repaired downstream proofs provided:
+Every discrepancy observed in `arXiv-article.tex` (`arXiv:2304.08241v4`) is minor and repairable, with explicit real-carrier counterexamples and repaired downstream proofs provided:
 
 1. **Convex-hull vs. reach-tube domain in `\label{lemma:quadratic}` (L636) and `\label{lem:grad-consensus}` (L774):**
    The source defines `M₂ = max_{x ∈ conv(M)} ‖D² P_M(x)‖_{op}` and `L₂ = 2 max_{x ∈ conv(M)} ‖D² P_{T_x M}‖_{op}`. On the unit circle `S¹ ⊆ ℝ²`, the center `0` lies in `conv(S¹)`, yet `P_{S¹}` is discontinuous and nondifferentiable at `0` (`Papers.arxiv_2304_08241.sphere_nearestPointProj_zero_mem_convexHull` in `Witnesses.lean`). We repair these constants using `ctx.secondDerivBound` on the closed `γ`-reach tube `{z | infDist z M ≤ γ}` and `ctx.tangentLipConst = 2 * ctx.projLipConst` on `M`, and note the index typo `x_{i,k}` for `x_{j,k}` in `\label{lem:diff-avg-x}` (L793).

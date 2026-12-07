@@ -38,13 +38,14 @@ for gradient flows: generalizations of the Invariant Energy Quadratization metho
   `sum_sq_le_of_isCSAVStep_l2FlowOp`: semi-discrete C-SAV scheme, unconditional modified-energy
   stability, quadratic recovery of classical SAV at `c(r) = r²`, `L = 2`, `α = 1`, and cumulative
   `N`-step dissipation bounds.
-- `isLSmooth1D_softplus`, `softplusInv`, `softplus_softplusInv`, `softplusInv_softplus`,
-  `deriv_allenCahn_doubleWell_twoPi_nonpos`, `deriv_cahnHilliard_doubleWell_twoPi_nonpos`,
+- `isLSmooth1D_softplus`, `deriv_softplus_pos`, `softplusInv`, `softplus_softplusInv`,
+  `softplusInv_softplus`, `deriv_allenCahn_doubleWell_twoPi_nonpos`,
+  `deriv_cahnHilliard_doubleWell_twoPi_nonpos`,
   `hasDerivAt_mass_cahnHilliard_doubleWell_twoPi_eq_zero`,
-  `exists_nontrivial_softplus_doubleWell_csavStep_twoPi`: `(1 / 4)`-smoothness and explicit inverse
-  `r ↦ log(exp r - 1)` of `Real.softplus`, `[0, 2π]²` double-well Allen–Cahn / Cahn–Hilliard energy
-  dissipation and mass conservation, and a concrete non-constant `[0, 2π]²` Softplus C-SAV step
-  starting from `sinCosMode2D`.
+  `exists_nontrivial_softplus_doubleWell_csavStep_twoPi`: `(1 / 4)`-smoothness, derivative
+  positivity, and explicit inverse `r ↦ log(exp r - 1)` of `Real.softplus`, `[0, 2π]²`
+  double-well Allen–Cahn / Cahn–Hilliard energy dissipation and mass conservation, and a concrete
+  non-constant `[0, 2π]²` Softplus C-SAV step starting from `sinCosMode2D`.
 
 ## Source correspondence
 
@@ -87,10 +88,10 @@ for gradient flows: generalizations of the Invariant Energy Quadratization metho
      and `F_n = F ∘ φ_old`.
   3. On line 1043 (`main.tex:1043`), `E_{CS}^n = \frac{1}{2}|\nabla\phi^n|^2 + c(r^n)` uses
      `|\nabla\phi^n|^2` for the squared `L^2(\Omega)` norm `\int_\Omega \|\nabla\phi^n\|^2\,dx`
-     (matching eq. (2.4) on line 304); `csavModifiedEnergy` formalizes this box integral plus `c`.
+     (matching eq. (2.6) on line 304); `csavModifiedEnergy` formalizes this box integral plus `c`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,6 +108,7 @@ section ClassicalSAV
 variable {d : ℕ}
 
 /-- Integrated bulk free-energy potential `E₁(φ) = ∫ x in euclideanBox a b, F(φ x)`. -/
+@[expose]
 def bulkEnergy (a b : EuclideanSpace ℝ (Fin d)) (F : ℝ → ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := ∫ x in euclideanBox a b, F (φ x)
 theorem bulkEnergy_def (a b : EuclideanSpace ℝ (Fin d)) (F : ℝ → ℝ)
@@ -127,6 +129,7 @@ theorem bulkEnergy_nonneg {a b : EuclideanSpace ℝ (Fin d)} {F : ℝ → ℝ}
 
 /-- Classical Shen–Xu–Yang SAV scalar auxiliary variable
 `savScalarAux a b F A₂ φ = √(bulkEnergy a b F φ + A₂)`. -/
+@[expose]
 def savScalarAux (a b : EuclideanSpace ℝ (Fin d)) (F : ℝ → ℝ) (A₂ : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := Real.sqrt (bulkEnergy a b F φ + A₂)
 theorem savScalarAux_def (a b : EuclideanSpace ℝ (Fin d)) (F : ℝ → ℝ) (A₂ : ℝ)
@@ -151,6 +154,7 @@ theorem savScalarAux_pos {a b : EuclideanSpace ℝ (Fin d)} {F : ℝ → ℝ} {A
 `(φ_new - φ_old) / Δt = G μ_new`,
 `μ_new = -Δ φ_new + (r_new / savScalarAux a b F A₂ φ_old) * F_old`, and
 `r_new - r_old = (1 / (2 * savScalarAux a b F A₂ φ_old)) * ∫ F_old * (φ_new - φ_old)`. -/
+@[expose]
 def IsSAVStep (a b : EuclideanSpace ℝ (Fin d)) (Δt : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (F : ℝ → ℝ) (A₂ : ℝ) (F_old φ_old : EuclideanSpace ℝ (Fin d) → ℝ) (r_old : ℝ)
@@ -179,6 +183,7 @@ theorem isSAVStep_def (a b : EuclideanSpace ℝ (Fin d)) (Δt : ℝ)
         ∫ x in euclideanBox a b, F_old x * (φ_new x - φ_old x) := Iff.rfl
 
 /-- Classical SAV modified energy `(1 / 2) * ∫ ‖spatialGrad φ x‖² + r²` on `euclideanBox a b`. -/
+@[expose]
 def savModifiedEnergy (a b : EuclideanSpace ℝ (Fin d))
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + r ^ 2
@@ -270,6 +275,7 @@ section ContinuousCSAV
 variable {d : ℕ}
 
 /-- C-SAV scalar auxiliary functional `csavScalarAux a b c_inv F A₂ φ = c_inv (E₁(φ) + A₂)`. -/
+@[expose]
 def csavScalarAux (a b : EuclideanSpace ℝ (Fin d)) (c_inv F : ℝ → ℝ) (A₂ : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := c_inv (bulkEnergy a b F φ + A₂)
 theorem csavScalarAux_def (a b : EuclideanSpace ℝ (Fin d)) (c_inv F : ℝ → ℝ) (A₂ : ℝ)
@@ -290,6 +296,7 @@ theorem apply_csavScalarAux {a b : EuclideanSpace ℝ (Fin d)} {c c_inv F : ℝ 
 `∂_t φ(t, x) = G(μ t)(x)`,
 `μ(t, x) = -Δ φ(t, x) + (c'(r(t)) / c'(c⁻¹(E₁(φ(t)) + A₂))) * f(φ(t, x))`, and
 `r'(t) = (1 / c'(c⁻¹(E₁(φ(t)) + A₂))) * ∫ f(φ(t, x)) * ∂_t φ(t, x)`. -/
+@[expose]
 def IsCSAVFlowSolution (a b : EuclideanSpace ℝ (Fin d))
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (c c_inv F f : ℝ → ℝ) (A₂ : ℝ)
@@ -373,6 +380,7 @@ theorem isCSAVFlowSolution_iff_isUnitGradientFlowSolution
 
 /-- C-SAV modified energy `E_{CS}(φ, r) = (1 / 2) * ∫ ‖spatialGrad φ x‖² + c(r)` on
 `euclideanBox a b`. -/
+@[expose]
 def csavModifiedEnergy (a b : EuclideanSpace ℝ (Fin d)) (c : ℝ → ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) : ℝ :=
   (1 / 2) * (∫ x in euclideanBox a b, ‖spatialGrad φ x‖ ^ 2) + c r
@@ -493,6 +501,7 @@ variable {d : ℕ}
 `(φ_new - φ_old) / Δt = G μ_new`,
 `μ_new = -Δ φ_new + ((c'(r_old) + α * L * (r_new - r_old)) / c'(r_phi_old)) * F_n`, and
 `r_new - r_old = (1 / c'(r_phi_old)) * ∫ F_n * (φ_new - φ_old)`. -/
+@[expose]
 def IsCSAVStep (a b : EuclideanSpace ℝ (Fin d)) (Δt α L : ℝ)
     (G : (EuclideanSpace ℝ (Fin d) → ℝ) → (EuclideanSpace ℝ (Fin d) → ℝ))
     (c : ℝ → ℝ) (r_phi_old : ℝ)
@@ -806,6 +815,7 @@ theorem deriv_softplus_pos (r : ℝ) : 0 < deriv Real.softplus r := by
   rw [Real.deriv_softplus]; positivity
 
 /-- Inverse `softplusInv y = log (exp y - 1)` of `Real.softplus` on `(0, ∞)`. -/
+@[expose]
 def softplusInv (y : ℝ) : ℝ := Real.log (Real.exp y - 1)
 theorem softplusInv_def (y : ℝ) : softplusInv y = Real.log (Real.exp y - 1) := rfl
 @[simp, grind =] theorem softplusInv_apply (y : ℝ) :

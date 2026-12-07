@@ -1,6 +1,8 @@
 # A Framework for the Automated Verification of Algebraic Effects and Handlers
 
-Lean 4 formalization of Tiago Soares and Mário Pereira, *A Framework for the Automated Verification of Algebraic Effects and Handlers (extended version)* (`arXiv:2302.01265v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Tiago Soares and Mário Pereira, *A Framework for the Automated Verification of Algebraic Effects and Handlers (extended version)* (`arXiv:2302.01265v3`).
 
 This package formalizes the paper's protocol-based verification methodology for stateful algebraic effects and one-shot deep handlers, proves general soundness of the defunctionalized continuation verification conditions under standard Lean axioms, formalizes the complete Appendix A Cameleer-to-WhyML translation scheme (Figures 3–9) with unmodified-reference frame soundness, verifies the Section 2 mutable-reference (`Get`/`Set`) and Sections 3–4 `XCHG` case studies (all five WhyML verification conditions), and verifies the Section 5 / Figure 2 effectful Koda–Ruskey forest-coloring algorithm together with its exact 1-bit Gray-code enumeration theorem.
 
@@ -9,7 +11,7 @@ This package formalizes the paper's protocol-based verification methodology for 
 - **Title**: *A Framework for the Automated Verification of Algebraic Effects and Handlers (extended version)*
 - **Author(s)**: Tiago Soares, Mário Pereira
 - **Copyright**: Copyright © 2023 Tiago Soares, Mário Pereira (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2302.01265 (`arXiv:2302.01265v1`)
+- **Source**: https://arxiv.org/abs/2302.01265 (`arXiv:2302.01265v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -39,14 +41,14 @@ All declarations live under `namespace Papers.arxiv_2302_01265` and are re-expor
 
 ### Case-Study Specification Repairs
 
-Two printed specification clauses in the source listings of `arXiv:2302.01265v1` differ from the paper's general translation rules and intended invariants; both are repaired cleanly in the formalization and accompanied by compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Two printed specification clauses in the source listings of `arXiv:2302.01265v3` differ from the paper's general translation rules and intended invariants; both are repaired cleanly in the formalization and accompanied by compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Section 4.4 `XCHG` continuation postcondition listing (`main.tex:940–942`, `arXiv:2302.01265v1`)**:
+1. **Section 4.4 `XCHG` continuation postcondition listing (`main.tex:940–942`, `arXiv:2302.01265v3`)**:
    - The printed WhyML listing for the `XCHG` server writes `post k reply old_state state result <-> state._p = 3 && result = init_p` (`main.tex:942`), whereas the handler invariant in `main.tex:928` (and the general Figure 3 translation rule $\mathcal{H}$) specifies `try_ensures !p = old !p && result = 42`, yielding `state._p = init_p && result = 42`.
    - `Papers.arxiv_2302_01265.xchg_l942_literal_post_refuted` proves (on `initP = 0, effP = 17, n = 42`) that Server VC 4 fails under the literal `main.tex:942` postcondition (`xchgLiteralL942ContSpec`).
    - `Papers.arxiv_2302_01265.xchg_l942_repaired_post_verifies`, `Papers.arxiv_2302_01265.xchg_server_verifies`, and `Papers.arxiv_2302_01265.xchg_server_soundness` prove all five `XCHG` verification conditions and operational soundness under the repaired Figure 3 formula.
 
-2. **Section 5 / Figure 2 `protocol Yield` frame guard (`main.tex:1066–1070`, `arXiv:2302.01265v1`)**:
+2. **Section 5 / Figure 2 `protocol Yield` frame guard (`main.tex:1066–1070`, `arXiv:2302.01265v3`)**:
    - The `requires` clause of `protocol Yield` in Figure 2 (`main.tex:1067–1068`) prints `forall i. not mem_stack i baton -> bits[i] = old bits[i]`, omitting the conjunct `not mem_forest i f &&` that appears in `enum_eff`'s `ensures` clause immediately above (`main.tex:1061`). Because `enum_eff` flips nodes inside `f` between consecutive `Yield` operations, indices `i` with `mem_forest i f` and `not mem_stack i baton` do change from their entry value `old bits[i]`.
    - `Papers.arxiv_2302_01265.kodaRuskey_l1068_literal_requires_refuted` proves on the valid 1-node forest `N 0 E E`, `baton = []`, and `bits₀ = #[White]` (satisfying all three `enum_eff` preconditions: `validNumsForest`, `disjointStack`, and `whiteForest`) that `enumEff` fails `ClientWP` under the literal `main.tex:1068` precondition (`yieldProtocolLiteralL1068`) at the second `Yield`.
    - Adding the missing guard `¬ memForest i f → ¬ memStack i baton → bitAt bits i = bitAt oldBits i` in `yieldProtocol` restores complete verification of `enum_eff` (`Papers.arxiv_2302_01265.enumEff_verifies`), `koda_ruskey` (`Papers.arxiv_2302_01265.kodaRuskey_verifies`), and the full Gray-code enumeration theorem (`Papers.arxiv_2302_01265.kodaRuskey_enumerates_gray_code`, witnessed concretely on a 3-node branching forest by `Papers.arxiv_2302_01265.kodaRuskey_nonvacuity_witness`).

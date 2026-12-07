@@ -1,5 +1,7 @@
 # Some Inequalities for Norms in $\mathbb{R}^n$ and $\mathbb{C}^n$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Stefan Gerdjikov and Nikolai Nikolov
 - **Source**: `arXiv:2303.03210v1` (2023-03-06; published in *Monatshefte für Mathematik*, DOI `10.1007/s00605-024-02004-7`)
 - **Umbrella module**: `Papers.arxiv_2303_03210` (`Papers/arxiv_2303_03210.lean`)

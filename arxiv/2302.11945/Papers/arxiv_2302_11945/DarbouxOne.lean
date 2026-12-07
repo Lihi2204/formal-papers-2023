@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Marquette, Junze Zhang, Yao-Zhong
    Zhang, "Infinite dimensional representations of cubic and quintic algebras and special
-   functions", arXiv:2302.11945 (v1), https://arxiv.org/abs/2302.11945, DOI:
+   functions", arXiv:2302.11945 (v2), https://arxiv.org/abs/2302.11945, DOI:
    https://doi.org/10.1140/epjp/s13360-023-04155-2. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Cubic Symmetry Algebra $\mathfrak{Q}(3)$ of the 2D Darboux Space $D_{\mathrm{I}}$
 
 Formalizes the abstract cubic algebra $\mathfrak{Q}(3)$ of Section 3.1 (2D Darboux space
-$D_{\mathrm{I}}$, lines 252–261 and 318–399) of Marquette–Zhang–Zhang (`arXiv:2302.11945v1`):
+$D_{\mathrm{I}}$, lines 252–261 and 318–399) of Marquette–Zhang–Zhang (`arXiv:2302.11945v2`):
 
 * `IsDarbouxOneTriple`, `DarbouxOneAlgebra`, `DarbouxOneAlgebra.casimir`, and
   `DarbouxOneAlgebra.casimir_mem_center`: universal cubic algebra over `[CommRing k]` with
@@ -149,7 +149,7 @@ theorem comm_X₁_F_pow {A d : k} {x₁ x₂ f : A_alg}
 
 /-- Repaired commutator `[x₁ ^ n, x₂] = n • (f * x₁ ^ (n - 1)) + C(n, 2) • A • x₁ ^ (n - 2)`
 for any `IsDarbouxOneTriple` (with `+`, repairing the `-` sign on line 326 of
-`arXiv:2302.11945v1`). -/
+`arXiv:2302.11945v2`). -/
 theorem comm_X₁_pow_X₂ {A d : k} {x₁ x₂ f : A_alg}
     (h : IsDarbouxOneTriple A d x₁ x₂ f) (n : ℕ) :
     comm (x₁ ^ n) x₂ =
@@ -344,7 +344,7 @@ theorem casimir_def :
     (casimir : DarbouxOneAlgebra k A d) =
       F ^ 2 - ((2 : k) * A) • X₂ - d • X₁ ^ 2 - X₁ ^ 4 := rfl
 
-/-- The literal left-hand side of eq. `\eqref{eq:c1}` (line 258 of `arXiv:2302.11945v1`),
+/-- The literal left-hand side of eq. `\eqref{eq:c1}` (line 258 of `arXiv:2302.11945v2`),
 $F^2 - 2 A X_2 + d X_1^2 + X_1^4$, which is not central when `A ≠ 0`. -/
 @[expose] def paperEqC1LHS : DarbouxOneAlgebra k A d :=
   F ^ 2 - ((2 : k) * A) • X₂ + d • X₁ ^ 2 + X₁ ^ 4
@@ -735,7 +735,7 @@ theorem erratum_eqC1_not_central :
   have hc := congrArg ρ (Subalgebra.mem_center_iff.mp hmem X₂)
   simpa [map_mul] using hc
 
-/-- Counterexample at `n = 2` showing line 326 of `arXiv:2302.11945v1` fails for `[X₁², X₂]`. -/
+/-- Counterexample at `n = 2` showing line 326 of `arXiv:2302.11945v2` fails for `[X₁², X₂]`. -/
 theorem erratum_line326_comm_X₁_pow_X₂ :
     comm (darbouxOneRep (1 : ℂ) 0 1 0 (by norm_num) X₁ ^ 2)
         (darbouxOneRep (1 : ℂ) 0 1 0 (by norm_num) X₂) ≠

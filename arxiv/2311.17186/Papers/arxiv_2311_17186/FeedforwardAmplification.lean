@@ -32,7 +32,7 @@ import Mathlib.Topology.Algebra.MvPolynomial
 
 Formalizes Section 5, Example 5.3 (`\label{system4feedfor}`, `examples/ex4.tex`) of Sören von
 der Gracht, Eddie Nijholt, and Bob Rink,
-*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v2`), under
+*Higher order interactions lead to "reluctant" synchrony breaking* (`arXiv:2311.17186v3`), under
 standard Lean axioms:
 
 1. **Four-node classical feedforward core and six-node order-3 augmented hypernetwork**:
@@ -92,7 +92,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- Section 5, Example 5.3 (`arXiv:2311.17186v2`, `main.tex` lines 975–1046 and
+- Section 5, Example 5.3 (`arXiv:2311.17186v3`, `main.tex` lines 975–1046 and
   `examples/ex4.tex`).
 
 ## Formalization Notes

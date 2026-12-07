@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yige Hong, Qiaomin Xie, Yudong Chen, Weina
    Wang, "Restless Bandits with Average Reward: Breaking the Uniform Global Attractor
-   Assumption", arXiv:2306.00196 (v1), https://arxiv.org/abs/2306.00196v1. Original paper
+   Assumption", arXiv:2306.00196 (v3), https://arxiv.org/abs/2306.00196v3. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_00196.SingleArmRelaxation
+public import PaperLib.Probability.Control.BellmanDuality
+public import PaperLib.Probability.ProbabilityMassFunction.Basic
+
+import Papers.arxiv_2306_00196.SingleArmRelaxation
+import TauCeti.Probability.Kernel.Matrix.Basic
 
 /-!
 # `Follow-the-Virtual-Advice` (`FTVA`), Virtual Independence, and Disagreement Rates
@@ -19,7 +23,7 @@ This module formalizes the `Follow-the-Virtual-Advice` (`FTVA`) action selection
 transition mechanism (Algorithm 1), conditional virtual independence and
 product-stationarity preservation (Lemma 1), and the
 instantaneous and long-run average disagreement rate bounds (Lemma 3) from Section 3.2 and
-Appendix E of `arXiv:2306.00196v1`:
+Appendix E of `arXiv:2306.00196v3`:
 
 1. **Action selection in Algorithm 1**: `IsFTVAActionSelection`,
    `ftvaActionSelect`, `isFTVAActionSelection_ftvaActionSelect`, and the exact action-disagreement
@@ -52,19 +56,19 @@ Appendix E of `arXiv:2306.00196v1`:
 
 ## Source correspondence
 
-* `RB-Break-UGAP-neurips23f.tex`: `\label{alg:main-alg}`.
+* `RB-Break-UGAP-neurips23f.tex`: Algorithm 1.
 * `DT-proof-neurips23f.tex`:
-  `\label{lem:virtual-process-distributions}`, `\eqref{eq:virtual-action-conditional-distr}`,
-  `\eqref{eq:virtual-state-conditional-distr}`,
-  `\eqref{eq:inst-dis-rate-expression}`, `\eqref{eq:disagree-rate-bd}`,
-  `\eqref{eq:drate-bd-by-std}`.
+  Lemma 1, Eq. (23),
+  Eq. (24),
+  Eq. (26), Eq. (27),
+  Eq. (28).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped BigOperators ENNReal Matrix NNReal Topology
@@ -79,6 +83,7 @@ section FTVAActionSelection
 `aHat : Fin N → Fin 2` and budget `B`, a real action vector `a : Fin N → Fin 2` activates
 exactly `B` arms, choosing a subset of `{i | aHat i = 1}` when `B ≤ ∑ i, (aHat i).val` and a
 superset of `{i | aHat i = 1}` otherwise. -/
+@[expose]
 def IsFTVAActionSelection {N : ℕ} (B : ℕ) (aHat a : Fin N → Fin 2) : Prop :=
   (∑ i : Fin N, (a i).val = B) ∧
     (if B ≤ ∑ i : Fin N, (aHat i).val then
@@ -157,6 +162,7 @@ theorem exists_ftvaActiveFinset {N : ℕ} (B : ℕ) (aHat : Fin N → Fin 2) :
 
 /-- Canonical tie-breaking selector returning a joint action `a : Fin N → Fin 2` that satisfies
 `IsFTVAActionSelection B aHat a` whenever `B ≤ N`. -/
+@[expose]
 noncomputable def ftvaActionSelect {N : ℕ} (B : ℕ) (aHat : Fin N → Fin 2) : Fin N → Fin 2 :=
   fun i ↦ if i ∈ (exists_ftvaActiveFinset B aHat).choose then 1 else 0
 
@@ -228,6 +234,7 @@ variable {S : Type*}
 
 /-- Conditional distribution $\prod_{i=1}^N \bar{\pi}(\widehat{a}_i \mid \widehat{s}_i)$ of the
 virtual action vector `aHat` given virtual states `sHat` under single-armed policy `π`. -/
+@[expose]
 def virtualActionDist {N : ℕ} (π : Matrix S (Fin 2) ℝ) (sHat : Fin N → S)
     (aHat : Fin N → Fin 2) : ℝ :=
   ∏ i : Fin N, π (sHat i) (aHat i)
@@ -250,6 +257,7 @@ theorem isProbDist_virtualActionDist {N : ℕ} {π : Matrix S (Fin 2) ℝ} (hπ 
   simp_rw [hπ.row_sum, Finset.prod_const_one]
 
 /-- $N$-fold product state distribution $\prod_{i=1}^N \nu(\widehat{s}_i)$ on `Fin N → S`. -/
+@[expose]
 def prodStateDist (N : ℕ) (ν : S → ℝ) (sHat : Fin N → S) : ℝ :=
   ∏ i : Fin N, ν (sHat i)
 
@@ -262,6 +270,7 @@ lemma prodStateDist_apply (N : ℕ) (ν : S → ℝ) (sHat : Fin N → S) :
 
 /-- $N$-fold product state-action distribution $\prod_{i=1}^N \nu(\widehat{s}_i)
 \bar{\pi}(\widehat{a}_i \mid \widehat{s}_i)$ on `(Fin N → S) × (Fin N → Fin 2)`. -/
+@[expose]
 def prodStateActionDist (N : ℕ) (ν : S → ℝ) (π : Matrix S (Fin 2) ℝ)
     (saHat : (Fin N → S) × (Fin N → Fin 2)) : ℝ :=
   ∏ i : Fin N, (ν (saHat.1 i) * π (saHat.1 i) (saHat.2 i))
@@ -285,6 +294,7 @@ theorem prodStateActionDist_eq_mul (N : ℕ) (ν : S → ℝ) (π : Matrix S (Fi
 /-- Instantaneous disagreement rate $d(\widehat{\mathbf{s}}) = \mathbb{E}[|\sum_{i=1}^N
 \widehat{A}_i(t) - B| \mid \widehat{\mathbf{S}}(t) = \widehat{\mathbf{s}}]$ given virtual states
 `sHat`. -/
+@[expose]
 def instDisagreeRate {N : ℕ} (π : Matrix S (Fin 2) ℝ) (B : ℕ) (sHat : Fin N → S) : ℝ :=
   ∑ aHat : Fin N → Fin 2,
     virtualActionDist π sHat aHat * |∑ i : Fin N, ((aHat i).val : ℝ) - (B : ℝ)|
@@ -300,7 +310,8 @@ lemma instDisagreeRate_apply {N : ℕ} (π : Matrix S (Fin 2) ℝ) (B : ℕ) (sH
       ∑ aHat : Fin N → Fin 2,
         virtualActionDist π sHat aHat * |∑ i : Fin N, ((aHat i).val : ℝ) - (B : ℝ)| := rfl
 
-/-- For any action selection rule `sel` satisfying `IsFTVAActionSelection B aHat (sel aHat)`, the
+/-- **Lemma 3 (Eq. (26)):**
+for any action selection rule `sel` satisfying `IsFTVAActionSelection B aHat (sel aHat)`, the
 expected number of arms with `sel aHat i ≠ aHat i` given virtual states `sHat` equals
 `instDisagreeRate π B sHat`. -/
 theorem sum_card_disagree_eq_instDisagreeRate {N : ℕ} (π : Matrix S (Fin 2) ℝ) (B : ℕ)
@@ -321,6 +332,7 @@ variable {S : Type*} [DecidableEq S]
 /-- Single-arm coupled real-and-virtual state transition kernel: when $(s, a) = (\widehat{s},
 \widehat{a})$, the virtual next state $\widehat{s}'$ equals the real next state $s' \sim P(s, a,
 \cdot)$; otherwise $s'$ and $\widehat{s}'$ are sampled independently. -/
+@[expose]
 def coupledArmStep (P : S → Fin 2 → S → ℝ) (s : S) (a : Fin 2) (sHat : S) (aHat : Fin 2)
     (s' sHat' : S) : ℝ :=
   if s = sHat ∧ a = aHat then
@@ -345,6 +357,7 @@ lemma coupledArmStep_apply (P : S → Fin 2 → S → ℝ) (s : S) (a : Fin 2) (
         P s a s' * P sHat aHat sHat' := rfl
 
 /-- $N$-arm product coupled real-and-virtual state transition kernel. -/
+@[expose]
 def ftvaCoupledStateStep {N : ℕ} (P : S → Fin 2 → S → ℝ) (s : Fin N → S) (a : Fin N → Fin 2)
     (sHat : Fin N → S) (aHat : Fin N → Fin 2) (s' sHat' : Fin N → S) : ℝ :=
   ∏ i : Fin N, coupledArmStep P (s i) (a i) (sHat i) (aHat i) (s' i) (sHat' i)
@@ -475,6 +488,7 @@ theorem isProbDist_prodStateDist {N : ℕ} {ν : S → ℝ} (hν : IsProbDist ν
 
 /-- Long-run average disagreement rate $\mathbb{E}[d(\widehat{\mathbf{S}}(\infty))]$ under product
 stationary virtual state distribution `ν`. -/
+@[expose]
 def avgDisagreeRate {N : ℕ} (ν : S → ℝ) (π : Matrix S (Fin 2) ℝ) (B : ℕ) : ℝ :=
   ∑ sHat : Fin N → S, (∏ i : Fin N, ν (sHat i)) * instDisagreeRate π B sHat
 
@@ -642,7 +656,8 @@ theorem avgDisagreeRate_sq_le {N B : ℕ} {ν : S → ℝ} (hν : IsProbDist ν)
   simp_rw [pair_centered_action_expectation hν hπ hα]
   simp [Finset.sum_ite_eq, mul_assoc]
 
-/-- Under a probability distribution `ν` on `S`, a stochastic policy `π` with active rate
+/-- **Lemma 3 (Eq. (27)):**
+under a probability distribution `ν` on `S`, a stochastic policy `π` with active rate
 $\sum_s \nu(s) \bar{\pi}(1 \mid s) = \alpha$, and budget $B = \alpha N$, the long-run average
 disagreement rate satisfies $\mathbb{E}[d(\widehat{\mathbf{S}}(\infty))] \le \sqrt{N} / 2$. -/
 theorem avgDisagreeRate_le_half_sqrt {N B : ℕ} {ν : S → ℝ} (hν : IsProbDist ν)
