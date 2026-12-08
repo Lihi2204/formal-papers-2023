@@ -12,7 +12,7 @@ module
 
 public import PaperLib.AlgebraicGeometry.Real.VarietyDelineability.AnalyticOrder
 public import PaperLib.AlgebraicGeometry.Real.VarietyDelineability.Basic
-public import PaperLib.AlgebraicGeometry.Real.VarietyDelineability.McCallumBrown
+public import Papers.arxiv_2312_16210.Prerequisites.AlgebraicGeometry.Real.VarietyDelineability.McCallumBrown
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Basic.Real.Basic

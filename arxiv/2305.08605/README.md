@@ -82,7 +82,7 @@ This document records mathematical discrepancies found during formalization of K
   - **Reusable neighborhood modal theory (`PaperLib.Logic.NeighborhoodModal`)**:
     - `PaperLib.Logic.NeighborhoodModal.Defs`: Scott–Montague global and local neighborhood frames (`NeighborhoodFrame`, `NeighborhoodFrame.equivLocal`), truth sets and substitution, reflexivity/regularity/monotonicity/transitivity and correspondence for axioms $\mathrm{T}, \mathrm{C}, \mathrm{M}, 4$, supplementation, intersection closure, and rm-closure with property preservation.
     - `PaperLib.Logic.NeighborhoodModal.Canonical`: classical modal logics closed under tautologies, `(MP)`, `(Sub)`, and `(RE)`, syntactic consequence `ModalLogic.Derives`, Lindenbaum's extension lemma, canonical frames, Truth Lemma, strong completeness, minimal canonical frames and their supplementations, and standard systems $\mathrm{E}, \mathrm{E4}, \mathrm{EMC4}, \mathrm{EK4}, \mathrm{S04}$.
-    - `PaperLib.Logic.NeighborhoodModal.Filtration`: neighborhood filtration quotients, Filtration Theorem, $2^{|\Sigma|}$ cardinality bound, and minimal filtrations.
+    - `Papers.arxiv_2305_08605.Prerequisites.Logic.NeighborhoodModal.Filtration`: neighborhood filtration quotients, Filtration Theorem, $2^{|\Sigma|}$ cardinality bound, and minimal filtrations.
   - **Paper formalization (`Papers.arxiv_2305_08605`)**:
 
 | Module | Source section (`main.tex`) | Key Lean declarations (`Papers.arxiv_2305_08605.*`) |

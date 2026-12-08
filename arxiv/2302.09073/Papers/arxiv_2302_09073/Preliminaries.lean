@@ -11,7 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.MusielakSobolev.FractionalTranslation
+public import Papers.arxiv_2302_09073.Prerequisites.Analysis.MusielakSobolev.FractionalTranslation
 public import PaperLib.Analysis.MusielakSobolev.MusielakCalculus
 public import Papers.arxiv_2302_09073.Assumptions
 

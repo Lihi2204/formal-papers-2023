@@ -85,3 +85,7 @@ All declarations live inside `namespace Papers.arxiv_2311_10965` and are re-expo
   the symmetric left-then-right and right-then-left recursive branches of `knn`, the proof factors
   the core partition invariant into a composable relation (`KnnRelate`) closed under sequential
   `knn` calls via `perm_split_rearrange_all_in_leb`.
+
+## Related formalizations
+
+- **Original Rocq/Coq formalization (Nadeem Abdul Hamid)** — Original Rocq/Coq formalization described in arXiv:2311.10965; this Lean 4 package is an independent AI-generated formalization from the paper.

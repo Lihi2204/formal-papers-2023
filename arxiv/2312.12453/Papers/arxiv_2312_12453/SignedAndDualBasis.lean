@@ -111,7 +111,6 @@ integrable against `simplexRefMeasure (Fin n)` with total simplex integral `1`. 
 def IsSignedDensity (n : ℕ) [NeZero n] (f : (Fin n → ℝ) → ℝ) : Prop :=
   IsSignedSimplexDensity (Fin n) f
 
-@[simp]
 theorem isSignedDensity_iff (n : ℕ) [NeZero n] (f : (Fin n → ℝ) → ℝ) :
     IsSignedDensity n f ↔
       Integrable (fun p : EuclideanSpace ℝ (Fin n) ↦ f p) (simplexRefMeasure (Fin n)) ∧

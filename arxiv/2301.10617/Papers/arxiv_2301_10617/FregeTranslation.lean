@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
-public import PaperLib.Logic.ProofComplexity.FregeModP
-public import PaperLib.Logic.ProofComplexity.Nullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.ExtendedNullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.FregeModP
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.Nullstellensatz
 
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Finset.Card

@@ -10,7 +10,7 @@ endorsement by the original author is implied. See README.md. -/
 
 public import PaperLib.Logic.NeighborhoodModal.Canonical
 public import PaperLib.Logic.NeighborhoodModal.Defs
-public import PaperLib.Logic.NeighborhoodModal.Filtration
+public import Papers.arxiv_2305_08605.Prerequisites.Logic.NeighborhoodModal.Filtration
 
 /-!
 # Lewis–Pacuit Label-Filtration Analysis (`arXiv:2305.08605`, Appendix)

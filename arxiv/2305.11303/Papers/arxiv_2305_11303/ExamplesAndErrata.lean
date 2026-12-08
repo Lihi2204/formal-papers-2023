@@ -9,7 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.RingTheory.ReesAlgebra.Dilatation.Basic
+public import Papers.arxiv_2305_11303.Prerequisites.RingTheory.ReesAlgebra.Dilatation.Basic
 public import Mathlib.CategoryTheory.SingleObj
 public import Papers.arxiv_2305_11303.Codilatations
 public import Papers.arxiv_2305_11303.UniversalProperty

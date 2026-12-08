@@ -26,9 +26,9 @@ All results are proved under standard Lean axioms.
 ## Main declarations
 
 * `BaseCoefficientEx` (`n = 3, K = 2`):
-  `Papers.arxiv_2312_12453.mlt32_00`, `Papers.arxiv_2312_12453.mlt32_01`,
-  `Papers.arxiv_2312_12453.mlt32_11`, `Papers.arxiv_2312_12453.mlt32_02`,
-  `Papers.arxiv_2312_12453.mlt32_12`, `Papers.arxiv_2312_12453.mlt32_22`,
+  `Papers.arxiv_2312_12453.mlt32M00`, `Papers.arxiv_2312_12453.mlt32M01`,
+  `Papers.arxiv_2312_12453.mlt32M11`, `Papers.arxiv_2312_12453.mlt32M02`,
+  `Papers.arxiv_2312_12453.mlt32M12`, `Papers.arxiv_2312_12453.mlt32M22`,
   `Papers.arxiv_2312_12453.mlt32EquivFin6`, `Papers.arxiv_2312_12453.card_mlt32`,
   `Papers.arxiv_2312_12453.fsMat32`, `Papers.arxiv_2312_12453.fsMat32_eq_factSumMat`,
   `Papers.arxiv_2312_12453.fsInvMat32`, `Papers.arxiv_2312_12453.fsMat32_mul_fsInvMat32`,
@@ -50,7 +50,7 @@ All results are proved under standard Lean axioms.
 
 From `act_main.tex` (`arXiv:2312.12453`):
 * Appendix A, Example:
-  enumeration `mlt32_00`..`mlt32_22`, `mlt32EquivFin6`, and `card_mlt32`; matrices `fsMat32` and
+  enumeration `mlt32M00`..`mlt32M22`, `mlt32EquivFin6`, and `card_mlt32`; matrices `fsMat32` and
   `fsInvMat32`, inversion `fsMat32_mul_fsInvMat32` and `factSumMat32_inv_eq`, negative-entry
   witness `fsInvMat32_zero_one_neg`, explicit formulas
   `eval_dualMultinomialPoly_mlt32_{00,01,11,02,12,22}`, and simplex-sum verification
@@ -176,54 +176,54 @@ private lemma eval_monomialVec_fin3 {K : ℕ} (m : MltK (Fin 3) K) (r : Fin 3 �
 section BaseCoefficientExample
 
 /-- The multiset `2|0⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_00 : MltK (Fin 3) 2 := mkMlt3 2 0 0 rfl
+def mlt32M00 : MltK (Fin 3) 2 := mkMlt3 2 0 0 rfl
 
 /-- The multiset `1|0⟩ + 1|1⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_01 : MltK (Fin 3) 2 := mkMlt3 1 1 0 rfl
+def mlt32M01 : MltK (Fin 3) 2 := mkMlt3 1 1 0 rfl
 
 /-- The multiset `2|1⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_11 : MltK (Fin 3) 2 := mkMlt3 0 2 0 rfl
+def mlt32M11 : MltK (Fin 3) 2 := mkMlt3 0 2 0 rfl
 
 /-- The multiset `1|0⟩ + 1|2⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_02 : MltK (Fin 3) 2 := mkMlt3 1 0 1 rfl
+def mlt32M02 : MltK (Fin 3) 2 := mkMlt3 1 0 1 rfl
 
 /-- The multiset `1|1⟩ + 1|2⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_12 : MltK (Fin 3) 2 := mkMlt3 0 1 1 rfl
+def mlt32M12 : MltK (Fin 3) 2 := mkMlt3 0 1 1 rfl
 
 /-- The multiset `2|2⟩ ∈ M[2](Fin 3)` (`BaseCoefficientEx`). -/
-def mlt32_22 : MltK (Fin 3) 2 := mkMlt3 0 0 2 rfl
+def mlt32M22 : MltK (Fin 3) 2 := mkMlt3 0 0 2 rfl
 
-@[simp] theorem mlt32_00_apply_zero : mlt32_00.1 0 = 2 := mkMlt3_apply 2 0 0 rfl 0
-@[simp] theorem mlt32_00_apply_one : mlt32_00.1 1 = 0 := mkMlt3_apply 2 0 0 rfl 1
-@[simp] theorem mlt32_00_apply_two : mlt32_00.1 2 = 0 := mkMlt3_apply 2 0 0 rfl 2
+@[simp] theorem mlt32_00_apply_zero : mlt32M00.1 0 = 2 := mkMlt3_apply 2 0 0 rfl 0
+@[simp] theorem mlt32_00_apply_one : mlt32M00.1 1 = 0 := mkMlt3_apply 2 0 0 rfl 1
+@[simp] theorem mlt32_00_apply_two : mlt32M00.1 2 = 0 := mkMlt3_apply 2 0 0 rfl 2
 
-@[simp] theorem mlt32_01_apply_zero : mlt32_01.1 0 = 1 := mkMlt3_apply 1 1 0 rfl 0
-@[simp] theorem mlt32_01_apply_one : mlt32_01.1 1 = 1 := mkMlt3_apply 1 1 0 rfl 1
-@[simp] theorem mlt32_01_apply_two : mlt32_01.1 2 = 0 := mkMlt3_apply 1 1 0 rfl 2
+@[simp] theorem mlt32_01_apply_zero : mlt32M01.1 0 = 1 := mkMlt3_apply 1 1 0 rfl 0
+@[simp] theorem mlt32_01_apply_one : mlt32M01.1 1 = 1 := mkMlt3_apply 1 1 0 rfl 1
+@[simp] theorem mlt32_01_apply_two : mlt32M01.1 2 = 0 := mkMlt3_apply 1 1 0 rfl 2
 
-@[simp] theorem mlt32_11_apply_zero : mlt32_11.1 0 = 0 := mkMlt3_apply 0 2 0 rfl 0
-@[simp] theorem mlt32_11_apply_one : mlt32_11.1 1 = 2 := mkMlt3_apply 0 2 0 rfl 1
-@[simp] theorem mlt32_11_apply_two : mlt32_11.1 2 = 0 := mkMlt3_apply 0 2 0 rfl 2
+@[simp] theorem mlt32_11_apply_zero : mlt32M11.1 0 = 0 := mkMlt3_apply 0 2 0 rfl 0
+@[simp] theorem mlt32_11_apply_one : mlt32M11.1 1 = 2 := mkMlt3_apply 0 2 0 rfl 1
+@[simp] theorem mlt32_11_apply_two : mlt32M11.1 2 = 0 := mkMlt3_apply 0 2 0 rfl 2
 
-@[simp] theorem mlt32_02_apply_zero : mlt32_02.1 0 = 1 := mkMlt3_apply 1 0 1 rfl 0
-@[simp] theorem mlt32_02_apply_one : mlt32_02.1 1 = 0 := mkMlt3_apply 1 0 1 rfl 1
-@[simp] theorem mlt32_02_apply_two : mlt32_02.1 2 = 1 := mkMlt3_apply 1 0 1 rfl 2
+@[simp] theorem mlt32_02_apply_zero : mlt32M02.1 0 = 1 := mkMlt3_apply 1 0 1 rfl 0
+@[simp] theorem mlt32_02_apply_one : mlt32M02.1 1 = 0 := mkMlt3_apply 1 0 1 rfl 1
+@[simp] theorem mlt32_02_apply_two : mlt32M02.1 2 = 1 := mkMlt3_apply 1 0 1 rfl 2
 
-@[simp] theorem mlt32_12_apply_zero : mlt32_12.1 0 = 0 := mkMlt3_apply 0 1 1 rfl 0
-@[simp] theorem mlt32_12_apply_one : mlt32_12.1 1 = 1 := mkMlt3_apply 0 1 1 rfl 1
-@[simp] theorem mlt32_12_apply_two : mlt32_12.1 2 = 1 := mkMlt3_apply 0 1 1 rfl 2
+@[simp] theorem mlt32_12_apply_zero : mlt32M12.1 0 = 0 := mkMlt3_apply 0 1 1 rfl 0
+@[simp] theorem mlt32_12_apply_one : mlt32M12.1 1 = 1 := mkMlt3_apply 0 1 1 rfl 1
+@[simp] theorem mlt32_12_apply_two : mlt32M12.1 2 = 1 := mkMlt3_apply 0 1 1 rfl 2
 
-@[simp] theorem mlt32_22_apply_zero : mlt32_22.1 0 = 0 := mkMlt3_apply 0 0 2 rfl 0
-@[simp] theorem mlt32_22_apply_one : mlt32_22.1 1 = 0 := mkMlt3_apply 0 0 2 rfl 1
-@[simp] theorem mlt32_22_apply_two : mlt32_22.1 2 = 2 := mkMlt3_apply 0 0 2 rfl 2
+@[simp] theorem mlt32_22_apply_zero : mlt32M22.1 0 = 0 := mkMlt3_apply 0 0 2 rfl 0
+@[simp] theorem mlt32_22_apply_one : mlt32M22.1 1 = 0 := mkMlt3_apply 0 0 2 rfl 1
+@[simp] theorem mlt32_22_apply_two : mlt32M22.1 2 = 2 := mkMlt3_apply 0 0 2 rfl 2
 
 private def mlt32OfFin6 : Fin 6 → MltK (Fin 3) 2
-  | 0 => mlt32_00
-  | 1 => mlt32_01
-  | 2 => mlt32_11
-  | 3 => mlt32_02
-  | 4 => mlt32_12
-  | 5 => mlt32_22
+  | 0 => mlt32M00
+  | 1 => mlt32M01
+  | 2 => mlt32M11
+  | 3 => mlt32M02
+  | 4 => mlt32M12
+  | 5 => mlt32M22
 
 private def mlt32ToFin6 (m : MltK (Fin 3) 2) : Fin 6 :=
   match m.1 0, m.1 1 with
@@ -263,12 +263,12 @@ def mlt32EquivFin6 : Fin 6 ≃ MltK (Fin 3) 2 where
     | a + 3, _ | _, b + 3 | 2, b + 1 | 1, b + 2 =>
       omega
 
-@[simp] theorem mlt32EquivFin6_zero : mlt32EquivFin6 0 = mlt32_00 := by rfl
-@[simp] theorem mlt32EquivFin6_one : mlt32EquivFin6 1 = mlt32_01 := by rfl
-@[simp] theorem mlt32EquivFin6_two : mlt32EquivFin6 2 = mlt32_11 := by rfl
-@[simp] theorem mlt32EquivFin6_three : mlt32EquivFin6 3 = mlt32_02 := by rfl
-@[simp] theorem mlt32EquivFin6_four : mlt32EquivFin6 4 = mlt32_12 := by rfl
-@[simp] theorem mlt32EquivFin6_five : mlt32EquivFin6 5 = mlt32_22 := by rfl
+@[simp] theorem mlt32EquivFin6_zero : mlt32EquivFin6 0 = mlt32M00 := by rfl
+@[simp] theorem mlt32EquivFin6_one : mlt32EquivFin6 1 = mlt32M01 := by rfl
+@[simp] theorem mlt32EquivFin6_two : mlt32EquivFin6 2 = mlt32M11 := by rfl
+@[simp] theorem mlt32EquivFin6_three : mlt32EquivFin6 3 = mlt32M02 := by rfl
+@[simp] theorem mlt32EquivFin6_four : mlt32EquivFin6 4 = mlt32M12 := by rfl
+@[simp] theorem mlt32EquivFin6_five : mlt32EquivFin6 5 = mlt32M22 := by rfl
 
 /-- Cardinality `|M[2](Fin 3)| = 6` (`BaseCoefficientEx`). -/
 theorem card_mlt32 : Fintype.card (MltK (Fin 3) 2) = 6 := by
@@ -339,17 +339,17 @@ theorem fsInvMat32_zero_one_neg : fsInvMat32 0 1 < 0 := by
   simp only [fsInvMat32, Matrix.of_apply, fsInvNum32]
   norm_num
 
-private lemma mltCoeff_mlt32_00 : mltCoeff mlt32_00.1 = 1 := by
+private lemma mltCoeff_mlt32_00 : mltCoeff mlt32M00.1 = 1 := by
   rw [mltCoeff_fin3]; simp
-private lemma mltCoeff_mlt32_01 : mltCoeff mlt32_01.1 = 2 := by
+private lemma mltCoeff_mlt32_01 : mltCoeff mlt32M01.1 = 2 := by
   rw [mltCoeff_fin3]; simp
-private lemma mltCoeff_mlt32_11 : mltCoeff mlt32_11.1 = 1 := by
+private lemma mltCoeff_mlt32_11 : mltCoeff mlt32M11.1 = 1 := by
   rw [mltCoeff_fin3]; simp
-private lemma mltCoeff_mlt32_02 : mltCoeff mlt32_02.1 = 2 := by
+private lemma mltCoeff_mlt32_02 : mltCoeff mlt32M02.1 = 2 := by
   rw [mltCoeff_fin3]; simp
-private lemma mltCoeff_mlt32_12 : mltCoeff mlt32_12.1 = 2 := by
+private lemma mltCoeff_mlt32_12 : mltCoeff mlt32M12.1 = 2 := by
   rw [mltCoeff_fin3]; simp
-private lemma mltCoeff_mlt32_22 : mltCoeff mlt32_22.1 = 1 := by
+private lemma mltCoeff_mlt32_22 : mltCoeff mlt32M22.1 = 1 := by
   rw [mltCoeff_fin3]; simp
 
 private lemma eval_dualMultinomialPoly_mlt32 (j : Fin 6) (r : Fin 3 → ℝ) :
@@ -368,7 +368,7 @@ private lemma eval_dualMultinomialPoly_mlt32 (j : Fin 6) (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{2|0⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_00 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_00) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M00) =
       72 * r 0 ^ 2 - 96 * r 0 * r 1 + 12 * r 1 ^ 2 -
         96 * r 0 * r 2 + 24 * r 1 * r 2 + 12 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_zero, eval_dualMultinomialPoly_mlt32]
@@ -378,7 +378,7 @@ theorem eval_dualMultinomialPoly_mlt32_00 (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{1|0⟩ + 1|1⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_01 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_01) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M01) =
       -48 * r 0 ^ 2 + 264 * r 0 * r 1 - 48 * r 1 ^ 2 -
         36 * r 0 * r 2 - 36 * r 1 * r 2 + 12 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_one, eval_dualMultinomialPoly_mlt32]
@@ -388,7 +388,7 @@ theorem eval_dualMultinomialPoly_mlt32_01 (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{2|1⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_11 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_11) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M11) =
       12 * r 0 ^ 2 - 96 * r 0 * r 1 + 72 * r 1 ^ 2 +
         24 * r 0 * r 2 - 96 * r 1 * r 2 + 12 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_two, eval_dualMultinomialPoly_mlt32]
@@ -398,7 +398,7 @@ theorem eval_dualMultinomialPoly_mlt32_11 (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{1|0⟩ + 1|2⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_02 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_02) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M02) =
       -48 * r 0 ^ 2 - 36 * r 0 * r 1 + 12 * r 1 ^ 2 +
         264 * r 0 * r 2 - 36 * r 1 * r 2 - 48 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_three, eval_dualMultinomialPoly_mlt32]
@@ -408,7 +408,7 @@ theorem eval_dualMultinomialPoly_mlt32_02 (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{1|1⟩ + 1|2⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_12 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_12) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M12) =
       12 * r 0 ^ 2 - 36 * r 0 * r 1 - 48 * r 1 ^ 2 -
         36 * r 0 * r 2 + 264 * r 1 * r 2 - 48 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_four, eval_dualMultinomialPoly_mlt32]
@@ -418,7 +418,7 @@ theorem eval_dualMultinomialPoly_mlt32_12 (r : Fin 3 → ℝ) :
 
 /-- Explicit dual basis polynomial `D_{2|2⟩}` (`BaseCoefficientEx`). -/
 theorem eval_dualMultinomialPoly_mlt32_22 (r : Fin 3 → ℝ) :
-    MvPolynomial.eval r (dualMultinomialPoly mlt32_22) =
+    MvPolynomial.eval r (dualMultinomialPoly mlt32M22) =
       12 * r 0 ^ 2 + 24 * r 0 * r 1 + 12 * r 1 ^ 2 -
         96 * r 0 * r 2 - 96 * r 1 * r 2 + 72 * r 2 ^ 2 := by
   rw [← mlt32EquivFin6_five, eval_dualMultinomialPoly_mlt32]

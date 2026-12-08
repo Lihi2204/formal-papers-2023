@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Logic.TransitionSystem.Defs
-public import PaperLib.Logic.TransitionSystem.SimulationLogic
+public import Papers.arxiv_2311_09780.Prerequisites.Logic.TransitionSystem.SimulationLogic
 public import PaperLib.Logic.TransitionSystem.RegularSafety
 public import Mathlib.Basic.Real.Basic
 

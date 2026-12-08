@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
-public import PaperLib.Logic.ProofComplexity.Nullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.ExtendedNullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.Nullstellensatz
 public import Mathlib.Analysis.Complex.Exponential
 
 import Mathlib.Algebra.Field.IsField

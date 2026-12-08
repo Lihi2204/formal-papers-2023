@@ -15,7 +15,7 @@ public import Papers.arxiv_2311_09780.Defs
 public import Papers.arxiv_2311_09780.PointCloud
 public import Papers.arxiv_2311_09780.HorizonUpdate
 public import PaperLib.Logic.TransitionSystem.Defs
-public import PaperLib.Logic.TransitionSystem.SimulationLogic
+public import Papers.arxiv_2311_09780.Prerequisites.Logic.TransitionSystem.SimulationLogic
 public import PaperLib.Logic.TransitionSystem.RegularSafety
 
 import Mathlib.Tactic.FinCases

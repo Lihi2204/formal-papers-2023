@@ -9,7 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.CategoryTheory.Functor.Cosieve.Basic
+public import Papers.arxiv_2305_11303.Prerequisites.CategoryTheory.Functor.Cosieve.Basic
 public import Papers.arxiv_2305_11303.UniversalProperty
 
 /-!

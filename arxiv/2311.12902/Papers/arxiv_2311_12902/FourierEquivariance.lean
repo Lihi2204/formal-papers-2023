@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2311_12902.Defs
+public import PaperLib.Analysis.Fourier.BochnerPlancherel
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import TauCeti.Analysis.Fourier.ChangeOfVariables
 
@@ -407,11 +408,11 @@ theorem fourier_orth_affineAct (O : Matrix.orthogonalGroup (Fin d) ℝ)
 
 end AffineChangeOfVariables
 
-/-! ### Confirmed Erratum #2 Counterexample (`appendix.tex:140, 145`) -/
+/-! ### Appendix Phase-Sign Discrepancy Counterexamples (`appendix.tex:140, 145`) -/
 
-section AppendixSignErratum
+section AppendixSignDiscrepancy
 
-/-- **Confirmed Erratum #2 (`appendix.tex:145`)**:
+/-- **Appendix phase-sign discrepancy (`appendix.tex:145`)**:
 For `(affineAct O b f) x = f (O x + b)` with `O ∈ O(d)` and real-valued Lebesgue-integrable
 `f : ℝ^d → ℝ`, the displayed equation in `appendix.tex:145` prints `exp(-2πi ⟨O ξ, b⟩)` instead of
 `exp(+2πi ⟨O ξ, b⟩)`. Instantiating `d = 1`, `O = 1`, `b = EuclideanSpace.single 0 1`,
@@ -505,7 +506,7 @@ theorem not_appendix_negative_sign_orth_affine_fourier :
   have hexp_pos : 0 < Real.exp (-Real.pi / 16) := Real.exp_pos _
   linarith
 
-/-- **Confirmed Erratum #2 (`appendix.tex:140`)**:
+/-- **Appendix phase-sign discrepancy (`appendix.tex:140`)**:
 For invertible `A ∈ GL_d(ℝ)` and real-valued Lebesgue-integrable `f : ℝ^d → ℝ`, the displayed
 equation in `appendix.tex:140` prints `exp(-2πi ⟨A⁻ᵀ ξ, b⟩)` instead of `exp(+2πi ⟨A⁻ᵀ ξ, b⟩)`,
 disproved immediately by restricting to `O(d)`. -/
@@ -525,6 +526,6 @@ theorem not_appendix_negative_sign_affine_fourier :
   rw [orthogonal_abs_det O, orthogonal_inv_transpose O] at h
   simpa using h
 
-end AppendixSignErratum
+end AppendixSignDiscrepancy
 
 end Papers.arxiv_2311_12902

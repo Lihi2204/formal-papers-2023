@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Optimization.Multiobjective.ReferencePoint.Basic
-public import PaperLib.Optimization.Multiobjective.ReferencePoint.MaxScenario
+public import Papers.arxiv_2312_11745.Prerequisites.Optimization.Multiobjective.ReferencePoint.MaxScenario
 public import Papers.arxiv_2312_11745.MultiStageFramework
 
 import Mathlib.Logic.Equiv.Fin.Basic

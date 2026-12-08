@@ -36,6 +36,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/plclub/metalib"
+    name: "Companion Rocq/Coq formalization (Maria J. D. Lima, Flávio L. C. de Moura)"
+    relationship: "independent"
+    url: "https://github.com/plclub/metalib"
+    note: "Original Rocq/Coq formalization referenced in arXiv:2309.13801; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

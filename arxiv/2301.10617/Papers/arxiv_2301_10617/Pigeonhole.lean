@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.FregeModP
-public import PaperLib.Logic.ProofComplexity.Nullstellensatz
-public import PaperLib.Logic.ProofComplexity.PigeonholeDesign
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.FregeModP
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.Nullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.PigeonholeDesign
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 

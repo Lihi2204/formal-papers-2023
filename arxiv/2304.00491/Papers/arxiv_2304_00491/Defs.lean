@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Algebra.NonAssociative.StructConst2
+public import Papers.arxiv_2304_00491.Prerequisites.Algebra.NonAssociative.StructConst2
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination

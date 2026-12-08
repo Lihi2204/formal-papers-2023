@@ -10,7 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.QuantumAlgebra.SubtractiveBCKSequences
+public import Papers.arxiv_2306_12426.Prerequisites.Logic.QuantumAlgebra.SubtractiveBCKSequences
 
 /-!
 # Core Definitions and Carrier Constructions for `arXiv:2306.12426`

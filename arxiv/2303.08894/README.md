@@ -45,3 +45,7 @@ Five minor index and type-signature clarifications in `CALCO23PaperArXiv.tex` (`
 | §3.2 (Example 12) | [`TarskiUniverse.lean`](Papers/arxiv_2303_08894/TarskiUniverse.lean) | `TarskiUniverse`, `pullbackOperad`, `pullbackOperadLaws`, `BaseSigil`, `baseTarskiUniverse`, `SimpleCode`, `elSimple`, `simpleCodeOperad`, `simpleCodeOperadLaws`, `simpleCodeOperad_multiComp_witness`, `endOperadNat_singleSorted_witness` |
 | §2, §5 (Example 5, single-colored endomorphism bridge) | [`SetsOperad.lean`](Papers/arxiv_2303_08894/SetsOperad.lean) | `setsOperad`, `setsOperad_multiComp_apply`, `setsOperadLaws`, `setsOperadOn`, `simpleSetsOperad`, `setsOperad_multihomEquiv`, `setsOperad_singleSorted_typeEnd` |
 | §2–§4 source clarifications (Definition 3, Notes 8, 10, 15, & 17) | [`Errata.lean`](Papers/arxiv_2303_08894/Errata.lean) | `errata_leftUnit_index_out_of_bounds`, `errata_note8_nth_out_of_bounds`, `errata_note10_horiz_type_mismatch`, `errata_note15_domain_mismatch`, `errata_typeCast_arrow_dom_ill_typed`, plus repaired witnesses |
+
+## Related formalizations
+
+- **Original Rocq/Coq/Agda formalization (Zachary Flores, Angelo Taranto, Eric Bond et al.)** — Original Rocq/Coq/Agda formalization described in arXiv:2303.08894; this Lean 4 package is an independent AI-generated formalization from the paper.

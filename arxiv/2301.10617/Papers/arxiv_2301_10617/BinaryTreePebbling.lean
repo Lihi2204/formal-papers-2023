@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.ExtendedNullstellensatz
 
 import Papers.arxiv_2301_10617.Systems
 import Mathlib.Algebra.CharP.Lemmas

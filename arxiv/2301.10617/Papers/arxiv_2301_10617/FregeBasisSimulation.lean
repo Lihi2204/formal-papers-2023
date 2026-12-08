@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.FregeModP
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.FregeModP
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

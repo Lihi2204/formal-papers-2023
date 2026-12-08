@@ -10,7 +10,7 @@ module
    source preprint; no endorsement by the original authors is implied.
 -/
 
-public import PaperLib.Logic.ManyValued.LatticeResidual
+public import Papers.arxiv_2301_12894.Prerequisites.Logic.ManyValued.LatticeResidual
 
 import Mathlib.Tactic.FinCases
 

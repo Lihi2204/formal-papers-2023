@@ -42,7 +42,7 @@ standard Lean axioms.
   `Papers.arxiv_2312_12453.hypergeometricDstK_urn111_3_eq_single`,
   `Papers.arxiv_2312_12453.signedHypergeometricDst_urn111_3_apply`.
 * Appendix A `SgnHypergeomEx` (`K = 4` on `urn111`, exact overdrawing weights on `M[4](Fin 3)`):
-  `Papers.arxiv_2312_12453.mlt34_400`..`Papers.arxiv_2312_12453.mlt34_004`,
+  `Papers.arxiv_2312_12453.mlt34M400`..`Papers.arxiv_2312_12453.mlt34M004`,
   `Papers.arxiv_2312_12453.mlt34EquivFin15`, `Papers.arxiv_2312_12453.card_mlt34`,
   `Papers.arxiv_2312_12453.signedHypergeometricDst_urn111_4_400`..`004`,
   `Papers.arxiv_2312_12453.signedHypergeometricDst_urn111_4_apply`,
@@ -52,19 +52,19 @@ standard Lean axioms.
 ## Source correspondence
 
 From `act_main.tex` (`arXiv:2312.12453`):
-* Section 8 (`\label{DaggerSec}`, display at L2037–2047):
+* Section 8 (display at L2037–2047):
   `omegaExample3`, `dualMultinomialDst_omegaExample3_{00,01,11,02,12,22}`,
   `dualMultinomialDst_omegaExample3_apply`, `dualMultinomialDst_omegaExample3_00_neg`.
-* Appendix A, Example (`\label{SgnHypergeomEx}`, L2293–2379):
+* Appendix A, Example 5 (L2293–2379):
   `K = 2` (`signedHypergeometricDst_urn111_2_*`), `K = 3` (`signedHypergeometricDst_urn111_3_*`),
-  and `K = 4` (`mlt34_*`, `mlt34EquivFin15`, `signedHypergeometricDst_urn111_4_*`,
+  and `K = 4` (`mlt34M*`, `mlt34EquivFin15`, `signedHypergeometricDst_urn111_4_*`,
   `signedHypergeometricDst_urn111_4_310_neg`).
 
 ## Formalization Notes
 
-* In `act_main.tex` at L2315 (`Example \ref{SgnHypergeomEx}`), the
+* In `act_main.tex` at L2315 (Appendix A, Example 5), the
   paper prints `1\bigket{1\ket{0} + 1\ket{1} + 2\ket{1}} = 1\bigket{\upsilon}` for
-  `\upsilon = 1\ket{0} + 1\ket{1} + 1\ket{2}`. The term `2\ket{1}` is a typographical print error
+  `\upsilon = 1\ket{0} + 1\ket{1} + 1\ket{2}`. The term `2\ket{1}` is a typographical slip
   for `1\ket{2}` (total multiset size `4 ≠ 3`, disproved in `erratum_urn111_typo_ne`). Formalized
   as `SignedDist.single urn111` (`urn111 = 1|0⟩ + 1|1⟩ + 1|2⟩`).
 -/
@@ -148,42 +148,42 @@ private lemma dualMultinomialDst_3_2_coeff :
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `2|0⟩`: `-1/4`. -/
 theorem dualMultinomialDst_omegaExample3_00 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_00 = -1 / 4 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M00 = -1 / 4 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_00]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `1|0⟩ + 1|1⟩`: `1/6`. -/
 theorem dualMultinomialDst_omegaExample3_01 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_01 = 1 / 6 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M01 = 1 / 6 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_01]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `2|1⟩`: `-1/4`. -/
 theorem dualMultinomialDst_omegaExample3_11 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_11 = -1 / 4 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M11 = -1 / 4 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_11]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `1|0⟩ + 1|2⟩`: `11/6`. -/
 theorem dualMultinomialDst_omegaExample3_02 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_02 = 11 / 6 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M02 = 11 / 6 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_02]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `1|1⟩ + 1|2⟩`: `1/6`. -/
 theorem dualMultinomialDst_omegaExample3_12 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_12 = 1 / 6 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M12 = 1 / 6 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_12]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
 
 /-- Exact weight of `dmn[2](1/2 |0⟩ + 1/6 |1⟩ + 1/3 |2⟩)` on `2|2⟩`: `-2/3`. -/
 theorem dualMultinomialDst_omegaExample3_22 :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_22 = -2 / 3 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M22 = -2 / 3 := by
   rw [dualMultinomialDst_apply, dualMultinomialDst_3_2_coeff, eval_dualMultinomialPoly_mlt32_22]
   simp only [omegaExample3_weights_zero, omegaExample3_weights_one, omegaExample3_weights_two]
   norm_num
@@ -196,11 +196,11 @@ private lemma fin6_forall (P : Fin 6 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2)
 multisets in `M[2](Fin 3)` (`act_main.tex:2038–2047`). -/
 theorem dualMultinomialDst_omegaExample3_apply (m : MltK (Fin 3) 2) :
     dualMultinomialDst 3 2 omegaExample3 m =
-      if m = mlt32_00 then -1 / 4
-      else if m = mlt32_01 then 1 / 6
-      else if m = mlt32_11 then -1 / 4
-      else if m = mlt32_02 then 11 / 6
-      else if m = mlt32_12 then 1 / 6
+      if m = mlt32M00 then -1 / 4
+      else if m = mlt32M01 then 1 / 6
+      else if m = mlt32M11 then -1 / 4
+      else if m = mlt32M02 then 11 / 6
+      else if m = mlt32M12 then 1 / 6
       else -2 / 3 := by
   obtain ⟨i, rfl⟩ := mlt32EquivFin6.surjective m
   simp only [mlt3_eq_iff]
@@ -215,23 +215,23 @@ theorem dualMultinomialDst_omegaExample3_apply (m : MltK (Fin 3) 2) :
 
 /-- Negative-probability witness for `dmn[2](omegaExample3)` on `2|0⟩`. -/
 theorem dualMultinomialDst_omegaExample3_00_neg :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_00 < 0 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M00 < 0 := by
   rw [dualMultinomialDst_omegaExample3_00]; norm_num
 
 /-- Negative-probability witness for `dmn[2](omegaExample3)` on `2|1⟩`. -/
 theorem dualMultinomialDst_omegaExample3_11_neg :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_11 < 0 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M11 < 0 := by
   rw [dualMultinomialDst_omegaExample3_11]; norm_num
 
 /-- Negative-probability witness for `dmn[2](omegaExample3)` on `2|2⟩`. -/
 theorem dualMultinomialDst_omegaExample3_22_neg :
-    dualMultinomialDst 3 2 omegaExample3 mlt32_22 < 0 := by
+    dualMultinomialDst 3 2 omegaExample3 mlt32M22 < 0 := by
   rw [dualMultinomialDst_omegaExample3_22]; norm_num
 
 /-- Existential negative-probability witness for `dmn[2](omegaExample3)`. -/
 theorem exists_neg_dualMultinomialDst_omegaExample3 :
     ∃ m : MltK (Fin 3) 2, dualMultinomialDst 3 2 omegaExample3 m < 0 :=
-  ⟨mlt32_00, dualMultinomialDst_omegaExample3_00_neg⟩
+  ⟨mlt32M00, dualMultinomialDst_omegaExample3_00_neg⟩
 
 end DualMultinomialExample
 
@@ -246,7 +246,7 @@ theorem signedHypergeometricDst_urn111_2_eq_hypergeometric :
   signedHypergeometricDst_eq_hypergeometricDstK 3 2 (by decide) urn111
 
 private lemma mlt32_le_urn111_iff (m : MltK (Fin 3) 2) :
-    m.1 ≤ urn111.1 ↔ m = mlt32_01 ∨ m = mlt32_02 ∨ m = mlt32_12 := by
+    m.1 ≤ urn111.1 ↔ m = mlt32M01 ∨ m = mlt32M02 ∨ m = mlt32M12 := by
   obtain ⟨i, rfl⟩ := mlt32EquivFin6.surjective m
   rw [Finsupp.le_def]
   simp only [Fin.forall_fin_succ, Fin.isValue, IsEmpty.forall_iff, and_true,
@@ -266,7 +266,7 @@ private lemma mltChoose_urn111_mlt32 {m : MltK (Fin 3) 2} (hm : m.1 ≤ urn111.1
 (`SgnHypergeomEx`, `act_main.tex:2301–2307`). -/
 theorem signedHypergeometricDst_urn111_2_apply (m : MltK (Fin 3) 2) :
     signedHypergeometricDst 3 2 urn111 m =
-      if m = mlt32_01 ∨ m = mlt32_02 ∨ m = mlt32_12 then 1 / 3 else 0 := by
+      if m = mlt32M01 ∨ m = mlt32M02 ∨ m = mlt32M12 then 1 / 3 else 0 := by
   classical
   rw [signedHypergeometricDst_urn111_2_eq_hypergeometric, toSignedDist_apply,
     hypergeometricDstK_weights_apply]
@@ -276,39 +276,39 @@ theorem signedHypergeometricDst_urn111_2_apply (m : MltK (Fin 3) 2) :
       ite_eq_left_iff.mpr (fun hnot ↦ absurd hiff hnot),
       mltChoose_urn111_mlt32 hm]
     norm_num
-  · have hnot : ¬ (m = mlt32_01 ∨ m = mlt32_02 ∨ m = mlt32_12) := by
+  · have hnot : ¬ (m = mlt32M01 ∨ m = mlt32M02 ∨ m = mlt32M12) := by
       rwa [← mlt32_le_urn111_iff]
     rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hm),
       ite_eq_right_iff.mpr (fun h ↦ absurd h hnot)]
 
 /-- Weight of `shg[2](urn111)` on `2|0⟩`: `0`. -/
 theorem signedHypergeometricDst_urn111_2_00 :
-    signedHypergeometricDst 3 2 urn111 mlt32_00 = 0 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M00 = 0 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp [mlt3_eq_iff]
 
 /-- Weight of `shg[2](urn111)` on `1|0⟩ + 1|1⟩`: `1/3`. -/
 theorem signedHypergeometricDst_urn111_2_01 :
-    signedHypergeometricDst 3 2 urn111 mlt32_01 = 1 / 3 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M01 = 1 / 3 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp
 
 /-- Weight of `shg[2](urn111)` on `2|1⟩`: `0`. -/
 theorem signedHypergeometricDst_urn111_2_11 :
-    signedHypergeometricDst 3 2 urn111 mlt32_11 = 0 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M11 = 0 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp [mlt3_eq_iff]
 
 /-- Weight of `shg[2](urn111)` on `1|0⟩ + 1|2⟩`: `1/3`. -/
 theorem signedHypergeometricDst_urn111_2_02 :
-    signedHypergeometricDst 3 2 urn111 mlt32_02 = 1 / 3 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M02 = 1 / 3 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp
 
 /-- Weight of `shg[2](urn111)` on `1|1⟩ + 1|2⟩`: `1/3`. -/
 theorem signedHypergeometricDst_urn111_2_12 :
-    signedHypergeometricDst 3 2 urn111 mlt32_12 = 1 / 3 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M12 = 1 / 3 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp
 
 /-- Weight of `shg[2](urn111)` on `2|2⟩`: `0`. -/
 theorem signedHypergeometricDst_urn111_2_22 :
-    signedHypergeometricDst 3 2 urn111 mlt32_22 = 0 := by
+    signedHypergeometricDst 3 2 urn111 mlt32M22 = 0 := by
   rw [signedHypergeometricDst_urn111_2_apply]; simp [mlt3_eq_iff]
 
 /-- Drawing three balls from `urn111` equals the ordinary hypergeometric distribution
@@ -364,86 +364,86 @@ end SgnHypergeomExSmallK
 section SgnHypergeomExFour
 
 /-- The multiset `4|0⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_400 : MltK (Fin 3) 4 := mkMlt3 4 0 0 rfl
+def mlt34M400 : MltK (Fin 3) 4 := mkMlt3 4 0 0 rfl
 /-- The multiset `3|0⟩ + 1|1⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_310 : MltK (Fin 3) 4 := mkMlt3 3 1 0 rfl
+def mlt34M310 : MltK (Fin 3) 4 := mkMlt3 3 1 0 rfl
 /-- The multiset `2|0⟩ + 2|1⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_220 : MltK (Fin 3) 4 := mkMlt3 2 2 0 rfl
+def mlt34M220 : MltK (Fin 3) 4 := mkMlt3 2 2 0 rfl
 /-- The multiset `1|0⟩ + 3|1⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_130 : MltK (Fin 3) 4 := mkMlt3 1 3 0 rfl
+def mlt34M130 : MltK (Fin 3) 4 := mkMlt3 1 3 0 rfl
 /-- The multiset `4|1⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_040 : MltK (Fin 3) 4 := mkMlt3 0 4 0 rfl
+def mlt34M040 : MltK (Fin 3) 4 := mkMlt3 0 4 0 rfl
 /-- The multiset `3|0⟩ + 1|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_301 : MltK (Fin 3) 4 := mkMlt3 3 0 1 rfl
+def mlt34M301 : MltK (Fin 3) 4 := mkMlt3 3 0 1 rfl
 /-- The multiset `2|0⟩ + 1|1⟩ + 1|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_211 : MltK (Fin 3) 4 := mkMlt3 2 1 1 rfl
+def mlt34M211 : MltK (Fin 3) 4 := mkMlt3 2 1 1 rfl
 /-- The multiset `1|0⟩ + 2|1⟩ + 1|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_121 : MltK (Fin 3) 4 := mkMlt3 1 2 1 rfl
+def mlt34M121 : MltK (Fin 3) 4 := mkMlt3 1 2 1 rfl
 /-- The multiset `3|1⟩ + 1|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_031 : MltK (Fin 3) 4 := mkMlt3 0 3 1 rfl
+def mlt34M031 : MltK (Fin 3) 4 := mkMlt3 0 3 1 rfl
 /-- The multiset `2|0⟩ + 2|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_202 : MltK (Fin 3) 4 := mkMlt3 2 0 2 rfl
+def mlt34M202 : MltK (Fin 3) 4 := mkMlt3 2 0 2 rfl
 /-- The multiset `1|0⟩ + 1|1⟩ + 2|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_112 : MltK (Fin 3) 4 := mkMlt3 1 1 2 rfl
+def mlt34M112 : MltK (Fin 3) 4 := mkMlt3 1 1 2 rfl
 /-- The multiset `2|1⟩ + 2|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_022 : MltK (Fin 3) 4 := mkMlt3 0 2 2 rfl
+def mlt34M022 : MltK (Fin 3) 4 := mkMlt3 0 2 2 rfl
 /-- The multiset `1|0⟩ + 3|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_103 : MltK (Fin 3) 4 := mkMlt3 1 0 3 rfl
+def mlt34M103 : MltK (Fin 3) 4 := mkMlt3 1 0 3 rfl
 /-- The multiset `1|1⟩ + 3|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_013 : MltK (Fin 3) 4 := mkMlt3 0 1 3 rfl
+def mlt34M013 : MltK (Fin 3) 4 := mkMlt3 0 1 3 rfl
 /-- The multiset `4|2⟩ ∈ M[4](Fin 3)`. -/
-def mlt34_004 : MltK (Fin 3) 4 := mkMlt3 0 0 4 rfl
+def mlt34M004 : MltK (Fin 3) 4 := mkMlt3 0 0 4 rfl
 
-@[simp] theorem mlt34_400_apply_zero : mlt34_400.1 0 = 4 := mkMlt3_apply 4 0 0 rfl 0
-@[simp] theorem mlt34_400_apply_one : mlt34_400.1 1 = 0 := mkMlt3_apply 4 0 0 rfl 1
-@[simp] theorem mlt34_400_apply_two : mlt34_400.1 2 = 0 := mkMlt3_apply 4 0 0 rfl 2
-@[simp] theorem mlt34_310_apply_zero : mlt34_310.1 0 = 3 := mkMlt3_apply 3 1 0 rfl 0
-@[simp] theorem mlt34_310_apply_one : mlt34_310.1 1 = 1 := mkMlt3_apply 3 1 0 rfl 1
-@[simp] theorem mlt34_310_apply_two : mlt34_310.1 2 = 0 := mkMlt3_apply 3 1 0 rfl 2
-@[simp] theorem mlt34_220_apply_zero : mlt34_220.1 0 = 2 := mkMlt3_apply 2 2 0 rfl 0
-@[simp] theorem mlt34_220_apply_one : mlt34_220.1 1 = 2 := mkMlt3_apply 2 2 0 rfl 1
-@[simp] theorem mlt34_220_apply_two : mlt34_220.1 2 = 0 := mkMlt3_apply 2 2 0 rfl 2
-@[simp] theorem mlt34_130_apply_zero : mlt34_130.1 0 = 1 := mkMlt3_apply 1 3 0 rfl 0
-@[simp] theorem mlt34_130_apply_one : mlt34_130.1 1 = 3 := mkMlt3_apply 1 3 0 rfl 1
-@[simp] theorem mlt34_130_apply_two : mlt34_130.1 2 = 0 := mkMlt3_apply 1 3 0 rfl 2
-@[simp] theorem mlt34_040_apply_zero : mlt34_040.1 0 = 0 := mkMlt3_apply 0 4 0 rfl 0
-@[simp] theorem mlt34_040_apply_one : mlt34_040.1 1 = 4 := mkMlt3_apply 0 4 0 rfl 1
-@[simp] theorem mlt34_040_apply_two : mlt34_040.1 2 = 0 := mkMlt3_apply 0 4 0 rfl 2
-@[simp] theorem mlt34_301_apply_zero : mlt34_301.1 0 = 3 := mkMlt3_apply 3 0 1 rfl 0
-@[simp] theorem mlt34_301_apply_one : mlt34_301.1 1 = 0 := mkMlt3_apply 3 0 1 rfl 1
-@[simp] theorem mlt34_301_apply_two : mlt34_301.1 2 = 1 := mkMlt3_apply 3 0 1 rfl 2
-@[simp] theorem mlt34_211_apply_zero : mlt34_211.1 0 = 2 := mkMlt3_apply 2 1 1 rfl 0
-@[simp] theorem mlt34_211_apply_one : mlt34_211.1 1 = 1 := mkMlt3_apply 2 1 1 rfl 1
-@[simp] theorem mlt34_211_apply_two : mlt34_211.1 2 = 1 := mkMlt3_apply 2 1 1 rfl 2
-@[simp] theorem mlt34_121_apply_zero : mlt34_121.1 0 = 1 := mkMlt3_apply 1 2 1 rfl 0
-@[simp] theorem mlt34_121_apply_one : mlt34_121.1 1 = 2 := mkMlt3_apply 1 2 1 rfl 1
-@[simp] theorem mlt34_121_apply_two : mlt34_121.1 2 = 1 := mkMlt3_apply 1 2 1 rfl 2
-@[simp] theorem mlt34_031_apply_zero : mlt34_031.1 0 = 0 := mkMlt3_apply 0 3 1 rfl 0
-@[simp] theorem mlt34_031_apply_one : mlt34_031.1 1 = 3 := mkMlt3_apply 0 3 1 rfl 1
-@[simp] theorem mlt34_031_apply_two : mlt34_031.1 2 = 1 := mkMlt3_apply 0 3 1 rfl 2
-@[simp] theorem mlt34_202_apply_zero : mlt34_202.1 0 = 2 := mkMlt3_apply 2 0 2 rfl 0
-@[simp] theorem mlt34_202_apply_one : mlt34_202.1 1 = 0 := mkMlt3_apply 2 0 2 rfl 1
-@[simp] theorem mlt34_202_apply_two : mlt34_202.1 2 = 2 := mkMlt3_apply 2 0 2 rfl 2
-@[simp] theorem mlt34_112_apply_zero : mlt34_112.1 0 = 1 := mkMlt3_apply 1 1 2 rfl 0
-@[simp] theorem mlt34_112_apply_one : mlt34_112.1 1 = 1 := mkMlt3_apply 1 1 2 rfl 1
-@[simp] theorem mlt34_112_apply_two : mlt34_112.1 2 = 2 := mkMlt3_apply 1 1 2 rfl 2
-@[simp] theorem mlt34_022_apply_zero : mlt34_022.1 0 = 0 := mkMlt3_apply 0 2 2 rfl 0
-@[simp] theorem mlt34_022_apply_one : mlt34_022.1 1 = 2 := mkMlt3_apply 0 2 2 rfl 1
-@[simp] theorem mlt34_022_apply_two : mlt34_022.1 2 = 2 := mkMlt3_apply 0 2 2 rfl 2
-@[simp] theorem mlt34_103_apply_zero : mlt34_103.1 0 = 1 := mkMlt3_apply 1 0 3 rfl 0
-@[simp] theorem mlt34_103_apply_one : mlt34_103.1 1 = 0 := mkMlt3_apply 1 0 3 rfl 1
-@[simp] theorem mlt34_103_apply_two : mlt34_103.1 2 = 3 := mkMlt3_apply 1 0 3 rfl 2
-@[simp] theorem mlt34_013_apply_zero : mlt34_013.1 0 = 0 := mkMlt3_apply 0 1 3 rfl 0
-@[simp] theorem mlt34_013_apply_one : mlt34_013.1 1 = 1 := mkMlt3_apply 0 1 3 rfl 1
-@[simp] theorem mlt34_013_apply_two : mlt34_013.1 2 = 3 := mkMlt3_apply 0 1 3 rfl 2
-@[simp] theorem mlt34_004_apply_zero : mlt34_004.1 0 = 0 := mkMlt3_apply 0 0 4 rfl 0
-@[simp] theorem mlt34_004_apply_one : mlt34_004.1 1 = 0 := mkMlt3_apply 0 0 4 rfl 1
-@[simp] theorem mlt34_004_apply_two : mlt34_004.1 2 = 4 := mkMlt3_apply 0 0 4 rfl 2
+@[simp] theorem mlt34_400_apply_zero : mlt34M400.1 0 = 4 := mkMlt3_apply 4 0 0 rfl 0
+@[simp] theorem mlt34_400_apply_one : mlt34M400.1 1 = 0 := mkMlt3_apply 4 0 0 rfl 1
+@[simp] theorem mlt34_400_apply_two : mlt34M400.1 2 = 0 := mkMlt3_apply 4 0 0 rfl 2
+@[simp] theorem mlt34_310_apply_zero : mlt34M310.1 0 = 3 := mkMlt3_apply 3 1 0 rfl 0
+@[simp] theorem mlt34_310_apply_one : mlt34M310.1 1 = 1 := mkMlt3_apply 3 1 0 rfl 1
+@[simp] theorem mlt34_310_apply_two : mlt34M310.1 2 = 0 := mkMlt3_apply 3 1 0 rfl 2
+@[simp] theorem mlt34_220_apply_zero : mlt34M220.1 0 = 2 := mkMlt3_apply 2 2 0 rfl 0
+@[simp] theorem mlt34_220_apply_one : mlt34M220.1 1 = 2 := mkMlt3_apply 2 2 0 rfl 1
+@[simp] theorem mlt34_220_apply_two : mlt34M220.1 2 = 0 := mkMlt3_apply 2 2 0 rfl 2
+@[simp] theorem mlt34_130_apply_zero : mlt34M130.1 0 = 1 := mkMlt3_apply 1 3 0 rfl 0
+@[simp] theorem mlt34_130_apply_one : mlt34M130.1 1 = 3 := mkMlt3_apply 1 3 0 rfl 1
+@[simp] theorem mlt34_130_apply_two : mlt34M130.1 2 = 0 := mkMlt3_apply 1 3 0 rfl 2
+@[simp] theorem mlt34_040_apply_zero : mlt34M040.1 0 = 0 := mkMlt3_apply 0 4 0 rfl 0
+@[simp] theorem mlt34_040_apply_one : mlt34M040.1 1 = 4 := mkMlt3_apply 0 4 0 rfl 1
+@[simp] theorem mlt34_040_apply_two : mlt34M040.1 2 = 0 := mkMlt3_apply 0 4 0 rfl 2
+@[simp] theorem mlt34_301_apply_zero : mlt34M301.1 0 = 3 := mkMlt3_apply 3 0 1 rfl 0
+@[simp] theorem mlt34_301_apply_one : mlt34M301.1 1 = 0 := mkMlt3_apply 3 0 1 rfl 1
+@[simp] theorem mlt34_301_apply_two : mlt34M301.1 2 = 1 := mkMlt3_apply 3 0 1 rfl 2
+@[simp] theorem mlt34_211_apply_zero : mlt34M211.1 0 = 2 := mkMlt3_apply 2 1 1 rfl 0
+@[simp] theorem mlt34_211_apply_one : mlt34M211.1 1 = 1 := mkMlt3_apply 2 1 1 rfl 1
+@[simp] theorem mlt34_211_apply_two : mlt34M211.1 2 = 1 := mkMlt3_apply 2 1 1 rfl 2
+@[simp] theorem mlt34_121_apply_zero : mlt34M121.1 0 = 1 := mkMlt3_apply 1 2 1 rfl 0
+@[simp] theorem mlt34_121_apply_one : mlt34M121.1 1 = 2 := mkMlt3_apply 1 2 1 rfl 1
+@[simp] theorem mlt34_121_apply_two : mlt34M121.1 2 = 1 := mkMlt3_apply 1 2 1 rfl 2
+@[simp] theorem mlt34_031_apply_zero : mlt34M031.1 0 = 0 := mkMlt3_apply 0 3 1 rfl 0
+@[simp] theorem mlt34_031_apply_one : mlt34M031.1 1 = 3 := mkMlt3_apply 0 3 1 rfl 1
+@[simp] theorem mlt34_031_apply_two : mlt34M031.1 2 = 1 := mkMlt3_apply 0 3 1 rfl 2
+@[simp] theorem mlt34_202_apply_zero : mlt34M202.1 0 = 2 := mkMlt3_apply 2 0 2 rfl 0
+@[simp] theorem mlt34_202_apply_one : mlt34M202.1 1 = 0 := mkMlt3_apply 2 0 2 rfl 1
+@[simp] theorem mlt34_202_apply_two : mlt34M202.1 2 = 2 := mkMlt3_apply 2 0 2 rfl 2
+@[simp] theorem mlt34_112_apply_zero : mlt34M112.1 0 = 1 := mkMlt3_apply 1 1 2 rfl 0
+@[simp] theorem mlt34_112_apply_one : mlt34M112.1 1 = 1 := mkMlt3_apply 1 1 2 rfl 1
+@[simp] theorem mlt34_112_apply_two : mlt34M112.1 2 = 2 := mkMlt3_apply 1 1 2 rfl 2
+@[simp] theorem mlt34_022_apply_zero : mlt34M022.1 0 = 0 := mkMlt3_apply 0 2 2 rfl 0
+@[simp] theorem mlt34_022_apply_one : mlt34M022.1 1 = 2 := mkMlt3_apply 0 2 2 rfl 1
+@[simp] theorem mlt34_022_apply_two : mlt34M022.1 2 = 2 := mkMlt3_apply 0 2 2 rfl 2
+@[simp] theorem mlt34_103_apply_zero : mlt34M103.1 0 = 1 := mkMlt3_apply 1 0 3 rfl 0
+@[simp] theorem mlt34_103_apply_one : mlt34M103.1 1 = 0 := mkMlt3_apply 1 0 3 rfl 1
+@[simp] theorem mlt34_103_apply_two : mlt34M103.1 2 = 3 := mkMlt3_apply 1 0 3 rfl 2
+@[simp] theorem mlt34_013_apply_zero : mlt34M013.1 0 = 0 := mkMlt3_apply 0 1 3 rfl 0
+@[simp] theorem mlt34_013_apply_one : mlt34M013.1 1 = 1 := mkMlt3_apply 0 1 3 rfl 1
+@[simp] theorem mlt34_013_apply_two : mlt34M013.1 2 = 3 := mkMlt3_apply 0 1 3 rfl 2
+@[simp] theorem mlt34_004_apply_zero : mlt34M004.1 0 = 0 := mkMlt3_apply 0 0 4 rfl 0
+@[simp] theorem mlt34_004_apply_one : mlt34M004.1 1 = 0 := mkMlt3_apply 0 0 4 rfl 1
+@[simp] theorem mlt34_004_apply_two : mlt34M004.1 2 = 4 := mkMlt3_apply 0 0 4 rfl 2
 
 private def mlt34OfFin15 : Fin 15 → MltK (Fin 3) 4
-  | 0 => mlt34_400 | 1 => mlt34_310 | 2 => mlt34_220 | 3 => mlt34_130 | 4 => mlt34_040
-  | 5 => mlt34_301 | 6 => mlt34_211 | 7 => mlt34_121 | 8 => mlt34_031 | 9 => mlt34_202
-  | 10 => mlt34_112 | 11 => mlt34_022 | 12 => mlt34_103 | 13 => mlt34_013 | 14 => mlt34_004
+  | 0 => mlt34M400 | 1 => mlt34M310 | 2 => mlt34M220 | 3 => mlt34M130 | 4 => mlt34M040
+  | 5 => mlt34M301 | 6 => mlt34M211 | 7 => mlt34M121 | 8 => mlt34M031 | 9 => mlt34M202
+  | 10 => mlt34M112 | 11 => mlt34M022 | 12 => mlt34M103 | 13 => mlt34M013 | 14 => mlt34M004
 
 private def mlt34ToFin15 (m : MltK (Fin 3) 4) : Fin 15 :=
   match m.1 0, m.1 1 with
@@ -599,105 +599,105 @@ private lemma signedHypergeometricDst_urn111_4_formula (m : MltK (Fin 3) 4) :
 
 /-- Weight of `shg[4](urn111)` on `4|0⟩`: `7/126` (`1/18`). -/
 theorem signedHypergeometricDst_urn111_4_400 :
-    signedHypergeometricDst 3 4 urn111 mlt34_400 = 7 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M400 = 7 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 4 0 0 = 20160 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `3|0⟩ + 1|1⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_310 :
-    signedHypergeometricDst 3 4 urn111 mlt34_310 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M310 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 3 1 0 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `2|0⟩ + 2|1⟩`: `-21/126` (`-1/6`). -/
 theorem signedHypergeometricDst_urn111_4_220 :
-    signedHypergeometricDst 3 4 urn111 mlt34_220 = -21 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M220 = -21 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 2 2 0 = -60480 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `1|0⟩ + 3|1⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_130 :
-    signedHypergeometricDst 3 4 urn111 mlt34_130 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M130 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 1 3 0 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `4|1⟩`: `7/126` (`1/18`). -/
 theorem signedHypergeometricDst_urn111_4_040 :
-    signedHypergeometricDst 3 4 urn111 mlt34_040 = 7 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M040 = 7 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 0 4 0 = 20160 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `3|0⟩ + 1|2⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_301 :
-    signedHypergeometricDst 3 4 urn111 mlt34_301 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M301 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 3 0 1 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `2|0⟩ + 1|1⟩ + 1|2⟩`: `84/126` (`2/3`). -/
 theorem signedHypergeometricDst_urn111_4_211 :
-    signedHypergeometricDst 3 4 urn111 mlt34_211 = 84 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M211 = 84 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 2 1 1 = 241920 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `1|0⟩ + 2|1⟩ + 1|2⟩`: `84/126` (`2/3`). -/
 theorem signedHypergeometricDst_urn111_4_121 :
-    signedHypergeometricDst 3 4 urn111 mlt34_121 = 84 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M121 = 84 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 1 2 1 = 241920 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `3|1⟩ + 1|2⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_031 :
-    signedHypergeometricDst 3 4 urn111 mlt34_031 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M031 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 0 3 1 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `2|0⟩ + 2|2⟩`: `-21/126` (`-1/6`). -/
 theorem signedHypergeometricDst_urn111_4_202 :
-    signedHypergeometricDst 3 4 urn111 mlt34_202 = -21 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M202 = -21 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 2 0 2 = -60480 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `1|0⟩ + 1|1⟩ + 2|2⟩`: `84/126` (`2/3`). -/
 theorem signedHypergeometricDst_urn111_4_112 :
-    signedHypergeometricDst 3 4 urn111 mlt34_112 = 84 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M112 = 84 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 1 1 2 = 241920 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `2|1⟩ + 2|2⟩`: `-21/126` (`-1/6`). -/
 theorem signedHypergeometricDst_urn111_4_022 :
-    signedHypergeometricDst 3 4 urn111 mlt34_022 = -21 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M022 = -21 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 0 2 2 = -60480 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `1|0⟩ + 3|2⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_103 :
-    signedHypergeometricDst 3 4 urn111 mlt34_103 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M103 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 1 0 3 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `1|1⟩ + 3|2⟩`: `-14/126` (`-1/9`). -/
 theorem signedHypergeometricDst_urn111_4_013 :
-    signedHypergeometricDst 3 4 urn111 mlt34_013 = -14 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M013 = -14 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 0 1 3 = -40320 := by decide
   simp [h]; norm_num
 
 /-- Weight of `shg[4](urn111)` on `4|2⟩`: `7/126` (`1/18`). -/
 theorem signedHypergeometricDst_urn111_4_004 :
-    signedHypergeometricDst 3 4 urn111 mlt34_004 = 7 / 126 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M004 = 7 / 126 := by
   rw [signedHypergeometricDst_urn111_4_formula]
   have h : urn111Hyp4Num 0 0 4 = 20160 := by decide
   simp [h]; norm_num
@@ -706,9 +706,9 @@ theorem signedHypergeometricDst_urn111_4_004 :
 in `M[4](Fin 3)` (`SgnHypergeomEx`, `act_main.tex:2322–2347`). -/
 theorem signedHypergeometricDst_urn111_4_apply (m : MltK (Fin 3) 4) :
     signedHypergeometricDst 3 4 urn111 m =
-      if m = mlt34_400 ∨ m = mlt34_040 ∨ m = mlt34_004 then 7 / 126
-      else if m = mlt34_220 ∨ m = mlt34_202 ∨ m = mlt34_022 then -21 / 126
-      else if m = mlt34_211 ∨ m = mlt34_121 ∨ m = mlt34_112 then 84 / 126
+      if m = mlt34M400 ∨ m = mlt34M040 ∨ m = mlt34M004 then 7 / 126
+      else if m = mlt34M220 ∨ m = mlt34M202 ∨ m = mlt34M022 then -21 / 126
+      else if m = mlt34M211 ∨ m = mlt34M121 ∨ m = mlt34M112 then 84 / 126
       else -14 / 126 := by
   obtain ⟨i, rfl⟩ := mlt34EquivFin15.surjective m
   simp only [mlt3_eq_iff]
@@ -725,21 +725,21 @@ theorem signedHypergeometricDst_urn111_4_apply (m : MltK (Fin 3) 4) :
 
 /-- Negative-probability witness for `shg[4](urn111)` on `3|0⟩ + 1|1⟩` (`-14/126 < 0`). -/
 theorem signedHypergeometricDst_urn111_4_310_neg :
-    signedHypergeometricDst 3 4 urn111 mlt34_310 < 0 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M310 < 0 := by
   rw [signedHypergeometricDst_urn111_4_310]; norm_num
 
 /-- Negative-probability witness for `shg[4](urn111)` on `2|0⟩ + 2|1⟩` (`-21/126 < 0`). -/
 theorem signedHypergeometricDst_urn111_4_220_neg :
-    signedHypergeometricDst 3 4 urn111 mlt34_220 < 0 := by
+    signedHypergeometricDst 3 4 urn111 mlt34M220 < 0 := by
   rw [signedHypergeometricDst_urn111_4_220]; norm_num
 
 /-- Existential negative-probability witness for `shg[4](urn111)` (`SgnHypergeomEx`). -/
 theorem exists_neg_signedHypergeometricDst_urn111_4 :
     ∃ m : MltK (Fin 3) 4, signedHypergeometricDst 3 4 urn111 m < 0 :=
-  ⟨mlt34_310, signedHypergeometricDst_urn111_4_310_neg⟩
+  ⟨mlt34M310, signedHypergeometricDst_urn111_4_310_neg⟩
 
-/-- **Erratum check (`act_main.tex:2315`)**: `Example \ref{SgnHypergeomEx}` prints the middle term
-`1|1|0⟩ + 1|1⟩ + 2|1⟩⟩ = 1|υ⟩` for `υ = 1|0⟩ + 1|1⟩ + 1|2⟩`. Literally, `1|0⟩ + 1|1⟩ + 2|1⟩`
+/-- **Source discrepancy check (`act_main.tex:2315`)**: Appendix A, Example 5 prints the middle
+term `1|1|0⟩ + 1|1⟩ + 2|1⟩⟩ = 1|υ⟩` for `υ = 1|0⟩ + 1|1⟩ + 1|2⟩`. Literally, `1|0⟩ + 1|1⟩ + 2|1⟩`
 equals `1|0⟩ + 3|1⟩`, has size `4 ≠ 3`, and differs from `urn111` (and `SignedDist.single`). -/
 theorem erratum_urn111_typo_ne :
     let printedUrn : Fin 3 →₀ ℕ :=

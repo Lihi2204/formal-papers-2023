@@ -90,3 +90,7 @@ All declarations live in `namespace Papers.arxiv_2304_08391`.
   counts and wall-clock/CPU timings for checking the Mizar Mathematical Library; these empirical
   software measurements are not mathematical claims and are outside the scope of the Lean 4
   formalization.
+
+## Related formalizations
+
+- **Companion Mizar formalization (Mario Carneiro)** ([https://github.com/digama0/mizar-rs](https://github.com/digama0/mizar-rs)) — Original Mizar formalization referenced in arXiv:2304.08391; this Lean 4 package is an independent AI-generated formalization from the paper.

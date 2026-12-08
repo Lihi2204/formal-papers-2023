@@ -52,3 +52,7 @@ from `PaperLib.Computability.TypeTheory.SimpleType` and `Relation.IsNormalizingA
 | §3 Simply-Typed Lambda Calculus (STLC) | `Papers.arxiv_2303_13258.STLC` | `STLC.HasType`, `STLC.condContr_beta`, `STLC.betaStep_props`, `STLC.neutral_lam_app`, `STLC.red_lam_app`, `STLC.red_subst_of_hasType`, `STLC.strongNorm_of_hasType` |
 | §4 Gödel's System T | `Papers.arxiv_2303_13258.SystemT` | `SystemT.TConst`, `SystemT.TContr`, `SystemT.TStep`, `SystemT.THasType`, `SystemT.condContr_TContr`, `SystemT.reductio`, `SystemT.mem_reductio`, `SystemT.nu`, `SystemT.nu_suc_eq`, `SystemT.nu_step_lt_of_eq`, `SystemT.succCount`, `SystemT.rec_red_lemma`, `SystemT.red_rec_app`, `SystemT.red_subst_of_hasType`, `SystemT.strongNorm_of_hasType` |
 | Umbrella Re-export | `Papers.arxiv_2303_13258` | Re-exports all six modules above |
+
+## Related formalizations
+
+- **Companion Rocq/Coq/Agda formalization (Sebastián Urciuoli)** ([https://github.com/surciuoli/lambda-c](https://github.com/surciuoli/lambda-c)) — Original Rocq/Coq/Agda formalization referenced in arXiv:2303.13258; this Lean 4 package is an independent AI-generated formalization from the paper.

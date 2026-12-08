@@ -234,7 +234,7 @@ theorem pointwiseMLP2D_gridShift2D {H W C_in C_hid C_out : ℕ}
   simp only [pointwiseMLP2D_apply, gridShift2D_apply]
 
 /-- Convolutional-Residual 2D Fourier Layer (`convResidualFourierBlock2D`) is equivariant under 2D
-periodic translations (`main.tex:351`, Eq. (10), `figures/fig2.pdf`). -/
+periodic translations (`main.tex:351`, Eq. (9), `figures/fig2.pdf`). -/
 theorem convResidualFourierBlock2D_gridShift2D {H W C K_h K_w : ℕ} [NeZero H] [NeZero W]
     (convW : Fin C → Fin C → Fin K_h → Fin K_w → ℝ) (convB : Fin C → ℝ)
     (specR : Fin C → Fin C → Fin H × Fin W → ℂ)

@@ -10,7 +10,7 @@ endorsement by the original author is implied. See README.md. -/
 
 public import PaperLib.Logic.NeighborhoodModal.Canonical
 public import PaperLib.Logic.NeighborhoodModal.Defs
-public import PaperLib.Logic.NeighborhoodModal.Filtration
+public import Papers.arxiv_2305_08605.Prerequisites.Logic.NeighborhoodModal.Filtration
 
 /-!
 # Strong Completeness of $\mathrm{E4}$, $\mathrm{EMC4}$, and $\mathrm{S04}$ (`arXiv:2305.08605`)

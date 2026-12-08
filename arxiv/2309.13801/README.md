@@ -61,3 +61,7 @@ lake exe runLinter --no-build
 lake exe module-system PaperLib Papers
 lake exe axioms --module Papers.arxiv_2309_13801
 ```
+
+## Related formalizations
+
+- **Companion Rocq/Coq formalization (Maria J. D. Lima, Flávio L. C. de Moura)** ([https://github.com/plclub/metalib](https://github.com/plclub/metalib)) — Original Rocq/Coq formalization referenced in arXiv:2309.13801; this Lean 4 package is an independent AI-generated formalization from the paper.

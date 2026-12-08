@@ -32,6 +32,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "https://github.com/digama0/mizar-rs"
+    name: "Companion Mizar formalization (Mario Carneiro)"
+    relationship: "independent"
+    url: "https://github.com/digama0/mizar-rs"
+    note: "Original Mizar formalization referenced in arXiv:2304.08391; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -41,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

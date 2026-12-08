@@ -290,7 +290,7 @@ the paper, alongside a formal proof of the amended statement.
   `GroupingMap`), De Morgan duality (`IsDualOverlapGrouping`), and concrete constructions
   (`TNorm.toOverlapMap`, `SNorm.toGroupingMap`, `OverlapMap.ofFramePrimeBot`,
   `GroupingMap.ofCoframeCoprimeTop`).
-- [`PaperLib/Logic/ManyValued/LatticeResidual.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Logic/ManyValued/LatticeResidual.lean):
+- [`Papers/arxiv_2301_12894/Prerequisites/Logic/ManyValued/LatticeResidual.lean`](Papers/arxiv_2301_12894/Prerequisites/Logic/ManyValued/LatticeResidual.lean):
   Section 2 residuation theory (`OverlapMap.resid`, `GroupingMap.coResid`), Galois connections,
   `OP`/`NP`/`IP`/`EP` characterizations, De Morgan duality of implicators, induced negators
   (`OverlapMap.inducedNegator`, `GroupingMap.inducedNegator`, and two-element involutivity

@@ -35,6 +35,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/surciuoli/lambda-c"
+    name: "Companion Rocq/Coq/Agda formalization (Sebastián Urciuoli)"
+    relationship: "independent"
+    url: "https://github.com/surciuoli/lambda-c"
+    note: "Original Rocq/Coq/Agda formalization referenced in arXiv:2303.13258; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

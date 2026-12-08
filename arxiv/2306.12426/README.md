@@ -24,7 +24,7 @@ extending the canonical `SubtractiveBCKAlgebra` framework in
 `PaperLib.Logic.QuantumAlgebra.SubtractiveBCK`:
 
 - **General subtractive BCK-sequence and variety theory**
-  (`PaperLib.Logic.QuantumAlgebra.SubtractiveBCKSequences`):
+  (`Papers.arxiv_2306_12426.Prerequisites.Logic.QuantumAlgebra.SubtractiveBCKSequences`):
   Imai--Iséki axiom constructor (`SubtractiveBCKAlgebra.ofImaiIseki`), bundled BCK-algebra
   isomorphisms (`BCKEquiv`), top-element adjunction (`SubtractiveBCKAlgebra.WithTop`) and
   iterated top extensions (`WithTop.iterate`, `WithTop.iterateHom`, `WithTop.card_iterate`),
@@ -57,7 +57,7 @@ extending the canonical `SubtractiveBCKAlgebra` framework in
 
 | Source section / result | Lean module | Key declarations |
 | :--- | :--- | :--- |
-| Preliminaries, equations (6)–(9), Dudek's remarks | `PaperLib/Logic/QuantumAlgebra/SubtractiveBCKSequences.lean` | `BCKEquiv`, `SubtractiveBCKAlgebra.WithTop`, `bckSeq`, `bckSeqX`, `bckSeqY`, `bckSeqX_four_chain`, `bckSeqY_four_chain`, `CanProlong`, `IsNCommutative`, `canProlong_of_isCommutative`, `canProlong_of_linearOrder` |
+| Preliminaries, equations (6)–(9), Dudek's remarks | `Papers/arxiv_2306_12426/Prerequisites/Logic/QuantumAlgebra/SubtractiveBCKSequences.lean` | `BCKEquiv`, `SubtractiveBCKAlgebra.WithTop`, `bckSeq`, `bckSeqX`, `bckSeqY`, `bckSeqX_four_chain`, `bckSeqY_four_chain`, `CanProlong`, `IsNCommutative`, `canProlong_of_isCommutative`, `canProlong_of_linearOrder` |
 | Carrier definitions and operations | `Papers/arxiv_2306_12426/Defs.lean` | `Table1Carrier`, `Table2Carrier`, `HasAtMostOneIncompPair`, `LinearBCK`, `literalExtMul`, `ExtBCK` |
 | Tables 1–2, Theorem 1 (`main.tex:145-221`) | `Papers/arxiv_2306_12426/Prolongation.lean` | `Table1Carrier.not_canProlongStep4_four_five`, `Table2Carrier.not_canProlongStep4_three_five`, `not_bckEquiv_iterate_table1_table2`, `exists_two_nonisomorphic_not_canProlong` |
 | Lemma 1, Lemma 2, Tables 3–4, Hasse diagram (`main.tex:224-372`) | `Papers/arxiv_2306_12426/ExtAlgebra.lean` | `LinearBCK.instSubtractiveBCKAlgebra`, `literalExtMul_fails_axiom1`, `ExtBCK.instSubtractiveBCKAlgebra`, `ExtBCK.le_iff`, `ExtBCK.isMax_pred_last`, `ExtBCK.isMax_last`, `extBCK_five_eq_table1`, `extBCK_six_table4` |

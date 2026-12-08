@@ -50,3 +50,7 @@ Canonical upstream carriers from `Mathlib` and `PaperLib` are reused and bridged
 | Ch. 5, §5.2 | `Papers/arxiv_2301_12405/PCF.lean` | Combinatory PCF on `SimpleType`, small-step operational semantics, predicative Scott model, soundness, Tait–Streicher logical relation, computational adequacy, and semidecidability |
 | Ch. 6, §§6.1–6.2 & §6.3.1 | `Papers/arxiv_2301_12405/PredicativityPosets.lean` | `IsDeltaComplete`, `StrictlyBelow`, positivity, retract derivations of resizing & `(W)EM`, single-universe Tarski & Pataraia theorems, and the `Lifting P` infima counterexample |
 | Ch. 6, §§6.3.2–6.4 | `Papers/arxiv_2301_12405/OrdinalsAndSubsets.lean` | Well-order simulations, `OrdV` & `Ordinal.{v}` suprema via set quotients and set replacement, failure of large Tarski/Pataraia on `Ordinal.{v}`, `v`-covered subsets, and family-subset equivalence |
+
+## Related formalizations
+
+- **Companion Rocq/Coq/Agda formalization (Tom de Jong)** ([https://github.com/UniMath/UniMath/graphs/contributors](https://github.com/UniMath/UniMath/graphs/contributors)) — Original Rocq/Coq/Agda formalization referenced in arXiv:2301.12405; this Lean 4 package is an independent AI-generated formalization from the paper.

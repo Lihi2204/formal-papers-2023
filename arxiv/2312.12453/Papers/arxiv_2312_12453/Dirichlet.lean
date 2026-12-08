@@ -35,15 +35,16 @@ Formalizes Section `ContDstSec` and Appendix `ProofAppendix` of Bart Jacobs and 
 
 ## Source correspondence (`act_main.tex`)
 
-* `\label{DirichletDef}`: `dirichletDensity`, `dirichletDst`, `dirichletDst_eq_withDensity`.
-* `\label{DirichletNormalisationEqn}`: `dirichletNormalisation`,
-  `simplexIntegral_dirichletDensity`.
-* `\label{ContinuousBindEqn}`: `continuousBind_dirichletDensity_apply`,
+* Section 4, Definition 3: `dirichletDensity`, `dirichletDst`, `dirichletDst_eq_withDensity`.
+* Eq. (6): `dirichletNormalisation`, `simplexIntegral_dirichletDensity`.
+* Eq. (7): `continuousBind_dirichletDensity_apply`,
   `continuousBind_dirichletDensity_stdSimplex_apply`, `integral_dirichletDst_eq_simplexIntegral`.
-* `\label{DirichletFig}`: `dirichletFig_left_setIntegral`, `dirichletFig_left_joint_measure`,
-  `dirichletFig_right_step1`..`4`, `dirichletFig_right_chain`.
-* `\label{DirichletThm}`: `dirichletThmPol`, `dirichletDst_withDensity_multinomialVec`,
-  `dirichletDst_bayesPosterior_multinomialVec`, `dirichletThmDag_joint`, `dirichletThmFlrn`.
+* Figure 1 (`Mulnom-dagger-proof.tikz`): `dirac_map_copy`, `dirichletFig_left_setIntegral`,
+  `dirichletFig_left_joint_measure`, `dirichletFig_right_step1`..`4`, `dirichletFig_right_chain`.
+* Theorem 1 (and Appendix B proof): `dirichletThmPol`, `dirichletDst_withDensity_multinomialVec`,
+  `dirichletDst_bayesPosterior_multinomialVec`, `dirichletThmDag_joint`,
+  `dirichletThmDag_fst_marginal`, `dirichletThmDag_fst_marginal_bind`,
+  `dirichletThmDag_snd_marginal`, `dirichletThmFlrn`.
 * Source discrepancies: None.
 -/
 
@@ -807,6 +808,20 @@ theorem dirichletThmDag_fst_marginal (n : ℕ) [NeZero n] (K : ℕ) :
       exact mul_nonneg (Nat.cast_nonneg _)
         (Finset.prod_nonneg fun i _ ↦ pow_nonneg (hp0 i).le _)),
     sum_multinomialVec_eval_eq_one n K hp1, ENNReal.ofReal_one]
+
+/-- Pushforward of `uf_{M[K](Fin n)}` along `Dir(1 + -)` equals `uf_{D(Fin n)}` in `Measure.bind`
+form (`Theorem 1` item 3). -/
+theorem dirichletThmDag_fst_marginal_bind (n : ℕ) [NeZero n] (K : ℕ)
+    [MeasurableSpace (MltK (Fin n) K)] [DiscreteMeasurableSpace (MltK (Fin n) K)] :
+    (dstMeasure (uniformDst (MltK (Fin n) K))).bind
+        (fun m ↦ dirichletDst n (fullMltAdd onesFullMlt m.1)) =
+      uniformSimplexMeasure n := by
+  refine Measure.ext fun A hA ↦ ?_
+  rw [Measure.bind_apply hA Measurable.of_discrete.aemeasurable, dstMeasure_def,
+    ← Measure.sum_fintype, lintegral_sum_measure, tsum_fintype, dirichletThmDag_fst_marginal n K,
+    ← Measure.sum_fintype, Measure.sum_apply _ hA, tsum_fintype]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  rw [lintegral_smul_measure, lintegral_dirac, smul_apply, smul_eq_mul]
 
 theorem dirichletThmDag_snd_marginal (n : ℕ) [NeZero n] (K : ℕ)
     [MeasurableSpace (MltK (Fin n) K)] [DiscreteMeasurableSpace (MltK (Fin n) K)] :

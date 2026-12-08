@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.ExtendedNullstellensatz
 public import Mathlib.Analysis.Complex.Exponential
 
 import Papers.arxiv_2301_10617.BinaryTreePebbling

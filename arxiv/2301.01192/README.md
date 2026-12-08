@@ -21,7 +21,7 @@ Empirical parameter-sensitivity plots (Figures 1–6) and numerical sweep tables
 ## Module Map
 
 ### Shared `PaperLib` Foundations
-- `PaperLib/Logic/ManyValued/PictureFuzzy/Number.lean`: picture fuzzy numbers (`PictureFuzzy.PFN`), complement, pointwise bridges to `PictureFuzzy.PFS` (from `PictureFuzzy/Basic.lean`), score and accuracy functions, componentwise dominance (`compLE`), and Wu's linear order (`wuLE`, `wuLT`).
+- `Papers/arxiv_2301_01192/Prerequisites/Logic/ManyValued/PictureFuzzy/Number.lean`: picture fuzzy numbers (`PictureFuzzy.PFN`), complement, pointwise bridges to `PictureFuzzy.PFS` (from `PictureFuzzy/Basic.lean`), score and accuracy functions, componentwise dominance (`compLE`), and Wu's linear order (`wuLE`, `wuLT`).
 - `PaperLib/Order/Lattice/StrictTriangularNorm.lean`: $n$-ary t-conorms, monotone pseudo-inverses, continuous additive generators, strict t-norms, Aczél–Ling characterization, generator uniqueness up to positive scaling, and generator-independent scaling/duality maps.
 - `PaperLib/Order/Lattice/StrictNormFamilies.lean`: Schweizer–Sklar ($\gamma < 0$), parametric Hamacher ($\gamma > 0$), Frank ($\gamma \in (0, 1) \cup (1, \infty)$), Dombi ($\gamma > 0$), and Aczél–Alsina ($\gamma > 0$, extending `TNorm.aczelAlsina` from `ParametricTriangularNorm.lean`) strict t-norms and their additive generators and inverses.
 

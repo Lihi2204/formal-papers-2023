@@ -313,8 +313,9 @@ theorem not_theorem1_necessity_general :
           𝒜 (transAct xBar f) x x' = 𝒜 f (x - xBar) (x' - xBar)) := by
   refine ⟨counterexampleAttention1D, fun _ ↦ 1, continuous_const, fun _ ↦ one_ne_zero, ?_, ?_⟩
   · intro f xBar hf2
-    have hf2' : MemLp (transAct xBar f) 2 volume :=
-      hf2.comp_measurePreserving (measurePreserving_sub_right volume xBar)
+    have hf2' : MemLp (transAct xBar f) 2 volume := by
+      rw [transAct_def]
+      exact hf2.comp_measurePreserving (measurePreserving_sub_right volume xBar)
     rw [counterexampleAttention1D_attentiveConv_eq_zero hf2',
       counterexampleAttention1D_attentiveConv_eq_zero hf2]
     funext x
@@ -521,9 +522,9 @@ theorem invariant_output_attention_equivariant_iff
   constructor
   · intro h f xBar
     funext x
-    exact h f xBar x 0
+    simpa [transAct_apply] using h f xBar x 0
   · intro h f xBar x _
-    exact congrFun (h f xBar) x
+    simpa [transAct_apply] using congrFun (h f xBar) x
 
 /-- An input-only attention map `(f, x, x') ↦ γ f x'` satisfies the kernel equivariance condition
 if and only if `γ` itself is translation-equivariant:
@@ -538,9 +539,9 @@ theorem invariant_input_attention_equivariant_iff
   constructor
   · intro h f xBar
     funext x'
-    exact h f xBar 0 x'
+    simpa [transAct_apply] using h f xBar 0 x'
   · intro h f xBar _ x'
-    exact congrFun (h f xBar) x'
+    simpa [transAct_apply] using congrFun (h f xBar) x'
 
 /-- Attentive convolution with a translation-equivariant output-only attention map `β` is
 translation-equivariant. -/

@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Order.Lattice.StrictTriangularNorm
-public import PaperLib.Logic.ManyValued.PictureFuzzy.Number
+public import Papers.arxiv_2301_01192.Prerequisites.Logic.ManyValued.PictureFuzzy.Number
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Fold

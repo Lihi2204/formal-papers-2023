@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.EnrichedFormalContext
+public import Papers.arxiv_2307_09561.Prerequisites.Logic.NonClassical.EnrichedFormalContext
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Union

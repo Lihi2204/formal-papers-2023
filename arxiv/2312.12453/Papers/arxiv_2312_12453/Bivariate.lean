@@ -50,6 +50,8 @@ with `signedHypergeometricDst 2 K`, and verifies the exact rational overdrawing 
   `Papers.arxiv_2312_12453.bernsteinMatrix_entry_sub`,
   `Papers.arxiv_2312_12453.hilbertMatrix_entry_eq_integral`,
   `Papers.arxiv_2312_12453.dualBernsteinPoly_monomial_formula`,
+  `Papers.arxiv_2312_12453.dualBernsteinPoly_monomial_formula_row`,
+  `Papers.arxiv_2312_12453.bernsteinMatrix_mul_hilbertMatrix_mul_inv`,
   `Papers.arxiv_2312_12453.dualBernsteinPoly_two_eval`,
   `Papers.arxiv_2312_12453.bernsteinMatrix_mul_hilbert_mul_transpose_inv_ne_one`,
   `Papers.arxiv_2312_12453.bernsteinMatrix_mul_hilbert_mul_transpose_inv_transpose_ne_one`,
@@ -63,17 +65,17 @@ with `signedHypergeometricDst 2 K`, and verifies the exact rational overdrawing 
 
 ## Source correspondence
 
-From `act_main.tex` (`arXiv:2312.12453`, Appendix C
-`\label{BivariateAppendix}`):
+From `act_main.tex` (`arXiv:2312.12453`, Appendix C):
 * Canonical identifications & binomial square (L2470–2488): `dstTwoEquivUnitInterval`,
   `mltTwoEquivFin`, `binomialDst`, `multinomialDst_finTwo_map_mltTwoEquivFin`.
 * Bernstein expansion, `B`, `S`, and dual basis (L2490–2545, `Figures/bernstein.pdf`,
   `Figures/dual.pdf`): `bernsteinPolynomial_eval_eq_sum`, `bernsteinMatrix_entry_sub`,
   `hilbertMatrix_entry_eq_integral`, `dualBernsteinPoly_monomial_formula`,
+  `dualBernsteinPoly_monomial_formula_row`, `bernsteinMatrix_mul_hilbertMatrix_mul_inv`,
   `dualBernsteinPoly_four_one_eq`.
-* Bivariate signed hypergeometric (`\label{BivariateEqn}`, L2546–2590):
+* Bivariate signed hypergeometric (Eq. (13), L2546–2590):
   `bivariateSgnHypergeometric`, `signedHypergeometricDst_finTwo_map_mltTwoEquivFin`.
-* Concrete examples (L2591–2617): `bivariateSgnHypergeometric_three_four_two_apply`,
+* Concrete examples (Example 6, L2591–2617): `bivariateSgnHypergeometric_three_four_two_apply`,
   `bivariateSgnHypergeometric_three_five_two_apply`.
 
 ## Formalization Notes
@@ -82,12 +84,15 @@ From `act_main.tex` (`arXiv:2312.12453`, Appendix C
   polynomials is given by `(Bᵀ · S)⁻¹`, where row `i` of `B` holds the monomial coefficients of
   `b_i` (`act_main.tex:2517`). In fact, `∫_0^1 b_i(r) r^j dr = (B · S)_{i, j}`, so the dual basis
   monomial coefficients appear in the columns of `(B · S)⁻¹`
-  (`Polynomial.dualBernsteinPoly_eq_sum_inv_mul`), not `(Bᵀ · S)⁻¹`. For `K = 2`, neither the
+  (`dualBernsteinPoly_monomial_formula`, backed by `Polynomial.dualBernsteinPoly_eq_sum_inv_mul`),
+  or equivalently in the rows of `(S · Bᵀ)⁻¹ = ((B · S)⁻¹)ᵀ`
+  (`dualBernsteinPoly_monomial_formula_row`), not `(Bᵀ · S)⁻¹`. For `K = 2`, neither the
   columns nor the rows of `(Bᵀ · S)⁻¹` satisfy biorthogonality against `b_i`: both
   `(B · S) · (Bᵀ · S)⁻¹ ≠ 1` (with `(0, 0)` entry `0 ≠ 1`) and `(B · S) · ((Bᵀ · S)⁻¹)ᵀ ≠ 1`
   (with `(0, 0)` entry `3 ≠ 1`). Proved in
-  `bernsteinMatrix_mul_hilbert_mul_transpose_inv_ne_one` and
-  `bernsteinMatrix_mul_hilbert_mul_transpose_inv_transpose_ne_one`.
+  `bernsteinMatrix_mul_hilbert_mul_transpose_inv_ne_one`,
+  `bernsteinMatrix_mul_hilbert_mul_transpose_inv_transpose_ne_one`, and
+  `integral_Icc_bernstein_two_transpose_inv_ne_one`.
 -/
 
 public section
@@ -422,6 +427,24 @@ theorem dualBernsteinPoly_monomial_formula (K : ℕ) (j : Fin (K + 1)) :
             (((Polynomial.bernsteinMatrix K * Matrix.hilbertMatrix ℝ (K + 1))⁻¹) r j) *
           Polynomial.X ^ (r : ℕ) :=
   Polynomial.dualBernsteinPoly_eq_sum_inv_mul K j
+
+/-- Equivalent row-oriented dual Bernstein basis representation via `(S * Bᵀ)⁻¹ = ((B * S)⁻¹)ᵀ`,
+contrasting with the transposed factor order `(Bᵀ * S)⁻¹` printed at `act_main.tex:2541`. -/
+theorem dualBernsteinPoly_monomial_formula_row (K : ℕ) (j : Fin (K + 1)) :
+    Polynomial.dualBernsteinPoly K j =
+      ∑ r : Fin (K + 1),
+        Polynomial.C
+            (((Matrix.hilbertMatrix ℝ (K + 1) * (Polynomial.bernsteinMatrix K)ᵀ)⁻¹) j r) *
+          Polynomial.X ^ (r : ℕ) := by
+  have hS : (Matrix.hilbertMatrix ℝ (K + 1))ᵀ = Matrix.hilbertMatrix ℝ (K + 1) := by
+    ext a b
+    simp [Matrix.hilbertMatrix_apply, add_comm]
+  have hT : (Polynomial.bernsteinMatrix K * Matrix.hilbertMatrix ℝ (K + 1))ᵀ =
+      Matrix.hilbertMatrix ℝ (K + 1) * (Polynomial.bernsteinMatrix K)ᵀ := by
+    rw [Matrix.transpose_mul, hS]
+  rw [dualBernsteinPoly_monomial_formula]
+  refine Finset.sum_congr rfl fun r _ ↦ ?_
+  rw [← hT, ← Matrix.transpose_nonsing_inv, Matrix.transpose_apply]
 
 theorem bernsteinMatrix_mul_hilbertMatrix_mul_inv (K : ℕ) :
     Polynomial.bernsteinMatrix K * Matrix.hilbertMatrix ℝ (K + 1) *

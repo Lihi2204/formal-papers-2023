@@ -129,3 +129,7 @@ by full proofs of the repaired statements and all downstream sections:
 | `while_terminates` (`L840–846`) | `while_terminates` |
 | `length_terminates` (`L862–866`) | `length_terminates` |
 | Divergence on cyclic lists (`L872`) | `length_eq_none_of_not_length`, `length_diverges_cyclic_witness` |
+
+## Related formalizations
+
+- **Original Rocq/Coq formalization (David Nowak, Vlad Rusu)** — Original Rocq/Coq formalization described in arXiv:2309.13802; this Lean 4 package is an independent AI-generated formalization from the paper.

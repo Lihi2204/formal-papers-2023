@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofComplexity.FregePigeonhole
+public import Papers.arxiv_2301_10617.Prerequisites.Logic.ProofComplexity.FregePigeonhole
 public import Papers.arxiv_2301_10617.FregeBasisSimulation
 public import Papers.arxiv_2301_10617.FregeConnectiveFlattening
 public import Papers.arxiv_2301_10617.Pigeonhole

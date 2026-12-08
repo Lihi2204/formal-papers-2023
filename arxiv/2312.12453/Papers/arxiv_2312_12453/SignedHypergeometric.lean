@@ -64,26 +64,25 @@ of `dmn[K] ⊙ Dir(1 + -)` under the uniform prior (`SgnHypergeomDaggerThm` item
 
 From `act_main.tex` (`arXiv:2312.12453`):
 * Section 7:
-  - `\label{DualDirichletDef}`: `dualDirichletDensity`, `dualDirichletMeasure`,
+  - Definition 8: `dualDirichletDensity`, `dualDirichletMeasure`,
     `signedHypergeometricDst`, `signedHypergeometricDst_apply`.
-  - `\label{SgnDirichletHypgeomThm}`: `signedHypergeometricDst_self`,
-    `signedHypergeometricDst_eq_hypergeometricDstK`.
-  - `\label{SgnDirichletHypgeomCor}`: `simplexIntegral_pow_mul_dualDirichletDensity`,
+  - Theorem 2: `signedHypergeometricDst_self`, `signedHypergeometricDst_eq_hypergeometricDstK`.
+  - Corollary 1: `simplexIntegral_pow_mul_dualDirichletDensity`,
     `simplexIntegral_coord_mul_dualDirichletDensity_of_mem`,
     `simplexIntegral_coord_mul_dualDirichletDensity`.
-  - `\label{SgnDirichletProp}`: `zeroMlt`, `dualDirichletDensity_zero`,
+  - Proposition 4: `zeroMlt`, `dualDirichletDensity_zero`,
     `dualDirichletDensity_zero_eq_dirichletDensity_ones`, `dualDirichletMeasure_zero_apply`,
     `signedSimplexMeasure_dualDirichletDensity_zero`,
     `continuousBind_dualDirichletDensity_sample`.
-  - `\label{SgnHypgeomProp}`: `signedHypergeometricDst_zero`,
+  - Proposition 5: `signedHypergeometricDst_zero`,
     `flrn_kleisliComp_signedHypergeometricDst`,
     `signedHypergeometricDst_kleisliComp_multinomial`,
     `signedHypergeometricDst_kleisliComp_signedHypergeometricDst`,
     `drawDelete_kleisliComp_signedHypergeometricDst`,
     `signedHypergeometricDst_kleisliComp_drawDelete_ne`.
-* Section 8 (`\label{DaggerSec}`, `Figures/Dirichlet-Swap.tikz`):
-  - `\label{DualBaseDstDef}`: `dualMultinomialDst`, `dualMultinomialDst_apply`.
-  - `\label{SgnHypergeomDaggerThm}`: `dualMultinomialDirichletChannel`,
+* Section 8 (`Figures/Dirichlet-Swap.tikz`):
+  - Definition 9: `dualMultinomialDst`, `dualMultinomialDst_apply`.
+  - Theorem 3: `dualMultinomialDirichletChannel`,
     `sgnHypergeomDagger_graph_entry_eq`, `sgnHypergeomDagger_graph_eq`,
     `uniform_bind_dualMultinomialDirichletChannel`,
     `isSignedDagger_dualMultinomialDirichletChannel`, `signedHypergeometricDst_eq_signedDagger`.

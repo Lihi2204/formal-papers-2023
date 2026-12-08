@@ -47,7 +47,7 @@ From `act_main.tex` (`arXiv:2312.12453`):
 * Section 2: `mltSize`, `MltK`, `FullMlt`, `onesMlt`, `card_mltK`.
 * Definition: `mltFact`, `mltCoeff`, `MltLeK`, `mltSub_apply_of_le`,
   `mltChoose`, `mltChoose_eq_div_of_le`, `mltMultichoose`, `mltMultichoose_eq_div`.
-* Section 3 (`\label{DiscDstSec}`, Kleisli primitives): `dstBind`, `dstKleisliComp`, `dstProd`,
+* Section 3 (Kleisli primitives): `dstBind`, `dstKleisliComp`, `dstProd`,
   `uniformDst`, `IsFullSupportDst`.
 
 ## Formalization Notes
@@ -284,7 +284,6 @@ theorem mltCoeff_cast_eq_multinomialCoeff [Fintype X] (m : X →₀ ℕ) :
 def MltLeK (K : ℕ) (m ψ : X →₀ ℕ) : Prop :=
   m ≤ ψ ∧ mltSize m = K
 
-@[simp]
 theorem mltLeK_iff (K : ℕ) (m ψ : X →₀ ℕ) : MltLeK K m ψ ↔ m ≤ ψ ∧ mltSize m = K := Iff.rfl
 
 /-- Multiset binomial coefficient `choose(ψ, φ) = ∏ x, choose(ψ(x), φ(x))`

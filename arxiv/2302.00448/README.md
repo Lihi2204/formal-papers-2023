@@ -41,3 +41,7 @@ None.
 | Section 7.1 | `Papers/arxiv_2302_00448/NonDecayingRadii.lean` | `exists_coprime_mem_Icc_eventually`, `addCircle_univ_subset_approxAddOrderOf_eventually`, `addCircle_addWellApproximable_eq_univ_of_not_tendsto`, `wellApproximableSet_eq_univ_of_not_tendsto` |
 | Sections 1, 2.4, 7.1, & 7.2 | `Papers/arxiv_2302_00448/UnconditionalGallagher.lean` | `addCircle_addWellApproximable_ae_empty_or_univ_unconditional`, `unitAddCircle_addWellApproximable_ae_empty_or_univ_unconditional`, `unitAddCircle_ae_notMem_or_mem_addWellApproximable`, `gallagher_reals`, `gallagher_reals_ae_empty_or_univ`, `gallagher_reals_rat_set`, `addCircle_addWellApproximable_ae_empty_of_summable`, `addCircle_addWellApproximable_ae_empty_of_nonneg_of_summable`, `unitAddCircle_addWellApproximable_ae_empty_of_summable`, `unitAddCircle_addWellApproximable_ae_empty_of_nonneg_of_summable`, `gallagher_reals_ae_empty_of_summable`, `gallagher_reals_ae_empty_of_nonneg_of_summable` |
 | Umbrella | `Papers/arxiv_2302_00448.lean` | Re-exports all six paper modules |
+
+## Related formalizations
+
+- **Companion Lean/Isabelle/AFP formalization (Oliver Nash)** ([https://www.isa-afp.org/entries/Ergodic_Theory.html](https://www.isa-afp.org/entries/Ergodic_Theory.html)) — Original Lean/Isabelle/AFP formalization referenced in arXiv:2302.00448; this Lean 4 package is an independent AI-generated formalization from the paper.

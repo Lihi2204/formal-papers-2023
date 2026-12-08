@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Statistics.HighDimensional.MEstimator.LogDensityStein
-public import PaperLib.Statistics.HighDimensional.MEstimator.NonlinearSystem
+public import Papers.arxiv_2312_13257.Prerequisites.Statistics.HighDimensional.MEstimator.NonlinearSystem
 public import PaperLib.Statistics.HighDimensional.MEstimator.SmoothedDerivatives
 public import PaperLib.Statistics.Whitening.Basic
 public import Mathlib.LinearAlgebra.Trace
